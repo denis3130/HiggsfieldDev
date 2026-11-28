@@ -614,6 +614,11 @@ dell'episodio 2, le altre nuove: 2,55 crediti), film in `ep3/film.js` (27 inquad
 - **Suoni nuovi** (CC0, licenze in `scripts/bivio/sfx/licenze_suoni.json`): accendino, accendino_apre, auto_arriva, auto_passa, sportello,
   neon, tastiera, ponte_pioggia, fiume. I silenzi misurati con `lufs_tratti.py`: la voce sta tra -13 e -15 LUFS, i silenzi tra -17 e -21
   (più bassi ma presenti: a -24 al telefono sembrava che l'audio si fosse interrotto).
+- **Render**: 3258 fotogrammi in 61 minuti, un processo solo (0,9 fotogrammi al secondo). `scatti.py` ha segnalato tre tipi di cose: il velo
+  dei sottotitoli che compare e sparisce (non è un errore), personaggi che entrano nel quadro, e un difetto vero: nel telefono che vibra la
+  mano era spostata avanti e indietro a ogni fotogramma (`Math.floor(t * 30) % 2`), quindi scattava e la luce dello schermo sfarfallava sulla
+  faccia. Ora un tremito lento (`M.noise1(t * 6)`): la vibrazione la fanno il suono e lo schermo disegnato. Rifatto il pezzo tra i fotogrammi
+  chiave 1651 e 1803 (`--range 55.033333333:60.1`, 3 minuti) e incastrato senza ricomprimere. Finale: 1 min 49 s, -14,8 LUFS, picco -2,7 dB.
 
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 

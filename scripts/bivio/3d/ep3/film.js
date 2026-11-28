@@ -155,7 +155,7 @@ function sequenza() {
     mar: { pos: [0.78, 0, -0.42], yaw: -2.0, headPitch: 0.3, breathe: sin(t * 1.8) },
     tu: { pos: TU_ADA, yaw: YAW_TU_ADA, breathe: sin(t * 3.4), blink: battito(t, 7) * 0.6, ...PAURA, sad: 0.9, browUp: 0.8, mouth: 0.1, smile: -0.5, gazeY: -0.2, headPitch: 0.12, armR: TEL_BASSO, telTu: 1 }, telTu: 1 }));
   // --- «Il telefono vibra.»: il telefono ti trema in mano, lo schermo si accende e ti illumina la faccia
-  sc(tJ1, (t, k, s) => { const su2 = io(prog(t, s.t0 + 0.15, s.t0 + 0.9)), tr = 0.004 * (Math.floor(t * 30) % 2 ? 1 : -1);
+  sc(tJ1, (t, k, s) => { const su2 = io(prog(t, s.t0 + 0.15, s.t0 + 0.9)), tr = 0.0025 * M.noise1(t * 6, 11);      // (un tremito lento: alternato a ogni fotogramma la mano scattava e la luce dello schermo sfarfallava sulla faccia)
     return { ...ADA, id: 'vibra', cam: v3([0.9, 1.46, 0.93], [0.95, 1.48, 0.99], io(k)), look: [1.3, 1.52, 1.42], fov: 44, telTu: 1, telSchermo: 0.25 + 0.6 * su2,
       mar: { pos: [0.78, 0, -0.42], yaw: -2.0, headPitch: 0.3 },
       tu: { pos: TU_ADA, yaw: YAW_TU_ADA, breathe: sin(t * 3.4), ...ANSIA, headPitch: lerp(0.12, 0.42, su2), armR: { ...TEL_GUARDA, a: su(TEL_GUARDA.a, [tr, tr * 0.5, 0], 1), da: TEL_BASSO, k: su2 } } }; });
