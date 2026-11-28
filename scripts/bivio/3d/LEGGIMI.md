@@ -568,6 +568,53 @@ si è riscritto tutto con le regole della sezione 5 di `data/horror/FORMATO_STOR
 - **Il picco dopo l'AAC, di nuovo**: con la voce più lunga il colpo del tuono col vetro è tornato a +1,2 dB nel file finale. Il vetro ora
   passa da un suo limitatore (`alimiter` 0,5) a volume 0,3 e il tuono a 0,6: picco vero -2,1 dB.
 
+## Episodio 3 de «Il testimone» (28/11): «Senza sirene», il ramo B (porti il video ai carabinieri)
+
+Seconda proposta, approvata con «fai tutto subito non mandarmi niente, voglio che si veda meglio l'ambiente circostante però»: niente
+schede né anteprime, un solo video alla fine, e gli ambienti più visibili (più luce di base, ogni luogo con la sua inquadratura larga).
+Copione in `data/horror/il_testimone/ep3/episodio.json`, voce montata con `montaggio_voce.json` (le righe 1, 15, 18 e 19 dalle registrazioni
+dell'episodio 2, le altre nuove: 2,55 crediti), film in `ep3/film.js` (27 inquadrature, 108,59 s; i tempi con `ep3/tempi.py`), mix in
+`ep3/mix.py`.
+
+- **Set nuovi**: `caserma.js` (l'ufficio del maresciallo coi neon: finestra con le sbarre e la pioggia, orologio alle 3:41, cartina,
+  bandiera, attaccapanni, porta sul corridoio; lo schermo è una tela viva: `schermo: 'video'` col riquadro giallo sulla targa a metà,
+  `'riva'` con la scheda del veicolo e, con `foto`, la foto tessera dell'intestatario), `ponte.js` (la strada sotto un ponte sul fiume:
+  impalcato, piloni, la pioggia ai due lati e le gocce dai bordi, il lampione arancione, la città sull'altra riva; la macchina grigia con
+  la targa intera e lui col telefono della signora Ada e l'accendino), `maresciallo()` in `adulti.js` (uniforme blu, camicia azzurra,
+  occhiali, berretto con la fascia rossa). `fuoriSet({ ep3: true })`: la gazzella con la livrea (`auto(colore, { livrea: true })`, la
+  barra spenta sul tetto: senza sirene), la strada a destra del parcheggio con l'incrocio a T e tre isolati, i fanali della macchina grigia
+  che gira l'angolo, il rettangolo asciutto. `pianerottoloSet({ ep3: true })` col maresciallo e te; `adaSet({ ep3: true })`: la scatola
+  delle pastiglie aperta col blister vuoto, il bicchiere, la tazzina, il tuo telefono e quello del maresciallo, una luce sul pendolo.
+  Laboratori: `prova_caserma/`, `prova_ep3/`.
+- **Regia** (sezione 5 di `data/horror/FORMATO_STORIA.md`): la gazzella ripresa da dietro mentre in fondo i fanali della macchina grigia
+  girano l'angolo (il pubblico lo vede, tu no); tre silenzi senza musica (la gazzella, le scale col pendolo, l'accendino); la voce che
+  non descrive («dirà il medico» mentre il maresciallo lo sta chiamando); i dettagli che tornano: la targa a metà diventa intera sul
+  baule (ER 527KD), la stessa schermata della chiamata dell'episodio 2 («Sig.ra Ada») ma sopra di lei morta, il pendolo, i graffi; lui
+  guarda in macchina una volta sola, alla fine, con la fiamma dell'accendino che gli illumina la faccia.
+- **Trovato sui fogli di provini e corretto**:
+  - *Commenti a metà riga* (di nuovo): un commento scritto in mezzo a una riga di codice spegne tutto quello che segue. Nell'episodio 3 aveva
+    spento la nebbia di `esterno_set.js` e poi il pendolo intero (scritto un commento davanti al codice che lo costruiva). Controllo su tutti
+    i set: restano `balcone.js` 251 (`scene.add(LC)`) e `portico.js` 75 (la luce del telefono), lasciati com'erano perché l'episodio 2
+    approvato è stato reso così. **I commenti vanno a fine riga o su una riga loro, mai davanti a codice.**
+  - *Il pendolo non si era mai visto*: stava dentro la cassa dell'orologio (anche nell'episodio 2). Ora è davanti alla cassa, dietro il vetro.
+  - *La foto tessera* non può avere i graffi (è vecchia, i graffi sono di stanotte): `ispettore({ graffi: false })`.
+  - *Il rettangolo asciutto* non si leggeva: i fari della gazzella lo lavavano, le pozzanghere a disco sembravano macchie nere, dall'alto in
+    verticale era una macchia confusa. Rimedio: un velo d'acqua scuro e lucido sul parcheggio con un buco della forma della macchina (alphaMap
+    con l'orlo sfumato), il rettangolo più chiaro e opaco, la gazzella di sbieco coi fari più bassi, la camera alta lungo il lato lungo.
+  - *Le dita sul collo* della signora Ada (per sentirle il polso) da ogni lato sembravano una mano che le prende il mento o la strozza:
+    tolte. Il maresciallo ora le sta accanto a testa bassa e chiama il medico (si lega a «dirà il medico» e alla scena dopo).
+  - *Il palmo sull'asfalto* era fuori dal rettangolo e da accovacciato non ci arrivava (la mano restava sospesa): palmo a 35 cm davanti,
+    `lean` 0,95, `sedile` 0,24.
+  - *La macchina grigia sotto il ponte* sembrava bianca (luce di base più alta): vernice più scura solo lì (`#4B5058`). Il telefono di lei
+    all'orecchio di lui non si vedeva (nero su nero): `telefono(…, scocca)` lo fa grigio lucido.
+  - *«Andiamo»*: alzandosi dalla sedia il maresciallo girava la schiena alla camera; ora si gira subito e la camera è più larga.
+  - *Facce sotto i sottotitoli*, *il maresciallo che copriva la signora Ada* nella chiamata, *il telefono che bruciava la faccia* (luce
+    dello schermo troppo forte), *il pianerottolo* (la mano che spinge si vede solo dal lato dell'ascensore): rifatti.
+  - `E.outSine` non esiste in `lib/motion.js` (la pagina si fermava con un errore e il render andava in timeout): `E.outQuad`.
+- **Suoni nuovi** (CC0, licenze in `scripts/bivio/sfx/licenze_suoni.json`): accendino, accendino_apre, auto_arriva, auto_passa, sportello,
+  neon, tastiera, ponte_pioggia, fiume. I silenzi misurati con `lufs_tratti.py`: la voce sta tra -13 e -15 LUFS, i silenzi tra -17 e -21
+  (più bassi ma presenti: a -24 al telefono sembrava che l'audio si fosse interrotto).
+
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
 - La musica la sceglie l'utente. Se non ne manda una sua, gli si propongono tre brani veri e gratuiti (CC0), montati sotto lo stesso pezzo

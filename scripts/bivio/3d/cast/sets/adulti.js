@@ -142,7 +142,7 @@ function stoffaInPugno() {
 }
 
 // ------------------------------------------------------------------ L'ISPETTORE DARIO RIVA
-export function ispettore({ guanti = false, modellato = true } = {}) {
+export function ispettore({ guanti = false, modellato = true, graffi = true } = {}) {        // graffi: false = la faccia di prima di stanotte (la foto tessera dell'episodio 3)
   const C = { skin: '#D2A07E', pant: '#22242B', scarpa: '#17171A', suola: '#0D0D0F', cappotto: '#30323A', cappottoDk: '#1E2026', camicia: '#B9C2CC', cravatta: '#141519', oro: '#D2A842' };
   const F = { S: [0.083, 0.12, 0.1], forma: { jaw: 0.14, jawP: 2.2, cheek: 0, chinIn: 0.06 }, skin: C.skin, ombra: '#B58263', linea: '#7E4E3C',
     eye: { x: 0.033, y: 0.008, w: 0.0152, h: 0.0078, hl: 0.0042, tilt: -0.02, ir: 0.006, iris: '#4E6A78', lash: '#241A16', lashW: 0.002, hood: true, borse: true, open0: 0.72 },
@@ -150,7 +150,7 @@ export function ispettore({ guanti = false, modellato = true } = {}) {
     nose: { tipo: 'vero', y: -0.029, w: 0.0132, h: 0.0168, d: 0.0205, ombra: 0.34 },
     mouth: { y: -0.069, w: 0.024, lip: '#9E6557', lipA: 0.45, line: '#5E332A', lineW: 0.0015, lipU: 0.0008, lipL: 0.002, pieghe: 0.7 },
     blush: { x: 0.048, y: -0.03, r: 0.024, color: 'rgba(190,105,90,0.1)' }, rughe: 0.6, barba: 'rgba(75,70,66,0.9)', orecchie: { y: -0.01, h: 0.03, w: 0.018 },
-    graffi: { x: 0.047, y: -0.036, ang: -1.0, len: 0.034 } };
+    graffi: graffi ? { x: 0.047, y: -0.036, ang: -1.0, len: 0.034 } : null };
   const cappT = tex(512, 512, (c, w, h) => { c.fillStyle = C.cappotto; c.fillRect(0, 0, w, h);
     c.fillStyle = C.camicia; c.beginPath(); c.moveTo(w / 2 - 66, 0); c.lineTo(w / 2 + 66, 0); c.lineTo(w / 2, 232); c.closePath(); c.fill();
     c.fillStyle = '#E3E8EE'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(w / 2 + s * 4, 0); c.lineTo(w / 2 + s * 44, 0); c.lineTo(w / 2 + s * 30, 52); c.closePath(); c.fill(); }      // colletto
@@ -255,13 +255,46 @@ export function ada({ modellato = true } = {}) {
     capelli: (T) => { capelli(T, { polo: [0, 0.92, -0.38], scala: 1.04, limite: (ph) => lim(Math.abs(ph)), base: C.capelli, chiaro: '#F3EFEA', scuro: '#9E978E', n: 900, seme: 43 }); crocchia(T.head, C.capelli); occhiali(T.head, F); } });
 }
 
+// ------------------------------------------------------------------ IL MARESCIALLO DEI CARABINIERI (episodio 3, «Senza sirene»)
+// Il corpo modellato dell'ispettore (cappotto lungo fino al ginocchio: qui il giaccone impermeabile della notte) ridipinto blu notte, la camicia
+// azzurra; faccia più tonda e più vecchia, occhiali, capelli corti grigi, e il berretto con la visiera nera e la fascia rossa (o.berretto: true).
+export function maresciallo({ modellato = true } = {}) {
+  const C = { skin: '#D8A88A', pant: '#151B2B', scarpa: '#0F0F12', suola: '#0A0A0C', capelli: '#8C8984', unghie: '#E8C4B0' };
+  const F = { S: [0.085, 0.117, 0.1], forma: { jaw: 0.3, jawP: 1.7, cheek: 0.03, chinIn: 0.05 }, skin: C.skin, ombra: '#B9866A', linea: '#86553F',
+    eye: { x: 0.032, y: 0.008, w: 0.0146, h: 0.0076, hl: 0.0042, tilt: -0.03, ir: 0.0058, iris: '#5A4632', lash: '#2A201A', lashW: 0.0016, hood: true, borse: true, open0: 0.74 },
+    brow: { dx: 0, y: 0.019, len: 0.036, arch: 0.003, thick: 0.0062, t0: 1, t1: 0.6, color: '#77736C' },
+    nose: { tipo: 'vero', y: -0.028, w: 0.0142, h: 0.017, d: 0.02, ombra: 0.32 },
+    mouth: { y: -0.067, w: 0.023, lip: '#A86A5C', lipA: 0.42, line: '#62372C', lineW: 0.0015, lipU: 0.0008, lipL: 0.0019, pieghe: 0.85 },
+    blush: { x: 0.047, y: -0.03, r: 0.026, color: 'rgba(200,110,90,0.16)' }, rughe: 0.9, barba: 'rgba(120,116,110,0.75)', orecchie: { y: -0.01, h: 0.03, w: 0.018 } };
+  const vest = modellato ? ridipingi('ispettore_male_elegantsuit01.png', '#0C1120', '#5E7392', { rif: 0.42 }) : null, sc = modellato ? ridipingi('ispettore_shoes03.png', '#0A0A0C', '#3A3A40') : null;
+  const materiali = modellato ? { ...(vest ? { vestito: vest } : {}), ...(sc ? { scarpa: sc } : {}) } : {};
+  const um = mat('#18203A'), lim = chiavi([[0, 0.8], [0.4, 0.78], [0.7, 0.95], [1.0, 1.3], [1.3, 1.55], [1.8, 1.75], [2.4, 1.85], [3.15, 1.9]]);
+  const R = uomo({ k: 1.02, largo: 1.1, C, F, corpo: modellato ? 'ispettore' : null, materiali, torso: um, manica: um, manica2: um, polsino: um, cappotto: mat('#18203A', { side: THREE.DoubleSide }),
+    capelli: (T) => { capelli(T, { polo: [0.1, 0.9, -0.42], scala: 1.02, limite: (ph) => lim(Math.abs(ph)), base: C.capelli, chiaro: '#C9C5BE', scuro: '#5A5753', n: 640, seme: 61 }); occhiali(T.head, F); T.head.userData.berretto = berretto(T.head, F); },
+    posa: (p, { T }) => { if (T.head.userData.berretto) T.head.userData.berretto.visible = p.berretto !== false; } });
+  return R;
+}
+// il berretto con la visiera: la calotta e la fascia sono un solo giro tornito (fascia rossa in basso, calotta blu notte che si allarga in alto),
+// la visiera è un guscio sottile di plastica nera lucida, il fregio un ovale d'argento sopra la visiera
+function berretto(head, F) {
+  const g = new THREE.Group(), S = F.S, r = S[0] * 1.16, b = S[2] * 1.12;
+  const prof = [[0.0, 0.0], [1.0, 0.0], [1.0, 0.34], [1.03, 0.4], [1.2, 0.78], [1.22, 0.86], [1.1, 0.95], [0.6, 1.0], [0.0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y));
+  const tx = tex(64, 256, (c, w, h) => { c.fillStyle = '#141A2C'; c.fillRect(0, 0, w, h); c.fillStyle = '#B0262A'; c.fillRect(0, h * 0.66, w, h * 0.34); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(0, h * 0.64, w, h * 0.025); });
+  const cal = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide }));
+  cal.scale.set(r, 0.075, b); cal.position.set(0, S[1] * 0.42, -0.004); g.add(cal);
+  const vis = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 8, -0.95 + Math.PI / 2, 1.9, Math.PI / 2 - 0.05, 0.42), new THREE.MeshPhongMaterial({ color: '#0B0C10', specular: '#8C96A8', shininess: 90, side: THREE.DoubleSide }));
+  vis.scale.set(r * 1.02, 0.03, b * 1.32); vis.position.set(0, S[1] * 0.42 + 0.002, -0.006); vis.rotation.x = -0.12; g.add(vis);
+  add(g, new THREE.CircleGeometry(1, 20), new THREE.MeshPhongMaterial({ color: '#C9CDD6', specular: '#FFFFFF', shininess: 80 }), V(0, S[1] * 0.42 + 0.04, b * 1.03), [0.011, 0.014, 1]);
+  head.add(g); return g;
+}
+
 // il telefono in mano (schermo acceso verso chi lo tiene): torna { g, schermo }
-export function telefono(P, lato = 'AR', colore = '#BFD6FF', dy = 0) {
+export function telefono(P, lato = 'AR', colore = '#BFD6FF', dy = 0, scocca = '#15171B') {
   const A = P[lato], g = new THREE.Group(); A.gH.add(g); let d = g, gp = null, gr = null;
   // Con la mano modellata il telefono si appoggia alle dita (dal lato del palmo) col pollice sullo schermo. Le scene continuano a comandare g
   // (acceso/spento, girato di traverso per filmare), ma le posizioni che gli danno erano per la mano a pezzi: g resta fermo e il posto lo decide la presa.
   if (A.manoMesh) { g.matrixAutoUpdate = false; gp = new THREE.Group(); gr = new THREE.Group(); d = new THREE.Group(); g.add(gp); gp.add(gr); gr.add(d); d.position.set(0, 0.085 - dy, 0.03); }
-  add(d, new THREE.BoxGeometry(0.072, 0.148, 0.009), mat('#15171B'), V(0, -0.085 + dy, -0.03));
+  add(d, new THREE.BoxGeometry(0.072, 0.148, 0.009), scocca === '#15171B' ? mat(scocca) : new THREE.MeshPhongMaterial({ color: scocca, specular: '#8C96A8', shininess: 70 }), V(0, -0.085 + dy, -0.03));
   const schermo = add(d, new THREE.PlaneGeometry(0.064, 0.136), basic(colore), V(0, -0.085 + dy, -0.0352)); schermo.rotation.y = Math.PI;
   add(d, new THREE.CircleGeometry(0.011, 16), basic('#2C3038'), V(-0.018, -0.135 + dy, -0.0252)); add(d, new THREE.CircleGeometry(0.006, 12), basic('#0A0B0E'), V(-0.018, -0.135 + dy, -0.0251));   // l'obiettivo sul retro
   // tre prese: dritto (in mano, per guardarlo), traverso (la scena lo gira per filmare), orecchio (posa della mano «orecchio»: la telefonata)

@@ -8,7 +8,7 @@
 import * as G from '../lib/gl.js';
 import * as M from '../lib/motion.js';
 import { THREE, V, rnd, tex, mat, piatto as basic, sfera, add, tra, luci, ombre, alone, PI } from './stile.js';
-import { testimone, ispettore , telefono } from './adulti.js';
+import { testimone, ispettore , telefono, maresciallo } from './adulti.js';
 import { assi } from './cucina3.js';
 import { mix } from './pupazzi.js';
 
@@ -164,7 +164,10 @@ export function pianerottoloSet(opz = {}) {
   ombre(amb, { fa: true, riceve: true });
   const L = luci(scene, { amb: 0.5, fronte: 0.3, alto: 0.26, colore: 0xfff0c2, altoPos: [0.1, 2.6, 1.5], altoVerso: [0, 0, 1.1], area: 2.4 });
   const I = ispettore(); scene.add(I.group);
-  return { scene, camera: cam, bloom: 0, I,
+  // (episodio 3, opz.ep3) sul pianerottolo salgono il maresciallo (o.mar) e tu (o.tu); l'ispettore non c'è (o.isp === false)
+  let MA = null, T = null;
+  if (opz.ep3) { MA = maresciallo(); scene.add(MA.group); ombre(MA.group, { fa: true, riceve: false }); T = testimone(); scene.add(T.group); ombre(T.group, { fa: true, riceve: false }); }
+  return { scene, camera: cam, bloom: 0, I, MA: () => MA, T: () => T,
     update(t, u, o = {}) {
       G.lookFrom(cam, o.cam || [0, 1.52, 0.03], o.look || [0, 1.5, 1], o.roll || 0); cam.fov = o.fov || 75; cam.updateProjectionMatrix(); L.segui(cam, o.look || [0, 1.5, 1]);
       const fk = 0.94 + 0.06 * Math.sin(t * 23) * Math.sin(t * 7.1) - 0.25 * M.bump(t % 5.3, 4.1, 0.06);
@@ -174,7 +177,8 @@ export function pianerottoloSet(opz = {}) {
       L.T.intensity = 0.26 * PI * fk * lv * (1 + 2.2 * bu); L.A.intensity = 0.5 * PI * (0.9 + 0.1 * fk) * (1 - bu * (0.8 + 0.19 * (1 - Math.min(1, lv)))) * (bu ? 0.6 + 0.4 * Math.min(1, lv) : 1); L.F.intensity = 0.3 * PI * (1 - 0.93 * bu) * (bu ? Math.min(1, lv) : 1);
       al.material.opacity = 0.5 * fk * Math.min(1, lv); disco.material.color.set('#FFF1BE').multiplyScalar(bu ? 0.12 + 0.88 * Math.min(1, lv) : 1);
       { const k11 = M.clamp(o.porta11 ?? 0); g11.userData.anta.rotation.y = 0.34 * k11; casa11.visible = cat11.visible = k11 > 0.02; casa11.userData.lati.forEach((x) => { x.visible = casa11.visible; }); l11.intensity = 1.3 * k11 * (1 - 0.7 * bu); }      // l'anta dell'11 gira verso l'interno di casa sua
-      I.pose(o.isp || { pos: [0.03, 0, 0.82], yaw: Math.PI });
+      I.group.visible = o.isp !== false; if (o.isp !== false) I.pose(o.isp || { pos: [0.03, 0, 0.82], yaw: Math.PI });
+      if (MA) { MA.group.visible = !!o.mar; if (o.mar) MA.pose(o.mar); T.group.visible = !!o.tu; if (o.tu) T.pose(o.tu); }
       // miraViso (metri sopra il centro della testa): la camera dello spioncino punta al suo viso dovunque sia, così resta nel cerchio anche da vicinissimo
       if (o.miraViso !== undefined) { I.group.updateMatrixWorld(true); const p = I.head.localToWorld(V(o.miraX || 0, o.miraViso, 0.08)); G.lookFrom(cam, o.cam || [0, 1.52, 0.03], [p.x, p.y, p.z], o.roll || 0); cam.updateProjectionMatrix(); L.segui(cam, [p.x, p.y, p.z]); }
     } };

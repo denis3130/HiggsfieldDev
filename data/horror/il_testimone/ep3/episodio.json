@@ -1,0 +1,122 @@
+{
+ "storia": "Il testimone",
+ "episodio": 3,
+ "titolo": "Senza sirene",
+ "ramo": "B dell'episodio 2 (porti il video ai carabinieri)",
+ "bivio": {
+  "A": "Vai da solo",
+  "B": "Lo dici al maresciallo",
+  "C": "A vostra scelta"
+ },
+ "carte": {
+  "A": [
+   "VAI",
+   "DA SOLO"
+  ],
+  "B": [
+   "LO DICI",
+   "AL MARESCIALLO"
+  ],
+  "C": [
+   "A VOSTRA",
+   "SCELTA"
+  ]
+ },
+ "stato": "Seconda proposta, approvata dall'utente il 28/11 notte («fai tutto subito non mandarmi niente, voglio che si veda meglio l'ambiente circostante però»). Righe 1, 15, 18 e 19 dalle registrazioni dell'episodio 2; le altre nuove. «pausa» = secondi di silenzio dopo la riga.",
+ "righe": [
+  {
+   "id": "r1",
+   "voce": "Avete scelto la B.",
+   "pausa": 0.4
+  },
+  {
+   "id": "r2",
+   "voce": "«Mezza targa basta», dice il maresciallo.",
+   "pausa": 0.4
+  },
+  {
+   "id": "r3",
+   "voce": "La macchina è intestata a un poliziotto. Adesso ha un nome: Dario Riva.",
+   "pausa": 0.6
+  },
+  {
+   "id": "r4",
+   "voce": "«Andiamo», dice. «Senza sirene. Non deve sentirci arrivare.»",
+   "pausa": 5.0
+  },
+  {
+   "id": "r5",
+   "voce": "Sull'asfalto bagnato c'è un rettangolo asciutto. È andato via da un minuto.",
+   "pausa": 4.5
+  },
+  {
+   "id": "r6",
+   "voce": "Il pendolo batte ancora. Il cuore della signora Ada no.",
+   "pausa": 1.2
+  },
+  {
+   "id": "r7",
+   "voce": "Sul tavolino, la scatola delle sue pastiglie è vuota.",
+   "pausa": 0.5
+  },
+  {
+   "id": "r8",
+   "voce": "«Un malore», dirà il medico. «A ottant'anni succede.»",
+   "pausa": 0.6
+  },
+  {
+   "id": "r9",
+   "voce": "L'hai lasciata sola con lui.",
+   "pausa": 2.0
+  },
+  {
+   "id": "r10",
+   "voce": "Il telefono vibra. Chiama la signora Ada.",
+   "pausa": 1.5
+  },
+  {
+   "id": "r11",
+   "voce": "«Mi dispiace per la signora», dice lui. «Il cuore.»",
+   "pausa": 0.5
+  },
+  {
+   "id": "r12",
+   "voce": "«Lei vuole la macchina. Io le dico dove sta.»",
+   "pausa": 0.4
+  },
+  {
+   "id": "r13",
+   "voce": "«Ma viene da solo. Se vedo un lampeggiante, la macchina brucia. Con la ragazza dentro.»",
+   "pausa": 0.8
+  },
+  {
+   "id": "r14",
+   "voce": "Un colpevole gli serve ancora. Anche morto.",
+   "pausa": 3.5
+  },
+  {
+   "id": "r15",
+   "voce": "Cosa fai?",
+   "pausa": 0.15
+  },
+  {
+   "id": "r16",
+   "voce": "La A: vai da solo, e forse non torni.",
+   "pausa": 0.2
+  },
+  {
+   "id": "r17",
+   "voce": "Oppure la B: lo dici al maresciallo, e la prova brucia.",
+   "pausa": 0.25
+  },
+  {
+   "id": "r18",
+   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due.",
+   "pausa": 0.25
+  },
+  {
+   "id": "r19",
+   "voce": "Scrivilo nei commenti, e seguimi per vedere come continua."
+  }
+ ]
+}

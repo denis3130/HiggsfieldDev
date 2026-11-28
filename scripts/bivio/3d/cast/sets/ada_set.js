@@ -5,11 +5,13 @@
 import * as G from '../lib/gl.js';
 import * as M from '../lib/motion.js';
 import { THREE, V, rnd, tex, mat, piatto as basic, sfera, add, loft, tra, luci, ombre, alone, PI } from './stile.js';
-import { ada, ispettore, telefono } from './adulti.js';
+import { ada, ispettore, telefono, maresciallo, testimone } from './adulti.js';
 import { assi } from './cucina3.js';
 
 const RX0 = -2.1, RX1 = 2.1, RZ0 = -2.2, RZ1 = 2.4, RH = 2.75;
-export function adaSet() {
+// opz.ep3 (episodio 3, «Senza sirene»): sul tavolino la scatola delle pastiglie aperta e vuota col blister, il bicchiere d'acqua e la tazzina del caffè;
+// nella stanza anche il maresciallo (o.mar) e tu (o.tu).
+export function adaSet(opz = {}) {
   const r = rnd(808), scene = new THREE.Scene(); scene.background = new THREE.Color('#050506');
   const cam = G.camera(40, 0.03, 30); scene.add(cam);
   const amb = new THREE.Group(); scene.add(amb);
@@ -57,8 +59,9 @@ export function adaSet() {
   const quad = add(OR, new THREE.CircleGeometry(0.125, 36), mat(0xffffff, { map: tex(256, 256, (c, w, h) => { c.fillStyle = '#E6DCC4'; c.fillRect(0, 0, w, h); c.fillStyle = '#2A1E12'; c.font = '700 28px Display'; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let k = 1; k <= 12; k++) { const a = (k / 12) * Math.PI * 2 - Math.PI / 2; c.fillText(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][k - 1], w / 2 + Math.cos(a) * 96, h / 2 + Math.sin(a) * 96); }
     c.strokeStyle = '#1A120A'; c.lineCap = 'round'; c.lineWidth = 6; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 + 52, h / 2 - 4); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2 - 8, h / 2 - 84); c.stroke(); }) }), V(0, 0.42, 0.057));
-  const vetroOr = add(OR, new THREE.PlaneGeometry(0.26, 0.5), new THREE.MeshPhongMaterial({ color: '#141A20', specular: '#C8C0B0', shininess: 90, transparent: true, opacity: 0.45 }), V(0, -0.05, 0.062));
-  const pend = new THREE.Group(); pend.position.set(0, 0.22, 0.04); OR.add(pend); tra(pend, V(0, 0, 0), V(0, -0.42, 0), 0.004, 0.004, mat('#B89A5A')); add(pend, new THREE.CylinderGeometry(0.05, 0.05, 0.012, 28).rotateX(Math.PI / 2), new THREE.MeshPhongMaterial({ color: '#C9A458', specular: '#FFF0C0', shininess: 60 }), V(0, -0.44, 0));
+  const vetroOr = add(OR, new THREE.PlaneGeometry(0.26, 0.5), new THREE.MeshPhongMaterial({ color: '#141A20', specular: '#C8C0B0', shininess: 90, transparent: true, opacity: 0.45 }), V(0, -0.05, 0.088));
+  // il pendolo davanti alla cassa, dietro il vetro (prima stava dentro la cassa e non si vedeva)
+  const pend = new THREE.Group(); pend.position.set(0, 0.22, 0.07); OR.add(pend); tra(pend, V(0, 0, 0), V(0, -0.42, 0), 0.004, 0.004, mat('#B89A5A')); add(pend, new THREE.CylinderGeometry(0.05, 0.05, 0.012, 28).rotateX(Math.PI / 2), new THREE.MeshPhongMaterial({ color: '#C9A458', specular: '#FFF0C0', shininess: 60 }), V(0, -0.44, 0));
   const cred = new THREE.Group(); cred.position.set(-1.25, 0, RZ0 + 0.26); amb.add(cred);
   add(cred, new THREE.BoxGeometry(1.1, 0.86, 0.46), mat(0xffffff, { map: tex(256, 200, (c, w, h) => { c.fillStyle = '#4A2E1A'; c.fillRect(0, 0, w, h); c.strokeStyle = '#2E1C10'; c.lineWidth = 4; for (const x of [6, w / 2 + 3]) c.strokeRect(x, 50, w / 2 - 12, h - 60); c.strokeRect(6, 8, w - 12, 36); c.fillStyle = '#C9A458'; for (const x of [w / 4, (3 * w) / 4]) { c.beginPath(); c.arc(x, 26, 5, 0, 7); c.fill(); } }) }), V(0, 0.43, 0));
   const foto = (x, h, seme) => { const g = new THREE.Group(); g.position.set(x, 0.86, 0.02); g.rotation.x = -0.12; cred.add(g); add(g, new THREE.BoxGeometry(h * 0.75, h, 0.015), mat('#B89A5A'), V(0, h / 2, 0));
@@ -75,7 +78,31 @@ export function adaSet() {
   const A = ada(); scene.add(A.group); ombre(A.group, { fa: true, riceve: false });
   const R = ispettore(); scene.add(R.group); ombre(R.group, { fa: true, riceve: false });
   const telA = telefono(A, 'AR', '#0A0C10');
-  return { scene, camera: cam, bloom: 0, A, R,
+  let MA = null, T = null, E3 = null;
+  if (opz.ep3) {
+    // la scatola di cartone delle pastiglie, aperta, con la linguetta su; accanto il blister vuoto (le bolle schiacciate)
+    const sc = new THREE.Group(); sc.position.set(0.1, 0.672, 0.12); sc.rotation.y = 0.5; tav.add(sc);
+    add(sc, new THREE.BoxGeometry(0.095, 0.03, 0.05), mat(0xffffff, { map: tex(128, 64, (c, w, h) => { c.fillStyle = '#F4F4F0'; c.fillRect(0, 0, w, h); c.fillStyle = '#2E6DB4'; c.fillRect(0, h * 0.62, w, h * 0.2); c.fillStyle = '#2E6DB4'; c.font = '700 16px UI'; c.fillText('20 cpr', 8, 26); }) }), V(0, 0.015, 0));
+    const ling = add(sc, new THREE.PlaneGeometry(0.05, 0.03), mat('#F4F4F0', { side: THREE.DoubleSide }), V(0.0475, 0.03, 0)); ling.rotation.set(0, Math.PI / 2, -0.9); ling.position.set(0.055, 0.04, 0);
+    const bl = add(tav, new THREE.PlaneGeometry(0.1, 0.045), new THREE.MeshPhongMaterial({ map: tex(160, 72, (c, w, h) => { c.fillStyle = '#C9CDD4'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) { c.fillStyle = '#8E939B'; c.beginPath(); c.ellipse(16 + i * 32, 18 + j * 36, 11, 9, 0, 0, 7); c.fill(); c.strokeStyle = '#5E626A'; c.lineWidth = 2; c.beginPath(); c.moveTo(8 + i * 32, 14 + j * 36); c.lineTo(24 + i * 32, 22 + j * 36); c.stroke(); } }), specular: '#FFFFFF', shininess: 60, side: THREE.DoubleSide }), V(-0.02, 0.661, 0.19));
+    bl.rotation.set(-Math.PI / 2, 0, -0.3);
+    // il bicchiere d'acqua a metà e la tazzina col piattino (quella del caffè che ti aveva promesso)
+    add(tav, new THREE.LatheGeometry([[0, 0], [0.028, 0], [0.032, 0.1], [0.03, 0.1], [0.026, 0.004], [0, 0.004]].map(([x, y]) => new THREE.Vector2(x, y)), 24), new THREE.MeshPhongMaterial({ color: '#DDE8F0', specular: '#FFFFFF', shininess: 100, transparent: true, opacity: 0.35, depthWrite: false }), V(-0.12, 0.658, 0.08));
+    add(tav, new THREE.CylinderGeometry(0.027, 0.025, 0.045, 20), new THREE.MeshPhongMaterial({ color: '#B9D2E2', transparent: true, opacity: 0.35, depthWrite: false }), V(-0.12, 0.684, 0.08));
+    const fiori = tex(128, 32, (c, w, h) => { c.fillStyle = '#F6F2E8'; c.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { c.fillStyle = '#B8434A'; c.beginPath(); c.arc(8 + i * 16, 16, 4, 0, 7); c.fill(); c.fillStyle = '#5E8A54'; c.fillRect(12 + i * 16, 18, 4, 2); } });
+    add(tav, new THREE.CylinderGeometry(0.06, 0.05, 0.008, 28), mat('#F6F2E8'), V(0.16, 0.66, -0.06));
+    add(tav, new THREE.LatheGeometry([[0, 0], [0.022, 0], [0.034, 0.045], [0.033, 0.046], [0.02, 0.004], [0, 0.004]].map(([x, y]) => new THREE.Vector2(x, y)), 24), mat(0xffffff, { map: fiori, side: THREE.DoubleSide }), V(0.16, 0.664, -0.06));
+    add(tav, new THREE.CircleGeometry(0.03, 20), mat('#2A1608'), V(0.16, 0.699, -0.06)).rotation.x = -Math.PI / 2;
+    MA = maresciallo(); scene.add(MA.group); ombre(MA.group, { fa: true, riceve: false });
+    T = testimone(); scene.add(T.group); ombre(T.group, { fa: true, riceve: false });
+    // il tuo telefono (o.telTu, o.telSchermo: lo schermo acceso che ti illumina la faccia) e quello del maresciallo (o.telMar: chiama il medico)
+    E3 = { tel: telefono(T, 'AR'), telM: telefono(MA, 'AR', '#0A0C10'), lTel: new THREE.PointLight('#D8E6FF', 0, 1.2, 1.6), cS: new THREE.Color() }; scene.add(E3.lTel);
+    // un filo di luce della lampada che arriva fino al pendolo (l'utente vuole vedere meglio l'ambiente)
+    const lOr = new THREE.PointLight('#FFC890', 0.9, 2.6, 1.5); lOr.position.set(0.35, 1.75, -1.35); scene.add(lOr);
+    vetroOr.material.opacity = 0.16;                                                  // (il vetro del pendolo più chiaro: il pendolo si deve vedere)
+  }
+  return { scene, camera: cam, bloom: 0, A, R, MA: () => MA, T: () => T,
     update(t, u, o = {}) {
       G.lookFrom(cam, o.cam || [0.15, 1.3, 1.6], o.look || [0.1, 1.2, -0.4], o.roll || 0); cam.fov = o.fov || 40; cam.updateProjectionMatrix(); L.segui(cam, o.look || [0.1, 1.2, -0.4]);
       const kl = o.lampada ?? 1, fl = 1 + 0.015 * Math.sin(t * 31) * Math.sin(t * 7.3);
@@ -84,6 +111,11 @@ export function adaSet() {
       pend.rotation.z = 0.16 * Math.sin((t / 1.0) * Math.PI);                      // un'oscillazione al secondo: il tic-tac
       telA.g.visible = (o.telAda ?? 1) > 0;
       A.pose(o.ada || { pos: [0, 0, -0.38], sit: 1, sedile: 0.47 });
-      R.pose(o.riva || { pos: [0.42, 0, -1.05] });
+      R.group.visible = o.riva !== false; if (o.riva !== false) R.pose(o.riva || { pos: [0.42, 0, -1.05] });
+      if (MA) { MA.group.visible = !!o.mar; if (o.mar) MA.pose(o.mar); T.group.visible = !!o.tu; if (o.tu) T.pose(o.tu);
+        const tk = M.clamp(o.telTu ?? 0); E3.tel.g.visible = tk > 0 && !!o.tu; E3.telM.g.visible = !!o.telMar && !!o.mar;
+        E3.tel.schermo.material.color.set('#0A0C10').lerp(E3.cS.set('#E6EEFF'), M.clamp(o.telSchermo ?? 0));
+        if (o.tu) { T.AR.gH.getWorldPosition(E3.lTel.position); E3.lTel.position.y += 0.16; }
+        E3.lTel.intensity = 0.55 * tk * M.clamp(o.telSchermo ?? 0); }
     } };
 }

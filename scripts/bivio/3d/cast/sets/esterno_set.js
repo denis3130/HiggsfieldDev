@@ -6,10 +6,10 @@
 import * as G from '../lib/gl.js';
 import * as M from '../lib/motion.js';
 import { THREE, V, rnd, tex, mat, piatto as basic, sfera, add, loft, tra, luci, ombre, alone, PI } from './stile.js';
-import { testimone, ispettore, elena, telefono } from './adulti.js';
+import { testimone, ispettore, elena, telefono, maresciallo } from './adulti.js';
 import { assi } from './cucina3.js';
 import { mix } from './pupazzi.js';
-import { auto } from './auto_mesh.js';
+import { auto, targa } from './auto_mesh.js';
 import { balconi, BAL } from './balcone.js';
 
 export const WX = 1.5, FY = 12;                      // la tua finestra: colonna x = 1,5, pavimento del quarto piano a 12 m
@@ -138,6 +138,61 @@ export function fuoriSet(opz = {}) {
   const LK = new THREE.PointLight('#FFD9A6', 0, 9, 1.1); LK.position.set(0.1, 1.95, -1.85); K.add(LK);
   const LV = new THREE.PointLight('#FFD9A6', 0, 3, 1.4); LV.position.set(0, 1.75, 0.05); K.add(LV);       // riempimento sul viso quando sei alla finestra
   const BL = BALC ? balconi({ scene, amb, fuori, FY, vuoto: !!opz.vuoto }) : null;
+  // (episodio 3, opz.ep3) la gazzella dei carabinieri coi fari, la macchina grigia che se ne va coi fanali accesi, il rettangolo asciutto dove era
+  // parcheggiata, il maresciallo. o.gazzella { pos, yaw, fari 0..1 }, o.grigia { pos, yaw, fanali 0..1, via (nascosta) }, o.asciutto 0..1, o.mar posa
+  let E3 = null;
+  if (opz.ep3) {
+    const gz = auto('#141B2C', { livrea: true }); scene.add(gz.group);
+    const fari = [-1, 1].map((sx) => { const l = new THREE.SpotLight('#FFF4E0', 0, 26, 0.42, 0.55, 1.0); l.position.set(sx * 0.6, 0.68, 2.05); l.target.position.set(sx * 0.4, -0.2, 12); gz.group.add(l, l.target);
+      const al = new THREE.Sprite(macchia('#FFF2D8', 0.9)); al.position.set(sx * 0.6, 0.66, 2.16); al.scale.set(0.55, 0.55, 1); gz.group.add(al); return { l, al }; });
+    fari[0].l.castShadow = true; fari[0].l.shadow.mapSize.set(1024, 1024); fari[0].l.shadow.camera.near = 0.5; fari[0].l.shadow.camera.far = 26; fari[0].l.shadow.bias = -0.001;
+    const stop = [-1, 1].map((sx) => { const al = new THREE.Sprite(macchia('#FF2A1E', 1)); al.position.set(sx * 0.56, 0.74, -2.18); al.scale.set(0.75, 0.5, 1); grigia.group.add(al); return al; });
+    const LSt = new THREE.PointLight('#FF3020', 0, 7, 1.3); LSt.position.set(0, 0.7, -2.6); grigia.group.add(LSt);
+    // l'asciutto: l'asfalto chiaro e opaco sotto la sagoma della macchina, con l'orlo che sfuma (la pioggia ricomincia a bagnarlo dai bordi)
+    const asc = add(amb, new THREE.PlaneGeometry(4.2, 1.9), new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, map: tex(420, 190, (c, w, h) => {
+      const g = c.createLinearGradient(0, 0, w, 0); c.fillStyle = '#5E6168'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${r() < 0.5 ? '150,150,150' : '20,20,22'},${r(0.1, 0.3)})`; c.fillRect(r() * w, r() * h, 1.5, 1.5); }
+      const im = c.getImageData(0, 0, w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const ex = Math.min(x, w - 1 - x) / 26, ey = Math.min(y, h - 1 - y) / 22, e = Math.max(0, Math.min(1, Math.min(ex, ey))); d[(y * w + x) * 4 + 3] = Math.round(255 * e * e * (3 - 2 * e) * (0.85 + 0.15 * r())); }
+      c.putImageData(im, 0, 0); }) }), V(AUTO[0] - 0.05, 0.006, AUTO[2])); asc.rotation.x = -Math.PI / 2;
+    const MA = maresciallo(); scene.add(MA.group); targa(grigia.group);
+    // la strada che passa a destra del parcheggio (x da 24,5 a 30,5) e in fondo l'incrocio a T: la macchina grigia ci gira a destra e sparisce dietro
+    // l'isolato B; l'isolato A chiude la T in fondo, l'isolato C è oltre la traversa. Un lampione all'angolo fa vedere dove gira.
+    const asfV = tex(256, 1024, (c, w, h) => { c.fillStyle = '#20252E'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${r() < 0.5 ? '120,130,150' : '0,0,0'},${r(0.03, 0.1)})`; c.fillRect(r() * w, r() * h, 2, 2); }
+      c.strokeStyle = 'rgba(215,210,190,0.5)'; c.lineWidth = 5; c.setLineDash([40, 50]); c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); });
+    const viaM = new THREE.MeshPhongMaterial({ map: asfV, specular: '#4A5A78', shininess: 50 });
+    const via = add(amb, new THREE.PlaneGeometry(6, 50), viaM, V(27.5, 0.004, 13)); via.rotation.x = -Math.PI / 2;
+    const trav = add(amb, new THREE.PlaneGeometry(6, 30), viaM, V(45, 0.004, 33)); trav.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+    box(0.3, 0.16, 36, mat('#6A6D72'), V(24.3, 0.08, 9));                                          // il cordolo tra il parcheggio e la strada (con il varco dell'ingresso)
+    const isolato = (x0, x1, z0, z1, hh, seme) => { const q = rnd(seme), w = x1 - x0, d = z1 - z0, g = new THREE.Group(); amb.add(g);
+      add(g, new THREE.BoxGeometry(w, hh, d), mat('#1C212B'), V((x0 + x1) / 2, hh / 2, (z0 + z1) / 2));
+      for (const [fx, fz, ry, lun] of [[x0 - 0.01, null, -Math.PI / 2, d], [null, z0 - 0.01, Math.PI, w]]) { const n = Math.floor(lun / 2.6);
+        for (let i = 0; i < n; i++) for (let f = 0; f < Math.floor(hh / 3); f++) { if (q() > 0.3) continue; const u = (i + 0.5) * lun / n;
+          const fin = add(fuori, new THREE.PlaneGeometry(1.0, 1.3), basic(q() < 0.75 ? '#E8B878' : '#9FB8E8'), V(fx ?? x0 + u, f * 3 + 1.8, fz ?? z0 + u)); fin.rotation.y = ry; } }
+      return g; };
+    isolato(30.8, 48, 6, 30, 10.5, 41); isolato(30.8, 48, 36, 56, 13, 42); isolato(2, 24.5, 36.5, 50, 9, 43);
+    tra(amb, V(31.2, 0, 29.4), V(31.2, 5.6, 29.4), 0.06, 0.08, ferro); tra(amb, V(31.2, 5.6, 29.4), V(30.2, 5.8, 30.6), 0.045, 0.04, ferro);
+    const alA = new THREE.Sprite(macchia('#FFC27A', 0.85)); alA.position.set(30.1, 5.7, 30.7); alA.scale.set(2.4, 2.4, 1); scene.add(alA);
+    const LA = new THREE.PointLight('#FFB466', 9, 16, 1.2); LA.position.set(30, 5.4, 31); scene.add(LA);
+    const pozA = add(fuori, new THREE.PlaneGeometry(9, 9), macchia('#FFAE5C', 0.28), V(29.5, 0.02, 32)); pozA.rotation.x = -Math.PI / 2;
+    for (const [x, z, ry, col] of [[29.6, 4, 0, '#2A2C30'], [25.4, -4, Math.PI, '#3A3328']]) { const a2 = auto(col); a2.group.position.set(x, 0, z); a2.group.rotation.y = ry; amb.add(a2.group); }
+    // l'asfalto bagnato attorno al rettangolo: pozzanghere lucide (prendono i fari) e gli schizzi delle gocce, anche sul rettangolo (o.schizzi 0..1)
+    // (le pozzanghere a disco sembravano macchie nere: il bagnato lo fa il velo qui sotto)
+    // il velo d'acqua: scuro e lucido (prende i fari e il lampione), con il buco asciutto della macchina e i bordi che sfumano
+    const velo = add(amb, new THREE.PlaneGeometry(18, 12), new THREE.MeshPhongMaterial({ color: '#0A0E15', specular: '#A9BCE0', shininess: 55, transparent: true, opacity: 0.78, depthWrite: false,
+      alphaMap: tex(576, 384, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, w * 0.55); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+        c.filter = 'blur(5px)'; c.fillStyle = '#000'; const pw = (4.1 / 18) * w, ph = (1.85 / 12) * h; c.beginPath(); c.roundRect ? c.roundRect(w / 2 - pw / 2, h / 2 - ph / 2, pw, ph, 14) : c.rect(w / 2 - pw / 2, h / 2 - ph / 2, pw, ph); c.fill(); c.filter = 'none'; }) }), V(AUTO[0] - 0.05, 0.004, AUTO[2])); velo.rotation.x = -Math.PI / 2;
+    const NS = 420, SPL = Array.from({ length: NS }, () => [r(1, 14), r(10.5, 20), r(), r(0.5, 0.9)]);
+    const spl = new THREE.InstancedMesh(new THREE.RingGeometry(0.7, 1, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#B8C6DE', transparent: true, opacity: 0.18, depthWrite: false }), NS); scene.add(spl);
+    const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), pp = V(0, 0, 0), ss = V(1, 1, 1);
+    E3 = { gz, MA, update(t, o) {
+      const ks = M.clamp(o.schizzi ?? 0); spl.visible = ks > 0.01; if (spl.visible) { SPL.forEach(([x, z, f, per], i) => { const k = (t / per + f) % 1; pp.set(x, 0.012, z); ss.setScalar(0.01 + 0.045 * k); spl.setMatrixAt(i, mm.compose(pp, qq, ss)); }); spl.instanceMatrix.needsUpdate = true; spl.material.opacity = 0.16 * ks * (1 - 0.6 * ((t * 1.3) % 1)); }
+      gz.group.visible = !!o.gazzella; if (o.gazzella) { gz.group.position.set(...o.gazzella.pos); gz.group.rotation.y = o.gazzella.yaw ?? 0; const f = M.clamp(o.gazzella.fari ?? 1); fari.forEach((x) => { x.l.intensity = 32 * f; x.l.visible = f > 0.01; x.al.material.opacity = 0.9 * f; }); }
+      else fari.forEach((x) => { x.l.visible = false; });
+      if (o.grigia) { grigia.group.visible = !o.grigia.via; if (o.grigia.pos) grigia.group.position.set(...o.grigia.pos); grigia.group.rotation.y = o.grigia.yaw ?? Math.PI / 2; } else { grigia.group.visible = true; grigia.group.position.set(...AUTO); grigia.group.rotation.y = Math.PI / 2; }
+      const fs = M.clamp((o.grigia && o.grigia.fanali) || 0); stop.forEach((x) => { x.material.opacity = fs; x.visible = fs > 0.01; }); LSt.intensity = 7 * fs;
+      asc.visible = (o.asciutto || 0) > 0.01; asc.material.opacity = M.clamp(o.asciutto || 0);
+      MA.group.visible = !!o.mar; if (o.mar) MA.pose(o.mar);
+    } };
+  }
   ombre(amb, { fa: false, riceve: true }); ombre(K, { fa: false, riceve: false });
 
   // ---------------------------------------------------------------- luci e personaggi
@@ -149,7 +204,7 @@ export function fuoriSet(opz = {}) {
   const tmp = V(0, 0, 0), dir = V(0, 0, 0), cA = new THREE.Color();
   // bacino: { gira: [x, y, z], sposta: [x, y, z] } nella posa di tu / riva = il bacino ruotato e spostato (scavalcare, sporgersi), prima della posa: le braccia «mondo» lo seguono
   const bacino = (X, q) => { const f = X.parti.fianchi, b = q && q.bacino; f.rotation.set(...((b && b.gira) || [0, 0, 0])); f.position.set(...((b && b.sposta) || [0, 0, 0])); };
-  return { scene, camera: cam, bloom: 0, T, R, E, grigia, BL, tel,
+  return { scene, camera: cam, bloom: 0, T, R, E, grigia, BL, tel, E3,
     update(t, u, o = {}) {
       G.lookFrom(cam, o.cam || [WX, FY + 1.6, 0.5], o.look || ZUFFA, o.roll || 0); cam.fov = o.fov || 30; cam.updateProjectionMatrix(); L.segui(cam, o.look || ZUFFA);
       const k = M.clamp(o.cucina ?? 1), dn = o.interno ? 1 : 0;
@@ -163,7 +218,8 @@ export function fuoriSet(opz = {}) {
       grigia.cofano(o.cofano || 0);
       tel.g.visible = M.clamp(o.telTu ?? 0) > 0; tel.g.rotation.z = o.telFuori ? -Math.PI / 2 : 0;          // prima della posa: la mano modellata prende la presa dell'oggetto che si vede
       if (BL) BL.update(t, o); if (colonna) colonna.visible = !o.sezione;
-      if (o.nebbia !== undefined) { const kn = M.clamp(o.nebbia), k2 = M.clamp(o.nebbia - 1); scene.fog.near = 45 + (3 - 45) * kn - 1.4 * k2; scene.fog.far = 120 + (20 - 120) * kn - 9 * k2; }      // (oltre 1: la pioggia fitta che si mangia il palazzo) else { scene.fog.near = 45; scene.fog.far = 120; }      // (episodio 2: il palazzo che sparisce nella pioggia)
+      if (E3) E3.update(t, o);
+      if (o.nebbia !== undefined) { const kn = M.clamp(o.nebbia), k2 = M.clamp(o.nebbia - 1); scene.fog.near = 45 + (3 - 45) * kn - 1.4 * k2; scene.fog.far = 120 + (20 - 120) * kn - 9 * k2; } else { scene.fog.near = 45; scene.fog.far = 120; }      // (episodio 2: il palazzo che sparisce nella pioggia; oltre 1 la pioggia fitta che se lo mangia)
       bacino(T, o.tu); T.pose(o.tu || { pos: [WX, FY, -0.55] }); T.head.visible = !(o.tu && o.tu.senzaTesta);      // senzaTesta: per le soggettive (la camera sta al posto della tua testa)
       const e = o.elena || { pos: [ZUFFA[0] + 0.35, 0, ZUFFA[2]], yaw: -Math.PI / 2 };
       const f = E.parti.fianchi, cade = M.clamp(e.cade || 0), sd = M.clamp(e.sdraiata || 0);      // prima della posa: le braccia «mondo» usano già il corpo ruotato

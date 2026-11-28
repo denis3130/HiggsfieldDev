@@ -164,7 +164,9 @@ Cosa fai? La A: gli passi il telefono, con dentro il video. Oppure la B: gli dic
 (nella mappa era «gli consegni il telefono / dici di averlo perso»: in questo ramo «perso» = caduto dal balcone; il freezer arriva nell'apertura B dell'episodio 3)
 **Parole:** 254
 
-## Episodio 3 — Senza sirene (seconda proposta, 28/11 notte, in attesa dell'ok; ha vinto la B dell'episodio 2: porti il video ai carabinieri)
+## Episodio 3 — Senza sirene (seconda proposta, 28/11 notte; ha vinto la B dell'episodio 2: porti il video ai carabinieri)
+
+**Approvata il 28/11** con «fai tutto subito non mandarmi niente, voglio che si veda meglio l'ambiente circostante però»: prodotta senza anteprime (film in `scripts/bivio/3d/ep3`). Una scelta di regia cambiata facendo le scene: nel beat del medico il maresciallo non cerca il polso sul collo della signora Ada (da ogni lato sembrava una mano che la prende per il mento), le sta accanto a testa bassa e chiama il medico; e lui, alla fine, accende l'accendino accanto alla macchina, non dentro (l'auto non ha l'interno).
 
 **La prima proposta («Ci penso io», qui sotto) l'utente l'ha bocciata con «no bro».** Mia lettura, detta a lui: i carabinieri ti riconsegnavano subito a lui, cioè la B votata si annullava in un minuto (lo stesso difetto della prima versione bocciata dell'episodio 2); e metà episodio era un monologo seduto in una stanza.
 

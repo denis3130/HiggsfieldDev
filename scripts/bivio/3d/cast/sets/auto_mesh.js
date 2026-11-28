@@ -130,6 +130,33 @@ function tele() {
   return (TELE = { det, sf, razze });
 }
 
+// ---- la livrea dei carabinieri (episodio 3): la striscia rossa lungo i fianchi e «CARABINIERI» in bianco sulle porte, dipinti come il resto,
+// dalla posizione vera di ogni punto (la scritta si legge da sinistra a destra su tutti e due i fianchi)
+let LIVREA = null;
+function livrea() {
+  if (LIVREA) return LIVREA;
+  const D = dati(), TW = 2048, TH = 1024, cv = document.createElement('canvas'); cv.width = TW; cv.height = TH;
+  const cx = cv.getContext('2d'), id = cx.createImageData(TW, TH), { P, NS } = D;
+  const sc = document.createElement('canvas'); sc.width = 1100; sc.height = 130; const st = sc.getContext('2d');
+  st.fillStyle = '#fff'; st.font = '800 118px Display'; st.textAlign = 'center'; st.textBaseline = 'middle'; st.fillText('CARABINIERI', 550, 70);
+  const sd = st.getImageData(0, 0, 1100, 130).data, Z0 = -0.58, Z1 = 0.66, Y0 = 0.655, Y1 = 0.79;
+  for (let py = 0; py < TH; py++) for (let px = 0; px < TW; px++) {
+    const fi = (px / (TW - 1)) * (NS - 1), fj = (py / (TH - 1)) * (NJ - 1), i = Math.min(NS - 2, Math.floor(fi)), j = Math.min(NJ - 2, Math.floor(fj)), a = fi - i, b = fj - j;
+    const q = (ii, jj, k) => P[(ii * NJ + jj) * 3 + k], bl = (k) => (q(i, j, k) * (1 - a) + q(i + 1, j, k) * a) * (1 - b) + (q(i, j + 1, k) * (1 - a) + q(i + 1, j + 1, k) * a) * b;
+    const x = bl(0), y = bl(1), z = bl(2), ax = Math.abs(x), w = WB * pianta(z), o = (py * TW + px) * 4;
+    if (y > YBELT + 0.02 || ax < w * 0.8) continue;                                             // solo sui fianchi della scocca
+    let c = null, al = 255;
+    if (y > 0.565 && y < 0.625 && Math.abs(z) < L * 0.93) c = [178, 30, 34];                     // la striscia rossa
+    else if (y > Y0 && y < Y1 && z > Z0 && z < Z1) {                                              // la scritta
+      const u = x < 0 ? (z - Z0) / (Z1 - Z0) : (Z1 - z) / (Z1 - Z0), v = (Y1 - y) / (Y1 - Y0);
+      const sx = Math.min(1099, Math.max(0, Math.round(u * 1099))), sy = Math.min(129, Math.max(0, Math.round(v * 129))), A = sd[(sy * 1100 + sx) * 4 + 3];
+      if (A > 20) { c = [238, 240, 244]; al = A; }
+    }
+    if (c) { id.data[o] = c[0]; id.data[o + 1] = c[1]; id.data[o + 2] = c[2]; id.data[o + 3] = al; }
+  }
+  cx.putImageData(id, 0, 0); return (LIVREA = cv);
+}
+
 const CARB = new Map();
 function pelle(colore) {                                                                        // la texture della carrozzeria di un colore
   if (CARB.has(colore)) return CARB.get(colore);
@@ -138,19 +165,40 @@ function pelle(colore) {                                                        
 }
 // un punto sulla pelle del cofano del bagagliaio aperto di k (0..1): quanto dietro la cerniera (metri lungo il cofano) e quanto di lato (x).
 // In coordinate dell'auto. Serve alle scene per appoggiarci le mani.
+function pelleCarabinieri(colore) {
+  const k = colore + '|cc'; if (CARB.has(k)) return CARB.get(k);
+  const base = pelle(colore).image, liv = livrea(), t = tex(base.width, base.height, (c) => { c.drawImage(base, 0, 0); c.drawImage(liv, 0, 0); });
+  CARB.set(k, t); return t;
+}
+const add2 = (p, geo, m, pos) => { const o = new THREE.Mesh(geo, m); o.position.set(...pos); p.add(o); return o; };
 export function suCofano(k, dietro, lato = 0, sopra = 0) {
   const D = dati(), th = APRE * M.clamp(k), yr = (D.yDietro - D.yCern) * (dietro / (ZC0 - ZC1)), y0 = yr + sopra, z0 = -dietro;
   return [lato, D.yCern + y0 * Math.cos(th) - z0 * Math.sin(th), ZC0 + y0 * Math.sin(th) + z0 * Math.cos(th)];
 }
 
-export function auto(colore = '#8C9096') {
-  const D = dati(), g = new THREE.Group(), carr = mat(0xffffff, { map: pelle(colore) });
+export function auto(colore = '#8C9096', opz = {}) {
+  const D = dati(), g = new THREE.Group(), carr = mat(0xffffff, { map: opz.livrea ? pelleCarabinieri(colore) : pelle(colore) });
   g.add(new THREE.Mesh(D.scocca, carr));
   const dentroCof = mat('#3B3F47'), perno = new THREE.Group(); perno.position.copy(D.perno); g.add(perno);
   const cof = new THREE.Mesh(D.cofano, carr); perno.add(cof);
   const vano = new THREE.Mesh(D.vano, mat('#30333A', { side: THREE.DoubleSide })); g.add(vano);
   const { razze } = tele(), gommaM = mat('#131418'), cerM = [mat('#1B1D22'), mat(0xffffff, { map: razze }), mat(0xffffff, { map: razze })];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const r = new THREE.Group(); r.position.set(sx * 0.795, RR, sz * ZR); r.rotation.z = Math.PI / 2; g.add(r); r.add(new THREE.Mesh(D.gomma, gommaM), new THREE.Mesh(D.cerchio, cerM)); }
+  // il lampeggiante sul tetto (opz.livrea): una barra tonda unica, blu scuro da spento; .lampeggia(k) la accende
+  let barra = null;
+  if (opz.livrea) { const yt = tetto(-0.2) + 0.065; barra = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.92, 8, 20), new THREE.MeshPhongMaterial({ color: '#16224A', emissive: '#000000', specular: '#9FB6FF', shininess: 90 }));
+    barra.rotation.z = Math.PI / 2; barra.scale.set(1, 1, 0.75); barra.position.set(0, yt, -0.2); g.add(barra);
+    add2(g, new THREE.BoxGeometry(1.02, 0.03, 0.12), mat('#111318'), [0, yt - 0.05, -0.2]); }
   ombre(g, { fa: true, riceve: false }); vano.castShadow = false; vano.receiveShadow = true;
-  return { group: g, vano, cofano(k) { perno.rotation.x = APRE * M.clamp(k); }, suCofano };
+  return { group: g, vano, cofano(k) { perno.rotation.x = APRE * M.clamp(k); }, suCofano, barra, lampeggia(k) { if (barra) barra.material.emissive.setRGB(0.1 * k, 0.25 * k, 1.0 * k); } };
 }
+
+// la targa scritta (episodio 3): una piastrina con le lettere vere sopra la targa dipinta, dietro (z = -2,158 nel verso dell'auto), y 0,43-0,56
+export function targa(g, testo = 'ER 527KD') {
+  const t = tex(512, 112, (c, w, h) => { c.fillStyle = '#ECECE6'; c.fillRect(0, 0, w, h); c.fillStyle = '#1F3F9A'; c.fillRect(0, 0, 58, h); c.fillRect(w - 58, 0, 58, h);
+    c.fillStyle = '#F2D24A'; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; c.beginPath(); c.arc(29 + Math.cos(a) * 16, 40 + Math.sin(a) * 16, 2.4, 0, 7); c.fill(); }
+    c.fillStyle = '#fff'; c.font = '700 26px Display'; c.textAlign = 'center'; c.fillText('I', 29, 98);
+    c.fillStyle = '#111'; c.font = '700 84px Display'; c.textBaseline = 'middle'; c.fillText(testo, w / 2, h / 2 + 4); c.strokeStyle = '#222'; c.lineWidth = 4; c.strokeRect(2, 2, w - 4, h - 4); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.11), new THREE.MeshLambertMaterial({ map: t })); m.position.set(0, 0.497, -2.162); m.rotation.y = Math.PI; g.add(m); return m;
+}
+

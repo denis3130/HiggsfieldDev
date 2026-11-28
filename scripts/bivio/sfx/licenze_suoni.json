@@ -306,5 +306,68 @@
   "licenza": "CC0 1.0",
   "pagina": "https://freesound.org/people/ralph.whitehead/sounds/565708",
   "nota": "la corsa fuori sotto la pioggia (da 3 s)"
+ },
+ "accendino.mp3": {
+  "titolo": "Zippo Lighter",
+  "autore": "thedogryan420",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/thedogryan420/sounds/146064",
+  "nota": "da 1,25 s per 2,4 s: lo sportellino che si apre (0,12 s) e la rotella con la fiamma (1,8 s). episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "accendino_apre.mp3": {
+  "titolo": "Zippo Lighter 2 - Opening",
+  "autore": "zmobie",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/zmobie/sounds/319803",
+  "nota": "episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "auto_arriva.mp3": {
+  "titolo": "Car Arriving and Parking (drive up, short idle, and engine off)",
+  "autore": "ahriik",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/ahriik/sounds/508901",
+  "nota": "la gazzella che arriva. episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "auto_passa.mp3": {
+  "titolo": "Passing Car (Wet road)",
+  "autore": "Breviceps",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/Breviceps/sounds/462862",
+  "nota": "le gomme sull'asfalto bagnato. episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "sportello.mp3": {
+  "titolo": "Car door closing; sudden_1-2.aif",
+  "autore": "domrodrig",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/domrodrig/sounds/119068",
+  "nota": "il colpo a 0,6 s. episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "neon.mp3": {
+  "titolo": "neon sign buzz hum frizzy mono1.flac",
+  "autore": "kyles",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/kyles/sounds/637727",
+  "nota": "i primi 32 s: i neon della caserma. episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "tastiera.mp3": {
+  "titolo": "Keyboard Typing",
+  "autore": "fennelliott",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/fennelliott/sounds/379418",
+  "nota": "i primi 6,5 s: il maresciallo che cerca la targa. episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "ponte_pioggia.mp3": {
+  "titolo": "FIELD_LA Rain_Park_Under stone bridge_02.wav",
+  "autore": "WilliamJMeyer",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/WilliamJMeyer/sounds/467172",
+  "nota": "da 8 s: la pioggia sotto il ponte. episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
+ },
+ "fiume.mp3": {
+  "titolo": "Water_Lapping_River.wav",
+  "autore": "ceich93",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/ceich93/sounds/318064",
+  "nota": "i primi 40 s: il fiume sotto il ponte. episodio 3 de «Il testimone» («Senza sirene», 28/11; trovato con cerca_suoni.py su Openverse, filtro CC0)"
  }
 }
