@@ -20,6 +20,13 @@ Obiettivo: qualità da cinema. Chi scorre deve fermarsi nei primi 2 secondi e vo
   Le storie già scritte (comprese le puntate dalla 2 alla 8 de «Il testimone») si ripassano con queste due regole prima di produrre ogni episodio.
 - Ritmo del reel: racconto continuo, circa 3 parole al secondo, con la voce nuova 2 «più chiara» (l'unica scelta dall'utente).
   Ogni episodio pubblicato ha circa 330 parole in tutto, bivio compreso.
+- **La linea della voce «a onde»** (28/11: l'utente ha mandato uno screen con «Tonal» e «Great Rhythm», una linea a onde con due puntini in fondo
+  a ogni onda, e ha scritto «vorrei che la linea vocale di Luc seguisse questo screen»). Ogni frase breve è un'onda: la voce sale e scende; in fondo a
+  ogni onda una pausa breve e regolare. Luc su Higgsfield non ha comandi di espressività: l'onda si ottiene dal testo che gli si manda, spezzato in
+  frasi brevi, una per riga con una riga vuota in mezzo, e i puntini «…» dove una frase lunga deve respirare (es. «La macchina è intestata… a un
+  poliziotto.» / «Adesso ha un nome.» / «Dario Riva.»). Le parole restano quelle approvate. Esempio intero: `data/horror/il_testimone/ep3/testo_voce_onde.txt`.
+  Provato il 28/11 (versione 3 di tre, 0,45 crediti) e voluto dall'utente su tutto l'episodio 3 («ok vai rifai l'ep con sto coso»): da qui in poi la
+  narrazione di ogni episodio si manda a Luc così. Con questo modo di leggere Luc va a circa 2,2 parole al secondo mentre parla.
 
 ## 2. Immagini: si deve vedere ogni cosa
 - Ogni battuta del narratore ha la sua inquadratura, e l'inquadratura mostra esattamente quello che la voce dice

@@ -620,6 +620,26 @@ dell'episodio 2, le altre nuove: 2,55 crediti), film in `ep3/film.js` (27 inquad
   faccia. Ora un tremito lento (`M.noise1(t * 6)`): la vibrazione la fanno il suono e lo schermo disegnato. Rifatto il pezzo tra i fotogrammi
   chiave 1651 e 1803 (`--range 55.033333333:60.1`, 3 minuti) e incastrato senza ricomprimere. Finale: 1 min 49 s, -14,8 LUFS, picco -2,7 dB.
 
+## La voce «a onde» (28/11): «vorrei che la linea vocale di Luc seguisse questo screen»
+
+L'utente ha mandato uno screen di un video sul parlare in camera: «Tonal» e «Great Rhythm», una linea a onde con due puntini in fondo a ogni onda e un
+cursore blu. Lettura detta a lui: ogni frase breve sale e scende, poi una pausa breve e sempre uguale. Misurato Luc nell'episodio 3: il tono si muove
+(circa 8 semitoni a riga) ma fa un'onda sola per riga e nelle righe lunghe resta piatto; le pause dopo i punti andavano da 0,2 a 6 s.
+
+- **La prova** (`prova_voce_onde/linea_del_tono.py`): le righe 2-3 dell'episodio 3 in tre versioni, una dopo l'altra, con la linea del tono
+  disegnata come nello screen (un'onda per frase, puntini nelle pause vere di almeno 0,25 s, cursore che scorre): com'è adesso; solo il ritmo
+  (la stessa registrazione con tutte le pause a 0,5 s, gratis); Luc che rilegge il testo spezzato (0,45 crediti). Il tono lo misura un YIN fatto a
+  mano con numpy (finestre da 40 ms); la linea è lisciata frase per frase, attraverso le consonanti, senza i salti d'ottava.
+- **Su Higgsfield** `text2speech_v2` ha solo motore, tipo di voce e voce: niente stabilità o espressività. L'onda si ottiene dal testo: frasi
+  brevi una per riga con una riga vuota in mezzo, i puntini dove la frase deve respirare. Così Luc va a circa 2,2 parole al secondo (prima 2,75).
+- **Cambiare la voce senza rifare il video** (`rimetti_voce.py`, l'utente: «non metterci un'ora basta che rimuovi la vecchia voce e rimetti quella
+  nuova»). Sottotitoli, bocche e stacchi sono già nei fotogrammi, legati ai tempi della voce vecchia: ogni frase nuova (dal punto al punto) parte
+  dove partiva la vecchia; se c'è spazio resta alla sua velocità, se no si accorcia con rubberband (motore R3, mai sotto 0,62; nell'episodio 3
+  al massimo x1,40 su «Chiama la signora Ada», quasi tutte a x1,00). Inizio e fine veri di ogni frase si misurano sul suono (Whisper mette le
+  pause dentro le parole: «Il» durava un secondo). Poi `mix.py` col video già reso: in tutto una ventina di minuti.
+- Trovato: Whisper sul file intero non ha sentito «bagnato» (riga 5); sul pezzo da solo sì, con probabilità 0,98: la parola c'è. Un taglio che
+  comincia prima dello zero del file (`int((0 - 0,03) · SR)`) è un indice negativo e numpy prende la fine dell'array: il pezzo esce vuoto (`max(0, …)`).
+
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
 - La musica la sceglie l'utente. Se non ne manda una sua, gli si propongono tre brani veri e gratuiti (CC0), montati sotto lo stesso pezzo

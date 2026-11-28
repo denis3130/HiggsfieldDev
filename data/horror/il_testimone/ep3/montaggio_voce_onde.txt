@@ -1,0 +1,29 @@
+r2   vecchia   2.64-  5.96  nuova   2.64-  6.46  ritardo +0.00  coda +0.50  velocità x1.00  «Mezza targa basta», dice il maresciallo.
+r3   vecchia   6.92-  9.76  nuova   6.92- 10.26  ritardo +0.00  coda +0.50  velocità x1.19  La macchina è intestata a un poliziotto.
+r3   vecchia   9.98- 12.74  nuova  10.47- 13.47  ritardo +0.49  coda +0.73  velocità x1.08  Adesso ha un nome: Dario Riva.
+r4   vecchia  14.02- 15.28  nuova  14.02- 15.61  ritardo +0.00  coda +0.33  velocità x1.00  «Andiamo», dice.
+r4   vecchia  15.88- 17.00  nuova  15.88- 16.92  ritardo +0.00  coda -0.08  velocità x1.00  «Senza sirene.
+r4   vecchia  17.32- 19.06  nuova  17.32- 19.79  ritardo +0.00  coda +0.73  velocità x1.20  Non deve sentirci arrivare.»
+r5   vecchia  24.98- 27.92  nuova  24.98- 28.25  ritardo +0.00  coda +0.33  velocità x1.00  Sull'asfalto bagnato c'è un rettangolo asciu
+r5   vecchia  28.36- 29.66  nuova  28.46- 30.39  ritardo +0.10  coda +0.73  velocità x1.08  È andato via da un minuto.
+r6   vecchia  34.54- 36.10  nuova  34.54- 36.04  ritardo +0.00  coda -0.06  velocità x1.00  Il pendolo batte ancora.
+r6   vecchia  36.66- 39.00  nuova  36.66- 39.27  ritardo +0.00  coda +0.27  velocità x1.00  Il cuore della signora Ada no.
+r7   vecchia  41.02- 44.38  nuova  41.02- 44.96  ritardo +0.00  coda +0.58  velocità x1.00  Sul tavolino, la scatola delle sue pastiglie
+r8   vecchia  45.56- 47.64  nuova  45.56- 47.60  ritardo +0.00  coda -0.04  velocità x1.00  «Un malore», dirà il medico.
+r8   vecchia  47.96- 49.78  nuova  47.96- 49.76  ritardo +0.00  coda -0.02  velocità x1.00  «A ottant'anni succede.»
+r9   vecchia  50.78- 52.52  nuova  50.78- 53.19  ritardo +0.00  coda +0.67  velocità x1.00  L'hai lasciata sola con lui.
+r10  vecchia  55.34- 56.66  nuova  55.34- 57.08  ritardo +0.00  coda +0.42  velocità x1.00  Il telefono vibra.
+r10  vecchia  56.92- 58.00  nuova  57.29- 58.73  ritardo +0.37  coda +0.73  velocità x1.40  Chiama la signora Ada.
+r11  vecchia  60.30- 62.92  nuova  60.30- 63.23  ritardo +0.00  coda +0.31  velocità x1.00  «Mi dispiace per la signora», dice lui.
+r11  vecchia  63.44- 64.78  nuova  63.44- 64.14  ritardo +0.00  coda -0.64  velocità x1.00  «Il cuore.»
+r12  vecchia  65.48- 66.74  nuova  65.48- 66.81  ritardo +0.00  coda +0.07  velocità x1.00  «Lei vuole la macchina.
+r12  vecchia  67.00- 68.40  nuova  67.02- 69.02  ritardo +0.02  coda +0.62  velocità x1.00  Io le dico dove sta.»
+r13  vecchia  69.40- 70.48  nuova  69.40- 70.38  ritardo +0.00  coda -0.10  velocità x1.00  «Ma viene da solo.
+r13  vecchia  70.84- 73.52  nuova  70.84- 73.72  ritardo +0.00  coda +0.20  velocità x1.00  Se vedo un lampeggiante, la macchina brucia.
+r13  vecchia  73.90- 75.00  nuova  73.93- 75.17  ritardo +0.03  coda +0.17  velocità x1.00  Con la ragazza dentro.»
+r14  vecchia  76.54- 78.64  nuova  76.54- 78.46  ritardo +0.00  coda -0.18  velocità x1.00  Un colpevole gli serve ancora.
+r14  vecchia  78.88- 80.18  nuova  78.88- 79.69  ritardo +0.00  coda -0.49  velocità x1.00  Anche morto.
+r16  vecchia  85.65- 89.43  nuova  85.65- 89.50  ritardo +0.00  coda +0.07  velocità x1.00  La A: vai da solo, e forse non torni.
+r17  vecchia  89.91- 93.61  nuova  89.91- 93.72  ritardo +0.00  coda +0.11  velocità x1.23  Oppure la B: lo dici al maresciallo, e la pr
+picco 1.00
+scritto /tmp/claude-0/-home-user-HiggsfieldDev/368c82ce-0008-5df1-a10b-0a4a69dda6d7/scratchpad/voce_ep3_onde/vo_onde.wav 108.59 s
