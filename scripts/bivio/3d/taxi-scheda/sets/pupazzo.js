@@ -22,12 +22,18 @@ async function geometria(nome) {
 }
 
 // ---------------------------------------------------------------- materiali
-let GRAD = null;
+let GRAD = null, GRADV = [70, 120, 170, 215, 255];
 function gradini() {
   if (GRAD) return GRAD;
-  const d = new Uint8Array([70, 120, 170, 215, 255].flatMap((v) => [v, v, v, 255]));
+  const d = new Uint8Array(GRADV.flatMap((v) => [v, v, v, 255]));
   GRAD = new THREE.DataTexture(d, 5, 1, THREE.RGBAFormat); GRAD.minFilter = GRAD.magFilter = THREE.LinearFilter; GRAD.needsUpdate = true;
   return GRAD;
+}
+// i gradini dell'ombreggiatura (5 valori 0-255; i primi due sono il lato in ombra): la scheda usa quelli chiari, l'episodio di notte
+// quelli scuri. Va chiamata prima di creare i materiali, o cambia anche quelli già fatti.
+export function impostaGradini(v) {
+  GRADV = v; if (!GRAD) return;
+  const d = GRAD.image.data; v.forEach((x, i) => { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = x; }); GRAD.needsUpdate = true;
 }
 export function toon(colore, map = null) {
   return new THREE.MeshToonMaterial({ color: new THREE.Color(colore), gradientMap: gradini(), map });
@@ -57,14 +63,16 @@ export function disegnaFaccia(c, f) {
     switch (f.occhi) {
       case 'felici': c.beginPath(); c.arc(x, y + r * 0.6, r * 1.15, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); break;
       case 'chiusi': c.beginPath(); c.moveTo(x - r * 1.1, y); c.lineTo(x + r * 1.1, y); c.stroke(); break;
-      case 'piccoli': c.beginPath(); c.arc(x, y, r * 0.55, 0, 7); c.fill(); break;
+      case 'piccoli': c.beginPath(); c.arc(x + (f.guarda ? f.guarda[0] : 0) * r * 0.6, y + (f.guarda ? f.guarda[1] : 0) * r * 0.5, r * 0.55, 0, 7); c.fill(); break;
       case 'spalancati':
         c.fillStyle = '#FBFBF8'; c.beginPath(); c.arc(x, y, r * 1.55, 0, 7); c.fill(); c.lineWidth = L * 0.8; c.stroke();
-        c.fillStyle = nero; c.beginPath(); c.arc(x + s * r * 0.1, y + r * 0.1, r * 0.5, 0, 7); c.fill(); break;
+        c.fillStyle = nero; c.beginPath(); c.arc(x + s * r * 0.1 + (f.guarda ? f.guarda[0] : 0) * r * 0.8, y + r * 0.1 + (f.guarda ? f.guarda[1] : 0) * r * 0.6, r * 0.5, 0, 7); c.fill(); break;
       case 'x': for (const k of [1, -1]) { c.beginPath(); c.moveTo(x - r, y - k * r); c.lineTo(x + r, y + k * r); c.stroke(); } break;
-      default:
-        c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-        c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.3, 0, 7); c.fill();
+      default: {
+        const gx = (f.guarda ? f.guarda[0] : 0) * r * 0.9, gy = (f.guarda ? f.guarda[1] : 0) * r * 0.7;
+        c.beginPath(); c.arc(x + gx, y + gy, r, 0, 7); c.fill();
+        c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(x + gx - r * 0.35, y + gy - r * 0.38, r * 0.3, 0, 7); c.fill();
+      }
     }
     if (f.sopracciglia) {
       const [bx, by] = px(s * (f.distanza ?? 0.34), (f.altezza ?? -0.08) - (f.soprH ?? 0.22)); const w = r * 1.35;
@@ -109,7 +117,7 @@ export function disegnaFaccia(c, f) {
     c.lineWidth = 6; for (const t of [0.25, 0.5, 0.75]) { const yy = y - 50 + t * 135, xx = x - 10 + t * 28; c.beginPath(); c.moveTo(xx - 16, yy - 4); c.lineTo(xx + 16, yy + 4); c.stroke(); } }
   if (f.occhiali) { c.strokeStyle = '#2B2A2E'; c.lineWidth = 9; for (const s of [-1, 1]) { const [x, y] = px(s * (f.distanza ?? 0.34), f.altezza ?? -0.08); c.beginPath(); c.arc(x, y, 70, 0, 7); c.stroke(); }
     const [x1, y1] = px(-0.12, f.altezza ?? -0.08), [x2] = px(0.12, 0); c.beginPath(); c.moveTo(x1 + 6, y1 - 6); c.quadraticCurveTo((x1 + x2) / 2, y1 - 22, x2 - 6, y1 - 6); c.stroke(); }
-  if (f.goccia) { const [x, y] = px(0.62, -0.42); c.fillStyle = '#6EC3F0'; c.strokeStyle = nero; c.lineWidth = 7; c.beginPath(); c.moveTo(x, y - 46); c.quadraticCurveTo(x + 34, y + 6, x, y + 22); c.quadraticCurveTo(x - 34, y + 6, x, y - 46); c.fill(); c.stroke(); }
+  if (f.goccia) { const [x, y] = px(0.55, -0.4); c.fillStyle = '#6EC3F0'; c.strokeStyle = nero; c.lineWidth = 9; c.beginPath(); c.moveTo(x, y - 74); c.quadraticCurveTo(x + 54, y + 10, x, y + 36); c.quadraticCurveTo(x - 54, y + 10, x, y - 74); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.ellipse(x - 14, y - 4, 8, 14, -0.3, 0, 7); c.fill(); }
   if (f.guance) { c.fillStyle = 'rgba(232,110,120,0.35)'; for (const s of [-1, 1]) { const [x, y] = px(s * 0.55, 0.16); c.beginPath(); c.ellipse(x, y, 52, 26, 0, 0, 7); c.fill(); } }
 }
 
@@ -130,12 +138,23 @@ function stecco(punti, r) {
 }
 
 // ---------------------------------------------------------------- il pupazzo
+// posa(o):
+//   o.faccia = {...}            la faccia (si aggiunge a quella di partenza)
+//   o.testa = [x, y, z]         rotazione della testa (radianti)
+//   o.braccia = { S|D: { gomito: [dx,dy,dz], mano: [dx,dy,dz], giro, forma } }   in metri dalla spalla (lato S = x negativo, dx verso fuori)
+//               forma = aperta | pugno | indice | artiglio | presa
+//   o.gambe = { S|D: { ginocchio: [x,y,z], piede: [x,y,z] } }  (solo gambe a stecchino) in metri nel pupazzo; la scarpa segue il piede
+//   o.seduto = true             da seduto: cosce in avanti, stinchi giù (la seduta è all'altezza S.seduto.fondo)
+//   o.chino = [x, z]            il busto si piega in avanti / di lato (radianti, perno sulle anche)
+const FORME = ['aperta', 'pugno', 'indice', 'artiglio', 'presa'];
 export async function pupazzo(nome) {
   const D = await dati(), S = D.scheletri[nome];
   const g = new THREE.Group(); g.name = nome;
+  const busto = new THREE.Group(); busto.position.y = S.seduto.fondo + 0.04; g.add(busto);      // perno del busto: le anche
+  const sopra = new THREE.Group(); sopra.position.y = -busto.position.y; busto.add(sopra);
   const R = S.R, big = nome === 'enorme', sp = big ? 0.0075 : 0.0042;
   // testa
-  const testa = new THREE.Group(); testa.position.set(...S.testa); g.add(testa);
+  const testa = new THREE.Group(); testa.position.set(...S.testa); sopra.add(testa);
   const geoT = new THREE.SphereGeometry(R, 72, 54); geoT.scale(1, 1.03, 1);
   const corpoT = conContorno(geoT, toon(S.pelle), R * 0.04); corpoT.children[0].receiveShadow = false; testa.add(corpoT);
   const tela = document.createElement('canvas'); tela.width = tela.height = TELA; const ctx = tela.getContext('2d');
@@ -146,48 +165,83 @@ export async function pupazzo(nome) {
   let facciaOra = '';
   const faccia = (f) => { const k = JSON.stringify(f); if (k === facciaOra) return; facciaOra = k; disegnaFaccia(ctx, f); tex.needsUpdate = true; };
   faccia(FACCE[nome]);
-  // capelli, vestiti, scarpe (sono già al loro posto nello spazio del personaggio; i capelli li porto nello spazio della testa)
+  // capelli, vestiti, scarpe (già al loro posto nello spazio del personaggio; i capelli li porto nello spazio della testa)
+  const pezzi = {}; let coloreMaglia = '#888';
   for (const pz of S.pezzi) {
     const info = D.pezzi[pz], geo = await geometria(pz);
     let mat = toon(info.colore);
     if (info.fantasia === 'hawaii') mat = toon('#FFFFFF', fantasiaHawaii());
+    if (pz.endsWith('_maglia')) coloreMaglia = info.colore;
     const m = conContorno(geo, mat, pz.includes('capelli') || pz.includes('cappello') ? sp * 0.9 : sp);
+    pezzi[pz.slice(nome.length + 1)] = m;
     if (pz.includes('capelli') || pz.includes('cappello')) { m.position.set(-S.testa[0], -S.testa[1], -S.testa[2]); testa.add(m); }
+    else if (pz.endsWith('_maglia')) sopra.add(m);
     else g.add(m);
   }
-  // mani
-  const geoM = await geometria(big ? 'manona' : 'mano');
+  const sedutoGeo = await geometria(nome + '_seduto');
+  pezzi.seduto = conContorno(sedutoGeo, toon(D.pezzi[nome + '_seduto'].colore), sp); pezzi.seduto.visible = false; g.add(pezzi.seduto);
+  // mani: una geometria per forma
+  const geoM = {}; for (const f of FORME) geoM[f] = await geometria((big ? 'manona' : 'mano') + (f === 'aperta' ? '' : '_' + f));
   const mani = {};
-  for (const lato of ['S', 'D']) { const m = conContorno(geoM, toon(S.pelle), sp * (big ? 1.0 : 0.7)); m.children[0].castShadow = big; g.add(m); mani[lato] = m; }
+  for (const lato of ['S', 'D']) { const m = conContorno(geoM.aperta, toon(S.pelle), sp * (big ? 1.0 : 0.7)); m.children[0].castShadow = big; sopra.add(m); mani[lato] = m; }
+  const forma = (lato, f) => { const m = mani[lato]; const gg = geoM[f] || geoM.aperta; m.children[0].geometry = gg; m.children[1].geometry = gg; };
   const nero = new THREE.MeshBasicMaterial({ color: NERO });
-  const stecchi = new THREE.Group(); g.add(stecchi);
+  const stecchi = new THREE.Group(); sopra.add(stecchi);
+  const gambe = new THREE.Group(); g.add(gambe);
+  const matManica = toon(coloreMaglia);
   const rS = big ? 0.012 : 0.0095;
-  // posa: braccia = { S: {gomito:[dx,dy,dz], mano:[dx,dy,dz], giro}, D: {...} } in metri rispetto alla spalla (lato S = x negativo)
+  const scarpaRiposo = {};
+  for (const lato of ['S', 'D']) if (pezzi['scarpa' + lato]) scarpaRiposo[lato] = pezzi['scarpa' + lato].position.clone();
   function posa(o = {}) {
-    if (o.faccia) faccia({ ...FACCE[nome], ...o.faccia });
-    if (o.testa) testa.rotation.set(o.testa[0] || 0, o.testa[1] || 0, o.testa[2] || 0);
-    stecchi.clear();
+    if (o.faccia) faccia({ ...FACCE[nome], ...o.faccia }); else faccia(FACCE[nome]);
+    testa.rotation.set(...(o.testa || [0, 0, 0]));
+    busto.rotation.set((o.chino && o.chino[0]) || 0, 0, (o.chino && o.chino[1]) || 0);
+    for (const c of [...stecchi.children, ...gambe.children]) c.geometry.dispose();
+    stecchi.clear(); gambe.clear();
     for (const [lato, s] of [['S', -1], ['D', 1]]) {
       const sp0 = [s * S.braccio[0], S.braccio[1], S.braccio[2]];
       const b = (o.braccia && o.braccia[lato]) || {};
-      const gom = b.gomito || [0.02, -0.1, 0.01], man = b.mano || [0.015, -0.2, 0.03];
+      const rip = S.riposo || { gomito: [0.02, -0.1, 0.01], mano: [0.015, -0.2, 0.03] };
+      const gom = b.gomito || rip.gomito, man = b.mano || rip.mano;
       const pg = [sp0[0] + s * gom[0], sp0[1] + gom[1], sp0[2] + gom[2]], pm = [sp0[0] + s * man[0], sp0[1] + man[1], sp0[2] + man[2]];
       if (S.maniche === 'corte') stecchi.add(new THREE.Mesh(stecco([sp0, pg, pm], rS), nero));
-      const polso = S.maniche === 'corte' ? pm : sp0;
-      const prima = S.maniche === 'corte' ? pg : [sp0[0], sp0[1] + 0.1, sp0[2] - 0.02];
+      else if (S.maniche === 'tubo') {                                   // la manica della giacca / del cardigan: un tubo che segue il braccio
+        const geo = stecco([[sp0[0] - s * S.rm * 0.4, sp0[1] + S.rm * 0.2, sp0[2]], sp0, pg, pm], S.rm * 0.86);
+        const tubo = conContorno(geo, matManica, sp); stecchi.add(tubo.children[0], tubo.children[1]);
+      }
+      const polso = S.maniche === 'corte' || S.maniche === 'tubo' ? pm : sp0;
+      const prima = S.maniche === 'corte' || S.maniche === 'tubo' ? pg : [sp0[0], sp0[1] + 0.1, sp0[2] - 0.02];
       const m = mani[lato]; m.position.set(...polso);
+      forma(lato, b.forma || 'aperta');
       const giu = new THREE.Vector3(...polso).sub(new THREE.Vector3(...prima)).normalize();
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), giu);
       m.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (b.giro ?? -s * 1.35)));
       m.scale.set(s < 0 ? -1 : 1, 1, 1);
     }
-    if (S.gambe === 'stecco') for (const s of [-1, 1]) {
-      const x = s * S.anca[0], y0 = S.anca[1] + 0.01, y1 = S.caviglia;
-      stecchi.add(new THREE.Mesh(stecco([[x, y0, 0.004], [x, (y0 + y1) / 2, 0.006], [x, y1, 0.008]], rS), nero));
+    // gambe e scarpe
+    const seduto = !!o.seduto, Sd = S.seduto;
+    if (pezzi.sotto) pezzi.sotto.visible = !seduto; pezzi.seduto.visible = seduto;
+    for (const [lato, s] of [['S', -1], ['D', 1]]) {
+      const sc = pezzi['scarpa' + lato]; if (sc) sc.position.copy(scarpaRiposo[lato]);
+      const x = s * S.anca[0];
+      if (seduto) {
+        if (sc) sc.position.z += Sd.coscia;
+        if (S.gambe === 'stecco') gambe.add(new THREE.Mesh(stecco([[x, Sd.ginocchio, Sd.coscia * 0.6], [x, Sd.ginocchio - 0.004, Sd.coscia], [x * 1.02, (Sd.ginocchio + S.caviglia) / 2, Sd.coscia + 0.006], [x * 1.02, S.caviglia, Sd.coscia + 0.01]], rS), nero));
+        continue;
+      }
+      if (S.gambe !== 'stecco') continue;
+      const y0 = S.anca[1] + 0.01, y1 = S.caviglia, gb = o.gambe && o.gambe[lato];
+      if (gb) {
+        const anca = [x, y0, 0.004], gin = gb.ginocchio, pie = gb.piede;
+        gambe.add(new THREE.Mesh(stecco([anca, gin, pie], rS), nero));
+        if (sc) sc.position.add(new THREE.Vector3(pie[0] - x, pie[1] - y1, pie[2] - 0.008));
+      } else gambe.add(new THREE.Mesh(stecco([[x, y0, 0.004], [x, (y0 + y1) / 2, 0.006], [x, y1, 0.008]], rS), nero));
     }
   }
   posa({});
-  return { g, testa, posa, faccia, S };
+  // dove sono, nello spazio del pupazzo, la mano e la testa (dopo la posa): per attaccarci gli oggetti e per le inquadrature
+  const dove = (ob) => { g.updateMatrixWorld(true); return new THREE.Vector3().setFromMatrixPosition(ob.matrixWorld); };
+  return { g, testa, posa, faccia, S, mani, pezzi, busto, dove, occhi: () => dove(testa) };
 }
 
 let HAW = null;

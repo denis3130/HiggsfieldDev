@@ -1,0 +1,213 @@
+{
+ "nota": "L'episodio 1 nell'ordine del film: le righe di Luc e le battute dei personaggi (voci di Higgsfield). Fatto da scripts/bivio/3d/taxi-ep1/voce.py.",
+ "righe": [
+  {
+   "t": "Sei in vacanza con i tuoi due migliori amici.",
+   "chi": "luc"
+  },
+  {
+   "t": "Una sera come le altre chiamate il vostro tassista di fiducia, un signore anziano, e vi fate portare alla fiera.",
+   "chi": "luc"
+  },
+  {
+   "t": "Autoscontri.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ruota panoramica.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il pugno al punching ball.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tiro a segno sulle bottiglie.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il cerchietto che deve entrare nel vaso.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ehi! Like e iscriviti!",
+   "chi": "biondo",
+   "file": [
+    "like_biondo.mp3"
+   ]
+  },
+  {
+   "t": "Si dice che il tempo voli, quando ci si diverte.",
+   "chi": "luc"
+  },
+  {
+   "t": "Infatti si fanno le 4 di notte.",
+   "chi": "luc"
+  },
+  {
+   "t": "Non volete chiamare il vostro tassista: è troppo anziano, vi dispiace svegliarlo.",
+   "chi": "luc"
+  },
+  {
+   "t": "Fuori dalla fiera ci sono parecchi taxi parcheggiati.",
+   "chi": "luc"
+  },
+  {
+   "t": "Uno lo trovate subito.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tassista è simpaticissimo.",
+   "chi": "luc"
+  },
+  {
+   "t": "Sorride.",
+   "chi": "luc"
+  },
+  {
+   "t": "Sorride tanto.",
+   "chi": "luc"
+  },
+  {
+   "t": "Forse troppo.",
+   "chi": "luc"
+  },
+  {
+   "t": "Quanto viene fino a casa nostra?",
+   "chi": "liscio",
+   "file": [
+    "quanto_liscio.mp3"
+   ]
+  },
+  {
+   "t": "Lui ve lo dice sottovoce.",
+   "chi": "luc"
+  },
+  {
+   "t": "bsbsbs…",
+   "chi": "bisbiglio",
+   "file": [
+    "bisbiglio.mp3"
+   ]
+  },
+  {
+   "t": "È praticamente un giro gratis.",
+   "chi": "luc"
+  },
+  {
+   "t": "Mentre aprite le portiere, il tassista si guarda intorno.",
+   "chi": "luc"
+  },
+  {
+   "t": "È agitato.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ma continua a sorridere.",
+   "chi": "luc"
+  },
+  {
+   "t": "Salite felici.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tassametro è spento.",
+   "chi": "luc"
+  },
+  {
+   "t": "Poi qualcuno bussa al finestrino.",
+   "chi": "luc"
+  },
+  {
+   "t": "È un uomo enorme.",
+   "chi": "luc"
+  },
+  {
+   "t": "Porta prima me. Abito lontano. Cinquanta euro.",
+   "chi": "enorme",
+   "file": [
+    "porta_enorme.mp3"
+   ]
+  },
+  {
+   "t": "Per voi è un problema?",
+   "chi": "tassista",
+   "file": [
+    "problema_tassista.mp3"
+   ]
+  },
+  {
+   "t": "Siete stanchi.",
+   "chi": "luc"
+  },
+  {
+   "t": "Siete ingenui.",
+   "chi": "luc"
+  },
+  {
+   "t": "No, no, tranquillo!",
+   "chi": "tutti",
+   "file": [
+    "tranquillo_tu.mp3",
+    "tranquillo_biondo.mp3",
+    "tranquillo_liscio.mp3"
+   ]
+  },
+  {
+   "t": "L'uomo enorme sale dietro, accanto a te.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ti ritrovi schiacciato in mezzo.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ha le mani quasi il triplo delle tue.",
+   "chi": "luc"
+  },
+  {
+   "t": "Pronte ad afferrarti.",
+   "chi": "luc"
+  },
+  {
+   "t": "Partite tranquilli.",
+   "chi": "luc"
+  },
+  {
+   "t": "L'uomo scrive il suo indirizzo sul navigatore: un'ora e quaranta di strada.",
+   "chi": "luc"
+  },
+  {
+   "t": "Pochi secondi dopo passate davanti a casa vostra.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tassista non rallenta.",
+   "chi": "luc"
+  },
+  {
+   "t": "Vi guardate.",
+   "chi": "luc"
+  },
+  {
+   "t": "È una fregatura.",
+   "chi": "luc"
+  },
+  {
+   "t": "Cosa fai?",
+   "chi": "luc"
+  },
+  {
+   "t": "La A: aspetti che porti prima lui.",
+   "chi": "luc"
+  },
+  {
+   "t": "Oppure la B: cerchi di scappare.",
+   "chi": "luc"
+  },
+  {
+   "t": "Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.",
+   "chi": "luc"
+  }
+ ]
+}

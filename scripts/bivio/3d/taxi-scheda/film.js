@@ -34,7 +34,6 @@ async function set() {
   for (const [n, x] of FILA) { P[n] = await pupazzo(n); P[n].g.position.x = x; scene.add(P[n].g); }
   P.biondo.posa({ braccia: { D: { gomito: [0.09, 0.06, 0.03], mano: [0.13, 0.2, 0.05], giro: 0.2 } } });
   P.tu.posa({ braccia: { S: { gomito: [0.05, -0.08, 0.03], mano: [0.11, -0.04, 0.09] } } });
-  P.enorme.posa({ braccia: { S: { gomito: [0.0, 0.0, 0.0], mano: [0.0, 0.0, 0.0] }, D: { gomito: [0.0, 0.0, 0.0], mano: [0.0, 0.0, 0.0] } } });
   return { scene, camera: cam, bloom: 0, update(t) {
     G.R.toneMappingExposure = 1.05;
     if (t < 2) {
