@@ -111,3 +111,8 @@ Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelt
 - Titolo: «nessun titolo».
 - Stile grafico nuovo (non quello del video A usato finora): «Telecamera notturna del taxi»; l'utente carica su Dropbox un video di
   riferimento.
+
+## Stile (29/11)
+Come il video B (`data/horror/VIDEO_B_stile.md`): pupazzetti 3D col corpo a stecchino e la testa tonda con la faccia disegnata, ma di
+notte e più cupo; telecamera notturna solo in qualche inquadratura dentro il taxi; sottotitoli una parola alla volta al centro;
+«Like e iscriviti» a metà detto da un personaggio; battute dette dai personaggi.
