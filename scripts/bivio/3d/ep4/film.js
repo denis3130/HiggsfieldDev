@@ -23,7 +23,7 @@ const w = (n, parola, fine = 0, quale = 0) => { const h = RIGHE[n - 1].filter((x
 function chunks(words, mx = 6) { const out = []; let cur = []; words.forEach((x, i) => { cur.push(x); if (/[.,:;?!…»]$/.test(x[2]) || cur.length >= mx || i === words.length - 1) { out.push(cur); cur = []; } }); return out; }
 const v3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const su = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
-const io = E.inOutSine, sin = Math.sin;
+const io = E.inOutSine, sin = Math.sin, cos = Math.cos;
 const VOC = { a: [0.25, 0], e: [0.75, 0], i: [0.9, 0], o: [-0.2, 1], u: [-0.3, 0.9] };
 // la bocca di chi parla: dal volume della voce (bocca.json) e dalla vocale della parola
 function parla(chi, t, forza = 0.6) {
@@ -61,8 +61,13 @@ const mog = (t, x = {}) => ({ breathe: sin(t * 2.8), blink: battito(t, 29), sad:
 // sopra la maniglia col palmo in su e le dita chiuse nel vuoto). Ora la presa è decisa qui: il polso fuori dalla maniglia, il palmo verso il
 // vassoio, il pollice sopra il bordo e le dita che girano sotto la maniglia; il gomito in fuori e in basso. v = centro del vassoio, yaw = il suo
 const PRESA_BORDO = { indice: { mcp: 38, pip: 46, dip: 24, ab: -2 }, medio: { mcp: 40, pip: 48, dip: 24 }, anulare: { mcp: 42, pip: 50, dip: 26, ab: 3 }, mignolo: { mcp: 44, pip: 52, dip: 26, ab: 6 }, pollice: { ab: 18, fl: 22, roll: 38, mcp: 14, ip: 10 } };
-function vassoioInMano(pos, yaw, dy = 0.92, avanti = 0.3) {
+const PRESA_SOTTO = { indice: { mcp: 16, pip: 14, dip: 6, ab: -2 }, medio: { mcp: 16, pip: 14, dip: 6 }, anulare: { mcp: 18, pip: 16, dip: 8, ab: 3 }, mignolo: { mcp: 20, pip: 18, dip: 8, ab: 6 }, pollice: { ab: 46, fl: 18, roll: 30, mcp: 10, ip: 8 } };
+function vassoioInMano(pos, yaw, dy = 0.92, avanti = 0.3, presa = 'bordo') {
   const fw = [sin(yaw), 0, Math.cos(yaw)], sx = [Math.cos(yaw), 0, -sin(yaw)], c = [pos[0] + fw[0] * avanti, pos[1] + dy, pos[2] + fw[2] * avanti];
+  // (29/11 sera, l'utente sulla scala: «la mano della signora»: vista da sotto la mano sulla maniglia sembrava staccata dal vassoio. In piedi lo regge da
+  //  sotto: i palmi in su sotto i due lati corti, le dita in avanti; per posarlo per terra lo prende per le maniglie: presa 'bordo')
+  if (presa === 'sotto') { const ms = (s) => ({ mondo: [c[0] + s * 0.165 * sx[0] - 0.05 * fw[0], c[1] - 0.022, c[2] + s * 0.165 * sx[2] - 0.05 * fw[2]], ditaM: [-s * 0.5 * sx[0] + 0.85 * fw[0], 0.06, -s * 0.5 * sx[2] + 0.85 * fw[2]],
+    dorsoM: [0, -1, 0], gomitoM: [s * 0.6 * sx[0] - 0.35 * fw[0], -0.75, s * 0.6 * sx[2] - 0.35 * fw[2]], mano: PRESA_SOTTO }); return { v: { pos: c, yaw }, armL: ms(-1), armR: ms(1) }; }
   const man = (s) => ({ mondo: [c[0] + s * 0.278 * sx[0], c[1] + 0.035, c[2] + s * 0.278 * sx[2]], ditaM: [-s * sx[0], -0.5, -s * sx[2]], dorsoM: [s * sx[0], 0.5, s * sx[2]],
     gomitoM: [s * sx[0] * 0.7 - 0.2 * fw[0], -0.7, s * sx[2] * 0.7 - 0.2 * fw[2]], mano: PRESA_BORDO });
   return { v: { pos: c, yaw }, armL: man(-1), armR: man(1) };
@@ -84,32 +89,56 @@ function entra(t, t0, d, fino = 0.62) {
 }
 // ---- il ponte: arrivi a piedi dalla pioggia, ti chini sul baule; lui esce da dietro il pilone col taser
 const TU_BAULE = { pos: [-2.05, 0, 0.55], yaw: PI / 2 + 0.25, lean: 0.32, headPitch: 0.35, ...ANSIA,
-  armL: { mondo: [-1.42, 0.99, 0.2], ditaM: [1, -0.1, -0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, -0.6], mano: 'piatta' }, armR: { mondo: [-1.42, 0.99, 0.72], ditaM: [1, -0.1, 0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, 0.6], mano: 'piatta' } };
+  armL: { mondo: [-1.42, 0.99, 0.72], ditaM: [1, -0.1, 0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, 0.6], mano: 'piatta' }, armR: { mondo: [-1.42, 0.99, 0.2], ditaM: [1, -0.1, -0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, -0.6], mano: 'piatta' } };   // (armL è la destra: guardando +x la destra è a +z; prima erano scambiate e le braccia si incrociavano)
 const TASER = { a: [-0.02, 0.32, 0.44], gomito: [-0.7, -0.6, -0.2], dita: [0.1, 0.05, 1], dorso: [-1, 0, 0.1], mano: 'pugno' };
+const DEBUG_TASER = false;
+// le mani sul paraurti, sotto il bordo del bagagliaio (da dentro non si vedono; armL = la destra, a +z): per «apre» e «taser»
+const PARAURTI = { armL: { mondo: [-1.6, 0.74, 0.74], ditaM: [0.6, -0.8, 0], dorsoM: [-0.8, -0.2, 0], gomitoM: [-0.3, -0.6, 0.6], mano: 'piatta' },
+  armR: { mondo: [-1.6, 0.74, 0.14], ditaM: [0.6, -0.8, 0], dorsoM: [-0.8, -0.2, 0], gomitoM: [-0.3, -0.6, -0.6], mano: 'piatta' } };
 const TASER_GIU = { a: [-0.12, 0.02, 0.2], gomito: [-0.8, -0.6, -0.1], dita: [0.1, -0.3, 1], dorso: [-1, 0, 0.1], mano: 'pugno' };
 
 // ------------------------------------------------------------------ la sequenza delle inquadrature
 function sequenza() {
   const S = [], sc = (t0, f) => S.push({ t0, f });
   const trema = (t, a = 1) => [0.012 * a * M.noise1(t * 1.7, 5), 0.01 * a * M.noise1(t * 2.1, 7), 0];
-  const NERO = rf(1) + 6.15, tB1 = rf(1) + 0.55, tB2 = tB1 + 2.35, tB3 = NERO - 0.75;
+  // (29/11 sera, l'utente: «rendi la parte iniziale più paurosa»: più buio, il neon che sfarfalla; apri il bagagliaio ed è vuoto, solo una scarpa di
+  //  Elena e il sangue; lui è già dietro di te, fermo nel buio; il taser scatta a vuoto e gli illumina la faccia; ti giri… il colpo. 3 s in più)
+  const tB1 = rf(1) + 0.55, tB2 = tB1 + 2.45, tAp = tB2 + 2.3, tVu = tAp + 1.45, tZ = tVu + 1.65, NERO = tZ + 0.74;
+  const BUIO = { ambiente: 0.22, fronte: 0.07, sfarfalla: 1, telefono: 0 };
   // --- «Avete scelto la A.»: la carta votata nell'episodio 3, sul ponte
-  sc(0, () => ({ set: 'N', id: 'scelta', scelta: 1, sfoca: 1, cam: [-2.9, 1.5, 2.6], look: [0.1, 1.25, 0.9], fov: 34, ambiente: 0.36, riva: { pos: [-3.9, 0, -2.9], yaw: 0.6 }, telefono: 0, tu: null }));
-  // --- senza voce: arrivi a piedi, dalla pioggia all'asciutto sotto il ponte; la macchina grigia ferma, nessuno
-  sc(tB1, (t, k, s) => { const va = prog(t, s.t0 - 0.4, s.t1 + 0.35);
-    return { set: 'N', id: 'arrivi', cam: su(v3([-8.6, 1.35, 3.1], [-7.9, 1.4, 2.9], io(k)), trema(t, 0.5), 1), look: [-2.0, 0.95, 0.3], fov: 40, ambiente: 0.4, fronte: 0.16, telefono: 0,
-      riva: { pos: [-4.1, 0, -3.1], yaw: 0.6 }, tu: { pos: [lerp(-6.4, -2.6, va), 0, lerp(1.05, 0.62, va)], yaw: PI / 2 - 0.08, lean: 0.06, headPitch: 0.12, breathe: sin(t * 4), blink: battito(t, 7), ...ANSIA, gambe: cammina(va, 21, 0.32),
-        armL: { a: [-0.2, -0.02, 0.06 + 0.07 * sin(va * 21)], mano: 'rilassata' }, armR: { a: [0.2, -0.02, 0.06 - 0.07 * sin(va * 21)], mano: 'rilassata' } } }; });
-  // (ti chini sul baule; dietro, il pubblico lo vede uscire da dietro il pilone e venirti alle spalle col taser in mano. Tu no.)
-  sc(tB2, (t, k, s) => { const fe = io(prog(t, s.t0, s.t0 + 0.7)), vr = io(prog(t, s.t0 + 0.6, s.t1 + 0.1));
-    return { set: 'N', id: 'baule', cam: v3([0.15, 1.5, 1.55], [0.0, 1.48, 1.5], io(k)), look: [-2.7, 1.12, 0.38], fov: 40, ambiente: 0.4, fronte: 0.16, telefono: 0, taser: 1,
-      tu: { ...TU_BAULE, pos: v3([-2.6, 0, 0.62], TU_BAULE.pos, fe), lean: lerp(0.06, TU_BAULE.lean, fe), breathe: sin(t * 4), blink: battito(t, 7), armL: { ...TU_BAULE.armL, k: fe }, armR: { ...TU_BAULE.armR, k: fe } },
-      riva: { pos: v3([-6.6, 0, 0.15], [-2.95, 0, 0.42], vr), yaw: PI / 2 - 0.05, breathe: sin(t * 1.6), open: 0.72, headPitch: 0.1, gambe: cammina(vr, 9, 0.22), armL: TASER_GIU, armR: { a: [0.2, -0.02, 0.06], mano: 'rilassata' } } }; });
-  // (la scarica: il taser sul collo, l'arco azzurro, il lampo, buio)
-  sc(tB3, (t, k, s) => { const al = io(prog(t, s.t0, s.t0 + 0.35)), z = prog(t, s.t0 + 0.32, s.t0 + 0.4);
-    return { set: 'N', id: 'taser', cam: su([-1.95, 1.42, 1.55], [0.01 * M.noise1(t * 40, 3), 0.01 * M.noise1(t * 37, 4), 0], z), look: [-2.1, 1.34, 0.5], fov: 38, ambiente: 0.3, fronte: 0.04, telefono: 0, taser: 1, scarica: z > 0 ? 1 : 0,
-      tu: { ...TU_BAULE, lean: TU_BAULE.lean - 0.1 * z, headRoll: 0.25 * z, headPitch: 0.35 - 0.3 * z, fear: 1, open: 1 + 0.3 * z, mouth: 0.4 * z, browUp: 0.9 * z },
-      riva: { pos: [-2.95, 0, 0.42], yaw: PI / 2, open: 0.72, headPitch: 0.2, armL: { mondo: v3([-2.55, 1.12, 0.42], [-2.17, 1.33, 0.5], al), gomitoM: [-0.3, -0.8, -0.5], ditaM: [1, 0.05, 0], dorsoM: [0, 0, -1], mano: 'pugno' } } }; });
+  sc(0, () => ({ set: 'N', id: 'scelta', scelta: 1, sfoca: 1, cam: [-2.9, 1.5, 2.6], look: [0.1, 1.25, 0.9], fov: 34, ambiente: 0.36, riva: { pos: [60, 0, 60] }, telefono: 0, tu: null }));
+  // --- senza voce: arrivi a piedi, dalla pioggia all'asciutto sotto il ponte; la macchina grigia ferma; il neon che sfarfalla; nessuno
+  // (le braccia pendono lungo i fianchi e oscillano al passo, al contrario delle gambe: i polsi nel mondo, a 84 cm; prima erano piegate, mani sui fianchi)
+  sc(tB1, (t, k, s) => { const va = prog(t, s.t0 - 0.4, s.t1 + 0.3), P = [lerp(-6.4, -2.2, va), 0, lerp(1.05, 0.55, va)], yw = PI / 2 - 0.08, f = [sin(yw), cos(yw)], d = [-cos(yw), sin(yw)],
+      inv = Math.max(0, Math.min(1, va / 0.12, (1 - va) / 0.2)), sw = 0.12 * inv * sin(va * 21);
+    const braccio = (lato, av) => ({ mondo: [P[0] + d[0] * 0.2 * lato + f[0] * (0.02 + av), 0.84, P[2] + d[1] * 0.2 * lato + f[1] * (0.02 + av)], ditaM: [f[0] * (0.1 + av), -1, f[1] * (0.1 + av)],
+      dorsoM: [d[0] * lato, 0, d[1] * lato], gomitoM: [-f[0] * 0.6 + d[0] * 0.25 * lato, -0.75, -f[1] * 0.6 + d[1] * 0.25 * lato], mano: 'rilassata' });
+    return { set: 'N', id: 'arrivi', ...BUIO, cam: su(v3([-8.6, 1.35, 3.1], [-7.8, 1.4, 2.85], io(k)), trema(t, 0.5), 1), look: [-2.0, 0.95, 0.3], fov: 40,
+      riva: { pos: [60, 0, 60] }, tu: { pos: P, yaw: yw, lean: 0.06, headPitch: 0.12, breathe: sin(t * 4), blink: battito(t, 7), ...ANSIA, gambe: cammina(va, 21, 0.32),
+        armL: braccio(1, sw), armR: braccio(-1, -sw) } }; });
+  // (da dentro il bagagliaio: il coperchio si alza, la lucina si accende, e c'è la tua faccia che guarda dentro)
+  sc(tB2, (t, k, s) => { const ap = E.inOutCubic(prog(t, s.t0 + 0.35, s.t0 + 1.5)), ch = io(prog(t, s.t0, s.t0 + 0.5));
+    return { set: 'N', id: 'apre', ...BUIO, cofano: ap, luceBaule: ap, cam: v3([-0.76, 0.58, 0.32], [-0.79, 0.6, 0.32], io(k)), look: [-1.74, 1.34, 0.42], fov: 50, riva: { pos: [60, 0, 60] },
+      tu: { ...TU_BAULE, pos: v3([-2.2, 0, 0.55], TU_BAULE.pos, ch), lean: lerp(0.06, 0.42, ch), headPitch: lerp(0.12, 0.55, ch), breathe: sin(t * 4.4), blink: battito(t, 7), ...PAURA, mouth: 0.12,
+        armL: { ...PARAURTI.armL, k: ch }, armR: { ...PARAURTI.armR, k: ch } } }; });
+  // (dai tuoi occhi: dentro non c'è nessuno. Una scarpa di Elena, il sangue sul fondo)
+  sc(tAp, (t, k) => ({ set: 'N', id: 'vuoto', ...BUIO, cofano: 1, luceBaule: 1, cam: v3([-1.7, 1.56, 0.22], [-1.6, 1.5, 0.21], io(k)), look: [-1.0, 0.5, 0.2], fov: 50, riva: { pos: [60, 0, 60] }, tu: null }));
+  // (di lato, largo: tu chino sul bagagliaio aperto, fermo. Dietro di te, nel buio, c'è lui. Il taser scatta a vuoto e gli illumina la faccia; ti giri…)
+  // (lui è al buio: niente luce d'ambiente su di lui, solo il neon dietro che sfarfalla; alza il taser davanti alla faccia e lo fa scattare: l'arco
+  //  azzurro gliela illumina dal basso per un attimo. Tu sei nella luce gialla del bagagliaio)
+  sc(tVu, (t, k, s) => { const cl = t >= s.t0 + 0.95 && t < s.t0 + 1.17 ? 1 : 0, gi = io(prog(t, s.t0 + 1.05, s.t1 + 0.4)), al = io(prog(t, s.t0 + 0.4, s.t0 + 0.9));
+    return { set: 'N', id: 'dietro', ...BUIO, ambiente: 0.11, fronte: 0.02, cofano: 1, luceBaule: 1, taser: 1, scarica: cl, luceScarica: 3.4, debugTaser: DEBUG_TASER,
+      taserBarra: { b: v3([-2.72, 0.93, 0.64], [-2.53, 1.26, 0.52], al), dir: v3([0.9, -0.42, 0], [0.06, 1, 0.02], al) }, cam: v3([-2.15, 1.3, 3.75], [-2.17, 1.3, 3.5], io(k)), look: [-2.25, 1.1, 0.42], fov: 46,
+      tu: { ...TU_BAULE, lean: 0.42, headPitch: lerp(0.55, 0.25, gi), headYaw: -0.55 * gi, gazeX: -0.8 * gi, breathe: sin(t * 4.4), blink: battito(t, 7), ...PAURA },
+      riva: { pos: [-2.78, 0, 0.45], yaw: PI / 2, open: 0.86, smile: 0.16, headPitch: 0.18, breathe: sin(t * 1.4), blink: 0, armL: { gomitoM: [-0.25, -1, 0.3] }, armR: { a: [0.2, -0.02, 0.06], mano: 'rilassata' } } }; });
+  // (la scarica, da dentro il bagagliaio come quando l'hai aperto: la tua faccia nella luce gialla che si gira; dietro la tua spalla destra, al buio,
+  //  lui, la faccia illuminata dal basso dall'arco già acceso che arriva al tuo collo. Il contatto: il lampo, buio)
+  sc(tZ, (t, k, s) => { const al = io(prog(t, s.t0, s.t0 + 0.3)), z = prog(t, s.t0 + 0.32, s.t0 + 0.4), gi = io(prog(t, s.t0 - 0.6, s.t0 + 0.3));
+    return { set: 'N', id: 'taser', ...BUIO, ambiente: 0.11, fronte: 0.02, cofano: 1, luceBaule: 1, taser: 1, scarica: 1, luceScarica: z > 0 ? 6 : 1.3, lampo: z > 0 ? 1 : 0, debugTaser: DEBUG_TASER,
+      cam: su(v3([-0.92, 0.66, 0.5], [-0.96, 0.68, 0.5], io(k)), [0.012 * M.noise1(t * 40, 3), 0.012 * M.noise1(t * 37, 4), 0], z), look: [-1.78, 1.5, 0.72], fov: 50,
+      taserBarra: { collo: [-0.06, -0.1, -0.03], dir: [0.68, -0.17, -0.71], gap: 0.06 * (1 - al) },
+      tu: { ...TU_BAULE, ...PARAURTI, lean: 0.42, headPitch: lerp(0.36, 0.22, gi), headYaw: lerp(-0.36, -0.72, gi), headRoll: 0.25 * z, gazeX: -1, breathe: sin(t * 4.4), ...PAURA, open: 1.15 + 0.3 * z, mouth: 0.16 + 0.4 * z, browUp: 0.8 + 0.2 * z },
+      riva: { pos: [-2.4, 0, 0.98], yaw: PI / 2 + 0.47, open: 0.86, smile: 0.16, headPitch: 0.32, blink: 0, armL: { gomitoM: [-0.05, -0.8, 0.4] }, armR: { a: [0.2, -0.02, 0.06], mano: 'rilassata' } } }; });
   sc(NERO, () => ({ set: 'C', id: 'nero', nero: 1, cam: [0.9, 0.9, 0], look: [1.5, 0.8, -0.1], fov: 30, tu: tu(0) }));
 
   // --- «Ti svegli al freddo.»: la tua faccia, gli occhi che si aprono; il fiato che fuma
@@ -209,16 +238,16 @@ function sequenza() {
       tu: tu(t), elena: elena(t, 1), riva: { ...p, yaw: PI, breathe: sin(t * 1.6), open: 0.72, gambe: cammina(va, 14, 0.28), headPitch: 0.0 } }; });
   // --- «Va in commissariato… a fare il poliziotto.»: dalla finestrella a raso: le sue scarpe sulla ghiaia, poi la macchina che parte
   sc(tFin, (t, k, s) => { const pa = prog(t, s.t0 - 0.3, s.t0 + 2.4), ap = prog(t, s.t0 + 2.9, s.t1 + 0.2);
-    return { set: 'C', id: 'finestra', cam: v3([0.65, 1.96, -1.74], [0.65, 1.97, -1.8], io(k)), look: [0.66, 1.98, -6], fov: 44, alba: 1, porta: 0, auto: 1.0 + 9 * E.inQuad(ap),
-      riva: pa < 1 ? { pos: [lerp(-0.9, 1.55, pa), CANT.FUORI, -2.78], yaw: PI / 2, breathe: 0, gambe: cammina(pa, 15, 0.3), open: 0.72 } : null, tu: tu(t), elena: elena(t, 1) }; });
+    return { set: 'C', id: 'finestra', cam: v3([0.65, 2.03, -1.74], [0.65, 2.04, -1.8], io(k)), look: [0.66, 1.93, -6], fov: 44, alba: 1, porta: 0, auto: 1.0 + 9 * E.inQuad(ap),
+      riva: pa < 1 ? { pos: [lerp(-0.9, 1.55, pa), CANT.FUORI + 0.012, -2.78], yaw: PI / 2, breathe: 0, gambe: cammina(pa, 15, 0.3), open: 0.72 } : null, tu: tu(t), elena: elena(t, 1) }; });
   // --- «Il caffè ve lo porta… sua moglie.»: la porta si riapre; in cima alla scala lei, col vassoio, che scende piano
   const tMo = r(13) - 0.25, tSa = w(13, 'sa') - 0.2, tNo = w(13, 'e') - 0.15;
   sc(tMo, (t, k, s) => { const ap = io(prog(t, s.t0, s.t0 + 0.7)), en = entra(t, s.t0 + 0.7, 2.6, 0.82);
-    const vm = en ? vassoioInMano(en.pos, en.yaw) : null;
+    const vm = en ? vassoioInMano(en.pos, en.yaw, 0.92, 0.3, 'sotto') : null;
     return { set: 'C', id: 'moglie', cam: v3([-1.22, 0.42, 2.3], [-1.24, 0.46, 2.2], io(k)), look: [-1.45, 2.9, -1.4], fov: 46, alba: 1, porta: ap, corridoio: 1, luceDietro: 1, vassoio: vm ? vm.v : null,
       moglie: en ? mog(t, { ...en, armL: vm.armL, armR: vm.armR, headPitch: 0.45 }) : null, tu: tu(t), elena: elena(t, 1) }; });
   // --- «Sa tutto.»: il suo viso, gli occhi bassi; le tazzine tremano
-  sc(tSa, (t, k) => { const p = [-0.6, 0, 0.35], yw = PI / 2 + 0.35, vm = vassoioInMano([p[0] + 0.004 * M.noise1(t * 9, 2), 0, p[2]], yw);
+  sc(tSa, (t, k) => { const p = [-0.6, 0, 0.35], yw = PI / 2 + 0.35, vm = vassoioInMano([p[0] + 0.004 * M.noise1(t * 9, 2), 0, p[2]], yw, 0.92, 0.3, 'sotto');
     return { set: 'C', id: 'satutto', cam: v3([0.15, 1.55, 0.72], [0.12, 1.56, 0.68], io(k)), look: [-0.58, 1.5, 0.35], fov: 30, alba: 1, porta: 1, vassoio: vm.v,
       moglie: mog(t, { pos: p, yaw: yw, armL: vm.armL, armR: vm.armR }), tu: tu(t), elena: elena(t, 1), ...FERMI }; });
   // --- «E non vi guarda nemmeno… in faccia.»: si china, posa il vassoio per terra davanti a voi, senza alzare gli occhi; poi se ne va
@@ -382,9 +411,9 @@ M.film({
         ctx.save(); ctx.translate((i % 2) * W / 2, Math.floor(i / 2) * H / 2); ctx.beginPath(); ctx.rect(0, 0, W / 2, H / 2); ctx.clip(); ctx.scale(0.5, 0.5); G.renderSet(ctx, set, t, u, oo); ctx.restore(); });
       ctx.fillStyle = '#ff0'; ctx.font = '700 26px Display'; ctx.fillText(`${o.id}  t=${(t - T0).toFixed(2)}`, 14, 34); return; }
     if (!o.nero) G.renderSet(ctx, set, t, u, o);
-    if (o.set === 'N' && o.id !== 'scelta') pioggia(ctx, t, 0.35);
+    if (o.set === 'N' && (o.id === 'arrivi' || o.id === 'dietro')) pioggia(ctx, t, 0.3);
     // il lampo della scarica: tutto bianco-azzurro per due fotogrammi, poi il nero
-    if (o.id === 'taser' && o.scarica) { const f = clamp(1 - (t - (SEQ.find((s) => s.f(s.t0 + 0.01, 0, s).id === 'taser').t0 + 0.32)) / 0.25); ctx.fillStyle = `rgba(200,225,255,${0.85 * f})`; ctx.fillRect(0, 0, W, H); }
+    if (o.id === 'taser' && o.lampo) { const f = clamp(1 - (t - (SEQ.find((s) => s.f(s.t0 + 0.01, 0, s).id === 'taser').t0 + 0.32)) / 0.25); ctx.fillStyle = `rgba(200,225,255,${0.85 * f})`; ctx.fillRect(0, 0, W, H); }
     if (o.sfoca) { ctx.fillStyle = `rgba(4,6,10,${0.72 * o.sfoca})`; ctx.fillRect(0, 0, W, H); }
     if (o.ui === 'mamma') telefonoMamma(ctx, t, SEQ.find((s) => t >= s.t0 && t < s.t1));
     if (o.scelta) scelta(ctx, t);

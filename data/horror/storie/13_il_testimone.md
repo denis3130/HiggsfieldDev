@@ -301,11 +301,11 @@ Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 Correzioni dell'utente: con Elena viva «così possiamo rendere migliore le due opzioni»; proposte A (nascondi nella lettera dove sono le prove) e B (gli dici dove sono, in cambio di tua madre); risposta: «non regge la opzione b non può scendere in cantina altrimenti ci trova, rendiamo la moglie dell'ispettore consapevole di tutto, lei ci porta il caffè senza nemmeno guardarci in faccia ed molto tristemente. come opzione b possiamo chiedere aiuto a lei, se si fara la b la signora prima si rifiuta di risponderci ma quando torna a portarci da mangiare, nasconde un coltello sotto il cibo, (non posso più vivere cosi sapendo quanto è disumano mio marito) la signora col cappotto rosso ha qualcosa che brama l'ispettore, aggiungi anche che il giorno dopo nostra madre chiama la polizia per trovarmi ecc ecc».
 
 Avete scelto la A.
-[senza voce: il ponte sotto la pioggia; arrivi da solo; la macchina grigia; lui esce da dietro un pilone; lo scatto blu del taser; nero]
+[senza voce (rifatto il 29/11 sera, «rendi la parte iniziale più paurosa»): il ponte sotto la pioggia, il neon che sfarfalla; arrivi da solo alla macchina grigia; apri il bagagliaio: è vuoto, solo una scarpa di Elena e il sangue trascinato verso l'apertura; dietro di te, nel buio, lui è già lì, fermo; il taser scatta una volta a vuoto e gli illumina la faccia dal basso; ti giri; il colpo al collo, il lampo; nero]
 Ti svegli al freddo. Le manette sono le sue.
-Sopra la tua testa, passi piccoli. Un cartone animato. Sei a casa sua.
-[senza voce: nell'angolo della cantina, un cappotto rosso, immobile]
-Poi il cappotto rosso respira. Elena è viva.
+Sopra la tua testa, passi piccoli. Senti un cartone animato. Sei a casa sua.
+[senza voce: nell'angolo della cantina, un cappotto rosso, immobile; lei alza la testa]
+Elena è viva. («Poi il cappotto rosso respira.» tolta su richiesta dell'utente, 29/11 sera)
 «Gli servo viva finché non parlo», sussurra. «Ho le prove di quello che fa. E solo io so dove sono.»
 [senza voce: la porta in cima alla scala si apre; scende lui, già vestito per uscire]
 [senza voce: sul banco da lavoro, la sua cassetta degli attrezzi, aperta]

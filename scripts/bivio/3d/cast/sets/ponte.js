@@ -75,7 +75,7 @@ export function ponteSet(opz = {}) {
   const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone(), color: '#FFF4D0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); nucleo.position.set(0, 0.034, 0); nucleo.scale.set(0.015, 0.03, 1); acc.add(nucleo);
   const LF = new THREE.PointLight('#FFA040', 0, 1.6, 1.8); scene.add(LF);
   const tmp = V(0, 0, 0);
-  let T = null, TZ = null, arco = null, ap = null, LZ = null, bagl = null; const _qz = new THREE.Quaternion();
+  let T = null, TZ = null, arco = null, ap = null, LZ = null, bagl = null, LB = null; const _qz = new THREE.Quaternion(), _giu = V(0, -1, 0);
   if (opz.ep4) {
     T = testimone(); scene.add(T.group); ombre(T.group, { fa: true, riceve: false });
     // il taser: corpo nero lungo le nocche (verso -y nella mano), la fascia gialla davanti, le due punte; l'arco è una linea spezzata che cambia a ogni fotogramma
@@ -86,6 +86,38 @@ export function ponteSet(opz = {}) {
     arco = new THREE.Line(ag, new THREE.LineBasicMaterial({ color: '#DDEBFF', transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending })); TZ.add(arco);
     bagl = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone(), color: '#8FB8FF', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); bagl.position.set(0, -0.168, 0); TZ.add(bagl);
     LZ = new THREE.PointLight('#9FC4FF', 0, 2.2, 1.6); scene.add(LZ);
+    // il bagagliaio (29/11 sera, l'utente: «rendi la parte iniziale più paurosa»): lo apri e dentro non c'è più nessuno. Una scarpa nera di Elena col
+    // tacco a spillo, dritta ma storta, e una strisciata di sangue rappreso sul fondo; la lucina gialla del bagagliaio che si accende quando si apre.
+    // Tutto nello spazio dell'auto (lunga lungo z, la coda a -z: il fondo del bagagliaio è a y 0,5, tra z -1,3 e -2,02, largo ±0,7)
+    const vernice = new THREE.MeshPhongMaterial({ color: '#141418', specular: '#3C3F46', shininess: 34, side: THREE.DoubleSide });
+    const scarpa = new THREE.Group(); scarpa.position.set(0.12, 0.541, -1.6); scarpa.rotation.set(0, Math.PI / 2 + 0.3, Math.PI / 2); A.group.add(scarpa);   // coricata su un fianco: dall'alto si vede il profilo come in una foto (suola in basso, tacco in giù, punta a sinistra)
+    const suolaY = (u) => 0.075 * Math.pow(1 - Math.min(1, u / 0.62), 1.6);
+    { const N = 40, Mj = 24, pos = [], idx = [];                                       // una superficie sola: suola, punta chiusa, fianchi, il tallone alto; aperta sopra dove entra il piede
+      for (let i = 0; i <= N; i++) { const u = i / N, L = 0.235 * u, w = 0.036 * Math.sin(Math.PI * Math.min(1, 0.18 + u * 0.95)) + 0.006, suola = suolaY(u),
+          alto = 0.05 * (1 - 0.65 * u) + 0.012, chiude = M.clamp((u - 0.58) / 0.16), ap = Math.PI * (0.58 + 0.42 * chiude);
+        for (let j = 0; j <= Mj; j++) { const a2 = -ap + (2 * ap * j) / Mj, x = w * Math.sin(a2), y = suola + alto * (0.5 - 0.5 * Math.cos(a2)) * (u > 0.85 ? 1 - (u - 0.85) / 0.25 : 1); pos.push(x, y, L - 0.11); } }
+      for (let i = 0; i < N; i++) for (let j = 0; j < Mj; j++) { const a2 = i * (Mj + 1) + j, b2 = a2 + Mj + 1; idx.push(a2, b2, a2 + 1, a2 + 1, b2, b2 + 1); }
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setIndex(idx); g2.computeVertexNormals(); scarpa.add(new THREE.Mesh(g2, vernice));
+      tra(scarpa, V(0, 0.072, -0.1), V(0, 0.0, -0.105), 0.008, 0.004, vernice); }        // il tacco a spillo
+    { const N = 24, pos = [], idx = [];                                                // la soletta chiara dentro (si vede dall'apertura): segue la suola
+      for (let i = 0; i <= N; i++) { const u = i / N, w = (0.03 * Math.sin(Math.PI * Math.min(1, 0.18 + u * 0.95)) + 0.004), y = suolaY(u) + 0.005, z = 0.235 * u - 0.11; pos.push(-w, y, z, w, y, z); }
+      for (let i = 0; i < N; i++) { const a2 = i * 2; idx.push(a2, a2 + 2, a2 + 1, a2 + 1, a2 + 2, a2 + 3); }
+      const g3 = new THREE.BufferGeometry(); g3.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g3.setIndex(idx); g3.computeVertexNormals(); scarpa.add(new THREE.Mesh(g3, mat('#C9B394', { side: THREE.DoubleSide }))); }
+    // la moquette sul fondo del bagagliaio: grigio scuro a fibre, così il fondo si stacca dalle pareti
+    const moq = add(A.group, new THREE.PlaneGeometry(1.34, 0.66), mat(0xffffff, { map: tex(512, 256, (c, w, h) => { const q = rnd(31); c.fillStyle = '#34353A'; c.fillRect(0, 0, w, h);
+      for (let k = 0; k < 9000; k++) { const v = q() < 0.5 ? q(70, 95) : q(18, 30); c.fillStyle = `rgba(${v},${v},${v + 4},${q(0.25, 0.6)})`; c.fillRect(q() * w, q() * h, q(1, 2.5), q(1, 2.5)); } }) }), V(0, 0.503, -1.66));
+    moq.rotation.x = -Math.PI / 2;
+    // il sangue rappreso (rosso bruno, scuro): una pozza irregolare dove stava la testa, e da lì strisciate sottili che si assottigliano verso
+    // l'apertura (l'hanno trascinata fuori); qualche goccia. Niente forme regolari.
+    const sangue = add(A.group, new THREE.PlaneGeometry(0.5, 0.24), new THREE.MeshLambertMaterial({ map: tex(400, 192, (c, w, h) => { const q = rnd(77); c.clearRect(0, 0, w, h); c.lineCap = 'round';
+      const pozza = (x, y, r, a) => { const g = c.createRadialGradient(x, y, r * 0.2, x, y, r); g.addColorStop(0, `rgba(40,5,6,${a})`); g.addColorStop(0.7, `rgba(52,8,8,${a * 0.85})`); g.addColorStop(1, 'rgba(60,10,9,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+      for (let k = 0; k < 14; k++) pozza(q(22, 78), 96 + q(-22, 22), q(10, 30), q(0.55, 0.9));
+      for (let k = 0; k < 34; k++) { const y0 = 96 + q(-26, 26), x0 = q(40, 80), x1 = q(200, 390), y1 = y0 + q(-16, 16), n = 18;
+        for (let i2 = 0; i2 < n; i2++) { const u0 = i2 / n, u1 = (i2 + 1) / n, xa = x0 + (x1 - x0) * u0, xb = x0 + (x1 - x0) * u1, ya = y0 + (y1 - y0) * u0 + 3 * Math.sin(u0 * 9 + k), yb = y0 + (y1 - y0) * u1 + 3 * Math.sin(u1 * 9 + k);
+          c.strokeStyle = `rgba(${q(46, 66)},${q(6, 10)},${q(6, 9)},${(0.5 - 0.45 * u0) * q(0.6, 1)})`; c.lineWidth = q(1.5, 6) * (1 - 0.6 * u0); c.beginPath(); c.moveTo(xa, ya); c.lineTo(xb, yb); c.stroke(); } }
+      for (let k = 0; k < 6; k++) { c.fillStyle = `rgba(44,6,7,${q(0.6, 0.85)})`; c.beginPath(); c.ellipse(q(90, 330), q(30, 165), q(1.5, 4), q(1, 3), q(0, 3), 0, 7); c.fill(); } }), color: '#8A7070', transparent: true, depthWrite: false }), V(-0.16, 0.506, -1.7));      // (color: più scuro e spento sotto la lucina gialla, rosso bruno e non vernice)
+    sangue.rotation.set(-Math.PI / 2, 0, Math.PI / 2 + 0.12);                        // trascinata per il lungo: dal fondo (la pozza) verso l'apertura
+    LB = new THREE.PointLight('#FFD9A0', 0, 1.6, 1.6); LB.position.set(0, 0.86, -1.42); A.group.add(LB);
   }
   return { scene, camera: cam, bloom: 0, R, auto: A, T: () => T,
     update(t, u, o = {}) {
@@ -98,17 +130,31 @@ export function ponteSet(opz = {}) {
       dg.attributes.position.needsUpdate = true;
       rifl.forEach((m, i) => { m.material.opacity = 0.3 + 0.08 * Math.sin(t * 1.7 + i); });
       tel.g.visible = (o.telefono ?? 1) > 0;
-      R.pose(o.riva || { pos: PONTE.RIVA, yaw: 0 });
+      // (tu prima di lui: il taser può andare a cercare il tuo collo)
+      if (T) { T.group.visible = !!o.tu; if (o.tu) T.pose(o.tu); }
+      // il taser come una sbarra del mondo (base b, le punte verso dir) che la sua destra stringe davvero (prese.js: le dita chiuse attorno);
+      // con `collo` (un punto nella testa tua) le punte vanno lì, meno `gap` metri
+      let rv = o.riva || { pos: PONTE.RIVA, yaw: 0 }, barra = null;
+      if (o.taserBarra && TZ) { const tb = o.taserBarra, d = V(...tb.dir).normalize(); let b;
+        if (tb.collo && T) { T.group.updateMatrixWorld(true); b = T.head.localToWorld(V(...tb.collo)).addScaledVector(d, -(0.166 + (tb.gap || 0))); } else b = V(...tb.b);
+        barra = { b, d }; const pa = b.clone().addScaledVector(d, 0.12), pb = b.clone().addScaledVector(d, 0.025);
+        rv = { ...rv, armL: { ...(rv.armL || {}), sbarra: { a: [pa.x, pa.y, pa.z], b: [pb.x, pb.y, pb.z], r: 0.02, ...(tb.presa || {}) } } };
+        if (o.debugTaser) console.error('TASER b', b.toArray().map((x) => x.toFixed(3)).join(','), 'testa', T ? T.head.getWorldPosition(V(0, 0, 0)).toArray().map((x) => x.toFixed(3)).join(',') : '-'); }
+      R.pose(rv);
+      if (barra && o.debugTaser) { R.group.updateMatrixWorld(true); const h = R.AL.gH.getWorldPosition(V(0, 0, 0)), pm = barra.b.clone().addScaledVector(barra.d, 0.07); console.error('MANO', h.toArray().map((x) => x.toFixed(3)).join(','), 'presa', pm.toArray().map((x) => x.toFixed(3)).join(','), 'dist', h.distanceTo(pm).toFixed(3)); }
       const kf = M.clamp(o.fiamma || 0); acc.visible = (o.accendino ?? 0) > 0 || kf > 0; sport.rotation.x = kf > 0 ? -1.9 : -0.05;
       const tr = 1 + 0.18 * Math.sin(t * 23) * Math.sin(t * 9.1); fiamma.visible = nucleo.visible = kf > 0.01; fiamma.scale.set(0.035 * kf, 0.075 * kf * tr, 1); nucleo.scale.set(0.015 * kf, 0.03 * kf * tr, 1);
       R.group.updateMatrixWorld(true); acc.position.copy(R.AL.gH.localToWorld(tmp.copy(o.pugnoAcc ? V(...o.pugnoAcc) : pugnoAcc))); acc.position.y += 0.025; acc.rotation.set(0, o.accYaw ?? 0, 0); acc.updateMatrixWorld(true);
       fiamma.getWorldPosition(tmp); LF.position.copy(tmp); LF.position.y += 0.02; LF.intensity = (o.luceFiamma ?? 0.9) * kf * tr; LF.visible = kf > 0.01;
-      if (T) { T.group.visible = !!o.tu; if (o.tu) T.pose(o.tu);
+      A.cofano(o.cofano || 0); if (LB) LB.intensity = 1.4 * M.clamp(o.luceBaule ?? 0);
+      { const fk = o.sfarfalla ? (M.hash01(Math.floor(t * 13), 7) < 0.3 ? 0.12 : M.hash01(Math.floor(t * 31), 9) < 0.15 ? 0.5 : 1) : 1; NE.intensity = 3 * fk * (o.neon ?? 1); alN.material.opacity = 0.5 * fk * (o.neon ?? 1); }
+      if (T) {
         const kz = M.clamp(o.taser ?? 0), ks = M.clamp(o.scarica ?? 0); TZ.visible = kz > 0;
-        if (kz > 0) { R.AL.gH.updateMatrixWorld(true); TZ.position.copy(R.AL.gH.localToWorld(tmp.set(...(o.pugnoTaser || [0.022, -0.035, -0.012])))); TZ.quaternion.copy(R.AL.gH.getWorldQuaternion(_qz)); }
+        if (kz > 0 && barra) { TZ.position.copy(barra.b); TZ.quaternion.setFromUnitVectors(_giu, barra.d); }
+        else if (kz > 0) { R.AL.gH.updateMatrixWorld(true); TZ.position.copy(R.AL.gH.localToWorld(tmp.set(...(o.pugnoTaser || [0.022, -0.035, -0.012])))); TZ.quaternion.copy(R.AL.gH.getWorldQuaternion(_qz)); }
         const f = Math.floor(t * 30); arco.visible = bagl.visible = ks > 0.01 && kz > 0;
         for (let i = 0; i < 12; i++) { const k = i / 11, x = -0.011 + 0.022 * k, j = i === 0 || i === 11 ? 0 : 1; ap[i * 3] = x; ap[i * 3 + 1] = -0.168 - 0.004 * j * M.hash01(f, i * 3 + 1); ap[i * 3 + 2] = 0.006 * j * (M.hash01(f, i * 3 + 2) - 0.5); }
         arco.geometry.attributes.position.needsUpdate = true; const fl = 0.6 + 0.4 * M.hash01(f, 99); bagl.scale.setScalar(0.07 * ks * fl); bagl.material.opacity = ks;
-        if (arco.visible) bagl.getWorldPosition(LZ.position); LZ.intensity = 2.2 * ks * fl * (kz > 0 ? 1 : 0); }
+        if (arco.visible) bagl.getWorldPosition(LZ.position); LZ.intensity = (o.luceScarica ?? 2.2) * ks * fl * (kz > 0 ? 1 : 0); }
     } };
 }

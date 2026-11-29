@@ -37,7 +37,7 @@ def w(n, parola, fine=0, quale=0):
     return h[min(quale, len(h) - 1)][fine] if h else r(n)
 
 # ---- gli stessi momenti del film (film.js, sequenza())
-NERO = rf(1) + 6.15; tB1 = rf(1) + 0.55; tB2 = tB1 + 2.35; tB3 = NERO - 0.75; ZAP = tB3 + 0.32
+tB1 = rf(1) + 0.55; tB2 = tB1 + 2.45; tAp = tB2 + 2.3; tVu = tAp + 1.45; tZ = tVu + 1.65; NERO = tZ + 0.74; ZAP = tZ + 0.32; CLIC = tVu + 0.95
 tS = r(2) - 0.15; tM = w(2, 'le') - 0.1; tP = r(3) - 0.2; tCart = w(3, 'senti') - 0.08; tCasa = w(3, 'sei') - 0.3; tC = r(4) - 0.25; tViva = w(4, 'elena') - 0.25
 tSu = r(5) - 0.2; tSo = w(5, 'e') - 0.2; tPo = rf(5) + 0.35; tCas = tPo + 2.6; tSt = w(6, 'torno') - 0.25; tCo = r(7) - 0.2; tFi = w(7, 'finché') - 0.2
 tIn = r(8) - 0.2; tSp = w(8, 'le') - 0.2; tTe = r(9) - 0.2; tTr = w(9, 'la') - 0.15; tBi = rf(9) + 0.3; tPa = w(10, 'papà') - 0.3
@@ -110,15 +110,24 @@ for i, m in enumerate(MUS):
     r_ = musica(m, i)
     if r_: suono(r_[0], T0, r_[1], dur=FINE, dentro=float(m.get('entra', 1.0)), fuori=1.5, lib=False, filtri=duck(T0)); LETTI.append((m, r_[1], r_[2], r_[0]))
 
-# --- sotto il ponte: la pioggia ai lati, il fiume; i tuoi passi sul bagnato; i suoi, dietro; il taser; il tonfo. Poi il buio, in silenzio.
-suono('ponte_pioggia.mp3', 0, 2.0, ss=3.0, dur=NERO + 0.02, filtri=inviluppo([(0, 0.35), (tB1 - 0.2, 0.35), (tB1 + 0.2, 1.0)], 0), dentro=0.4, fuori=0.02)
-suono('fiume.mp3', 0, 0.3, ss=4.0, dur=NERO + 0.02, filtri='lowpass=f=3000', dentro=0.6, fuori=0.02)
+# --- sotto il ponte (l'inizio più pauroso, 29/11 sera): la pioggia ai lati, il fiume, il ronzio del neon; i tuoi passi sul bagnato; lo scatto
+#     della serratura del bagagliaio; il cuore quando lo trovi vuoto; poi tutto si abbassa (il silenzio alla Coen), una goccia, e nel silenzio
+#     lo scatto a vuoto del taser. Il cuore riparte, la scarica, il tonfo. Poi il buio. Lui era già lì: niente passi suoi.
+PIOGGIA = inviluppo([(0, 0.35), (tB1 - 0.2, 0.35), (tB1 + 0.2, 1.0), (tVu + 0.35, 1.0), (tVu + 0.8, 0.3), (ZAP - 0.05, 0.3), (ZAP + 0.05, 0.6)], 0)
+suono('ponte_pioggia.mp3', 0, 2.0, ss=3.0, dur=NERO + 0.02, filtri=PIOGGIA, dentro=0.4, fuori=0.02)
+suono('fiume.mp3', 0, 0.3, ss=4.0, dur=NERO + 0.02, filtri='lowpass=f=3000,' + PIOGGIA, dentro=0.6, fuori=0.02)
+suono('neon.mp3', 0, 0.22, ss=2.0, dur=NERO + 0.02, filtri='highpass=f=120,' + inviluppo([(0, 1.0), (tVu + 0.35, 1.0), (tVu + 0.8, 0.45)], 0), dentro=0.5, fuori=0.02)
 suono('passi_bagnati.mp3', tB1 - 0.3, 0.14, ss=0.0, dur=tB2 - tB1 + 0.7, fuori=0.3)
-suono('passi_bagnati.mp3', tB2 + 0.6, 0.08, ss=3.0, dur=tB3 - tB2 - 0.5, filtri='lowpass=f=2500', dentro=0.4, fuori=0.2)        # (i suoi, dietro di te, piano)
-for t in (tB2 + 0.4, tB3 - 0.3): suono('gocce.mp3', t, 0.28, dur=1.0, fuori=0.3)
 suono('stoffa.mp3', tB2 + 0.15, 0.3)
-suono('taser.mp3', ZAP - 0.2, 1.0, ss=0.0, dur=NERO - ZAP + 0.2, fuori=0.03)
-suono('colpo.mp3', ZAP, 0.55, filtri=COLPO, dur=NERO - ZAP, fuori=0.05)
+suono('maniglia.mp3', tB2 + 0.2, 0.45, ss=0.3, dur=0.5, filtri='lowpass=f=5000', fuori=0.15)            # (lo scatto della serratura: nel file il colpo è a 0,45 s)
+suono('gocce.mp3', tB2 + 0.9, 0.28, dur=1.0, fuori=0.3)
+suono('heart60.mp3', tAp - 0.1, 1.0, dur=tVu + 0.75 - tAp, ciclo=True, dentro=0.3, fuori=0.12, filtri="atempo=1.6,volume='0.36':eval=frame")
+suono('gocce.mp3', tVu + 0.5, 0.3, dur=0.45, filtri='aecho=0.8:0.5:90:0.3', fuori=0.2)
+suono('taser.mp3', CLIC, 0.75, ss=0.2, dur=0.22, fuori=0.03)                                           # lo scatto a vuoto
+suono('heart60.mp3', CLIC + 0.3, 1.0, dur=tZ - CLIC - 0.3, ciclo=True, dentro=0.05, fuori=0.03, filtri="atempo=1.9,volume='0.42':eval=frame")
+suono('taser.mp3', tZ, 0.55, ss=0.2, dur=ZAP - tZ + 0.02, fuori=0.02)                                    # l'arco già acceso che arriva al collo
+suono('taser.mp3', ZAP, 1.8, ss=1.3, dur=NERO - ZAP, fuori=0.03)                                         # il contatto (più forte della voce: è il colpo)
+suono('colpo.mp3', ZAP, 0.9, filtri=COLPO, dur=NERO - ZAP, fuori=0.05)
 # --- la cantina: l'aria ferma, la caldaia che ronza, le gocce; il fiato quando ti svegli
 suono('cantina_amb.mp3', tS, 0.9, ss=5.0, dur=tCarte - tS + 0.5, ciclo=True, filtri='lowpass=f=5000', dentro=1.2, fuori=0.6)
 suono('caldaia.mp3', tS, 0.55, ss=2.0, dur=tCarte - tS + 0.5, ciclo=True, filtri='lowpass=f=2500', dentro=1.5, fuori=0.6)

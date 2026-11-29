@@ -137,11 +137,24 @@ export function cantinaSet() {
   vetro.rotation.y = PI;
   // fuori: il cielo dell'alba, l'erba e la ghiaia a 1,95 m (il piano del giardino), la siepe, il muretto, la casa di fronte lontana
   const fuori = new THREE.Group(); amb.add(fuori); const FY = CANT.FUORI;
-  add(fuori, new THREE.BoxGeometry(fw + 0.3, 0.6, 0.6), basic('#2E2A24'), V(fx, FY - 0.3, RZ0 - 0.4));                                       // la terra sotto il davanzale, fuori
+  add(fuori, new THREE.BoxGeometry(fw + 0.3, 0.6, 0.6), basic('#2E2A24'), V(fx, FY - 0.31, RZ0 - 0.4));                                       // la terra sotto il davanzale, fuori
   const cielo = add(fuori, new THREE.PlaneGeometry(30, 12), new THREE.MeshBasicMaterial({ map: tex(16, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3A4A6E'); g.addColorStop(0.55, '#8C9CB8'); g.addColorStop(0.8, '#D9B9A2'); g.addColorStop(1, '#E8C8A8'); c.fillStyle = g; c.fillRect(0, 0, w, h); }) }), V(0, FY + 4, -16));
   cielo.rotation.y = 0;
   const erba = add2(fuori, new THREE.PlaneGeometry(30, 14), new THREE.MeshBasicMaterial({ map: tex(512, 256, (c, w, h) => { const q = rnd(51); c.fillStyle = '#3E4A36'; c.fillRect(0, 0, w, h); for (let i = 0; i < 6000; i++) { c.fillStyle = `rgba(${q() < 0.5 ? '90,110,70' : '30,36,26'},${q(0.2, 0.6)})`; c.fillRect(q() * w, q() * h, 1, q(2, 6)); } }) }), 0, FY, -2.2 - 7, 0, -PI / 2);
-  const ghiaia = add2(fuori, new THREE.PlaneGeometry(30, 1.6), new THREE.MeshBasicMaterial({ map: tex(512, 64, (c, w, h) => { const q = rnd(52); c.fillStyle = '#8E887C'; c.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(${q() < 0.5 ? '60,56,50' : '200,194,180'},${q(0.2, 0.6)})`; c.beginPath(); c.arc(q() * w, q() * h, q(0.8, 2.2), 0, 7); c.fill(); } }) }), 0, FY + 0.003, -3.4, 0, -PI / 2);
+  const ghiaia = add2(fuori, new THREE.PlaneGeometry(30, 1.6), new THREE.MeshBasicMaterial({ map: tex(512, 64, (c, w, h) => { const q = rnd(52); c.fillStyle = '#8E887C'; c.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(${q() < 0.5 ? '60,56,50' : '200,194,180'},${q(0.2, 0.6)})`; c.beginPath(); c.arc(q() * w, q() * h, q(0.8, 2.2), 0, 7); c.fill(); } }) }), 0, FY + 0.012, -3.4, 0, -PI / 2);
+  // (29/11 sera, l'utente: «migliora il terreno … con la scarpa che si bugga il terreno». Erba, ghiaia e la terra sotto il davanzale stavano quasi alla
+  //  stessa altezza e a quell'angolo radente sfarfallavano a strisce; la scarpa affondava nella ghiaia. Ora la ghiaia sta 1,2 cm sopra l'erba, la terra
+  //  1 cm sotto, e davanti alla finestrella ci sono i sassolini veri e i ciuffi d'erba)
+  { const q = rnd(611), NS = 260, sas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffffff' }), NS), m4 = new THREE.Matrix4(), col = new THREE.Color();
+    for (let i = 0; i < NS; i++) { const r = q(0.008, 0.02), x = q(-1.2, 2.8), z = q(-4.15, -2.63); m4.compose(V(x, FY + 0.012 + r * 0.35, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(q(0, 3), q(0, 3), q(0, 3))), V(r * q(1, 1.5), r * 0.55, r));
+      sas.setMatrixAt(i, m4); sas.setColorAt(i, col.set(['#9A948A', '#B8B2A6', '#7E786E', '#C9C3B6'][i % 4])); }
+    fuori.add(sas);
+    const ciuffo = (() => { const pos = []; for (let k = 0; k < 7; k++) { const a = (k / 7) * PI * 2 + q(-0.3, 0.3), l = q(0.06, 0.13), cx = Math.cos(a) * 0.012, cz = Math.sin(a) * 0.012, tx = cx + Math.cos(a) * l * 0.35, tz = cz + Math.sin(a) * l * 0.35;
+        pos.push(cx - 0.004, 0, cz, cx + 0.004, 0, cz, tx, l, tz); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); return g; })();
+    const NC = 140, erbe = new THREE.InstancedMesh(ciuffo, new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide }), NC);
+    for (let i = 0; i < NC; i++) { const vicino = i < 50, x = vicino ? (i % 2 ? q(0.12, 0.42) : q(0.9, 1.3)) : q(-1.2, 2.8), z = vicino ? q(-2.6, -2.36) : q(-4.6, -4.2), s2 = vicino ? q(0.45, 0.8) : q(0.7, 1.3);      // (davanti alla finestrella solo ai lati e bassi: in mezzo coprivano la scarpa)
+      m4.compose(V(x, FY, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, q(0, 6.3), 0)), V(s2, s2, s2)); erbe.setMatrixAt(i, m4); erbe.setColorAt(i, col.set(['#3E5A30', '#4E6B3A', '#2E4424', '#5C7844'][i % 4])); }
+    fuori.add(erbe); }
   add(fuori, new THREE.BoxGeometry(30, 1.3, 0.8), basic('#24301F'), V(0, FY + 0.65, -9.5));                                                   // la siepe in fondo al giardino
   add(fuori, new THREE.BoxGeometry(5, 4, 3), basic('#4A4C58'), V(-3.5, FY + 2, -14)); for (let i = 0; i < 4; i++) add(fuori, new THREE.PlaneGeometry(0.5, 0.7), basic(i === 2 ? '#F2C98A' : '#2A2C34'), V(-4.6 + i * 0.8, FY + 2.4, -12.49));
   // la macchina di lui parcheggiata sul vialetto: si vedono le ruote e la fiancata bassa (o.auto = la sua x)

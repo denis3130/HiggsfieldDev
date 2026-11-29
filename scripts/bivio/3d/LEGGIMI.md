@@ -699,6 +699,34 @@ film in `ep4/film.js` (26 inquadrature, 127,65 s), mix in `ep4/mix.py`, laborato
     i fianchi in 0,7 s (prima restavano tese a reggere un vassoio che non c'era più). L'orlo nero sfrangiato al polso era la parte più scura della
     tinta del cardigan (#44473B) sul polsino della stoffa: ora #5E624F.
 
+- **Secondo giro di correzioni** (29/11 sera, due schermate: «rendi la parte iniziale più paurosa, ed migliora il terreno dello screen con la
+  scarpa che si bugga il terreno, ed la mano della signora»; detto a lui cosa avrei fatto, risposta «vai»). Nessun credito speso.
+  - *L'inizio più pauroso* (3 s in più: 3,0 s di silenzio inseriti nella voce a 8,7 s, tutti i tempi dopo scalati di 90 fotogrammi in
+    `parole.json`, `bocca.json`, `film.json`, così il resto del video già reso si riusa). Arrivi a piedi sotto il ponte (pioggia, il neon che
+    sfarfalla: `sfarfalla` in `ponte.js`); da DENTRO il bagagliaio il coperchio si alza, la lucina si accende e c'è la tua faccia (la ripresa dal
+    bagagliaio di Tarantino); dai tuoi occhi è vuoto: una scarpa di Elena e il sangue trascinato verso l'apertura; di lato, largo: lui è già dietro
+    di te, fermo nel buio (luce d'ambiente 0,11 solo lì), alza il taser davanti alla faccia e lo fa scattare a vuoto: l'arco gliela illumina dal
+    basso per 0,22 s; ti giri; di nuovo da dentro il bagagliaio, l'arco già acceso arriva al tuo collo e lui è dietro la tua spalla; il lampo, il nero.
+  - *Trovato sui provini e corretto*: le braccia nel bagagliaio si incrociavano (in `TU_BAULE` destra e sinistra erano scambiate: `armL` è la
+    destra e, per chi guarda verso +x, la destra è a +z); la scarpa in piedi vista dall'alto non si capiva, e coricata sull'altro fianco sembrava un
+    gancio cromato: ora è coricata con la suola verso chi guarda (dall'alto si vede il profilo come in una foto: punta, arco, tacco a spillo in giù),
+    vernice meno lucida, su una moquette a fibre (prima fondo e pareti avevano lo stesso colore e non si capiva dov'era il fondo); il sangue era un
+    cerchio perfetto con le gocce tonde: ora una pozza irregolare di macchie sfumate e strisciate sottili che si assottigliano verso l'apertura, con
+    il colore spento dal materiale (`color`) perché la lucina gialla lo faceva sembrare vernice; il taser «stretto» dalla mano le stava di fianco:
+    ora è una sbarra del mondo (`taserBarra` in `ponte.js`) che la mano stringe con `sbarra` di `prese.js`, e con `collo` le punte vanno a cercare
+    il tuo collo (il punto si calcola dalla tua testa, dopo averti messo in posa); nel colpo ripreso da dietro la mano entrava tagliata dal bordo:
+    ora il colpo si vede da dentro il bagagliaio, con le tue mani sul paraurti (`PARAURTI`, nascoste dal bordo: con le mani sul bordo il braccio
+    veniva addosso alla camera); camminando avevi le mani sui fianchi: ora i polsi pendono a 84 cm e oscillano al passo, al contrario delle gambe.
+  - *Suoni*: lo scatto della serratura (`maniglia.mp3`), il cuore quando lo trovi vuoto, poi tutto scende (pioggia, fiume e neon al 30-45%: il
+    silenzio alla Coen), una goccia, lo scatto a vuoto (0,22 s del file del taser), il cuore più veloce, l'arco che arriva al collo, il contatto più
+    forte della voce (-17 dB RMS come nel video di prima). Niente più passi suoi: era già lì.
+  - *Il terreno dalla finestrella*: la ghiaia era un piano che le scarpe e la terra attraversavano: ora la terra è un blocco sotto, la ghiaia
+    appena sopra con i sassolini (`InstancedMesh`) e i ciuffi d'erba vicino alla finestra solo ai lati, bassi.
+  - *La mano della moglie sulla scala*: col vassoio retto per i bordi la mano sembrava staccata: ora lo regge da sotto, palmi in su
+    (`vassoioInMano(…, 'sotto')`).
+  - Rifatti solo l'inizio (0-12,43 s) e il tratto 75,03-86,7 s (la finestrella e la moglie che scende); il resto è il video di prima spostato di
+    90 fotogrammi, incastrato senza ricomprimere.
+
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
 - La musica la sceglie l'utente. Se non ne manda una sua, gli si propongono tre brani veri e gratuiti (CC0), montati sotto lo stesso pezzo
