@@ -1,28 +1,28 @@
 {
  "storia": "Il testimone",
  "episodio": 4,
- "titolo": "Un minuto",
+ "titolo": "Ospite",
  "ramo": "A dell'episodio 3 (vai da solo)",
  "bivio": {
-  "A": "La tiri fuori, e il colpevole diventi tu",
-  "B": "Scappi nel buio, e la prova brucia con lei",
+  "A": "Scrivi la lettera, con un segnale che solo tua madre può capire",
+  "B": "Scrivi la verità a sua figlia, e la nascondi tra i suoi giochi",
   "C": "A vostra scelta"
  },
  "carte": {
   "A": [
-   "LA TIRI",
-   "FUORI"
+   "IL SEGNALE",
+   "A TUA MADRE"
   ],
   "B": [
-   "SCAPPI",
-   "NEL BUIO"
+   "LA VERITÀ",
+   "ALLA BAMBINA"
   ],
   "C": [
    "A VOSTRA",
    "SCELTA"
   ]
  },
- "stato": "Proposta mandata all'utente il 29/11, in attesa del suo ok: niente voce né scene prima. Preventivo della voce nuova 2,4 crediti.",
+ "stato": "Terza proposta («Ospite», Misery con Elena viva in cantina, aggiunta chiesta dall'utente) mandata il 29/11, in attesa del suo ok. Preventivo della voce nuova 2,85 crediti.",
  "righe": [
   {
    "id": "r1",
@@ -30,71 +30,80 @@
   },
   {
    "id": "r2",
-   "voce": "Il maresciallo parla col medico. Non ti vede uscire."
+   "voce": "Ti svegli al freddo. Le manette sono le sue."
   },
   {
    "id": "r3",
-   "voce": "Un messaggio, dal numero della signora Ada."
+   "voce": "Sopra la tua testa, passi piccoli. Un cartone animato."
   },
   {
    "id": "r4",
-   "voce": "«Sotto il ponte, lungo il fiume. A piedi. La sto guardando.»"
+   "voce": "Sei a casa sua. Di sopra c'è la sua famiglia."
   },
   {
    "id": "r5",
-   "voce": "Lui non c'è. Ti ha lasciato la macchina aperta, come un regalo."
+   "voce": "Poi il cappotto rosso respira."
   },
   {
    "id": "r6",
-   "voce": "Sotto le unghie di Elena c'è ancora la pelle di lui. È questa, la prova."
+   "voce": "Elena è viva."
   },
   {
    "id": "r7",
-   "voce": "Poi senti l'odore. Benzina. Dappertutto."
+   "voce": "«Gli servo viva finché non parlo», sussurra. «Vuole le copie. Non sa dove sono.»"
   },
   {
    "id": "r8",
-   "voce": "Quel coltello lo conosci. Viene dal tuo ceppo."
+   "voce": "Lui scende col caffè, gentile come un padrone di casa."
   },
   {
    "id": "r9",
-   "voce": "Stanotte lui è entrato in casa tua."
+   "voce": "E le pastiglie della signora Ada."
   },
   {
    "id": "r10",
-   "voce": "Il telefono vibra. «È venuto da solo», dice lui. «Bravo.»"
+   "voce": "«Stanotte, quando dormono tutti, andiamo al fiume. Tutti e due.»"
   },
   {
    "id": "r11",
-   "voce": "«Tra un minuto chiamo il centododici.»"
+   "voce": "«Fino ad allora, siete miei ospiti.»"
   },
   {
    "id": "r12",
-   "voce": "«Se la tira fuori, la troveranno tra le sue braccia. Col suo coltello.»"
+   "voce": "«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei. E che non ce la fa più.»"
   },
   {
    "id": "r13",
-   "voce": "«Se se ne va, brucia da sola.»"
+   "voce": "«Se scrive male, sua madre la vado a trovare io.»"
   },
   {
    "id": "r14",
-   "voce": "Cosa fai?"
+   "voce": "Da sopra, una bambina. «Papà! Chi c'è in cantina?»"
   },
   {
    "id": "r15",
-   "voce": "La A: la tiri fuori, e il colpevole diventi tu."
+   "voce": "Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»"
   },
   {
    "id": "r16",
-   "voce": "Oppure la B: scappi nel buio, e la prova brucia con lei."
+   "voce": "Cosa fai?"
   },
   {
    "id": "r17",
-   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due."
+   "voce": "La A: scrivi la lettera, con un segnale che solo tua madre può capire."
   },
   {
    "id": "r18",
+   "voce": "Oppure la B: scrivi la verità a sua figlia, e la nascondi tra i suoi giochi."
+  },
+  {
+   "id": "r19",
+   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due."
+  },
+  {
+   "id": "r20",
    "voce": "Scrivilo nei commenti, e seguimi per vedere come continua."
   }
- ]
+ ],
+ "titolo_scartato": "Un minuto"
 }

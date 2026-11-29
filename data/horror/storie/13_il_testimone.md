@@ -232,7 +232,7 @@ Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 **Personaggi nuovi:** il carabiniere di turno; l'uomo che dorme in macchina (solo in foto). **Luoghi nuovi:** la caserma (ingresso col citofono sotto la pioggia, banco, sala d'attesa, stanza degli interrogatori).
 **Parole:** circa 217 (36 già registrate). Voce nuova solo per 16 righe.
 
-## Episodio 4 — Un minuto (proposta, 29/11; ha vinto la A dell'episodio 3: vai da solo)
+### Episodio 4, prima proposta, non approvata («mh non ancora»): Un minuto
 
 Avete scelto la A.
 Il maresciallo parla col medico. Non ti vede uscire.
@@ -261,4 +261,38 @@ Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 **Tornano:** il numero della signora Ada, i tre graffi, il ceppo dei coltelli della tua cucina, il 112, l'accendino della fine dell'episodio 3, il sorriso in macchina.
 **Personaggi nuovi:** nessuno. **Luoghi:** la strada lungo il fiume, il ponte dell'episodio 3.
 **Voce:** righe nuove scritte a frasi brevi (regola della voce «a onde»), preventivo 2,4 crediti; «Cosa fai?», la riga della C e la chiusura dalle registrazioni di prima.
+
+## Episodio 4 — Ospite (terza proposta, 29/11; ha vinto la A dell'episodio 3: vai da solo)
+
+Come ci si è arrivati: «Un minuto» (qui sopra) → «mh non ancora»; il maresciallo d'accordo con Riva e un patto al ponte → «il problema che tu sei già fuori casa sua» (l'episodio deve cominciare con te già per strada), poi «non mi piace ancora». Tre strade in una riga (Misery, Saw, la caccia): l'utente ha scelto la 1, Misery, «ma devi argomentarmela meglio. non mi piacciono le due scelte non le trovo originali». Raccontata con le ragioni e con due scelte nuove (tutte e due sulla lettera): «ok però aggiungiamo che la signora nel bagagliaio è ancora viva ed con me nella cantina».
+
+Avete scelto la A.
+[senza voce: il ponte sotto la pioggia; arrivi da solo; la macchina grigia; lui esce da dietro un pilone; lo scatto blu del taser; nero]
+Ti svegli al freddo. Le manette sono le sue.
+Sopra la tua testa, passi piccoli. Un cartone animato.
+Sei a casa sua. Di sopra c'è la sua famiglia.
+[senza voce: nell'angolo della cantina, un cappotto rosso, immobile]
+Poi il cappotto rosso respira.
+Elena è viva.
+«Gli servo viva finché non parlo», sussurra. «Vuole le copie. Non sa dove sono.»
+Lui scende col caffè, gentile come un padrone di casa.
+E le pastiglie della signora Ada.
+«Stanotte, quando dormono tutti, andiamo al fiume. Tutti e due.»
+«Fino ad allora, siete miei ospiti.»
+«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei. E che non ce la fa più.»
+«Se scrive male, sua madre la vado a trovare io.»
+Da sopra, una bambina. «Papà! Chi c'è in cantina?»
+Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»
+[senza voce: lui sale; la porta si chiude; restate tu, Elena e il quaderno]
+Cosa fai? [voce già fatta]
+La A: scrivi la lettera, con un segnale che solo tua madre può capire.
+Oppure la B: scrivi la verità a sua figlia, e la nascondi tra i suoi giochi.
+Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due. [voce già fatta]
+Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
+
+**Bivio:** A: Il segnale a tua madre / B: La verità alla bambina / C: A vostra scelta.
+**Perché regge:** Elena nell'episodio 1 «cade e non si muove più»: ferita e svenuta, non morta. Lui la tiene viva perché aveva le prove del suo traffico (le copie) e finché non dice dove sono non può ucciderla; per questo nell'episodio 3 «la macchina brucia, con la ragazza dentro» era una minaccia vera. Ti porta a casa perché sta facendo giorno e non può muovervi con la luce, i carabinieri cercano lui, e moglie e figlia gli fanno da alibi. Ti tiene vivo per la lettera: gli serve con la tua calligrafia (l'idea di Misery, il prigioniero costretto a scrivere) per stanotte al fiume, due corpi e una confessione: il testimone ha ucciso la giornalista e poi si è ucciso («un colpevole gli serve ancora, anche morto»). La scrivi perché minaccia tua madre. Le due scelte sono tutte e due sulla lettera, tutte e due furbe e con un prezzo: il segnale nascosto (come gli ostaggi nei video) mette in pericolo tua madre se lui se ne accorge; la lettera alla bambina usa una bambina per salvarti e le distrugge il padre.
+**Tornano:** le manette e il taser da poliziotto, le pastiglie della signora Ada, il dito sulle labbra, il cappotto rosso, i tre graffi (glieli ha fatti Elena), la macchina grigia (nel suo garage).
+**Personaggi nuovi:** la figlia (solo la voce, da sopra). Elena si vede da vicino per la prima volta: prima del render le si fa la scheda. **Luogo nuovo:** la cantina di casa Riva (caldaia, tubi, scaffali, la bici e i giochi della bambina, la finestrella a filo della strada con la luce dell'alba, la scala con la porta in cima).
+**Voce:** righe nuove scritte a frasi brevi, preventivo 2,85 crediti; «Cosa fai?», la riga della C e la chiusura dalle registrazioni di prima.
 
