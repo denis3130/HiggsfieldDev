@@ -104,11 +104,11 @@
     "B": "Chiedi aiuto a sua moglie",
     "C": "A vostra scelta"
    },
-   "durata_s": 127.67,
+   "durata_s": 124.37,
    "film": "scripts/bivio/3d/ep4",
    "copione": "data/horror/il_testimone/ep4/episodio.json",
-   "voce": "Luc a onde: 3,15 crediti per tutto il testo + 0,6 per la riga 12 («questura» detta «quest'ora»: due prove, poi «commissariato»). Saldo dopo: 567,90 (atteso 573,15: 5,25 crediti in meno che non vengono dal mio lavoro).",
-   "stato": "CONSEGNATO il 29/11 alle 16:35 (ora italiana): un solo video «definitivo» (2 min 8 s, -14,9 LUFS, picco -1,7 dB) con la scheda della moglie di Riva. In attesa del suo giudizio e del voto."
+   "voce": "Luc a onde: 3,15 crediti per tutto il testo + 0,6 per la riga 12 («questura» detta «quest'ora»: due prove, poi «commissariato»). Saldo dopo: 567,90 (atteso 573,15: 5,25 crediti in meno che non vengono dal mio lavoro). Correzione del 29/11 sera: «Senti un cartone animato.» 0,15 crediti. Saldo dopo: 561,00 (atteso 567,75: altri 6,75 crediti in meno che non vengono dal mio lavoro).",
+   "stato": "CONSEGNATO il 29/11 alle 16:35; corretto e riconsegnato alle 19:50 (ora italiana) come «definitivo, corretto» (2 min 4 s, -14,8 LUFS, picco -1,7 dB): «Senti un cartone animato.», mani della moglie, la porta che si apre prima che entrino, via «Poi il cappotto rosso respira.». È quello da pubblicare. In attesa del suo giudizio e del voto."
   }
  ]
 }
