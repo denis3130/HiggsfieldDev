@@ -1,4 +1,4 @@
-# Il taxi delle 4 (titolo provvisorio)
+# Il taxi delle 4 (nome di lavoro: la serie non ha titolo, «nessun titolo», 29/11)
 
 > Storia dell'utente (29/11), presentata come «una storia accaduta realmente». Serie nuova, episodio 1. Il suo testo com'è:
 
@@ -91,8 +91,8 @@ Poi qualcuno bussa al finestrino.
 Chiede al tassista di portare prima lui: abita lontano. Gli mette in mano cinquanta euro.
 Il tassista si gira verso di voi, sorridendo: «Per voi è un problema?»
 Siete stanchi. Siete ingenui. Dite di no.
-Il tuo amico davanti gli cede il posto e si stringe dietro con voi.
-L'uomo enorme si siede. Ha le mani quasi il triplo delle vostre. Pronte ad afferrarvi.
+L'uomo enorme sale dietro, accanto a te. Ti ritrovi schiacciato in mezzo.
+Ha le mani quasi il triplo delle tue. Pronte ad afferrarti.
 Partite tranquilli.
 L'uomo scrive il suo indirizzo sul navigatore: un'ora e quaranta di strada.
 Pochi secondi dopo passate davanti a casa vostra.
@@ -103,3 +103,11 @@ Cosa fai?
 La A: aspetti che porti prima lui.
 Oppure la B: cerchi di scappare.
 Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.
+
+## Altre risposte (29/11)
+- Posti in macchina: davanti il moro coi capelli lisci; dietro, da sinistra, il biondo, tu (il moro riccio) in mezzo, l'uomo enorme a
+  destra accanto a te («il tipo grosso sale dietro sul sedile di fianco al ricciolino, a sinistra c'è il biondo e davanti il liscio, io
+  sono in mezzo»). Il testo sopra è già corretto così.
+- Titolo: «nessun titolo».
+- Stile grafico nuovo (non quello del video A usato finora): «Telecamera notturna del taxi»; l'utente carica su Dropbox un video di
+  riferimento.
