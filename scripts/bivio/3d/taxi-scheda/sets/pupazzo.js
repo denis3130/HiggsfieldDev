@@ -1,0 +1,209 @@
+// pupazzo.js: i pupazzetti della serie del taxi nello stile del video B (data/horror/VIDEO_B_stile.md).
+// Testa tonda bianca col contorno nero e la faccia disegnata su tela (espressioni da fumetto), capelli/vestiti/scarpe/mani da
+// personaggi/pupazzi.py (ognuno una superficie sola), braccia e gambe a stecchino rifatte a ogni posa. Ombreggiatura a gradini
+// morbidi (toon) e contorno nero a guscio rovesciato.
+//
+//   const P = await pupazzo('tu');  scene.add(P.g);  P.posa({ braccia: {...}, faccia: {...} });
+import * as THREE from 'three';
+
+const BASE = new URL('../personaggi/dati/', import.meta.url).href;
+let DATI = null;
+const CACHE = {};
+async function dati() { if (!DATI) DATI = await (await fetch(BASE + 'pezzi.json')).json(); return DATI; }
+async function geometria(nome) {
+  if (CACHE[nome]) return CACHE[nome];
+  const D = await dati(), p = D.pezzi[nome], buf = await (await fetch(BASE + nome + '.bin')).arrayBuffer();
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, 0, p.v * 3), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf, p.v * 12, p.v * 2), 2));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, p.v * 20, p.t * 3), 1));
+  g.computeVertexNormals();
+  return (CACHE[nome] = g);
+}
+
+// ---------------------------------------------------------------- materiali
+let GRAD = null;
+function gradini() {
+  if (GRAD) return GRAD;
+  const d = new Uint8Array([70, 120, 170, 215, 255].flatMap((v) => [v, v, v, 255]));
+  GRAD = new THREE.DataTexture(d, 5, 1, THREE.RGBAFormat); GRAD.minFilter = GRAD.magFilter = THREE.LinearFilter; GRAD.needsUpdate = true;
+  return GRAD;
+}
+export function toon(colore, map = null) {
+  return new THREE.MeshToonMaterial({ color: new THREE.Color(colore), gradientMap: gradini(), map });
+}
+const NERO = 0x0c0c0f;
+export function contorno(geo, spessore) {
+  const m = new THREE.MeshBasicMaterial({ color: NERO, side: THREE.BackSide });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${spessore.toFixed(5)};`); };
+  const o = new THREE.Mesh(geo, m); o.renderOrder = -1; return o;
+}
+function conContorno(geo, mat, spessore) {
+  const g = new THREE.Group(), m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true;
+  g.add(m, contorno(geo, spessore)); return g;
+}
+
+// ---------------------------------------------------------------- la faccia (tela sulla calotta davanti della testa)
+// La calotta copre ±1,2 rad in orizzontale e ±1,15 rad in verticale attorno al davanti: un punto (a, b) in radianti
+// (a verso sinistra di chi guarda negativo, b in giù positivo) sta sulla tela in px = ((a + 1.2) / 2.4, (b + 1.15) / 2.3) × 1024.
+const TELA = 1024, PH = 1.2, TH = 1.15;
+const px = (a, b) => [((a + PH) / (2 * PH)) * TELA, ((b + TH) / (2 * TH)) * TELA];
+export function disegnaFaccia(c, f) {
+  c.clearRect(0, 0, TELA, TELA); c.lineCap = 'round'; c.lineJoin = 'round';
+  const nero = '#121114', L = 22;
+  const occhio = (s) => {
+    const [x, y] = px(s * (f.distanza ?? 0.34), f.altezza ?? -0.08); const r = (f.occhiR ?? 36);
+    c.strokeStyle = nero; c.fillStyle = nero; c.lineWidth = L;
+    switch (f.occhi) {
+      case 'felici': c.beginPath(); c.arc(x, y + r * 0.6, r * 1.15, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); break;
+      case 'chiusi': c.beginPath(); c.moveTo(x - r * 1.1, y); c.lineTo(x + r * 1.1, y); c.stroke(); break;
+      case 'piccoli': c.beginPath(); c.arc(x, y, r * 0.55, 0, 7); c.fill(); break;
+      case 'spalancati':
+        c.fillStyle = '#FBFBF8'; c.beginPath(); c.arc(x, y, r * 1.55, 0, 7); c.fill(); c.lineWidth = L * 0.8; c.stroke();
+        c.fillStyle = nero; c.beginPath(); c.arc(x + s * r * 0.1, y + r * 0.1, r * 0.5, 0, 7); c.fill(); break;
+      case 'x': for (const k of [1, -1]) { c.beginPath(); c.moveTo(x - r, y - k * r); c.lineTo(x + r, y + k * r); c.stroke(); } break;
+      default:
+        c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+        c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.3, 0, 7); c.fill();
+    }
+    if (f.sopracciglia) {
+      const [bx, by] = px(s * (f.distanza ?? 0.34), (f.altezza ?? -0.08) - (f.soprH ?? 0.22)); const w = r * 1.35;
+      const inc = { su: 0.0, giu: 0.45, preoccupate: -0.4, grosse: 0.55 }[f.sopracciglia] ?? 0;
+      c.strokeStyle = f.colSopr ?? nero; c.lineWidth = f.sopracciglia === 'grosse' ? L * 2.4 : L;
+      c.beginPath(); c.moveTo(bx - s * w, by - w * inc * 0.5); c.lineTo(bx + s * w, by + w * inc * 0.5 * (f.sopracciglia === 'grosse' ? 1.1 : 1)); c.stroke();
+    }
+  };
+  occhio(-1); occhio(1);
+  const [mx, my] = px(0, f.boccaH ?? 0.27); const mw = (f.boccaW ?? 70) * 1.35;
+  c.strokeStyle = nero; c.lineWidth = L;
+  switch (f.bocca) {
+    case 'sorriso': c.beginPath(); c.arc(mx, my - mw * 0.55, mw * 0.85, Math.PI * 0.2, Math.PI * 0.8); c.stroke(); break;
+    case 'aperta': case 'sorrisone': case 'urlo': {
+      const largo = f.bocca === 'sorrisone' ? mw * 2.0 : mw * 0.95, alto = f.bocca === 'urlo' ? mw * 1.3 : mw * (f.bocca === 'sorrisone' ? 0.95 : 0.85);
+      c.beginPath();
+      if (f.bocca === 'urlo') c.ellipse(mx, my, largo * 0.6, alto * 0.6, 0, 0, 7);
+      else { c.moveTo(mx - largo, my - alto * 0.25); c.quadraticCurveTo(mx, my - alto * 0.05, mx + largo, my - alto * 0.25); c.quadraticCurveTo(mx + largo * 0.6, my + alto * 0.95, mx, my + alto * 0.95); c.quadraticCurveTo(mx - largo * 0.6, my + alto * 0.95, mx - largo, my - alto * 0.25); }
+      c.closePath(); c.fillStyle = '#8E1F2A'; c.fill();
+      if (f.bocca === 'sorrisone') {                                          // troppi denti
+        c.save(); c.clip(); c.fillStyle = '#FBFBF6'; c.fillRect(mx - largo, my - alto * 0.4, largo * 2, alto * 0.42);
+        c.strokeStyle = nero; c.lineWidth = 5; for (let k = -5; k <= 5; k++) { c.beginPath(); c.moveTo(mx + k * largo * 0.18, my - alto * 0.4); c.lineTo(mx + k * largo * 0.18, my + alto * 0.02); c.stroke(); }
+        c.restore();
+      } else { c.fillStyle = '#E86C7A'; c.beginPath(); c.ellipse(mx, my + alto * 0.55, largo * 0.45, alto * 0.25, 0, 0, 7); c.fill(); }
+      c.lineWidth = L; c.stroke(); break;
+    }
+    case 'piatta': c.beginPath(); c.moveTo(mx - mw * 0.6, my); c.lineTo(mx + mw * 0.6, my); c.stroke(); break;
+    case 'triste': c.beginPath(); c.arc(mx, my + mw * 0.6, mw * 0.75, Math.PI * 1.22, Math.PI * 1.78); c.stroke(); break;
+    case 'ondulata': c.beginPath(); for (let i = 0; i <= 24; i++) { const t = i / 24; const x = mx - mw * 0.75 + t * mw * 1.5, y = my + Math.sin(t * Math.PI * 4) * 10; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); break;
+    case 'ghigno': c.beginPath(); c.moveTo(mx - mw * 0.7, my - 4); c.quadraticCurveTo(mx + mw * 0.1, my + mw * 0.55, mx + mw * 0.8, my - mw * 0.35); c.stroke(); break;
+  }
+  if (f.baffi) {
+    const [bx, by] = px(0, (f.boccaH ?? 0.27) - 0.12); c.fillStyle = f.baffi; c.strokeStyle = nero; c.lineWidth = 8;
+    c.beginPath(); c.moveTo(bx, by - 6);
+    c.bezierCurveTo(bx + 40, by - 34, bx + 120, by - 20, bx + 135, by + 22); c.bezierCurveTo(bx + 90, by + 8, bx + 40, by + 18, bx, by + 12);
+    c.bezierCurveTo(bx - 40, by + 18, bx - 90, by + 8, bx - 135, by + 22); c.bezierCurveTo(bx - 120, by - 20, bx - 40, by - 34, bx, by - 6);
+    c.fill(); c.stroke();
+  }
+  if (f.barba) { c.fillStyle = 'rgba(40,38,44,0.55)'; const rg = (s) => { s = Math.sin(s) * 43758.5453; return s - Math.floor(s); };
+    for (let i = 0; i < 420; i++) { const a = (rg(i) - 0.5) * 1.5, b = 0.12 + rg(i * 7.3) * 0.55; if (Math.abs(a) < 0.25 && b < 0.42 && b > 0.26) continue; const [x, y] = px(a, b); c.beginPath(); c.arc(x, y, 3.2, 0, 7); c.fill(); } }
+  if (f.cicatrice) { const [x, y] = px(f.cicatrice, -0.32); c.strokeStyle = '#B4646A'; c.lineWidth = 9; c.beginPath(); c.moveTo(x - 10, y - 50); c.lineTo(x + 18, y + 85); c.stroke();
+    c.lineWidth = 6; for (const t of [0.25, 0.5, 0.75]) { const yy = y - 50 + t * 135, xx = x - 10 + t * 28; c.beginPath(); c.moveTo(xx - 16, yy - 4); c.lineTo(xx + 16, yy + 4); c.stroke(); } }
+  if (f.occhiali) { c.strokeStyle = '#2B2A2E'; c.lineWidth = 9; for (const s of [-1, 1]) { const [x, y] = px(s * (f.distanza ?? 0.34), f.altezza ?? -0.08); c.beginPath(); c.arc(x, y, 70, 0, 7); c.stroke(); }
+    const [x1, y1] = px(-0.12, f.altezza ?? -0.08), [x2] = px(0.12, 0); c.beginPath(); c.moveTo(x1 + 6, y1 - 6); c.quadraticCurveTo((x1 + x2) / 2, y1 - 22, x2 - 6, y1 - 6); c.stroke(); }
+  if (f.goccia) { const [x, y] = px(0.62, -0.42); c.fillStyle = '#6EC3F0'; c.strokeStyle = nero; c.lineWidth = 7; c.beginPath(); c.moveTo(x, y - 46); c.quadraticCurveTo(x + 34, y + 6, x, y + 22); c.quadraticCurveTo(x - 34, y + 6, x, y - 46); c.fill(); c.stroke(); }
+  if (f.guance) { c.fillStyle = 'rgba(232,110,120,0.35)'; for (const s of [-1, 1]) { const [x, y] = px(s * 0.55, 0.16); c.beginPath(); c.ellipse(x, y, 52, 26, 0, 0, 7); c.fill(); } }
+}
+
+// ---------------------------------------------------------------- le facce di partenza
+export const FACCE = {
+  tu: { occhi: 'punto', sopracciglia: 'su', bocca: 'aperta', boccaW: 58 },
+  liscio: { occhi: 'punto', sopracciglia: 'su', bocca: 'sorriso', boccaW: 62 },
+  biondo: { occhi: 'punto', sopracciglia: 'su', bocca: 'ghigno', boccaW: 70 },
+  tassista: { occhi: 'felici', sopracciglia: 'su', bocca: 'sorrisone', boccaW: 74, baffi: '#1A1A1D', boccaH: 0.36 },
+  enorme: { occhi: 'piccoli', sopracciglia: 'grosse', bocca: 'piatta', boccaW: 70, barba: true, cicatrice: 0.42, occhiR: 30, soprH: 0.16 },
+  vecchio: { occhi: 'punto', occhiR: 20, sopracciglia: 'preoccupate', colSopr: '#E8E6E0', bocca: 'sorriso', boccaW: 50, baffi: '#F2F0EA', occhiali: true },
+};
+
+// ---------------------------------------------------------------- stecchini (braccia e gambe)
+function stecco(punti, r) {
+  const curva = new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+  return new THREE.TubeGeometry(curva, 24, r, 10, false);
+}
+
+// ---------------------------------------------------------------- il pupazzo
+export async function pupazzo(nome) {
+  const D = await dati(), S = D.scheletri[nome];
+  const g = new THREE.Group(); g.name = nome;
+  const R = S.R, big = nome === 'enorme', sp = big ? 0.0075 : 0.0042;
+  // testa
+  const testa = new THREE.Group(); testa.position.set(...S.testa); g.add(testa);
+  const geoT = new THREE.SphereGeometry(R, 72, 54); geoT.scale(1, 1.03, 1);
+  const corpoT = conContorno(geoT, toon(S.pelle), R * 0.04); corpoT.children[0].receiveShadow = false; testa.add(corpoT);
+  const tela = document.createElement('canvas'); tela.width = tela.height = TELA; const ctx = tela.getContext('2d');
+  const tex = new THREE.CanvasTexture(tela); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const geoF = new THREE.SphereGeometry(R * 1.004, 72, 54, Math.PI / 2 - PH, 2 * PH, Math.PI / 2 - TH, 2 * TH); geoF.scale(1, 1.03, 1);
+  const viso = new THREE.Mesh(geoF, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  viso.renderOrder = 2; testa.add(viso);
+  let facciaOra = '';
+  const faccia = (f) => { const k = JSON.stringify(f); if (k === facciaOra) return; facciaOra = k; disegnaFaccia(ctx, f); tex.needsUpdate = true; };
+  faccia(FACCE[nome]);
+  // capelli, vestiti, scarpe (sono già al loro posto nello spazio del personaggio; i capelli li porto nello spazio della testa)
+  for (const pz of S.pezzi) {
+    const info = D.pezzi[pz], geo = await geometria(pz);
+    let mat = toon(info.colore);
+    if (info.fantasia === 'hawaii') mat = toon('#FFFFFF', fantasiaHawaii());
+    const m = conContorno(geo, mat, pz.includes('capelli') || pz.includes('cappello') ? sp * 0.9 : sp);
+    if (pz.includes('capelli') || pz.includes('cappello')) { m.position.set(-S.testa[0], -S.testa[1], -S.testa[2]); testa.add(m); }
+    else g.add(m);
+  }
+  // mani
+  const geoM = await geometria(big ? 'manona' : 'mano');
+  const mani = {};
+  for (const lato of ['S', 'D']) { const m = conContorno(geoM, toon(S.pelle), sp * (big ? 1.0 : 0.7)); m.children[0].castShadow = big; g.add(m); mani[lato] = m; }
+  const nero = new THREE.MeshBasicMaterial({ color: NERO });
+  const stecchi = new THREE.Group(); g.add(stecchi);
+  const rS = big ? 0.012 : 0.0095;
+  // posa: braccia = { S: {gomito:[dx,dy,dz], mano:[dx,dy,dz], giro}, D: {...} } in metri rispetto alla spalla (lato S = x negativo)
+  function posa(o = {}) {
+    if (o.faccia) faccia({ ...FACCE[nome], ...o.faccia });
+    if (o.testa) testa.rotation.set(o.testa[0] || 0, o.testa[1] || 0, o.testa[2] || 0);
+    stecchi.clear();
+    for (const [lato, s] of [['S', -1], ['D', 1]]) {
+      const sp0 = [s * S.braccio[0], S.braccio[1], S.braccio[2]];
+      const b = (o.braccia && o.braccia[lato]) || {};
+      const gom = b.gomito || [0.02, -0.1, 0.01], man = b.mano || [0.015, -0.2, 0.03];
+      const pg = [sp0[0] + s * gom[0], sp0[1] + gom[1], sp0[2] + gom[2]], pm = [sp0[0] + s * man[0], sp0[1] + man[1], sp0[2] + man[2]];
+      if (S.maniche === 'corte') stecchi.add(new THREE.Mesh(stecco([sp0, pg, pm], rS), nero));
+      const polso = S.maniche === 'corte' ? pm : sp0;
+      const prima = S.maniche === 'corte' ? pg : [sp0[0], sp0[1] + 0.1, sp0[2] - 0.02];
+      const m = mani[lato]; m.position.set(...polso);
+      const giu = new THREE.Vector3(...polso).sub(new THREE.Vector3(...prima)).normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), giu);
+      m.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (b.giro ?? -s * 1.35)));
+      m.scale.set(s < 0 ? -1 : 1, 1, 1);
+    }
+    if (S.gambe === 'stecco') for (const s of [-1, 1]) {
+      const x = s * S.anca[0], y0 = S.anca[1] + 0.01, y1 = S.caviglia;
+      stecchi.add(new THREE.Mesh(stecco([[x, y0, 0.004], [x, (y0 + y1) / 2, 0.006], [x, y1, 0.008]], rS), nero));
+    }
+  }
+  posa({});
+  return { g, testa, posa, faccia, S };
+}
+
+let HAW = null;
+function fantasiaHawaii() {
+  if (HAW) return HAW;
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c = cv.getContext('2d');
+  c.fillStyle = '#2F6FB3'; c.fillRect(0, 0, 1024, 512);
+  const rg = (s) => { s = Math.sin(s * 12.9898) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i < 70; i++) {
+    const x = rg(i) * 1024, y = rg(i + 50) * 512, r = 18 + rg(i + 9) * 22, a = rg(i + 3) * 6.28;
+    c.save(); c.translate(x, y); c.rotate(a);
+    c.fillStyle = '#3E8F5A'; c.beginPath(); c.ellipse(r * 1.3, 0, r * 1.1, r * 0.4, 0.3, 0, 7); c.fill();
+    c.fillStyle = i % 3 ? '#F6F1E4' : '#F3C64F';
+    for (let k = 0; k < 5; k++) { c.rotate(1.2566); c.beginPath(); c.ellipse(r * 0.55, 0, r * 0.55, r * 0.33, 0, 0, 7); c.fill(); }
+    c.fillStyle = '#E2574C'; c.beginPath(); c.arc(0, 0, r * 0.22, 0, 7); c.fill(); c.restore();
+  }
+  HAW = new THREE.CanvasTexture(cv); HAW.colorSpace = THREE.SRGBColorSpace; HAW.wrapS = THREE.RepeatWrapping; HAW.repeat.set(2, 1);
+  return HAW;
+}
