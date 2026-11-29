@@ -4,25 +4,25 @@
  "titolo": "Ospite",
  "ramo": "A dell'episodio 3 (vai da solo)",
  "bivio": {
-  "A": "Scrivi la lettera, con un segnale che solo tua madre può capire",
-  "B": "Scrivi la verità a sua figlia, e la nascondi tra i suoi giochi",
+  "A": "Nascondi nella lettera dove sono le prove",
+  "B": "Chiedi aiuto a sua moglie",
   "C": "A vostra scelta"
  },
  "carte": {
   "A": [
-   "IL SEGNALE",
-   "A TUA MADRE"
+   "LE PROVE",
+   "NELLA LETTERA"
   ],
   "B": [
-   "LA VERITÀ",
-   "ALLA BAMBINA"
+   "AIUTO",
+   "ALLA MOGLIE"
   ],
   "C": [
    "A VOSTRA",
    "SCELTA"
   ]
  },
- "stato": "Terza proposta («Ospite», Misery con Elena viva in cantina, aggiunta chiesta dall'utente) mandata il 29/11, in attesa del suo ok. Preventivo della voce nuova 2,85 crediti.",
+ "stato": "Versione con le correzioni dell'utente (la moglie che sa tutto e porta il caffè; B = chiedere aiuto a lei; il coltello sotto il cibo e la madre che chiama la polizia vanno nell'episodio 5) mandata il 29/11, in attesa del suo ok. Preventivo della voce nuova 3 crediti.",
  "righe": [
   {
    "id": "r1",
@@ -34,76 +34,72 @@
   },
   {
    "id": "r3",
-   "voce": "Sopra la tua testa, passi piccoli. Un cartone animato."
+   "voce": "Sopra la tua testa, passi piccoli. Un cartone animato. Sei a casa sua."
   },
   {
    "id": "r4",
-   "voce": "Sei a casa sua. Di sopra c'è la sua famiglia."
+   "voce": "Poi il cappotto rosso respira. Elena è viva."
   },
   {
    "id": "r5",
-   "voce": "Poi il cappotto rosso respira."
+   "voce": "«Gli servo viva finché non parlo», sussurra. «Ho le prove di quello che fa. E solo io so dove sono.»"
   },
   {
    "id": "r6",
-   "voce": "Elena è viva."
+   "voce": "«Stanotte, quando la bambina dorme, andiamo al fiume. Tutti e due.»"
   },
   {
    "id": "r7",
-   "voce": "«Gli servo viva finché non parlo», sussurra. «Vuole le copie. Non sa dove sono.»"
-  },
-  {
-   "id": "r8",
-   "voce": "Lui scende col caffè, gentile come un padrone di casa."
-  },
-  {
-   "id": "r9",
-   "voce": "E le pastiglie della signora Ada."
-  },
-  {
-   "id": "r10",
-   "voce": "«Stanotte, quando dormono tutti, andiamo al fiume. Tutti e due.»"
-  },
-  {
-   "id": "r11",
-   "voce": "«Fino ad allora, siete miei ospiti.»"
-  },
-  {
-   "id": "r12",
    "voce": "«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei. E che non ce la fa più.»"
   },
   {
-   "id": "r13",
+   "id": "r8",
    "voce": "«Se scrive male, sua madre la vado a trovare io.»"
   },
   {
-   "id": "r14",
-   "voce": "Da sopra, una bambina. «Papà! Chi c'è in cantina?»"
+   "id": "r9",
+   "voce": "Da sopra, la bambina. «Papà! Chi c'è in cantina?»"
   },
   {
-   "id": "r15",
+   "id": "r10",
    "voce": "Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»"
   },
   {
-   "id": "r16",
+   "id": "r11",
+   "voce": "Poi esce. Va in questura, a fare il poliziotto."
+  },
+  {
+   "id": "r12",
+   "voce": "Il caffè ve lo porta sua moglie. Sa tutto. E non vi guarda nemmeno in faccia."
+  },
+  {
+   "id": "r13",
+   "voce": "Elena ti dice all'orecchio dove sono le prove. Adesso lo sai anche tu."
+  },
+  {
+   "id": "r14",
    "voce": "Cosa fai?"
   },
   {
+   "id": "r15",
+   "voce": "La A: nascondi nella lettera dove sono le prove, e speri che lui non se ne accorga."
+  },
+  {
+   "id": "r16",
+   "voce": "Oppure la B: chiedi aiuto a sua moglie, e speri che non lo dica a lui."
+  },
+  {
    "id": "r17",
-   "voce": "La A: scrivi la lettera, con un segnale che solo tua madre può capire."
-  },
-  {
-   "id": "r18",
-   "voce": "Oppure la B: scrivi la verità a sua figlia, e la nascondi tra i suoi giochi."
-  },
-  {
-   "id": "r19",
    "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due."
   },
   {
-   "id": "r20",
+   "id": "r18",
    "voce": "Scrivilo nei commenti, e seguimi per vedere come continua."
   }
  ],
- "titolo_scartato": "Un minuto"
+ "titolo_scartato": "Un minuto",
+ "episodio_5_idee": {
+  "B": "La moglie prima si rifiuta di rispondere; quando torna col mangiare nasconde un coltello sotto il cibo: «Non posso più vivere così, sapendo quanto è disumano mio marito.»",
+  "madre": "Il giorno dopo tua madre chiama la polizia per cercarti (proposta da sentire: la denuncia arriva proprio a Riva)."
+ }
 }

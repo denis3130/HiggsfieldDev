@@ -262,7 +262,7 @@ Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 **Personaggi nuovi:** nessuno. **Luoghi:** la strada lungo il fiume, il ponte dell'episodio 3.
 **Voce:** righe nuove scritte a frasi brevi (regola della voce «a onde»), preventivo 2,4 crediti; «Cosa fai?», la riga della C e la chiusura dalle registrazioni di prima.
 
-## Episodio 4 — Ospite (terza proposta, 29/11; ha vinto la A dell'episodio 3: vai da solo)
+### Episodio 4, terza proposta (superata dalle correzioni dell'utente qui sotto): Ospite, prima stesura
 
 Come ci si è arrivati: «Un minuto» (qui sopra) → «mh non ancora»; il maresciallo d'accordo con Riva e un patto al ponte → «il problema che tu sei già fuori casa sua» (l'episodio deve cominciare con te già per strada), poi «non mi piace ancora». Tre strade in una riga (Misery, Saw, la caccia): l'utente ha scelto la 1, Misery, «ma devi argomentarmela meglio. non mi piacciono le due scelte non le trovo originali». Raccontata con le ragioni e con due scelte nuove (tutte e due sulla lettera): «ok però aggiungiamo che la signora nel bagagliaio è ancora viva ed con me nella cantina».
 
@@ -295,4 +295,37 @@ Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 **Tornano:** le manette e il taser da poliziotto, le pastiglie della signora Ada, il dito sulle labbra, il cappotto rosso, i tre graffi (glieli ha fatti Elena), la macchina grigia (nel suo garage).
 **Personaggi nuovi:** la figlia (solo la voce, da sopra). Elena si vede da vicino per la prima volta: prima del render le si fa la scheda. **Luogo nuovo:** la cantina di casa Riva (caldaia, tubi, scaffali, la bici e i giochi della bambina, la finestrella a filo della strada con la luce dell'alba, la scala con la porta in cima).
 **Voce:** righe nuove scritte a frasi brevi, preventivo 2,85 crediti; «Cosa fai?», la riga della C e la chiusura dalle registrazioni di prima.
+
+## Episodio 4 — Ospite (versione con le correzioni dell'utente, 29/11; ha vinto la A dell'episodio 3: vai da solo)
+
+Correzioni dell'utente: con Elena viva «così possiamo rendere migliore le due opzioni»; proposte A (nascondi nella lettera dove sono le prove) e B (gli dici dove sono, in cambio di tua madre); risposta: «non regge la opzione b non può scendere in cantina altrimenti ci trova, rendiamo la moglie dell'ispettore consapevole di tutto, lei ci porta il caffè senza nemmeno guardarci in faccia ed molto tristemente. come opzione b possiamo chiedere aiuto a lei, se si fara la b la signora prima si rifiuta di risponderci ma quando torna a portarci da mangiare, nasconde un coltello sotto il cibo, (non posso più vivere cosi sapendo quanto è disumano mio marito) la signora col cappotto rosso ha qualcosa che brama l'ispettore, aggiungi anche che il giorno dopo nostra madre chiama la polizia per trovarmi ecc ecc».
+
+Avete scelto la A.
+[senza voce: il ponte sotto la pioggia; arrivi da solo; la macchina grigia; lui esce da dietro un pilone; lo scatto blu del taser; nero]
+Ti svegli al freddo. Le manette sono le sue.
+Sopra la tua testa, passi piccoli. Un cartone animato. Sei a casa sua.
+[senza voce: nell'angolo della cantina, un cappotto rosso, immobile]
+Poi il cappotto rosso respira. Elena è viva.
+«Gli servo viva finché non parlo», sussurra. «Ho le prove di quello che fa. E solo io so dove sono.»
+[senza voce: la porta in cima alla scala si apre; scende lui, già vestito per uscire]
+«Stanotte, quando la bambina dorme, andiamo al fiume. Tutti e due.»
+«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei. E che non ce la fa più.»
+«Se scrive male, sua madre la vado a trovare io.»
+Da sopra, la bambina. «Papà! Chi c'è in cantina?»
+Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»
+Poi esce. Va in questura, a fare il poliziotto.
+Il caffè ve lo porta sua moglie. Sa tutto. E non vi guarda nemmeno in faccia.
+[senza voce: lei posa il vassoio con le mani che tremano, gli occhi bassi, tristissima; risale e chiude]
+Elena ti dice all'orecchio dove sono le prove. Adesso lo sai anche tu.
+Cosa fai? [voce già fatta]
+La A: nascondi nella lettera dove sono le prove, e speri che lui non se ne accorga.
+Oppure la B: chiedi aiuto a sua moglie, e speri che non lo dica a lui.
+Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due. [voce già fatta]
+Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
+
+**Bivio:** A: Nascondi le prove nella lettera / B: Chiedi aiuto a sua moglie / C: A vostra scelta.
+**Perché regge:** di giorno lui deve farsi vedere in questura come se niente fosse (i carabinieri cercano lui): per questo la guardia in cantina la fa la moglie, che sa tutto e ha paura. La bambina in cantina non scende mai. Elena è viva perché ha le prove dei suoi traffici e solo lei sa dove sono. Lui vi tiene vivi fino a stanotte: con la luce non può muovervi, e gli serve la tua lettera con la tua calligrafia (due corpi nel fiume e una confessione: «un colpevole gli serve ancora, anche morto»). Le due scelte nascono dalla cantina: la lettera che ti obbliga a scrivere può portare fuori il segreto di Elena; la moglie è l'unica persona che scende da voi.
+**Per l'episodio 5 (idee dell'utente):** se vince la B, la moglie prima si rifiuta di rispondervi; quando torna a portarvi da mangiare nasconde un coltello sotto il cibo: «Non posso più vivere così, sapendo quanto è disumano mio marito.» Il giorno dopo tua madre chiama la polizia per cercarti (mia proposta, da sentire con lui: la denuncia finisce proprio a Riva, come la chiamata al 112 dell'episodio 1).
+**Personaggi nuovi:** la moglie di Riva (si vede: scheda prima del render), la figlia (solo la voce, da sopra). Elena da vicino per la prima volta (scheda). **Luogo nuovo:** la cantina di casa Riva.
+**Voce:** righe nuove a frasi brevi, preventivo 3 crediti.
 
