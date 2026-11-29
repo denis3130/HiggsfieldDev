@@ -116,3 +116,15 @@ Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelt
 Come il video B (`data/horror/VIDEO_B_stile.md`): pupazzetti 3D col corpo a stecchino e la testa tonda con la faccia disegnata, ma di
 notte e più cupo; telecamera notturna solo in qualche inquadratura dentro il taxi; sottotitoli una parola alla volta al centro;
 «Like e iscriviti» a metà detto da un personaggio; battute dette dai personaggi.
+
+## Episodio 1: come è stato fatto (29/11)
+L'utente: «ok creami l'ep completo». Testo detto com'è qui sopra, con le battute dei personaggi (voci diverse, scelta sua):
+- il biondo, dopo i giochi della fiera, guardando in camera: «Ehi! Like e iscriviti!» (sullo schermo i pulsanti LIKE e ISCRIVITI);
+- il liscio: «Quanto viene fino a casa nostra?»; il tassista risponde sottovoce (un bisbiglio vero che non si capisce, sottotitolo «bsbsbs…»);
+- l'uomo enorme dal finestrino: «Porta prima me. Abito lontano. Cinquanta euro.»; il tassista: «Per voi è un problema?»;
+- tutti e tre insieme: «No, no, tranquillo!».
+Voci di Higgsfield: Luc (narratore), Miles (biondo), Evan (liscio), Landon (uomo enorme), Archie (tassista), Callan (tu): 5,25 crediti.
+Copione nell'ordine del film: `data/horror/taxi/ep1/copione_completo.json`. Film: `scripts/bivio/3d/taxi-ep1/` (115 s, 9:16).
+Indizi che si vedono (scelti da me): il tassametro spento coi segmenti al buio; il navigatore con «Capannone 13, Zona Industriale», 1 h 40 min,
+arrivo 05:52; la casa vacanze con la porta blu e il limone, che si riconosce quando il taxi ci passa davanti senza fermarsi; le mani a
+confronto col cartellino «×3».
