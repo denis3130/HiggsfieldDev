@@ -325,3 +325,18 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
   riga nuova e le righe dopo scalano di uno (in `film.js` anche `EV` e `CHIAVI`, in `mix_ep1.py` le righe dei suoni). Poi si renderizza
   solo il pezzo cambiato (`--range 127.9:154.18`, un'ora) e lo si attacca al video già fatto tagliato al fotogramma (`trim=end_frame=3837`),
   e si rifà il mix: `mix_ep1.py <video> <uscita> <voce.wav>`. Le parole nuove si concordano con l'utente PRIMA di generarle.
+
+## Taxi, episodio 1 (29/11): rifare solo i pezzi cambiati
+- Il film (`taxi-ep1/film.js`) è una funzione del tempo, ma le TELE (l'orologio dell'arco, il tassametro, il navigatore, il telefono)
+  tengono l'ultimo disegno da un fotogramma all'altro nella stessa pagina. Ogni inquadratura che mostra una tela deve ridisegnarla.
+  Errore vero della seconda versione: la ripresa serale della fiera mostrava l'orologio alle 4 perché all'avvio le carte A/B passano da
+  un'inquadratura di notte (`dentro()` → `notteF()`, che disegna le 4); ora `fieraSera()` lo rimette alle 21 a ogni fotogramma.
+- Personaggi seduti dentro un oggetto (la navicella della ruota): il cuscino è `pavimento + P[n].S.seduto.fondo`, se no i piedi di chi ha
+  le gambe lunghe (il biondo) bucano il fondo.
+- Per cambiare solo alcune inquadrature: si renderizzano solo i tratti cambiati e si riusano i pezzi vecchi dove tempi e inquadrature
+  sono identici (confrontare la riga `INQUADRATURE` del log del rendering vecchio e di quello nuovo, e le parole di `parole.json`).
+  Poi si uniscono con `trim=start_frame/end_frame` e `concat` in una sola codifica. Attenzione alle tele: un pezzo che parte a metà film
+  non ha visto i disegni fatti prima.
+- Prove di camera veloci: una copia della cartella del film nella cartella di lavoro (link a tutto tranne `film.js`), una riga in
+  `camera()` che legge `window.__cam` e uno script che apre la pagina una volta sola e fa i fermi immagine con le camere da provare
+  (`prova_cam.mjs` qui, da mettere accanto a `render.mjs`: circa 20 fermi immagine in 2 minuti). La riga di prova non va nel `film.js` del repository.

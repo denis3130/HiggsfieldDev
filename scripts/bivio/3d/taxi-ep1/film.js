@@ -122,23 +122,23 @@ function inquadrature() {
 
   // ================================================================ 2. la fiera: inquadrature larghe di loro che si divertono, senza spiegare i giochi
   // («ampia la vista di quando stanno al luna park che si divertono, non spiegare ogni gioco»): solo musica e rumori della fiera
-  const fieraSera = (t) => F.luci(t, 0), FM = e.fiera;
+  const fieraSera = (t) => { F.luci(t, 0); D.quadrante(F.orologio.tela.getContext('2d'), 512, 21.0); F.orologio.tex.needsUpdate = true; }, FM = e.fiera;   // l'orologio dell'arco alle 21
   const AU = (x, y, z) => F.macchinine[0].g.parent.localToWorld(V(x, y, z)).toArray();
   const rel = (g, x, y, z) => [g.position.x + x, y, g.position.z + z];
   const PBw = (x, y, z) => rel(F.PB.g, x, y, z), TSw = (x, y, z) => rel(F.TS.g, x, y, z);
   const CEw = (x, y, z) => { F.CE.g.updateMatrixWorld(true); return F.CE.g.localToWorld(V(x, y, z)); }, CEr = (x, y, z) => rel(F.CE.g, x, y, z);
   const ride = (n, t, f = {}) => faccia(n, t, { occhi: 'felici', bocca: 'aperta', ...f });
   const braccia_su = (t, s = 0) => ({ S: { gomito: [0.08, 0.1, 0], mano: [0.08, 0.27 + 0.03 * Math.sin(t * 12 + s), 0] }, D: { gomito: [0.08, 0.1, 0], mano: [0.08, 0.27 + 0.03 * Math.sin(t * 12 + s + 1), 0] } });
-  // 1) dall'alto: la camera passa sopra l'arco e scende sulla fiera tutta accesa, i tre entrano nel viale
-  sh(FM[0], FM[1], 'F', C_([3.0, 7.4, 8.8], [0.0, 0.6, -8], 52), C_([1.7, 5.9, -1.2], [0.4, 0.5, -11], 52), io, (t) => {
+  // 1) dall'alto: la camera sale davanti all'arco e gira verso la ruota accesa (l'orologio alle 21), i tre entrano nel viale
+  sh(FM[0], FM[1], 'F', C_([3.0, 7.4, 8.8], [0.0, 0.6, -8], 52), C_([-1.5, 8.5, 5.5], [5.0, 1.0, -12], 52), io, (t) => {
     fieraSera(t);
     for (const [n, dx, rit] of [['liscio', -0.4, 0], ['tu', 0.0, 0.12], ['biondo', 0.42, 0.24]]) {
       const k = clamp((t - FM[0] - rit) / (FM[1] - FM[0])), z = lerp(-0.6, -3.4, k);
       sta(n, F.scene, 0.25 + dx, 0, z, PI, { faccia: ride(n, t), gambe: passo(P[n], t * 2.2 + rit * 3), braccia: bracciaPasso(t * 2.2 + rit * 3) });
     }
   });
-  // 2) gli autoscontri visti da fuori: tu addosso al biondo, il liscio che gira dietro, le scintille sulla rete
-  sh(FM[1], FM[2], 'F', C_(AU(5.2, 2.5, 4.7), AU(-0.6, 0.3, 0.2), 44), C_(AU(4.5, 2.25, 4.1), AU(-0.4, 0.3, 0.3), 44), io, (t) => {
+  // 2) gli autoscontri visti da davanti: tu addosso al biondo, il liscio che gira dietro, le scintille sulla rete
+  sh(FM[1], FM[2], 'F', C_(AU(0.6, 1.45, 4.9), AU(-0.05, 0.6, 0.4), 42), C_(AU(0.5, 1.4, 4.5), AU(-0.05, 0.6, 0.4), 42), io, (t) => {
     fieraSera(t); const [ro, gi, bl] = F.macchinine, k = clamp((t - FM[1]) / (e.crash - FM[1])), dopo = Math.max(0, t - e.crash), rimb = 0.18 * (1 - Math.exp(-dopo * 9));
     ro.g.position.set(lerp(-2.3, -0.62, k * k) - rimb, 0.12, 0.42); ro.g.rotation.set(0, PI / 2 + (dopo > 0 ? 0.25 * Math.exp(-dopo * 5) * Math.sin(dopo * 30) : 0), 0);
     gi.g.position.set(0.55 + rimb * 0.8, 0.12, 0.46); gi.g.rotation.set(0, -PI / 2 + (dopo > 0 ? -0.2 * Math.exp(-dopo * 5) : 0), 0);
@@ -150,13 +150,16 @@ function inquadrature() {
     }
     for (const m of F.macchinine) m.scint.visible = M.hash01(Math.floor(t * 24) + m.base[0] * 9, 3) > 0.45 || (colpo && m !== bl);
   });
-  // 3) la ruota panoramica: i tre nella navicella che sale, la ruota accesa sopra di loro
+  // 3) la ruota panoramica: la camera davanti alla navicella che sale (le facce dei tre), la ruota accesa dietro;
+  //    seduti più in alto della panca, se no i piedi del biondo bucano il fondo della navicella
   const NAV = 6;
-  sh(FM[2], FM[3], 'F', C_([2.4, 1.5, -17.9], [4.0, 2.9, -21], 58), C_([2.7, 1.55, -18.3], [4.0, 3.1, -21], 58), io, (t) => {
+  const navP = (t, x, y, z) => { const R_ = F.ruota, b = R_.navicelle[NAV].a0 + R_.ang(t); return [R_.RU.position.x + Math.cos(b) * R_.RR + x, R_.HUB + Math.sin(b) * R_.RR - 1.95 + y, R_.RU.position.z + z]; };
+  sh(FM[2], FM[3], 'F', C_(navP(FM[2], 0.1, 0.85, 2.9), [0, 0, 0], 58), C_(navP(FM[3], 0.45, 1.2, 2.35), [0, 0, 0], 55), io, (t) => {
     fieraSera(t); F.ruota.posa(t); const nav = F.ruota.navicelle[NAV].n;
-    for (const [n, x] of [['biondo', -0.36], ['tu', 0.0], ['liscio', 0.36]]) siede(n, nav, x, -0.24, { faccia: ride(n, t), testa: ondeggia(t, x * 9), braccia: n === 'tu' ? {} : braccia_su(t, x * 5) }, 0.36);
-  }, { segui: () => { const n = F.ruota.navicelle[NAV].n; n.updateMatrixWorld(true); return n.localToWorld(V(0, 0.85, 0)).toArray(); } });
-  // 4) il punching ball (il biondo tira, il punteggio va a 999, gli altri esultano) e il tiro a segno (il liscio rompe una bottiglia)
+    for (const [n, x] of [['biondo', -0.36], ['tu', 0.0], ['liscio', 0.36]]) siede(n, nav, x, -0.24, { faccia: ride(n, t), testa: ondeggia(t, x * 9), braccia: n === 'tu' ? {} : braccia_su(t, x * 5) }, 0.27 + P[n].S.seduto.fondo);
+  }, { segui: () => { const n = F.ruota.navicelle[NAV].n; n.updateMatrixWorld(true); return n.localToWorld(V(0, 1.0, 0)).toArray(); } });
+  // 4) il punching ball visto davanti al biondo (la sua faccia mentre tira, gli altri due dietro che esultano) e il tiro a segno visto da
+  //    dentro il banco (il liscio che mira verso di noi, gli altri due dietro); il punteggio e la bottiglia rotta restano fuori: non si spiega il gioco
   const pugno = (t) => {
     const tp = e.pugno, cari = sm(FM[3] - 0.1, tp - 0.08, t), tira = sm(tp - 0.08, tp, t), torna = sm(tp + 0.35, tp + 0.8, t);
     const avanti = tira * (1 - torna), dietro = cari * (1 - tira);
@@ -167,7 +170,7 @@ function inquadrature() {
     D.punteggio(F.PB.display.tela.getContext('2d'), 512, 256, n); F.PB.display.tex.needsUpdate = true;
     const tifo = sm(tp + 0.15, tp + 0.35, t);
     sta('tu', F.scene, ...PBw(-0.95, 0, 1.05), PI - 0.5, { faccia: faccia('tu', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? braccia_su(t) : {} });
-    sta('liscio', F.scene, ...PBw(-0.55, 0, 1.3), PI - 0.3, { faccia: faccia('liscio', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? braccia_su(t, 2) : {} });
+    sta('liscio', F.scene, ...PBw(-0.37, 0, 1.53), PI + 0.2, { faccia: faccia('liscio', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? braccia_su(t, 2) : {} });
   };
   const liscioSpara = (t) => {
     const li = sta('liscio', F.scene, ...TSw(0.03, 0, 0.62), PI, { faccia: faccia('liscio', t, { occhi: 'piccoli', sopracciglia: 'giu', bocca: t > e.sparo + 0.1 ? 'aperta' : 'piatta' }), testa: [0.08, 0.05, 0.12],
@@ -178,14 +181,14 @@ function inquadrature() {
     const b = F.TS.bottiglie[17], rotta = t > e.sparo + 0.05; b.visible = !rotta; F.TS.g.updateMatrixWorld(true);
     F.TS.cocci.forEach((c, i) => { c.m.visible = rotta && t < e.sparo + 1.6; if (!c.m.visible) return; const d = t - e.sparo - 0.05; c.m.position.set(b.position.x + c.v.x * d * 0.4, b.position.y + 0.14 + c.v.y * d - 4.9 * d * d * 0.6, b.position.z + c.v.z * d * 0.5); c.m.rotation.set(c.w.x * d, c.w.y * d, c.w.z * d); if (c.m.position.y < 1.06 && c.m.position.z > -0.5) c.m.visible = false; });
   };
-  sh(FM[3], FM[3] + 0.85, 'F', C_(PBw(1.6, 1.15, 2.25), PBw(-0.1, 0.62, 0.45), 46), C_(PBw(1.5, 1.12, 2.1), PBw(-0.1, 0.62, 0.45), 46), io, (t) => { fieraSera(t); pugno(t); }, { scuoti: [e.pugno, 0.25, 0.03] });
-  sh(FM[3] + 0.85, FM[4], 'F', C_(TSw(1.15, 1.05, 2.4), TSw(-0.05, 0.78, -0.55), 44), C_(TSw(1.05, 1.03, 2.25), TSw(-0.05, 0.8, -0.55), 44), io, (t) => {
+  sh(FM[3], FM[3] + 0.85, 'F', C_(PBw(1.4, 1.15, -0.4), PBw(-0.4, 0.6, 1.1), 54), C_(PBw(1.25, 1.12, -0.25), PBw(-0.4, 0.6, 1.1), 52), io, (t) => { fieraSera(t); pugno(t); }, { scuoti: [e.pugno, 0.25, 0.03] });
+  sh(FM[3] + 0.85, FM[4], 'F', C_(TSw(0.1, 0.9, -0.5), TSw(-0.35, 0.78, 1.1), 60), C_(TSw(0.08, 0.89, -0.45), TSw(-0.35, 0.78, 1.1), 58), io, (t) => {
     fieraSera(t); liscioSpara(t);
     const tifo = sm(e.sparo + 0.1, e.sparo + 0.3, t);
     sta('tu', F.scene, ...TSw(-0.75, 0, 1.0), PI + 0.4, { faccia: faccia('tu', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? braccia_su(t) : {} });
     sta('biondo', F.scene, ...TSw(-0.45, 0, 1.3), PI + 0.3, { faccia: faccia('biondo', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'ghigno' }), braccia: tifo > 0 ? braccia_su(t, 1) : {} });
   }, { scuoti: [e.sparo + 0.05, 0.2, 0.015] });
-  // 5) i cerchietti: tu lancia, il cerchietto si infila nel vaso, esultano tutti e tre
+  // 5) i cerchietti visti da dietro il tavolo: i vasi davanti, tu lancia, il cerchietto arriva verso la camera e si infila nel vaso, esultano tutti e tre
   const VASO = () => F.CE.vasi[7].position, partenza = () => V(...CEr(0.06, 0.55, 0.3));
   const anello = (t) => {
     const a = F.CE.anello; a.visible = true; const v = CEw(VASO().x, 0.9 + 0.352, VASO().z), p0 = partenza();
@@ -194,7 +197,7 @@ function inquadrature() {
     if (k < 1) { a.position.copy(p0.clone().lerp(v, k).add(V(0, 0.3 * 4 * k * (1 - k), 0))); a.rotation.set(PI / 2 + 0.25 * Math.sin(k * 3), 0, t * 6); return; }
     const d = t - e.atterra, giu = Math.min(0.05, d * 0.3); a.position.copy(v).add(V(0.008 * Math.exp(-d * 6) * Math.sin(d * 40), -giu, 0)); a.rotation.set(PI / 2 + 0.12 * Math.exp(-d * 5) * Math.sin(d * 30), 0, 0);
   };
-  sh(FM[4], FM[5], 'F', C_(CEr(1.65, 1.05, 2.55), CEr(-0.2, 0.52, 0.1), 48), C_(CEr(1.5, 1.02, 2.35), CEr(-0.2, 0.52, 0.1), 48), io, (t) => {
+  sh(FM[4], FM[5], 'F', C_(CEr(0.1, 0.95, -1.45), CEr(-0.38, 0.72, 0.6), 54), C_(CEr(0.0, 0.92, -1.3), CEr(-0.38, 0.72, 0.6), 52), io, (t) => {
     fieraSera(t); anello(t); const v = F.CE.vasi[7]; v.rotation.z = t > e.atterra ? 0.06 * Math.exp(-(t - e.atterra) * 4) * Math.sin((t - e.atterra) * 22) : 0;
     const k = sm(FM[4] - 0.1, e.lancio - 0.05, t), via = sm(e.lancio - 0.05, e.lancio + 0.12, t), festa = sm(e.atterra + 0.1, e.atterra + 0.3, t);
     sta('tu', F.scene, ...CEr(0.02, 0, 0.45), PI - 0.6 * festa, { faccia: faccia('tu', t, festa > 0.5 ? { occhi: 'felici', bocca: 'aperta' } : { occhi: 'punto', sopracciglia: 'giu', bocca: 'piatta', guarda: [0, -0.3] }),
