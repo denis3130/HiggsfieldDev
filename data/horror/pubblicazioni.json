@@ -104,11 +104,11 @@
     "B": "Chiedi aiuto a sua moglie",
     "C": "A vostra scelta"
    },
-   "durata_s": 124.37,
+   "durata_s": 127.37,
    "film": "scripts/bivio/3d/ep4",
    "copione": "data/horror/il_testimone/ep4/episodio.json",
-   "voce": "Luc a onde: 3,15 crediti per tutto il testo + 0,6 per la riga 12 («questura» detta «quest'ora»: due prove, poi «commissariato»). Saldo dopo: 567,90 (atteso 573,15: 5,25 crediti in meno che non vengono dal mio lavoro). Correzione del 29/11 sera: «Senti un cartone animato.» 0,15 crediti. Saldo dopo: 561,00 (atteso 567,75: altri 6,75 crediti in meno che non vengono dal mio lavoro).",
-   "stato": "CONSEGNATO il 29/11 alle 16:35; corretto e riconsegnato alle 19:50 (ora italiana) come «definitivo, corretto» (2 min 4 s, -14,8 LUFS, picco -1,7 dB): «Senti un cartone animato.», mani della moglie, la porta che si apre prima che entrino, via «Poi il cappotto rosso respira.». È quello da pubblicare. In attesa del suo giudizio e del voto."
+   "voce": "Luc a onde: 3,15 crediti per tutto il testo + 0,6 per la riga 12 («questura» detta «quest'ora»: due prove, poi «commissariato»). Saldo dopo: 567,90 (atteso 573,15: 5,25 crediti in meno che non vengono dal mio lavoro). Correzione del 29/11 sera: «Senti un cartone animato.» 0,15 crediti. Saldo dopo: 561,00 (atteso 567,75: altri 6,75 crediti in meno che non vengono dal mio lavoro). Secondo giro di correzioni (inizio nuovo, terreno, mani della moglie): nessun credito, saldo 561,00 invariato.",
+   "stato": "CONSEGNATO il 29/11 alle 16:35; corretto e riconsegnato alle 19:50 (ora italiana) come «definitivo, corretto» (2 min 4 s, -14,8 LUFS, picco -1,7 dB): «Senti un cartone animato.», mani della moglie, la porta che si apre prima che entrino, via «Poi il cappotto rosso respira.». Poi «rendi la parte iniziale più paurosa, ed migliora il terreno dello screen con la scarpa che si bugga il terreno, ed la mano della signora» («vai»): inizio nuovo (bagagliaio vuoto con la scarpa di Elena e il sangue, lui già dietro nel buio, lo scatto a vuoto del taser che gli illumina la faccia, il colpo visto da dentro il bagagliaio; 3 s in più), ghiaia vera sotto le sue scarpe alla finestrella, vassoio retto da sotto sulla scala. Riconsegnato alle 20:49 (ora italiana) come «definitivo, inizio nuovo» (2 min 7 s, -14,9 LUFS, picco -1,6 dB): è quello da pubblicare. In attesa del suo giudizio e del voto."
   }
  ]
 }
