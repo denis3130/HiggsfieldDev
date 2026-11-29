@@ -5,7 +5,7 @@
 import * as G from '../lib/gl.js';
 import * as M from '../lib/motion.js';
 import { THREE, V, rnd, tex, mat, piatto as basic, sfera, add, loft, tra, ombre, alone } from './stile.js';
-import { testa, capelli, chioma, ciuffi, braccio, gamba, chiavi, mix } from './pupazzi.js';
+import { testa, capelli, chioma, ciuffi, braccio, gamba, chiavi, mix, raggioTesta } from './pupazzi.js';
 import { CORPI, misure, vesti, texture, oggettoInMano } from './corpo_mesh.js';
 import { sbarra } from './prese.js';
 import { posaDaPupazzo } from './mano_mesh.js';
@@ -187,7 +187,7 @@ export function ispettore({ guanti = false, modellato = true, graffi = true } = 
 }
 
 // ------------------------------------------------------------------ ELENA MARCHI (si vede solo da lontano, nel parcheggio): cappotto rosso, capelli lunghi, borsa a tracolla
-export function elena({ modellato = true } = {}) {
+export function elena({ modellato = true, ferita = false } = {}) {        // ferita: episodio 4 (la cantina): livido sullo zigomo, la testa fasciata, senza borsa
   const C = { skin: '#E3B596', pant: '#1E1F26', scarpa: '#16161A', suola: '#0C0C0E', cappotto: '#B5252C', cappottoDk: '#861A20', capelli: '#5E3F26' };
   const F = { S: [0.076, 0.11, 0.092], forma: { jaw: 0.3, jawP: 1.7, cheek: 0.02, chinIn: 0.1 }, skin: C.skin, ombra: '#C99072', linea: '#96604C',
     eye: { x: 0.031, y: 0.004, w: 0.0165, h: 0.0105, hl: 0.005, tilt: 0.06, ir: 0.0068, iris: '#5A4632', lash: '#221612', lashW: 0.0024, ala: true, open0: 0.9 },
@@ -195,6 +195,7 @@ export function elena({ modellato = true } = {}) {
     nose: { tipo: 'vero', y: -0.027, w: 0.0098, h: 0.0125, d: 0.013, ombra: 0.25 },
     mouth: { y: -0.062, w: 0.02, lip: '#B8545A', lipA: 0.85, line: '#7A3036', lineW: 0.0013, lipU: 0.002, lipL: 0.0034 },
     blush: { x: 0.045, y: -0.03, r: 0.024, color: 'rgba(225,120,110,0.28)' }, orecchie: { y: -0.012, h: 0.024, w: 0.014 } };
+  if (ferita) { F.livido = { x: 0.044, y: -0.018, r: 0.017 }; F.blush = { ...F.blush, color: 'rgba(225,120,110,0.12)' }; F.mouth = { ...F.mouth, lip: '#A8646A', lipA: 0.55 }; }
   const capT = tex(512, 512, (c, w, h) => { c.fillStyle = C.cappotto; c.fillRect(0, 0, w, h);
     c.fillStyle = '#2A2B31'; c.beginPath(); c.moveTo(w / 2 - 44, 0); c.lineTo(w / 2 + 44, 0); c.lineTo(w / 2, 150); c.closePath(); c.fill();                 // maglia scura sotto
     c.strokeStyle = C.cappottoDk; c.lineWidth = 15; c.lineJoin = 'round'; c.beginPath(); c.moveTo(w / 2 - 52, 0); c.lineTo(w / 2, 158); c.lineTo(w / 2 + 52, 0); c.stroke();
@@ -203,10 +204,54 @@ export function elena({ modellato = true } = {}) {
   const capM = mat(C.cappotto), capD = mat(C.cappottoDk), hairM = mat(C.capelli);
   const lim = chiavi([[0, 0.98], [0.5, 0.96], [0.8, 1.2], [1.05, 1.95], [1.4, 2.35], [3.15, 2.55]]);
   return uomo({ k: 0.93, largo: 0.84, C, F, corpo: modellato ? 'elena' : null, torso: mat(0xffffff, { map: capT }), manica: capM, manica2: capM, polsino: capD, cappotto: mat(C.cappotto, { side: THREE.DoubleSide }),
+    materiali: ferita ? { borsa: new THREE.MeshBasicMaterial({ visible: false }) } : {},
     capelli: (T) => { capelli(T, { polo: [-0.2, 0.9, -0.4], scala: 1.05, limite: (ph) => lim(Math.abs(ph)), base: C.capelli, chiaro: '#8A6240', scuro: '#3A2616', n: 700, seme: 31 });
-      add(T.head, sfera(1, 22), hairM, V(0, -0.085, -0.05), [0.086, 0.16, 0.058]); },
+      add(T.head, sfera(1, 22), hairM, V(0, -0.085, -0.05), [0.086, 0.16, 0.058]); if (ferita) T.head.userData.fascia = fascia(T); },
     extra: ({ upper, k, abito }) => { if (abito) return; const bg = mat('#3B2A1E');      // col corpo modellato la borsa a tracolla è una parte del modello (corpi/converti_corpo.py, tracolla)
       add(upper, new THREE.BoxGeometry(0.06, 0.2, 0.26), bg, V(-0.21 * k, -0.12 * k, 0.02)); tra(upper, V(-0.2 * k, -0.02 * k, 0.03), V(0.14 * k, 0.4 * k, 0.05), 0.008, 0.008, bg); } });
+}
+
+// la fasciatura in testa (episodio 4, Elena ferita): una benda di garza larga 3,4 cm che gira attorno alla fronte e passa sopra i capelli dietro,
+// un po' più bassa sulla nuca, con una macchia di sangue rappreso sulla tempia. Una superficie sola che segue la forma della testa (raggioTesta),
+// staccata dalla pelle di un filo davanti e di più dietro, dove ci sono i capelli.
+function fascia(T, { y = 0.043, giu = 0.045, alto = 0.034, macchia = 0.93 } = {}) {
+  const N = 120, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2, sa = Math.sin(a), ca = Math.cos(a), dietro = (1 - ca) / 2, yc = y - giu * dietro, off = 1.012 + 0.13 * Math.pow(dietro, 1.3);
+    for (const [j, dy] of [[0, -alto / 2], [1, alto / 2]]) {
+      const yy = yc + dy; let lo = 0, hi = 0.3;
+      for (let k = 0; k < 32; k++) { const m = (lo + hi) / 2; if (raggioTesta(T, m * sa, yy, m * ca) < 1) lo = m; else hi = m; }
+      pos.push(lo * off * sa, yy, lo * off * ca); uv.push(i / N, j);
+    }
+  }
+  for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const t = tex(1024, 64, (c, w, h) => { c.fillStyle = '#ECE8DE'; c.fillRect(0, 0, w, h); const q = rnd(23);
+    c.strokeStyle = 'rgba(150,140,125,0.22)'; c.lineWidth = 1; for (let x = 0; x < w; x += 5) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 3, h); c.stroke(); } for (let y = 2; y < h; y += 5) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    for (let k = 0; k < 6; k++) { const x = q() * w; c.fillStyle = 'rgba(120,110,95,0.18)'; c.fillRect(x, 0, q(20, 60), h); }                 // le pieghe dei giri di garza
+    c.fillStyle = 'rgba(110,100,88,0.35)'; c.fillRect(0, 0, w, 3); c.fillRect(0, h - 3, w, 3);
+    const mx = macchia * w, gr = c.createRadialGradient(mx, h * 0.55, 0, mx, h * 0.55, 70); gr.addColorStop(0, 'rgba(110,22,20,0.95)'); gr.addColorStop(0.45, 'rgba(140,40,32,0.75)'); gr.addColorStop(0.8, 'rgba(150,90,70,0.3)'); gr.addColorStop(1, 'rgba(150,90,70,0)');
+    c.fillStyle = gr; c.beginPath(); c.ellipse(mx, h * 0.55, 70, 40, 0, 0, 7); c.fill(); });
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })); T.head.add(m); return m;
+}
+
+// ------------------------------------------------------------------ LA MOGLIE DI RIVA (episodio 4, «Ospite»): sui quarant'anni, stanca e spenta. Sa tutto.
+// Il corpo modellato di Elena col cappotto ridipinto come un cardigan lungo di lana grigio-verde, pantaloni scuri, pantofole; capelli castani
+// raccolti in una crocchia bassa sulla nuca; occhiaie, bocca senza trucco, le pieghe della stanchezza. Niente borsa.
+export function moglie({ modellato = true } = {}) {
+  const C = { skin: '#DDB094', pant: '#2B2C33', scarpa: '#6E5E58', suola: '#4A3E3A', capelli: '#3E2C21', unghie: '#E8C9B8' };
+  const F = { S: [0.075, 0.108, 0.091], forma: { jaw: 0.32, jawP: 1.7, cheek: 0.012, chinIn: 0.1 }, skin: C.skin, ombra: '#C08E70', linea: '#93624C',
+    eye: { x: 0.0305, y: 0.005, w: 0.0152, h: 0.0092, hl: 0.0042, tilt: -0.04, ir: 0.0062, iris: '#5B4A38', lash: '#2A1D16', lashW: 0.0016, hood: true, borse: true, open0: 0.74 },
+    brow: { dx: 0.001, y: 0.0205, len: 0.033, arch: 0.0035, thick: 0.0042, t0: 1, t1: 0.45, color: '#3A281D' },
+    nose: { tipo: 'vero', y: -0.027, w: 0.0102, h: 0.0132, d: 0.0142, ombra: 0.27 },
+    mouth: { y: -0.063, w: 0.0198, lip: '#B07068', lipA: 0.4, line: '#74443A', lineW: 0.0013, lipU: 0.001, lipL: 0.0022, pieghe: 0.55 },
+    blush: { x: 0.045, y: -0.03, r: 0.024, color: 'rgba(200,120,105,0.12)' }, rughe: 0.22, orecchie: { y: -0.012, h: 0.025, w: 0.015 } };
+  const vest = modellato ? ridipingi('elena_male_elegantsuit01.png', '#44473B', '#A3A68E') : null, sc = modellato ? ridipingi('elena_shoes03.png', '#4E423E', '#8E7E76') : null;
+  const materiali = modellato ? { ...(vest ? { vestito: vest } : {}), ...(sc ? { scarpa: sc } : {}), borsa: new THREE.MeshBasicMaterial({ visible: false }) } : {};
+  const vm = mat('#6E715E'), lim = chiavi([[0, 0.95], [0.5, 0.93], [0.85, 1.12], [1.1, 1.48], [1.45, 1.6], [2.2, 1.68], [3.15, 1.74]]);
+  return uomo({ k: 0.9, largo: 0.84, C, F, corpo: modellato ? 'elena' : null, materiali, torso: vm, manica: vm, manica2: vm, polsino: vm, cappotto: mat('#6E715E', { side: THREE.DoubleSide }),
+    capelli: (T) => { capelli(T, { polo: [-0.15, 0.92, -0.36], scala: 1.04, limite: (ph) => lim(Math.abs(ph)), base: C.capelli, chiaro: '#6A4E3C', scuro: '#24180F', n: 800, seme: 57 });
+      crocchia(T.head, C.capelli, { pos: [0, -0.018, -0.09], rot: [-0.3, 0, 0.12], chiaro: 'rgba(122,94,72,0.55)', scuro: 'rgba(20,12,8,0.45)', scala: 0.95 }); } });
 }
 
 // ------------------------------------------------------------------ LA SIGNORA ADA (interno 11, la porta di fronte alla tua): ottant'anni, vestaglia trapuntata
@@ -233,10 +278,10 @@ function occhiali(head, F) {
   head.add(g); return g;
 }
 // la crocchia: una treccia avvolta a spirale (un tubo che gira su se stesso stringendosi), con le ciocche disegnate lungo il tubo
-function crocchia(head, colore) {
+function crocchia(head, colore, { pos = [0, 0.062, -0.072], rot = [-0.95, 0, 0.2], chiaro = 'rgba(255,252,246,0.55)', scuro = 'rgba(120,114,106,0.45)', scala = 1 } = {}) {
   const P = []; for (let i = 0; i <= 120; i++) { const u = i / 120, a = u * Math.PI * 2 * 2.6, r = 0.034 * (1 - 0.72 * u); P.push(V(Math.cos(a) * r, Math.sin(a) * r, 0.012 * u)); }
-  const t = tex(512, 64, (c, w, h) => { c.fillStyle = colore; c.fillRect(0, 0, w, h); const q = rnd(17); for (let i = 0; i < 260; i++) { c.strokeStyle = q() < 0.5 ? 'rgba(255,252,246,0.55)' : 'rgba(120,114,106,0.45)'; c.lineWidth = q(0.8, 2); const y = q() * h; c.beginPath(); c.moveTo(q() * w, y); c.lineTo(q() * w + q(40, 160), y + q(-6, 6)); c.stroke(); } });
-  const g = new THREE.Group(); g.position.set(0, 0.062, -0.072); g.rotation.set(-0.95, 0, 0.2); head.add(g);
+  const t = tex(512, 64, (c, w, h) => { c.fillStyle = colore; c.fillRect(0, 0, w, h); const q = rnd(17); for (let i = 0; i < 260; i++) { c.strokeStyle = q() < 0.5 ? chiaro : scuro; c.lineWidth = q(0.8, 2); const y = q() * h; c.beginPath(); c.moveTo(q() * w, y); c.lineTo(q() * w + q(40, 160), y + q(-6, 6)); c.stroke(); } });
+  const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot); g.scale.setScalar(scala); head.add(g);
   add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 160, 0.0135, 10, false), new THREE.MeshLambertMaterial({ map: t }));
   add(g, sfera(0.009, 12), new THREE.MeshLambertMaterial({ color: colore }), V(0, 0, 0.012)); return g;
 }

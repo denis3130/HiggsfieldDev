@@ -1,0 +1,88 @@
+{
+ "copione": "episodio.json",
+ "sorgenti": {
+  "vecchia": "/tmp/claude-0/-home-user-HiggsfieldDev/368c82ce-0008-5df1-a10b-0a4a69dda6d7/scratchpad/voce_ep2",
+  "c": "/tmp/claude-0/-home-user-HiggsfieldDev/368c82ce-0008-5df1-a10b-0a4a69dda6d7/scratchpad/voce_ep2_c",
+  "nuova": "/tmp/claude-0/-home-user-HiggsfieldDev/368c82ce-0008-5df1-a10b-0a4a69dda6d7/scratchpad/voce_ep4_nuove",
+  "comm": "/tmp/claude-0/-home-user-HiggsfieldDev/368c82ce-0008-5df1-a10b-0a4a69dda6d7/scratchpad/voce_ep4_comm"
+ },
+ "nota": "le cartelle delle voci stanno solo sulla macchina (l'audio di Luc non va nel repository): «vecchia» = registrazione del 26/11 (Cosa fai?, Scrivilo nei commenti), «c» = la riga della C del 27/11 sera, «nuova» = quella del 29/11 (voce a onde), «comm» = la riga 12 rifatta il 29/11 («questura» usciva «quest'ora»)",
+ "righe": [
+  [
+   "nuova",
+   1
+  ],
+  [
+   "nuova",
+   2
+  ],
+  [
+   "nuova",
+   3
+  ],
+  [
+   "nuova",
+   4
+  ],
+  [
+   "nuova",
+   5
+  ],
+  [
+   "nuova",
+   6
+  ],
+  [
+   "nuova",
+   7
+  ],
+  [
+   "nuova",
+   8
+  ],
+  [
+   "nuova",
+   9
+  ],
+  [
+   "nuova",
+   10
+  ],
+  [
+   "nuova",
+   11
+  ],
+  [
+   "comm",
+   1
+  ],
+  [
+   "nuova",
+   13
+  ],
+  [
+   "nuova",
+   14
+  ],
+  [
+   "vecchia",
+   24
+  ],
+  [
+   "nuova",
+   15
+  ],
+  [
+   "nuova",
+   16
+  ],
+  [
+   "c",
+   1
+  ],
+  [
+   "vecchia",
+   27
+  ]
+ ]
+}

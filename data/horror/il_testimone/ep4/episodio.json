@@ -22,79 +22,97 @@
    "SCELTA"
   ]
  },
- "stato": "Correzioni dell'utente fino a «non ci deve portare al ponte ma torturare lì» (29/11): niente fiume, stanotte la tortura in cantina, fuori campo. In attesa del suo ok; voce sui 3 crediti.",
+ "stato": "Approvato dall'utente il 29/11 («ok creami l'ep completo e mandamelo»). In produzione. «questura» detta da Luc come «quest'ora» tre volte (anche con l'accento): sostituita con «commissariato».",
  "righe": [
   {
    "id": "r1",
-   "voce": "Avete scelto la A."
+   "voce": "Avete scelto la A.",
+   "pausa": 6.0
   },
   {
    "id": "r2",
-   "voce": "Ti svegli al freddo. Le manette sono le sue."
+   "voce": "Ti svegli al freddo. Le manette sono le sue.",
+   "pausa": 1.0
   },
   {
    "id": "r3",
-   "voce": "Sopra la tua testa, passi piccoli. Un cartone animato. Sei a casa sua."
+   "voce": "Sopra la tua testa, passi piccoli. Un cartone animato. Sei a casa sua.",
+   "pausa": 1.2
   },
   {
    "id": "r4",
-   "voce": "Poi il cappotto rosso respira. Elena è viva."
+   "voce": "Poi il cappotto rosso respira. Elena è viva.",
+   "pausa": 0.6
   },
   {
    "id": "r5",
-   "voce": "«Gli servo viva finché non parlo», sussurra. «Ho le prove di quello che fa. E solo io so dove sono.»"
+   "voce": "«Gli servo viva finché non parlo», sussurra. «Ho le prove di quello che fa. E solo io so dove sono.»",
+   "pausa": 4.0
   },
   {
    "id": "r6",
-   "voce": "«Stanotte, quando la bambina dorme, torno giù.»"
+   "voce": "«Stanotte, quando la bambina dorme, torno giù.»",
+   "pausa": 0.6
   },
   {
    "id": "r7",
-   "voce": "«Comincio da lui», dice a Elena. «Finché lei non parla.»"
+   "voce": "«Comincio da lui», dice a Elena. «Finché lei non parla.»",
+   "pausa": 0.8
   },
   {
    "id": "r8",
-   "voce": "«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei.»"
+   "voce": "«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei.»",
+   "pausa": 0.8
   },
   {
    "id": "r9",
-   "voce": "«Se scrive male, sua madre la vado a trovare io.»"
+   "voce": "«Se scrive male, sua madre la vado a trovare io.»",
+   "pausa": 1.0
   },
   {
    "id": "r10",
-   "voce": "Da sopra, la bambina. «Papà! Chi c'è in cantina?»"
+   "voce": "Da sopra, la bambina. «Papà! Chi c'è in cantina?»",
+   "pausa": 0.4
   },
   {
    "id": "r11",
-   "voce": "Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»"
+   "voce": "Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»",
+   "pausa": 1.2
   },
   {
    "id": "r12",
-   "voce": "Poi esce. Va in questura, a fare il poliziotto."
+   "voce": "Poi esce. Va in commissariato, a fare il poliziotto.",
+   "pausa": 2.0
   },
   {
    "id": "r13",
-   "voce": "Il caffè ve lo porta sua moglie. Sa tutto. E non vi guarda nemmeno in faccia."
+   "voce": "Il caffè ve lo porta sua moglie. Sa tutto. E non vi guarda nemmeno in faccia.",
+   "pausa": 1.0
   },
   {
    "id": "r14",
-   "voce": "Elena ti dice all'orecchio dove sono le prove. Adesso lo sai anche tu."
+   "voce": "Elena ti dice all'orecchio dove sono le prove. Adesso lo sai anche tu.",
+   "pausa": 1.5
   },
   {
    "id": "r15",
-   "voce": "Cosa fai?"
+   "voce": "Cosa fai?",
+   "pausa": 0.15
   },
   {
    "id": "r16",
-   "voce": "La A: nascondi nella lettera dove sono le prove, e speri che lui non se ne accorga."
+   "voce": "La A: nascondi nella lettera dove sono le prove, e speri che lui non se ne accorga.",
+   "pausa": 0.2
   },
   {
    "id": "r17",
-   "voce": "Oppure la B: chiedi aiuto a sua moglie, e speri che non lo dica a lui."
+   "voce": "Oppure la B: chiedi aiuto a sua moglie, e speri che non lo dica a lui.",
+   "pausa": 0.25
   },
   {
    "id": "r18",
-   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due."
+   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due.",
+   "pausa": 0.25
   },
   {
    "id": "r19",

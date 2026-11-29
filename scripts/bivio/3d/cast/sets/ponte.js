@@ -6,12 +6,13 @@
 import * as G from '../lib/gl.js';
 import * as M from '../lib/motion.js';
 import { THREE, V, rnd, tex, mat, piatto as basic, sfera, add, tra, luci, ombre, alone } from './stile.js';
-import { ispettore, telefono } from './adulti.js';
+import { ispettore, telefono, testimone } from './adulti.js';
 import { auto, targa } from './auto_mesh.js';
 
 export const PONTE = { DX: 4.6, DY: 6.2, AUTO: [0.6, 0, 0.2], RIVA: [-2.35, 0, 0.75] };
 const macchia = (col, op = 1) => new THREE.MeshBasicMaterial({ map: alone(), color: col, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending });
-export function ponteSet() {
+// opz.ep4 (episodio 4, «Ospite»): ci sei anche tu (o.tu) e lui ha il taser nella destra (o.taser 0..1; o.scarica 0..1 = l'arco azzurro tra le punte)
+export function ponteSet(opz = {}) {
   const r = rnd(919), scene = new THREE.Scene(); scene.background = new THREE.Color('#070B14'); scene.fog = new THREE.Fog('#070B14', 25, 95);
   const cam = G.camera(40, 0.05, 200); scene.add(cam);
   const amb = new THREE.Group(); scene.add(amb);
@@ -74,7 +75,19 @@ export function ponteSet() {
   const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone(), color: '#FFF4D0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); nucleo.position.set(0, 0.034, 0); nucleo.scale.set(0.015, 0.03, 1); acc.add(nucleo);
   const LF = new THREE.PointLight('#FFA040', 0, 1.6, 1.8); scene.add(LF);
   const tmp = V(0, 0, 0);
-  return { scene, camera: cam, bloom: 0, R, auto: A,
+  let T = null, TZ = null, arco = null, ap = null, LZ = null, bagl = null; const _qz = new THREE.Quaternion();
+  if (opz.ep4) {
+    T = testimone(); scene.add(T.group); ombre(T.group, { fa: true, riceve: false });
+    // il taser: corpo nero lungo le nocche (verso -y nella mano), la fascia gialla davanti, le due punte; l'arco è una linea spezzata che cambia a ogni fotogramma
+    TZ = new THREE.Group(); scene.add(TZ); const nero = new THREE.MeshPhongMaterial({ color: '#1A1B1E', specular: '#5A5F68', shininess: 40 }), punta = new THREE.MeshPhongMaterial({ color: '#C9CDD4', specular: '#FFFFFF', shininess: 90 });
+    add(TZ, new THREE.BoxGeometry(0.034, 0.15, 0.044), nero, V(0, -0.075, 0)); add(TZ, new THREE.BoxGeometry(0.035, 0.022, 0.045), mat('#E8C020'), V(0, -0.14, 0));
+    for (const s of [-1, 1]) tra(TZ, V(s * 0.011, -0.151, 0.0), V(s * 0.011, -0.166, 0.0), 0.0022, 0.0022, punta);
+    ap = new Float32Array(12 * 3); const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(ap, 3));
+    arco = new THREE.Line(ag, new THREE.LineBasicMaterial({ color: '#DDEBFF', transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending })); TZ.add(arco);
+    bagl = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone(), color: '#8FB8FF', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); bagl.position.set(0, -0.168, 0); TZ.add(bagl);
+    LZ = new THREE.PointLight('#9FC4FF', 0, 2.2, 1.6); scene.add(LZ);
+  }
+  return { scene, camera: cam, bloom: 0, R, auto: A, T: () => T,
     update(t, u, o = {}) {
       G.lookFrom(cam, o.cam || [-7, 1.6, -1.5], o.look || [0, 1.0, 4], o.roll || 0); cam.fov = o.fov || 40; cam.updateProjectionMatrix(); L.segui(cam, o.look || [0, 1.0, 4]);
       L.A.intensity = (o.ambiente ?? 0.26) * Math.PI; L.F.intensity = (o.fronte ?? 0.14) * Math.PI;
@@ -90,5 +103,12 @@ export function ponteSet() {
       const tr = 1 + 0.18 * Math.sin(t * 23) * Math.sin(t * 9.1); fiamma.visible = nucleo.visible = kf > 0.01; fiamma.scale.set(0.035 * kf, 0.075 * kf * tr, 1); nucleo.scale.set(0.015 * kf, 0.03 * kf * tr, 1);
       R.group.updateMatrixWorld(true); acc.position.copy(R.AL.gH.localToWorld(tmp.copy(o.pugnoAcc ? V(...o.pugnoAcc) : pugnoAcc))); acc.position.y += 0.025; acc.rotation.set(0, o.accYaw ?? 0, 0); acc.updateMatrixWorld(true);
       fiamma.getWorldPosition(tmp); LF.position.copy(tmp); LF.position.y += 0.02; LF.intensity = (o.luceFiamma ?? 0.9) * kf * tr; LF.visible = kf > 0.01;
+      if (T) { T.group.visible = !!o.tu; if (o.tu) T.pose(o.tu);
+        const kz = M.clamp(o.taser ?? 0), ks = M.clamp(o.scarica ?? 0); TZ.visible = kz > 0;
+        if (kz > 0) { R.AL.gH.updateMatrixWorld(true); TZ.position.copy(R.AL.gH.localToWorld(tmp.set(...(o.pugnoTaser || [0.022, -0.035, -0.012])))); TZ.quaternion.copy(R.AL.gH.getWorldQuaternion(_qz)); }
+        const f = Math.floor(t * 30); arco.visible = bagl.visible = ks > 0.01 && kz > 0;
+        for (let i = 0; i < 12; i++) { const k = i / 11, x = -0.011 + 0.022 * k, j = i === 0 || i === 11 ? 0 : 1; ap[i * 3] = x; ap[i * 3 + 1] = -0.168 - 0.004 * j * M.hash01(f, i * 3 + 1); ap[i * 3 + 2] = 0.006 * j * (M.hash01(f, i * 3 + 2) - 0.5); }
+        arco.geometry.attributes.position.needsUpdate = true; const fl = 0.6 + 0.4 * M.hash01(f, 99); bagl.scale.setScalar(0.07 * ks * fl); bagl.material.opacity = ks;
+        if (arco.visible) bagl.getWorldPosition(LZ.position); LZ.intensity = 2.2 * ks * fl * (kz > 0 ? 1 : 0); }
     } };
 }

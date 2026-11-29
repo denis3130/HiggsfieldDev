@@ -166,6 +166,8 @@ function fisso(c, F) {
       if (!(jaw || baffi) || (ax < m.w * 0.9 && Math.abs(y - m.y) < 0.006)) continue;
       c.globalAlpha = r(0.08, 0.26) * M.clamp((-0.03 - y) / 0.02 + (baffi ? 1 : 0)); c.fillRect(x, y, 0.0009, 0.0009); } c.globalAlpha = 1; }
   if (F.neo) { c.fillStyle = 'rgba(110,60,45,0.8)'; c.beginPath(); c.arc(F.neo[0], F.neo[1], 0.0011, 0, TAU); c.fill(); }
+  if (F.livido) {                                      // un livido (episodio 4, Elena picchiata): { x, y, r } viola e giallo ai bordi, sfumato
+    const l = F.livido; blob(l.x, l.y, l.r * 1.25, 'rgba(176,150,70,0.16)'); blob(l.x, l.y, l.r, 'rgba(112,64,110,0.34)'); blob(l.x + l.r * 0.12, l.y - l.r * 0.1, l.r * 0.55, 'rgba(84,40,78,0.3)'); }
   if (F.graffi) {                                      // tre graffi freschi: { x, y, ang, len }
     const g = F.graffi; c.save(); c.translate(g.x, g.y); c.rotate(g.ang || 0); c.lineCap = 'round';
     for (let i = -1; i <= 1; i++) { const y = i * 0.0052, l = (g.len || 0.03) * (1 - 0.18 * Math.abs(i));
