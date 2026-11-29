@@ -114,7 +114,7 @@ for i, (fi, t0, ss, dur, db, a, b, filtro) in enumerate(pz):
               f'afade=t=in:d={a},afade=t=out:st={max(0, dur - b)}:d={b},adelay={int(t0 * 1000)}|{int(t0 * 1000)}[a{i}]')
 im = len(pz) + 2                                                   # la musica dell'utente: si deve sentire bene, ma la voce resta davanti
 fc.append(f'[{im}:a]atrim=0:{DUR},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=-12.5dB,afade=t=in:d=1.0,afade=t=out:st={DUR - 2.5}:d=2.5[mus]')
-fc.append('[voce]' + ''.join(f'[a{i}]' for i in range(len(pz))) + f'[mus]amix=inputs={len(pz) + 2}:normalize=0,atrim=0:{DUR},loudnorm=I=-14:TP=-1.5:LRA=11[out]')
+fc.append('[voce]' + ''.join(f'[a{i}]' for i in range(len(pz))) + f'[mus]amix=inputs={len(pz) + 2}:normalize=0,atrim=0:{DUR},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]')
 args += ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]
 subprocess.run(args, check=True)
 print('ok', OUT, len(pz), 'suoni')
