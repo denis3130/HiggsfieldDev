@@ -22,7 +22,7 @@
    "SCELTA"
   ]
  },
- "stato": "Versione con le correzioni dell'utente (la moglie che sa tutto e porta il caffè; B = chiedere aiuto a lei; il coltello sotto il cibo e la madre che chiama la polizia vanno nell'episodio 5) mandata il 29/11, in attesa del suo ok. Preventivo della voce nuova 3 crediti.",
+ "stato": "Correzioni dell'utente fino a «non ci deve portare al ponte ma torturare lì» (29/11): niente fiume, stanotte la tortura in cantina, fuori campo. In attesa del suo ok; voce sui 3 crediti.",
  "righe": [
   {
    "id": "r1",
@@ -46,54 +46,58 @@
   },
   {
    "id": "r6",
-   "voce": "«Stanotte, quando la bambina dorme, andiamo al fiume. Tutti e due.»"
+   "voce": "«Stanotte, quando la bambina dorme, torno giù.»"
   },
   {
    "id": "r7",
-   "voce": "«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei. E che non ce la fa più.»"
+   "voce": "«Comincio da lui», dice a Elena. «Finché lei non parla.»"
   },
   {
    "id": "r8",
-   "voce": "«Se scrive male, sua madre la vado a trovare io.»"
+   "voce": "«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei.»"
   },
   {
    "id": "r9",
-   "voce": "Da sopra, la bambina. «Papà! Chi c'è in cantina?»"
+   "voce": "«Se scrive male, sua madre la vado a trovare io.»"
   },
   {
    "id": "r10",
-   "voce": "Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»"
+   "voce": "Da sopra, la bambina. «Papà! Chi c'è in cantina?»"
   },
   {
    "id": "r11",
-   "voce": "Poi esce. Va in questura, a fare il poliziotto."
+   "voce": "Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»"
   },
   {
    "id": "r12",
-   "voce": "Il caffè ve lo porta sua moglie. Sa tutto. E non vi guarda nemmeno in faccia."
+   "voce": "Poi esce. Va in questura, a fare il poliziotto."
   },
   {
    "id": "r13",
-   "voce": "Elena ti dice all'orecchio dove sono le prove. Adesso lo sai anche tu."
+   "voce": "Il caffè ve lo porta sua moglie. Sa tutto. E non vi guarda nemmeno in faccia."
   },
   {
    "id": "r14",
-   "voce": "Cosa fai?"
+   "voce": "Elena ti dice all'orecchio dove sono le prove. Adesso lo sai anche tu."
   },
   {
    "id": "r15",
-   "voce": "La A: nascondi nella lettera dove sono le prove, e speri che lui non se ne accorga."
+   "voce": "Cosa fai?"
   },
   {
    "id": "r16",
-   "voce": "Oppure la B: chiedi aiuto a sua moglie, e speri che non lo dica a lui."
+   "voce": "La A: nascondi nella lettera dove sono le prove, e speri che lui non se ne accorga."
   },
   {
    "id": "r17",
-   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due."
+   "voce": "Oppure la B: chiedi aiuto a sua moglie, e speri che non lo dica a lui."
   },
   {
    "id": "r18",
+   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due."
+  },
+  {
+   "id": "r19",
    "voce": "Scrivilo nei commenti, e seguimi per vedere come continua."
   }
  ],

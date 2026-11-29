@@ -308,8 +308,10 @@ Sopra la tua testa, passi piccoli. Un cartone animato. Sei a casa sua.
 Poi il cappotto rosso respira. Elena è viva.
 «Gli servo viva finché non parlo», sussurra. «Ho le prove di quello che fa. E solo io so dove sono.»
 [senza voce: la porta in cima alla scala si apre; scende lui, già vestito per uscire]
-«Stanotte, quando la bambina dorme, andiamo al fiume. Tutti e due.»
-«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei. E che non ce la fa più.»
+[senza voce: sul banco da lavoro, la sua cassetta degli attrezzi, aperta]
+«Stanotte, quando la bambina dorme, torno giù.»
+«Comincio da lui», dice a Elena. «Finché lei non parla.»
+«Intanto scriva a sua madre. Le spieghi che la ragazza l'ha uccisa lei.»
 «Se scrive male, sua madre la vado a trovare io.»
 Da sopra, la bambina. «Papà! Chi c'è in cantina?»
 Lui si porta il dito alle labbra. «Nessuno, amore. È il gatto.»
@@ -322,6 +324,8 @@ La A: nascondi nella lettera dove sono le prove, e speri che lui non se ne accor
 Oppure la B: chiedi aiuto a sua moglie, e speri che non lo dica a lui.
 Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due. [voce già fatta]
 Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
+
+Correzione dell'utente (29/11): «non ci deve portare al ponte ma torturare lì». Niente fiume: stanotte, quando la bambina dorme, lui torna giù in cantina e fa male a te finché Elena non parla (il gioco crudele alla Saw). La tortura si capisce ma non si vede (la cassetta degli attrezzi, la minaccia, la paura): la violenza resta fuori campo, come in tutta la serie, e YouTube toglie i video espliciti.
 
 **Bivio:** A: Nascondi le prove nella lettera / B: Chiedi aiuto a sua moglie / C: A vostra scelta.
 **Perché regge:** di giorno lui deve farsi vedere in questura come se niente fosse (i carabinieri cercano lui): per questo la guardia in cantina la fa la moglie, che sa tutto e ha paura. La bambina in cantina non scende mai. Elena è viva perché ha le prove dei suoi traffici e solo lei sa dove sono. Lui vi tiene vivi fino a stanotte: con la luce non può muovervi, e gli serve la tua lettera con la tua calligrafia (due corpi nel fiume e una confessione: «un colpevole gli serve ancora, anche morto»). Le due scelte nascono dalla cantina: la lettera che ti obbliga a scrivere può portare fuori il segreto di Elena; la moglie è l'unica persona che scende da voi.
