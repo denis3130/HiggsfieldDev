@@ -137,8 +137,8 @@ function inquadrature() {
       sta(n, F.scene, 0.25 + dx, 0, z, PI, { faccia: ride(n, t), gambe: passo(P[n], t * 2.2 + rit * 3), braccia: bracciaPasso(t * 2.2 + rit * 3) });
     }
   });
-  // 2) gli autoscontri visti da davanti: tu addosso al biondo, il liscio che gira dietro, le scintille sulla rete
-  sh(FM[1], FM[2], 'F', C_(AU(0.6, 1.45, 4.9), AU(-0.05, 0.6, 0.4), 42), C_(AU(0.5, 1.4, 4.5), AU(-0.05, 0.6, 0.4), 42), io, (t) => {
+  // 2) gli autoscontri visti dalla parte del biondo: tu che arriva ridendo e gli va addosso, il liscio che gira dietro, le scintille sulla rete
+  sh(FM[1], FM[2], 'F', C_(AU(2.2, 1.35, 1.6), AU(-0.9, 0.55, 0.35), 44), C_(AU(2.05, 1.32, 1.52), AU(-0.85, 0.55, 0.35), 43), io, (t) => {
     fieraSera(t); const [ro, gi, bl] = F.macchinine, k = clamp((t - FM[1]) / (e.crash - FM[1])), dopo = Math.max(0, t - e.crash), rimb = 0.18 * (1 - Math.exp(-dopo * 9));
     ro.g.position.set(lerp(-2.3, -0.62, k * k) - rimb, 0.12, 0.42); ro.g.rotation.set(0, PI / 2 + (dopo > 0 ? 0.25 * Math.exp(-dopo * 5) * Math.sin(dopo * 30) : 0), 0);
     gi.g.position.set(0.55 + rimb * 0.8, 0.12, 0.46); gi.g.rotation.set(0, -PI / 2 + (dopo > 0 ? -0.2 * Math.exp(-dopo * 5) : 0), 0);

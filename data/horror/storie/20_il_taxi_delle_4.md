@@ -137,8 +137,12 @@ divertono, non spiegare ogni gioco»; sul like: «lui lascialo così»; sul prim
   cinquanta euro.», «Il tassista si gira verso di voi, sorridendo: «Per voi è un problema?»», «Dite di no.». Restano solo il biondo con la
   sua voce per «Ehi! Like e iscriviti!» e il bisbiglio vero del prezzo.
 - La fiera senza l'elenco dei giochi: dopo «… e vi fate portare alla fiera» parte un montaggio di inquadrature larghe con la musica e i
-  rumori della fiera, senza parole: la fiera dall'alto coi tre che entrano, gli autoscontri, la ruota panoramica con la loro cabina, il
-  pugno al punching ball, il tiro a segno, il cerchietto (gli amici attorno che ridono), poi il like del biondo.
+  rumori della fiera, senza parole: la fiera dall'alto (l'arco con l'orologio alle 21, la ruota accesa, i tre che entrano), gli
+  autoscontri (tu che arriva ridendo e va addosso al biondo), la ruota panoramica vista davanti alla loro cabina (le facce che ridono), il
+  pugno visto davanti al biondo con gli altri due che esultano, il tiro a segno visto da dentro il banco (il liscio che mira verso di noi),
+  i cerchietti visti da dietro il tavolo (il cerchietto che arriva e si infila nel vaso, esultano tutti e tre), poi il like del biondo.
+  Prima della consegna, rivedendo i fotogrammi, ho corretto: l'orologio dell'arco che di sera segnava le 4, la fine della ripresa
+  dall'alto sul terreno buio, i piedi del biondo che bucavano il fondo della cabina, gli amici fuori quadro o di spalle.
 - Il gradino davanti alla porta sfarfallava (due facce alla stessa altezza): ora i gradini stanno sopra il marciapiede.
 - Film 120,3 s. Voce montata da `scripts/bivio/3d/taxi-ep1/voce_v2.py` (tiene i pezzi uguali della prima versione, mette le frasi nuove nel
   silenzio tra le altre); il rendering rifà solo i pezzi cambiati e riusa quelli uguali.
