@@ -160,7 +160,7 @@ suono('auto_parte.mp3', tFin + 2.9, 2.2, ss=8.0, dur=tMo - tFin - 2.6, filtri=VE
 suono('porta_cigola.mp3', tMo + 0.05, 0.5, dur=1.5, filtri='lowpass=f=4500', fuori=0.4)
 suono('scala_legno.mp3', tMo + 0.75, 0.45, ss=4.4, dur=tSa - tMo - 0.6, filtri='lowpass=f=2500', fuori=0.3)
 suono('tazzine_tremano.mp3', tMo + 0.8, 0.55, ss=8.3, dur=tNo - tMo + 0.6, filtri='lowpass=f=6000', dentro=0.3, fuori=0.3)
-suono('tazzine.mp3', tNo + 1.45 - 2.86 + 2.7, 0.9, ss=2.7, dur=1.0, fuori=0.3)
+suono('tazzine.mp3', tNo + 1.65 + 0.115 - 0.16, 0.9, ss=2.7, dur=1.0, fuori=0.3)        # (il vassoio tocca terra 0,115 s dopo che lo lascia; nel file il colpo è a 2,86 s)
 suono('passi_vicino.mp3', tNo + 3.3, 0.35, ss=4.3, dur=2.2, filtri='lowpass=f=3000', fuori=0.5)
 # --- Elena scivola lungo il tubo: l'anello che striscia; la stoffa
 suono('anello_tubo.mp3', tOr + 0.05, 0.4, ss=0.15, dur=1.4, filtri='lowpass=f=5000', fuori=0.3)

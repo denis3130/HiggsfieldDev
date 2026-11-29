@@ -207,9 +207,11 @@ function sequenza() {
     return { set: 'C', id: 'satutto', cam: v3([0.15, 1.55, 0.72], [0.12, 1.56, 0.68], io(k)), look: [-0.58, 1.5, 0.35], fov: 30, alba: 1, porta: 1, vassoio: vm.v,
       moglie: mog(t, { pos: p, yaw: yw, armL: vm.armL, armR: vm.armR }), tu: tu(t), elena: elena(t, 1), ...FERMI }; });
   // --- «E non vi guarda nemmeno… in faccia.»: si china, posa il vassoio per terra davanti a voi, senza alzare gli occhi; poi se ne va
-  sc(tNo, (t, k, s) => { const ch = io(prog(t, s.t0 + 0.1, s.t0 + 1.4)) * (1 - io(prog(t, s.t0 + 2.6, s.t0 + 3.5))), mol = io(prog(t, s.t0 + 1.5, s.t0 + 1.8)), va = io(prog(t, s.t0 + 3.3, s.t1 + 0.3));
+  sc(tNo, (t, k, s) => { const ch = io(prog(t, s.t0 + 0.1, s.t0 + 1.4)) * (1 - io(prog(t, s.t0 + 2.6, s.t0 + 3.5))), mol = t >= s.t0 + 1.65 ? 1 : 0, va = io(prog(t, s.t0 + 3.3, s.t1 + 0.3));
     const P = [0.55, 0, -0.62], yw = PI / 2, vy = lerp(0.92, 0.0, ch), vm = vassoioInMano(P, yw, Math.max(0.065, vy + 0.0), lerp(0.3, 0.38, ch)), giu = { pos: [P[0] + 0.38, 0, P[2]], yaw: yw };
-    return { set: 'C', id: 'posa', cam: v3([1.55, 0.95, 0.75], [1.5, 0.95, 0.68], io(k)), look: [0.6, 0.6, -0.6], fov: 44, alba: 1, porta: 1, vassoio: mol > 0.5 ? giu : vm.v,
+    // (quando lo lascia, il vassoio cade davvero gli ultimi 6 cm: prima spariva di colpo da 6,5 cm al pavimento in un fotogramma)
+    const dt = t - (s.t0 + 1.65), cad = dt >= 0 ? { pos: [giu.pos[0], Math.max(0, 0.065 - 4.9 * dt * dt), giu.pos[2]], yaw: yw } : null;
+    return { set: 'C', id: 'posa', cam: v3([1.55, 0.95, 0.75], [1.5, 0.95, 0.68], io(k)), look: [0.6, 0.6, -0.6], fov: 44, alba: 1, porta: 1, vassoio: cad || vm.v,
       moglie: mog(t, { pos: [P[0] - 0.6 * va, 0, P[2] + 0.9 * va], yaw: lerp(yw, -0.6, va), sit: ch, sedile: 0.24, lean: 0.35 * ch, gambe: { aL: 0.2 * ch, gL: 0.75 * ch, aR: 0.2 * ch, gR: 0.75 * ch, ...(va > 0 ? cammina(va, 9, 0.25) : {}) }, headPitch: 0.45, gazeY: -0.7,
         armL: mol < 0.5 ? vm.armL : { ...vm.armL, k: 1 - va }, armR: mol < 0.5 ? vm.armR : { ...vm.armR, k: 1 - va } }),
       tu: tu(t, { headYaw: 0.1, headPitch: 0.15 }), elena: elena(t, 1, { headPitch: 0.15 }), ...FERMI }; });

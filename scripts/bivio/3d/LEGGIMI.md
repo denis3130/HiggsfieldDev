@@ -675,6 +675,12 @@ film in `ep4/film.js` (26 inquadrature, 127,65 s), mix in `ep4/mix.py`, laborato
   passi_ghiaia, auto_parte, tazzine, tazzine_tremano, anello_tubo. La battuta della bambina («Papà! Chi c'è in cantina?») è di Luc passata da un
   filtro solo in quel tratto (`lowpass` con `enable`), come da dietro la porta. Livelli contro la voce (-20/-22 LUFS): i passi bagnati partivano a
   -17 da soli, il taser a +2 (file preview molto diversi tra loro: si misura ognuno, `ebur128` sul pezzo usato).
+- **Dopo il render** (110 minuti, 0,6-1,7 fotogrammi al secondo: la cantina con tre luci che fanno ombra è lenta) `scatti.py` ha trovato due difetti veri:
+  chi scende o sale la scala saltava di 20 cm a ogni gradino (`scende()` prendeva l'altezza da due punti a ±12 cm che non coincidevano coi bordi
+  delle pedate: ora il bacino segue la pendenza della scala, continuo) e il vassoio spariva di colpo da 6,5 cm al pavimento (ora cade davvero, col
+  tintinnio nello stesso istante). Rifatti tre pezzi e incastrati senza ricomprimere. **`render.mjs --range a:b` scrive `range_9x16_a-b.mp4`**, non
+  `video_9x16.mp4` (il video intero resta lì: copiarlo a parte prima di tutto, qui `intero.mp4`). Nell'elenco degli scatti il velo dei sottotitoli
+  che compare e sparisce e i movimenti di camera veloci sono falsi allarmi: si guardano i fotogrammi prima di rifare qualcosa.
 
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
