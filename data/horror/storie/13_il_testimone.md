@@ -231,3 +231,34 @@ Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 **Tornano:** i graffi e lo spioncino (ep. 1), il vetro rotto, le chiavi e il caffè della signora Ada (ep. 2), il coltello del ceppo della cucina, il sorriso e lo sguardo in macchina. Da far tornare più avanti: la bugia del vetro (i graffi li aveva già quando ha bussato, prima del vetro).
 **Personaggi nuovi:** il carabiniere di turno; l'uomo che dorme in macchina (solo in foto). **Luoghi nuovi:** la caserma (ingresso col citofono sotto la pioggia, banco, sala d'attesa, stanza degli interrogatori).
 **Parole:** circa 217 (36 già registrate). Voce nuova solo per 16 righe.
+
+## Episodio 4 — Un minuto (proposta, 29/11; ha vinto la A dell'episodio 3: vai da solo)
+
+Avete scelto la A.
+Il maresciallo parla col medico. Non ti vede uscire.
+Un messaggio, dal numero della signora Ada.
+«Sotto il ponte, lungo il fiume. A piedi. La sto guardando.»
+[senza voce: prima che arrivi tu, sotto il ponte, lui posa un coltello sul sedile della macchina grigia e versa una tanica di benzina; poi sparisce nel buio. Tu arrivi a piedi lungo il fiume, sotto la pioggia: il pubblico sa che è una trappola, tu no]
+Lui non c'è. Ti ha lasciato la macchina aperta, come un regalo.
+Sotto le unghie di Elena c'è ancora la pelle di lui. È questa, la prova.
+Poi senti l'odore. Benzina. Dappertutto.
+Quel coltello lo conosci. Viene dal tuo ceppo.
+Stanotte lui è entrato in casa tua.
+[senza voce: in fondo, sotto il ponte, lo scatto di un accendino; una fiammella nel buio]
+Il telefono vibra. «È venuto da solo», dice lui. «Bravo.»
+«Tra un minuto chiamo il centododici.»
+«Se la tira fuori, la troveranno tra le sue braccia. Col suo coltello.»
+«Se se ne va, brucia da sola.»
+[senza voce: la fiammella si alza; lui guarda in macchina e sorride]
+Cosa fai? [voce già fatta]
+La A: la tiri fuori, e il colpevole diventi tu.
+Oppure la B: scappi nel buio, e la prova brucia con lei.
+Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due. [voce già fatta]
+Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
+
+**Bivio:** A: La tiri fuori / B: Scappi nel buio / C: A vostra scelta.
+**Perché regge:** la A votata non si annulla: vai davvero da solo e trovi la macchina e il corpo, cioè la prova (sotto le unghie di Elena c'è la pelle di lui, i tre graffi dell'episodio 1). Il rovesciamento: la prova è una trappola. Lui l'ha bagnata di benzina e ci ha messo il coltello del tuo ceppo (in casa tua è entrato nell'episodio 2, con le chiavi della signora Ada); il colpevole che gli serve sei tu. Il gioco crudele alla Saw: un minuto, poi chiama il 112 (lo stesso numero che hai chiamato tu nell'episodio 1). Se la tiri fuori ti trovano col corpo in braccio e col tuo coltello; se scappi, la prova brucia. Lui ti vede, quindi tutte e due le scelte sono possibili con quello che sa.
+**Tornano:** il numero della signora Ada, i tre graffi, il ceppo dei coltelli della tua cucina, il 112, l'accendino della fine dell'episodio 3, il sorriso in macchina.
+**Personaggi nuovi:** nessuno. **Luoghi:** la strada lungo il fiume, il ponte dell'episodio 3.
+**Voce:** righe nuove scritte a frasi brevi (regola della voce «a onde»), preventivo 2,4 crediti; «Cosa fai?», la riga della C e la chiusura dalle registrazioni di prima.
+

@@ -1,0 +1,100 @@
+{
+ "storia": "Il testimone",
+ "episodio": 4,
+ "titolo": "Un minuto",
+ "ramo": "A dell'episodio 3 (vai da solo)",
+ "bivio": {
+  "A": "La tiri fuori, e il colpevole diventi tu",
+  "B": "Scappi nel buio, e la prova brucia con lei",
+  "C": "A vostra scelta"
+ },
+ "carte": {
+  "A": [
+   "LA TIRI",
+   "FUORI"
+  ],
+  "B": [
+   "SCAPPI",
+   "NEL BUIO"
+  ],
+  "C": [
+   "A VOSTRA",
+   "SCELTA"
+  ]
+ },
+ "stato": "Proposta mandata all'utente il 29/11, in attesa del suo ok: niente voce né scene prima. Preventivo della voce nuova 2,4 crediti.",
+ "righe": [
+  {
+   "id": "r1",
+   "voce": "Avete scelto la A."
+  },
+  {
+   "id": "r2",
+   "voce": "Il maresciallo parla col medico. Non ti vede uscire."
+  },
+  {
+   "id": "r3",
+   "voce": "Un messaggio, dal numero della signora Ada."
+  },
+  {
+   "id": "r4",
+   "voce": "«Sotto il ponte, lungo il fiume. A piedi. La sto guardando.»"
+  },
+  {
+   "id": "r5",
+   "voce": "Lui non c'è. Ti ha lasciato la macchina aperta, come un regalo."
+  },
+  {
+   "id": "r6",
+   "voce": "Sotto le unghie di Elena c'è ancora la pelle di lui. È questa, la prova."
+  },
+  {
+   "id": "r7",
+   "voce": "Poi senti l'odore. Benzina. Dappertutto."
+  },
+  {
+   "id": "r8",
+   "voce": "Quel coltello lo conosci. Viene dal tuo ceppo."
+  },
+  {
+   "id": "r9",
+   "voce": "Stanotte lui è entrato in casa tua."
+  },
+  {
+   "id": "r10",
+   "voce": "Il telefono vibra. «È venuto da solo», dice lui. «Bravo.»"
+  },
+  {
+   "id": "r11",
+   "voce": "«Tra un minuto chiamo il centododici.»"
+  },
+  {
+   "id": "r12",
+   "voce": "«Se la tira fuori, la troveranno tra le sue braccia. Col suo coltello.»"
+  },
+  {
+   "id": "r13",
+   "voce": "«Se se ne va, brucia da sola.»"
+  },
+  {
+   "id": "r14",
+   "voce": "Cosa fai?"
+  },
+  {
+   "id": "r15",
+   "voce": "La A: la tiri fuori, e il colpevole diventi tu."
+  },
+  {
+   "id": "r16",
+   "voce": "Oppure la B: scappi nel buio, e la prova brucia con lei."
+  },
+  {
+   "id": "r17",
+   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due."
+  },
+  {
+   "id": "r18",
+   "voce": "Scrivilo nei commenti, e seguimi per vedere come continua."
+  }
+ ]
+}
