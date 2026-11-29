@@ -249,16 +249,16 @@ export async function citta() {
   muro(5.0, 3.5, 3.2, '#EFE8DA', 0, 1.75, -1.6);
   { const tetto = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 2.0, 0.9, 4, 1), toon('#B5562E')); tetto.scale.set(1.8, 1, 1.15); tetto.rotation.y = Math.PI / 4; tetto.position.set(0, 3.95, -1.6); CASA.add(tetto); }
   muro(5.2, 0.12, 0.25, '#D8CFBD', 0, 3.5, 0.0);
-  muro(0.66, 1.2, 0.08, '#2F5FA8', 0, 0.62, 0.02);                                     // la porta blu
-  muro(0.78, 0.08, 0.1, '#D8CFBD', 0, 1.26, 0.03);
-  { const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), toon('#D4A94A')); pomo.position.set(0.22, 0.62, 0.08); CASA.add(pomo); }
+  muro(0.66, 1.2, 0.08, '#2F5FA8', 0, 0.72, 0.02);                                     // la porta blu (sopra i due gradini)
+  muro(0.78, 0.08, 0.1, '#D8CFBD', 0, 1.36, 0.03);
+  { const pomo = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), toon('#D4A94A')); pomo.position.set(0.22, 0.72, 0.08); CASA.add(pomo); }
   for (const x of [-1.6, 1.6]) for (const y of [0.85, 2.45]) {
     muro(0.62, 0.72, 0.06, '#1A2240', x, y, 0.01);
     for (const s of [-1, 1]) muro(0.3, 0.74, 0.05, '#2F5FA8', x + s * 0.47, y, 0.05);
   }
   muro(0.62, 0.72, 0.06, '#1A2240', 0, 2.45, 0.01);
   { const bal = muro(1.4, 0.06, 0.45, '#D8CFBD', 0, 2.05, 0.22); for (let i = 0; i < 8; i++) muro(0.02, 0.35, 0.02, '#2A2A30', -0.65 + i * 0.185, 2.25, 0.42); muro(1.4, 0.03, 0.03, '#2A2A30', 0, 2.43, 0.42); }
-  muro(1.0, 0.1, 0.4, '#D8CFBD', 0, 0.05, 0.25); muro(1.2, 0.1, 0.6, '#D8CFBD', 0, -0.05, 0.35);
+  muro(1.2, 0.06, 0.62, '#D8CFBD', 0, 0.031, 0.33); muro(1.0, 0.06, 0.38, '#D8CFBD', 0, 0.091, 0.21);   // i gradini, tutti sopra il marciapiede (niente facce sovrapposte)
   const targa = cartello('CASA VACANZE', 0.62, 0.16, { fondo: '#F4EEDC', colore: '#2F5FA8', bordo: '#2F5FA8' }); targa.position.set(0.85, 1.3, 0.035); CASA.add(targa);
   const lampadaC = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), luce('#FFD9A0', 1.6)); lampadaC.position.set(-0.55, 1.35, 0.12); CASA.add(lampadaC);
   muro(0.1, 0.16, 0.08, '#2A2A30', -0.55, 1.43, 0.08);

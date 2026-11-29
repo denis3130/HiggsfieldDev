@@ -19,11 +19,16 @@ const io = E.inOutSine, esce = (k) => 1 - (1 - k) ** 3, scatto = (k) => (k < 0.5
 const PI = Math.PI;
 const WORDS = await fetch('assets/parole.json').then((r) => r.json());
 const norm = (s) => s.toLowerCase().replace(/[.,:;!?…«»]/g, '');
-const R = (n) => WORDS.find((x) => x[3] === n)[0];
-const RF = (n) => { const q = WORDS.filter((x) => x[3] === n); return q[q.length - 1][1]; };
-const w = (p, r) => { const x = WORDS.find((q) => norm(q[2]) === norm(p) && (r === undefined || q[3] === r)); if (!x) throw new Error('parola ' + p); return x[0]; };
+// le righe si chiamano coi numeri della prima versione (con l'elenco dei giochi e le voci dei personaggi): la mappa le porta alle righe nuove
+const MAPPA = await fetch('assets/mappa_righe.json').then((r) => r.json());
+const righe = (n) => { if (n >= 2 && n <= 6) throw new Error('riga tolta ' + n); return MAPPA[String(n)] || [n]; };
+const R = (n) => { const rr = righe(n); return WORDS.find((x) => rr.includes(x[3]))[0]; };
+const RF = (n) => { const rr = righe(n); const q = WORDS.filter((x) => rr.includes(x[3])); return q[q.length - 1][1]; };
+const w = (p, r) => { const rr = r === undefined ? null : righe(r); const x = WORDS.find((q) => norm(q[2]) === norm(p) && (rr === null || rr.includes(q[3]))); if (!x) throw new Error('parola ' + p); return x[0]; };
 const PAR = {}; for (const p of WORDS) (PAR[p[4]] = PAR[p[4]] || []).push(p);
-const parla = (n, t) => [...(PAR[n] || []), ...(['tu', 'liscio', 'biondo'].includes(n) ? PAR.tutti || [] : [])].some((p) => t >= p[0] - 0.03 && t <= p[1] + 0.02);
+const RACCONTA = { liscio: [[12, null], [28, null]], enorme: [[23, null]], tassista: [[25, 'per']], tu: [[28, null]], biondo: [[28, null]] };
+const parlaRighe = {}; for (const [n, l] of Object.entries(RACCONTA)) parlaRighe[n] = l.flatMap(([r, da]) => { const q = WORDS.filter((x) => x[3] === r); const i = da ? q.findIndex((x) => norm(x[2]) === da) : 0; return q.slice(Math.max(0, i)); });
+const parla = (n, t) => [...(PAR[n] || []), ...(['tu', 'liscio', 'biondo'].includes(n) ? PAR.tutti || [] : []), ...(parlaRighe[n] || [])].some((p) => t >= p[0] - 0.03 && t <= p[1] + 0.02);
 const batte = (t, s) => ((t + s * 1.37) % 3.1) < 0.11;                   // le palpebre
 const ondeggia = (t, s, a = 1) => [0.04 * a * Math.sin(t * 1.3 + s), 0.06 * a * Math.sin(t * 0.9 + s * 2), 0.02 * a * Math.sin(t * 1.1 + s * 3)];
 
@@ -32,13 +37,14 @@ const e = {};
 function eventi() {
   Object.assign(e, {
     chiamate: w('chiamate', 1), tassista1: w('tassista', 1), un1: w('un', 1), vi1: w('vi', 1),
-    pugno: w('pugno', 4), bott: w('bottiglie', 5), cerch: w('cerchietto', 6), vaso: w('vaso', 6), like: w('like', 7), iscr: w('iscriviti', 7),
+    like: w('like', 7), iscr: w('iscriviti', 7),
     quattro: w('4', 9), e10: w('è', 10), vi10: w('vi', 10), subito: w('subito', 12), gratis: w('gratis', 20), tass21: w('tassista', 21),
     cinquanta: w('cinquanta', 28), scrive: w('scrive', 38), unora: w("un'ora", 38), quaranta: w('quaranta', 38), fregatura: w('fregatura', 42),
     cartaA: R(44), cartaB: R(45), cartaC: R(46), fine: M.CFG.duration || 115,
   });
   e.colpi = [RF(26) + 0.18, RF(26) + 0.43, RF(26) + 0.68];              // tre colpi sul finestrino, nella pausa dopo «finestrino»
-  e.crash = R(2) + 0.42; e.sparo = e.bott - 0.12; e.lancio = e.cerch - 0.12; e.atterra = e.vaso + 0.02;
+  { const f0 = RF(1) + 0.12; e.fiera = [f0, f0 + 1.9, f0 + 3.5, f0 + 5.1, f0 + 6.8, R(7) - 0.25]; }   // le inquadrature larghe della fiera
+  e.crash = e.fiera[1] + 0.75; e.pugno = e.fiera[3] + 0.4; e.sparo = e.fiera[3] + 1.35; e.lancio = e.fiera[4] + 0.3; e.atterra = e.fiera[4] + 1.0;
   e.navScrivi = e.scrive + 0.25; e.navRotta = e.unora - 0.15; e.navTempo = e.quaranta - 0.25;
   e.passa = R(39) + 1.45;                                               // il taxi passa davanti alla casa
 }
@@ -109,52 +115,62 @@ function inquadrature() {
   sh(e.un1 - 0.12, e.vi1 - 0.08, 'C', C_([0.05, 1.0, -0.05], [1.24, 0.97, -0.08], 32), C_([0.15, 1.0, -0.06], [1.24, 0.97, -0.08], 30), io, (t) => {
     TV.g.position.set(1.6, 0, 0.3); TV.g.rotation.set(0, PI, 0); TV.vetro('AS', false); vecchioGuida(t); C.luci(t, 1, 0); });
   // e vi porta alla fiera: il taxi crema si allontana verso la ruota panoramica in fondo
-  sh(e.vi1 - 0.08, R(2) - 0.12, 'C', C_([0.6, 1.45, 6.2], [1.4, 1.0, -8], 40), C_([0.7, 1.5, 5.6], [1.4, 1.0, -9], 40), io, (t) => {
+  sh(e.vi1 - 0.08, e.fiera[0], 'C', C_([0.6, 1.45, 6.2], [1.4, 1.0, -8], 40), C_([0.7, 1.5, 5.6], [1.4, 1.0, -9], 40), io, (t) => {
     const k = Math.max(0, t - e.vi1 + 0.08); TV.g.position.set(1.6, 0, 0.3 - 1.6 * k * k - 1.5 * k); TV.g.rotation.set(0, PI, 0); TV.gira(1.6 * k * k + 1.5 * k); vecchioGuida(t, false);
     for (const [n, x] of [['biondo', -0.4], ['tu', 0.0], ['liscio', 0.4]]) siede(n, TV.corpo, x, -0.68, { faccia: faccia(n, t, { occhi: 'felici', bocca: 'aperta' }) });
     C.luci(t, 1, 0); });
 
-  // ================================================================ 2. la fiera
-  const fieraSera = (t) => F.luci(t, 0);
-  // autoscontri: tu (rosso) contro il biondo (giallo), il liscio (blu) gira dietro
+  // ================================================================ 2. la fiera: inquadrature larghe di loro che si divertono, senza spiegare i giochi
+  // («ampia la vista di quando stanno al luna park che si divertono, non spiegare ogni gioco»): solo musica e rumori della fiera
+  const fieraSera = (t) => F.luci(t, 0), FM = e.fiera;
   const AU = (x, y, z) => F.macchinine[0].g.parent.localToWorld(V(x, y, z)).toArray();
-  sh(R(2) - 0.12, R(3) - 0.12, 'F', C_(AU(1.9, 0.62, 1.7), AU(-0.2, 0.45, 0.45), 42), C_(AU(1.6, 0.58, 1.5), AU(-0.1, 0.45, 0.45), 40), io, (t) => {
-    fieraSera(t); const [ro, gi, bl] = F.macchinine, k = clamp((t - (R(2) - 0.12)) / (e.crash - R(2) + 0.12)), dopo = Math.max(0, t - e.crash), rimb = 0.18 * (1 - Math.exp(-dopo * 9)) ;
+  const rel = (g, x, y, z) => [g.position.x + x, y, g.position.z + z];
+  const PBw = (x, y, z) => rel(F.PB.g, x, y, z), TSw = (x, y, z) => rel(F.TS.g, x, y, z);
+  const CEw = (x, y, z) => { F.CE.g.updateMatrixWorld(true); return F.CE.g.localToWorld(V(x, y, z)); }, CEr = (x, y, z) => rel(F.CE.g, x, y, z);
+  const ride = (n, t, f = {}) => faccia(n, t, { occhi: 'felici', bocca: 'aperta', ...f });
+  const braccia_su = (t, s = 0) => ({ S: { gomito: [0.08, 0.1, 0], mano: [0.08, 0.27 + 0.03 * Math.sin(t * 12 + s), 0] }, D: { gomito: [0.08, 0.1, 0], mano: [0.08, 0.27 + 0.03 * Math.sin(t * 12 + s + 1), 0] } });
+  // 1) dall'alto: la camera passa sopra l'arco e scende sulla fiera tutta accesa, i tre entrano nel viale
+  sh(FM[0], FM[1], 'F', C_([3.0, 7.4, 8.8], [0.0, 0.6, -8], 52), C_([1.7, 5.9, -1.2], [0.4, 0.5, -11], 52), io, (t) => {
+    fieraSera(t);
+    for (const [n, dx, rit] of [['liscio', -0.4, 0], ['tu', 0.0, 0.12], ['biondo', 0.42, 0.24]]) {
+      const k = clamp((t - FM[0] - rit) / (FM[1] - FM[0])), z = lerp(-0.6, -3.4, k);
+      sta(n, F.scene, 0.25 + dx, 0, z, PI, { faccia: ride(n, t), gambe: passo(P[n], t * 2.2 + rit * 3), braccia: bracciaPasso(t * 2.2 + rit * 3) });
+    }
+  });
+  // 2) gli autoscontri visti da fuori: tu addosso al biondo, il liscio che gira dietro, le scintille sulla rete
+  sh(FM[1], FM[2], 'F', C_(AU(5.2, 2.5, 4.7), AU(-0.6, 0.3, 0.2), 44), C_(AU(4.5, 2.25, 4.1), AU(-0.4, 0.3, 0.3), 44), io, (t) => {
+    fieraSera(t); const [ro, gi, bl] = F.macchinine, k = clamp((t - FM[1]) / (e.crash - FM[1])), dopo = Math.max(0, t - e.crash), rimb = 0.18 * (1 - Math.exp(-dopo * 9));
     ro.g.position.set(lerp(-2.3, -0.62, k * k) - rimb, 0.12, 0.42); ro.g.rotation.set(0, PI / 2 + (dopo > 0 ? 0.25 * Math.exp(-dopo * 5) * Math.sin(dopo * 30) : 0), 0);
     gi.g.position.set(0.55 + rimb * 0.8, 0.12, 0.46); gi.g.rotation.set(0, -PI / 2 + (dopo > 0 ? -0.2 * Math.exp(-dopo * 5) : 0), 0);
     bl.g.position.set(-2.4 + Math.sin(t * 1.3) * 0.6, 0.12, -1.7); bl.g.rotation.set(0, 1.2 + t * 0.6, 0);
-    const colpo = dopo > 0 && dopo < 0.5;
+    const colpo = dopo > 0 && dopo < 0.45;
     for (const [n, m] of [['tu', ro], ['biondo', gi], ['liscio', bl]]) {
       siede(n, m.g, 0, -0.12, { faccia: faccia(n, t, colpo ? { occhi: 'spalancati', bocca: 'urlo' } : { occhi: 'felici', bocca: 'aperta' }), testa: colpo ? [-0.15, 0, 0.1] : [0, 0, 0],
         braccia: { S: { gomito: [-0.02, -0.02, 0.14], mano: [-0.1, 0.08, 0.3], forma: 'presa', giro: 0.4 }, D: { gomito: [-0.02, -0.02, 0.14], mano: [-0.1, 0.08, 0.3], forma: 'presa', giro: -0.4 } } }, 0.3);
     }
     for (const m of F.macchinine) m.scint.visible = M.hash01(Math.floor(t * 24) + m.base[0] * 9, 3) > 0.45 || (colpo && m !== bl);
-  }, { scuoti: [e.crash, 0.35, 0.05] });
-  // la ruota panoramica: la camera va con la navicella dei tre
-  sh(R(3) - 0.12, R(4) - 0.12, 'F', C_([0.7, 1.45, 2.5], [0, 0.82, 0], 42), C_([0.5, 1.35, 2.15], [0, 0.82, 0], 42), io, (t) => {
-    fieraSera(t); F.ruota.posa(t); const nav = F.ruota.navicelle[1].n;
-    for (const [n, x] of [['biondo', -0.36], ['tu', 0.0], ['liscio', 0.36]]) siede(n, nav, x, -0.24, { faccia: faccia(n, t, { occhi: 'felici', bocca: n === 'liscio' ? 'aperta' : 'sorriso' }), testa: ondeggia(t, x * 9),
-      braccia: n === 'liscio' ? { D: { gomito: [0.06, 0.05, 0.1], mano: [0.1, 0.18, 0.26], forma: 'indice', giro: -1.2 } } : n === 'biondo' ? { S: { gomito: [0.08, 0.12, 0.02], mano: [0.1, 0.3, 0.04] }, D: { gomito: [0.08, 0.12, 0.02], mano: [0.1, 0.3, 0.04] } } : {} }, 0.36);
-  }, { rif: () => F.ruota.navicelle[1].n });
-  // il punching ball: il biondo tira il pugno, il pallone vola indietro, il punteggio sale a 999
-  const rel = (g, x, y, z) => [g.position.x + x, y, g.position.z + z];
-  const PBw = (x, y, z) => rel(F.PB.g, x, y, z);
-  sh(R(4) - 0.12, R(5) - 0.12, 'F', C_(PBw(1.1, 0.74, 0.95), PBw(-0.05, 0.6, 0.52), 42), C_(PBw(1.0, 0.72, 0.88), PBw(-0.05, 0.6, 0.52), 40), io, (t) => {
-    fieraSera(t); const tp = e.pugno + 0.05, cari = sm(R(4) - 0.1, tp - 0.08, t), tira = sm(tp - 0.08, tp, t), torna = sm(tp + 0.35, tp + 0.8, t);
+  });
+  // 3) la ruota panoramica: i tre nella navicella che sale, la ruota accesa sopra di loro
+  const NAV = 6;
+  sh(FM[2], FM[3], 'F', C_([2.4, 1.5, -17.9], [4.0, 2.9, -21], 58), C_([2.7, 1.55, -18.3], [4.0, 3.1, -21], 58), io, (t) => {
+    fieraSera(t); F.ruota.posa(t); const nav = F.ruota.navicelle[NAV].n;
+    for (const [n, x] of [['biondo', -0.36], ['tu', 0.0], ['liscio', 0.36]]) siede(n, nav, x, -0.24, { faccia: ride(n, t), testa: ondeggia(t, x * 9), braccia: n === 'tu' ? {} : braccia_su(t, x * 5) }, 0.36);
+  }, { segui: () => { const n = F.ruota.navicelle[NAV].n; n.updateMatrixWorld(true); return n.localToWorld(V(0, 0.85, 0)).toArray(); } });
+  // 4) il punching ball (il biondo tira, il punteggio va a 999, gli altri esultano) e il tiro a segno (il liscio rompe una bottiglia)
+  const pugno = (t) => {
+    const tp = e.pugno, cari = sm(FM[3] - 0.1, tp - 0.08, t), tira = sm(tp - 0.08, tp, t), torna = sm(tp + 0.35, tp + 0.8, t);
     const avanti = tira * (1 - torna), dietro = cari * (1 - tira);
     sta('biondo', F.scene, ...PBw(0.02, 0, 0.72), PI, { faccia: faccia('biondo', t, { occhi: avanti > 0.5 ? 'chiusi' : 'punto', sopracciglia: 'giu', bocca: avanti > 0.3 ? 'urlo' : 'ghigno' }),
       chino: [0.12 * avanti - 0.06 * dietro, 0], braccia: { D: { gomito: [0.04, -0.03, -0.06 * dietro + 0.14 * avanti], mano: [-0.02, 0.0, -0.12 * dietro + 0.25 * avanti], forma: 'pugno', giro: -1.2 }, S: { gomito: [0.06, -0.05, 0.06], mano: [-0.02, 0.02, 0.12], forma: 'pugno' } } });
     const colpo = Math.max(0, t - tp); F.PB.braccio.rotation.x = colpo > 0 ? -1.3 * Math.exp(-colpo * 2.2) * Math.cos(colpo * 4) : 0;
-    const n = t < tp ? 0 : Math.min(999, 999 * E.outCubic(clamp((t - tp) / 0.7)));
-    D.punteggio(F.PB.display.tela.getContext('2d'), 512, 256, Math.floor(t * 4) % 2 || n < 999 ? n : 999); F.PB.display.tex.needsUpdate = true;
-    const tifo = sm(tp + 0.25, tp + 0.45, t);
-    sta('tu', F.scene, ...PBw(-0.45, 0, 1.15), PI - 0.2, { faccia: faccia('tu', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? { S: { gomito: [0.08, 0.1, 0], mano: [0.08, 0.28 * tifo, 0] }, D: { gomito: [0.08, 0.1, 0], mano: [0.08, 0.28 * tifo, 0] } } : {} });
-    sta('liscio', F.scene, ...PBw(0.5, 0, 1.2), PI + 0.25, { faccia: faccia('liscio', t, { occhi: tifo > 0.5 ? 'spalancati' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }) });
-  }, { scuoti: [e.pugno + 0.05, 0.25, 0.035] });
-  // il tiro a segno: il liscio prende la mira, spara, la bottiglia in alto in mezzo va in pezzi
-  const TSw = (x, y, z) => rel(F.TS.g, x, y, z);
+    const n = t < tp ? 0 : Math.min(999, 999 * E.outCubic(clamp((t - tp) / 0.5)));
+    D.punteggio(F.PB.display.tela.getContext('2d'), 512, 256, n); F.PB.display.tex.needsUpdate = true;
+    const tifo = sm(tp + 0.15, tp + 0.35, t);
+    sta('tu', F.scene, ...PBw(-0.95, 0, 1.05), PI - 0.5, { faccia: faccia('tu', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? braccia_su(t) : {} });
+    sta('liscio', F.scene, ...PBw(-0.55, 0, 1.3), PI - 0.3, { faccia: faccia('liscio', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? braccia_su(t, 2) : {} });
+  };
   const liscioSpara = (t) => {
-    const li = sta('liscio', F.scene, ...TSw(0.03, 0, 0.62), PI, { faccia: faccia('liscio', t, { occhi: 'piccoli', sopracciglia: 'giu', bocca: 'piatta' }), testa: [0.08, 0.05, 0.12],
+    const li = sta('liscio', F.scene, ...TSw(0.03, 0, 0.62), PI, { faccia: faccia('liscio', t, { occhi: 'piccoli', sopracciglia: 'giu', bocca: t > e.sparo + 0.1 ? 'aperta' : 'piatta' }), testa: [0.08, 0.05, 0.12],
       braccia: { D: { gomito: [0.03, -0.06, 0.12], mano: [-0.08, 0.05, 0.25], forma: 'presa', giro: -1.0 }, S: { gomito: [-0.06, -0.05, 0.2], mano: [-0.22, 0.07, 0.42], forma: 'presa', giro: 1.0 } } });
     const fu = F.TS.fucile; li.g.add(fu); fu.visible = true; fu.scale.setScalar(0.6); const rin = t > e.sparo ? 0.12 * Math.exp(-(t - e.sparo) * 12) : 0;
     fu.position.set(0.07, 0.6, 0.27 - rin * 0.3); fu.rotation.set(-0.02 - rin, 0, 0);
@@ -162,31 +178,30 @@ function inquadrature() {
     const b = F.TS.bottiglie[17], rotta = t > e.sparo + 0.05; b.visible = !rotta; F.TS.g.updateMatrixWorld(true);
     F.TS.cocci.forEach((c, i) => { c.m.visible = rotta && t < e.sparo + 1.6; if (!c.m.visible) return; const d = t - e.sparo - 0.05; c.m.position.set(b.position.x + c.v.x * d * 0.4, b.position.y + 0.14 + c.v.y * d - 4.9 * d * d * 0.6, b.position.z + c.v.z * d * 0.5); c.m.rotation.set(c.w.x * d, c.w.y * d, c.w.z * d); if (c.m.position.y < 1.06 && c.m.position.z > -0.5) c.m.visible = false; });
   };
-  sh(R(5) - 0.12, e.sparo - 0.02, 'F', C_(TSw(0.5, 0.86, 1.8), TSw(-0.05, 0.74, -0.6), 38), C_(TSw(0.42, 0.84, 1.6), TSw(-0.05, 0.76, -0.6), 35), io, (t) => { fieraSera(t); liscioSpara(t); });
-  sh(e.sparo - 0.02, R(6) - 0.12, 'F', C_(TSw(0.55, 0.98, 0.45), TSw(0.0, 1.02, -0.6), 30), C_(TSw(0.5, 0.98, 0.35), TSw(0.0, 1.03, -0.6), 28), esce, (t) => { fieraSera(t); liscioSpara(t); }, { scuoti: [e.sparo + 0.05, 0.25, 0.02] });
-  // i cerchietti: tu lancia, il cerchietto vola piano piano e si infila nel collo del vaso
-  const CEw = (x, y, z) => { F.CE.g.updateMatrixWorld(true); return F.CE.g.localToWorld(V(x, y, z)); }, CEr = (x, y, z) => rel(F.CE.g, x, y, z);
+  sh(FM[3], FM[3] + 0.85, 'F', C_(PBw(1.6, 1.15, 2.25), PBw(-0.1, 0.62, 0.45), 46), C_(PBw(1.5, 1.12, 2.1), PBw(-0.1, 0.62, 0.45), 46), io, (t) => { fieraSera(t); pugno(t); }, { scuoti: [e.pugno, 0.25, 0.03] });
+  sh(FM[3] + 0.85, FM[4], 'F', C_(TSw(1.15, 1.05, 2.4), TSw(-0.05, 0.78, -0.55), 44), C_(TSw(1.05, 1.03, 2.25), TSw(-0.05, 0.8, -0.55), 44), io, (t) => {
+    fieraSera(t); liscioSpara(t);
+    const tifo = sm(e.sparo + 0.1, e.sparo + 0.3, t);
+    sta('tu', F.scene, ...TSw(-0.75, 0, 1.0), PI + 0.4, { faccia: faccia('tu', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'sorriso' }), braccia: tifo > 0 ? braccia_su(t) : {} });
+    sta('biondo', F.scene, ...TSw(-0.45, 0, 1.3), PI + 0.3, { faccia: faccia('biondo', t, { occhi: tifo > 0.5 ? 'felici' : 'punto', bocca: tifo > 0.5 ? 'aperta' : 'ghigno' }), braccia: tifo > 0 ? braccia_su(t, 1) : {} });
+  }, { scuoti: [e.sparo + 0.05, 0.2, 0.015] });
+  // 5) i cerchietti: tu lancia, il cerchietto si infila nel vaso, esultano tutti e tre
   const VASO = () => F.CE.vasi[7].position, partenza = () => V(...CEr(0.06, 0.55, 0.3));
   const anello = (t) => {
     const a = F.CE.anello; a.visible = true; const v = CEw(VASO().x, 0.9 + 0.352, VASO().z), p0 = partenza();
-    if (t < e.lancio) { const tu = P.tu; tu.g.updateMatrixWorld(true); a.position.copy(tu.g.localToWorld(V(0.17, 0.42 + 0.1 * sm(R(6) - 0.1, e.lancio, t), 0.08))); a.rotation.set(PI / 2, 0, 0.3); return; }
-    const k = clamp((t - e.lancio) / (e.atterra - e.lancio)), kk = k;
-    if (k < 1) { a.position.copy(p0.clone().lerp(v, kk).add(V(0, 0.3 * 4 * kk * (1 - kk), 0))); a.rotation.set(PI / 2 + 0.25 * Math.sin(k * 3), 0, t * 6); return; }
+    if (t < e.lancio) { const tu = P.tu; tu.g.updateMatrixWorld(true); a.position.copy(tu.g.localToWorld(V(0.17, 0.42 + 0.1 * sm(FM[4] - 0.1, e.lancio, t), 0.08))); a.rotation.set(PI / 2, 0, 0.3); return; }
+    const k = clamp((t - e.lancio) / (e.atterra - e.lancio));
+    if (k < 1) { a.position.copy(p0.clone().lerp(v, k).add(V(0, 0.3 * 4 * k * (1 - k), 0))); a.rotation.set(PI / 2 + 0.25 * Math.sin(k * 3), 0, t * 6); return; }
     const d = t - e.atterra, giu = Math.min(0.05, d * 0.3); a.position.copy(v).add(V(0.008 * Math.exp(-d * 6) * Math.sin(d * 40), -giu, 0)); a.rotation.set(PI / 2 + 0.12 * Math.exp(-d * 5) * Math.sin(d * 30), 0, 0);
   };
-  const tuLancia = (t) => {
-    const k = sm(R(6) - 0.1, e.lancio - 0.05, t), via = sm(e.lancio - 0.05, e.lancio + 0.12, t);
-    sta('tu', F.scene, ...CEr(0.02, 0, 0.45), PI, { faccia: faccia('tu', t, { occhi: 'punto', sopracciglia: 'giu', bocca: 'piatta', guarda: [0, -0.3] }),
-      braccia: { D: { gomito: [0.05, -0.02 + 0.05 * k, -0.05 * k + 0.12 * via], mano: [0.01, 0.06 + 0.1 * k - 0.04 * via, -0.1 * k + 0.3 * via], forma: via > 0.6 ? 'aperta' : 'presa' } } });
-  };
-  sh(R(6) - 0.12, e.lancio + 0.1, 'F', C_(CEr(1.15, 0.8, 1.4), CEr(-0.05, 0.5, 0.0), 40), C_(CEr(1.08, 0.78, 1.3), CEr(-0.05, 0.5, 0.0), 38), io, (t) => {
-    fieraSera(t); tuLancia(t); anello(t);
-    sta('biondo', F.scene, ...CEr(-0.5, 0, 0.75), PI + 0.3, { faccia: faccia('biondo', t, { occhi: 'punto', bocca: 'sorriso' }) });
-    sta('liscio', F.scene, ...CEr(-0.85, 0, 0.95), PI + 0.5, { faccia: faccia('liscio', t, { occhi: 'punto', bocca: 'sorriso' }) }); });
-  sh(e.lancio + 0.1, R(7) - 0.25, 'F', C_(CEr(0.55, 0.85, 0.32), CEr(0.03, 0.62, -0.1), 36), C_(CEr(0.36, 0.8, 0.06), CEr(0.0, 0.62, -0.31), 34), esce, (t) => {
-    fieraSera(t); tuLancia(t); anello(t);
-    const v = F.CE.vasi[7]; v.rotation.z = t > e.atterra ? 0.06 * Math.exp(-(t - e.atterra) * 4) * Math.sin((t - e.atterra) * 22) : 0; },
-    { segui: (t) => { const a = F.CE.anello.position; return t < e.atterra ? a.toArray() : null; } });
+  sh(FM[4], FM[5], 'F', C_(CEr(1.65, 1.05, 2.55), CEr(-0.2, 0.52, 0.1), 48), C_(CEr(1.5, 1.02, 2.35), CEr(-0.2, 0.52, 0.1), 48), io, (t) => {
+    fieraSera(t); anello(t); const v = F.CE.vasi[7]; v.rotation.z = t > e.atterra ? 0.06 * Math.exp(-(t - e.atterra) * 4) * Math.sin((t - e.atterra) * 22) : 0;
+    const k = sm(FM[4] - 0.1, e.lancio - 0.05, t), via = sm(e.lancio - 0.05, e.lancio + 0.12, t), festa = sm(e.atterra + 0.1, e.atterra + 0.3, t);
+    sta('tu', F.scene, ...CEr(0.02, 0, 0.45), PI - 0.6 * festa, { faccia: faccia('tu', t, festa > 0.5 ? { occhi: 'felici', bocca: 'aperta' } : { occhi: 'punto', sopracciglia: 'giu', bocca: 'piatta', guarda: [0, -0.3] }),
+      braccia: festa > 0 ? braccia_su(t) : { D: { gomito: [0.05, -0.02 + 0.05 * k, -0.05 * k + 0.12 * via], mano: [0.01, 0.06 + 0.1 * k - 0.04 * via, -0.1 * k + 0.3 * via], forma: via > 0.6 ? 'aperta' : 'presa' } } });
+    sta('biondo', F.scene, ...CEr(-0.38, 0, 0.78), PI + 0.3 - 0.5 * festa, { faccia: faccia('biondo', t, festa > 0.5 ? { occhi: 'felici', bocca: 'aperta' } : { occhi: 'punto', bocca: 'sorriso' }), braccia: festa > 0 ? braccia_su(t, 1) : {} });
+    sta('liscio', F.scene, ...CEr(-0.72, 0, 0.55), PI + 0.5 - 0.5 * festa, { faccia: faccia('liscio', t, festa > 0.5 ? { occhi: 'felici', bocca: 'aperta' } : { occhi: 'punto', bocca: 'sorriso' }), braccia: festa > 0 ? braccia_su(t, 2) : {} });
+  });
   // «Ehi! Like e iscriviti!»: il biondo davanti alla camera, gli altri due che esultano dietro
   sh(R(7) - 0.25, R(8) - 0.15, 'F', C_(CEr(0.37, 0.92, 2.35), CEr(0.35, 0.8, 0.75), 34), C_(CEr(0.37, 0.9, 2.0), CEr(0.35, 0.8, 0.75), 34), io, (t) => {
     fieraSera(t); F.CE.anello.visible = true; F.CE.anello.position.copy(CEw(VASO().x, 0.9 + 0.352, VASO().z)).add(V(0, -0.05, 0)); F.CE.anello.rotation.set(PI / 2, 0, 0);
@@ -230,7 +245,7 @@ function inquadrature() {
   }, { zzz: true });
 
   // ================================================================ 3. il posteggio dei taxi alle 4
-  const notteF = (t) => { F.luci(t, 1); for (const x of TP) x.segno.accesa(0); T.segno.accesa(1); };
+  const notteF = (t) => { F.luci(t, 1); for (const x of TP) x.segno.accesa(0); T.segno.accesa(1); D.quadrante(F.orologio.tela.getContext('2d'), 512, 28.0); F.orologio.tex.needsUpdate = true; };   // alle 4 l'orologio dell'arco segna le 4
   const camminano = (t, t0, da, a, dur) => {
     const k = clamp((t - t0) / dur);
     for (const [n, dx, ritardo] of [['liscio', -0.45, 0], ['tu', 0.0, 0.15], ['biondo', 0.45, 0.3]]) {
@@ -537,6 +552,7 @@ M.film({
     F.scene.updateMatrixWorld(true); C.scene.updateMatrixWorld(true);
     inquadrature();
     D.schermoTassametro(T.met.tela.getContext('2d'), 256, 96); T.met.tex.needsUpdate = true;
+    D.quadrante(F.orologio.tela.getContext('2d'), 512, 21.0); F.orologio.tex.needsUpdate = true;
     console.error('INQUADRATURE ' + JSON.stringify(SH.map((x) => [+x.a.toFixed(2), +x.b.toFixed(2), x.set])));
     // le immagini delle carte A e B
     scena(e.fregatura + 1.0); T.g.updateMatrixWorld(true);

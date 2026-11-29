@@ -1,5 +1,5 @@
 {
- "nota": "L'episodio 1 nell'ordine del film: le righe di Luc e le battute dei personaggi (voci di Higgsfield). Fatto da scripts/bivio/3d/taxi-ep1/voce.py.",
+ "nota": "L'episodio 1 nell'ordine del film, versione del 29/11 sera: solo Luc (tranne il «Like e iscriviti» del biondo), niente elenco dei giochi. Fatto da voce_v2.py.",
  "righe": [
   {
    "t": "Sei in vacanza con i tuoi due migliori amici.",
@@ -7,26 +7,6 @@
   },
   {
    "t": "Una sera come le altre chiamate il vostro tassista di fiducia, un signore anziano, e vi fate portare alla fiera.",
-   "chi": "luc"
-  },
-  {
-   "t": "Autoscontri.",
-   "chi": "luc"
-  },
-  {
-   "t": "Ruota panoramica.",
-   "chi": "luc"
-  },
-  {
-   "t": "Il pugno al punching ball.",
-   "chi": "luc"
-  },
-  {
-   "t": "Il tiro a segno sulle bottiglie.",
-   "chi": "luc"
-  },
-  {
-   "t": "Il cerchietto che deve entrare nel vaso.",
    "chi": "luc"
   },
   {
@@ -73,11 +53,8 @@
    "chi": "luc"
   },
   {
-   "t": "Quanto viene fino a casa nostra?",
-   "chi": "liscio",
-   "file": [
-    "quanto_liscio.mp3"
-   ]
+   "t": "Gli chiedete quanto viene fino a casa vostra.",
+   "chi": "luc"
   },
   {
    "t": "Lui ve lo dice sottovoce.",
@@ -123,18 +100,16 @@
    "chi": "luc"
   },
   {
-   "t": "Porta prima me. Abito lontano. Cinquanta euro.",
-   "chi": "enorme",
-   "file": [
-    "porta_enorme.mp3"
-   ]
+   "t": "Chiede al tassista di portare prima lui: abita lontano.",
+   "chi": "luc"
   },
   {
-   "t": "Per voi è un problema?",
-   "chi": "tassista",
-   "file": [
-    "problema_tassista.mp3"
-   ]
+   "t": "Gli mette in mano cinquanta euro.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tassista si gira verso di voi, sorridendo: «Per voi è un problema?»",
+   "chi": "luc"
   },
   {
    "t": "Siete stanchi.",
@@ -145,13 +120,8 @@
    "chi": "luc"
   },
   {
-   "t": "No, no, tranquillo!",
-   "chi": "tutti",
-   "file": [
-    "tranquillo_tu.mp3",
-    "tranquillo_biondo.mp3",
-    "tranquillo_liscio.mp3"
-   ]
+   "t": "Dite di no.",
+   "chi": "luc"
   },
   {
    "t": "L'uomo enorme sale dietro, accanto a te.",

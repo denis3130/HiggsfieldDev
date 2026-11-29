@@ -12,14 +12,18 @@ P = json.load(open(os.path.join(B, 'assets', 'parole.json')))
 def norm(s): return re.sub(r"[^a-z0-9']", '', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode())
 def w(p, r=None):
     for x in P:
-        if norm(x[2]) == norm(p) and (r is None or x[3] == r): return x[0]
+        if norm(x[2]) == norm(p) and (r is None or x[3] in righe(r)): return x[0]
     raise KeyError(p)
-R = lambda n: next(x[0] for x in P if x[3] == n)
-RF = lambda n: [x for x in P if x[3] == n][-1][1]
+MAPPA = json.load(open(os.path.join(B, 'assets', 'mappa_righe.json')))
+def righe(n):
+    if 2 <= n <= 6: raise KeyError(f'riga tolta {n}')
+    return MAPPA.get(str(n), [n])
+R = lambda n: next(x[0] for x in P if x[3] in righe(n))
+RF = lambda n: [x for x in P if x[3] in righe(n)][-1][1]
 f = lambda d, n: os.path.join(d, n)
 # gli stessi tempi di film.js
-crash, pugno, sparo = R(2) + 0.42, w('pugno', 4) + 0.05, w('bottiglie', 5) - 0.12
-lancio, atterra = w('cerchietto', 6) - 0.12, w('vaso', 6) + 0.02
+f0 = RF(1) + 0.12; FM = [f0, f0 + 1.9, f0 + 3.5, f0 + 5.1, f0 + 6.8, R(7) - 0.25]       # le inquadrature larghe della fiera (film.js)
+crash, pugno, sparo, lancio, atterra = FM[1] + 0.75, FM[3] + 0.4, FM[3] + 1.35, FM[4] + 0.3, FM[4] + 1.0
 like, iscr = w('like', 7) - 0.05, w('iscriviti', 7) - 0.05
 quattro, vi10, gratis = w('4', 9), w('vi', 10), w('gratis', 20)
 colpi = [RF(26) + 0.18, RF(26) + 0.43, RF(26) + 0.68]
@@ -29,18 +33,20 @@ passa, fregatura, cartaA = R(39) + 1.45, w('fregatura', 42), R(44)
 # (file, inizio nel film, da dove nel file, quanto, volume dB, dissolvenza in, dissolvenza out, filtro)
 pz = [
     # la casa vacanze di sera: la via, i grilli; il taxi del vecchio che arriva e riparte
-    (f(A, 'strada_notte.mp3'), 0.0, 0.0, R(2) - 0.1, -30, 0.8, 0.5, ''),
-    (f(L7, 'grilli_notte.mp3'), 0.0, 0.0, R(2) - 0.1, -33, 0.8, 0.5, ''),
-    (f(A, 'motore_fermo.mp3'), w('un', 1) - 0.3, 9.0, R(2) - w('un', 1) + 0.1, -26, 0.4, 0.5, ''),
+    (f(A, 'strada_notte.mp3'), 0.0, 0.0, FM[0] + 0.02, -30, 0.8, 0.5, ''),
+    (f(L7, 'grilli_notte.mp3'), 0.0, 0.0, FM[0] + 0.02, -33, 0.8, 0.5, ''),
+    (f(A, 'motore_fermo.mp3'), w('un', 1) - 0.3, 9.0, FM[0] - w('un', 1) + 0.32, -26, 0.4, 0.5, ''),
     (f(L7, 'whoosh_profondo.mp3'), w('vi', 1) - 0.2, 0.0, 1.4, -18, 0.05, 0.6, ''),
-    # la fiera: la folla e le giostre, la musica della giostra
-    (f(A, 'fiera_notte.mp3'), R(2) - 0.15, 2.0, quattro - R(2) + 1.2, -19, 0.08, 1.6, ''),
-    (f(A, 'giostra.mp3'), R(2) - 0.15, 3.0, R(8) - R(2), -31, 0.1, 1.0, ''),
-    (f(A, 'autoscontri.mp3'), R(2) - 0.15, 0.0, 1.45, -13, 0.05, 0.3, ''),
+    # la fiera senza parole: la folla e le giostre un po' più forti (si sentono loro che si divertono), la musica della giostra
+    (f(A, 'fiera_notte.mp3'), FM[0] - 0.03, 2.0, quattro - FM[0] + 1.2, -17, 0.08, 1.6, ''),
+    (f(A, 'giostra.mp3'), FM[0] - 0.03, 3.0, R(8) - FM[0], -28, 0.1, 1.0, ''),
+    (f(L7, 'whoosh_profondo.mp3'), FM[0] - 0.2, 0.0, 1.3, -16, 0.05, 0.5, ''),
+    (f(A, 'autoscontri.mp3'), FM[1] - 0.02, 0.0, FM[2] - FM[1] + 0.1, -12, 0.05, 0.3, ''),
+    (f(A, 'esulta.mp3'), FM[2] + 0.2, 1.8, 1.2, -18, 0.1, 0.5, ''),
     (f(SFX, 'colpo.mp3'), crash - 0.01, 0.0, 0.6, -10, 0.005, 0.2, ''),
     (f(A, 'pugno2.mp3'), pugno - 0.02, 0.0, 0.3, -5, 0.002, 0.08, ''),
     (f(SFX, 'ascensore_ding.mp3'), pugno + 0.72, 0.0, 1.2, -13, 0.005, 0.5, ''),
-    (f(A, 'esulta.mp3'), pugno + 0.42, 0.0, 1.4, -16, 0.02, 0.5, ''),
+    (f(A, 'esulta.mp3'), pugno + 0.2, 0.0, 1.2, -15, 0.02, 0.5, ''),
     (f(A, 'fucile.mp3'), sparo - 0.01, 0.0, 0.8, -7, 0.002, 0.3, ''),
     (f(A, 'bottiglia.mp3'), sparo + 0.05, 0.46, 1.6, -7, 0.003, 0.6, ''),
     (f(L7, 'whoosh_aria.mp3'), lancio - 0.05, 0.0, 0.5, -18, 0.02, 0.15, ''),

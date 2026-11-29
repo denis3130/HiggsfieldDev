@@ -1,7 +1,9 @@
 {
  "title": "Taxi - Episodio 1",
- "duration": 115.0,
- "formats": ["9x16"],
- "poster": 63.0,
- "voce": "Luc più sei battute dei personaggi (Higgsfield, 5,25 crediti, 29/11), montate da voce.py: audio solo nella cartella di lavoro"
+ "duration": 120.3,
+ "formats": [
+  "9x16"
+ ],
+ "poster": 66.0,
+ "voce": "Luc (Higgsfield: 4,45 crediti la narrazione, 0,75 le quattro frasi nuove del 29/11 sera) più il «Like e iscriviti» del biondo (voce Miles): montate da voce.py e voce_v2.py, audio solo nella cartella di lavoro"
 }
