@@ -1,0 +1,69 @@
+# Il taxi delle 4 (titolo provvisorio)
+
+> Storia dell'utente (29/11), presentata come «una storia accaduta realmente». Serie nuova, episodio 1. Il suo testo com'è:
+
+sei in vacanca
+ed in una sera come le altre
+coi tuoi amici chiami il tassista di fiducia, per uscire a divertirvi alla fiera,(in scena:autoscontri ruota panoramica pungiball, giochi col tiro a segno sulle bottiglie, il cerchietto che deve entrare nel vaso o in altri oggetti. ecc) si dice che il tempo vola quando ci si diverte.
+infatti si fecero le 4 di notte. non volevamo chiamare il nostro tassista era molto anziano ci dispiaque. cercando in giro un tassista (ce ne sono parecchi parcheggiati vicini e non) si trova subito ed chiediamo a questo signore quanto viene per casa nostra, (in sottovoce:bsbssbs) praticamente un giro gratis!.
+entrammo felici in macchina quando, uno strano tipo enorme dice al tassista che lo pagherebbe se portasse prima lui, (50euro:abbastanza) perchè è abbastanza lontano ma gli andava bene, il tassista ci chiede se per noi non è un problema, ed per ingenuamente andva bene, il tipo enorme sale, ha le mani ecc quasi il triplo delle nostre, pronte ad afferrarci.
+cosa fai?
+la A aspetti che porta prima lui.
+la B cerchi di fuggire ma probabilmente tu rimani prigioniero
+
+descrizione personaggi
+
+il tassista, molto simpatico all'inizio e troppo sorridente per poi diventare agitato ed ansioso poco prima di entrare in macchina ma rimane sempre simpatico e sorridente.
+
+i tre amici 1 moro e riccio l'altro capelli lisci e moro ed 1 più alto e biondo.
+
+il tipo enorme deve essere umano ma incutere molta paura.
+
+il seguito della saga sarà che in realtà li portano per derubarti e venderti gli organi nella loro super sede illegale, (sempre in scena:molte cose riguardanti questa vita crimine senza etica.)
+
+se ti serve altro da sapere fammi domande con risposte
+
+## Episodio 1: testo per la voce di Luc (proposta del 29/11, da approvare con le domande qui sotto)
+Col «tu» al presente come il video A; circa 270 parole, poco meno di 2 minuti. Aggiunte mie, da confermare: l'apertura, il tassametro
+spento, la sicura per bambini (spiega la B), il posto davanti ceduto all'uomo enorme (così i tre amici sono tutti dietro).
+
+[Apertura] Alle 4 di notte, tu e i tuoi amici salite sul taxi sbagliato.
+
+Sei in vacanza con i tuoi due migliori amici.
+Una sera come le altre chiamate il vostro tassista di fiducia, un signore anziano, e vi fate portare alla fiera.
+Autoscontri. Ruota panoramica. Il pugno al punching ball.
+Il tiro a segno sulle bottiglie. Il cerchietto che deve entrare nel vaso.
+Si dice che il tempo voli, quando ci si diverte.
+Infatti si fanno le 4 di notte.
+Non volete chiamare il vostro tassista: è troppo anziano, vi dispiace svegliarlo.
+Fuori dalla fiera ci sono parecchi taxi parcheggiati. Uno lo trovate subito.
+Il tassista è simpaticissimo. Sorride. Sorride tanto. Forse troppo.
+Gli chiedete quanto viene fino a casa vostra. Lui ve lo dice sottovoce.
+È praticamente un giro gratis.
+Mentre aprite le portiere, il tassista si guarda intorno. È agitato. Ma continua a sorridere.
+Salite felici. Il tassametro è spento.
+Poi qualcuno bussa al finestrino.
+È un uomo enorme.
+Chiede al tassista di portare prima lui: abita lontano. Gli mette in mano cinquanta euro.
+Il tassista si gira verso di voi, sorridendo: «Per voi è un problema?»
+Siete stanchi. Siete ingenui. Dite di no.
+Il tuo amico davanti deve cedergli il posto e stringersi dietro con voi.
+L'uomo enorme si siede e si gira verso di voi.
+Ha le mani quasi il triplo delle vostre, appoggiate al sedile. Pronte ad afferrarvi.
+Provi piano la maniglia.
+La sicura per bambini è inserita.
+
+Cosa fai?
+La A: aspetti che porti prima lui.
+Oppure la B: cerchi di scappare.
+Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.
+
+## Domande per lui (con le risposte da scegliere)
+1. Chi sei tu dei tre? A) il moro riccio; B) il moro coi capelli lisci; C) il biondo alto.
+2. Come racconta Luc? A) col «tu» al presente (consigliata); B) col «noi» al passato.
+3. Apertura di pochi secondi come nel video A? A) sì, «Alle 4 di notte, tu e i tuoi amici salite sul taxi sbagliato.» (consigliata); B) no.
+4. Tassametro spento e sicura per bambini? A) tienili; B) toglili.
+5. La B: A) «cerchi di scappare» (consigliata); B) «…ma probabilmente rimani prigioniero».
+6. La C come nel gioco dei sette? A) sì; B) no.
+7. Titolo: A) «Il taxi delle 4»; B) «Corsa gratis»; C) un altro suo.
+Il seguito (li portano nella sede illegale per derubarli e vendere gli organi) resta per gli episodi dopo.
