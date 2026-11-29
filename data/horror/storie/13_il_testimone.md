@@ -333,3 +333,4 @@ Correzione dell'utente (29/11): «non ci deve portare al ponte ma torturare lì�
 **Personaggi nuovi:** la moglie di Riva (si vede: scheda prima del render), la figlia (solo la voce, da sopra). Elena da vicino per la prima volta (scheda). **Luogo nuovo:** la cantina di casa Riva.
 **Voce:** righe nuove a frasi brevi, preventivo 3 crediti.
 
+**Episodio 4 «Ospite»: approvato il 29/11 («ok creami l'ep completo e mandamelo») e consegnato lo stesso giorno (2 min 8 s).** Unica modifica al testo: «Va in commissariato» al posto di «Va in questura» (Luc diceva «quest'ora»).

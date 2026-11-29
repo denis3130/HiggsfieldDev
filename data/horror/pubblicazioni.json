@@ -88,9 +88,27 @@
     "didascalia": "Quando ti chiama un numero che non può più chiamarti… 📞\n\n#shorts #horror #thriller #storiehorror #horroritalia #suspense #paura #animazione3d",
     "nota": "Stile chiesto il 27/11: una riga leggera e hashtag forti, niente spiegazione delle scelte. La pubblica lui."
    },
-   "stato": "Pubblicato dall'utente; il 29/11: «ok hanno scelto la A». Episodio 4 sul ramo A: copione «Un minuto» mandato, in attesa del suo ok. | CONSEGNATO di nuovo il 28/11 alle 21:46 (ora italiana): «definitivo, voce a onde», 1 min 49 s, -14,9 LUFS, picco -2,9 dB: stesso video, voce di Luc riletta a frasi brevi come nello screen «Tonal / Great Rhythm» mandato dall'utente («ok vai rifai l'ep con sto coso … basta che rimuovi la vecchia voce e rimetti quella nuova»). Spesa: 0,45 crediti per la prova e 2,55 per la voce nuova (job 78d2920f-e11f-4bca-b6d4-e8e6edad3558); saldo 611,15. È questa la versione da pubblicare. | Prima: CONSEGNATO all'utente il 28/11 alle 20:29 (ora italiana): un solo video «definitivo», 1 min 49 s (3258 fotogrammi, -14,8 LUFS, picco -2,7 dB), con titolo e didascalia qui sopra. Approvato il 28/11 con «fai tutto subito non mandarmi niente, voglio che si veda meglio l'ambiente circostante però»: niente anteprime. Spesa 2,55 crediti; saldo 614,15 invece di 639,15 (25 crediti non spiegati, chiesto a lui). Lo pubblica lui; in attesa del suo giudizio e poi del voto A/B/C.",
+   "stato": "Pubblicato dall'utente; il 29/11: «ok hanno scelto la A». Episodio 4 sul ramo A: copione «Un minuto» mandato, in attesa del suo ok. | CONSEGNATO di nuovo il 28/11 alle 21:46 (ora italiana): «definitivo, voce a onde», 1 min 49 s, -14,9 LUFS, picco -2,9 dB: stesso video, voce di Luc riletta a frasi brevi come nello screen «Tonal / Great Rhythm» mandato dall'utente («ok vai rifai l'ep con sto coso … basta che rimuovi la vecchia voce e rimetti quella nuova»). Spesa: 0,45 crediti per la prova e 2,55 per la voce nuova (job 78d2920f-e11f-4bca-b6d4-e8e6edad3558); saldo 611,15. È questa la versione da pubblicare. | Prima: CONSEGNATO all'utente il 28/11 alle 20:29 (ora italiana): un solo video «definitivo», 1 min 49 s (3258 fotogrammi, -14,8 LUFS, picco -2,7 dB), con titolo e didascalia qui sopra. Approvato il 28/11 con «fai tutto subito non mandarmi niente, voglio che si veda meglio l'ambiente circostante però»: niente anteprime. Spesa 2,55 crediti; saldo 614,15 invece di 639,15 (25 crediti non spiegati, chiesto a lui). Lo pubblica lui; in attesa del suo giudizio e poi del voto A/B/C. | 29/11: l'utente l'ha pubblicato; «ok hanno scelto la A» (vai da solo).",
    "voce_a_onde": "Luc di Higgsfield, righe 2-14, 16, 17 rilette a frasi brevi (testo in data/horror/il_testimone/ep3/testo_voce_onde.txt), messe al posto delle vecchie con scripts/bivio/3d/rimetti_voce.py (tabella in montaggio_voce_onde.txt); righe 1, 15, 18, 19 come prima",
    "scelta_votata": "A"
+  },
+  {
+   "storia": "13_il_testimone",
+   "episodio": 4,
+   "titolo_episodio": "Ospite",
+   "ramo": "A dell'episodio 3 (vai da solo)",
+   "titolo": "Sei andato da solo. Ti svegli nella sua cantina, ammanettato. Cosa fai? #shorts",
+   "didascalia": "Sopra la tua testa, una bambina guarda i cartoni animati… 🧸\n\n#shorts #horror #thriller #storiehorror #horroritalia #suspense #paura #animazione3d",
+   "bivio": {
+    "A": "Nascondi nella lettera dove sono le prove",
+    "B": "Chiedi aiuto a sua moglie",
+    "C": "A vostra scelta"
+   },
+   "durata_s": 127.67,
+   "film": "scripts/bivio/3d/ep4",
+   "copione": "data/horror/il_testimone/ep4/episodio.json",
+   "voce": "Luc a onde: 3,15 crediti per tutto il testo + 0,6 per la riga 12 («questura» detta «quest'ora»: due prove, poi «commissariato»). Saldo dopo: 567,90 (atteso 573,15: 5,25 crediti in meno che non vengono dal mio lavoro).",
+   "stato": "CONSEGNATO il 29/11 alle 16:35 (ora italiana): un solo video «definitivo» (2 min 8 s, -14,9 LUFS, picco -1,7 dB) con la scheda della moglie di Riva. In attesa del suo giudizio e del voto."
   }
  ]
 }
