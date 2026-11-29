@@ -128,3 +128,48 @@ Copione nell'ordine del film: `data/horror/taxi/ep1/copione_completo.json`. Film
 Indizi che si vedono (scelti da me): il tassametro spento coi segmenti al buio; il navigatore con «Capannone 13, Zona Industriale», 1 h 40 min,
 arrivo 05:52; la casa vacanze con la porta blu e il limone, che si riconosce quando il taxi ci passa davanti senza fermarsi; le mani a
 confronto col cartellino «×3».
+
+## Episodio 1, seconda versione (29/11 sera): racconta solo Luc
+L'utente, visto l'episodio: «mi piace ma togli le voci dei pg tieni solo luc, ed ampia la vista di quando stanno al luna park che si
+divertono, non spiegare ogni gioco»; sul like: «lui lascialo così»; sul primo fotogramma: «il pezzo dietro per terra si bugga sistemalo».
+- Racconta solo Luc. Le battute dei personaggi le dice lui come narratore, con le frasi concordate (generate da sole, 0,75 crediti, saldo
+  567,75): «Gli chiedete quanto viene fino a casa vostra.», «Chiede al tassista di portare prima lui: abita lontano.», «Gli mette in mano
+  cinquanta euro.», «Il tassista si gira verso di voi, sorridendo: «Per voi è un problema?»», «Dite di no.». Restano solo il biondo con la
+  sua voce per «Ehi! Like e iscriviti!» e il bisbiglio vero del prezzo.
+- La fiera senza l'elenco dei giochi: dopo «… e vi fate portare alla fiera» parte un montaggio di inquadrature larghe con la musica e i
+  rumori della fiera, senza parole: la fiera dall'alto coi tre che entrano, gli autoscontri, la ruota panoramica con la loro cabina, il
+  pugno al punching ball, il tiro a segno, il cerchietto (gli amici attorno che ridono), poi il like del biondo.
+- Il gradino davanti alla porta sfarfallava (due facce alla stessa altezza): ora i gradini stanno sopra il marciapiede.
+- Film 120,3 s. Voce montata da `scripts/bivio/3d/taxi-ep1/voce_v2.py` (tiene i pezzi uguali della prima versione, mette le frasi nuove nel
+  silenzio tra le altre); il rendering rifà solo i pezzi cambiati e riusa quelli uguali.
+
+Testo detto ora (le righe di `data/horror/taxi/ep1/copione_completo.json`):
+
+Sei in vacanza con i tuoi due migliori amici.
+Una sera come le altre chiamate il vostro tassista di fiducia, un signore anziano, e vi fate portare alla fiera.
+(la fiera, senza parole; il biondo in camera: «Ehi! Like e iscriviti!»)
+Si dice che il tempo voli, quando ci si diverte.
+Infatti si fanno le 4 di notte.
+Non volete chiamare il vostro tassista: è troppo anziano, vi dispiace svegliarlo.
+Fuori dalla fiera ci sono parecchi taxi parcheggiati. Uno lo trovate subito.
+Il tassista è simpaticissimo. Sorride. Sorride tanto. Forse troppo.
+Gli chiedete quanto viene fino a casa vostra. Lui ve lo dice sottovoce. (il bisbiglio, «bsbsbs…»)
+È praticamente un giro gratis.
+Mentre aprite le portiere, il tassista si guarda intorno. È agitato. Ma continua a sorridere.
+Salite felici. Il tassametro è spento.
+Poi qualcuno bussa al finestrino.
+È un uomo enorme.
+Chiede al tassista di portare prima lui: abita lontano. Gli mette in mano cinquanta euro.
+Il tassista si gira verso di voi, sorridendo: «Per voi è un problema?»
+Siete stanchi. Siete ingenui. Dite di no.
+L'uomo enorme sale dietro, accanto a te. Ti ritrovi schiacciato in mezzo.
+Ha le mani quasi il triplo delle tue. Pronte ad afferrarti.
+Partite tranquilli.
+L'uomo scrive il suo indirizzo sul navigatore: un'ora e quaranta di strada.
+Pochi secondi dopo passate davanti a casa vostra.
+Il tassista non rallenta.
+Vi guardate. È una fregatura.
+Cosa fai?
+La A: aspetti che porti prima lui.
+Oppure la B: cerchi di scappare.
+Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.
