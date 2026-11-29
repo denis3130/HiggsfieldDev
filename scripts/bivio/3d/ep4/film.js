@@ -57,15 +57,31 @@ const FERMI = { taccuino: { pos: [0.8, 0, -0.38], yaw: 0.7 }, penna: { pos: [0.6
 const riva = (t, x = {}) => ({ ...RIVA_IN, breathe: sin(t * 1.6), blink: battito(t, 21), open: 0.72, smile: 0.08, headPitch: 0.28, ...x });
 const mog = (t, x = {}) => ({ breathe: sin(t * 2.8), blink: battito(t, 29), sad: 0.85, browUp: 0.35, open: 0.55, gazeY: -0.6, headPitch: 0.3, smile: -0.1, ...x });
 // il vassoio in mano alla moglie: davanti alla pancia; le due maniglie prese davvero (sbarra) — v = centro del vassoio nel mondo, yaw = il suo
+// il vassoio in mano alla moglie (29/11, l'utente: «migliora le mani della signora»: prima la presa automatica sulla maniglia lasciava la mano
+// sopra la maniglia col palmo in su e le dita chiuse nel vuoto). Ora la presa è decisa qui: il polso fuori dalla maniglia, il palmo verso il
+// vassoio, il pollice sopra il bordo e le dita che girano sotto la maniglia; il gomito in fuori e in basso. v = centro del vassoio, yaw = il suo
+const PRESA_BORDO = { indice: { mcp: 38, pip: 46, dip: 24, ab: -2 }, medio: { mcp: 40, pip: 48, dip: 24 }, anulare: { mcp: 42, pip: 50, dip: 26, ab: 3 }, mignolo: { mcp: 44, pip: 52, dip: 26, ab: 6 }, pollice: { ab: 18, fl: 22, roll: 38, mcp: 14, ip: 10 } };
 function vassoioInMano(pos, yaw, dy = 0.92, avanti = 0.3) {
   const fw = [sin(yaw), 0, Math.cos(yaw)], sx = [Math.cos(yaw), 0, -sin(yaw)], c = [pos[0] + fw[0] * avanti, pos[1] + dy, pos[2] + fw[2] * avanti];
-  const man = (s) => ({ sbarra: { a: [c[0] + s * 0.226 * sx[0] - 0.06 * fw[0], c[1] + 0.06, c[2] + s * 0.226 * sx[2] - 0.06 * fw[2]], b: [c[0] + s * 0.226 * sx[0] + 0.06 * fw[0], c[1] + 0.06, c[2] + s * 0.226 * sx[2] + 0.06 * fw[2]], r: 0.009 }, mano: 'presa' });
+  const man = (s) => ({ mondo: [c[0] + s * 0.278 * sx[0], c[1] + 0.035, c[2] + s * 0.278 * sx[2]], ditaM: [-s * sx[0], -0.5, -s * sx[2]], dorsoM: [s * sx[0], 0.5, s * sx[2]],
+    gomitoM: [s * sx[0] * 0.7 - 0.2 * fw[0], -0.7, s * sx[2] * 0.7 - 0.2 * fw[2]], mano: PRESA_BORDO });
   return { v: { pos: c, yaw }, armL: man(-1), armR: man(1) };
 }
 // la scala: dove sta il piede a una certa z (i gradini da 20 cm, pedata 24, il pianerottolo a 2,6 m oltre z = -1,23)
 const SCA = CANT.SCALA, scalaY = (z) => (z < -1.23 ? SCA.pianerottolo : SCA.alzata * clamp(Math.ceil((SCA.zBasso - z) / SCA.pedata), 0, SCA.n));
 // (il bacino sale lungo la pendenza della scala, senza scalini: a metà di ogni pedata è all'altezza giusta. Prima saltava di 20 cm a ogni gradino)
 function scende(u, x0 = -1.47) { const z = lerp(-1.75, 1.95, u), s = (SCA.zBasso - z) / SCA.pedata; return { pos: [x0, SCA.alzata * clamp(s + 0.5, 0, SCA.n + 1), z], yaw: 0 }; }
+// Entrare dalla porta in cima alla scala (29/11, l'utente: «quando si apre gli attraversa… prima si apra la porta poi si vedono e camminano giù»).
+// Prima la porta si apre sul corridoio vuoto; poi la persona arriva da destra lungo il corridoio (dietro il muro, non si vede), si ferma sulla soglia,
+// si gira verso la scala e scende. t0 = quando comincia a camminare nel corridoio; d = quanto dura la discesa; fino = fin dove scende (0..1 della scala).
+const altezzaScala = (z) => (z < -1.35 ? SCA.pianerottolo : SCA.alzata * clamp((SCA.zBasso - z) / SCA.pedata + 0.5, 0, SCA.n + 1));
+function entra(t, t0, d, fino = 0.62) {
+  if (t < t0) return null;
+  const u1 = io(prog(t, t0, t0 + 0.65)), u2 = io(prog(t, t0 + 0.5, t0 + 0.9)), u3 = prog(t, t0 + 0.85, t0 + 0.85 + d);
+  const x = lerp(-0.5, -1.47, u1), z = u3 > 0 ? lerp(-2.1, lerp(-2.1, 1.95, fino), u3) : lerp(-2.5, -2.1, u2);
+  const va = prog(t, t0, t0 + 0.85 + d);
+  return { pos: [x, altezzaScala(z), z], yaw: lerp(-PI / 2, 0, u2), gambe: cammina(va, 4 + 22 * (0.85 + d) / 3, 0.26) };
+}
 // ---- il ponte: arrivi a piedi dalla pioggia, ti chini sul baule; lui esce da dietro il pilone col taser
 const TU_BAULE = { pos: [-2.05, 0, 0.55], yaw: PI / 2 + 0.25, lean: 0.32, headPitch: 0.35, ...ANSIA,
   armL: { mondo: [-1.42, 0.99, 0.2], ditaM: [1, -0.1, -0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, -0.6], mano: 'piatta' }, armR: { mondo: [-1.42, 0.99, 0.72], ditaM: [1, -0.1, 0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, 0.6], mano: 'piatta' } };
@@ -107,7 +123,7 @@ function sequenza() {
       tu: tu(t, { armR: { ...MAN_T, mondo: [1.69 - 0.07 * ti, 0.45 + 0.03 * ti, 0.2 + 0.02 * ti] }, fear: 0.7, headYaw: 0.5 }), elena: elena(t, 0) }; });
 
   // --- «Sopra la tua testa… passi piccoli.»: il soffitto, la lampadina che dondola, la polvere che cade a ogni passo
-  const tP = r(3) - 0.2, tCart = w(3, 'un') - 0.2, tCasa = w(3, 'sei') - 0.3;
+  const tP = r(3) - 0.2, tCart = w(3, 'senti') - 0.08, tCasa = w(3, 'sei') - 0.3;      // (30/11: «Senti un cartone animato.», chiesto dall'utente)
   sc(tP, (t, k) => ({ set: 'C', id: 'soffitto', cam: v3([1.1, 0.95, -0.2], [1.1, 0.98, -0.24], io(k)), look: v3([0.75, 2.3, -0.85], [0.7, 2.33, -0.95], io(k)), fov: 52, dondola: 1, polvere: 1, bagliore: 0.25, alba: 1, tu: tu(t), elena: elena(t, 0) }));
   // --- «Un cartone animato.»: tu che guardi in su, la musichetta attutita
   sc(tCart, (t, k) => ({ set: 'C', id: 'guardi', cam: v3([0.86, 0.8, 0.3], [0.9, 0.81, 0.27], io(k)), look: [1.42, 0.86, -0.1], fov: 32, dondola: 0.8, polvere: 0.6, alba: 1,
@@ -116,12 +132,10 @@ function sequenza() {
   sc(tCasa, (t, k) => ({ set: 'C', id: 'casa', cam: v3([0.9, 1.15, -0.2], [0.75, 1.2, 0.1], io(k)), look: v3([-1.45, 0.45, -0.5], [-1.55, 0.75, 0.6], io(prog(k, 0.1, 0.9))), fov: 46, alba: 1, polvere: 0.3,
     tu: tu(t), elena: elena(t, 0) }));
 
-  // --- «Poi il cappotto rosso… respira.»: Elena accasciata nel cappotto rosso; la schiena si alza e si abbassa
-  const tC = r(4) - 0.25, tViva = w(4, 'elena') - 0.25;
-  sc(tC, (t, k) => ({ set: 'C', id: 'cappotto', cam: v3([0.72, 0.95, -0.95], [0.8, 0.92, -1.0], io(k)), look: [1.45, 0.55, -1.25], fov: 36, alba: 1,
-    tu: tu(t), elena: elena(t, 0, { breathe: 1.6 * sin(t * 2.2) }) }));
+  // (la frase «Poi il cappotto rosso respira.» e la sua inquadratura dall'alto le ha fatte togliere l'utente il 29/11)
+  const tViva = w(4, 'elena') - 0.25;
   // --- «Elena è viva.»: alza la testa: la fasciatura, il livido; ti guarda
-  sc(tViva, (t, k, s) => { const al = io(prog(t, s.t0 + 0.1, s.t0 + 1.2));
+  sc(tViva, (t, k, s) => { const al = lerp(0.35, 1, io(prog(t, s.t0, s.t0 + 0.9)));        // (parte con la testa già mezza alzata: dall'alto la fasciatura non si leggeva)
     return { set: 'C', id: 'viva', cam: v3([0.9, 0.82, -1.0], [0.96, 0.8, -1.05], io(k)), look: [1.45, 0.74, -1.2], fov: 30, alba: 1,
       tu: tu(t), elena: elena(t, al, { headYaw: 0.45 * al, gazeX: 0.4 * al, blink: al < 0.4 ? 1 : battito(t, 19) }) }; });
   // --- «Gli servo viva finché non parlo», sussurra. «Ho le prove…»: voi due, lei ti parla piano
@@ -134,9 +148,9 @@ function sequenza() {
 
   // --- senza voce: la porta in cima alla scala si apre, la luce del corridoio, lui in controluce che scende
   const tPo = rf(5) + 0.35, tCas = tPo + 2.6, tSt = w(6, 'torno') - 0.25;
-  sc(tPo, (t, k, s) => { const ap = io(prog(t, s.t0 + 0.5, s.t0 + 1.4)), sc_ = prog(t, s.t0 + 1.25, s.t0 + 5.5);
-    return { set: 'C', id: 'porta', cam: v3([-1.22, 0.42, 2.3], [-1.24, 0.44, 2.2], io(k)), look: [-1.45, 3.25, -1.9], fov: 46, alba: 1, porta: ap, corridoio: 1,
-      tu: tu(t), elena: elena(t, 1), riva: { ...scende(sc_ * 0.55), breathe: sin(t * 1.6), open: 0.72, gambe: cammina(sc_, 16, 0.28), headPitch: 0.3 } }; });
+  sc(tPo, (t, k, s) => { const ap = io(prog(t, s.t0 + 0.25, s.t0 + 1.0)), en = entra(t, s.t0 + 1.0, 2.2);
+    return { set: 'C', id: 'porta', cam: v3([-1.22, 0.42, 2.3], [-1.24, 0.44, 2.2], io(k)), look: [-1.45, 3.25, -1.9], fov: 46, alba: 1, porta: ap, corridoio: 1, luceDietro: 1,
+      tu: tu(t), elena: elena(t, 1), riva: en ? { ...en, breathe: sin(t * 1.6), open: 0.72, headPitch: 0.3 } : null }; });
   // --- «Stanotte, quando la bambina dorme…»: sul banco, la sua cassetta degli attrezzi aperta
   sc(tCas, (t, k) => ({ set: 'C', id: 'cassetta', cam: v3([0.12, 1.78, -0.92], [0.05, 1.7, -1.02], io(k)), look: [-0.22, 0.97, -1.9], fov: 40, alba: 1, porta: 1, cassetta: 1, tu: tu(t), elena: elena(t, 1) }));
   // («…torno giù.»: lui in piedi davanti a voi, calmo, il cappotto per uscire; la camera bassa, dal vostro punto)
@@ -199,9 +213,10 @@ function sequenza() {
       riva: pa < 1 ? { pos: [lerp(-0.9, 1.55, pa), CANT.FUORI, -2.78], yaw: PI / 2, breathe: 0, gambe: cammina(pa, 15, 0.3), open: 0.72 } : null, tu: tu(t), elena: elena(t, 1) }; });
   // --- «Il caffè ve lo porta… sua moglie.»: la porta si riapre; in cima alla scala lei, col vassoio, che scende piano
   const tMo = r(13) - 0.25, tSa = w(13, 'sa') - 0.2, tNo = w(13, 'e') - 0.15;
-  sc(tMo, (t, k, s) => { const ap = io(prog(t, s.t0, s.t0 + 0.8)), sc_ = prog(t, s.t0 + 0.7, s.t1 + 0.2), p = scende(sc_ * 0.5), vm = vassoioInMano(p.pos, 0);
-    return { set: 'C', id: 'moglie', cam: v3([-1.22, 0.42, 2.3], [-1.24, 0.46, 2.2], io(k)), look: [-1.45, 2.9, -1.4], fov: 46, alba: 1, porta: ap, corridoio: 1, vassoio: vm.v,
-      moglie: mog(t, { ...p, gambe: cammina(sc_, 14, 0.24), armL: vm.armL, armR: vm.armR, headPitch: 0.45 }), tu: tu(t), elena: elena(t, 1) }; });
+  sc(tMo, (t, k, s) => { const ap = io(prog(t, s.t0, s.t0 + 0.7)), en = entra(t, s.t0 + 0.7, 2.6, 0.82);
+    const vm = en ? vassoioInMano(en.pos, en.yaw) : null;
+    return { set: 'C', id: 'moglie', cam: v3([-1.22, 0.42, 2.3], [-1.24, 0.46, 2.2], io(k)), look: [-1.45, 2.9, -1.4], fov: 46, alba: 1, porta: ap, corridoio: 1, luceDietro: 1, vassoio: vm ? vm.v : null,
+      moglie: en ? mog(t, { ...en, armL: vm.armL, armR: vm.armR, headPitch: 0.45 }) : null, tu: tu(t), elena: elena(t, 1) }; });
   // --- «Sa tutto.»: il suo viso, gli occhi bassi; le tazzine tremano
   sc(tSa, (t, k) => { const p = [-0.6, 0, 0.35], yw = PI / 2 + 0.35, vm = vassoioInMano([p[0] + 0.004 * M.noise1(t * 9, 2), 0, p[2]], yw);
     return { set: 'C', id: 'satutto', cam: v3([0.15, 1.55, 0.72], [0.12, 1.56, 0.68], io(k)), look: [-0.58, 1.5, 0.35], fov: 30, alba: 1, porta: 1, vassoio: vm.v,
@@ -211,9 +226,11 @@ function sequenza() {
     const P = [0.55, 0, -0.62], yw = PI / 2, vy = lerp(0.92, 0.0, ch), vm = vassoioInMano(P, yw, Math.max(0.065, vy + 0.0), lerp(0.3, 0.38, ch)), giu = { pos: [P[0] + 0.38, 0, P[2]], yaw: yw };
     // (quando lo lascia, il vassoio cade davvero gli ultimi 6 cm: prima spariva di colpo da 6,5 cm al pavimento in un fotogramma)
     const dt = t - (s.t0 + 1.65), cad = dt >= 0 ? { pos: [giu.pos[0], Math.max(0, 0.065 - 4.9 * dt * dt), giu.pos[2]], yaw: yw } : null;
+    // (29/11, l'utente: «migliora le mani della signora»: lasciato il vassoio, le braccia tornano giù lungo i fianchi in 0,7 s, prima di rialzarsi)
+    const lascia = vassoioInMano(P, yw, 0.065, 0.38), rel = io(prog(t, s.t0 + 1.7, s.t0 + 2.4));
     return { set: 'C', id: 'posa', cam: v3([1.55, 0.95, 0.75], [1.5, 0.95, 0.68], io(k)), look: [0.6, 0.6, -0.6], fov: 44, alba: 1, porta: 1, vassoio: cad || vm.v,
-      moglie: mog(t, { pos: [P[0] - 0.6 * va, 0, P[2] + 0.9 * va], yaw: lerp(yw, -0.6, va), sit: ch, sedile: 0.24, lean: 0.35 * ch, gambe: { aL: 0.2 * ch, gL: 0.75 * ch, aR: 0.2 * ch, gR: 0.75 * ch, ...(va > 0 ? cammina(va, 9, 0.25) : {}) }, headPitch: 0.45, gazeY: -0.7,
-        armL: mol < 0.5 ? vm.armL : { ...vm.armL, k: 1 - va }, armR: mol < 0.5 ? vm.armR : { ...vm.armR, k: 1 - va } }),
+      moglie: mog(t, { pos: [P[0] - 0.6 * va, 0, P[2] + 0.9 * va], yaw: lerp(yw, -0.6, va), sit: ch, sedile: 0.24, lean: 0.55 * ch, gambe: { aL: 0.2 * ch, gL: 0.75 * ch, aR: 0.2 * ch, gR: 0.75 * ch, ...(va > 0 ? cammina(va, 9, 0.25) : {}) }, headPitch: 0.45, gazeY: -0.7,
+        armL: mol < 0.5 ? vm.armL : { da: lascia.armL, k: rel }, armR: mol < 0.5 ? vm.armR : { da: lascia.armR, k: rel } }),
       tu: tu(t, { headYaw: 0.1, headPitch: 0.15 }), elena: elena(t, 1, { headPitch: 0.15 }), ...FERMI }; });
   // --- «Elena ti dice all'orecchio… dove sono le prove.»: scivola lungo il tubo (l'anello che striscia), le labbra al tuo orecchio
   const tOr = r(14) - 0.2, tAd = w(14, 'adesso') - 0.2;

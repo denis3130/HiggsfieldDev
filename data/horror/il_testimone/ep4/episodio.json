@@ -22,7 +22,7 @@
    "SCELTA"
   ]
  },
- "stato": "Approvato il 29/11 («ok creami l'ep completo e mandamelo») e consegnato lo stesso giorno alle 16:35 (ora italiana): «definitivo», 2 min 8 s. Riga 12: «commissariato» al posto di «questura» (Luc diceva «quest'ora»).",
+ "stato": "Consegnato il 29/11 alle 16:35; la sera l'utente ha chiesto quattro correzioni (con cinque schermate): «Senti un cartone animato.» al posto di «Un cartone animato.» (Luc, 0,15 crediti); le mani della moglie; la porta che si apre prima che entrino (prima la attraversavano); via «Poi il cappotto rosso respira.» (-3,3 s). Rifatti solo i pezzi toccati.",
  "righe": [
   {
    "id": "r1",
@@ -36,12 +36,12 @@
   },
   {
    "id": "r3",
-   "voce": "Sopra la tua testa, passi piccoli. Un cartone animato. Sei a casa sua.",
+   "voce": "Sopra la tua testa, passi piccoli. Senti un cartone animato. Sei a casa sua.",
    "pausa": 1.2
   },
   {
    "id": "r4",
-   "voce": "Poi il cappotto rosso respira. Elena è viva.",
+   "voce": "Elena è viva.",
    "pausa": 0.6
   },
   {

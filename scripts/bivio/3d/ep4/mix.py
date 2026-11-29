@@ -38,7 +38,7 @@ def w(n, parola, fine=0, quale=0):
 
 # ---- gli stessi momenti del film (film.js, sequenza())
 NERO = rf(1) + 6.15; tB1 = rf(1) + 0.55; tB2 = tB1 + 2.35; tB3 = NERO - 0.75; ZAP = tB3 + 0.32
-tS = r(2) - 0.15; tM = w(2, 'le') - 0.1; tP = r(3) - 0.2; tCart = w(3, 'un') - 0.2; tCasa = w(3, 'sei') - 0.3; tC = r(4) - 0.25; tViva = w(4, 'elena') - 0.25
+tS = r(2) - 0.15; tM = w(2, 'le') - 0.1; tP = r(3) - 0.2; tCart = w(3, 'senti') - 0.08; tCasa = w(3, 'sei') - 0.3; tC = r(4) - 0.25; tViva = w(4, 'elena') - 0.25
 tSu = r(5) - 0.2; tSo = w(5, 'e') - 0.2; tPo = rf(5) + 0.35; tCas = tPo + 2.6; tSt = w(6, 'torno') - 0.25; tCo = r(7) - 0.2; tFi = w(7, 'finché') - 0.2
 tIn = r(8) - 0.2; tSp = w(8, 'le') - 0.2; tTe = r(9) - 0.2; tTr = w(9, 'la') - 0.15; tBi = rf(9) + 0.3; tPa = w(10, 'papà') - 0.3
 tDi = r(11) - 0.2; tNe = w(11, 'nessuno') - 0.25; tGu = rf(11) + 0.1; tEs = r(12) - 0.2; tFin = w(12, 'va') - 0.3
@@ -130,14 +130,15 @@ suono('catena.mp3', tM + 1.2, 8.0, dur=0.9, filtri='aecho=0.8:0.4:60:0.25', fuor
 # sopra: i passi piccoli della bambina sul pavimento, attutiti dal solaio; poi il cartone animato (una musichetta allegra, da lontano)
 SOPRA = 'lowpass=f=700,aecho=0.8:0.5:40:0.3'
 suono('passi_bimba.mp3', tP - 0.1, 2.2, ss=3.2, dur=tCasa - tP + 0.4, filtri=SOPRA + ',atempo=1.25', dentro=0.3, fuori=0.5)
-suono('cartone.mp3', tCart - 0.1, 0.14, ss=0.0, dur=tFin - tCart, ciclo=True, filtri='lowpass=f=900,highpass=f=180,aecho=0.8:0.5:50:0.3,' + inviluppo([(tCart, 1.0), (tCasa + 0.5, 0.75), (tC, 0.55), (tPo, 0.5), (tSt, 0.35), (tBi, 0.6), (tPa + 0.2, 0.25), (tEs, 0.45)], tCart - 0.1), dentro=0.4, fuori=1.0)
+suono('cartone.mp3', tCart - 0.3, 0.26, ss=0.0, dur=tFin - tCart + 0.2, ciclo=True, filtri='lowpass=f=1300,highpass=f=180,aecho=0.8:0.5:50:0.3,' + inviluppo([(tCart, 1.0), (tCasa + 0.5, 0.75), (tC, 0.55), (tPo, 0.5), (tSt, 0.35), (tBi, 0.6), (tPa + 0.2, 0.25), (tEs, 0.45)], tCart - 0.1), dentro=0.4, fuori=1.0)
 # Elena: il respiro sotto il cappotto, poi la stoffa quando alza la testa
 suono('respiro.mp3', tC + 0.2, 0.3, ss=0.5, dur=3.0, filtri='lowpass=f=3000', dentro=0.4, fuori=0.6)
 suono('stoffa.mp3', tViva + 0.15, 0.35)
 # --- lui scende: il chiavistello, la porta che cigola, i passi sulla scala di legno
 suono('serratura.mp3', tPo + 0.05, 0.6, filtri='lowpass=f=4000,aecho=0.8:0.5:70:0.3')
-suono('porta_cigola.mp3', tPo + 0.45, 0.6, dur=1.5, filtri='lowpass=f=4500', fuori=0.4)
-suono('scala_legno.mp3', tPo + 1.15, 1.2, ss=0.6, dur=tCas - tPo + 0.9, filtri='lowpass=f=5000', fuori=0.5)
+suono('porta_cigola.mp3', tPo + 0.2, 0.6, dur=1.5, filtri='lowpass=f=4500', fuori=0.4)
+suono('passi_vicino.mp3', tPo + 1.0, 0.3, ss=9.5, dur=0.9, filtri='lowpass=f=2500,aecho=0.8:0.4:60:0.2', fuori=0.2)
+suono('scala_legno.mp3', tPo + 1.85, 1.2, ss=0.6, dur=tCas - tPo - 0.1, filtri='lowpass=f=5000', fuori=0.5)
 suono('cassetta.mp3', tCas + 0.6, 0.35, ss=1.8, dur=1.2, filtri='lowpass=f=6000', fuori=0.4)
 # il taccuino che cade per terra, la penna che rimbalza e rotola
 suono('taccuino.mp3', tIn + 0.62 - 0.06, 1.6, filtri='aecho=0.8:0.4:50:0.2')
@@ -158,7 +159,8 @@ suono('auto_parte.mp3', tFin + 2.2, 1.6, ss=2.2, dur=2.4, filtri=VETRO, fuori=0.
 suono('auto_parte.mp3', tFin + 2.9, 2.2, ss=8.0, dur=tMo - tFin - 2.6, filtri=VETRO, dentro=0.3, fuori=1.0)
 # --- la moglie: la porta, le pantofole sulla scala, le tazzine che tremano sul vassoio; il vassoio per terra; se ne va
 suono('porta_cigola.mp3', tMo + 0.05, 0.5, dur=1.5, filtri='lowpass=f=4500', fuori=0.4)
-suono('scala_legno.mp3', tMo + 0.75, 0.45, ss=4.4, dur=tSa - tMo - 0.6, filtri='lowpass=f=2500', fuori=0.3)
+suono('passi_vicino.mp3', tMo + 0.7, 0.22, ss=12.0, dur=0.85, filtri='lowpass=f=2200,aecho=0.8:0.4:60:0.2', fuori=0.2)
+suono('scala_legno.mp3', tMo + 1.55, 0.45, ss=4.4, dur=tSa - tMo - 1.45, filtri='lowpass=f=2500', fuori=0.3)
 suono('tazzine_tremano.mp3', tMo + 0.8, 0.55, ss=8.3, dur=tNo - tMo + 0.6, filtri='lowpass=f=6000', dentro=0.3, fuori=0.3)
 suono('tazzine.mp3', tNo + 1.65 + 0.115 - 0.16, 0.9, ss=2.7, dur=1.0, fuori=0.3)        # (il vassoio tocca terra 0,115 s dopo che lo lascia; nel file il colpo è a 2,86 s)
 suono('passi_vicino.mp3', tNo + 3.3, 0.35, ss=4.3, dur=2.2, filtri='lowpass=f=3000', fuori=0.5)

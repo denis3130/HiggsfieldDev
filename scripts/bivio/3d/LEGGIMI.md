@@ -682,6 +682,23 @@ film in `ep4/film.js` (26 inquadrature, 127,65 s), mix in `ep4/mix.py`, laborato
   `video_9x16.mp4` (il video intero resta lì: copiarlo a parte prima di tutto, qui `intero.mp4`). Nell'elenco degli scatti il velo dei sottotitoli
   che compare e sparisce e i movimenti di camera veloci sono falsi allarmi: si guardano i fotogrammi prima di rifare qualcosa.
 
+- **Correzioni dell'utente sul video consegnato** (29/11 sera, cinque schermate: «metti senti un cartone animato, migliora le mani della signora,
+  ed quando entrano nella cantina sono gia davanti la porta, quando si apre gli attraversa. devi fare in modo che prima si apra la porta poi si
+  vedono e camminano giu, rimuovi la frase cappotto rosso ecc»; detto a lui cosa avevo capito, risposta «ok»):
+  - *«Senti un cartone animato.»*: rifatta solo quella frase con Luc (0,15 crediti). È più lunga di 0,6 s: invece di accelerarla si è spostata
+    «Sei a casa sua.» dentro la pausa che segue. La musichetta del cartone (sopra) è più forte: ora la voce dice «senti».
+  - *Via «Poi il cappotto rosso respira.»* e la sua inquadratura dall'alto: tolti 3,3 s esatti (99 fotogrammi) dalla voce e dal video, nel silenzio
+    prima di «Poi» e prima di «Elena»; tutti i tempi dopo scalano di 3,3 s (parole.json, bocca.json, film.json), così le inquadrature già rese
+    restano buone e si rifanno solo i pezzi toccati. «Elena è viva.» parte con la testa già mezza alzata.
+  - *La porta*: prima si apre a vuoto sul corridoio, poi chi entra arriva da destra lungo il corridoio (dietro il muro), si ferma sulla soglia, si
+    gira e scende (`entra()` in `ep4/film.js`). Prima stavano già fermi sul pianerottolo e l'anta, aprendosi, li attraversava. In quei due momenti la
+    luce del corridoio sta dietro la porta (`luceDietro`): davanti, a un passo dalla faccia, la bruciava.
+  - *Le mani della moglie*: la presa automatica sulla maniglia (`sbarra`, che sceglie da sola il giro del polso) lasciava la mano sopra la maniglia
+    col palmo in su e le dita chiuse nel vuoto. Ora la presa è scritta: polso fuori dalla maniglia, palmo verso il vassoio, pollice sopra il bordo,
+    dita sotto (`PRESA_BORDO`); per posarlo si china di più (`lean` 0,55) perché le mani ci arrivino. Lasciato il vassoio, le braccia tornano lungo
+    i fianchi in 0,7 s (prima restavano tese a reggere un vassoio che non c'era più). L'orlo nero sfrangiato al polso era la parte più scura della
+    tinta del cardigan (#44473B) sul polsino della stoffa: ora #5E624F.
+
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
 - La musica la sceglie l'utente. Se non ne manda una sua, gli si propongono tre brani veri e gratuiti (CC0), montati sotto lo stesso pezzo

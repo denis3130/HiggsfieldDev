@@ -80,7 +80,7 @@ export function cantinaSet() {
   const corr = add(amb, new THREE.PlaneGeometry(1.6, 2.4), basic('#FFD8A4'), V((PO.x0 + PO.x1) / 2, (PO.y0 + PO.y1) / 2 + 0.1, PO.z - 0.6));
   const sotto = add(amb, new THREE.PlaneGeometry(PO.x1 - PO.x0 - 0.04, 0.014), new THREE.MeshBasicMaterial({ color: '#FFCF8A', transparent: true, opacity: 1 }), V((PO.x0 + PO.x1) / 2, PO.y0 + 0.008, PO.z + 0.055));
   const pozzaPorta = add2(amb, new THREE.PlaneGeometry(0.9, 0.5), new THREE.MeshBasicMaterial({ map: alone(), color: '#FFC27A', transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }), (PO.x0 + PO.x1) / 2, PO.y0 + 0.005, PO.z + 0.28, 0, -PI / 2);
-  const LC = new THREE.PointLight('#FFC48A', 0, 6.5, 1.2); LC.position.set((PO.x0 + PO.x1) / 2, PO.y0 + 1.4, PO.z + 0.25); scene.add(LC);
+  const LC = new THREE.PointLight('#FFC48A', 0, 6.5, 1.2); LC.position.set((PO.x0 + PO.x1) / 2, PO.y0 + 1.4, PO.z + 0.25); scene.add(LC);      // (o.luceDietro: dietro la porta, nel corridoio, per chi entra: in controluce; davanti gli bruciava la faccia)
   LC.castShadow = true; LC.shadow.mapSize.set(1024, 1024); LC.shadow.camera.near = 0.1; LC.shadow.camera.far = 8; LC.shadow.bias = -0.003;
   // ---------------------------------------------------------------- il tubo dell'acqua lungo il muro di destra, le staffe, la curva che sale alla caldaia
   const tubM = new THREE.MeshPhongMaterial({ color: '#8E8A80', specular: '#CFC8B8', shininess: 35 });
@@ -263,6 +263,7 @@ export function cantinaSet() {
       // la porta e la luce del corridoio
       const kp = M.clamp(o.porta ?? 0), kc = o.corridoio ?? 1; porta.rotation.y = -1.25 * kp; corr.visible = kp > 0.01;
       sotto.material.opacity = kc * (1 - kp); pozzaPorta.material.opacity = 0.25 * kc * (0.3 + 0.7 * kp); LC.intensity = kc * (0.08 + 2.6 * kp);
+      if (o.luceDietro) { LC.position.set((PO.x0 + PO.x1) / 2, PO.y0 + 1.75, PO.z - 0.5); LC.distance = 7.5; LC.decay = 1.1; } else { LC.position.set((PO.x0 + PO.x1) / 2, PO.y0 + 1.4, PO.z + 0.25); LC.distance = 6.5; LC.decay = 1.2; }
       // l'alba dalla finestrella
       const ka = o.alba ?? 1; LA.intensity = 9 * ka; fascio.material.opacity = 0.035 * ka; LF.intensity = 1.6 * ka;
       A.group.visible = o.auto !== null; if (o.auto !== null) A.group.position.x = o.auto ?? 1.0;

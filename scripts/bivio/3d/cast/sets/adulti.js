@@ -246,7 +246,8 @@ export function moglie({ modellato = true } = {}) {
     nose: { tipo: 'vero', y: -0.027, w: 0.0102, h: 0.0132, d: 0.0142, ombra: 0.27 },
     mouth: { y: -0.063, w: 0.0198, lip: '#B07068', lipA: 0.4, line: '#74443A', lineW: 0.0013, lipU: 0.001, lipL: 0.0022, pieghe: 0.55 },
     blush: { x: 0.045, y: -0.03, r: 0.024, color: 'rgba(200,120,105,0.12)' }, rughe: 0.22, orecchie: { y: -0.012, h: 0.025, w: 0.015 } };
-  const vest = modellato ? ridipingi('elena_male_elegantsuit01.png', '#44473B', '#A3A68E') : null, sc = modellato ? ridipingi('elena_shoes03.png', '#4E423E', '#8E7E76') : null;
+  // (il fondo scuro della tinta era #44473B: sul polsino, dove la stoffa originale è più scura, sembrava un orlo nero sfrangiato attorno al polso)
+  const vest = modellato ? ridipingi('elena_male_elegantsuit01.png', '#5E624F', '#A3A68E') : null, sc = modellato ? ridipingi('elena_shoes03.png', '#4E423E', '#8E7E76') : null;
   const materiali = modellato ? { ...(vest ? { vestito: vest } : {}), ...(sc ? { scarpa: sc } : {}), borsa: new THREE.MeshBasicMaterial({ visible: false }) } : {};
   const vm = mat('#6E715E'), lim = chiavi([[0, 0.95], [0.5, 0.93], [0.85, 1.12], [1.1, 1.48], [1.45, 1.6], [2.2, 1.68], [3.15, 1.74]]);
   return uomo({ k: 0.9, largo: 0.84, C, F, corpo: modellato ? 'elena' : null, materiali, torso: vm, manica: vm, manica2: vm, polsino: vm, cappotto: mat('#6E715E', { side: THREE.DoubleSide }),
