@@ -64,7 +64,8 @@ function vassoioInMano(pos, yaw, dy = 0.92, avanti = 0.3) {
 }
 // la scala: dove sta il piede a una certa z (i gradini da 20 cm, pedata 24, il pianerottolo a 2,6 m oltre z = -1,23)
 const SCA = CANT.SCALA, scalaY = (z) => (z < -1.23 ? SCA.pianerottolo : SCA.alzata * clamp(Math.ceil((SCA.zBasso - z) / SCA.pedata), 0, SCA.n));
-function scende(u, x0 = -1.47) { const z = lerp(-1.75, 1.95, u), y0 = scalaY(z - 0.12), y1 = scalaY(z + 0.12), f = clamp((z + 0.12 - (Math.floor((z + 0.12) / 0.24) * 0.24)) / 0.24); return { pos: [x0, lerp(y0, y1, E.inOutSine(f)), z], yaw: 0 }; }
+// (il bacino sale lungo la pendenza della scala, senza scalini: a metà di ogni pedata è all'altezza giusta. Prima saltava di 20 cm a ogni gradino)
+function scende(u, x0 = -1.47) { const z = lerp(-1.75, 1.95, u), s = (SCA.zBasso - z) / SCA.pedata; return { pos: [x0, SCA.alzata * clamp(s + 0.5, 0, SCA.n + 1), z], yaw: 0 }; }
 // ---- il ponte: arrivi a piedi dalla pioggia, ti chini sul baule; lui esce da dietro il pilone col taser
 const TU_BAULE = { pos: [-2.05, 0, 0.55], yaw: PI / 2 + 0.25, lean: 0.32, headPitch: 0.35, ...ANSIA,
   armL: { mondo: [-1.42, 0.99, 0.2], ditaM: [1, -0.1, -0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, -0.6], mano: 'piatta' }, armR: { mondo: [-1.42, 0.99, 0.72], ditaM: [1, -0.1, 0.1], dorsoM: [0, 1, 0], gomitoM: [-0.3, -0.7, 0.6], mano: 'piatta' } };

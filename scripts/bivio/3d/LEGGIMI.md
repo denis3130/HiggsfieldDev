@@ -640,6 +640,42 @@ cursore blu. Lettura detta a lui: ogni frase breve sale e scende, poi una pausa 
 - Trovato: Whisper sul file intero non ha sentito «bagnato» (riga 5); sul pezzo da solo sì, con probabilità 0,98: la parola c'è. Un taglio che
   comincia prima dello zero del file (`int((0 - 0,03) · SR)`) è un indice negativo e numpy prende la fine dell'array: il pezzo esce vuoto (`max(0, …)`).
 
+## Episodio 4 de «Il testimone» (29/11): «Ospite», il ramo A (vai da solo al ponte)
+
+Copione scritto insieme all'utente (cinque giri: «Un minuto» scartato, poi «Ospite» con le sue aggiunte: Elena viva in cantina, la moglie che sa
+tutto, la B «chiedi aiuto alla moglie», niente fiume ma la tortura lì, fuori campo). Approvato con «ok creami l'ep completo e mandamelo»: fatto
+tutto di fila e consegnato un solo video, con la scheda della moglie (personaggio nuovo). Copione in `data/horror/il_testimone/ep4/episodio.json`,
+testo mandato a Luc in `testo_voce_onde.txt` (a onde), voce montata con `montaggio_voce.json` (righe 15, 18 e 19 dalle registrazioni dell'episodio 2),
+film in `ep4/film.js` (26 inquadrature, 127,65 s), mix in `ep4/mix.py`, laboratori `prova_ep4/` e `scheda_moglie/`.
+
+- **La voce**: 3,15 crediti per tutto il testo a onde. Luc ha detto «questura» come «quest'ora» tre volte su tre (anche scritta «questùra»): una voce
+  di prova (Kokoro) che dice «questura» viene trascritta giusta, quindi lo sbaglio è suo. Sostituita con «commissariato» (0,15 + 0,15 + 0,3 crediti
+  per le tre prove). **Con Luc evitare «questura».** Whisper sbaglia i confini delle righe (fa durare 1,5 s una parola finale che non ha sentito):
+  prima di cucire si misurano sul suono (`confini.py`) e si correggono in `parole.json`.
+- **Set nuovi**: `cantina.js` (il tubo dell'acqua a 38 cm lungo il muro di destra con le manette vere: un anello al polso che segue l'avambraccio,
+  uno sul tubo che scorre, tre maglie; la scala di legno senza alzate che sale nel vano fino alla porta di casa, con la luce del corridoio sotto la
+  porta; il banco col pannello forato e la cassetta rossa a sbalzo, attrezzi dentro e sui cassettini; la finestrella a raso con le sbarre e, fuori,
+  il giardino all'alba con la ghiaia e la macchina grigia; la caldaia con la fiammella; la lampadina nuda che dondola; sotto la scala la bici rosa
+  con le rotelle, lo scatolone NATALE con l'orsetto, il caschetto; il tombino in mezzo; la polvere che cade; il fiato che fuma). `ponteSet({ ep4: true })`:
+  ci sei anche tu e lui ha il taser (l'arco cambia a ogni fotogramma: è voluto). In `adulti.js`: `moglie()` (corpo di Elena ridipinto: cardigan
+  grigio-verde, capelli castani con la crocchia bassa, occhiaie), `elena({ ferita: true })` (la fasciatura che segue la testa e passa sopra i capelli,
+  con la macchia di sangue; il livido sullo zigomo, `F.livido` in `pupazzi.js`; senza borsa), `crocchia(…, { pos, rot, chiaro, scuro, scala })`.
+- **Regia**: dietro di te, dalla pioggia, lui arriva col taser mentre tu guardi il baule (il pubblico lo vede, tu no); il taser entra nel quadro,
+  il lampo, il nero; ti svegli dal buio. Sulla cassetta aperta la voce dice «Stanotte, quando la bambina dorme…»; il dito sulle labbra dell'episodio
+  2 torna (e lui guarda in macchina solo lì); la scheda «Mamma» sul tuo telefono in mano sua; dalla finestrella le sue scarpe e la macchina che parte;
+  la moglie posa il vassoio senza mai alzare gli occhi. Silenzi senza musica: il ponte prima del taser, il nero, la porta e la cassetta, il dito,
+  la finestrella.
+- **Trovato sui fogli di provini e corretto**: il muro di fondo era un piano intero (la finestrella mostrava il muro): ora ha il buco; la polvere
+  (`Points`) davanti alla camera faceva quadratini: ora è un puntino sfumato (`map: alone()`); l'anello delle manette al polso spariva dentro
+  l'avambraccio (raggio 5 cm); i primi piani di lui erano troppo vicini e gli tagliavano gli occhi (camera più lontana, mira sopra la testa); nei due
+  sussurri tu ed Elena eravate fuori dal quadro (inquadratura lungo il muro, uno dietro l'altra); Elena deve arrivare davvero all'orecchio (scivola
+  fino a 50 cm col suo anello); il taser all'inizio si vedeva solo come lampo; l'effetto «palpebre» sul tuo viso visto da fuori non tornava: dissolvenza dal nero.
+- **Suoni nuovi** (CC0, licenze in `scripts/bivio/sfx/licenze_suoni.json`): taser, manette, catena, cantina_amb, caldaia, scala_legno, passi_sopra,
+  passi_vicino, passi_bimba, cartone (una musichetta allegra, attutita e lontana: il cartone animato al piano di sopra), taccuino, penna, cassetta,
+  passi_ghiaia, auto_parte, tazzine, tazzine_tremano, anello_tubo. La battuta della bambina («Papà! Chi c'è in cantina?») è di Luc passata da un
+  filtro solo in quel tratto (`lowpass` con `enable`), come da dietro la porta. Livelli contro la voce (-20/-22 LUFS): i passi bagnati partivano a
+  -17 da soli, il taser a +2 (file preview molto diversi tra loro: si misura ognuno, `ebur128` sul pezzo usato).
+
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
 - La musica la sceglie l'utente. Se non ne manda una sua, gli si propongono tre brani veri e gratuiti (CC0), montati sotto lo stesso pezzo
