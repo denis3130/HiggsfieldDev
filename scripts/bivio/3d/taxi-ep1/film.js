@@ -381,7 +381,7 @@ function inquadrature() {
     P.enorme.posa({ seduto: true, chino: [0.04, 0], faccia: faccia('enorme', t, { occhi: 'piccoli', bocca: 'piatta' }), testa: [0, 0, 0.08],
       braccia: { S: { gomito: [0.02, -0.2, 0.12], mano: [-0.02, -0.33, 0.28], giro: 1.4 }, D: { ...bEn, giro: -0.2, forma: art > 0.5 ? 'artiglio' : 'aperta' } } });
   };
-  sh(R(35) - 0.12, R(36) - 0.12, 'F', C_([-0.24, 1.1, 0.25], [-0.25, 1.0, -0.45], 48), C_([-0.24, 1.09, 0.18], [-0.25, 1.0, -0.45], 45), io, (t) => maniGinocchia(t, 0), { ...IN, x3: true });
+  sh(R(35) - 0.12, R(36) - 0.12, 'F', C_([-0.12, 1.1, 0.25], [-0.24, 1.0, -0.45], 48), C_([-0.12, 1.09, 0.18], [-0.24, 1.0, -0.45], 45), io, (t) => maniGinocchia(t, 0), { ...IN, x3: true });
   sh(R(36) - 0.12, R(37) - 0.25, 'F', C_([-0.14, 1.08, 0.12], [-0.16, 1.0, -0.45], 40), C_([-0.14, 1.06, 0.02], [-0.16, 1.0, -0.45], 36), io, (t) => maniGinocchia(t, sm(R(36), RF(36), t)), { ...IN, buio: 0.4 });
   // partite tranquilli: il taxi se ne va dal posteggio
   sh(R(37) - 0.25, R(38) - 0.15, 'F', C_([6.2, 1.05, 1.5], [1.5, 0.9, 4.4], 40), C_([6.0, 1.05, 1.6], [0.5, 0.9, 4.4], 40), io, (t) => {
@@ -493,6 +493,9 @@ window.__prova = (t) => {
     if (!PROVA) { PROVA = document.createElement('canvas'); PROVA.width = W; PROVA.height = H; }
     const q = scena(t); camera(q, t); if ([...cam.position.toArray(), cam.fov].some((x) => !Number.isFinite(x))) throw new Error('camera non valida');
     const c = PROVA.getContext('2d'); post(c, t, q);
+    for (const n of NOMI) { const p = P[n]; if (!p.g.visible || !p.testa.visible) continue; let vis = true; for (let o = p.g; o; o = o.parent) if (!o.visible) vis = false; if (!vis) continue;
+      p.testa.updateMatrixWorld(true); const h = V().setFromMatrixPosition(p.testa.matrixWorld), sc = new THREE.Vector3(); p.testa.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
+      const d = cam.position.distanceTo(h), lim = p.S.R * Math.max(sc.x, sc.y) * 1.12 + 0.05; if (d < lim) return `camera dentro la testa di ${n}: ${d.toFixed(3)} < ${lim.toFixed(3)}`; }
     return null;
   } catch (err) { return String((err && err.stack) || err).slice(0, 400); }
 };
