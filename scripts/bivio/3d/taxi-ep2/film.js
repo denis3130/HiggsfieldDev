@@ -132,8 +132,9 @@ function inquadrature() {
   sh(e.guanti - 0.2, e.specchio - 0.2, 'N', camFronte, C_([-0.05, 1.26, 0.56], [-0.2, 0.9, -0.66], 68), io, (t) => {
     inAutostrada(t, 120, e.guanti);
     const k1 = sm(e.guanto1 - 0.5, e.guanto1 + 0.3, t), k2 = sm(e.guanto2 - 0.5, e.guanto2 + 0.3, t), su = sm(e.guanti - 0.1, e.guanti + 0.4, t) * (1 - sm(e.guanto2 + 0.8, e.guanto2 + 1.3, t));
-    const prima = t < e.guanto1 + 0.4, c = (dx, y, dz) => inAuto(-0.4 + dx, y, -0.36 + dz);
-    const pS = prima ? c(0.1, 0.86 + 0.02 * su, 0.06) : c(0.02 - 0.06 * k2, 0.86, 0.06), pD = prima ? c(-0.02 + 0.06 * k1, 0.86, 0.06) : c(-0.1, 0.86 + 0.02 * su, 0.06);
+    // le mani alte davanti al suo petto: sopra i sottotitoli e sopra la testa del liscio (in primo piano a sinistra)
+    const prima = t < e.guanto1 + 0.4, c = (dx, y, dz) => inAuto(-0.34 + dx, y, -0.28 + dz), Y = 0.98;
+    const pS = prima ? c(0.1, Y + 0.02 * su, 0.06) : c(0.02 - 0.06 * k2, Y, 0.06), pD = prima ? c(-0.02 + 0.06 * k1, Y, 0.06) : c(-0.1, Y + 0.02 * su, 0.06);
     abitacolo(t, { eT: [0.35, 0, 0], f: { enorme: { occhi: 'piccoli', sopracciglia: 'grosse', bocca: 'piatta', guarda: [0, 0.8] }, tu: { occhi: 'spalancati', sopracciglia: 'preoccupate', bocca: 'ondulata', guarda: [-1, 0.4] }, biondo: { occhi: 'spalancati', sopracciglia: 'preoccupate', bocca: 'piatta', guarda: [-1, 0.3] } } });
     if (su > 0.01) P.enorme.posa({ seduto: true, chino: [0.1, 0], testa: [0.35, 0, 0], faccia: faccia('enorme', t, { occhi: 'piccoli', sopracciglia: 'grosse', bocca: 'piatta', guarda: [0, 0.8] }),
       braccia: { S: { ...verso(P.enorme, 'S', pS, 0.06), forma: prima ? 'aperta' : 'presa', giro: 1.0 }, D: { ...verso(P.enorme, 'D', pD, 0.06), forma: prima ? 'presa' : 'aperta', giro: -1.0 } } });
