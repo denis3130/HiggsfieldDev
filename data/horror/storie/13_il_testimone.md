@@ -334,3 +334,42 @@ Correzione dell'utente (29/11): «non ci deve portare al ponte ma torturare lì�
 **Voce:** righe nuove a frasi brevi, preventivo 3 crediti.
 
 **Episodio 4 «Ospite»: approvato il 29/11 («ok creami l'ep completo e mandamelo») e consegnato lo stesso giorno (2 min 8 s).** Unica modifica al testo: «Va in commissariato» al posto di «Va in questura» (Luc diceva «quest'ora»).
+
+## Episodio 5 — Sotto il pane (proposta del 30/11; ha vinto la B dell'episodio 4: chiedi aiuto a sua moglie)
+
+Scritta sulle idee dell'utente per la B (29/11): la moglie prima si rifiuta di rispondere; quando torna col mangiare nasconde un coltello sotto il cibo, «Non posso più vivere così, sapendo quanto è disumano mio marito»; il giorno dopo tua madre chiama la polizia per trovarti (la denuncia arriva proprio a lui). In attesa del suo ok: niente voce né scene prima.
+
+Avete scelto la B.
+[senza voce: lei torna giù a prendere il vassoio; raccoglie le tazzine con le mani che tremano, gli occhi bassi]
+«Signora… ci aiuti. Chiami qualcuno.»
+Non risponde. Non ti guarda nemmeno.
+[senza voce: risale la scala; la porta si chiude; il chiavistello]
+«Non lo farà», sussurra Elena. «Ha più paura di noi.»
+[senza voce: la luce della finestrella che scivola sul muro; sopra, il cartone animato]
+A mezzogiorno torna. Pane e formaggio.
+Sotto il pane… c'è un coltello.
+«Non posso più vivere così… sapendo quanto è disumano mio marito.»
+[senza voce: infili il coltello sotto la gamba; lei risale senza voltarsi]
+La sera, la porta di casa. È tornato.
+Da sopra, la sua voce. Gentile. Al telefono.
+«Signora, non pianga. Suo figlio lo trovo io. Glielo prometto.»
+È tua madre. Ha chiamato la polizia per cercarti.
+E la polizia… è lui.
+[senza voce: silenzio; il cartone spento; la casa che dorme]
+[senza voce: la porta in cima alla scala si apre; lui scende piano, con la cassetta degli attrezzi]
+«Sua madre mi ha dato questa», dice. Una tua foto.
+La appoggia sul banco. Apre la cassetta.
+Ti guarda. «Cominciamo da lei.»
+Il coltello è sotto la tua gamba. Deve solo avvicinarsi.
+Cosa fai? [voce già fatta]
+La A: quando si china su di te, lo colpisci… e speri di non sbagliare.
+Oppure la B: gli dici dove sono le prove… e lui non ha più bisogno di Elena.
+Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due. [voce già fatta]
+Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
+
+**Bivio:** A: Lo colpisci col coltello / B: Riveli le prove / C: A vostra scelta. Carte: «LO COLPISCI / COL COLTELLO», «RIVELI / LE PROVE», «A VOSTRA / SCELTA». Miniature: A il coltello stretto nella tua mano sotto la lampadina; B Elena con la fasciatura che ti guarda.
+**Perché regge:** la B votata funziona e cambia le cose: la moglie all'inizio tace (ha paura, c'è la bambina), poi sceglie lei e vi dà un'arma (porta lei da mangiare mentre lui è in commissariato). Un coltello non apre le manette: serve per difendersi quando lui scende, e lui deve venire vicino. Tua madre non ti sente da ieri sera e fa la denuncia di scomparsa in commissariato; il caso se lo prende lui, come la chiamata al 112 dell'episodio 1 («ci penso io»): il maresciallo dei carabinieri non lo sa. Le prove: Elena te le ha dette all'orecchio nell'episodio 4; lui la tiene viva solo per quelle. Scelta impossibile: la A rischia tutto adesso (lui è più forte, tu hai una mano sola, di sopra ci sono la moglie e la bambina); la B ferma la tortura ma brucia le prove e condanna Elena, e il coltello resta nascosto per dopo.
+**Tornano:** la cassetta degli attrezzi, il vassoio e le mani che tremano della moglie, il cartone animato, «Cominciamo da lei» («Comincio da lui» dell'episodio 4), la polizia che è lui (episodio 1). Seminati: la tua foto data da tua madre (resta in cantina: una prova che lui ti conosceva), il coltello che manca dal ceppo della sua cucina.
+**Regia:** suspense alla Hitchcock (noi sappiamo del coltello, lui no, e scende); silenzio dei Coen prima della porta; lui guarda in macchina solo su «Cominciamo da lei».
+**Personaggi nuovi:** nessuno (tua madre solo nominata). **Luoghi nuovi:** nessuno (la cantina). **Oggetti nuovi:** pane e formaggio sul vassoio, il coltello, la foto.
+**Parole:** circa 160 nuove + 28 già registrate.
