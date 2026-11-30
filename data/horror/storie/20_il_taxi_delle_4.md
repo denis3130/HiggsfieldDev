@@ -177,3 +177,41 @@ Cosa fai?
 La A: aspetti che porti prima lui.
 Oppure la B: cerchi di scappare.
 Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.
+
+## Episodio 2 (30/11): hanno scelto la A, «aspetti che porti prima lui»
+L'utente: «hanno scelto la A». Proposta di testo per Luc (da approvare), col «tu» al presente come l'episodio 1; una scoperta ogni
+10-15 secondi, tutte con un oggetto che si vede (i guanti di lattice, il tesserino con la foto di un altro, il telefono senza campo, la
+scatola con le antenne sotto il sedile, i taxi spenti davanti al capannone) e il colpo di scena alla fine: in mezzo ai taxi c'è quello
+color crema del vostro tassista di fiducia (complice o rapito anche lui: si scopre nell'episodio 3). Gli orari tornano con l'episodio 1
+(il navigatore diceva arrivo alle 05:52, 1 h 40 min, «Capannone 13, Zona Industriale»). Preventivo della voce di Luc: 3,75 crediti
+(1221 caratteri; il like del biondo e la frase della C si riusano dall'episodio 1, gratis).
+
+Decidi di aspettare.
+Prima lui, poi voi. Arrivo alle 5 e 52. Si può fare.
+Le luci della città finiscono. Ora c'è solo l'autostrada.
+L'uomo enorme non parla. Respira forte.
+Dalla tasca gli spuntano dei guanti di lattice.
+Il tuo amico davanti guarda il cruscotto.
+C'è il tesserino del tassista. La foto è di un altro uomo.
+Il tassista se ne accorge. Gira il tesserino. E sorride.
+Il biondo prova a sdrammatizzare.
+(il biondo in camera: «Ehi! Like e iscriviti!», la sua voce dell'episodio 1, riusata)
+Nessuno ride.
+Di nascosto provi a chiamare il 112. Nessun servizio.
+Neanche gli altri due hanno campo.
+Sotto il sedile del tassista lampeggia una scatola nera con quattro antenne.
+Poi gracchia la radio dell'uomo enorme.
+Una voce chiede: «Quanti sono?»
+Lui ti guarda e risponde: «Tre. Giovani. Sani.»
+Alle 5 e 47 il taxi esce dall'autostrada.
+Strada sterrata. Niente lampioni. Niente case.
+Alle 5 e 52 si ferma davanti a un capannone. Sulla porta, un 13.
+Intorno sono parcheggiati altri taxi. Tanti. Tutti con l'insegna spenta.
+E in mezzo ce n'è uno color crema.
+Lo riconosci subito. È quello del vostro tassista di fiducia.
+L'uomo enorme scende e tiene aperta la portiera.
+«Siete arrivati anche voi.»
+Cosa fai?
+La A: scendi e cerchi il vostro tassista.
+Oppure la B: scappi dalla portiera del biondo, nel buio.
+Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva. (la frase di Luc dell'episodio 1, riusata)
