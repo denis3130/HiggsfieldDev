@@ -335,7 +335,7 @@ Correzione dell'utente (29/11): «non ci deve portare al ponte ma torturare lì�
 
 **Episodio 4 «Ospite»: approvato il 29/11 («ok creami l'ep completo e mandamelo») e consegnato lo stesso giorno (2 min 8 s).** Unica modifica al testo: «Va in commissariato» al posto di «Va in questura» (Luc diceva «quest'ora»).
 
-## Episodio 5 — Sotto il pane (proposta del 30/11; ha vinto la B dell'episodio 4: chiedi aiuto a sua moglie)
+## Episodio 5 — Sotto il pane (prima stesura del 30/11, superata dalla seconda qui sotto; ha vinto la B dell'episodio 4: chiedi aiuto a sua moglie)
 
 Scritta sulle idee dell'utente per la B (29/11): la moglie prima si rifiuta di rispondere; quando torna col mangiare nasconde un coltello sotto il cibo, «Non posso più vivere così, sapendo quanto è disumano mio marito»; il giorno dopo tua madre chiama la polizia per trovarti (la denuncia arriva proprio a lui). In attesa del suo ok: niente voce né scene prima.
 
@@ -373,3 +373,48 @@ Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 **Regia:** suspense alla Hitchcock (noi sappiamo del coltello, lui no, e scende); silenzio dei Coen prima della porta; lui guarda in macchina solo su «Cominciamo da lei».
 **Personaggi nuovi:** nessuno (tua madre solo nominata). **Luoghi nuovi:** nessuno (la cantina). **Oggetti nuovi:** pane e formaggio sul vassoio, il coltello, la foto.
 **Parole:** circa 160 nuove + 28 già registrate.
+
+### Episodio 5 — Sotto il pane, seconda stesura con lo schema in 8 parti (30/11)
+
+L'utente ha mandato lo schema di un reel («E sei arrivato qui»: 1 Hook, 2 Introduzione, 3 Corpo, 4 Loop aperto, 5 Corpo, 6 Loop aperto, 7 Corpo,
+8 Chiamata all'azione) e ha scritto «rifalla con questo schema». L'hook non riassume e non anticipa (regola del 25/11): è il momento più forte
+dell'episodio nel suo tempo vero (il coltello sotto il pane, a mezzogiorno); la mattina si racconta in una riga subito dopo. Ogni loop aperto è una
+domanda che il pezzo dopo chiude (chi telefona? cosa succede quando la bambina dorme?); il bivio finale apre quella per l'episodio dopo.
+
+**1. Hook**
+Sotto il pane… c'è un coltello.
+[si vede: le dita della moglie sollevano il pane sul vassoio; sotto, la lama, sotto la lampadina]
+**2. Introduzione**
+Avete scelto la B.
+Stamattina hai chiesto aiuto a sua moglie. Non ti ha nemmeno guardato.
+[senza voce: lei che raccoglie le tazzine con gli occhi bassi e risale]
+Adesso ti guarda.
+**3. Corpo**
+«Non posso più vivere così… sapendo quanto è disumano mio marito.»
+[senza voce: nascondi il coltello sotto la gamba; lei risale senza voltarsi; il chiavistello]
+«Vuole che lo fermiamo noi», sussurra Elena.
+**4. Loop aperto**
+La sera, la porta di casa. È tornato.
+Poi, di sopra, squilla un telefono.
+**5. Corpo**
+La sua voce. Gentile.
+«Signora, non pianga. Suo figlio lo trovo io. Glielo prometto.»
+È tua madre. Ha chiamato la polizia per cercarti.
+E la polizia… è lui.
+**6. Loop aperto**
+Poi la casa si spegne. La bambina dorme.
+[senza voce: buio e silenzio; poi si accende la luce del corridoio: la striscia sotto la porta in cima alla scala, l'ombra di due piedi che si fermano. Chi ha visto l'episodio 4 si ricorda: «Stanotte, quando la bambina dorme, torno giù.»]
+**7. Corpo**
+[senza voce: la porta si apre; lui scende piano, con la cassetta degli attrezzi]
+«Sua madre mi ha dato questa», dice. Una tua foto.
+La appoggia sul banco. Apre la cassetta.
+Ti guarda. «Cominciamo da lei.»
+Il coltello è sotto la tua gamba. Deve solo avvicinarsi.
+**8. Chiamata all'azione**
+Cosa fai? [voce già fatta]
+La A: quando si china su di te, lo colpisci… e speri di non sbagliare.
+Oppure la B: gli dici dove sono le prove… e lui non ha più bisogno di Elena.
+Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due. [voce già fatta]
+Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
+
+Bivio, carte, perché regge, regia: come nella prima stesura qui sopra. **Parole:** circa 160 nuove + 28 già registrate. In attesa del suo ok.
