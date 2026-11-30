@@ -293,7 +293,7 @@ export function cantinaSet() {
     g.addColorStop(0, '#9CC3E6'); g.addColorStop(0.42, '#CFE3F0'); g.addColorStop(0.55, '#7FA36A'); g.addColorStop(0.8, '#5F8550'); g.addColorStop(1, '#8FB070'); c.fillStyle = g; c.fillRect(0, 0, w, h);
     const q = rnd(88); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(${q() < 0.5 ? '70,100,60' : '120,150,90'},${q(0.2, 0.5)})`; c.beginPath(); c.arc(q() * w, q(0.42, 0.7) * h, q(8, 22), 0, 7); c.fill(); } }) }), V(0, 1.4, 2.5));
   fondoF.rotation.y = PI; fondoF.visible = false;
-  // l'ombra di due piedi fermi dietro la porta, nella striscia di luce (o.piedi: 0..1 dove, lungo la porta; null = nessuno)
+  // l'ombra di due piedi fermi dietro la porta, nella striscia di luce (o.piedi: 0..1 dove, lungo la porta; null = nessuno; o.piediK: quanto si vedono, per farli andare via piano)
   const piedi = new THREE.Group(); piedi.visible = false; amb.add(piedi);
   for (const dx of [-0.052, 0.052]) add(piedi, new THREE.PlaneGeometry(0.078, 0.017), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.9, depthWrite: false }), V(dx, 0, 0));
   piedi.position.set((PO.x0 + PO.x1) / 2, PO.y0 + 0.008, PO.z + 0.057);
@@ -329,7 +329,7 @@ export function cantinaSet() {
       A.group.visible = o.auto !== null; if (o.auto !== null) A.group.position.x = o.auto ?? 1.0;
       { const kn = M.clamp(o.notte ?? 0); if (kn !== notteOra) { notteOra = kn; const f1 = 1 - 0.86 * kn;
         for (const f of fuoriMat) { if (f.accesa) continue; f.m.color.setRGB(f.c0.r * f1 * (1 - 0.2 * kn), f.c0.g * f1 * (1 - 0.08 * kn), f.c0.b * f1 * (1 + 0.35 * kn)); } } }
-      piedi.visible = o.piedi != null && kc * (1 - kp) > 0.05; if (piedi.visible) piedi.position.x = PO.x0 + 0.14 + (PO.x1 - PO.x0 - 0.28) * M.clamp(o.piedi);
+      piedi.visible = o.piedi != null && kc * (1 - kp) > 0.05; if (piedi.visible) { piedi.position.x = PO.x0 + 0.14 + (PO.x1 - PO.x0 - 0.28) * M.clamp(o.piedi); for (const f of piedi.children) f.material.opacity = 0.9 * M.clamp(o.piediK ?? 1); }
       // la polvere: cade dal soffitto (o.polvere) e resta sospesa nel fascio
       const kd = o.polvere ?? 0.25;
       for (let i = 0; i < NP; i++) { const [x, z, v, ph] = pv[i], y = RH - 0.02 - (((t + ph) * v) % (RH - 0.05)); pp[i * 3] = x + 0.03 * Math.sin(t * 0.7 + ph); pp[i * 3 + 1] = y; pp[i * 3 + 2] = z; }

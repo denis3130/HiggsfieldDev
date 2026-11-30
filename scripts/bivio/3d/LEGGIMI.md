@@ -756,6 +756,25 @@ film in `ep5/film.js` (31 inquadrature, 116 s), mix in `ep5/mix.py`. Voce di Luc
   fino a quando scende, lo sguardo in macchina.
 - **Cambio rispetto al copione** (detto all'utente alla consegna): lui scende senza la cassetta degli attrezzi, perché la cassetta è già in cantina sul
   banco dall'episodio 4; la apre lì.
+- **Sul render completo** (`scatti.py`, poi `coppie.py <video> <cartella> i1 i2 …`: per ogni sospetto i fotogrammi i-1…i+2 e la mappa delle
+  differenze; `dove_diff.py <video> i1 i2 …`: quanta differenza sta nella fascia dei sottotitoli, così quelli che compaiono si scartano in un colpo):
+  - **Due direzioni opposte in un `k`**: la foto alzata dal braccio lungo il fianco (dita in giù, dorso in avanti) alla posa «tessera» (dita in su,
+    dorso indietro). `sfuma` fa la media delle direzioni: a metà passava per lo zero e la mano si rigirava in un fotogramma. Quando partenza e arrivo
+    sono opposti, si passa da una posa di mezzo a 90° da tutte e due (`FOTO_MEZZO`: la mano in avanti, il dorso in su) in due tempi:
+    `k < 0,5 ? { ...MEZZO, k: 2k } : { ...ARRIVO, da: MEZZO, k: 2k − 1 }`. Le direzioni stampate (`risolvi`) dicono se sono opposte.
+  - **La mano che prende il coltello**: in 0,25 s dal ginocchio al manico scattava, e a metà strada il tuo avambraccio passava dentro quello di
+    Elena. Ora in due tempi: 0,4 s avanti sopra il pane con la mano in linea col braccio (dorso in su: con le dita già in giù il polso si piegava
+    ad artiglio), poi 0,3 s giù a stringere (la presa `su: 'tu'` si aggancia solo nel secondo tempo, sennò la sbarra comanda anche il primo).
+  - **Stessa inquadratura, luce diversa**: «polizia» (sera) e «spegne» (notte) hanno la stessa camera; allo stacco la cantina si scuriva di colpo.
+    Ora la luce della sera passa a quella della notte insieme alla striscia sotto la porta, quando la casa si spegne. Le ombre dei piedi sparivano in
+    un fotogramma: ora scivolano di lato e sbiadiscono (`piediK` in `cantina.js`).
+  - **Un fotogramma sbagliato** (la porta: per 1/30 di secondo la striscia di luce quasi sparita e un'ombra storta sul pianerottolo): reso da solo
+    (`--at`, anche al tempo esatto del fotogramma) era giusto, ma reso di seguito agli altri usciva sbagliato sempre allo stesso fotogramma, sia
+    nel render completo sia nel pezzo rifatto. Non ho trovato la causa (qualcosa che resta da un fotogramma all'altro nella pagina); rimedio: il
+    pezzo diviso in due proprio lì, così quel fotogramma è il primo di una pagina nuova (ogni pezzo comincia con un fotogramma chiave e si unisce
+    senza ricomprimere). Dopo ogni pezzo rifatto si ripassa `scatti.py`.
+  - **Il tuo braccio e quello di Elena**: seduti spalla a spalla con le mani sulle ginocchia vicine, il suo gomito sinistro sporgeva verso di te e
+    il tuo braccio che va al vassoio ci passava sotto; in quella scena il suo gomito sta stretto al fianco.
 
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 

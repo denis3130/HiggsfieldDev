@@ -110,6 +110,24 @@
    "copione": "data/horror/il_testimone/ep4/episodio.json",
    "voce": "Luc a onde: 3,15 crediti per tutto il testo + 0,6 per la riga 12 («questura» detta «quest'ora»: due prove, poi «commissariato»). Saldo dopo: 567,90 (atteso 573,15: 5,25 crediti in meno che non vengono dal mio lavoro). Correzione del 29/11 sera: «Senti un cartone animato.» 0,15 crediti. Saldo dopo: 561,00 (atteso 567,75: altri 6,75 crediti in meno che non vengono dal mio lavoro). Secondo giro di correzioni (inizio nuovo, terreno, mani della moglie): nessun credito, saldo 561,00 invariato.",
    "stato": "CONSEGNATO il 29/11 alle 16:35; corretto e riconsegnato alle 19:50 (ora italiana) come «definitivo, corretto» (2 min 4 s, -14,8 LUFS, picco -1,7 dB): «Senti un cartone animato.», mani della moglie, la porta che si apre prima che entrino, via «Poi il cappotto rosso respira.». Poi «rendi la parte iniziale più paurosa, ed migliora il terreno dello screen con la scarpa che si bugga il terreno, ed la mano della signora» («vai»): inizio nuovo (bagagliaio vuoto con la scarpa di Elena e il sangue, lui già dietro nel buio, lo scatto a vuoto del taser che gli illumina la faccia, il colpo visto da dentro il bagagliaio; 3 s in più), ghiaia vera sotto le sue scarpe alla finestrella, vassoio retto da sotto sulla scala. Riconsegnato alle 20:49 (ora italiana) come «definitivo, inizio nuovo» (2 min 7 s, -14,9 LUFS, picco -1,6 dB): è quello da pubblicare. In attesa del suo giudizio e del voto."
+  },
+  {
+   "storia": "13_il_testimone",
+   "episodio": 5,
+   "titolo_episodio": "Sotto il pane",
+   "ramo": "B dell'episodio 4 (chiedi aiuto a sua moglie)",
+   "titolo": "Sua moglie ti ha nascosto un coltello sotto il pane. Ora lui si avvicina. Cosa fai? #shorts",
+   "didascalia": "Tua madre ha chiamato la polizia. Ha risposto lui… 📞\n\n#shorts #horror #thriller #storiehorror #horroritalia #suspense #paura #animazione3d",
+   "bivio": {
+    "A": "Quando si china su di te, lo colpisci col coltello",
+    "B": "Gli dici dove sono le prove (e lui non ha più bisogno di Elena)",
+    "C": "A vostra scelta"
+   },
+   "durata_s": 116.03,
+   "film": "scripts/bivio/3d/ep5",
+   "copione": "data/horror/il_testimone/ep5/episodio.json",
+   "voce": "Luc a onde: 2,7 crediti per le righe nuove; «Cosa fai?», la C e «Scrivilo nei commenti» dalle registrazioni dell'episodio 2. Saldo dopo: 553,35 (atteso 558,30 dai 561,00 di prima: 4,95 crediti in meno che non vengono dal mio lavoro; l'elenco dei movimenti non si carica).",
+   "stato": "CONSEGNATO il 1/12 alle 00:04 (ora italiana) come un solo video «definitivo» (1 min 56 s, 3481 fotogrammi, -14,7 LUFS, picco -1,9 dB) con titolo e didascalia. Unico cambio rispetto al copione: lui scende senza la cassetta degli attrezzi (è già sul banco dall'episodio 4) e la apre lì. Prima della consegna, dal controllo degli scatti sul render: la mano che prende il coltello in due tempi (sopra il braccio di Elena), la foto alzata senza rigirarsi, i piedi sotto la porta che se ne vanno sbiadendo e la luce della sera che resta fino allo spegnimento, un fotogramma sbagliato della porta sostituito. In attesa del giudizio dell'utente e poi del voto."
   }
  ]
 }

@@ -417,4 +417,4 @@ Oppure la B: gli dici dove sono le prove… e lui non ha più bisogno di Elena.
 Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due. [voce già fatta]
 Scrivilo nei commenti, e seguimi per vedere come continua. [voce già fatta]
 
-Bivio, carte, perché regge, regia: come nella prima stesura qui sopra. **Parole:** circa 160 nuove + 28 già registrate. In attesa del suo ok.
+Bivio, carte, perché regge, regia: come nella prima stesura qui sopra. **Parole:** circa 160 nuove + 28 già registrate. **Approvata con «ok vai» (30/11) e prodotta:** consegnata il 1/12 alle 00:04 (ora italiana) come un solo video «definitivo» (1 min 56 s). Unico cambio: lui scende senza la cassetta degli attrezzi, perché è già sul banco dall'episodio 4, e la apre lì.

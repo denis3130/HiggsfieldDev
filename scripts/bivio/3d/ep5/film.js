@@ -101,6 +101,11 @@ const mogGiu = (t, x = {}) => mog(t, { pos: MOG_P, yaw: PI / 2, sit: 1, sedile: 
 const GAMBA = { orig: [1.17, 0.02, -0.27], dir: [1, 0, 0.06], n: [0, 0.93, 0.36] };       // (la lama un po' inclinata verso di noi: rasoterra, piatta, si vedeva solo di taglio)
 // lui che ti mostra la foto: come il distintivo dell'episodio 1 (posa «tessera»: dita dietro, pollice davanti)
 const FOTO_SU = { a: [-0.1, 0.33, 0.33], gomito: [-1, -0.8, -0.1], dita: [0, 1, 0.05], dorso: [0, 0, -1], mano: 'tessera' };
+// (30/11, dal render: alzata in un colpo solo, dal braccio lungo il fianco (dita in giù, dorso in avanti) alla foto (dita in su, dorso indietro),
+//  le direzioni erano opposte: a metà la media passava per lo zero e la mano si rigirava in un fotogramma. Ora passa da una posa di mezzo:
+//  la mano in avanti col dorso in su, a 90° da tutte e due; poi si gira verso di te)
+const FOTO_MEZZO = { a: [-0.16, 0.08, 0.34], gomito: [-1, -0.8, -0.1], dita: [0, 0.05, 1], dorso: [0, 1, -0.05], mano: 'tessera' };
+const alzaFoto = (al) => (al < 0.5 ? { ...FOTO_MEZZO, k: al / 0.5 } : { ...FOTO_SU, da: FOTO_MEZZO, k: (al - 0.5) / 0.5 });
 // le ore: mattina (il ricordo), mezzogiorno, sera, notte
 const MATT = { alba: 0.9, notte: 0, ricordo: 1 }, MEZZO = { alba: 1.15, notte: 0 }, SERA = { alba: 0.1, notte: 0.65, ambiente: 0.22 }, NOTTE = { alba: 0, notte: 1, luce: 1, ambiente: 0.26 };
 
@@ -137,10 +142,14 @@ function sequenza() {
   sc(tFr, (t, k) => ({ ...B, ...MEZZO, ...PRANZO, coltello: 'vassoio', id: 'frase', cam: v3([1.0, 0.95, -0.5], [0.95, 0.94, -0.53], io(k)), look: [GUARDA_M[0], GUARDA_M[1] + 0.045, GUARDA_M[2]], fov: 30,
     moglie: mogGiu(t, { headPitch: 0.06, headYaw: -0.28, gazeY: 0.3, gazeX: 0.1, sad: 1, browUp: 0.7, open: 0.62, ...parla('mog', t, 0.4) }), tu: tu(t), elena: ele(t) }));
   // (senza voce: la tua destra prende il coltello da sotto il pane e lo fa scivolare sotto la coscia)
-  sc(tNa, (t, k, s) => { const u = io(prog(t, s.t0 + 0.25, s.t0 + 1.25)), V0 = { orig: [0.86, 0.0235, -0.545], dir: [0.98, 0, 0.2] };
-    const orig = v3(V0.orig, GAMBA.orig, u), dir = v3(V0.dir, GAMBA.dir, u), pr = io(prog(t, s.t0, s.t0 + 0.25));
-    return { ...B, ...MEZZO, ...PRANZO, id: 'nascondi', cam: [0.8, 1.22, -0.44], look: [1.04, 0.03, -0.4], fov: 42, coltello: { orig, dir, n: [0, 1, 0], su: 'tu' },
-      moglie: mogGiu(t, { headPitch: 0.35, gazeY: -0.5 }), tu: tu(t, { lean: 0.28 * (1 - 0.6 * u), headPitch: 0.4, gazeY: -0.6, armL: { da: GIN_T, k: pr, gomitoM: [0.3, -0.8, -0.5] } }), elena: ele(t, { headPitch: 0.3, gazeY: -0.5 }) }; });
+  // (30/11, dal render: la mano andava dal ginocchio al coltello in 0,25 s, scattava, e a metà strada l'avambraccio passava dentro quello di Elena.
+  //  Ora in due tempi: prima va avanti sopra il pane, la mano in linea col braccio (NASC_SU, sopra il braccio di Elena), poi scende girandosi e stringe il manico)
+  const NASC_SU = { a: [-0.35, 0.3, 0.62], gomito: [-0.5, -0.85, -0.07], dita: [-0.2, -0.35, 0.9], dorso: [0.3, 0.92, 0.25], mano: 'rilassata' };      // (la mano in linea col braccio, il dorso in su: niente polso piegato ad artiglio)
+  sc(tNa, (t, k, s) => { const u = io(prog(t, s.t0 + 0.7, s.t0 + 1.48)), V0 = { orig: [0.86, 0.0235, -0.545], dir: [0.98, 0, 0.2] };
+    const orig = v3(V0.orig, GAMBA.orig, u), dir = v3(V0.dir, GAMBA.dir, u), p1 = io(prog(t, s.t0, s.t0 + 0.4)), p2 = io(prog(t, s.t0 + 0.4, s.t0 + 0.7)), presa = p1 >= 1;
+    return { ...B, ...MEZZO, ...PRANZO, id: 'nascondi', cam: [0.8, 1.22, -0.44], look: [1.04, 0.03, -0.4], fov: 42, coltello: { orig, dir, n: [0, 1, 0], ...(presa ? { su: 'tu' } : {}) },
+      moglie: mogGiu(t, { headPitch: 0.35, gazeY: -0.5 }), tu: tu(t, { lean: 0.28 * (1 - 0.6 * u), headPitch: 0.4, gazeY: -0.6, armL: presa ? { da: NASC_SU, k: p2, gomitoM: [0.3, -0.8, -0.5] } : { ...NASC_SU, da: GIN_T, k: p1 } }),
+      elena: ele(t, { headPitch: 0.3, gazeY: -0.5, armR: { ...GIN_E, gomito: [0.25, -0.95, -0.15] } }) }; });      // (il suo gomito sinistro stretto al fianco: sporgeva verso di te e il tuo braccio ci passava sotto)
   // (lei risale la scala senza voltarsi; in cima la porta si chiude)
   sc(tRi, (t, k, s) => { const va = prog(t, s.t0 - 0.2, s.t1 + 0.1), p = scende(lerp(0.42, 0.1, va));
     return { ...B, ...MEZZO, ...PRANZO, coltello: GAMBA, id: 'risale', cam: v3([-1.22, 0.42, 2.3], [-1.24, 0.44, 2.2], io(k)), look: [-1.45, 2.9, -1.4], fov: 46, porta: 1, corridoio: 1, luceDietro: 1,
@@ -176,8 +185,11 @@ function sequenza() {
     piedi: lerp(0.5 + 0.42 * sin((s.t0 - 43) * 0.9), 0.5, io(prog(t, s.t0, s.t0 + 0.8))), tu: tu(t), elena: ele(t) }));
   // --- 6. LOOP APERTO «Poi la casa si spegne.»: i piedi se ne vanno, la striscia di luce si spegne. «La bambina dorme.»: il buio; il manico sotto la tua gamba
   const tSp = r(13) - 0.3, tBu = w(13, 'la', 0, 1) - 0.25, tTn = tBu + 1.9;
-  sc(tSp, (t, k, s) => { const via = t > s.t0 + 0.5, sp = 1 - prog(t, w(13, 'spegne'), w(13, 'spegne') + 0.15);
-    return { ...B, ...NOTTE, ...PRANZO, coltello: GAMBA, id: 'spegne', cam: [-1.45, 2.79, -1.45], look: [-1.45, 2.64, -2.2], fov: 34, corridoio: sp, piedi: via ? null : 0.5, tu: tu(t), elena: ele(t) }; });
+  // (30/11, dal render: i piedi sparivano in un fotogramma e allo stacco dalla scena prima la cantina si scuriva di colpo con la stessa inquadratura:
+  //  ora i piedi scivolano via sbiadendo e la luce della sera passa a quella della notte solo quando la casa si spegne)
+  sc(tSp, (t, k, s) => { const va = io(prog(t, s.t0 + 0.3, s.t0 + 1.1)), sp = 1 - prog(t, w(13, 'spegne'), w(13, 'spegne') + 0.15);
+    return { ...B, ...NOTTE, alba: 0.1 * sp, notte: lerp(1, 0.65, sp), ambiente: lerp(0.26, 0.22, sp), ...PRANZO, coltello: GAMBA, id: 'spegne', cam: [-1.45, 2.79, -1.45], look: [-1.45, 2.64, -2.2], fov: 34, corridoio: sp,
+      piedi: va < 1 ? lerp(0.5, 0.95, va) : null, piediK: 1 - va, tu: tu(t), elena: ele(t) }; });
   sc(tBu, (t, k) => ({ ...B, ...NOTTE, ...PRANZO, coltello: GAMBA, id: 'buio', corridoio: 0, cam: v3([1.17, 0.22, 0.46], [1.16, 0.21, 0.38], io(k)), look: [1.17, 0.04, -0.27], fov: 32,
     tu: tu(t, { headPitch: 0.1, blink: 0 }), elena: ele(t, { headPitch: 0.35 }) }));
   // (senza voce: la striscia di luce si riaccende; due piedi si fermano dietro la porta; la porta si apre; lui arriva dal corridoio e scende)
@@ -188,7 +200,7 @@ function sequenza() {
   const tFo = r(14) - 0.3, tFi = w(14, 'una') - 0.25, tBa = r(15) - 0.3, tAc = w(15, 'apre') - 0.1;
   sc(tFo, (t, k, s) => { const al = io(prog(t, s.t0 + 0.15, s.t0 + 0.95));
     return { ...B, ...NOTTE, ...PRANZO, coltello: GAMBA, id: 'foto', cam: v3([1.3, 0.86, -0.6], [1.24, 0.88, -0.62], io(k)), look: [0.55, 1.55, -0.6], fov: 44, porta: 1, corridoio: 1,
-      riva: riva(t, { ...parla('isp', t), headPitch: 0.25, smile: 0.12, foto: al > 0.02, armL: { ...FOTO_SU, k: al } }), tu: tu(t, { headPitch: -0.2, gazeY: 0.35 }), elena: ele(t, { headPitch: -0.15, gazeY: 0.3, headYaw: -0.1 }) }; });
+      riva: riva(t, { ...parla('isp', t), headPitch: 0.25, smile: 0.12, foto: al > 0.02, armL: alzaFoto(al) }), tu: tu(t, { headPitch: -0.2, gazeY: 0.35 }), elena: ele(t, { headPitch: -0.15, gazeY: 0.3, headYaw: -0.1 }) }; });
   // («Una tua foto.»: la foto da vicino, nella sua mano)
   sc(tFi, (t, k) => ({ ...B, ...NOTTE, ...PRANZO, coltello: GAMBA, id: 'fotoVicino', cam: v3([1.08, 1.5, -0.5], [1.04, 1.51, -0.51], io(k)), look: [0.7, 1.56, -0.55], fov: 24, porta: 1, corridoio: 1,
     riva: riva(t, { headPitch: 0.25, smile: 0.12, foto: true, armL: FOTO_SU }), tu: tu(t), elena: ele(t) }));

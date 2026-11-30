@@ -112,8 +112,8 @@ suono('passi_vicino.mp3', tMa + 2.0, 0.28, ss=4.3, dur=tSl - tMa - 1.8, filtri='
 suono('scala_legno.mp3', tSl - 0.05, 0.6, ss=8.6, dur=tGu - tSl - 0.55, filtri='lowpass=f=3500', fuori=0.3)
 suono('serratura.mp3', tGu - 0.55, 0.45, filtri='lowpass=f=3000,aecho=0.8:0.5:70:0.3')
 # 3. il coltello che scivola sotto la gamba (stoffa, un graffio di metallo piano); lei che risale e chiude
-suono('stoffa.mp3', tNa + 0.2, 0.32)
-suono('anello_tubo.mp3', tNa + 0.35, 0.12, ss=0.3, dur=0.8, filtri='highpass=f=900,lowpass=f=6000', fuori=0.2)
+suono('stoffa.mp3', tNa + 0.65, 0.32)                 # (30/11: la mano ora arriva al coltello dopo 0,7 s, non 0,25)
+suono('anello_tubo.mp3', tNa + 0.8, 0.12, ss=0.3, dur=0.8, filtri='highpass=f=900,lowpass=f=6000', fuori=0.2)
 suono('scala_legno.mp3', tRi - 0.25, 0.55, ss=4.4, dur=tEl - tRi + 0.25, filtri='lowpass=f=3500', fuori=0.2)
 suono('serratura.mp3', tEl - 0.35, 0.45, filtri='lowpass=f=3000,aecho=0.8:0.5:70:0.3')
 # il tempo che passa: i passi piccoli della bambina sopra
@@ -127,6 +127,7 @@ suono('telefono_squilla.mp3', r(8) + 0.05, 0.55, dur=tVo - r(8) + 0.05, filtri='
 # 5. mentre parla a tua madre cammina avanti e indietro nel corridoio (l'ombra dei piedi sotto la porta); su «è lui» si ferma
 suono('passi_sopra.mp3', tSi + 0.2, 0.7, ss=8.0, dur=tPo - tSi + 0.4, filtri='lowpass=f=800', dentro=0.3, fuori=0.4)
 # 6. la casa si spegne: l'interruttore di là dalla porta; il silenzio; poi la luce di nuovo, i passi, il chiavistello, la porta, la scala
+suono('passi_sopra.mp3', tSp + 0.3, 0.9, ss=8.05, dur=0.95, filtri='lowpass=f=800', dentro=0.1, fuori=0.5)      # i piedi che se ne vanno dalla porta (30/11)
 suono('interruttore.mp3', tSpegne - 0.02, 0.5, filtri='lowpass=f=2500,aecho=0.8:0.5:60:0.3')
 suono('interruttore.mp3', tTn + 0.18, 0.55, filtri='lowpass=f=2500,aecho=0.8:0.5:60:0.3')
 suono('passi_vicino.mp3', tTn + 0.25, 0.25, ss=12.0, dur=0.8, filtri='lowpass=f=1800', fuori=0.2)
