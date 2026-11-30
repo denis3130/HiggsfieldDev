@@ -215,3 +215,68 @@ Cosa fai?
 La A: scendi e cerchi il vostro tassista.
 Oppure la B: scappi dalla portiera del biondo, nel buio.
 Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva. (la frase di Luc dell'episodio 1, riusata)
+
+### Episodio 2, seconda proposta (30/11): con la struttura del video che ha mandato
+Alla prima proposta l'utente ha chiesto «dov'è il copione?» (con la finestra delle domande aperta non l'aveva visto: il copione va
+mandato anche come file) e poi ha mandato uno screenshot di un reel di @curiosita.lab sulla struttura dei video che la gente guarda fino
+alla fine: 1 Hook, 2 Introduzione, 3 Corpo, 4 Loop aperto, 5 Corpo, 6 Loop aperto, 7 Corpo, 8 Chiamata all'azione («dicono di fare così
+affinché la gente guardi i video»). Copione rifatto così (preventivo della voce di Luc 4,65 crediti, 1550 caratteri):
+
+Racconta solo Luc, col «tu». Tra parentesi quello che si vede.
+
+**1 · Hook**
+«Tre. Giovani. Sani.»
+È così che l'uomo enorme parla di voi. Alla radio.
+
+**2 · Introduzione**
+Alle 4 di notte, tu e i tuoi amici avete preso un taxi quasi gratis.
+Poi è salito un uomo enorme.
+Avete deciso di aspettare che porti prima lui.
+
+**3 · Corpo**
+Arrivo alle 5 e 52. Si può fare.
+Le luci della città finiscono. Ora c'è solo l'autostrada.
+L'uomo enorme non parla. Respira forte.
+Dalla tasca gli spuntano dei guanti di lattice.
+Il tuo amico davanti guarda il cruscotto.
+C'è il tesserino del tassista. La foto è di un altro uomo.
+Il tassista se ne accorge. Gira il tesserino. E sorride.
+
+**4 · Loop aperto**
+Ma il tesserino non è la cosa peggiore.
+La cosa peggiore è sotto il suo sedile.
+
+**5 · Corpo**
+Il biondo prova a sdrammatizzare.
+(il biondo in camera: «Ehi! Like e iscriviti!»)
+Nessuno ride.
+Di nascosto provi a chiamare il 112. Nessun servizio.
+Neanche gli altri due hanno campo.
+Sotto il sedile del tassista lampeggia una scatola nera con quattro antenne.
+Poi gracchia la radio dell'uomo enorme.
+Una voce chiede: «Quanti sono?»
+Lui ti guarda e risponde: «Tre. Giovani. Sani.»
+
+**6 · Loop aperto**
+E tra poco capirai che non siete i primi.
+
+**7 · Corpo**
+Alle 5 e 47 il taxi esce dall'autostrada.
+Strada sterrata. Niente lampioni. Niente case.
+Alle 5 e 52 si ferma davanti a un capannone. Sulla porta, un 13.
+Intorno sono parcheggiati altri taxi. Tanti. Tutti con l'insegna spenta.
+E in mezzo ce n'è uno color crema.
+Lo riconosci subito. È quello del vostro tassista di fiducia.
+L'uomo enorme scende e tiene aperta la portiera.
+«Siete arrivati anche voi.»
+
+**8 · Chiamata all'azione**
+Cosa fai?
+La A: scendi e cerchi il vostro tassista.
+Oppure la B: scappi dalla portiera del biondo, nel buio.
+Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.
+Scrivi A, B o C nei commenti.
+
+---
+Voce di Luc per le frasi nuove: 4,65 crediti (saldo 567,75). Il like del biondo e la frase della C si riusano dall'episodio 1, gratis.
+Musica: il tuo audio di Dexter, come nell'episodio 1. Durata circa 2 minuti e 10.
