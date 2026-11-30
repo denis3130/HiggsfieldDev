@@ -340,3 +340,19 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
 - Prove di camera veloci: una copia della cartella del film nella cartella di lavoro (link a tutto tranne `film.js`), una riga in
   `camera()` che legge `window.__cam` e uno script che apre la pagina una volta sola e fa i fermi immagine con le camere da provare
   (`prova_cam.mjs` qui, da mettere accanto a `render.mjs`: circa 20 fermi immagine in 2 minuti). La riga di prova non va nel `film.js` del repository.
+
+## Taxi, episodio 2 (30/11): cose imparate dai fermi immagine
+- `estrai()` (pupazzi.py) tiene solo il PEZZO PIÙ GRANDE della superficie: un modello fatto di parti staccate (un mucchietto di fascette)
+  perde in silenzio tutto il resto. È la regola della superficie sola: le parti si toccano o si incrociano (unione con `smin`, raccordo
+  morbido) e prima di estrarre si contano i pezzi con `scipy.ndimage.label(f < 0)` sulla griglia: deve venire 1.
+- Il contorno nero (guscio rovesciato) su strisce e tubi sottili (raggio di pochi millimetri) buca la superficie dove si incrociano e fa
+  schegge nere: lì si toglie (`spessore: 0`), le fascette bianche sul tappetino scuro si leggono lo stesso.
+- Dentro il taxi il pavimento è la scocca stessa, bianca come fuori: con la luce del telefono diventava un vuoto bianco. Nell'episodio 2
+  c'è un tappetino scuro (una scatola sottile sul pavimento): il buio sotto il sedile si legge e gli oggetti chiari ci risaltano sopra.
+- Una faccia da vedere (il sorriso del tassista): controllare cosa sta fra camera e bocca (il navigatore sul cruscotto la copriva).
+  Da fuori, davanti al parabrezza, alzando la camera sopra il navigatore, si vedono i due davanti insieme: l'inquadratura più larga
+  possibile in un abitacolo, come chiesto («riprendere da più lontano»).
+- Con `sed` non si aggiunge un commento `//` in mezzo a una riga con più istruzioni: commenta tutto quello che segue (le fascette non
+  venivano più aggiunte al taxi).
+- Rendering: `rr/taxi2_pezzi.sh a:b ...` (pezzi da 20 s, circa 25 minuti l'uno, due per volta così ogni comando resta sotto le 2 ore),
+  poi `rr/taxi2_monta.sh` (unione, mix con `mix_ep2.py`, controllo di loudness e formato).

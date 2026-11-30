@@ -420,3 +420,22 @@ Scrivi A, B o C nei commenti.
 ---
 Voce di Luc per le frasi nuove: 5,1 crediti (saldo 567,75). Il like del biondo e la frase della C si riusano dall'episodio 1, gratis.
 Musica: il tuo audio di Dexter, come nell'episodio 1. Durata circa 2 minuti e 15.
+
+### Episodio 2, testo finale (30/11): l'ha scritto l'utente
+Ha mandato lui il testo definitivo con la struttura del video (hook, introduzione, corpo, loop aperti, chiamata all'azione), partendo
+dalla quarta proposta; è in `data/horror/taxi/ep2/copione_completo.json` come lo dice Luc. Ritocchi solo di forma: «Avete scelto la A.»
+all'inizio, «ignari di ciò che vi attende». Racconta solo Luc (anche «Andrà tutto bene, se fate i bravi ragazzi», «La sala è pronta» e
+«Lui per primo»); il like del biondo e la frase della C si riusano dall'episodio 1. Ha chiesto anche: «ricordati di riprendere da più
+lontano», perché nell'episodio 1 la camera era troppo vicina: inquadrature larghe, dentro il taxi grandangolo dal parabrezza.
+
+## Episodio 2: come è stato fatto (30/11)
+Film three.js in `scripts/bivio/3d/taxi-ep2/` (voce `voce.py`, set `sets/strade2.js`, oggetti `modelli/oggetti2.py`, mix `mix_ep2.py`,
+suoni CC0 in `audio/licenze.json`). Dettagli scelti da me, da cambiare se non gli piacciono:
+- il tesserino sul cruscotto: «TAXI · LICENZA N. 0417», ROSSETTI ARMANDO, nato il 03/02/1961, nella foto un uomo con capelli grigi,
+  occhiali tondi e barba (il tassista ha il berretto, i baffi neri e niente occhiali: si vede subito che è un altro);
+- il tassista sorride verso la camera, ripreso da fuori davanti al parabrezza, col liscio spaventato accanto;
+- il navigatore mostra lo stesso percorso dell'episodio 1 con «Arrivo 05:52»; la telecamera notturna segna 04:44 e 04:52;
+- le fascette: tre sciolte e due già chiuse ad anello, bianche sul tappetino scuro, nella luce del telefono caduto;
+- l'uscita dall'autostrada col cartello verde «USCITA · ZONA INDUSTRIALE», lo sterrato, il capannone col 13 sopra la porta;
+- dentro: due montagne di valigie, zaini e borsoni ai lati, in fondo la barella sotto una lampada; l'uomo in camice (cuffia,
+  mascherina, guanti azzurri) si vede già fermo nella penombra prima che la voce lo nomini, poi indica il biondo.
