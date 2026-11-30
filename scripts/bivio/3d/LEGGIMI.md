@@ -775,6 +775,12 @@ film in `ep5/film.js` (31 inquadrature, 116 s), mix in `ep5/mix.py`. Voce di Luc
     senza ricomprimere). Dopo ogni pezzo rifatto si ripassa `scatti.py`.
   - **Il tuo braccio e quello di Elena**: seduti spalla a spalla con le mani sulle ginocchia vicine, il suo gomito sinistro sporgeva verso di te e
     il tuo braccio che va al vassoio ci passava sotto; in quella scena il suo gomito sta stretto al fianco.
+- **La voce rifatta a frasi intere** (1/12, «cambiami totalmente la voce nel video con quella della fine quando parla della c», «ok vai, anche per i
+  prossimi»): la riga della C (registrata da sola il 27/11, riusata negli episodi 3, 4 e 5) era più lenta, più bassa e più cantilenata delle righe «a onde»
+  (`confronta_righe.py <vo.wav> <parole.json>`: tono, volume, brillantezza e velocità riga per riga). Riletto tutto l'episodio in una richiesta sola, a frasi
+  intere (3,15 crediti, 88 s): `voce_esterna.py`, confini spostati nel silenzio vero con `confini.py`, poi `rimetti_voce.py` con `TENUTE=""` (nessuna riga
+  vecchia tenuta) e `USCITA=vo_liscia.wav`: tutte le frasi entrano al loro posto alla velocità naturale. La vecchia voce resta in `ep5/audio/vo_onde.wav`.
+  Whisper sul file intero sentiva «Oppure E la B / E la C»: rifatto sul pezzo da solo, è «Oppure la B», nessuna parola in più.
 
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 

@@ -1,11 +1,11 @@
 # rimetti_voce.py: sostituisce la voce di un episodio già reso con una lettura nuova (stesse parole), senza rifare il video.
 # Ogni frase nuova parte dove partiva la vecchia (sottotitoli, bocche e stacchi sono dentro il video); se c'è spazio resta alla sua
 # velocità naturale (può allungarsi fino a 0,8 s oltre la vecchia e spingere la frase dopo al massimo di 0,35 s), se no si accorcia con
-# rubberband (motore R3, mai sotto 0,62). Le righe non rifatte (1, 15, 18, 19) restano quelle di prima, ai loro tempi.
+# rubberband (motore R3, mai sotto 0,62). Le righe non rifatte (TENUTE, nell'episodio 3 la 1, 15, 18, 19) restano quelle di prima, ai loro tempi.
 import json, subprocess, numpy as np, os, sys, tempfile
 SR = 48000
 B = os.environ.get('EP') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ep3'); V = os.environ.get('VOCE') or os.getcwd()      # EP = la cartella del film, VOCE = la cartella con episodio.json e parole.json della voce nuova
-NUOVA = sys.argv[1]      # uso: EP=<cartella del film> VOCE=<cartella della voce nuova> python3 rimetti_voce.py <audio nuovo>  ->  <VOCE>/vo_onde.wav
+NUOVA = sys.argv[1]; USCITA = os.environ.get('USCITA', 'vo_onde.wav')      # uso: EP=<cartella del film> VOCE=<cartella della voce nuova> python3 rimetti_voce.py <audio nuovo>  ->  <VOCE>/vo_onde.wav
 def carica(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, dtype=np.float32).copy()
 O = json.load(open(f'{B}/assets/parole.json')); N = json.load(open(f'{V}/parole.json')); ids = [r['id'] for r in json.load(open(f'{V}/episodio.json'))['righe']]
 vecchia = carica(f'{B}/audio/vo.wav'); nuova = carica(NUOVA); L = len(vecchia); out = np.zeros(L, np.float32)
@@ -20,7 +20,8 @@ def voce(x, a, b, soglia=-40):
     on = [k for k, v in enumerate(e) if v > soglia]
     return (a + on[0] * 0.01, a + (on[-1] + 1) * 0.01) if on else (a, b)
 # le righe tenute
-tenute = {1: None, 15: None, 18: None, 19: None}
+# (TENUTE="1,15,18,19" sono quelle dell'episodio 3; per l'episodio 5 rifatto tutto a frasi intere: TENUTE="")
+tenute = {int(x): None for x in os.environ.get('TENUTE', '1,15,18,19').split(',') if x.strip()}
 for n in tenute:
     a, b = max(0, O[n - 1][0][0] - 0.06), O[n - 1][-1][1] + 0.3; metti(sfuma(vecchia[int(a * SR):int(b * SR)]), a); tenute[n] = O[n - 1][0][0]
 # le frasi nuove
@@ -52,5 +53,5 @@ for j, u in enumerate(unita):
     righe.append(f"{u['riga']:4s} vecchia {u['os']:6.2f}-{u['oe']:6.2f}  nuova {start + 0.03:6.2f}-{fine_prima:6.2f}  ritardo {start + 0.03 - u['os']:+.2f}  coda {fine_prima - u['oe']:+.2f}  velocità x{1 / rapp:.2f}  {u['testo'][:44]}")
 print('\n'.join(righe))
 picco = np.abs(out).max(); print('picco %.2f' % picco)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'pcm_s24le', f'{V}/vo_onde.wav'], input=out.tobytes(), check=True)
-print('scritto', f'{V}/vo_onde.wav', len(out) / SR, 's')
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'pcm_s24le', f'{V}/' + USCITA], input=out.tobytes(), check=True)
+print('scritto', f'{V}/' + USCITA, len(out) / SR, 's')

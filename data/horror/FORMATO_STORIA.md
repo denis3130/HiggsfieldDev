@@ -27,6 +27,13 @@ Obiettivo: qualità da cinema. Chi scorre deve fermarsi nei primi 2 secondi e vo
   poliziotto.» / «Adesso ha un nome.» / «Dario Riva.»). Le parole restano quelle approvate. Esempio intero: `data/horror/il_testimone/ep3/testo_voce_onde.txt`.
   Provato il 28/11 (versione 3 di tre, 0,45 crediti) e voluto dall'utente su tutto l'episodio 3 («ok vai rifai l'ep con sto coso»): da qui in poi la
   narrazione di ogni episodio si manda a Luc così. Con questo modo di leggere Luc va a circa 2,2 parole al secondo mentre parla.
+  **Superata il 1/12** dalla regola qui sotto.
+- **La voce a frasi intere, tutta in una richiesta** (1/12, regola in vigore). Nell'episodio 5 la riga della C era ancora quella registrata da sola il
+  27/11, letta a frasi intere: l'utente ha sentito che la voce cambiava e ha scelto quella: «cambiami totalmente la voce nel video con quella della fine
+  quando parla della c», poi «ok vai, anche per i prossimi». Quindi a Luc si manda tutto l'episodio in una richiesta sola, finale compreso («Cosa fai?»,
+  la A, la B, la C, «Scrivilo nei commenti…»), un paragrafo per riga del copione, a frasi intere: niente spezzature a onde, solo i «…» che stanno già
+  nel copione. Così la voce è la stessa dall'inizio alla fine; non si riusano più righe di registrazioni vecchie. Esempio: `data/horror/il_testimone/ep5/voce_frasi_intere.json`
+  (188 parole, 3,15 crediti, 88 s: Luc va a circa 2,7 parole al secondo mentre parla).
 
 ## 2. Immagini: si deve vedere ogni cosa
 - Ogni battuta del narratore ha la sua inquadratura, e l'inquadratura mostra esattamente quello che la voce dice

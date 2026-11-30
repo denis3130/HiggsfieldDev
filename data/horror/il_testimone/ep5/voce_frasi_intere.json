@@ -1,0 +1,12 @@
+{
+ "data": "2026-12-01",
+ "richiesta": "l'utente: «cambiami totalmente la voce nel video con quella della fine quando parla della c», poi «ok vai, anche per i prossimi»",
+ "voce": "Luc (text2speech_v2, variant elevenlabs, voice_type preset, voice_id 04e867c7-9e41-5cff-80d3-5284e74d7bd1)",
+ "job": "6bfca08c-21d7-4c15-a044-86b1a828f1d7",
+ "crediti": 3.15,
+ "saldo_dopo": 550.2,
+ "durata_s": 88.35,
+ "montaggio": "voce_esterna.py (tempi delle parole) + confini.py (confini nel silenzio vero), poi rimetti_voce.py con TENUTE=\"\": ogni frase al posto della vecchia, tutte alla velocità naturale; il video resta quello consegnato",
+ "nota": "l'audio resta solo sulla macchina (voce_ep5_liscia nella cartella di lavoro), mai nel repository",
+ "testo": "Sotto il pane… c'è un coltello.\n\nAvete scelto la B.\n\nStamattina hai chiesto aiuto a sua moglie. Non ti ha nemmeno guardato.\n\nAdesso ti guarda.\n\n«Non posso più vivere così… sapendo quanto è disumano mio marito.»\n\n«Vuole che lo fermiamo noi», sussurra Elena.\n\nLa sera, la porta di casa. È tornato.\n\nPoi, di sopra, squilla un telefono.\n\nLa sua voce. Gentile.\n\n«Signora, non pianga. Suo figlio lo trovo io. Glielo prometto.»\n\nÈ tua madre. Ha chiamato la polizia per cercarti.\n\nE la polizia… è lui.\n\nPoi la casa si spegne. La bambina dorme.\n\n«Sua madre mi ha dato questa», dice. Una tua foto.\n\nLa appoggia sul banco. Apre la cassetta.\n\nTi guarda. «Cominciamo da lei.»\n\nIl coltello è sotto la tua gamba. Deve solo avvicinarsi.\n\nCosa fai?\n\nLa A: quando si china su di te, lo colpisci… e speri di non sbagliare.\n\nOppure la B: gli dici dove sono le prove… e lui non ha più bisogno di Elena.\n\nOppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due.\n\nScrivilo nei commenti, e seguimi per vedere come continua."
+}
