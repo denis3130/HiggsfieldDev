@@ -348,3 +348,75 @@ Scrivi A, B o C nei commenti.
 ---
 Voce di Luc per le frasi nuove: 4,8 crediti (saldo 567,75). Il like del biondo e la frase della C si riusano dall'episodio 1, gratis.
 Musica: il tuo audio di Dexter, come nell'episodio 1. Durata circa 2 minuti e 15.
+
+### Episodio 2, quarta proposta (30/11)
+L'utente sulla terza: «ok ci sta ma deve farmi venire i brividi ancora non lo sta facendo, e non ti ripetere sulle cose come quando hai
+scritto sono tre giovani sani, non ha senso la domanda quanti sono se all'inizio del video lo dice già». Quindi l'hook non anticipa una
+frase che torna uguale dopo, e i brividi vengono dai gesti: i guanti infilati uno alla volta, «Fumate? Bevete? Bravi ragazzi.», le dita
+sul polso che contano i battiti, «La sala è pronta.», l'uomo in camice che sceglie il biondo («Lui per primo.»). Chi guarda capisce prima
+dei ragazzi cosa vogliono fargli. Preventivo 5,1 crediti (1664 caratteri).
+
+Niente ripetizioni: l'hook non anticipa una frase che poi torna. I brividi vengono da quello che fanno il tassista e l'uomo enorme:
+chi guarda capisce prima dei ragazzi cosa vogliono fargli. Racconta solo Luc, col «tu». Tra parentesi quello che si vede.
+
+**1 · Hook**
+Stanotte qualcuno deciderà quanto vale il tuo corpo.
+
+**2 · Introduzione**
+Alle 4 di notte, tu e i tuoi amici avete preso un taxi quasi gratis.
+Poi è salito un uomo enorme.
+Avete deciso di aspettare che porti prima lui.
+
+**3 · Corpo**
+Le luci della città finiscono. Ora c'è solo l'autostrada.
+L'uomo enorme si infila un paio di guanti di lattice. Prima uno. Poi l'altro.
+Il tassista vi guarda nello specchietto.
+«Fumate?» No.
+«Bevete?» No.
+«Bravi ragazzi.»
+Il tuo amico davanti guarda il cruscotto.
+C'è il tesserino del tassista. La foto è di un altro uomo.
+Il tassista lo gira. E sorride.
+
+**4 · Loop aperto**
+Ma il tesserino non è la cosa peggiore.
+La cosa peggiore è sotto il suo sedile.
+
+**5 · Corpo**
+Il biondo prova a sdrammatizzare.
+(il biondo in camera: «Ehi! Like e iscriviti!»)
+Nessuno ride.
+Ti cade il telefono. Ti chini a prenderlo.
+Sotto il sedile ci sono delle fascette. Di quelle per legare i polsi.
+Di nascosto provi a chiamare il 112.
+Una mano enorme ti stringe il polso e ti prende il telefono.
+Poi prende anche quelli dei tuoi amici.
+Ma il tuo polso non lo lascia.
+Due dita sulla vena. Sta contando i battiti.
+Poi fa un cenno al tassista.
+La sua radio gracchia. Una voce dice solo: «La sala è pronta.»
+
+**6 · Loop aperto**
+E tra poco capirai che non siete i primi.
+
+**7 · Corpo**
+Alle 5 e 47 il taxi esce dall'autostrada.
+Strada sterrata. Niente lampioni. Niente case.
+Alle 5 e 52 si ferma davanti a un capannone. Sulla porta, un 13.
+La serranda si alza.
+Dentro c'è una montagna di valigie e di zaini. Di turisti come voi.
+In fondo, sotto una luce bianca, c'è una barella.
+E un uomo in camice, che vi guarda uno per uno.
+Poi indica il biondo.
+«Lui per primo.»
+
+**8 · Chiamata all'azione**
+Cosa fai?
+La A: scendi e fai finta di collaborare.
+Oppure la B: apri la portiera del biondo e scappate nel buio.
+Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.
+Scrivi A, B o C nei commenti.
+
+---
+Voce di Luc per le frasi nuove: 5,1 crediti (saldo 567,75). Il like del biondo e la frase della C si riusano dall'episodio 1, gratis.
+Musica: il tuo audio di Dexter, come nell'episodio 1. Durata circa 2 minuti e 15.
