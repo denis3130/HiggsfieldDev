@@ -157,6 +157,8 @@ export function cantinaSet() {
     fuori.add(erbe); }
   add(fuori, new THREE.BoxGeometry(30, 1.3, 0.8), basic('#24301F'), V(0, FY + 0.65, -9.5));                                                   // la siepe in fondo al giardino
   add(fuori, new THREE.BoxGeometry(5, 4, 3), basic('#4A4C58'), V(-3.5, FY + 2, -14)); for (let i = 0; i < 4; i++) add(fuori, new THREE.PlaneGeometry(0.5, 0.7), basic(i === 2 ? '#F2C98A' : '#2A2C34'), V(-4.6 + i * 0.8, FY + 2.4, -12.49));
+  const fuoriMat = []; fuori.traverse((m) => { if (m.material && m.material.color && !fuoriMat.some((f) => f.m === m.material)) fuoriMat.push({ m: m.material, c0: m.material.color.clone(), accesa: m.material.color.getHexString() === 'f2c98a' }); });
+  let notteOra = 0;
   // la macchina di lui parcheggiata sul vialetto: si vedono le ruote e la fiancata bassa (o.auto = la sua x)
   const A = auto('#4B5058'); A.group.position.set(1.0, FY, -6.6); A.group.rotation.y = PI / 2; scene.add(A.group);
   const LF = new THREE.PointLight('#B8C6E8', 1.6, 4.2, 1.2); LF.position.set(0.8, FY + 2.2, -5.6); scene.add(LF);
@@ -244,12 +246,57 @@ export function cantinaSet() {
   add(vass, new THREE.BoxGeometry(0.44, 0.015, 0.3), mat(0xffffff, { map: legno('#8A5E36', 61) }), V(0, 0.0075, 0));
   for (const [w, d, x, z] of [[0.44, 0.012, 0, 0.144], [0.44, 0.012, 0, -0.144]]) add(vass, new THREE.BoxGeometry(w, 0.04, d), mat('#7A5230'), V(x, 0.03, z));
   for (const s of [-1, 1]) { add(vass, new THREE.BoxGeometry(0.012, 0.04, 0.3), mat('#7A5230'), V(s * 0.214, 0.03, 0)); tra(vass, V(s * 0.226, 0.06, -0.06), V(s * 0.226, 0.06, 0.06), 0.009, 0.009, mat('#6A4428')); }      // le maniglie
-  const tazza = (x, z) => { add(vass, new THREE.CylinderGeometry(0.06, 0.05, 0.008, 24), mat('#F4F2EC'), V(x, 0.02, z)); add(vass, new THREE.LatheGeometry([[0, 0], [0.024, 0], [0.034, 0.05], [0.033, 0.051], [0.022, 0.004], [0, 0.004]].map(([a, b]) => new THREE.Vector2(a, b)), 24), mat('#F4F2EC', { side: THREE.DoubleSide }), V(x, 0.024, z));
-    add2(vass, new THREE.CircleGeometry(0.03, 20), mat('#2A1608'), x, 0.066, z, 0, -PI / 2); add(vass, new THREE.TorusGeometry(0.012, 0.003, 6, 12), mat('#F4F2EC'), V(x + 0.036, 0.05, z)); };
+  const tz = new THREE.Group(); vass.add(tz);
+  const tazza = (x, z) => { add(tz, new THREE.CylinderGeometry(0.06, 0.05, 0.008, 24), mat('#F4F2EC'), V(x, 0.02, z)); add(tz, new THREE.LatheGeometry([[0, 0], [0.024, 0], [0.034, 0.05], [0.033, 0.051], [0.022, 0.004], [0, 0.004]].map(([a, b]) => new THREE.Vector2(a, b)), 24), mat('#F4F2EC', { side: THREE.DoubleSide }), V(x, 0.024, z));
+    add2(tz, new THREE.CircleGeometry(0.03, 20), mat('#2A1608'), x, 0.066, z, 0, -PI / 2); add(tz, new THREE.TorusGeometry(0.012, 0.003, 6, 12), mat('#F4F2EC'), V(x + 0.036, 0.05, z)); };
   tazza(-0.1, 0.04); tazza(0.08, 0.06);
-  add(vass, new THREE.CylinderGeometry(0.03, 0.028, 0.05, 16), mat('#E8E4DA'), V(0.0, 0.04, -0.08));
-  for (const x of [0.12, 0.15]) { const f = add(vass, new THREE.BoxGeometry(0.07, 0.012, 0.08), mat('#E0C08A'), V(x, 0.022, -0.075)); f.rotation.y = 0.3; }
+  add(tz, new THREE.CylinderGeometry(0.03, 0.028, 0.05, 16), mat('#E8E4DA'), V(0.0, 0.04, -0.08));
+  for (const x of [0.12, 0.15]) { const f = add(tz, new THREE.BoxGeometry(0.07, 0.012, 0.08), mat('#E0C08A'), V(x, 0.022, -0.075)); f.rotation.y = 0.3; }
   ombre(vass, { fa: true, riceve: true });
+  // ---- episodio 5: a mezzogiorno il vassoio porta il pranzo (pane e formaggio su un tovagliolo a quadretti) al posto delle tazzine; sotto la pagnotta
+  //      il coltello da cucina che ci ha nascosto la moglie (o.cibo; o.coltello: 'vassoio' | { orig | b, dir, n, su: 'tu' })
+  const cibo = new THREE.Group(); cibo.visible = false; vass.add(cibo);
+  add2(cibo, new THREE.PlaneGeometry(0.34, 0.25), mat(0xffffff, { map: tex(256, 192, (c, w, h) => { c.fillStyle = '#F2EEE4'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(176,40,44,0.5)';
+    for (let i = 0; i < 9; i++) { c.fillRect(i * 32 + 4, 0, 14, h); c.fillRect(0, i * 24 + 3, w, 11); } }) }), -0.02, 0.0158, 0.0, 0, -PI / 2, 0.08);
+  { const pts = [[0, 0], [0.058, 0], [0.07, 0.006], [0.076, 0.02], [0.073, 0.036], [0.062, 0.052], [0.042, 0.064], [0.018, 0.07], [0, 0.071]].map(([a, b]) => new THREE.Vector2(a, b));
+    const crosta = tex(256, 128, (c, w, h) => { const q = rnd(505), g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#A9652C'); g.addColorStop(0.45, '#BF7E3C'); g.addColorStop(1, '#D9AA68'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(255,248,235,${q(0.05, 0.3)})`; c.fillRect(q() * w, q(0, 0.5) * h, q(1, 3), q(1, 2)); }
+      c.strokeStyle = 'rgba(84,46,18,0.75)'; c.lineWidth = 4; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(k * 85 + 8, h * 0.3); c.quadraticCurveTo(k * 85 + 42, h * 0.08, k * 85 + 76, h * 0.3); c.stroke(); } });
+    const pane = add(cibo, new THREE.LatheGeometry(pts, 28), mat(0xffffff, { map: crosta }), V(-0.085, 0.0185, 0.012)); pane.rotation.set(0.03, 0.4, -0.02);
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.1, -0.032); sh.lineTo(0.1, 0.032); sh.closePath();
+    const fo = add(cibo, new THREE.ExtrudeGeometry(sh, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 }), mat('#E9C866'), V(0.06, 0.0158, -0.06)); fo.rotation.set(-PI / 2, 0, 0.5);
+    const crosF = add(fo, new THREE.BoxGeometry(0.006, 0.066, 0.045), mat('#B98A34'), V(0.101, 0, 0.0225)); }
+  ombre(cibo, { fa: true, riceve: true });
+  const colt = new THREE.Group(); colt.visible = false; scene.add(colt);
+  { const acciaio = new THREE.MeshPhongMaterial({ color: '#C3C9D1', specular: '#FFFFFF', shininess: 110 });
+    const s2 = new THREE.Shape(); s2.moveTo(0, 0.012); s2.lineTo(0.14, 0.0105); s2.quadraticCurveTo(0.178, 0.009, 0.19, 0.0); s2.quadraticCurveTo(0.16, -0.016, 0.06, -0.0215); s2.lineTo(0, -0.0225); s2.closePath();
+    const lg = new THREE.ExtrudeGeometry(s2, { depth: 0.0018, bevelEnabled: false }); lg.translate(0, 0, -0.0009); add(colt, lg, acciaio, V(0, 0, 0));
+    add(colt, new THREE.BoxGeometry(0.008, 0.036, 0.009), acciaio, V(-0.002, -0.005, 0));                                       // il colletto
+    const L0 = -0.118, R0 = 0.011, m2 = new THREE.Shape(); m2.moveTo(L0 + 0.008, -R0); m2.lineTo(-0.006, -R0 + 0.001); m2.lineTo(-0.006, R0 - 0.001); m2.lineTo(L0 + 0.008, R0);
+    m2.quadraticCurveTo(L0, R0, L0, R0 - 0.008); m2.lineTo(L0, -R0 + 0.008); m2.quadraticCurveTo(L0, -R0, L0 + 0.008, -R0);
+    const mg = new THREE.ExtrudeGeometry(m2, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 3 }); mg.translate(0, -0.005, -0.005);
+    add(colt, mg, new THREE.MeshPhongMaterial({ color: '#1C1B1E', specular: '#55575E', shininess: 45 }), V(0, 0, 0));          // il manico nero
+    for (const x of [-0.035, -0.085]) for (const z of [-0.0085, 0.0085]) add2(colt, new THREE.CircleGeometry(0.0028, 12), acciaio, x, -0.005, z, z < 0 ? PI : 0);
+    ombre(colt, { fa: true, riceve: false }); }
+  const _bx = V(0, 0, 0), _by = V(0, 0, 0), _bz = V(0, 0, 0), _m4 = new THREE.Matrix4(), _su = V(0, 1, 0);
+  function posaColtello(orig, dir, n) {          // orig = il colletto nel mondo, dir = verso la punta, n = la faccia piatta della lama
+    _bx.copy(dir).normalize(); if (!n) { n = V(0, 0, 0).crossVectors(_bx, _su); if (n.lengthSq() < 1e-6) n.set(1, 0, 0); }
+    _bz.copy(n).sub(_bx.clone().multiplyScalar(n.dot(_bx))).normalize(); _by.crossVectors(_bz, _bx);
+    _m4.makeBasis(_bx, _by, _bz); colt.quaternion.setFromRotationMatrix(_m4); colt.position.copy(orig); colt.visible = true; }
+  // la tua foto appoggiata sul banco, contro la cassetta (o.fotoBanco: { pos, yaw, pitch }); l'immagine è la stessa di quella in mano a lui (o.fotoImg)
+  const fotoB = new THREE.Group(); fotoB.visible = false; scene.add(fotoB);
+  add(fotoB, new THREE.BoxGeometry(0.092, 0.132, 0.0016), mat('#F4F2EC'), V(0, 0, 0));
+  const fotoBImg = add(fotoB, new THREE.PlaneGeometry(0.082, 0.118), new THREE.MeshLambertMaterial({ color: 0xffffff }), V(0, 0, 0.0009));
+  let fotoTx = null;
+  // il fondo per fare la tua foto (la stampa che tua madre ha dato alla polizia): un pomeriggio all'aperto, alberi e cielo sfocati (o.fondoFoto)
+  const fondoF = add(scene, new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: tex(128, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#9CC3E6'); g.addColorStop(0.42, '#CFE3F0'); g.addColorStop(0.55, '#7FA36A'); g.addColorStop(0.8, '#5F8550'); g.addColorStop(1, '#8FB070'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const q = rnd(88); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(${q() < 0.5 ? '70,100,60' : '120,150,90'},${q(0.2, 0.5)})`; c.beginPath(); c.arc(q() * w, q(0.42, 0.7) * h, q(8, 22), 0, 7); c.fill(); } }) }), V(0, 1.4, 2.5));
+  fondoF.rotation.y = PI; fondoF.visible = false;
+  // l'ombra di due piedi fermi dietro la porta, nella striscia di luce (o.piedi: 0..1 dove, lungo la porta; null = nessuno)
+  const piedi = new THREE.Group(); piedi.visible = false; amb.add(piedi);
+  for (const dx of [-0.052, 0.052]) add(piedi, new THREE.PlaneGeometry(0.078, 0.017), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.9, depthWrite: false }), V(dx, 0, 0));
+  piedi.position.set((PO.x0 + PO.x1) / 2, PO.y0 + 0.008, PO.z + 0.057);
   // il taccuino con la penna (lui lo lascia davanti a te: la lettera a tua madre); il tuo telefono in mano a lui (lo schermo è una tela viva)
   const tacc = new THREE.Group(); scene.add(tacc);
   add(tacc, new THREE.BoxGeometry(0.15, 0.008, 0.21), mat('#2E3A5A'), V(0, 0.004, 0)); const fogli = add2(tacc, new THREE.PlaneGeometry(0.145, 0.205), mat(0xffffff, { map: tex(146, 206, (c, w, h) => { c.fillStyle = '#F2F0E6'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(90,120,170,0.5)'; c.lineWidth = 1; for (let y = 24; y < h; y += 9) { c.beginPath(); c.moveTo(6, y); c.lineTo(w - 6, y); c.stroke(); } c.strokeStyle = 'rgba(200,80,80,0.5)'; c.beginPath(); c.moveTo(18, 0); c.lineTo(18, h); c.stroke(); }) }), 0, 0.0085, 0, 0, -PI / 2);
@@ -280,14 +327,24 @@ export function cantinaSet() {
       // l'alba dalla finestrella
       const ka = o.alba ?? 1; LA.intensity = 9 * ka; fascio.material.opacity = 0.035 * ka; LF.intensity = 1.6 * ka;
       A.group.visible = o.auto !== null; if (o.auto !== null) A.group.position.x = o.auto ?? 1.0;
+      { const kn = M.clamp(o.notte ?? 0); if (kn !== notteOra) { notteOra = kn; const f1 = 1 - 0.86 * kn;
+        for (const f of fuoriMat) { if (f.accesa) continue; f.m.color.setRGB(f.c0.r * f1 * (1 - 0.2 * kn), f.c0.g * f1 * (1 - 0.08 * kn), f.c0.b * f1 * (1 + 0.35 * kn)); } } }
+      piedi.visible = o.piedi != null && kc * (1 - kp) > 0.05; if (piedi.visible) piedi.position.x = PO.x0 + 0.14 + (PO.x1 - PO.x0 - 0.28) * M.clamp(o.piedi);
       // la polvere: cade dal soffitto (o.polvere) e resta sospesa nel fascio
       const kd = o.polvere ?? 0.25;
       for (let i = 0; i < NP; i++) { const [x, z, v, ph] = pv[i], y = RH - 0.02 - (((t + ph) * v) % (RH - 0.05)); pp[i * 3] = x + 0.03 * Math.sin(t * 0.7 + ph); pp[i * 3 + 1] = y; pp[i * 3 + 2] = z; }
       pg.attributes.position.needsUpdate = true; polv.material.opacity = 0.75 * kd; polv.material.size = 0.008 + 0.006 * kd;
       // la cassetta degli attrezzi: i due cassettini si alzano e si aprono a ventaglio
       const kk = E2(M.clamp(o.cassetta ?? 1)); vassoi.forEach(({ v, s }) => { v.position.set(0, 0.185 + 0.07 * kk + 0.04 * Math.sin(PI * kk), s * (0.055 + 0.15 * kk)); }); dentro.visible = kk > 0.15;
+      // il coltello: sotto il pane nel vassoio, per terra (sotto la tua gamba), o nella tua destra (AL) stretto davvero come una sbarra (prese.js)
+      let tuQ = o.tu; colt.visible = false;
+      const kc0 = o.coltello;
+      if (kc0 && kc0 !== 'vassoio') { const d = V(...kc0.dir).normalize(), orig = kc0.orig ? V(...kc0.orig) : V(...kc0.b).addScaledVector(d, 0.118);
+        posaColtello(orig, d, kc0.n ? V(...kc0.n) : null);
+        if (kc0.su === 'tu' && tuQ) { const pa = orig.clone().addScaledVector(d, -0.03), pb = orig.clone().addScaledVector(d, -0.1);
+          tuQ = { ...tuQ, armL: { ...(tuQ.armL || {}), sbarra: { a: [pa.x, pa.y, pa.z], b: [pb.x, pb.y, pb.z], r: 0.013, ...(kc0.presa || {}) } } }; } }
       // i personaggi: senza posa stanno fuori scena
-      for (const [P, q, nome] of [[T, o.tu, 'tu'], [E, o.elena, 'elena'], [R, o.riva, 'riva'], [MO, o.moglie, 'moglie']]) {
+      for (const [P, q, nome] of [[T, tuQ, 'tu'], [E, o.elena, 'elena'], [R, o.riva, 'riva'], [MO, o.moglie, 'moglie']]) {
         P.group.visible = !!q; if (!q) continue;
         if (P === E) { const f = E.parti.fianchi, cade = M.clamp(q.cade || 0), sd = M.clamp(q.sdraiata || 0); f.rotation.set(-PI / 2 * sd + 0.25 * cade * (q.dritta ? 0 : 1), 0, -PI / 2 * cade * (q.lato || 1)); f.position.y = 0.14 * cade * (q.alzaFianco ?? 1); }
         P.pose(q);
@@ -300,6 +357,15 @@ export function cantinaSet() {
       if (o.vassoio === 'mano' && o.moglie) { MO.group.updateMatrixWorld(true); const a = MO.AL.gH.getWorldPosition(V(0, 0, 0)), b = MO.AR.gH.getWorldPosition(V(0, 0, 0)), c = a.clone().add(b).multiplyScalar(0.5);
         vass.visible = true; vass.position.set(c.x, c.y - 0.075, c.z); vass.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), 0); }
       else metti(vass, o.vassoio, false);
+      tz.visible = !o.cibo; cibo.visible = !!o.cibo;
+      if (kc0 === 'vassoio' && vass.visible) { vass.updateMatrixWorld(true); const q2 = vass.getWorldQuaternion(new THREE.Quaternion());
+        posaColtello(vass.localToWorld(V(-0.075, 0.0235, -0.07)), V(-0.2, 0, 0.98).normalize().applyQuaternion(q2), V(0, 1, 0).applyQuaternion(q2)); }      // (la lama sotto la pagnotta con la punta verso di te, il manico dal lato della moglie)
+      if (o.fotoImg && !fotoTx) { fotoTx = new THREE.CanvasTexture(o.fotoImg); fotoTx.colorSpace = THREE.SRGBColorSpace; fotoTx.anisotropy = 8;
+        for (const m of [R.upper.userData.fotoImg.material, fotoBImg.material]) { m.map = fotoTx; m.needsUpdate = true; } }
+      metti(fotoB, o.fotoBanco, false); fondoF.visible = !!o.fondoFoto;
+      if (o.debugPos) { const q = (g) => { g.updateMatrixWorld(true); return g.getWorldPosition(V(0, 0, 0)).toArray().map((x) => +x.toFixed(3)); };
+        console.error('POS ' + o.id + ' ' + JSON.stringify({ tu: o.tu ? q(T.head) : null, elena: o.elena ? q(E.head) : null, riva: o.riva ? q(R.head) : null, moglie: o.moglie ? q(MO.head) : null,
+          manoTu: o.tu ? q(T.AL.gH) : null, manoR: o.riva ? q(R.AL.gH) : null, coltello: colt.visible ? q(colt) : null, vass: vass.visible ? q(vass) : null })); }
       // il taccuino: in mano a lui (o.taccuino 'mano': nella destra, AL) o per terra davanti a te
       if (o.taccuino === 'mano' && o.riva) { R.group.updateMatrixWorld(true); const h = R.AL.gH; tacc.visible = true; h.updateMatrixWorld(true); tacc.position.copy(h.localToWorld(tmp.set(0, -0.09, 0.03))); tacc.quaternion.copy(h.getWorldQuaternion(_q)); tacc.rotateX(PI / 2); }
       else metti(tacc, o.taccuino, false);

@@ -1,0 +1,160 @@
+{
+ "storia": "Il testimone",
+ "episodio": 5,
+ "titolo": "Sotto il pane",
+ "ramo": "B dell'episodio 4 (chiedi aiuto a sua moglie)",
+ "schema": "8 parti (30/11, schema mandato dall'utente): hook, introduzione, corpo, loop aperto, corpo, loop aperto, corpo, chiamata all'azione",
+ "bivio": {
+  "A": "Lo colpisci col coltello",
+  "B": "Gli dici dove sono le prove",
+  "C": "A vostra scelta"
+ },
+ "carte": {
+  "A": [
+   "LO COLPISCI",
+   "COL COLTELLO"
+  ],
+  "B": [
+   "RIVELI",
+   "LE PROVE"
+  ],
+  "C": [
+   "A VOSTRA",
+   "SCELTA"
+  ]
+ },
+ "stato": "Approvato il 30/11 («ok vai»); voce di Luc a onde per le righe nuove 2,7 crediti.",
+ "righe": [
+  {
+   "id": "r1",
+   "parte": "hook",
+   "voce": "Sotto il pane… c'è un coltello.",
+   "pausa": 0.7
+  },
+  {
+   "id": "r2",
+   "parte": "introduzione",
+   "voce": "Avete scelto la B.",
+   "pausa": 0.3
+  },
+  {
+   "id": "r3",
+   "parte": "introduzione",
+   "voce": "Stamattina hai chiesto aiuto a sua moglie. Non ti ha nemmeno guardato.",
+   "pausa": 1.8
+  },
+  {
+   "id": "r4",
+   "parte": "introduzione",
+   "voce": "Adesso ti guarda.",
+   "pausa": 0.8
+  },
+  {
+   "id": "r5",
+   "parte": "corpo",
+   "voce": "«Non posso più vivere così… sapendo quanto è disumano mio marito.»",
+   "pausa": 2.2
+  },
+  {
+   "id": "r6",
+   "parte": "corpo",
+   "voce": "«Vuole che lo fermiamo noi», sussurra Elena.",
+   "pausa": 1.6
+  },
+  {
+   "id": "r7",
+   "parte": "loop aperto",
+   "voce": "La sera, la porta di casa. È tornato.",
+   "pausa": 0.8
+  },
+  {
+   "id": "r8",
+   "parte": "loop aperto",
+   "voce": "Poi, di sopra, squilla un telefono.",
+   "pausa": 1.2
+  },
+  {
+   "id": "r9",
+   "parte": "corpo",
+   "voce": "La sua voce. Gentile.",
+   "pausa": 0.3
+  },
+  {
+   "id": "r10",
+   "parte": "corpo",
+   "voce": "«Signora, non pianga. Suo figlio lo trovo io. Glielo prometto.»",
+   "pausa": 0.7
+  },
+  {
+   "id": "r11",
+   "parte": "corpo",
+   "voce": "È tua madre. Ha chiamato la polizia per cercarti.",
+   "pausa": 0.4
+  },
+  {
+   "id": "r12",
+   "parte": "corpo",
+   "voce": "E la polizia… è lui.",
+   "pausa": 1.2
+  },
+  {
+   "id": "r13",
+   "parte": "loop aperto",
+   "voce": "Poi la casa si spegne. La bambina dorme.",
+   "pausa": 4.2
+  },
+  {
+   "id": "r14",
+   "parte": "corpo",
+   "voce": "«Sua madre mi ha dato questa», dice. Una tua foto.",
+   "pausa": 0.5
+  },
+  {
+   "id": "r15",
+   "parte": "corpo",
+   "voce": "La appoggia sul banco. Apre la cassetta.",
+   "pausa": 1.0
+  },
+  {
+   "id": "r16",
+   "parte": "corpo",
+   "voce": "Ti guarda. «Cominciamo da lei.»",
+   "pausa": 1.2
+  },
+  {
+   "id": "r17",
+   "parte": "corpo",
+   "voce": "Il coltello è sotto la tua gamba. Deve solo avvicinarsi.",
+   "pausa": 1.0
+  },
+  {
+   "id": "r18",
+   "parte": "chiamata all'azione",
+   "voce": "Cosa fai?",
+   "pausa": 0.15
+  },
+  {
+   "id": "r19",
+   "parte": "chiamata all'azione",
+   "voce": "La A: quando si china su di te, lo colpisci… e speri di non sbagliare.",
+   "pausa": 0.2
+  },
+  {
+   "id": "r20",
+   "parte": "chiamata all'azione",
+   "voce": "Oppure la B: gli dici dove sono le prove… e lui non ha più bisogno di Elena.",
+   "pausa": 0.25
+  },
+  {
+   "id": "r21",
+   "parte": "chiamata all'azione",
+   "voce": "Oppure la C: decidete voi come va avanti. Vale solo se il vostro commento supera i like delle altre due.",
+   "pausa": 0.25
+  },
+  {
+   "id": "r22",
+   "parte": "chiamata all'azione",
+   "voce": "Scrivilo nei commenti, e seguimi per vedere come continua."
+  }
+ ]
+}

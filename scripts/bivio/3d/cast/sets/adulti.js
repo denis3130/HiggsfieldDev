@@ -176,6 +176,15 @@ export function ispettore({ guanti = false, modellato = true, graffi = true } = 
         c.fillStyle = '#5E4712'; c.font = '700 15px Display'; c.textAlign = 'center'; c.fillText('POLIZIA', 64, 124); }), transparent: true }), V(0, -0.152, -0.0245)); sc.rotation.set(0, Math.PI, Math.PI);
       upper.userData.distintivo = d;
       if (abito) oggettoInMano(AL, { g: d, varianti: { base: { posa: 'tessera', spessore: 0.004, verso: 0.0, inclina: 0.1 } } });      // la mano modellata tiene il portafoglio: dita dietro, pollice davanti
+      // la tua foto (episodio 5, «Sua madre mi ha dato questa»): una stampa 9×13 col bordo bianco, tenuta come il distintivo (posa «tessera»:
+      // dita dietro, pollice davanti). L'immagine la dà la scena: upper.userData.fotoImg.material.map
+      const ft = new THREE.Group(); ft.visible = false; AL.gH.add(ft);
+      if (abito) { const di = new THREE.Group(); di.position.set(0, 0.1425, 0.02); ft.add(di); ft.userData.dentro = di; }
+      const fd = ft.userData.dentro || ft;
+      add(fd, new THREE.BoxGeometry(0.092, 0.132, 0.0016), mat('#F4F2EC'), V(0, -0.1425, -0.02));
+      const fImg = add(fd, new THREE.PlaneGeometry(0.082, 0.118), new THREE.MeshLambertMaterial({ color: 0xffffff }), V(0, -0.1425, -0.0209)); fImg.rotation.set(0, Math.PI, Math.PI);
+      upper.userData.foto = ft; upper.userData.fotoImg = fImg;
+      if (abito) oggettoInMano(AL, { g: ft, varianti: { base: { posa: 'tessera', spessore: 0.002, verso: 0.0, inclina: 0.1 } } });
       // nell'altra mano: il fazzoletto bianco, la radio, il bagliore di una lama (solo un luccichio: la violenza resta lontana)
       const fz = add(AR.gH, stoffaInPugno(), mat('#F3F1EA'), V(0, -0.085, -0.035), [0.064, 0.078, 0.034]); fz.visible = false;
       const rd = new THREE.Group(); rd.visible = false; AR.gH.add(rd);
@@ -183,7 +192,7 @@ export function ispettore({ guanti = false, modellato = true, graffi = true } = 
       const lama = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone(), color: '#FFFFFF', transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); lama.position.set(0, -0.2, -0.03); lama.scale.set(0.42, 0.42, 1); lama.visible = false; AR.gH.add(lama);
       Object.assign(upper.userData, { fazzoletto: fz, radio: rd, lama });
     },
-    posa: (p, { upper }) => { const u = upper.userData; u.distintivo.visible = !!p.distintivo; u.fazzoletto.visible = !!p.fazzoletto; u.radio.visible = !!p.radio; u.lama.visible = (p.lama || 0) > 0.01; u.lama.material.opacity = M.clamp(p.lama || 0); } });
+    posa: (p, { upper }) => { const u = upper.userData; u.distintivo.visible = !!p.distintivo; u.foto.visible = !!p.foto; u.fazzoletto.visible = !!p.fazzoletto; u.radio.visible = !!p.radio; u.lama.visible = (p.lama || 0) > 0.01; u.lama.material.opacity = M.clamp(p.lama || 0); } });
 }
 
 // ------------------------------------------------------------------ ELENA MARCHI (si vede solo da lontano, nel parcheggio): cappotto rosso, capelli lunghi, borsa a tracolla

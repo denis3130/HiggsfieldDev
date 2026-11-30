@@ -727,6 +727,36 @@ film in `ep4/film.js` (26 inquadrature, 127,65 s), mix in `ep4/mix.py`, laborato
   - Rifatti solo l'inizio (0-12,43 s) e il tratto 75,03-86,7 s (la finestrella e la moglie che scende); il resto è il video di prima spostato di
     90 fotogrammi, incastrato senza ricomprimere.
 
+## Episodio 5 de «Il testimone» (30/11): «Sotto il pane», il ramo B (chiedi aiuto alla moglie)
+
+Copione sulle idee dell'utente per la B (la moglie prima tace, poi nasconde un coltello sotto il cibo con la sua frase; tua madre chiama la polizia e il
+caso lo prende lui), rifatto con lo schema in 8 parti che ha mandato lui (hook, introduzione, corpo, loop aperto, corpo, loop aperto, corpo, chiamata
+all'azione: regola in `data/horror/FORMATO_STORIA.md`). Approvato con «ok vai». Copione e montaggio della voce in `data/horror/il_testimone/ep5/`,
+film in `ep5/film.js` (31 inquadrature, 116 s), mix in `ep5/mix.py`. Voce di Luc a onde per le righe nuove 2,7 crediti; «Cosa fai?», la C e
+«Scrivilo nei commenti» riprese dalle registrazioni dell'episodio 2.
+
+- **Oggetti nuovi** (in `cantina.js`, con le opzioni): il pranzo sul vassoio al posto delle tazzine (`cibo`: tovagliolo a quadretti, pagnotta tornita
+  con la crosta dipinta, spicchio di formaggio); il coltello da cucina (`coltello`: lama d'acciaio sagomata col filo curvo, colletto, manico nero
+  arrotondato con quattro rivetti) che sta sotto la pagnotta (`'vassoio'`), per terra (`{ orig, dir, n }`) o nella tua destra stretto davvero
+  (`su: 'tu'`: il manico è una sbarra, `sbarra` di `prese.js`, come il taser dell'episodio 4); la tua foto 9×13 (in mano a lui come il distintivo,
+  posa «tessera»: `foto` nella posa dell'ispettore; appoggiata sul banco: `fotoBanco`), fatta rendendo te in piedi davanti a un fondo all'aperto
+  (`fondoFoto`) e passata al set come tela (`fotoImg`); l'ombra di due piedi nella striscia di luce sotto la porta (`piedi`, 0..1 lungo la porta);
+  la notte fuori dalla finestrella (`notte`: i materiali di fuori, che non prendono luce, si scuriscono e vanno sul blu; la finestra accesa di fronte resta).
+- **Le ore**: mattina (il ricordo: `ricordo` = colori spenti, `alba` 0,9), mezzogiorno (`alba` 1,15), sera (`notte` 0,65), notte (`notte` 1, la lampadina accesa).
+- **Trovato sui provini e corretto**: molte camere puntavano dove credevo stessero le teste, non dove stanno: con `debugPos` il set stampa le posizioni
+  vere (teste, polso, coltello, vassoio) e le camere si mirano su quelle. La moglie accucciata e china copriva il vassoio: più indietro e meno china.
+  Le camere rasoterra vicino al coltello finivano dentro le gambe di Elena (fotogrammi neri): con le quattro viste (`viste` in film.json) si vede dove
+  stanno gambe e vassoio; Elena più in là di 10 cm, il coltello ripreso dal tuo lato sinistro, rasoterra, sotto la coscia, con la lama un po'
+  inclinata (piatta si vedeva solo di taglio, una riga bianca). Il coltello sul vassoio ha la punta verso di te: così lo tiri a te e lo fai scivolare
+  sotto la coscia di punta, col manico che resta a portata di mano. La porta in cima alla scala si vede solo con la camera dentro il vano della scala
+  (aperto sopra i gradini), sopra i gradini: da sotto la scala i gradini la coprivano. Nei primi piani la faccia va un po' più giù, sotto i sottotitoli.
+- **Suoni nuovi**: `telefono_squilla` (CC0, «Cellphone ringing» di jourblue): due squilli di sopra, il secondo si interrompe quando risponde.
+  Dal ricordo della mattina: le tazzine, la scala, il chiavistello; la sera la porta di casa e i suoi passi sul soffitto; mentre parla a tua madre i
+  passi avanti e indietro (come l'ombra sotto la porta); l'interruttore quando la casa si spegne e quando si riaccende. Silenzi: il telefono, da «è lui»
+  fino a quando scende, lo sguardo in macchina.
+- **Cambio rispetto al copione** (detto all'utente alla consegna): lui scende senza la cassetta degli attrezzi, perché la cassetta è già in cantina sul
+  banco dall'episodio 4; la apre lì.
+
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
 - La musica la sceglie l'utente. Se non ne manda una sua, gli si propongono tre brani veri e gratuiti (CC0), montati sotto lo stesso pezzo
