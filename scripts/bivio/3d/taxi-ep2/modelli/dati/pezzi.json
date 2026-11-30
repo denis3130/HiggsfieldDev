@@ -1,0 +1,40 @@
+{
+ "pezzi": {
+  "valigia": {
+   "v": 3999,
+   "t": 7998,
+   "colore": "#3D6FB5"
+  },
+  "borsone": {
+   "v": 3996,
+   "t": 8000,
+   "colore": "#2E5B3A"
+  },
+  "zaino": {
+   "v": 4000,
+   "t": 8000,
+   "colore": "#C8422E"
+  },
+  "barella": {
+   "v": 5997,
+   "t": 11998,
+   "colore": "#D9DEE2"
+  },
+  "radio": {
+   "v": 2502,
+   "t": 5000,
+   "colore": "#1E2024"
+  },
+  "fascette": {
+   "v": 15009,
+   "t": 30000,
+   "colore": "#EDEDE6"
+  },
+  "cuffia": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#7DB8A8"
+  }
+ },
+ "nota": "modelli nuovi dell'episodio 2 del taxi: ogni pezzo una superficie sola"
+}

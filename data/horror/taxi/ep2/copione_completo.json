@@ -1,0 +1,167 @@
+{
+ "nota": "L'episodio 2 nell'ordine del film: le righe di Luc, il like del biondo e la C dell'episodio 1. Fatto da scripts/bivio/3d/taxi-ep2/voce.py.",
+ "righe": [
+  {
+   "t": "Avete scelto la A.",
+   "chi": "luc"
+  },
+  {
+   "t": "Stanotte qualcuno deciderà quanto vale il tuo corpo.",
+   "chi": "luc"
+  },
+  {
+   "t": "Alle 4 di notte, tu e i tuoi amici avete preso un taxi. Ignari di ciò che vi attende.",
+   "chi": "luc"
+  },
+  {
+   "t": "Le luci della città finiscono. Ora c'è solo l'autostrada.",
+   "chi": "luc"
+  },
+  {
+   "t": "L'uomo enorme si infila un paio di guanti di lattice. Prima uno. Poi l'altro.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tassista vi guarda nello specchietto.",
+   "chi": "luc"
+  },
+  {
+   "t": "«Andrà tutto bene, se fate i bravi ragazzi.»",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tuo amico davanti guarda il cruscotto.",
+   "chi": "luc"
+  },
+  {
+   "t": "C'è il tesserino del tassista. La foto è di un altro uomo.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il tassista lo gira. E sorride, in modo inquietante.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ma il tesserino non è la cosa peggiore.",
+   "chi": "luc"
+  },
+  {
+   "t": "La cosa peggiore è sotto il suo sedile.",
+   "chi": "luc"
+  },
+  {
+   "t": "Il biondo prova a sdrammatizzare.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ehi! Like e iscriviti!",
+   "chi": "biondo",
+   "file": [
+    "like_biondo.mp3"
+   ]
+  },
+  {
+   "t": "Nessuno ride.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ti cade il telefono. Ti chini a prenderlo.",
+   "chi": "luc"
+  },
+  {
+   "t": "Sotto il sedile ci sono delle fascette. Di quelle per legare i polsi.",
+   "chi": "luc"
+  },
+  {
+   "t": "Di nascosto provi a chiamare il 112.",
+   "chi": "luc"
+  },
+  {
+   "t": "Una mano enorme ti stringe il polso e ti prende il telefono.",
+   "chi": "luc"
+  },
+  {
+   "t": "Poi prende anche quelli dei tuoi amici.",
+   "chi": "luc"
+  },
+  {
+   "t": "Ma il tuo polso non lo lascia.",
+   "chi": "luc"
+  },
+  {
+   "t": "Due dita sulla vena. Sta contando i battiti.",
+   "chi": "luc"
+  },
+  {
+   "t": "Poi fa un cenno al tassista.",
+   "chi": "luc"
+  },
+  {
+   "t": "La sua radio gracchia. Una voce dice solo: «La sala è pronta.»",
+   "chi": "luc"
+  },
+  {
+   "t": "E tra poco capirai che non siete i primi.",
+   "chi": "luc"
+  },
+  {
+   "t": "Alle 5 e 47 il taxi esce dall'autostrada.",
+   "chi": "luc"
+  },
+  {
+   "t": "Strada sterrata. Niente lampioni. Niente case.",
+   "chi": "luc"
+  },
+  {
+   "t": "Alle 5 e 52 si ferma davanti a un capannone. Sulla porta, un 13.",
+   "chi": "luc"
+  },
+  {
+   "t": "La serranda si alza.",
+   "chi": "luc"
+  },
+  {
+   "t": "Dentro c'è una montagna di valigie e di zaini. Di turisti come voi.",
+   "chi": "luc"
+  },
+  {
+   "t": "In fondo, sotto una luce bianca, c'è una barella.",
+   "chi": "luc"
+  },
+  {
+   "t": "E un uomo in camice, che vi guarda uno per uno.",
+   "chi": "luc"
+  },
+  {
+   "t": "Poi indica il biondo.",
+   "chi": "luc"
+  },
+  {
+   "t": "«Lui per primo.»",
+   "chi": "luc"
+  },
+  {
+   "t": "Cosa fai?",
+   "chi": "luc"
+  },
+  {
+   "t": "A: scendi e fai finta di collaborare.",
+   "chi": "luc"
+  },
+  {
+   "t": "Oppure B: apri la portiera del biondo e scappate nel buio.",
+   "chi": "luc"
+  },
+  {
+   "t": "Altrimenti la C: se il commento con più cuori supera le opzioni, sarà la scelta definitiva.",
+   "chi": "luc",
+   "file": [
+    "c_ep1.wav"
+   ]
+  },
+  {
+   "t": "Scrivi A, B o C nei commenti.",
+   "chi": "luc"
+  }
+ ]
+}

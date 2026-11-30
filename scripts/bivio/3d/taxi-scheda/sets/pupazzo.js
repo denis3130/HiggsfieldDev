@@ -118,6 +118,12 @@ export function disegnaFaccia(c, f) {
   if (f.occhiali) { c.strokeStyle = '#2B2A2E'; c.lineWidth = 9; for (const s of [-1, 1]) { const [x, y] = px(s * (f.distanza ?? 0.34), f.altezza ?? -0.08); c.beginPath(); c.arc(x, y, 70, 0, 7); c.stroke(); }
     const [x1, y1] = px(-0.12, f.altezza ?? -0.08), [x2] = px(0.12, 0); c.beginPath(); c.moveTo(x1 + 6, y1 - 6); c.quadraticCurveTo((x1 + x2) / 2, y1 - 22, x2 - 6, y1 - 6); c.stroke(); }
   if (f.goccia) { const [x, y] = px(0.55, -0.4); c.fillStyle = '#6EC3F0'; c.strokeStyle = nero; c.lineWidth = 9; c.beginPath(); c.moveTo(x, y - 74); c.quadraticCurveTo(x + 54, y + 10, x, y + 36); c.quadraticCurveTo(x - 54, y + 10, x, y - 74); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.ellipse(x - 14, y - 4, 8, 14, -0.3, 0, 7); c.fill(); }
+  if (f.mascherina) {                                                   // la mascherina chirurgica (il chirurgo dell'episodio 2 del taxi)
+    const [x, y] = px(0, 0.25); c.fillStyle = '#9FCFE0'; c.strokeStyle = nero; c.lineWidth = 9;
+    c.beginPath(); c.roundRect(x - 235, y - 118, 470, 250, 80); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(40,90,110,0.45)'; c.lineWidth = 7; for (const k of [-1, 0, 1]) { c.beginPath(); c.moveTo(x - 200, y + 5 + k * 58); c.lineTo(x + 200, y + 5 + k * 58); c.stroke(); }
+    c.strokeStyle = '#EAF4F7'; c.lineWidth = 11; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 232, y - 92); c.lineTo(x + s * 430, y - 170); c.stroke(); c.beginPath(); c.moveTo(x + s * 232, y + 96); c.lineTo(x + s * 430, y + 30); c.stroke(); }
+  }
   if (f.guance) { c.fillStyle = 'rgba(232,110,120,0.35)'; for (const s of [-1, 1]) { const [x, y] = px(s * 0.55, 0.16); c.beginPath(); c.ellipse(x, y, 52, 26, 0, 0, 7); c.fill(); } }
 }
 
