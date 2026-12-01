@@ -812,6 +812,30 @@ Voce di Luc a frasi intere, tutta in una richiesta (2,55 crediti, 68 s; con le p
   - il limite è il processore: un solo Chrome con SwiftShader usa già tutti i core, quindi con 1 o 3 worker il ritmo è lo stesso;
   - misurato su una pagina sola (si mette `window.__SC = SC` nel film per poter spegnere le cose da fuori): il bagliore costa circa 0,75 s a fotogramma, le due luci con l'ombra (lampadina e torcia) circa 1 s, le luci fisse delle scale da 0,6 a 0,9 s;
   - per andare più veloci bisognerebbe togliere qualcosa che si vede: qui si è tenuto tutto, e il render si fa partire subito, lavorando ad altro nel frattempo.
+- **Trovato sul render completo e corretto** (scatti.py più un foglio ogni mezzo secondo, prima di consegnare):
+  - **Il fascio della torcia**: un cono additivo a colore pieno, quando la camera ci passa vicino o ci entra, ha i bordi netti: una «tendina»
+    diagonale che attraversa l'immagine e un velo grigio su tutto (aggancio, «È stato lui», la torcia che passa). Ora è uno `ShaderMaterial`
+    che schiarisce dove lo guardi di fronte e sfuma sui bordi (`|n·v|²`), e sparisce piano quando la camera è a meno di 60 cm dalla sua
+    superficie (`_fuori`, calcolato nel sistema della torcia).
+  - **La macchia della torcia sul viso** era bianca bruciata: `torcia.forza` (0,12 nell'aggancio e sulla presa del polso) abbassa solo la luce.
+  - **Il pavimento della cabina al pianterreno** sfarfallava a chiazze col pavimento a scacchi (stessa quota): `polygonOffset` sugli scacchi.
+  - **Il dito sul pulsante**: puntava 14 cm sopra il «1» e il «1» si accendeva prima che arrivasse. Seduto per terra il ferito non ci arrivava
+    (il polso si fermava a 6 cm sotto il bersaglio): per questa inquadratura si sporge verso il cancello (`FE_PULS`, il corpo non si vede).
+    La punta si mette così: polso = punta − 0,175·dita, più −2,4 cm verso la cabina (misurato dalle viste: senza, la punta entrava nella
+    piastra); si controlla con `debugPos` che `manoFeL` sia uguale al bersaglio e poi da quattro lati. Il bottone si accende quando la punta
+    lo tocca; dal «1» ad ALT il dito si stacca, scende e ripreme in 0,24 s (prima saltava in un fotogramma).
+  - **La mano sul polso** inquadrata a 40 cm, di lato e nella luce rossa, erano quattro salsicciotti su un palo. Ora è vista da fuori,
+    attraverso la grata, con la torcia del medico sulle due mani: il suo braccio da sinistra, la mano chiusa sul tuo avambraccio, la tua
+    mano sotto. Camera ferma e zoom lento (con la carrellata la sbarra in primo piano passava sopra la presa).
+  - **Il guanto**: le dita passavano da aperte a chiuse in un fotogramma (`fl > 0.5 ? 'presa' : 'aperta'`): ora `k`/`da` con k continuo.
+  - **La presa sulla sbarra**: a `k` = 1 il braccio passa dal ramo sfumato a quello diretto e, senza `gomitoM`, il gomito cambia d'un colpo
+    (scatto a 48,13 s). Con una presa su `sbarra` che arriva in fondo si tiene `k` < 1 (0,999) o si dà il gomito.
+  - **Le immagini delle carte** A e B erano macchie (la camera della A a 30 cm dal cappotto bordeaux, quella della B sulla maglietta):
+    si guardano a grandezza piena come il resto. Ora la A è la sua faccia con gli occhiali dietro la grata, la B lui seduto col coltello.
+  - **Le carte si rendono in fretta**: sotto le carte l'immagine scurita è sempre la stessa, quindi si rende una volta sola (`FONDO`, allo
+    stesso istante per tutti i worker) e per i 22 s finali resta solo il disegno 2D.
+  - I pezzi si rifanno da una copia congelata del film (`gabbia_r/`: `film.js` copiato, il resto collegato) con `--range`, e si riuniscono
+    al video di prima con una sola ricodifica (i confini non cadevano tutti su fotogrammi chiave).
 - **Suoni**:
   - nuovi, tutti CC0: `guanti_snap`, `torcia_click`, `cancello_ascensore`;
   - l'ascensore viene da «Creepy old elevator 2»: il motore da 1 a 26 s, il colpo della fermata a 26,75 s;

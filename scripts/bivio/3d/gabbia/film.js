@@ -12,6 +12,7 @@ import { gabbiaSet, GAB } from './sets/gabbia.js';
 import { battito } from './sets/pupazzi.js';
 const { W, H, E, prog, lerp, clamp, font } = M;
 let SC = null, RIGHE = [], WORDS = [], CHUNKS = [], END = 75.6, BOCCA = [], SEQ = [], IMG = {};
+let FONDO = null, TCF = 0;   // le carte: l'immagine scurita sotto è sempre la stessa, resa una volta sola (allo stesso istante per tutti i worker)
 const PI = Math.PI;
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z']/g, '');
 const r = (n) => RIGHE[n - 1][0][0], rf = (n) => RIGHE[n - 1][RIGHE[n - 1].length - 1][1];
@@ -58,7 +59,7 @@ function sequenza() {
   sc(0, (t, k) => { const v = [0.22 + 0.14 * sin(t * 0.9), CAB + 0.86 + 0.1 * sin(t * 0.63), 0.1 + 0.16 * sin(t * 0.71)];
     return { id: 'hook', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, soggettiva: 1, cam: v3(OCCHI_TU, [0.0, 2.42, -0.06], io(k) * 0.6), look: VOLTO_FE, fov: 40,
       tu: tu(t, CAB), ferito: fe(t, CAB, { headPitch: -0.38, headYaw: 0.05, gazeX: -0.12, gazeY: 0.62, ...parla('fe', t, 0.45) }), stringe: 1,
-      coltello: COLT, medico: me(t), torcia: { verso: v } }; });
+      coltello: COLT, medico: me(t), torcia: { verso: v, forza: 0.12 } }; });   // forza: a piena luce la macchia sul viso era bianca bruciata
   // («È stato lui.»: dietro la sua spalla destra, fuori dalla cabina, verso le scale: la torcia che ci punta in faccia, la sagoma)
   sc(tFuori, (t, k) => ({ id: 'hookFuori', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, cam: v3([0.38, 1.66, -0.38], [0.4, 1.68, -0.36], io(k)), look: [0.9, 2.42, 0.12], fov: 42,
     tu: tu(t, CAB), ferito: fe(t, CAB, { headPitch: -0.15, headYaw: -0.65, ...parla('fe', t, 0.45) }), stringe: 1, coltello: COLT,
@@ -88,12 +89,18 @@ function sequenza() {
       tu: tu(t, 0, { pos: [P[0], 0, P[2]], yaw: lerp(0.05, PI / 2 - 0.25, gira), lean: 0.35 * sin(PI * ti), headPitch: 0.2, fear: 0.9, browUp: 0.8, mouth: 0.25, open: 1.1 }), stringe: 1,
       ferito: fe(t, 0, { lean: lerp(0.15, -0.1, ti), headPitch: -0.2, fear: 0.9, browUp: 0.9 }) }; });
   // («e lo ferma tra due piani»: la sua destra insanguinata preme 1, poi ALT; fuori: la cabina sale, si ferma di colpo, la lampadina muore, la luce rossa)
-  const premi1 = tFe + 0.15, premiAlt = w(3, 'ferma') + 0.02, salita = (t) => (t < premi1 + 0.1 ? 0 : t < premiAlt + 0.06 ? CAB * E.inQuad(prog(t, premi1 + 0.1, premiAlt + 0.06)) : CAB + 0.025 * Math.exp(-(t - premiAlt - 0.06) * 9) * sin((t - premiAlt - 0.06) * 40));
+  const premi1 = tFe + 0.22, premiAlt = w(3, 'ferma') + 0.02, salita = (t) => (M.CFG.cab0 || t < premi1 + 0.1 ? 0 : t < premiAlt + 0.06 ? CAB * E.inQuad(prog(t, premi1 + 0.1, premiAlt + 0.06)) : CAB + 0.025 * Math.exp(-(t - premiAlt - 0.06) * 9) * sin((t - premiAlt - 0.06) * 40));
   const muore = (t) => (t < premiAlt + 0.1 ? 1 : t < premiAlt + 0.55 ? (sin(t * 73) > 0.1 ? 0.9 : 0.15) : 0), rossa = (t) => io(prog(t, premiAlt + 0.65, premiAlt + 0.85));
-  sc(tFe, (t, k) => { const cy = salita(t), dito = t < premiAlt - 0.12 ? 1.11 : 0.83;
+  // il dito: la punta dell'indice sul «1» (il bottone si accende quando lo tocca), poi si stacca appena, scende e preme ALT
+  const P1 = [0.481, 0.988, -0.32], PA = [0.481, 0.88, -0.32], DD = [0.985, 0.123, 0.123], LD = M.CFG.ld ?? 0.175;
+  // per arrivare alla pulsantiera si è spostato verso il cancello e si sporge (seduto contro la parete di fondo il braccio non ci arrivava)
+  const FE_PULS = (cy) => ({ pos: [0.22, cy, -0.1], lean: 0.55, side: 0.2, sedile: 0.08 });
+  const ditoSu = (t, cy) => { const g = E.inOutCubic(prog(t, premiAlt - 0.26, premiAlt - 0.02)), p = v3(P1, PA, g), st = 0.035 * sin(PI * g);
+    return [p[0] - LD * DD[0] - st - 0.024, cy + p[1] - LD * DD[1], p[2] - LD * DD[2]]; };   // -0.024: misurato dalle viste, senza la punta entrava 2,4 cm nella piastra
+  sc(tFe, (t, k) => { const cy = salita(t);
     return { id: 'pulsanti', cabY: cy, lampadina: muore(t), emergenza: rossa(t), bottone: t > premi1 && t < premiAlt ? '1' : null, alt: t > premiAlt ? 1 : 0,
       cam: [0.28, cy + 1.32, -0.06], look: [0.46, cy + 1.0, -0.32], fov: 32, ambiente: 0.08, luceScale: 1, stringe: 1,
-      tu: tu(t, cy), ferito: fe(t, cy, { armL: { mondo: [0.31, cy + dito, -0.32], ditaM: [0.9, 0.1, 0.1], dorsoM: [0, 1, 0], gomitoM: [0.2, -0.8, 0.5], mano: 'indice', k: io(prog(t, tFe, tFe + 0.25)) }, lean: 0.25, side: 0.22, headYaw: -0.5 }) }; });
+      tu: tu(t, cy), ferito: fe(t, cy, { armL: { mondo: ditoSu(t, cy), ditaM: DD, dorsoM: [0, 1, 0], gomitoM: [0.2, -0.8, 0.5], mano: 'indice', k: io(prog(t, tFe - 0.08, tFe + 0.22)) }, ...FE_PULS(cy), headYaw: -0.5 }) }; });
   sc(tFe2, (t, k) => { const buio = prog(t, premiAlt + 1.25, premiAlt + 1.3), sh = Math.exp(-Math.max(0, t - premiAlt) * 6) * 0.02;
     return { id: 'ferma', cabY: salita(t), lampadina: muore(t), emergenza: rossa(t), alt: 1, luceScale: 1 - buio, cam: v3([1.25, 0.5, -1.95], [1.2, 0.46, -1.9], io(k)).map((c, i) => c + (i === 1 ? sh * sin(t * 60) : 0)), look: [0.0, 1.85, 0.0], fov: 46, ambiente: 0.07,
       tu: tu(t, salita(t), { headPitch: -0.1, fear: 0.9 }), ferito: fe(t, salita(t)), stringe: 1 }; });
@@ -133,16 +140,20 @@ function sequenza() {
     tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, medico: MED(t, { smile: 0.22, headPitch: 0.05, gazeY: -0.1, mouth: t > w(8, 'nome') - 0.1 && t < w(8, 'nome') + 0.45 ? 0.16 * Math.abs(sin((t - w(8, 'nome')) * 14)) : 0 }), torcia: TORCIA_GIU }));
   // --- 6. LOOP APERTO «Il ferito ti stringe il polso. «Gli guardi le mani.»»: la sua mano sul tuo polso, attraverso il cancello; la sua faccia che sussurra
   const tSu = w(9, 'gli') - 0.3, tGu = rf(9) + 0.25, tIm = r(11) - 0.3, tIm2 = w(11, 'e') - 0.25;
-  sc(tPo, (t, k) => ({ id: 'polso', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, cam: v3([-0.2, 2.06, -0.6], [-0.17, 2.04, -0.58], io(k)), look: [0.0, 1.9, -0.28], fov: 30,
-    tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, coltello: COLT, medico: MED(t), torcia: TORCIA_GIU }));
+  // (dall'alto, come guardi tu: la sua mano chiusa sul tuo polso, la tua mano sotto, il suo braccio che viene dal basso, le gocce sul legno;
+  //  la torcia del medico, da fuori, illumina proprio le due mani. Da vicino e di lato le dita sembravano salsicciotti su un palo)
+  sc(tPo, (t, k) => ({ id: 'polso', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, cam: M.CFG.pc ?? [0.7, 2.13, -0.74], look: M.CFG.pl ?? [0.0, 1.86, -0.3], fov: lerp(32, 27, io(k)),
+    tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, coltello: COLT, medico: MED(t), torcia: { verso: [0.0, 1.84, -0.3], dove: [0.12, 1.02, 0.28], forza: M.CFG.fp ?? 0.12 } }));
   sc(tSu, (t, k) => ({ id: 'sussurra', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, cam: v3([0.05, 2.15, -0.38], [0.07, 2.12, -0.34], io(k)), look: VOLTO_FE, fov: 28,
     tu: tu(t, CAB), ferito: fe(t, CAB, { headPitch: -0.25, headYaw: 0.4, gazeX: 0.5, gazeY: 0.3, fear: 0.9, ...parla('fe', t, 0.5) }), stringe: 1, coltello: COLT, medico: MED(t), torcia: TORCIA_GIU }));
   // --- 7. CORPO «Guanti di lattice.» / «Li usa un medico, per toccare una ferita. E li usa chi non vuole lasciare impronte.»
   const MANO_G = (t, a) => ({ mondo: [0.8, 2.06 + 0.02 * sin(t * 2), 0.32], ditaM: [-0.2, 0.9, 0.1], dorsoM: [0.9, 0.1, 0.2], gomitoM: [0, -0.7, 0.7], mano: a });
+  // (le dita col guanto si chiudono e si riaprono piano: prima saltavano da aperte a chiuse in un fotogramma)
   sc(tGu, (t, k) => { const fl = 0.5 + 0.5 * sin((t - tGu) * 4.2); return { id: 'guanti', cabY: CAB, emergenza: 1, lampadina: 0, cam: v3([0.62, 2.3, -0.12], [0.64, 2.28, -0.08], io(k)), look: [0.8, 2.05, 0.32], fov: 30, fascio: 0,
-    tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, medico: MED(t, { headPitch: 0.35, armR: { ...MANO_G(t, fl > 0.5 ? 'presa' : 'aperta') } }), torcia: { verso: [0.8, 2.02, 0.32], dove: [0.14, 1.0, 0.24], k: 0.22 } }; });
+    tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, medico: MED(t, { headPitch: 0.35, armR: { ...MANO_G(t, 'presa'), k: Math.min(0.999, E.inOutCubic(fl)), da: MANO_G(t, 'aperta') } }), torcia: { verso: [0.8, 2.02, 0.32], dove: [0.14, 1.0, 0.24], k: 0.22 } }; });
   const BARRA = { a: [0.6, CAB + 1.02, 0.25], b: [0.6, CAB + 0.86, 0.25] };
-  sc(tIm, (t, k, s) => { const g = io(prog(t, s.t0 + 0.4, s.t0 + 1.5)); return { id: 'impronte', cabY: CAB, emergenza: 1, lampadina: 0, cam: v3([0.22, 2.12, -0.28], [0.25, 2.1, -0.25], io(k)), look: [0.62, 1.96, 0.22], fov: 30,
+  sc(tIm, (t, k, s) => { const g = Math.min(0.999, io(prog(t, s.t0 + 0.4, s.t0 + 1.5))); return { id: 'impronte',   // < 1: a k = 1 il gomito saltava (scatto a 48,13 s)
+      cabY: CAB, emergenza: 1, lampadina: 0, cam: M.CFG.ic ? v3(M.CFG.ic[0], M.CFG.ic[1], io(k)) : v3([0.22, 2.12, -0.28], [0.25, 2.1, -0.25], io(k)), look: M.CFG.il ?? [0.62, 1.96, 0.22], fov: M.CFG.if ?? 30,
     tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, coltello: COLT, medico: MED(t, { armR: { sbarra: { a: BARRA.a, b: BARRA.b, r: 0.009 }, k: g, da: MANO_G(t, 'aperta') } }), torcia: TORCIA_GIU }; });
   sc(tIm2, (t, k) => ({ id: 'dilemma', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, soggettiva: 'testa', cam: v3([-0.13, 2.66, -0.16], [-0.09, 2.64, -0.14], io(k)), look: v3([0.5, 2.14, 0.12], [0.55, 2.2, 0.12], io(k)), fov: 66,
     tu: tu(t, CAB, { headYaw: 0.1, headPitch: 0.1 }), ferito: fe(t, CAB, { headYaw: -0.5 }), stringe: 1, coltello: COLT, medico: MED(t, { armR: { sbarra: { a: BARRA.a, b: BARRA.b, r: 0.009 } } }), torcia: TORCIA_GIU }));
@@ -151,7 +162,7 @@ function sequenza() {
   sc(tCarte, (t, k) => ({ id: 'carte', carte: 1, sfoca: 1, cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, soggettiva: 'testa', cam: [-0.09, 2.64, -0.14], look: [0.55, 2.2, 0.12], fov: 66,
     tu: tu(t, CAB), ferito: fe(t, CAB, { headYaw: -0.5 }), stringe: 1, coltello: COLT, medico: MED(t, { armR: { sbarra: { a: BARRA.a, b: BARRA.b, r: 0.009 } } }), torcia: TORCIA_GIU }));
   S.sort((a, b) => a.t0 - b.t0); S.forEach((s, i) => { s.t1 = i + 1 < S.length ? S[i + 1].t0 : END; });
-  return S.map((s) => ({ ...s, f: (t, k, ss) => ({ debugPos: DEBUG_POS, ...s.f(t, k, ss) }) }));
+  return S.map((s) => ({ ...s, f: (t, k, ss) => ({ debugPos: DEBUG_POS || !!M.CFG.pos, ...s.f(t, k, ss) }) }));
 }
 function shot(t) { let s = SEQ[0]; for (const x of SEQ) if (t >= x.t0) s = x; return s.f(t, clamp((t - s.t0) / Math.max(0.001, s.t1 - s.t0)), s); }
 
@@ -216,11 +227,13 @@ M.film({
     CHUNKS = chunks(WORDS); END = Number(M.CFG.duration || 75.6);
     await G.initGL({ exposure: 1.0 }); G.R.toneMapping = THREE.NoToneMapping;
     SC = gabbiaSet();
-    SEQ = sequenza(); window.TEMPI = SEQ.map((s) => [Math.round(s.t0 * 100) / 100, s.f(s.t0 + 0.01, 0, s).id]);
+    SEQ = sequenza(); window.TEMPI = SEQ.map((s) => [Math.round(s.t0 * 100) / 100, s.f(s.t0 + 0.01, 0, s).id]); TCF = window.TEMPI.find((x) => x[1] === 'carte')[0] + 0.6;
     // le carte
     const base = { cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1 };
-    IMG.cartaA = scatto(SC, { ...base, cam: [0.53, 2.3, 0.0], look: [0.8, 2.2, 0.2], fov: 34, tu: tu(0, CAB), ferito: fe(0, CAB), medico: me(0, { smile: 0.2, armR: { sbarra: { a: [0.6, CAB + 1.02, 0.25], b: [0.6, CAB + 0.86, 0.25], r: 0.009 } } }), torcia: { verso: [0.3, CAB + 0.25, 0.05], dove: [0.12, 1.02, 0.28] } }, 860, 1.3, 480);
-    IMG.cartaB = scatto(SC, { ...base, cam: [-0.05, 2.1, -0.3], look: [0.25, 1.45, 0.05], fov: 34, tu: tu(0, CAB), ferito: fe(0, CAB, { headPitch: -0.3, gazeY: 0.5, armL: { mondo: [0.36, CAB + 0.7, 0.0], dita: [0, 0, 1], mano: 'rilassata' } }), coltello: COLT }, 860, 1.4, 480);
+    // A: la sua faccia con gli occhiali dietro la grata e il guanto sulla sbarra (prima la camera era a 30 cm dal cappotto: solo bordeaux)
+    IMG.cartaA = scatto(SC, { ...base, cam: M.CFG.cac ?? [0.2, 2.42, -0.05], look: M.CFG.cal ?? [0.9, 2.36, 0.16], fov: M.CFG.caf ?? 30, tu: tu(0, CAB), ferito: fe(0, CAB), medico: me(0, { smile: 0.2, armR: { sbarra: { a: [0.6, CAB + 1.02, 0.25], b: [0.6, CAB + 0.86, 0.25], r: 0.009 } } }), torcia: { verso: [0.3, CAB + 0.25, 0.05], dove: [0.12, 1.02, 0.28] } }, 860, 1.3, 480);
+    // B: lui seduto che ti guarda dal basso, col coltello in mano (prima: la maglietta da vicino, una macchia rosa)
+    IMG.cartaB = scatto(SC, { ...base, cam: M.CFG.cbc ?? [-0.13, 2.55, -0.17], look: M.CFG.cbl ?? [0.25, 1.77, 0.03], fov: M.CFG.cbf ?? 34, tu: tu(0, CAB), ferito: fe(0, CAB, { headPitch: -0.3, gazeY: 0.5, armL: { mondo: [0.36, CAB + 0.7, 0.0], dita: [0, 0, 1], mano: 'rilassata' } }), coltello: COLT }, 860, 1.4, 480);
     IMG.cartaC = scatto(SC, { ...base, cam: [0.03, 13.6, 0.93], look: [0, 0, 0.92], fov: 44, roll: 0.2, tu: tu(0, CAB), ferito: fe(0, CAB), medico: me(0, { pos: SC.discesa(7).slice(0, 3), yaw: SC.discesa(7)[3] }), torcia: { verso: [0, 3, 0.9], dove: [0.12, 1.1, 0.3] } }, 860, 1.6, 480);
   },
   draw(ctx, u, t) {
@@ -231,7 +244,10 @@ M.film({
       M.CFG.viste.forEach((v, i) => { const c0 = v.centro || o.look, oo = { ...o, look: c0, cam: [c0[0] + v.dir[0] * v.dist, c0[1] + v.dir[1] * v.dist, c0[2] + v.dir[2] * v.dist], fov: v.fov || 30, ambiente: 0.8, fronte: 0.45, roll: 0 };
         ctx.save(); ctx.translate((i % 2) * W / 2, Math.floor(i / 2) * H / 2); ctx.beginPath(); ctx.rect(0, 0, W / 2, H / 2); ctx.clip(); ctx.scale(0.5, 0.5); G.renderSet(ctx, SC, t, u, oo); ctx.restore(); });
       ctx.fillStyle = '#ff0'; ctx.font = '700 26px Display'; ctx.fillText(`${o.id}  t=${t.toFixed(2)}`, 14, 34); return; }
-    G.renderSet(ctx, SC, t, u, o);
+    if (o.carte && !M.CFG.carte3d) {
+      if (!FONDO) { const c = document.createElement('canvas'); c.width = G.R.domElement.width; c.height = G.R.domElement.height; G.renderSet(c.getContext('2d'), SC, TCF, M.U(TCF), shot(TCF)); FONDO = c; }
+      ctx.drawImage(FONDO, 0, 0);
+    } else G.renderSet(ctx, SC, t, u, o);
     // l'inizio sale dal nero
     if (t < 0.5) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 0.5})`; ctx.fillRect(0, 0, W, H); }
     if (o.sfoca) { ctx.fillStyle = `rgba(4,6,10,${0.72 * o.sfoca})`; ctx.fillRect(0, 0, W, H); }

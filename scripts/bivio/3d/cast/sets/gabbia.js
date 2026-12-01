@@ -54,7 +54,7 @@ export function gabbiaSet() {
     for (let k = 0; k < n; k++) { const p = a.clone().lerp(b, (k + 0.5) / n); tra(amb, V(p.x, p.y - 0.93, p.z), V(p.x, p.y - 0.02, p.z), 0.007, 0.007, ferro); } } };
   const scacchi = mat(0xffffff, { map: tex(256, 256, (c, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#1C1B1A' : '#D9D3C4'; c.fillRect(i * 64, j * 64, 64, 64); }
     const q = rnd(31); for (let i = 0; i < 500; i++) { c.strokeStyle = `rgba(${q() < 0.5 ? '255,255,255' : '0,0,0'},${q(0.04, 0.12)})`; c.lineWidth = q(0.5, 1.5); c.beginPath(); const x0 = q() * w, y0 = q() * h; c.moveTo(x0, y0); c.lineTo(x0 + q(-30, 30), y0 + q(-30, 30)); c.stroke(); } }, [X0 * 2 / 1.2, Z0 * 2 / 1.2]) });
-  const pav = add(amb, new THREE.PlaneGeometry(2 * X0, 2 * Z0), scacchi, V(0, 0, 0)); pav.rotation.x = -PI / 2;
+  const pav = add(amb, new THREE.PlaneGeometry(2 * X0, 2 * Z0), scacchi, V(0, 0, 0)); pav.rotation.x = -PI / 2; scacchi.polygonOffset = true; scacchi.polygonOffsetFactor = 2; scacchi.polygonOffsetUnits = 4;   // col pavimento della cabina al pianterreno (stessa quota) sfarfallava
   for (let f = 0; f <= 4; f++) { const y = f * FH;
     if (f > 0) { add(amb, new THREE.BoxGeometry(2 * X0, 0.16, LZ), pietra, V(0, y - 0.08, -(WZ + LZ / 2)));                  // il pianerottolo del piano
       add(amb, new THREE.BoxGeometry(2 * WX, 0.16, WZ - SZ), pietra, V(0, y - 0.08, -(SZ + (WZ - SZ) / 2))); }               // il pezzo davanti al cancello dell'ascensore
@@ -173,8 +173,11 @@ export function gabbiaSet() {
   add(torcia, new THREE.CylinderGeometry(0.017, 0.017, 0.17, 16), gomma, V(0, 0, -0.06)).rotation.x = PI / 2;          // il manico lungo -z (la luce esce verso +z)
   add(torcia, new THREE.CylinderGeometry(0.027, 0.019, 0.05, 18), gomma, V(0, 0, 0.045)).rotation.x = PI / 2;
   const lente = add(torcia, new THREE.CircleGeometry(0.024, 20), basic('#FFF6E0'), V(0, 0, 0.0705));
-  const fascioM = new THREE.MeshBasicMaterial({ color: '#FFE9C2', transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    alphaMap: tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9a9a9a'); g.addColorStop(0.05, '#ffffff'); g.addColorStop(0.45, '#606060'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, w, h); }) });
+  // il fascio nella polvere: più chiaro dove lo guardi di fronte, sfuma sui bordi (con un colore piatto i bordi del cono erano una tendina netta)
+  const fascioM = new THREE.ShaderMaterial({ uniforms: { colore: { value: new THREE.Color('#FFE9C2') }, opacity: { value: 0.05 }, mappa: { value: tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9a9a9a'); g.addColorStop(0.05, '#ffffff'); g.addColorStop(0.45, '#606060'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, w, h); }) } },
+    vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vP; void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vP = mv.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 colore; uniform float opacity; uniform sampler2D mappa; varying vec2 vUv; varying vec3 vN; varying vec3 vP; void main() { float f = abs(dot(normalize(vN), normalize(-vP))); gl_FragColor = vec4(colore, opacity * texture2D(mappa, vUv).g * f * f * 1.6); gl_FragColor = linearToOutputTexel(gl_FragColor); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const fascio = add(torcia, new THREE.CylinderGeometry(0.03, 1.05, 4.2, 28, 1, true), fascioM, V(0, 0, 0.07 + 2.1)); fascio.rotation.x = -PI / 2;
   const LT = new THREE.SpotLight('#FFE7C4', 0, 16, 0.34, 0.55, 1.2); LT.castShadow = true; LT.shadow.mapSize.set(1024, 1024); LT.shadow.camera.near = 0.08; LT.shadow.bias = -0.0015; LT.position.set(0, 0, 0.07); torcia.add(LT); LT.target.position.set(0, 0, 3); torcia.add(LT.target);
   const aloneT = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone(), color: '#FFE2B0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); aloneT.position.set(0, 0, 0.08); aloneT.scale.set(0.22, 0.22, 1); torcia.add(aloneT);
@@ -234,7 +237,8 @@ export function gabbiaSet() {
         const pa = tp.clone().addScaledVector(dir, -0.03), pb = tp.clone().addScaledVector(dir, -0.12);
         me = { ...me, armL: { ...(me.armL || {}), sbarra: { a: [pa.x, pa.y, pa.z], b: [pb.x, pb.y, pb.z], r: 0.018 } } }; }
       torcia.updateMatrixWorld(true); const _tl = V(0, 0, 0.07).applyMatrix4(torcia.matrixWorld), _td = V(0, 0, 1).transformDirection(torcia.matrixWorld), davanti = cam.position.clone().sub(_tl).normalize().dot(_td);
-      LT.intensity = 34 * tk; fascio.visible = tk > 0.02; fascioM.opacity = 0.045 * tk * (o.fascio ?? 1); aloneT.visible = tk > 0.02 && davanti > 0.4; aloneT.material.opacity = M.clamp((davanti - 0.4) / 0.4); lente.material.color.set(tk > 0.02 ? '#FFF6E0' : '#3A3A3A');
+      const _cl = torcia.worldToLocal(cam.position.clone()), _rz = 0.03 + 1.02 * M.clamp((_cl.z - 0.07) / 4.2), _fuori = _cl.z < 0.07 ? 1 : M.E.inOutCubic(M.clamp((Math.hypot(_cl.x, _cl.y) - _rz - 0.05) / 0.6));
+      LT.intensity = 34 * tk * (o.torcia?.forza ?? 1); fascio.visible = tk > 0.02 && _fuori > 0.01; fascioM.uniforms.opacity.value = 0.045 * tk * (o.fascio ?? 1) * _fuori; aloneT.visible = tk > 0.02 && davanti > 0.4; aloneT.material.opacity = M.clamp((davanti - 0.4) / 0.4); lente.material.color.set(tk > 0.02 ? '#FFF6E0' : '#3A3A3A');
       q(ME, me);
       // le gocce, la goccia che cade, lo schizzo
       gocce.visible = (o.sangue || 0) > 0.01; sgM.opacity = 0.9 * M.clamp(o.sangue || 0);
