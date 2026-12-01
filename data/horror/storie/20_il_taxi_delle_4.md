@@ -448,3 +448,5 @@ peggiore.», «Il biondo prova a sdrammatizzare.», «Ti cade il telefono. Ti ch
 (il 112 si vede sul telefono), «Poi prende anche quelli dei tuoi amici.», «Ma il tuo polso non lo lascia.», «Poi fa un cenno al tassista.»,
 «Alle 5 e 47 il taxi esce dall'autostrada.», «Strada sterrata. Niente lampioni. Niente case.», la spiegazione della C (la carta «Scegli tu»
 resta). Dal prossimo episodio: testi da circa 1 minuto (scelta dell'utente).
+Il 1/12: «aggiungi solo la frase “il biondo per sdrammatizzare dice”». Prima del like Luc dice «Il biondo, per sdrammatizzare, dice:»
+(frase nuova, 0,15 crediti), che entra a 49,6 s del film; rifatti i fotogrammi 1485-1573 coi sottotitoli nuovi. Versione corta: 1:36.
