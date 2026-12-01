@@ -1,0 +1,17 @@
+[
+ {
+  "file": "utente/audio_horror_dexter.webm",
+  "da": 1.8,
+  "ripeti": false,
+  "filtri": "highpass=f=70,bass=g=-4:f=160:w=0.8",
+  "lufs": -39,
+  "nota": "l'audio scelto dall'utente per «Il testimone» (Dropbox: /Shorts/audio horror di dexter.webm), solo sulla macchina; qui a livello fisso (le salite a pezzi di 6 s erano tarate sugli episodi)"
+ },
+ {
+  "file": "archi_tensione.mp3",
+  "da": 0,
+  "filtri": "highpass=f=120,bass=g=-6:f=200:w=0.8",
+  "lufs": -42,
+  "nota": "gli archi in tensione sotto l'audio dell'utente, come nell'episodio 1 (qui a livello fisso: i punti in cui salgono si mettono dopo la voce vera)"
+ }
+]

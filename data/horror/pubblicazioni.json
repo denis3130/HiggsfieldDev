@@ -128,6 +128,24 @@
    "copione": "data/horror/il_testimone/ep5/episodio.json",
    "voce": "Prima consegna: Luc a onde (2,7 crediti) con «Cosa fai?», la C e «Scrivilo nei commenti» riprese dalle registrazioni dell'episodio 2; saldo 553,35 (atteso 558,30: 4,95 crediti in meno che non vengono dal mio lavoro). Poi l'utente ha sentito che la voce della C era diversa e l'ha scelta per tutto: tutto l'episodio riletto a frasi intere in una richiesta sola (job 6bfca08c-21d7-4c15-a044-86b1a828f1d7, 3,15 crediti, saldo 550,20) e messo nel video con rimetti_voce.py (data/horror/il_testimone/ep5/voce_frasi_intere.json).",
    "stato": "RICONSEGNATO il 1/12 alle 00:59 (ora italiana) come «definitivo, voce nuova» (1 min 56 s, -14,8 LUFS, picco -3,0 dB): stesso video, voce rifatta a frasi intere («cambiami totalmente la voce nel video con quella della fine quando parla della c», «ok vai, anche per i prossimi»). | Prima: CONSEGNATO il 1/12 alle 00:04 (ora italiana) come un solo video «definitivo» (1 min 56 s, 3481 fotogrammi, -14,7 LUFS, picco -1,9 dB) con titolo e didascalia. Unico cambio rispetto al copione: lui scende senza la cassetta degli attrezzi (è già sul banco dall'episodio 4) e la apre lì. Prima della consegna, dal controllo degli scatti sul render: la mano che prende il coltello in due tempi (sopra il braccio di Elena), la foto alzata senza rigirarsi, i piedi sotto la porta che se ne vanno sbiadendo e la luce della sera che resta fino allo spegnimento, un fotogramma sbagliato della porta sostituito. In attesa del giudizio dell'utente e poi del voto."
+  },
+  {
+   "storia": "14_la_gabbia",
+   "episodio": 1,
+   "titolo_episodio": "La gabbia",
+   "ramo": "video a sé, tema scelto da me («crea un video da 1.15m spettacolare seguendo lo schema e con un tema a tua scelta», 1/12)",
+   "titolo": "Bloccato in ascensore con un ferito armato. Fuori, un medico coi guanti. A chi credi? #shorts",
+   "didascalia": "Uno dei due mente… 🩸\n\n#shorts #horror #thriller #storiehorror #horroritalia #suspense #paura #animazione3d",
+   "bivio": {
+    "A": "Apri la gabbia al medico",
+    "B": "Resti chiuso col ferito… e col suo coltello",
+    "C": "A vostra scelta"
+   },
+   "durata_s": 75.6,
+   "film": "scripts/bivio/3d/gabbia",
+   "copione": "data/horror/la_gabbia/ep1/episodio.json",
+   "voce": "Luc a frasi intere, tutto l'episodio in una richiesta sola, finale compreso (preventivo 2,55 crediti). Saldo dopo: 547,50 invece dei 547,65 attesi (0,15 crediti più del preventivo); l'elenco dei movimenti non si carica (errore dello strumento).",
+   "stato": "IN RENDER (1/12 sera)."
   }
  ]
 }

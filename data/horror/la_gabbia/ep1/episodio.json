@@ -1,0 +1,124 @@
+{
+ "storia": "La gabbia",
+ "episodio": 1,
+ "titolo": "La gabbia",
+ "schema": "8 parti (hook, introduzione, corpo, loop aperto, corpo, loop aperto, corpo, chiamata all'azione)",
+ "richiesta": "1/12, l'utente: «ok crea un video da 1.15m spettacolare seguendo lo schema e con un tema a tua scelta»",
+ "bivio": {
+  "A": "Apri la gabbia al medico",
+  "B": "Resti chiuso col ferito e col suo coltello",
+  "C": "A vostra scelta"
+ },
+ "carte": {
+  "A": [
+   "APRI",
+   "AL MEDICO"
+  ],
+  "B": [
+   "RESTI",
+   "CHIUSO"
+  ],
+  "C": [
+   "A VOSTRA",
+   "SCELTA"
+  ]
+ },
+ "stato": "Tema scelto da me su richiesta dell'utente; voce di Luc a frasi intere, tutto in una richiesta.",
+ "righe": [
+  {
+   "id": "r1",
+   "parte": "hook",
+   "voce": "«Non gli apra», sussurra l'uomo che sanguina. «È stato lui.»",
+   "pausa": 0.6
+  },
+  {
+   "id": "r2",
+   "parte": "introduzione",
+   "voce": "Due di notte. Al pianterreno chiami l'ascensore.",
+   "pausa": 0.2
+  },
+  {
+   "id": "r3",
+   "parte": "introduzione",
+   "voce": "Arriva con dentro un uomo ferito. Ti tira dentro… e lo ferma tra due piani.",
+   "pausa": 0.3
+  },
+  {
+   "id": "r4",
+   "parte": "introduzione",
+   "voce": "Il telefono non prende.",
+   "pausa": 0.3
+  },
+  {
+   "id": "r5",
+   "parte": "corpo",
+   "voce": "Ha un coltello. «L'ho tolto a lui», dice.",
+   "pausa": 0.7
+  },
+  {
+   "id": "r6",
+   "parte": "loop aperto",
+   "voce": "Poi, sulle scale, qualcuno scende. Piano.",
+   "pausa": 1.2
+  },
+  {
+   "id": "r7",
+   "parte": "corpo",
+   "voce": "«Buonasera. Sono il medico del terzo piano. Mi apra, sta morendo.»",
+   "pausa": 0.2
+  },
+  {
+   "id": "r8",
+   "parte": "corpo",
+   "voce": "È calmo. E sa il tuo nome.",
+   "pausa": 0.4
+  },
+  {
+   "id": "r9",
+   "parte": "loop aperto",
+   "voce": "Il ferito ti stringe il polso. «Gli guardi le mani.»",
+   "pausa": 0.9
+  },
+  {
+   "id": "r10",
+   "parte": "corpo",
+   "voce": "Guanti di lattice.",
+   "pausa": 0.2
+  },
+  {
+   "id": "r11",
+   "parte": "corpo",
+   "voce": "Li usa un medico, per toccare una ferita. E li usa chi non vuole lasciare impronte.",
+   "pausa": 0.6
+  },
+  {
+   "id": "r12",
+   "parte": "chiamata all'azione",
+   "voce": "Cosa fai?",
+   "pausa": 0.1
+  },
+  {
+   "id": "r13",
+   "parte": "chiamata all'azione",
+   "voce": "La A: apri la gabbia al medico.",
+   "pausa": 0.1
+  },
+  {
+   "id": "r14",
+   "parte": "chiamata all'azione",
+   "voce": "Oppure la B: resti chiuso col ferito… e col suo coltello.",
+   "pausa": 0.1
+  },
+  {
+   "id": "r15",
+   "parte": "chiamata all'azione",
+   "voce": "Oppure la C: decidete voi. Vale solo se il vostro commento supera i like delle altre due.",
+   "pausa": 0.1
+  },
+  {
+   "id": "r16",
+   "parte": "chiamata all'azione",
+   "voce": "Scrivilo nei commenti, e seguimi per vedere come continua."
+  }
+ ]
+}

@@ -782,6 +782,42 @@ film in `ep5/film.js` (31 inquadrature, 116 s), mix in `ep5/mix.py`. Voce di Luc
   vecchia tenuta) e `USCITA=vo_liscia.wav`: tutte le frasi entrano al loro posto alla velocità naturale. La vecchia voce resta in `ep5/audio/vo_onde.wav`.
   Whisper sul file intero sentiva «Oppure E la B / E la C»: rifatto sul pezzo da solo, è «Oppure la B», nessuna parola in più.
 
+## «La gabbia» (1/12): video a sé da 1:15, tema scelto da me («crea un video da 1.15m spettacolare seguendo lo schema e con un tema a tua scelta»)
+
+La storia è in `data/horror/storie/14_la_gabbia.md`, il copione in `data/horror/la_gabbia/ep1/episodio.json`, il film in `gabbia/` (`film.js`, `mix.py`).
+Voce di Luc a frasi intere, tutta in una richiesta (2,55 crediti, 68 s; con le pause 75,6 s).
+
+- **Il set** `cast/sets/gabbia.js`:
+  - la tromba delle scale dell'episodio 2 col pozzo allargato (WX 0,62) per il vano dell'ascensore;
+  - il vano è chiuso da sbarre verticali: una texture di sole righe con `alphaTest`, quindi niente geometria e fa ombra;
+  - ogni piano ha il suo cancello a grata, che si apre verso il pianerottolo;
+  - la cabina è una gabbia a rombi (una texture col rombo per piastrella, `alphaMap` + `alphaTest`, `side: DoubleSide`: three.js le usa anche per le ombre, così la grata disegna i rombi sui muri e sulle facce);
+  - il cancello a pantografo è la stessa grata su un piano che si stringe: le losanghe si schiacciano da sole;
+  - la pulsantiera d'ottone ha i bottoni accesi, la lampadina e la lampada rossa usano la stessa luce che fa ombra (cambia colore e posto);
+  - i cavi, il pavimento a scacchi del pianterreno, la luce a tempo delle scale, la porta socchiusa del medico al terzo piano;
+  - la torcia ha uno `SpotLight` con l'ombra, il cono di luce additivo e la polvere che brilla solo dentro il fascio.
+- **I personaggi** in `adulti.js` (`tuGabbia`, `ferito`, `medico`) sono i corpi modellati del testimone e dell'ispettore ridipinti a zone (`ridipingiZone`):
+  - la maglietta e i jeans del corpo «testimone» sono una texture sola: si distinguono dal colore, perché i pixel bluastri sono i jeans;
+  - la macchia di sangue si disegna nella texture: il davanti della maglietta è u 0…0,33, il fianco destro sta a u bassi;
+  - i guanti di lattice sono azzurri (nitrile): bianchi, nella luce rossa sembravano pelle.
+  - Scheda: «La gabbia - scheda dei personaggi.jpg» (dalla prova `prova_gabbia/`).
+- **Trovato sui provini e corretto**:
+  - **Camere dentro i corpi**: le camere davano fotogrammi neri perché finivano dentro i corpi (i vestiti sono a due facce). Con `debugPos` si leggono le teste vere e le camere si mirano lì.
+  - **Soggettive**: `soggettiva: 1` nasconde tutto te stesso, `soggettiva: 'testa'` solo la testa, così si vedono le tue mani col telefono e il polso tenuto.
+  - **Bagliore della torcia**: copriva le facce. Ora si vede solo se la camera sta davanti alla lente, e nelle inquadrature vicine la torcia è più debole (`torcia.k`) e senza cono (`fascio: 0`).
+  - **La mano del ferito**: per arrivare al tuo polso usa la sinistra, quella dal tuo lato; la pulsantiera è stata abbassata perché ci arrivi da seduto.
+  - **Il coltello**: è stato alzato davanti al petto, perché dietro il ginocchio non si vedeva.
+- **Il render è lento** (circa 3,4 s a fotogramma: 2268 fotogrammi, poco più di 2 ore):
+  - unire i pezzi fermi delle scale in poche mesh (`mergeGeometries`) non serve: va alla stessa velocità, e in più si perde il taglio degli oggetti fuori inquadratura;
+  - il limite è il processore: un solo Chrome con SwiftShader usa già tutti i core, quindi con 1 o 3 worker il ritmo è lo stesso;
+  - misurato su una pagina sola (si mette `window.__SC = SC` nel film per poter spegnere le cose da fuori): il bagliore costa circa 0,75 s a fotogramma, le due luci con l'ombra (lampadina e torcia) circa 1 s, le luci fisse delle scale da 0,6 a 0,9 s;
+  - per andare più veloci bisognerebbe togliere qualcosa che si vede: qui si è tenuto tutto, e il render si fa partire subito, lavorando ad altro nel frattempo.
+- **Suoni**:
+  - nuovi, tutti CC0: `guanti_snap`, `torcia_click`, `cancello_ascensore`;
+  - l'ascensore viene da «Creepy old elevator 2»: il motore da 1 a 26 s, il colpo della fermata a 26,75 s;
+  - l'ambiente `amb_slow` va tenuto basso (0,12): a 0,55 arrivava a -20 LUFS, quanto la voce;
+  - la musica è quella dell'utente, a livello fisso (le salite a pezzi di 6 s erano tarate sugli episodi).
+
 ## Musica di sottofondo (25/11): «manca solo la musica horror di sottofondo»
 
 - La musica la sceglie l'utente. Se non ne manda una sua, gli si propongono tre brani veri e gratuiti (CC0), montati sotto lo stesso pezzo
