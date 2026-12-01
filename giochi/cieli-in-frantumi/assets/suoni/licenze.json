@@ -1,0 +1,79 @@
+{
+ "colpo": {
+  "titolo": "28.wav",
+  "autore": "adcbicycle",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/adcbicycle/sounds/13880",
+  "originale": "colpo.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "tonfo": {
+  "titolo": "Body fall_01.wav",
+  "autore": "deleted_user_2104797",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/deleted_user_2104797/sounds/346695",
+  "nota": "ritaglio da 0,5 a 1,4 s",
+  "originale": "tonfo.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "vetro": {
+  "titolo": "ZXAudiocraft - Glass - Break 017.wav",
+  "autore": "zxaudiocraft",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/zxaudiocraft/sounds/521340",
+  "nota": "le schegge che cadono; da 1,55 s i vetri sotto le scarpe (episodio 2 «Interno 11», 27/11)",
+  "originale": "vetro_schegge.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "tuono": {
+  "titolo": "Thunder",
+  "autore": "Fission9",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/Fission9/sounds/465314",
+  "nota": "il colpo forte parte a 0,78 s, picco a 1,81 s",
+  "originale": "tuono.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "vento": {
+  "titolo": "Wind gust",
+  "autore": "wintuh",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/wintuh/sounds/471854",
+  "nota": "episodio 2 de «Il testimone», 26/11; trovato con cerca_suoni.py su Openverse, filtro CC0",
+  "originale": "vento.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "scossa": {
+  "titolo": "Civilian Stun Gun 1/2 second zap",
+  "autore": "AnthonyChan0",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/AnthonyChan0/sounds/265247",
+  "originale": "taser.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "riser": {
+  "titolo": "Metallic Horror Riser FX.wav",
+  "autore": "eldiariosonoro_",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/eldiariosonoro_/sounds/545798",
+  "originale": "riser.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "stoffa": {
+  "titolo": "Jacket/Cloth Rustle 4",
+  "autore": "brandondelehoy",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/brandondelehoy/sounds/494788",
+  "originale": "stoffa.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ },
+ "parata": {
+  "titolo": "Metal Rail Strike",
+  "autore": "alegemaate",
+  "licenza": "CC0 1.0",
+  "pagina": "https://freesound.org/people/alegemaate/sounds/364686",
+  "nota": "il primo colpo (0,6 s) (episodio 2 de «Il testimone», 26/11; trovato con cerca_suoni.py su Openverse, filtro CC0)",
+  "originale": "ringhiera.mp3",
+  "modifiche": "tagliato, sfumato in uscita, mono, volume normalizzato"
+ }
+}

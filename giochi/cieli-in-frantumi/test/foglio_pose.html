@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Foglio pose</title>
+<style>body{margin:0;background:#888}canvas{display:block}</style>
+<script type="module">
+import { THREE } from '../js/stile.js';
+import { Figura, ROSTER, applicaPosa } from '../js/lottatori.js';
+import { POSE } from '../js/pose.js';
+const q = new URLSearchParams(location.search);
+const modo = q.get('modo') || 'cast', chi = q.get('chi') || 'arden';
+const W = 1600, H = 900; const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+r.setClearColor(0x9aa7b8);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff, 0x556070, 1.3)); const sole = new THREE.DirectionalLight(0xffffff, 2.2); sole.position.set(3, 5, 6); s.add(sole);
+const t0 = performance.now(); const figs = [];
+if (modo === 'cast') {
+  ROSTER.forEach((d, i) => { const f = new Figura(d.id, +(q.get('pal')||0)); f.radice.position.x = (i - 2.5) * 1.25; f.radice.rotation.y = q.get('ry') ? +q.get('ry') : 0.5; applicaPosa(f, POSE[q.get('posa') || 'guardia']); s.add(f.radice); figs.push(f); });
+} else {
+  const nomi = Object.keys(POSE).filter(n => n !== 'riposo'); const cols = 9;
+  nomi.forEach((n, i) => { const f = new Figura(chi, 0); f.radice.position.set((i % cols - (cols - 1) / 2) * 1.6, -Math.floor(i / cols) * 2.6, 0); f.radice.rotation.y = q.get('ry') ? +q.get('ry') : 1.0; applicaPosa(f, POSE[n]); s.add(f.radice); figs.push(f); });
+}
+const dt = performance.now() - t0;
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+if (modo === 'cast') { cam.position.set(0, 1.4, 11); cam.lookAt(0, 1.0, 0); } else { cam.position.set(0, -1.6, 21); cam.lookAt(0, -1.6, 0); }
+r.render(s, cam);
+let tri = 0; figs.forEach(f => tri += f.corpo.geometry.index.count / 3);
+document.title = 'ok ' + Math.round(dt) + 'ms tri/fig=' + Math.round(tri / figs.length);
+</script>

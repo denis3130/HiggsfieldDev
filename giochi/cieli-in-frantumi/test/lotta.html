@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>prova lotta</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#lampo-schermo{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff}#linee-velocita{display:none}</style>
+<div id="lampo-schermo"></div><div id="linee-velocita"></div>
+<script type="module">
+import { THREE } from '../js/stile.js';
+import { Lotta } from '../js/lotta.js';
+import { Effetti } from '../js/fx.js';
+import { Regia } from '../js/camera.js';
+import { Computer } from '../js/ia.js';
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x8fb8e8);
+s.add(new THREE.HemisphereLight(0xffffff, 0x7a6a5a, 1.2)); const sole = new THREE.DirectionalLight(0xfff2dd, 2.0); sole.position.set(4, 8, 6); s.add(sole);
+const suolo = new THREE.Mesh(new THREE.PlaneGeometry(80, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xc9b48f })); s.add(suolo);
+const muro = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), new THREE.MeshLambertMaterial({ color: 0x9fb0c8 })); muro.position.set(0, 10, -8); s.add(muro);
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 300);
+const fx = new Effetti(s), regia = new Regia(cam);
+const log = []; const ui = { hud: { mostra() {}, squadre() {}, aggiorna() {}, cambio: (l, id) => log.push('cambio ' + l + ' ' + id), lode: (l, p) => log.push('lode ' + l + ' ' + p) }, banner: (t) => { log.push('banner ' + t); return Promise.resolve(); }, nomeSuper: (l, n) => log.push('super ' + l + ' ' + n) };
+const arena = { impatto: (x, y) => log.push('impatto ' + x.toFixed(1) + ',' + y.toFixed(1)) };
+const squadre = { p1: [{ id: 'arden', aiuto: 'sfera', colore: 0 }, { id: 'mira', aiuto: 'carica', colore: 0 }, { id: 'brakk', aiuto: 'pilastro', colore: 0 }], p2: [{ id: 'vex', aiuto: 'sfera', colore: 0 }, { id: 'nadia', aiuto: 'carica', colore: 0 }, { id: 'lio', aiuto: 'pilastro', colore: 0 }] };
+const L = new Lotta({ scena: s, fx, regia, ui, audio: null, arena, squadre, modo: 'cpu' });
+const ia1 = new Computer(0.7, 3), ia2 = new Computer(0.6, 99);
+const stati = {}; let n = 0;
+window.salta = (k) => { for (let i = 0; i < k && !L.fine; i++) { L.passo(ia1.leggi(L, 1), ia2.leggi(L, 2)); n++; for (const sq of L.lati) { const f = L.attivo(sq.lato); stati[f.stato] = (stati[f.stato] || 0) + 1; } regia.aggiorna(1 / 60, L.attivo(1), L.attivo(2)); fx.aggiorna(1 / 60); L.aggiornaGrafica(1 / 60); }
+  r.render(s, cam); const v = L.lati.map(sq => sq.membri.map(m => Math.round(m.vita)).join('/')).join(' | ');
+  return { n, fase: L.fase, timer: L.timer, vite: v, attivi: [L.attivo(1).stato, L.attivo(2).stato], barra: L.lati.map(s => Math.round(s.barra)), combo: L.statistiche.combo, fine: L.fine, log: log.slice(-12), stati }; };
+window.finoA = (cond, max = 20000) => { const c = new Function("L", "return " + cond); let i = 0; while (!c(L) && i < max && !L.fine) { L.passo(ia1.leggi(L, 1), ia2.leggi(L, 2)); n++; regia.aggiorna(1 / 60, L.attivo(1), L.attivo(2)); fx.aggiorna(1 / 60); L.aggiornaGrafica(1 / 60); i++; } return window.salta(0); };
+window.__L = L; window.__ia = [ia1, ia2]; document.title = "ok";
+</script>

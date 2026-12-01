@@ -1,0 +1,132 @@
+// Avvio e giro principale: titolo → menu → scelta squadre → arena → VS → lotta → risultati.
+import { THREE } from './stile.js';
+import { ROSTER, ritratti } from './lottatori.js';
+import { POSE } from './pose.js';
+import { Lotta } from './lotta.js';
+import { Effetti } from './fx.js';
+import { Regia } from './camera.js';
+import { Comandi } from './input.js';
+import { Computer } from './ia.js';
+import { Audio } from './audio.js';
+import { UI } from './ui.js';
+import { ARENE, creaArena, miniatura } from './arene.js';
+
+const q = new URLSearchParams(location.search);
+const BOT = q.has('bot'), VELOCE = Math.max(1, +(q.get('veloce') || 1));
+const G = (window.__gioco = { fase: 'avvio', fotogrammi: 0, errori: [], eventi: [], fps: 0, ms: 0 });
+addEventListener('error', (e) => G.errori.push(String(e.message)));
+addEventListener('unhandledrejection', (e) => G.errori.push(String(e.reason?.message ?? e.reason)));
+
+// ---------- grafica ----------
+const box = document.getElementById('gioco');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+box.appendChild(renderer.domElement);
+const scena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 600);
+function adatta() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 1.5 ? 46 : 40; camera.updateProjectionMatrix(); }
+addEventListener('resize', adatta); adatta();
+const fx = new Effetti(scena), regia = new Regia(camera), comandi = new Comandi(), audio = new Audio();
+
+let arena = null, lotta = null;
+function montaArena(id) {
+  if (arena) { scena.remove(arena.gruppo); arena.dispose?.(); }
+  arena = creaArena(id); scena.add(arena.gruppo); scena.fog = arena.nebbia ?? null; scena.background = arena.sfondo ?? null;
+}
+
+// ---------- giro di disegno (sempre attivo: dietro ai menu gira l'arena) ----------
+let ultimo = performance.now(), acc = 0, tempo = 0, inPausa = false, finita = null;
+const ins = { vuoto: { sx: 0, su: false, giu: false, premuti: new Set(), tenuti: new Set() } };
+let ia1 = null, ia2 = null, modoLotta = null;
+const medie = [];
+function fotogramma(ora) {
+  requestAnimationFrame(fotogramma);
+  let dt = Math.min(0.1, (ora - ultimo) / 1000); ultimo = ora; tempo += dt;
+  medie.push(dt); if (medie.length > 60) medie.shift(); G.fps = Math.round(60 / Math.max(1e-3, medie.reduce((a, b) => a + b, 0) / medie.length) / 60 * 1) ; G.fps = Math.round(1 / (medie.reduce((a, b) => a + b, 0) / medie.length));
+  const t0 = performance.now();
+  if (lotta && !inPausa) {
+    acc += dt * VELOCE; let passi = 0;
+    while (acc >= 1 / 60 && passi < 4 * VELOCE) {
+      acc -= 1 / 60; passi++;
+      const i1 = ia1 ? ia1.leggi(lotta, 1) : comandi.leggi(1);
+      const i2 = modoLotta === 'due' ? comandi.leggi(2) : ia2 ? ia2.leggi(lotta, 2) : ins.vuoto;
+      if (i1.premuti.has('P') || i2.premuti.has('P')) { pausa(); break; }
+      lotta.passo(i1, i2); G.fotogrammi++;
+      if (lotta.fine && !finita) { finita = lotta.fine; }
+    }
+    if (acc > 0.2) acc = 0;
+    const a = lotta.attivo(1), b = lotta.attivo(2);
+    regia.aggiorna(dt, a, b);
+    lotta.aggiornaGrafica(dt);
+    UI.hud.aggiorna(lotta.statoHud());
+    comandi.aggiornaTocco(lotta.lati[0].barra);
+    G.fase = lotta.fase; G.vite = lotta.lati.map((s) => s.membri.map((m) => Math.round(m.vita))); G.timer = lotta.timer; G.combo = lotta.statistiche.combo;
+  } else if (!lotta) {
+    // menu: la camera gira lenta sull'arena
+    const r = 15; camera.position.set(Math.sin(tempo * 0.08) * 5, 3.2, r); camera.lookAt(0, 2.2, 0);
+  }
+  fx.aggiorna(dt); arena?.aggiorna?.(dt, tempo);
+  renderer.render(scena, camera);
+  G.ms = Math.round((performance.now() - t0) * 10) / 10;
+}
+requestAnimationFrame(fotogramma);
+
+async function pausa() {
+  if (inPausa || !lotta) return; inPausa = true; comandi.mostraTocco(false);
+  const scelta = await UI.pausa();
+  inPausa = false; ultimo = performance.now();
+  if (scelta === 'menu') finita = { vincitore: 0, abbandono: true }; else comandi.mostraTocco(true);
+}
+
+// ---------- una lotta ----------
+function aspetta(cond) { return new Promise((ok) => { const giro = () => (cond() ? ok() : setTimeout(giro, 50)); giro(); }); }
+async function combatti({ modo, squadre, arenaId, roster }) {
+  modoLotta = modo; comandi.dueGiocatori = modo === 'due';
+  ia1 = BOT ? new Computer(0.6, 11) : null; ia2 = modo === 'cpu' || BOT ? new Computer(0.55, 29) : null;
+  if (modo === 'allenamento') ia2 = null;
+  fx.aggiorna(1);
+  const info = (lato) => squadre['p' + lato].map((s) => { const r = roster.find((x) => x.id === s.id); return { id: s.id, nome: r.nome, colore: r.colori[s.colore ?? 0].hex, ritratto: r.ritratto }; });
+  UI.hud.squadre({ p1: info(1), p2: info(2) });
+  lotta = new Lotta({ scena, fx, regia, ui: UI, audio, arena, squadre, modo, comandi });
+  comandi.inLotta = true; comandi.mostraTocco(true); finita = null; G.eventi.push('lotta');
+  await aspetta(() => !!finita);
+  const fine = finita; comandi.inLotta = false; comandi.mostraTocco(false);
+  const stat = { combo: lotta.statistiche.combo, danni: lotta.statistiche.danni[0], tempo: 300 - lotta.timer };
+  lotta.rimuovi(); lotta = null; regia.libera(); UI.hud.mostra(false); G.eventi.push('fine:' + fine.vincitore);
+  if (fine.abbandono) return 'menu';
+  return UI.risultati({ vincitore: fine.vincitore, nomeVincitore: fine.nomeVincitore ?? '', statistiche: stat });
+}
+
+// ---------- avvio ----------
+const MUSICHE = [{ id: 'nessuna', nome: 'Solo effetti (musica nel prossimo giro)' }];
+async function avvio() {
+  UI.init();
+  UI.caricamento(true, 'Preparo i lottatori…');
+  montaArena(ARENE[ARENE.length - 1].id);
+  const roster = [];
+  for (const d of ROSTER) {
+    await new Promise((r) => setTimeout(r, 0));
+    let img = { ritratto: null, figura: null }; try { img = ritratti(renderer, d.id, 0, POSE.guardia); } catch (e) { G.errori.push('ritratto ' + d.id + ': ' + e.message); }
+    roster.push({ id: d.id, nome: d.nome, titolo: d.titolo, descrizione: d.descrizione, colori: d.colori.map((c) => ({ nome: c.nome, hex: c.sopra })), aiuti: d.aiuti, ritratto: img.ritratto, figura: img.figura });
+  }
+  const arene = [];
+  for (const a of ARENE) { let m = null; try { m = await miniatura(renderer, a.id, 320, 180); } catch (e) { G.errori.push('miniatura ' + a.id + ': ' + e.message); } arene.push({ ...a, miniatura: m }); }
+  UI.caricamento(false); G.fase = 'menu';
+  if (BOT) { // prova automatica: computer contro computer
+    const squadre = { p1: [{ id: 'arden', aiuto: 'sfera', colore: 0 }, { id: 'mira', aiuto: 'carica', colore: 0 }, { id: 'brakk', aiuto: 'pilastro', colore: 0 }], p2: [{ id: 'vex', aiuto: 'sfera', colore: 0 }, { id: 'nadia', aiuto: 'carica', colore: 0 }, { id: 'lio', aiuto: 'pilastro', colore: 0 }] };
+    montaArena(q.get('arena') || ARENE[0].id); UI.hud.mostra(true);
+    await combatti({ modo: 'cpu', squadre, arenaId: arena, roster }); G.fase = 'finito'; return;
+  }
+  await UI.titolo({ nome: 'Cieli in frantumi' });
+  for (;;) {
+    const modo = await UI.menu();
+    const squadre = await UI.sceltaSquadre({ roster, modo });
+    const scelta = await UI.sceltaArena({ arene, musiche: MUSICHE });
+    let arenaId = scelta.arena; if (!ARENE.some((a) => a.id === arenaId)) arenaId = ARENE[Math.floor(Math.random() * ARENE.length)].id;
+    UI.caricamento(true, 'Carico l\'arena…'); await new Promise((r) => setTimeout(r, 30)); montaArena(arenaId); UI.caricamento(false);
+    await UI.vs({ p1: squadre.p1, p2: squadre.p2, roster, arena: arenaId });
+    let esito = 'rivincita';
+    while (esito === 'rivincita') esito = await combatti({ modo, squadre, arenaId, roster });
+  }
+}
+avvio().catch((e) => { G.errori.push('avvio: ' + e.message); console.error(e); });
