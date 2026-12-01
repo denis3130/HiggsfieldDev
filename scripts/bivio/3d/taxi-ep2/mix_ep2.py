@@ -105,14 +105,19 @@ pz = [p for p in pz if os.path.exists(p[0]) and os.path.getsize(p[0]) > 1000 and
 SOTTO = -1                                                        # tutti i suoni rispetto alla voce (dopo la normalizzazione finale)
 args = ['ffmpeg', '-v', 'error', '-y', '-i', VID, '-i', VOCE]
 for p in pz: args += ['-i', p[0]]
-args += ['-i', MUS]
+SOLO_VS = os.environ.get('SOLO_VS') == '1'                       # SOLO_VS=1: solo voce e suoni, senza musica né normalizzazione (per corto.py)
+if not SOLO_VS: args += ['-i', MUS]
 fc = ['[1:a]aresample=48000,aformat=channel_layouts=stereo[voce]']
 for i, (fi, t0, ss, dur, db, a, b, filtro) in enumerate(pz):
     fc.append(f'[{i + 2}:a]atrim={ss}:{ss + dur},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,{filtro + "," if filtro else ""}volume={db + SOTTO}dB,'
               f'afade=t=in:d={a},afade=t=out:st={max(0, dur - b)}:d={b},adelay={int(t0 * 1000)}|{int(t0 * 1000)}[a{i}]')
 im = len(pz) + 2                                                   # la musica dell'utente: si deve sentire bene, ma la voce resta davanti
-fc.append(f'[{im}:a]atrim=0:{DUR},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=-12.5dB,afade=t=in:d=1.0,afade=t=out:st={DUR - 2.5}:d=2.5[mus]')
-fc.append('[voce]' + ''.join(f'[a{i}]' for i in range(len(pz))) + f'[mus]amix=inputs={len(pz) + 2}:normalize=0,atrim=0:{DUR},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]')
-args += ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]
+if SOLO_VS:
+    fc.append('[voce]' + ''.join(f'[a{i}]' for i in range(len(pz))) + f'amix=inputs={len(pz) + 1}:normalize=0,atrim=0:{DUR}[out]')
+    args += ['-filter_complex', ';'.join(fc), '-map', '[out]', '-c:a', 'pcm_s24le', OUT]
+else:
+    fc.append(f'[{im}:a]atrim=0:{DUR},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=-12.5dB,afade=t=in:d=1.0,afade=t=out:st={DUR - 2.5}:d=2.5[mus]')
+    fc.append('[voce]' + ''.join(f'[a{i}]' for i in range(len(pz))) + f'[mus]amix=inputs={len(pz) + 2}:normalize=0,atrim=0:{DUR},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]')
+    args += ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]
 subprocess.run(args, check=True)
 print('ok', OUT, len(pz), 'suoni')

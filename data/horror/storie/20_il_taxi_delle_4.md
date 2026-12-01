@@ -439,3 +439,12 @@ suoni CC0 in `audio/licenze.json`). Dettagli scelti da me, da cambiare se non gl
 - l'uscita dall'autostrada col cartello verde «USCITA · ZONA INDUSTRIALE», lo sterrato, il capannone col 13 sopra la porta;
 - dentro: due montagne di valigie, zaini e borsoni ai lati, in fondo la barella sotto una lampada; l'uomo in camice (cuffia,
   mascherina, guanti azzurri) si vede già fermo nella penombra prima che la voce lo nomini, poi indica il biondo.
+
+## Episodio 2 corto (notte del 30/11): «2m è troppo» → «di più»
+Versione da 1:34 (al posto di 2:28), fatta col montaggio dal video finito (`scripts/bivio/3d/taxi-ep2/corto.py`): niente crediti, niente
+rendering. Frasi tolte (con le loro inquadrature): l'intro «Alle 4 di notte…», «Le luci della città finiscono. Ora c'è solo l'autostrada.»,
+lo specchietto con «Andrà tutto bene, se fate i bravi ragazzi», «Il tuo amico davanti guarda il cruscotto.», «Ma il tesserino non è la cosa
+peggiore.», «Il biondo prova a sdrammatizzare.», «Ti cade il telefono. Ti chini a prenderlo.», «Di nascosto provi a chiamare il 112.»
+(il 112 si vede sul telefono), «Poi prende anche quelli dei tuoi amici.», «Ma il tuo polso non lo lascia.», «Poi fa un cenno al tassista.»,
+«Alle 5 e 47 il taxi esce dall'autostrada.», «Strada sterrata. Niente lampioni. Niente case.», la spiegazione della C (la carta «Scegli tu»
+resta). Dal prossimo episodio: testi da circa 1 minuto (scelta dell'utente).
