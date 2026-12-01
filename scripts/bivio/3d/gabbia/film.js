@@ -150,10 +150,10 @@ function sequenza() {
   const MANO_G = (t, a) => ({ mondo: [0.8, 2.06 + 0.02 * sin(t * 2), 0.32], ditaM: [-0.2, 0.9, 0.1], dorsoM: [0.9, 0.1, 0.2], gomitoM: [0, -0.7, 0.7], mano: a });
   // (le dita col guanto si chiudono e si riaprono piano: prima saltavano da aperte a chiuse in un fotogramma)
   sc(tGu, (t, k) => { const fl = 0.5 + 0.5 * sin((t - tGu) * 4.2); return { id: 'guanti', cabY: CAB, emergenza: 1, lampadina: 0, cam: v3([0.62, 2.3, -0.12], [0.64, 2.28, -0.08], io(k)), look: [0.8, 2.05, 0.32], fov: 30, fascio: 0,
-    tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, medico: MED(t, { headPitch: 0.35, armR: { ...MANO_G(t, 'presa'), k: Math.min(0.999, E.inOutCubic(fl)), da: MANO_G(t, 'aperta') } }), torcia: { verso: [0.8, 2.02, 0.32], dove: [0.14, 1.0, 0.24], k: 0.22 } }; });
+    tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, medico: MED(t, { headPitch: 0.35, armR: { ...MANO_G(t, 'presa'), k: Math.min(0.999, E.inOutCubic(fl)), da: MANO_G(t, 'aperta') } }), torcia: { verso: [0.8, 2.02, 0.32], dove: [0.14, 1.0, 0.24], k: 0.22, forza: 0.3 } }; });
   const BARRA = { a: [0.6, CAB + 1.02, 0.25], b: [0.6, CAB + 0.86, 0.25] };
   sc(tIm, (t, k, s) => { const g = Math.min(0.999, io(prog(t, s.t0 + 0.4, s.t0 + 1.5))); return { id: 'impronte',   // < 1: a k = 1 il gomito saltava (scatto a 48,13 s)
-      cabY: CAB, emergenza: 1, lampadina: 0, cam: M.CFG.ic ? v3(M.CFG.ic[0], M.CFG.ic[1], io(k)) : v3([0.22, 2.12, -0.28], [0.25, 2.1, -0.25], io(k)), look: M.CFG.il ?? [0.62, 1.96, 0.22], fov: M.CFG.if ?? 30,
+      cabY: CAB, emergenza: 1, lampadina: 0, cam: v3([1.08, 2.3, 0.52], [1.02, 2.26, 0.48], io(k)), look: [0.6, 1.95, 0.22], fov: 34,   // da dietro la sua spalla: il guanto che si chiude sulla sbarra, dentro la gabbia voi due
     tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, coltello: COLT, medico: MED(t, { armR: { sbarra: { a: BARRA.a, b: BARRA.b, r: 0.009 }, k: g, da: MANO_G(t, 'aperta') } }), torcia: TORCIA_GIU }; });
   sc(tIm2, (t, k) => ({ id: 'dilemma', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, soggettiva: 'testa', cam: v3([-0.13, 2.66, -0.16], [-0.09, 2.64, -0.14], io(k)), look: v3([0.5, 2.14, 0.12], [0.55, 2.2, 0.12], io(k)), fov: 66,
     tu: tu(t, CAB, { headYaw: 0.1, headPitch: 0.1 }), ferito: fe(t, CAB, { headYaw: -0.5 }), stringe: 1, coltello: COLT, medico: MED(t, { armR: { sbarra: { a: BARRA.a, b: BARRA.b, r: 0.009 } } }), torcia: TORCIA_GIU }));
@@ -230,8 +230,8 @@ M.film({
     SEQ = sequenza(); window.TEMPI = SEQ.map((s) => [Math.round(s.t0 * 100) / 100, s.f(s.t0 + 0.01, 0, s).id]); TCF = window.TEMPI.find((x) => x[1] === 'carte')[0] + 0.6;
     // le carte
     const base = { cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1 };
-    // A: la sua faccia con gli occhiali dietro la grata e il guanto sulla sbarra (prima la camera era a 30 cm dal cappotto: solo bordeaux)
-    IMG.cartaA = scatto(SC, { ...base, cam: M.CFG.cac ?? [0.2, 2.42, -0.05], look: M.CFG.cal ?? [0.9, 2.36, 0.16], fov: M.CFG.caf ?? 30, tu: tu(0, CAB), ferito: fe(0, CAB), medico: me(0, { smile: 0.2, armR: { sbarra: { a: [0.6, CAB + 1.02, 0.25], b: [0.6, CAB + 0.86, 0.25], r: 0.009 } } }), torcia: { verso: [0.3, CAB + 0.25, 0.05], dove: [0.12, 1.02, 0.28] } }, 860, 1.3, 480);
+    // A: la sua faccia con gli occhiali dietro la grata, come in «E sa il tuo nome» (prima la camera era a 30 cm dal cappotto: solo bordeaux)
+    IMG.cartaA = scatto(SC, { ...base, cam: M.CFG.cac ?? [0.5, 2.46, 0.05], look: M.CFG.cal ?? VOLTO_ME, fov: M.CFG.caf ?? 30, tu: tu(0, CAB), ferito: fe(0, CAB), medico: me(0, { smile: 0.2, armR: { sbarra: { a: [0.6, CAB + 1.02, 0.25], b: [0.6, CAB + 0.86, 0.25], r: 0.009 } } }), torcia: { verso: [0.3, CAB + 0.25, 0.05], dove: [0.12, 1.02, 0.28] } }, 860, 1.3, 480);
     // B: lui seduto che ti guarda dal basso, col coltello in mano (prima: la maglietta da vicino, una macchia rosa)
     IMG.cartaB = scatto(SC, { ...base, cam: M.CFG.cbc ?? [-0.13, 2.55, -0.17], look: M.CFG.cbl ?? [0.25, 1.77, 0.03], fov: M.CFG.cbf ?? 34, tu: tu(0, CAB), ferito: fe(0, CAB, { headPitch: -0.3, gazeY: 0.5, armL: { mondo: [0.36, CAB + 0.7, 0.0], dita: [0, 0, 1], mano: 'rilassata' } }), coltello: COLT }, 860, 1.4, 480);
     IMG.cartaC = scatto(SC, { ...base, cam: [0.03, 13.6, 0.93], look: [0, 0, 0.92], fov: 44, roll: 0.2, tu: tu(0, CAB), ferito: fe(0, CAB), medico: me(0, { pos: SC.discesa(7).slice(0, 3), yaw: SC.discesa(7)[3] }), torcia: { verso: [0, 3, 0.9], dove: [0.12, 1.1, 0.3] } }, 860, 1.6, 480);
