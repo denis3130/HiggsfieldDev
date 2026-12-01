@@ -145,7 +145,7 @@
    "film": "scripts/bivio/3d/gabbia",
    "copione": "data/horror/la_gabbia/ep1/episodio.json",
    "voce": "Luc a frasi intere, tutto l'episodio in una richiesta sola, finale compreso (preventivo 2,55 crediti). Saldo dopo: 547,50 invece dei 547,65 attesi (0,15 crediti più del preventivo); l'elenco dei movimenti non si carica (errore dello strumento).",
-   "stato": "IN RENDER (1/12 sera)."
+   "stato": "CONSEGNATO il 1/12 alle 21:56 (ora italiana) come un solo video «definitivo» (1 min 15,6 s, 2268 fotogrammi, -14,7 LUFS, picco -1,6 dB) con titolo, didascalia e la scheda dei personaggi. Prima della consegna, dal controllo del render completo: fascio della torcia a «tendina» e velo grigio, macchia bruciata sul viso, pavimento della cabina che sfarfallava, dito 14 cm sopra il «1», presa sul polso illeggibile, dita del guanto e presa sulla sbarra a scatti, immagini delle carte A e B illeggibili; rifatti solo quei pezzi (0 crediti) e riuniti al resto con una ricodifica. In attesa del giudizio dell'utente."
   }
  ]
 }
