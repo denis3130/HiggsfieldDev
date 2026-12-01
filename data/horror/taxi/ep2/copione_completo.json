@@ -50,8 +50,9 @@
    "chi": "luc"
   },
   {
-   "t": "Il biondo prova a sdrammatizzare.",
-   "chi": "luc"
+   "t": "Il biondo, per sdrammatizzare, dice:",
+   "chi": "luc",
+   "nota": "1/12: frase dell'utente, voce di Luc a parte (luc_biondo_dice.mp3, 0,15 crediti), entra a 49,6 s"
   },
   {
    "t": "Ehi! Like e iscriviti!",
