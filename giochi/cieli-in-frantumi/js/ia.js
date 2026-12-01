@@ -8,7 +8,7 @@ export class Computer {
     if (lotta.congela || me.stato === 'fuori') return out;
     const dx = avv.x - me.x, d = Math.abs(dx), verso = Math.sign(dx) || 1;
     // tenere premuto un aiuto per fare il cambio
-    if (this.tieni) { out.tenuti.add(this.tieni.k); if (--this.tieni.t <= 0) this.tieni = null; return out; }
+    if (this.tieni) { out.tenuti.add(this.tieni.k); if (this.tieni.giu) out.giu = true; if (--this.tieni.t <= 0) this.tieni = null; return out; }
     // parata: se l'avversario attacca vicino, a volte si para
     const minaccia = (avv.stato === 'attacco' && d < 2.6) || (avv.stato === 'scatto' && d < 4) || lotta.proiettili.some((p) => p.lato !== lato && Math.abs(p.x - me.x) < 3);
     if (this.parata > 0) { this.parata--; out.sx = -verso; return out; }
@@ -26,6 +26,7 @@ export class Computer {
     if (me.vita < 2500 && !me.inAria && this.r() < 0.01) { const c = sq.membri.findIndex((m, i) => i !== sq.attivo && m.vita > 5000 && m.stato === 'fuori'); if (c >= 0) { this.tieni = { k: 'A1', t: 22 }; return out; } }
     const p = this.r();
     if (d > 5) {
+      if (sq.barra < 3000 && p < 0.012) { this.tieni = { k: 'S', t: 50, giu: true }; return out; }
       if (p < 0.025 + this.l * 0.02) out.premuti.add('X');
       else if (p < 0.045) out.premuti.add('S');
       else if (p < 0.052) out.premuti.add(this.r() < 0.5 ? 'A1' : 'A2');

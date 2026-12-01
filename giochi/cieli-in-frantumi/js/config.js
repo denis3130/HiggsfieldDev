@@ -8,10 +8,14 @@ export const CFG = {
   recuperabileQuota: 0.45,    // parte del danno che si recupera stando in panchina
   recuperoAlFotogramma: 6,
   barraAttacco: 0.5, barraDifesa: 0.3,
-  gravita: -34, gravitaGiocoAria: -26, salto: 13.5, saltoDoppio: 11.5,
-  camminaAvanti: 3.3, camminaIndietro: 2.6,
+  gravita: -40, gravitaGiocoAria: -26, salto: 15, saltoDoppio: 13,
+  camminaAvanti: 4.4, camminaIndietro: 3.4,
+  corsa: { velocita: 10.5, doppioTocco: 14 },          // doppio tocco avanti: corsa; indietro: salto all'indietro
+  indietro: { velocita: 9, durata: 18, invul: 8 },
+  scattoAria: { velocita: 12.5 },                       // doppio tocco in aria
+  caricaKi: { alFotogramma: 22 },                       // giù + Energia tenuti: la barra sale
   limiteX: 11, distanzaMax: 11.5,
-  scatto: { avvio: 15, durata: 42, velocita: 15, danno: 700, arresto: 14 },   // (video) scoppio bianco ~15 f, fermo ~14 f a contatto
+  scatto: { avvio: 15, durata: 42, velocita: 19, danno: 700, arresto: 14 },   // (video) scoppio bianco ~15 f, fermo ~14 f a contatto
   lampo: { costo: 1000, sparisce: 8, danno: 900 },
   aiuto: { ricarica: 240, entra: 14, esce: 20 },
   cambio: { tieni: 18 },

@@ -25,5 +25,5 @@ window.salta = (k) => { for (let i = 0; i < k && !L.fine; i++) { L.passo(ia1.leg
   r.render(s, cam); const v = L.lati.map(sq => sq.membri.map(m => Math.round(m.vita)).join('/')).join(' | ');
   return { n, fase: L.fase, timer: L.timer, vite: v, attivi: [L.attivo(1).stato, L.attivo(2).stato], barra: L.lati.map(s => Math.round(s.barra)), combo: L.statistiche.combo, fine: L.fine, log: log.slice(-12), stati }; };
 window.finoA = (cond, max = 20000) => { const c = new Function("L", "return " + cond); let i = 0; while (!c(L) && i < max && !L.fine) { L.passo(ia1.leggi(L, 1), ia2.leggi(L, 2)); n++; regia.aggiorna(1 / 60, L.attivo(1), L.attivo(2)); fx.aggiorna(1 / 60); L.aggiornaGrafica(1 / 60); i++; } return window.salta(0); };
-window.__L = L; window.__ia = [ia1, ia2]; document.title = "ok";
+window.__L = L; window.__fx = fx; window.__ia = [ia1, ia2]; document.title = "ok";
 </script>

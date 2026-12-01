@@ -38,9 +38,10 @@ export class Regia {
     } else {
       // inseguimento: centro tra i due, distanza in base alla separazione
       const cx = (a.x + b.x) / 2, dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y), top = Math.max(a.y, b.y);
-      const dist = Math.min(18, Math.max(8.2, 6.4 + dx * 0.72 + dy * 0.55));
-      const cy = 1.25 + Math.max(0, top * 0.55) + dist * 0.04;
-      p.set(cx, cy + 0.75, dist); g.set(cx, cy, 0); lento = taglioNetto ? 1 : 0.1;
+      // più bassa e più vicina: i lottatori grandi e visti un po' dal basso
+      const dist = Math.min(17, Math.max(6.8, 5.6 + dx * 0.68 + dy * 0.5));
+      const cy = 1.05 + Math.max(0, top * 0.6) + dist * 0.035;
+      p.set(cx, cy + 0.12, dist); g.set(cx, cy + 0.32, 0); lento = taglioNetto ? 1 : 0.14;
     }
     const k = 1 - Math.pow(1 - lento, dt * 60);
     this.pos.lerp(p, k); this.guarda.lerp(g, k);

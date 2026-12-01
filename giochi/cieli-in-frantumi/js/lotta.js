@@ -5,7 +5,8 @@ import { CFG, MOSSE, LODI } from './config.js';
 import { Figura, applicaPosa, mescola, PER_ID } from './lottatori.js';
 import { POSE } from './pose.js';
 
-const AZIONABILI = new Set(['idle', 'cammina', 'aria']);
+const AZIONABILI = new Set(['idle', 'cammina', 'aria', 'corsa']);
+const ANIME = new Set(['attacco', 'aiuto', 'colpito', 'lanciato', 'scatto', 'insegui', 'lampo', 'ingresso', 'parata', 'indietro', 'volo-ko']);
 const segno = (v) => (v >= 0 ? 1 : -1);
 const ombraGeo = new THREE.CircleGeometry(0.42, 24).rotateX(-Math.PI / 2);
 const ombraMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
@@ -162,6 +163,14 @@ export class Lotta {
   comanda(f, inp, sq) {
     if (!inp) return; f.inSx = inp.sx;
     const avv = this.avversario(f);
+    // carica dell'energia: giù + Energia tenuti, a terra
+    if (f.stato === 'caricaKi') {
+      if (inp.giu && inp.tenuti.has('S')) { sq.barra = Math.min(CFG.barraMax, sq.barra + CFG.caricaKi.alFotogramma); if (this.fotogramma % 2 === 0) this.fx.aura(f.x, f.y, f.energia.getHex()); return; }
+      f.cambiaStato('idle');
+    }
+    // doppio tocco: corsa avanti / salto all'indietro (a terra), scatto in aria
+    if (inp.sx !== 0 && (f.ultimoSx ?? 0) === 0) { if (f.tocco && f.tocco.dir === inp.sx && this.fotogramma - f.tocco.t < CFG.corsa.doppioTocco) f.bufCorsa = inp.sx; f.tocco = { dir: inp.sx, t: this.fotogramma }; }
+    f.ultimoSx = inp.sx;
     // pulsanti tenuti: aiuto (tocco) o cambio (tenuto)
     for (const k of ['A1', 'A2']) {
       if (inp.tenuti.has(k)) { sq.tieni[k]++; if (sq.tieni[k] === CFG.cambio.tieni) this.cambio(sq, k === 'A1' ? 0 : 1); }
@@ -170,7 +179,7 @@ export class Lotta {
     // tasto leggero tenuto = combo automatica (comodo sul telefono)
     const premuti = new Set(inp.premuti);
     if (inp.tenuti.has('L') && !premuti.has('L') && f.stato === 'attacco' && f.haColpito && f.mt % 8 === 0) premuti.add('L');
-    for (const k of ['L', 'M', 'H', 'S', 'X', 'T', 'U', 'V']) if (premuti.has(k)) f.buf = { k, t: 8 };
+    for (const k of ['L', 'M', 'H', 'S', 'X', 'T', 'U', 'V']) if (premuti.has(k) && !(k === 'S' && inp.giu && !f.inAria)) f.buf = { k, t: 8 };
     if (premuti.has('SU')) f.bufSalto = 6;
     if (f.buf) { f.buf.t--; if (f.buf.t <= 0) f.buf = null; }
     if (f.bufSalto > 0) f.bufSalto--;
@@ -187,6 +196,14 @@ export class Lotta {
     // girarsi verso l'avversario
     if (Math.abs(avv.x - f.x) > 0.05) f.verso = segno(avv.x - f.x);
     // movimento
+    if (!f.inAria && inp.giu && inp.tenuti.has('S') && f.stato !== 'corsa') { f.cambiaStato('caricaKi'); f.vx = 0; this.audio?.suona('riser', 0.5, 0.8); return; }
+    if (f.bufCorsa) {
+      const d = f.bufCorsa; f.bufCorsa = 0;
+      if (!f.inAria && d === f.verso) { f.cambiaStato('corsa'); f.vx = d * CFG.corsa.velocita * f.vel; this.fx.polvere(f.x, 0.1, 0.8); this.audio?.suona('vento', 0.35, 1.6); return; }
+      if (!f.inAria) { f.cambiaStato('indietro'); f.vx = d * CFG.indietro.velocita; f.vy = 5; f.y = 0.03; f.invul = CFG.indietro.invul; this.audio?.suona('vento', 0.3, 1.8); return; }
+      if (!f.scattoAria) { f.scattoAria = true; f.vx = d * CFG.scattoAria.velocita * f.vel; f.vy = Math.max(f.vy, 1.2); this.fx.scia(f.x, f.y + 1, 0xffffff); this.audio?.suona('vento', 0.35, 1.7); return; }
+    }
+    if (f.stato === 'corsa') { if (inp.sx === f.verso && !inp.su) { f.vx = f.verso * CFG.corsa.velocita * f.vel; return; } f.cambiaStato('idle'); f.vx *= 0.3; }
     if (!f.inAria) {
       if (f.bufSalto > 0) { f.bufSalto = 0; f.vy = CFG.salto; f.vx = inp.sx * 4.2 * f.vel; f.y = 0.03; f.cambiaStato('aria'); f.extra = 1; this.fx.polvere(f.x, 0.1, 0.6); return; }
       if (inp.sx !== 0) { const avanti = inp.sx === f.verso; f.vx = inp.sx * (avanti ? CFG.camminaAvanti : CFG.camminaIndietro) * f.vel; f.cambiaStato('cammina'); }
@@ -210,11 +227,12 @@ export class Lotta {
     if (k === 'S' && (libero || annullabile)) { this.attacca(f, aria ? 'aS' : 'S'); return true; }
     if (k === 'X' && (libero || annullabile)) { this.scatto(f, avv); return true; }
     if (k === 'T' && sq.barra >= CFG.lampo.costo && (libero || annullabile)) { sq.barra -= CFG.lampo.costo; this.lampo(f, avv); return true; }
-    if (k === 'U' && sq.barra >= MOSSE.SUPER.costo && (libero || annullabile)) { sq.barra -= MOSSE.SUPER.costo; this.attacca(f, f.def.tipoSuper ?? 'SUPER'); this.fx.lampo(f.energia.getStyle(), 6, 0.55); this.ui.nomeSuper(f.lato, f.def.supers.uno); this.audio?.suona('riser', 0.6, 1.3); this.regia.riprendi('primo', 22, { figura: f }); return true; }
+    if (k === 'U' && sq.barra >= MOSSE.SUPER.costo && (libero || (annullabile && !f.mossa.super && !f.mossa.raggio))) { sq.barra -= MOSSE.SUPER.costo; this.attacca(f, f.def.tipoSuper ?? 'SUPER'); this.fx.lampo(f.energia.getStyle(), 6, 0.55); this.ui.nomeSuper(f.lato, f.def.supers.uno); this.audio?.suona('riser', 0.6, 1.3); this.regia.riprendi('primo', 22, { figura: f }); return true; }
     if (k === 'V' && sq.barra >= MOSSE.ULTRA.costo && (libero || annullabile)) { sq.barra -= MOSSE.ULTRA.costo; this.scatto(f, avv, true); return true; }
     return false;
   }
   attacca(f, id) {
+    if (f.raggioFx) { this.fx.fineRaggio(f.raggioFx); f.raggioFx = null; }
     const M = MOSSE[id]; f.mossa = { ...M, id }; f.mt = 0; f.haColpito = false; f.colpiFatti = 0; f.cambiaStato('attacco');
     if (!M.aria && !f.inAria) f.vx = (M.avanza ?? 0) * f.verso;
     if (M.aria) f.vy = Math.max(f.vy, 1.5);
@@ -256,6 +274,9 @@ export class Lotta {
       case 'fuori': case 'volo-ko': return;
       case 'idle': case 'cammina': case 'intro': case 'vittoria': case 'carica': f.y = 0; f.vy = 0; f.x += f.vx / 60; if (f.stato === 'cammina') f.passo += Math.abs(f.vx) / 60; break;
       case 'aria': f.vy += g / 60; f.x += f.vx / 60; f.y += f.vy / 60; this.atterra(f); break;
+      case 'corsa': f.y = 0; f.vy = 0; f.x += f.vx / 60; f.passo += Math.abs(f.vx) / 60; if (f.t % 7 === 0) this.fx.polvere(f.x - f.verso * 0.3, 0.1, 0.5); break;
+      case 'indietro': f.vy += g / 60; f.x += f.vx / 60; f.y += f.vy / 60; if (f.y <= 0 && f.vy < 0) { f.y = 0; f.vy = 0; f.vx = 0; f.cambiaStato('idle'); } else if (f.t > CFG.indietro.durata) f.cambiaStato('aria'); break;
+      case 'caricaKi': f.y = 0; f.vy = 0; f.vx = 0; break;
       case 'attacco': {
         const M = f.mossa; f.mt++;
         if (M.aria || f.inAria) { f.vy += (g * (f.mt < M.avvio + M.attivi ? 0.35 : 0.8)) / 60; f.y += f.vy / 60; f.x += f.vx / 60; f.vx *= 0.96; }
@@ -319,7 +340,7 @@ export class Lotta {
     f.x = Math.max(-CFG.limiteX, Math.min(CFG.limiteX, f.x));
     if (f.y < 0) f.y = 0;
   }
-  atterra(f) { if (f.y <= 0 && f.vy < 0) { f.y = 0; f.vy = 0; f.vx = 0; f.extra = 1; f.cambiaStato('idle'); this.fx.polvere(f.x, 0.1, 0.5); } }
+  atterra(f) { if (f.y <= 0 && f.vy < 0) { f.y = 0; f.vy = 0; f.vx = 0; f.extra = 1; f.scattoAria = false; f.cambiaStato('idle'); this.fx.polvere(f.x, 0.1, 0.5); } }
   aiutoPasso(a, avv) {
     const M = a.mossa; a.mt++; const sq = this.squadra(a);
     if (a.mt < M.avvio) { a.x += a.vx / 60; a.vx *= 0.9; }
@@ -401,9 +422,10 @@ export class Lotta {
     dif.stord = Math.round((M.stordimento ?? 20) * decad);
     if (dif.mossa) { dif.mossa = null; if (dif.raggioFx) { this.fx.fineRaggio(dif.raggioFx); dif.raggioFx = null; } }
     this.arresto = Math.max(this.arresto, M.arresto ?? 6);
-    this.fx.scintilla(x, y, M.pesante ? 1.6 : 1, att.energia.getHex());
+    this.fx.scintilla(x, y, M.pesante ? 2.3 : 1.3, att.energia.getHex());
+    if (M.pesante) { this.fx.lampo('#fff', 3, 0.5); this.fx.anello(x, y, 0xffffff, 2.2); }
     this.audio?.suona('colpo', M.pesante ? 1 : 0.65, M.pesante ? 0.8 : 1 + Math.random() * 0.25);
-    if (M.pesante) { this.regia.riprendi('zoom', CFG.colpoPesante.zoom); this.regia.scuoti(0.3); this.fx.linee(14); }
+    if (M.pesante) { this.regia.riprendi('zoom', CFG.colpoPesante.zoom); this.regia.scuoti(0.5); this.fx.linee(16); } else this.regia.scuoti(0.12);
     if (!dif.vivo) this.avviaKO(dif, att);
     return true;
   }
@@ -431,10 +453,10 @@ export class Lotta {
   }
   raggio(f, M) {
     const inizio = M.avvio, fine = M.avvio + M.attivi;
-    if (f.mt === inizio) { f.raggioFx = this.fx.raggio(f.energia.getHex()); this.audio?.suona('scossa', 0.9, 0.7); this.regia.scuoti(0.2); }
+    if (f.mt === inizio) { if (f.raggioFx) this.fx.fineRaggio(f.raggioFx); f.raggioFx = this.fx.raggio(f.energia.getHex()); this.audio?.suona('scossa', 0.9, 0.7); this.regia.scuoti(0.2); }
     if (f.mt >= inizio && f.mt < fine && f.raggioFx) {
       const avv = this.avversario(f); const k = Math.min(1, (f.mt - inizio) / 8); const L = 16 * k;
-      this.fx.posaRaggio(f.raggioFx, f.x + f.verso * 0.75, f.y + 1.33, L, 0.3, f.verso);
+      this.fx.posaRaggio(f.raggioFx, f.x + f.verso * 0.75, f.y + 1.33, L, 0.52, f.verso); if (f.mt % 3 === 0) this.fx.emetti({ x: f.x + f.verso * 0.8, y: f.y + 1.33, tipo: 'stella', colore: 0xffffff, scala: 1.3, vita: 6, cresce: 1.4 });
       if (f.mt % 2 === 0) this.fx.aura(f.x, f.y, f.energia.getHex());
       const ogni = Math.floor(M.attivi / M.colpi);
       if ((f.mt - inizio) % ogni === 0 && f.colpiFatti < M.colpi) {
@@ -483,13 +505,16 @@ export class Lotta {
     switch (f.stato) {
       case 'idle': { const k = (Math.sin(this.fotogramma * 0.08 + f.lato) + 1) / 2; return mescola(POSE.guardia, POSE.guardia2, k); }
       case 'cammina': { const k = (Math.sin(f.passo * 5.5) + 1) / 2; return mescola(POSE.passoA, POSE.passoB, k); }
+      case 'corsa': { const k = (Math.sin(f.passo * 4.2) + 1) / 2; return mescola(mescola(POSE.passoA, POSE.passoB, k), POSE.scatto, 0.35); }
+      case 'indietro': return POSE.salto;
+      case 'caricaKi': return POSE.potenza;
       case 'aria': return f.vy > 2 ? POSE.salto : mescola(POSE.salto, POSE.volo, 0.25);
       case 'scatto': return t < CFG.scatto.avvio ? POSE.potenza : POSE.scatto;
       case 'insegui': case 'ingresso': return f.stato === 'ingresso' ? POSE.calcioAria : POSE.scatto;
       case 'lampo': return POSE.calcio;
       case 'attacco': case 'aiuto': {
         if (!M || !M.pose) return POSE.guardia; const K = M.pose; const mt = f.mt;
-        for (let i = 0; i < K.length - 1; i++) if (mt <= K[i + 1][0]) { const a = K[i], b = K[i + 1]; const u = (mt - a[0]) / Math.max(1, b[0] - a[0]); const e = u * u * (3 - 2 * u); return mescola(POSE[a[1]], POSE[b[1]], e); }
+        for (let i = 0; i < K.length - 1; i++) if (mt <= K[i + 1][0]) { const a = K[i], b = K[i + 1]; const u = (mt - a[0]) / Math.max(1, b[0] - a[0]); const e = 1 - Math.pow(1 - u, 4); return mescola(POSE[a[1]], POSE[b[1]], e); }
         return POSE[K[K.length - 1][1]];
       }
       case 'colpito': return POSE[f.posaColpo ?? 'colpito'];
@@ -505,11 +530,10 @@ export class Lotta {
   aggiornaAnimazioni() {
     for (const sq of this.lati) for (const f of sq.membri) {
       // un raggio resta acceso solo mentre la sua mossa è nei fotogrammi attivi
-      if (f.raggioFx && (f.stato !== 'attacco' || !f.mossa || !f.mossa.raggio || f.mt >= f.mossa.avvio + f.mossa.attivi)) { this.fx.fineRaggio(f.raggioFx); f.raggioFx = null; }
+      if (f.raggioFx && (f.stato !== 'attacco' || !f.mossa || !f.mossa.raggio || f.mt < f.mossa.avvio || f.mt >= f.mossa.avvio + f.mossa.attivi)) { this.fx.fineRaggio(f.raggioFx); f.raggioFx = null; }
       if (!f.fig.radice.visible) continue;
-      const target = this.posaDi(f); const veloce = f.stato === 'attacco' || f.stato === 'aiuto' || f.posaForzata;
-      f.posa = mescola(f.posa, target, veloce ? 0.7 : 0.38);
-      applicaPosa(f.fig, f.posa);
+      const target = this.posaDi(f); const anime = ANIME.has(f.stato) || f.posaForzata;
+      if (!anime || (this.fotogramma + f.lato) % 2 === 0) { f.posa = mescola(f.posa, target, anime ? 1 : 0.38); applicaPosa(f.fig, f.posa); }
       f.fig.radice.position.set(f.x, f.y, f.z);
       const giro = f.stato === 'aterra' ? 1.35 : 1.12; f.fig.radice.rotation.y = f.verso > 0 ? giro : -giro;
       f.ombra.position.set(f.x, 0.012, f.z); const h = Math.max(0, f.y); f.ombra.scale.setScalar(f.scala * (0.9 + f.massa * 0.15) * Math.max(0.35, 1 - h * 0.12)); f.ombra.material.opacity = 0.28;
