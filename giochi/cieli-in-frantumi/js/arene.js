@@ -4,7 +4,7 @@
 // Coordinate (vincolanti): piano di lotta z = 0, terreno y = 0, lottatori in x ∈ [-11, 11] e y ∈ [0, 9];
 // la camera guarda verso -z da z ≈ +10…+18. Il fondale sta da z = -6 in giù; davanti solo cose basse ai lati.
 // Niente texture esterne: solo geometrie procedurali e texture disegnate su canvas. Niente ombre in tempo reale.
-// Per la camera del gioco: near ≈ 0.1, far ≥ 600 (le montagne stanno a ~260 unità; il resto sfuma nella nebbia).
+// Per la camera del gioco: near ≈ 0.1, far ≥ 600 (nuvole e montagne arrivano a ~360 unità; il resto sfuma nella nebbia).
 //
 // Uso:
 //   const arena = creaArena('tetti');
@@ -1001,7 +1001,7 @@ function costruisciTetti(R) {
     }
   }
 
-  // ---- Campanile, faro e terrazza: pezzi uniti a colori per vertice ----
+  // ---- Campanile, faro e barche a vela: pezzi uniti a colori per vertice (una draw call) ----
   const pezziEdifici = [];
   {
     const { x, z } = CAMPANILE;

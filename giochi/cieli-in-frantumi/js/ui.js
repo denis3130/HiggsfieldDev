@@ -108,11 +108,18 @@ function svgFigura(colore, lettera) {
 }
 const SVG_VUOTA = `<svg viewBox="0 0 100 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="${SAGOMA_FIGURA}" fill="rgba(244,240,251,.06)" stroke="rgba(244,240,251,.55)" stroke-width="1.4" stroke-dasharray="5 4"/></svg>`;
 
+// Un dataURL SVG scritto a mano può contenere «#» (per esempio fill="#f00"), che in un URL apre un frammento e lo tronca.
+function urlImmagine(u) {
+  const s = String(u);
+  return /^data:image\/svg\+xml(?![^,]*;base64)/i.test(s) ? s.replace(/#/g, '%23') : s;
+}
+const urlCss = (u) => `url("${urlImmagine(u).replace(/["\\\n]/g, encodeURIComponent)}")`;
+
 function creaRitratto(l, indiceColore = 0, coloreForzato = null) {
   const box = el('span', 'cf-ritratto');
   if (l && l.ritratto) {
     const img = el('img');
-    img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = l.ritratto;
+    img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = urlImmagine(l.ritratto);
     box.append(img);
   } else box.innerHTML = svgRitratto(coloreForzato || tinta(l, indiceColore), iniziale(l?.nome ?? l?.id));
   return box;
@@ -121,7 +128,7 @@ function creaFigura(l, indiceColore = 0, specchio = false) {
   const box = el('span', 'cf-figura__img' + (specchio ? ' cf-specchio' : ''));
   if (l && l.figura) {
     const img = el('img');
-    img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = l.figura;
+    img.alt = ''; img.decoding = 'async'; img.draggable = false; img.src = urlImmagine(l.figura);
     box.append(img);
   } else box.innerHTML = svgFigura(tinta(l, indiceColore), iniziale(l?.nome ?? l?.id));
   return box;
@@ -179,8 +186,10 @@ const Comandi = {
   tasto(e) {
     if (!this.gestore || e.timeStamp <= this.apertoAlle) return;   // il tasto che ha aperto questa schermata
     if (NON_CONTANO.has(e.key) || /^F\d+$/.test(e.key)) return;
+    // I tasti usati da un menu non arrivano al gioco (per esempio l'Esc che chiude la pausa non la riapre).
     if (this.qualsiasi) {
-      if (e.code === 'Space' || e.code === 'Enter' || e.code.startsWith('Arrow')) e.preventDefault();
+      e.stopPropagation();
+      if (e.code === 'Space' || e.code === 'Enter' || (e.code || '').startsWith('Arrow')) e.preventDefault();
       if (!e.repeat) this.emetti('qualsiasi', null);
       return;
     }
@@ -189,12 +198,15 @@ const Comandi = {
     if (!azione && e.code === 'Escape') { azione = 'indietro'; g = null; }
     if (!azione) return;
     e.preventDefault();
+    e.stopPropagation();
     if (e.repeat && !DIREZIONI.includes(azione)) return;
     this.emetti(azione, this.diviso ? g : null);
   },
   leggiPad() {
     const stati = new Map();
-    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p) => p && p.connected) : [];
+    let pads = [];
+    try { pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p) => p && p.connected) : []; }
+    catch { pads = []; }        // in un iframe senza permesso «gamepad» la chiamata può lanciare un errore
     pads.forEach((p, ordine) => {
       const b = (i) => { const x = p.buttons[i]; return !!x && (x.pressed || x.value > 0.5); };
       const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
@@ -916,7 +928,7 @@ async function sceltaArena({ arene = [], musiche = [] } = {}) {
       const passo = 100 / colori.length;
       img.style.background = `linear-gradient(115deg, ${colori.map((c, i) => `${mescola(c, '#120e1a', 0.25)} ${i * passo}% ${(i + 1) * passo}%`).join(', ')})`;
       img.append(el('span', 'cf-miniatura__punto', '?'));
-    } else if (v.a.miniatura) img.style.backgroundImage = `url("${v.a.miniatura}")`;
+    } else if (v.a.miniatura) img.style.backgroundImage = urlCss(v.a.miniatura);
     else img.style.background = sfondoTema(v.a.coloreTema);
     b.setAttribute('aria-label', v.caso ? 'Arena a caso' : (v.a.nome || String(v.a.id)));
     corpo.append(img, el('span', 'cf-miniatura__nome', v.caso ? 'A caso' : (v.a.nome || String(v.a.id))), el('span', 'cf-miniatura__spunta', 'Scelta'));
@@ -1299,15 +1311,15 @@ const hud = {
   },
   aggiorna(stato) {
     if (!stato || !latiHud) return;
+    // si confronta il numero mostrato: anche con un timer decimale il DOM cambia una volta al secondo
     const t = stato.timer;
-    if (t !== ultimoTimer) {
-      const finito = t == null || !isFinite(t);
-      const secondi = finito ? 0 : Math.max(0, Math.ceil(t));
-      const urgente = !finito && secondi <= 10;
-      timerNum.textContent = finito ? '∞' : secondi;
+    const secondi = t == null || !isFinite(t) ? Infinity : Math.max(0, Math.ceil(t));
+    if (secondi !== ultimoTimer) {
+      const urgente = secondi <= 10;
+      timerNum.textContent = secondi === Infinity ? '∞' : secondi;
       timerEl.classList.toggle('cf-timer--urgente', urgente);
       if (urgente && ultimoTimer !== undefined) anima(timerNum, [{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
-      ultimoTimer = t;
+      ultimoTimer = secondi;
     }
     const l = stato.lati;
     if (l) { latiHud[0].aggiorna(l[0]); latiHud[1].aggiorna(l[1]); }

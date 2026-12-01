@@ -1092,11 +1092,45 @@
   animation: cf-max 900ms linear infinite;
 }
 @keyframes cf-max { to { background-position: -45px 0; } }
-/* sui telefoni gli angoli in basso servono ai comandi a tocco: le barre super vanno al centro */
+/* Sul tocco gli angoli in basso sono dei comandi (levetta a sinistra, pulsanti a destra) e sotto il timer
+   c'è il pulsante della pausa. Quindi: la barra super sale in alto, nella riga del nome, verso il timer;
+   il contatore combo si compatta e sta tra il 18% e il 50% dell'altezza, accanto ai compagni.
+   Su PC (puntatore fine) resta tutto com'è sopra. */
 @media (pointer: coarse) {
-  #ui .cf-super[data-lato="1"] { left: auto; right: calc(50% + 8px); }
-  #ui .cf-super[data-lato="2"] { right: auto; left: calc(50% + 8px); }
-  #ui .cf-super__barra { width: clamp(80px, 14vw, 200px); }
+  #ui .cf-hud {
+    --larg-super: clamp(100px, 17vw, 190px);
+    --lato-livello: clamp(30px, calc(var(--u) * 8), 46px);
+    --larg-compagni: clamp(130px, 21vw, 330px);
+  }
+  #ui .cf-compagno { width: min(100%, var(--larg-compagni)); }
+  #ui .cf-super {
+    top: calc(var(--pad-alto) + clamp(13px, calc(var(--u) * 3.6), 30px) + 4px);
+    bottom: auto;
+    width: var(--larg-super);
+    align-items: center;
+    gap: 4px;
+  }
+  #ui .cf-super[data-lato="1"] { left: auto; right: calc(50% + var(--larg-timer) / 2 + 8px); }
+  #ui .cf-super[data-lato="2"] { right: auto; left: calc(50% + var(--larg-timer) / 2 + 8px); }
+  #ui .cf-super__livello { flex: none; width: var(--lato-livello); height: calc(var(--lato-livello) * .88); font-size: calc(var(--lato-livello) * .88); }
+  #ui .cf-super__barra { flex: 1 1 auto; width: auto; height: clamp(8px, calc(var(--u) * 2.2), 14px); margin-bottom: 0; }
+  #ui .cf-hud__lato[data-lato="1"] .cf-hud__nome { padding-right: calc(var(--larg-super) + 8px); }
+  #ui .cf-hud__lato[data-lato="2"] .cf-hud__nome { padding-left: calc(var(--larg-super) + 8px); }
+
+  /* il bordo verso il centro resta almeno 30px prima della metà schermo (pulsante della pausa) */
+  #ui .cf-combo { top: 18%; max-width: calc(50% - var(--larg-compagni) - var(--pad-sx) - 44px); }
+  #ui .cf-combo[data-lato="1"] { left: calc(var(--pad-sx) + var(--larg-compagni) + 14px); }
+  #ui .cf-combo[data-lato="2"] { right: calc(var(--pad-dx) + var(--larg-compagni) + 14px); }
+  #ui .cf-combo__corpo { display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: end; }
+  #ui .cf-combo__riga { display: contents; }
+  #ui .cf-combo__numero { grid-column: 1; grid-row: 1 / 3; font-size: clamp(36px, calc(var(--u) * 11.5), 68px); }
+  #ui .cf-combo__etichetta { grid-column: 2; grid-row: 1; justify-self: start; font-size: clamp(16px, calc(var(--u) * 4.4), 30px); }
+  /* se lo spazio non basta (combo a tre cifre su schermi stretti) i danni vanno a capo invece di sbordare */
+  #ui .cf-combo__danno { grid-column: 2; grid-row: 2; align-self: start; justify-self: start; margin-top: 2px; padding: 2px 9px 0; font-size: 12px; white-space: normal; }
+  #ui .cf-combo[data-lato="2"] .cf-combo__numero { grid-column: 2; }
+  #ui .cf-combo[data-lato="2"] .cf-combo__etichetta,
+  #ui .cf-combo[data-lato="2"] .cf-combo__danno { grid-column: 1; justify-self: end; }
+  #ui .cf-combo__lode { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(18px, calc(var(--u) * 5.4), 40px); }
 }
 
 /* =====================================================================
