@@ -152,7 +152,9 @@ function sequenza() {
   sc(tGu, (t, k) => { const fl = 0.5 + 0.5 * sin((t - tGu) * 4.2); return { id: 'guanti', cabY: CAB, emergenza: 1, lampadina: 0, cam: v3([0.62, 2.3, -0.12], [0.64, 2.28, -0.08], io(k)), look: [0.8, 2.05, 0.32], fov: 30, fascio: 0,
     tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, medico: MED(t, { headPitch: 0.35, armR: { ...MANO_G(t, 'presa'), k: Math.min(0.999, E.inOutCubic(fl)), da: MANO_G(t, 'aperta') } }), torcia: { verso: [0.8, 2.02, 0.32], dove: [0.14, 1.0, 0.24], k: 0.22, forza: 0.3 } }; });
   const BARRA = { a: [0.6, CAB + 1.02, 0.25], b: [0.6, CAB + 0.86, 0.25] };
-  sc(tIm, (t, k, s) => { const g = Math.min(0.999, io(prog(t, s.t0 + 0.4, s.t0 + 1.5))); return { id: 'impronte',   // < 1: a k = 1 il gomito saltava (scatto a 48,13 s)
+  sc(tIm, (t, k, s) => { const g = 0.9 * io(prog(t, s.t0 + 0.4, s.t1 - 0.15)); return { id: 'impronte',
+      // la mano aperta arriva alla sbarra per tutta l'inquadratura e la stringe solo dopo lo stacco (in «dilemma»): verso la fine della
+      // sfumatura verso una presa su `sbarra` le dita restavano aperte e poi si chiudevano in un fotogramma (scatto a 48,13 s, anche con k < 1)
       cabY: CAB, emergenza: 1, lampadina: 0, cam: v3([1.08, 2.3, 0.52], [1.02, 2.26, 0.48], io(k)), look: [0.6, 1.95, 0.22], fov: 34,   // da dietro la sua spalla: il guanto che si chiude sulla sbarra, dentro la gabbia voi due
     tu: tu(t, CAB), ferito: fe(t, CAB), stringe: 1, coltello: COLT, medico: MED(t, { armR: { sbarra: { a: BARRA.a, b: BARRA.b, r: 0.009 }, k: g, da: MANO_G(t, 'aperta') } }), torcia: TORCIA_GIU }; });
   sc(tIm2, (t, k) => ({ id: 'dilemma', cabY: CAB, emergenza: 1, lampadina: 0, sangue: 1, soggettiva: 'testa', cam: v3([-0.13, 2.66, -0.16], [-0.09, 2.64, -0.14], io(k)), look: v3([0.5, 2.14, 0.12], [0.55, 2.2, 0.12], io(k)), fov: 66,

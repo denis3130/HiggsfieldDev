@@ -828,8 +828,10 @@ Voce di Luc a frasi intere, tutta in una richiesta (2,55 crediti, 68 s; con le p
     attraverso la grata, con la torcia del medico sulle due mani: il suo braccio da sinistra, la mano chiusa sul tuo avambraccio, la tua
     mano sotto. Camera ferma e zoom lento (con la carrellata la sbarra in primo piano passava sopra la presa).
   - **Il guanto**: le dita passavano da aperte a chiuse in un fotogramma (`fl > 0.5 ? 'presa' : 'aperta'`): ora `k`/`da` con k continuo.
-  - **La presa sulla sbarra**: a `k` = 1 il braccio passa dal ramo sfumato a quello diretto e, senza `gomitoM`, il gomito cambia d'un colpo
-    (scatto a 48,13 s). Con una presa su `sbarra` che arriva in fondo si tiene `k` < 1 (0,999) o si dà il gomito.
+  - **La presa sulla sbarra**: sfumando da una mano aperta (`da`) a una presa su `sbarra`, la mano arriva alla sbarra ma le dita restano
+    aperte e si chiudono d'un colpo alla fine della sfumatura (scatto a 48,13 s; tenere `k` < 1 non basta). Qui la mano aperta arriva
+    alla sbarra per tutta l'inquadratura (`k` fino a 0,9) e la presa chiusa si vede dopo lo stacco, nell'inquadratura dopo. Da capire
+    in `adulti.js` prima di rifare una mano che si chiude su una sbarra davanti alla camera.
   - **Le immagini delle carte** A e B erano macchie (la camera della A a 30 cm dal cappotto bordeaux, quella della B sulla maglietta):
     si guardano a grandezza piena come il resto. Ora la A è la sua faccia con gli occhiali dietro la grata, la B lui seduto col coltello.
   - **Le carte si rendono in fretta**: sotto le carte l'immagine scurita è sempre la stessa, quindi si rende una volta sola (`FONDO`, allo
