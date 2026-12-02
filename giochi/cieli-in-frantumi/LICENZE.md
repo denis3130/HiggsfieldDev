@@ -7,5 +7,8 @@
 - **Ren e Kael** (`assets/voidrise/`): personaggi di Denis dal suo gioco Voidrise (repository `denis3130/ZebbyFighterz`),
   modelli e animazioni fatti per Voidrise con Meshy, impacchettati da `tools/meshy_pack.py` di Voidrise. Usati qui su sua richiesta.
 - **Dipinti delle arene di Voidrise** (`assets/arene_voidrise/`): disegni di Denis per Voidrise (Cascata, Rovine, miniature di
-  Deserto, Foresta e Montagne), dal repository `denis3130/ZebbyFighterz`. Usati qui su sua richiesta.
+  Deserto, Foresta e Montagne), dal repository `denis3130/ZebbyFighterz`. Usati qui su sua richiesta. I file
+  `cascata_*.webp` e `rovine_*.webp` sono gli stessi dipinti tagliati in piani per il 2,5D.
+- **Fondali di Deserto, Foresta e Montagne** (`assets/arene_voidrise2/`): dipinti col codice per questo progetto
+  (`dipingi.py`), rifatti sulle miniature di Voidrise di Denis.
 - **Arene, interfaccia, codice del gioco e lottatori procedurali (non più nel roster)**: fatti per questo progetto, originali.

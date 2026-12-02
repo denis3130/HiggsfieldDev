@@ -1,0 +1,23 @@
+{
+ "r_b": 684.3935619497689,
+ "K": 0.8398074562642718,
+ "y_bordo": 725.5,
+ "z_b": -0.6,
+ "z_f": 5.062444923575697,
+ "z_banda": 1.506046171430766,
+ "riga_fine": 884.0,
+ "riga_banda": 768.0,
+ "striscia": {
+  "file": "cascata_pav_dipinto.webp",
+  "r0": 719,
+  "r1": 941,
+  "size": 118802
+ },
+ "mondo": {
+  "file": "cascata_pav_mondo.webp",
+  "X": 10.0,
+  "size": 228650,
+  "W": 2048,
+  "H": 768
+ }
+}

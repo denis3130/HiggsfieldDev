@@ -542,6 +542,8 @@ export class Lotta {
       f.fig.radice.position.set(f.x, f.y, f.z);
       const giro = f.stato === 'aterra' ? 1.35 : 1.12; f.fig.radice.rotation.y = f.verso > 0 ? giro : -giro;
       f.ombra.position.set(f.x, 0.012, f.z); const h = Math.max(0, f.y); f.ombra.scale.setScalar(f.scala * (0.9 + f.massa * 0.15) * Math.max(0.35, 1 - h * 0.12)); f.ombra.material.opacity = 0.28;
+      // nelle arene con un bordo (pavimento che finisce sul vuoto) l'ombra non resta sospesa oltre il bordo
+      const bordo = this.arena?.gruppo?.userData?.bordo; f.ombra.visible = !(Number.isFinite(bordo) && f.z < bordo);
     }
   }
   // Lottatori modellati: quale animazione e in che punto. Gli attacchi sono allineati al colpo: l'avvio porta la clip al

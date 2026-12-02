@@ -16,16 +16,17 @@
 //    pavimento, che si muovono molto con la camera; i colonnati che si allontanano sono carte piegate (la parte lontana
 //    più in fondo) e gli stendardi sono griglie che ondeggiano nello shader.
 //  - Pavimento 3D (y = 0, ci camminano i lottatori): il dipinto proiettato dalla camera di riferimento a piena
-//    risoluzione e, fuori, lo stesso dipinto raddrizzato in una texture del mondo che combacia e continua a specchio.
-//    Da vicino (zoom, primi piani) le fughe sono ridisegnate nette da un campo di distanza ricavato dallo stesso
-//    dipinto (niente doppioni) e c'è una grana fine della pietra. Il bordo dietro del pavimento è a z = -0,6 (i
-//    lottatori stanno a z = 0): il pavimento del dipinto è stirato in altezza per arrivarci e le cose vicine sono
-//    alzate dello stesso tanto alla base (la cima resta dov'è nel dipinto) per poggiarci sopra.
+//    risoluzione e, fuori, lo stesso dipinto raddrizzato in una texture del mondo che combacia e continua a specchio;
+//    davanti finisce con un gradino, il bordo davanti del dipinto. Da vicino (zoom, primi piani) le fughe sono
+//    ridisegnate nette da un campo di distanza ricavato dallo stesso dipinto (niente doppioni) e c'è una grana fine
+//    della pietra. Il bordo dietro del pavimento è a z = -0,6 (i lottatori stanno a z = 0): il pavimento del dipinto
+//    è stirato in altezza per arrivarci, e tutto quello che sta sopra (fondale e cose vicine) è schiacciato del 7%
+//    dalla riga 200 in giù, allo stesso modo, così niente resta nascosto e le aperture degli archi combaciano.
 //
 // Animazioni negli shader: acqua che scorre (maschera della cascata di Voidrise), schiuma e spruzzi, nebbia che
 // respira, nuvole che scorrono, stendardi che ondeggiano, erba che si piega, foglie, uccelli, polvere e petali.
 // Niente ombre in tempo reale; 5 draw call per la Cascata e 9 per le Rovine (più i 3-4 del K.O. che aggiunge
-// arene.js), texture in webp (circa 1,2 MB la Cascata e 2,3 MB le Rovine, nessuna oltre 2048 px).
+// arene.js), texture in webp (0,94 MB la Cascata e 1,7 MB le Rovine, nessuna oltre 2048 px).
 //
 // Le texture si caricano senza fermare creaArena: le Texture nascono subito e l'immagine arriva dopo; ogni pezzo
 // resta nascosto finché le sue immagini non sono pronte (prima si vede il colore di sfondo). Il costruttore restituisce
@@ -37,9 +38,9 @@ import { registraArena, KIT } from './arene.js';
 const { GLSL_RUMORE } = KIT;
 const PI = Math.PI;
 
-// Cartella dei dipinti, relativa alla pagina (il gioco è servito da giochi/cieli-in-frantumi/index.html). Una pagina
-// di prova in un'altra cartella la cambia con cartellaDipinti('../assets/arene_voidrise/') subito dopo l'import.
-let CARTELLA = 'assets/arene_voidrise/';
+// Cartella dei dipinti, relativa a questo file (così la trovano anche le pagine di prova in test/). Si può ancora
+// cambiare con cartellaDipinti(url) subito dopo l'import.
+let CARTELLA = new URL('../assets/arene_voidrise/', import.meta.url).href;
 export function cartellaDipinti(url) { CARTELLA = url.endsWith('/') ? url : url + '/'; }
 
 // ---------------------------------------------------------------------------------------------
@@ -888,14 +889,17 @@ function costruisciCascata(R) {
     tinte: ['#ffffff', '#f2ffd8', '#fff4c4', '#e9f7c0'],
   }));
 
-  // pronta: si risolve quando tutti i dipinti sono arrivati e i pezzi sono visibili (per miniatura())
+  // pronta: si risolve quando tutti i dipinti sono arrivati e i pezzi sono visibili (per miniatura()).
+  // bordo: z del bordo dietro del pavimento (oltre c'è il vuoto dipinto: lì l'ombra di chi vola al K.O. va nascosta).
   const pronta = prontaArena(gruppo);
   gruppo.userData.pronta = pronta;
+  gruppo.userData.bordo = D.bordo;
   return {
     gruppo, nebbia: null, sfondo: new THREE.Color('#79c3ee'),     // solo finché i dipinti non sono arrivati
     aggiorna: (dt, t) => { tempo.value = t; },
     impatti: { seme: 6607, detriti: ['#d9cfc2', '#c2b2a8', '#ece5da', '#8fe2f6', '#9ccc3c', '#b5a99c'], polvere: ['#eef8ff', '#a9cfe6'] },
     pronta,
+    bordo: D.bordo,
   };
 }
 
@@ -992,14 +996,17 @@ function costruisciRovine(R) {
     tinte: ['#fff8e6', '#ffeec2', '#ffffff'],
   }));
 
-  // pronta: si risolve quando tutti i dipinti sono arrivati e i pezzi sono visibili (per miniatura())
+  // pronta: si risolve quando tutti i dipinti sono arrivati e i pezzi sono visibili (per miniatura()).
+  // bordo: z del bordo dietro del pavimento (oltre c'è il vuoto dipinto: lì l'ombra di chi vola al K.O. va nascosta).
   const pronta = prontaArena(gruppo);
   gruppo.userData.pronta = pronta;
+  gruppo.userData.bordo = D.bordo;
   return {
     gruppo, nebbia: null, sfondo: new THREE.Color('#6fb4ec'),     // solo finché i dipinti non sono arrivati
     aggiorna: (dt, t) => { tempo.value = t; },
     impatti: { seme: 7717, detriti: ['#dcd8d2', '#c3bfbd', '#ece9e3', '#a9b98a', '#c4372d', '#b5aaab'], polvere: ['#f2efe9', '#c7c2c6'] },
     pronta,
+    bordo: D.bordo,
   };
 }
 

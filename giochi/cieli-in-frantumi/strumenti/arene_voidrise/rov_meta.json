@@ -1,0 +1,107 @@
+{
+ "cielo": {
+  "file": "rovine_cielo.webp",
+  "rett": [
+   0,
+   -380,
+   1672,
+   941
+  ],
+  "size": 1604
+ },
+ "nuvole": {
+  "file": "rovine_nuvole.webp",
+  "rett": [
+   0,
+   -160,
+   1672,
+   480
+  ],
+  "size": 215466
+ },
+ "montagna": {
+  "file": "rovine_montagna.webp",
+  "rett": [
+   0,
+   10,
+   1672,
+   1000
+  ],
+  "size": 397532
+ },
+ "maschere": {
+  "file": "rovine_maschere.webp",
+  "size": 23844
+ },
+ "atlante": {
+  "sinistra": [
+   -48,
+   48,
+   524,
+   723,
+   0,
+   0
+  ],
+  "destra": [
+   1168,
+   12,
+   1736,
+   723,
+   580,
+   0
+  ],
+  "stendardo_sx": [
+   164,
+   228,
+   244,
+   496,
+   0,
+   720
+  ],
+  "stendardo_dx": [
+   1436,
+   246,
+   1514,
+   510,
+   90,
+   720
+  ],
+  "erba_sx": [
+   0,
+   755,
+   350,
+   941,
+   340,
+   720
+  ],
+  "erba_dx": [
+   1450,
+   785,
+   1672,
+   941,
+   700,
+   720
+  ],
+  "petalo": [
+   0,
+   0,
+   64,
+   40,
+   200,
+   930
+  ],
+  "polvere": [
+   0,
+   0,
+   32,
+   32,
+   280,
+   930
+  ],
+  "W": 1152,
+  "H": 1000,
+  "file": "rovine_vicino.webp",
+  "size": 252748,
+  "erba": "rovine_vicino_erba.webp"
+ }
+}

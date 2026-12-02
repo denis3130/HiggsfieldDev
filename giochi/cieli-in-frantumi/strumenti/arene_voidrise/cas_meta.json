@@ -1,0 +1,76 @@
+{
+ "cielo": {
+  "file": "cascata_cielo.webp",
+  "px0": 0,
+  "px1": 1672,
+  "py0": -420,
+  "py1": 941,
+  "size": 2932
+ },
+ "nuvole": {
+  "file": "cascata_nuvole.webp",
+  "px0": 0,
+  "px1": 1672,
+  "py0": -160,
+  "py1": 440,
+  "size": 174968
+ },
+ "monti": {
+  "file": "cascata_monti.webp",
+  "px0": 0,
+  "px1": 800,
+  "py0": 40,
+  "py1": 660,
+  "size": 44392
+ },
+ "rupi": {
+  "file": "cascata_rupi.webp",
+  "px0": 0,
+  "px1": 1672,
+  "py0": 80,
+  "py1": 1200,
+  "size": 162490
+ },
+ "maschere": {
+  "file": "cascata_maschere.webp",
+  "size": 7468
+ },
+ "atlante": {
+  "colonna": {
+   "px0": -40,
+   "py0": 26,
+   "px1": 352,
+   "py1": 738,
+   "ax": 0,
+   "ay": 0
+  },
+  "stendardo": {
+   "px0": 76,
+   "py0": 150,
+   "px1": 352,
+   "py1": 554,
+   "ax": 400,
+   "ay": 0
+  },
+  "lanterna": {
+   "px0": 1338,
+   "py0": 512,
+   "px1": 1736,
+   "py1": 738,
+   "ax": 400,
+   "ay": 412
+  },
+  "foglia": {
+   "px0": 1500,
+   "py0": 450,
+   "px1": 1545,
+   "py1": 482,
+   "ax": 820,
+   "ay": 412
+  },
+  "W": 1024,
+  "H": 740,
+  "file": "cascata_vicino.webp",
+  "size": 91146
+ }
+}

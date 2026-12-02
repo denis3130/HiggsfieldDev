@@ -46,8 +46,21 @@ Parata: tieni la direzione opposta all'avversario.
   in maglia con il marching cubes, pesi delle ossa per vertice), pose con cinematica inversa, ritratti.
 - `pose.js`: libreria delle pose. `lotta.js`: regole della lotta e filmati. `camera.js`: regia.
 - `fx.js`: effetti. `input.js`: tastiera, gamepad, tocco. `ia.js`: computer. `audio.js`: suoni.
-- `arene.js`: le arene. `ui.js` + `css/ui.css`: menu e HUD. `main.js`: avvio e flusso delle schermate.
-- `test/`: `foglio_pose.html` (foglio delle pose), `lotta.html` (lotta computer contro computer senza menu).
+- `arene.js`: Tetti e Saline (fatte col codice), `creaArena`, miniature dei menu, crepe del K.O. e `registraArena`
+  per le arene degli altri moduli.
+- `arene_voidrise.js`: Cascata e Rovine dai dipinti di Voidrise, tagliati in piani (`assets/arene_voidrise/*.webp`) e
+  montati in 2,5D: i piani lontani si muovono poco, i vicini di più; acqua, schiuma, nebbia, nuvole, stendardi, erba,
+  foglie e petali animati negli shader.
+- `arene_voidrise2.js`: Deserto, Foresta e Montagne come fondali dipinti col codice sulle miniature di Voidrise.
+  Le immagini le fa `assets/arene_voidrise2/dipingi.py` (`python3 dipingi.py deserto montagne`, circa 3 minuti; dà
+  sempre gli stessi file).
+- `arena_lanterne.js`: Gola delle Lanterne (originale).
+- Le arene dipinte caricano le immagini a parte: `creaArena(id).pronta` si risolve quando sono arrivate e il gioco
+  le aspetta con `aspettaArena` (al massimo 12 s) prima di mostrare un'arena o farne la miniatura.
+- `ui.js` + `css/ui.css`: menu e HUD. `main.js`: avvio e flusso delle schermate.
+- `test/`: `foglio_pose.html` (foglio delle pose), `lotta.html` (lotta computer contro computer senza menu),
+  `arena.html?id=cascata&lottatori=1` (un'arena da sola, con Ren e Kael).
+- `anteprime/`: per ogni arena il disegno di Voidrise accanto al gioco.
 
 ## Prove
 - `test/lotta.html` + Playwright: partita intera computer contro computer con i numeri (fasi, vite, combo).

@@ -19,7 +19,7 @@ import { THREE, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
 
 const { GLSL_RUMORE, clamp } = KIT;
-const CARTELLA = 'assets/arene_voidrise2/';
+const CARTELLA = new URL('../assets/arene_voidrise2/', import.meta.url).href;   // relativa a questo file (vale anche da test/)
 const PI = Math.PI;
 const GR = PI / 180;
 const _m = new THREE.Matrix4();
