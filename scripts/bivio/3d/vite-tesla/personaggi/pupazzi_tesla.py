@@ -140,6 +140,27 @@ def pantaloni_passo(sp, fase):
         return smax(b, sp['caviglia'] - P[:, 1], 0.004)
     return f, [-hx - 0.1, sp['caviglia'] - 0.02, -hz - 0.15], [hx + 0.1, cy + 0.08, hz + 0.15]
 
+# ---------------------------------------------------------------- la giacca (v2, «personaggi più dettagliati»): i revers a V, tre bottoni, le tasche
+def giacca(sp, maniche):
+    f0, lo, hi = PZ.maglietta(sp, maniche)
+    cy, hx, hy, hz = sp['cy'], sp['hx'], sp['hy'], sp['hz']
+    def davanti(y):                                                           # dov'è il davanti della giacca a quell'altezza (la pancia sporge)
+        z = np.full_like(np.asarray(y, float), hz)
+        if sp.get('pancia'):
+            k = np.clip(1 - ((np.asarray(y, float) - (cy - hy * 0.25)) / (hy * 0.75)) ** 2, 0, 1); z = np.maximum(z, hz * 0.3 + hz * 1.05 * np.sqrt(k))
+        return z
+    def f(P):
+        d = f0(P)
+        for s in (-1, 1):                                                     # i revers: due creste dal collo al primo bottone
+            y0, y1 = cy + hy - 0.008, cy - 0.03
+            d = smin(d, capsula(P, [s * hx * 0.42, y0, float(davanti(y0)) - 0.004], [s * 0.007, y1, float(davanti(y1)) + 0.001], 0.0065, 0.0042), 0.006)
+        for k in range(3):                                                    # i bottoni
+            y = cy - 0.045 - k * 0.034; d = smin(d, sfera(P, [0.011, y, float(davanti(y)) + 0.0012], 0.0058), 0.0018)
+        for s in (-1, 1):                                                     # le tasche
+            y = cy - 0.085; z = float(davanti(y)); d = smin(d, capsula(P, [s * hx * 0.32, y, z - 0.001], [s * hx * 0.74, y, z - 0.006], 0.0036), 0.003)
+        return d
+    return f, lo, hi
+
 # ---------------------------------------------------------------- i personaggi
 def adulto(h=0.0, hx=0.1, hz=0.064, pancia=False, rm=0.044):
     """le misure di un adulto alto (h = quanto più alto del liscio)"""
@@ -189,7 +210,7 @@ def costruisci():
         if p.get('cuffietta'): f, lo, hi = cuffietta(c, R); v, t = PZ.estrai(f, lo, hi, 0.002, 4); PZ.salva(f'{nome}_cappello', v, t, col['cappello'])
         if p.get('fedora'): f, lo, hi = fedora(c, R); v, t = PZ.estrai(f, lo, hi, 0.0024, 6); PZ.salva(f'{nome}_cappello', v, t, col['cappello'])
         b = p['busto']; maniche = b.get('maniche', 'tubo'); coscia = 0.17
-        f, lo, hi = maglietta(b, maniche); v, t = PZ.estrai(f, lo, hi, passo, 8)
+        f, lo, hi = (giacca(b, maniche) if p.get('camicia') else maglietta(b, maniche)); v, t = PZ.estrai(f, lo, hi, passo * 0.85, 8, 16000)
         PZ.salva(f'{nome}_maglia', v, t, col['maglia'], uv_cilindro(v, [0, 0, 0], b['fondo'], b['cy'] + b['hy']), dict(fantasia=None))
         if p.get('camicia'):
             f, lo, hi = pettorina(b); v, t = PZ.estrai(f, lo, hi, 0.0016, 4, 4000); PZ.salva(f'{nome}_pettorina', v, t, col['camicia'])

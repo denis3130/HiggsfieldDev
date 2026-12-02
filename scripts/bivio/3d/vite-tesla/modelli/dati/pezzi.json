@@ -109,6 +109,236 @@
    "v": 4000,
    "t": 8000,
    "colore": "#6F6448"
+  },
+  "applique": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#C9A24E"
+  },
+  "porta_pannelli": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#4A2C1C"
+  },
+  "cornice": {
+   "v": 3499,
+   "t": 6998,
+   "colore": "#B8913E"
+  },
+  "consolle": {
+   "v": 3498,
+   "t": 6999,
+   "colore": "#5A3420"
+  },
+  "vaso": {
+   "v": 2501,
+   "t": 4998,
+   "colore": "#E8E2D4"
+  },
+  "fiori": {
+   "v": 2987,
+   "t": 5998,
+   "colore": "#C2384A"
+  },
+  "palma": {
+   "v": 4501,
+   "t": 8999,
+   "colore": "#3E6A34"
+  },
+  "vaso_palma": {
+   "v": 2502,
+   "t": 5000,
+   "colore": "#7A3A26"
+  },
+  "letto2": {
+   "v": 4999,
+   "t": 9998,
+   "colore": "#4A2A18"
+  },
+  "materasso": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E8E2D2"
+  },
+  "comodino": {
+   "v": 2501,
+   "t": 4998,
+   "colore": "#5A3420"
+  },
+  "abat_jour": {
+   "v": 2999,
+   "t": 5998,
+   "colore": "#D8C8A0"
+  },
+  "termosifone": {
+   "v": 3483,
+   "t": 6999,
+   "colore": "#B8B2A6"
+  },
+  "tenda": {
+   "v": 4464,
+   "t": 8999,
+   "colore": "#7A1E26"
+  },
+  "armadio": {
+   "v": 4002,
+   "t": 8000,
+   "colore": "#4E2E1C"
+  },
+  "scrittoio": {
+   "v": 3502,
+   "t": 7000,
+   "colore": "#4A2A18"
+  },
+  "libri": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#7A3A2E"
+  },
+  "carte": {
+   "v": 3011,
+   "t": 5999,
+   "colore": "#EDE6D6"
+  },
+  "dinamo2": {
+   "v": 4500,
+   "t": 9000,
+   "colore": "#2A2C30"
+  },
+  "dinamo2_rame": {
+   "v": 4001,
+   "t": 7998,
+   "colore": "#B8743A"
+  },
+  "albero_trasmissione": {
+   "v": 5889,
+   "t": 11998,
+   "colore": "#3A3B40"
+  },
+  "cinghia": {
+   "v": 2999,
+   "t": 5998,
+   "colore": "#4A2A18"
+  },
+  "banco": {
+   "v": 4496,
+   "t": 9000,
+   "colore": "#5E3E26"
+  },
+  "attrezzi": {
+   "v": 3502,
+   "t": 7000,
+   "colore": "#4A4C52"
+  },
+  "scaffale": {
+   "v": 4002,
+   "t": 8000,
+   "colore": "#5A3A22"
+  },
+  "barattoli": {
+   "v": 4017,
+   "t": 7998,
+   "colore": "#6A8A6A"
+  },
+  "barile": {
+   "v": 3002,
+   "t": 6000,
+   "colore": "#6A4428"
+  },
+  "bobina_filo": {
+   "v": 2501,
+   "t": 4998,
+   "colore": "#B8743A"
+  },
+  "lavagna": {
+   "v": 4002,
+   "t": 7998,
+   "colore": "#4A3020"
+  },
+  "libreria": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#4A2A18"
+  },
+  "globo": {
+   "v": 2999,
+   "t": 5998,
+   "colore": "#8A6430"
+  },
+  "lampada_banchiere": {
+   "v": 3001,
+   "t": 5998,
+   "colore": "#2E6A44"
+  },
+  "poltrona": {
+   "v": 4001,
+   "t": 7998,
+   "colore": "#5A2A1E"
+  },
+  "colonna": {
+   "v": 5001,
+   "t": 9998,
+   "colore": "#E6E0D4"
+  },
+  "sedia_alta": {
+   "v": 3502,
+   "t": 7000,
+   "colore": "#1E1A1A"
+  },
+  "bandiera": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#C8C0B0"
+  },
+  "nave2": {
+   "v": 8001,
+   "t": 15998,
+   "colore": "#1E1E22"
+  },
+  "ponte_brooklyn": {
+   "v": 7012,
+   "t": 14000,
+   "colore": "#8A7E70"
+  },
+  "auto30": {
+   "v": 5997,
+   "t": 11998,
+   "colore": "#1E2A24"
+  },
+  "biplano2": {
+   "v": 5996,
+   "t": 12000,
+   "colore": "#6F6448"
+  },
+  "nave2_scafo": {
+   "v": 7477,
+   "t": 14950,
+   "colore": "#1C1C20"
+  },
+  "nave2_tuga": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E8E2D2"
+  },
+  "nave2_ciminiere": {
+   "v": 4002,
+   "t": 8000,
+   "colore": "#C8A66A"
+  },
+  "nave2_alberi": {
+   "v": 4501,
+   "t": 9000,
+   "colore": "#6A4A2A"
+  },
+  "cesto": {
+   "v": 3001,
+   "t": 5998,
+   "colore": "#A8844E"
+  },
+  "attaccapanni": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#3A2416"
   }
  },
  "nota": "modelli del video su Tesla: ogni pezzo una superficie sola"

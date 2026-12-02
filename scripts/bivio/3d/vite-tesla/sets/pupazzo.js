@@ -6,6 +6,7 @@
 //
 //   const P = await pupazzo('tu');  scene.add(P.g);  P.posa({ braccia: {...}, faccia: {...} });
 import * as THREE from 'three';
+import { pbr, T } from './look.js';
 
 const BASE = new URL('../personaggi/dati/', import.meta.url).href;
 let DATI = null;
@@ -36,8 +37,10 @@ export function impostaGradini(v) {
   GRADV = v; if (!GRAD) return;
   const d = GRAD.image.data; v.forEach((x, i) => { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = x; }); GRAD.needsUpdate = true;
 }
+// dal 2/12 (v2, «graficamente voglio di più») i materiali non sono più a gradini: ombreggiatura morbida (look.js), le texture si
+// aggiungono dove servono con pbr(); toon() resta col suo nome perché la usano tutti i set
 export function toon(colore, map = null) {
-  return new THREE.MeshToonMaterial({ color: new THREE.Color(colore), gradientMap: gradini(), map });
+  return map ? pbr('#FFFFFF', { map, rough: 0.85 }) : pbr(colore, { rough: 0.78 });
 }
 const NERO = 0x0c0c0f;
 export function contorno(geo, spessore) {
@@ -48,6 +51,18 @@ export function contorno(geo, spessore) {
 function conContorno(geo, mat, spessore) {
   const g = new THREE.Group(), m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true;
   g.add(m, contorno(geo, spessore)); return g;
+}
+
+// ---------------------------------------------------------------- i materiali dei pezzi (v2): stoffa con la trama, capelli a ciocche, cuoio lucido
+function materialePezzo(pz, col) {
+  if (pz.includes('capelli')) return pbr(col, { tex: T.capelli(), scala: 9, bump: 0.8, rough: 0.55 });
+  if (pz.includes('cappello')) return pbr(col, { tex: T.lana('#E0E0E0'), scala: 8, bump: 0.4, rough: 0.95 });
+  if (pz.includes('scarpa')) return pbr(col, { tex: T.pelle('#D0D0D0'), scala: 12, bump: 0.3, rough: 0.28, env: 0.6 });
+  if (pz.endsWith('_pettorina')) return pbr(col, { tex: T.stoffa('#F0F0F0'), scala: 8, bump: 0.2 });
+  if (pz.endsWith('_papillon')) return pbr(col, { tex: T.lana('#D0D0D0'), scala: 20, bump: 0.3, rough: 0.6 });
+  if (pz.endsWith('_grembiule')) return pbr(col, { tex: T.stoffa('#F0F0F0'), scala: 6, bump: 0.25 });
+  if (pz.endsWith('_cappotto')) return pbr(col, { tex: T.lana('#D8D8D8'), scala: 6, bump: 0.35, rough: 1 });
+  return pbr(col, { tex: T.stoffa('#D8D8D8'), scala: 6, bump: 0.3, rough: 0.92 });
 }
 
 // ---------------------------------------------------------------- la faccia (tela sulla calotta davanti della testa)
@@ -192,7 +207,7 @@ export async function pupazzo(nome) {
   const pezzi = {}; let coloreMaglia = '#888';
   for (const pz of S.pezzi) {
     const info = D.pezzi[pz], geo = await geometria(pz);
-    let mat = toon(info.colore);
+    let mat = materialePezzo(pz, info.colore);
     if (info.fantasia === 'hawaii') mat = toon('#FFFFFF', fantasiaHawaii());
     if (pz.endsWith('_maglia')) coloreMaglia = info.colore;
     const m = conContorno(geo, mat, pz.includes('capelli') || pz.includes('cappello') ? sp * 0.9 : pz.endsWith('_papillon') || pz.endsWith('_pettorina') ? sp * 0.5 : sp);
@@ -203,7 +218,7 @@ export async function pupazzo(nome) {
   }
   const sedutoGeo = await geometria(nome + '_seduto');
   const passi = S.cammina ? { 0: null, 1: await geometria(nome + '_passoA'), [-1]: await geometria(nome + '_passoB') } : null;   // i pantaloni mentre cammina
-  pezzi.seduto = conContorno(sedutoGeo, toon(D.pezzi[nome + '_seduto'].colore), sp); pezzi.seduto.visible = false; g.add(pezzi.seduto);
+  pezzi.seduto = conContorno(sedutoGeo, materialePezzo(nome + '_seduto', D.pezzi[nome + '_seduto'].colore), sp); pezzi.seduto.visible = false; g.add(pezzi.seduto);
   // mani: una geometria per forma
   const geoM = {}; for (const f of FORME) geoM[f] = await geometria((big ? 'manona' : 'mano') + (f === 'aperta' ? '' : '_' + f));
   const mani = {};
@@ -212,7 +227,7 @@ export async function pupazzo(nome) {
   const nero = new THREE.MeshBasicMaterial({ color: NERO });
   const stecchi = new THREE.Group(); sopra.add(stecchi);
   const gambe = new THREE.Group(); g.add(gambe);
-  const matManica = toon(coloreMaglia);
+  const matManica = materialePezzo(nome + '_maglia', coloreMaglia);
   const rS = big ? 0.012 : 0.0095;
   const scarpaRiposo = {};
   for (const lato of ['S', 'D']) if (pezzi['scarpa' + lato]) scarpaRiposo[lato] = pezzi['scarpa' + lato].position.clone();

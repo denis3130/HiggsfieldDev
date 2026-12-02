@@ -19,11 +19,14 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import * as M from './motion.js';
 
 export { THREE };
 export let R = null, ENV = null, FONT = null;
-let composer = null, renderPass = null, bloomPass = null;
+let composer = null, renderPass = null, bloomPass = null, aoPass = null, gradePass = null;
 
 // font: a TTF/OTF in the film folder, for 3-D type in the display face (needs opentype.js)
 export async function initGL({ font = null, exposure = 1.0 } = {}) {
@@ -37,13 +40,35 @@ export async function initGL({ font = null, exposure = 1.0 } = {}) {
   R.toneMapping = THREE.ACESFilmicToneMapping;
   R.toneMappingExposure = exposure;
   R.shadowMap.enabled = true;
-  R.shadowMap.type = THREE.PCFShadowMap;
+  R.shadowMap.type = THREE.PCFSoftShadowMap;
   ENV = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture;
   // bloom: sets with bloom > 0 render opaque through it; the rest render with a transparent clear
-  composer = new EffectComposer(R, new THREE.WebGLRenderTarget(M.W, M.H, { type: THREE.HalfFloatType, samples: 4 }));
+  const Q = new URLSearchParams(location.search);                     // per le prove di velocità: ?msaa=0|2|4, ?aomezzo=1
+  const MSAA = Q.has('msaa') ? +Q.get('msaa') : 0;                    // in software l'MSAA costa 2 s a fotogramma: di serie SMAA
+  composer = new EffectComposer(R, new THREE.WebGLRenderTarget(M.W, M.H, { type: THREE.HalfFloatType, samples: MSAA }));
   renderPass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
   bloomPass = new UnrealBloomPass(new THREE.Vector2(M.W, M.H), 0.5, 0.5, 0.85);
-  composer.addPass(renderPass); composer.addPass(bloomPass); composer.addPass(new OutputPass());
+  // l'occlusione ambientale (gli angoli e i contatti più scuri): accesa dal set con set.ao = forza (0..1)
+  const AOMEZZO = Q.has('aomezzo') ? Q.get('aomezzo') === '1' : true;   // l'occlusione calcolata a metà risoluzione (4 volte meno lavoro, si vede uguale)
+  aoPass = new GTAOPass(new THREE.Scene(), new THREE.PerspectiveCamera(), AOMEZZO ? M.W / 2 : M.W, AOMEZZO ? M.H / 2 : M.H, undefined, { samples: 12 }); aoPass.enabled = false;
+  if (AOMEZZO) aoPass.setSize = function () {};                        // il composer non deve rimetterla a piena risoluzione
+  // nel passaggio delle normali l'occlusione vede solo le superfici vere: niente aloni, raggi di luce, polvere, vetri e contorni neri
+  aoPass._overrideVisibility = function () {
+    const cache = this._visibilityCache;
+    this.scene.traverse((o) => { if (!o.visible) return; const m = o.material;
+      if (o.isPoints || o.isLine || o.isLine2 || o.isSprite || (m && !Array.isArray(m) && (m.transparent || m.side === THREE.BackSide || m.depthWrite === false))) { o.visible = false; cache.push(o); } });
+  };
+  composer.addPass(renderPass); composer.addPass(aoPass); composer.addPass(bloomPass); composer.addPass(new OutputPass());
+  if (!MSAA) composer.addPass(new SMAAPass(M.W, M.H));                 // senza MSAA (troppo lento in software): l'antialias SMAA sull'immagine finale
+  // il colore da film (ombre fredde, luci calde) e la grana della pellicola, sull'immagine finale: set.tono = { ombre, luci, forza, grana }
+  gradePass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, ombre: { value: new THREE.Color() }, luci: { value: new THREE.Color() }, forza: { value: 0 }, grana: { value: 0 }, tempo: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 ombre; uniform vec3 luci; uniform float forza; uniform float grana; uniform float tempo; varying vec2 vUv;
+      void main() { vec4 t = texture2D(tDiffuse, vUv); vec3 c = t.rgb; float l = dot(c, vec3(0.299, 0.587, 0.114));
+        vec3 tinta = mix(ombre, luci, smoothstep(0.05, 0.85, l)); c = mix(c, c * tinta * 1.7, forza); c = mix(c, c * c * (3.0 - 2.0 * c), forza * 0.6);
+        float n = fract(sin(dot(floor(vUv * vec2(${M.W}.0, ${M.H}.0) * 0.5) + floor(tempo * 24.0) * 17.31, vec2(12.9898, 78.233))) * 43758.5453);
+        c += (n - 0.5) * grana; gl_FragColor = vec4(c, t.a); }` });
+  composer.addPass(gradePass);
   if (font) {
     const [{ TTFLoader }, { Font }, tg] = await Promise.all([import('three/addons/loaders/TTFLoader.js'),
       import('three/addons/loaders/FontLoader.js'), import('three/addons/geometries/TextGeometry.js')]);
@@ -57,6 +82,10 @@ export function renderSet(ctx, set, t, u, opts = {}) {
   set.update(t, u, opts);
   if (set.bloom) {
     renderPass.scene = set.scene; renderPass.camera = set.camera;
+    if (set.ambiente) set.scene.environment = ENV;                // la luce d'ambiente generica solo se il set la chiede (schiarisce tutto)
+    aoPass.enabled = !!set.ao;
+    const tn = set.tono || {}; gradePass.enabled = !!set.tono; if (set.tono) { gradePass.uniforms.ombre.value.set(tn.ombre ?? '#182230'); gradePass.uniforms.luci.value.set(tn.luci ?? '#FFE4C0'); gradePass.uniforms.forza.value = tn.forza ?? 0.12; gradePass.uniforms.grana.value = tn.grana ?? 0.04; gradePass.uniforms.tempo.value = t; }
+    if (set.ao) { aoPass.scene = set.scene; aoPass.camera = set.camera; aoPass.blendIntensity = set.ao; if (set.aoRaggio && aoPass.aoMaterial) aoPass.updateGtaoMaterial({ radius: set.aoRaggio }); }
     bloomPass.strength = set.bloom; bloomPass.radius = set.bloomRadius ?? 0.5; bloomPass.threshold = set.bloomThreshold ?? 0.85;
     R.setClearColor(0x000000, 1);
     composer.render();
