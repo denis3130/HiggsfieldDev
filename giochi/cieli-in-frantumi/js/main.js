@@ -11,6 +11,9 @@ import { Computer } from './ia.js';
 import { Audio } from './audio.js';
 import { UI } from './ui.js';
 import { ARENE, creaArena, miniatura } from './arene.js';
+import './arene_voidrise.js';    // Cascata e Rovine (da Voidrise)
+import './arene_voidrise2.js';   // Deserto, Foresta, Montagne (da Voidrise)
+import './arena_lanterne.js';    // Gola delle Lanterne
 
 const q = new URLSearchParams(location.search);
 const BOT = q.has('bot'), VELOCE = Math.max(1, +(q.get('veloce') || 1));
@@ -103,7 +106,7 @@ const MUSICHE = [{ id: 'nessuna', nome: 'Solo effetti (musica nel prossimo giro)
 async function avvio() {
   UI.init();
   UI.caricamento(true, 'Preparo i lottatori…');
-  montaArena(ARENE[ARENE.length - 1].id);
+  montaArena((ARENE.find((x) => x.id === 'cascata') ?? ARENE[0]).id);
   // lottatori: quelli modellati di Voidrise; se i loro file mancano, si torna a quelli fatti col codice
   const caricati = await Promise.all(ROSTER_MODELLI.map((d) => caricaPacchetto(d.modello).then(() => true, (e) => { G.errori.push('modello ' + d.id + ': ' + e.message); return false; })));
   const CAST = caricati.every(Boolean) ? ROSTER_MODELLI : ROSTER;

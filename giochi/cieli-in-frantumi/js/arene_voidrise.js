@@ -9,7 +9,7 @@
 // Le cose grandi del fondale (cascata, rupi, archi, montagna) sono messe dove cadono nel disegno guardandole con la
 // camera di riferimento delle miniature (z 14, y 3.5, fov 40, guarda (0, 2.5, 0)): i loro profili sono scritti in
 // pixel del disegno (1672×941) e trasformati in punti del mondo alla profondità giusta (dalDisegno).
-import { THREE, toon, materialeContorno, casuale, COLORI } from './stile.js';
+import { THREE, toon, materialeContorno, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
 
 const { matrice, pezzo, unisci, texturaCanvas, creaCielo, GLSL_RUMORE, clamp } = KIT;
@@ -62,16 +62,6 @@ function profiloDisegno(puntiPx, z, schiaccia, incresp = 0, seme = 0) {
 // ---------------------------------------------------------------------------------------------
 // Utilità comuni
 // ---------------------------------------------------------------------------------------------
-
-// Rampa del cel shading per rocce e pietre lontane: l'ombra prende quasi solo la luce azzurra del cielo
-// (come nei disegni), la mezzatinta e la luce piena il sole caldo.
-function rampa(R, toni) {
-  const dati = new Uint8Array(toni.length * 4);
-  toni.forEach((v, i) => dati.set([v, v, v, 255], i * 4));
-  const t = new THREE.DataTexture(dati, toni.length, 1, THREE.RGBAFormat);
-  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
-  return R(t);
-}
 
 // Uv «a scatola» in coordinate del mondo per una geometria unita non indicizzata: ogni triangolo prende il piano
 // più vicino alla sua normale. scala = ripetizioni della texture per unità.
@@ -215,7 +205,7 @@ function texturaBlocchi(R, seme = 71) {
   return R(texturaCanvas(512, 512, (g, W) => {
     const rnd = casuale(seme);
     const o = {
-      fuga: '#7f7a86', fugaLarga: 4, scheggia: 3, angoliRotti: 0.35, macchie: 26, dimMacchia: 9, puntini: 24, crepe: 0.3, bordo: 3,
+      fuga: '#8f8a94', fugaLarga: 3, scheggia: 3, angoliRotti: 0.35, macchie: 30, dimMacchia: 10, puntini: 30, crepe: 0.3, bordo: 3,
       base: '#ece8e2', chiaro: '#fffdf8', scuro: '#c9c3c4', luce: 'rgba(255,255,255,0.55)', ombra: 'rgba(120,110,125,0.32)',
     };
     g.fillStyle = o.fuga; g.fillRect(0, 0, W, W);
@@ -226,22 +216,54 @@ function texturaBlocchi(R, seme = 71) {
   }, { ripeti: true, anisotropia: 8 }));
 }
 
+// Pietra consumata senza blocchi (colonna, lanterna): chiazze chiare e scure, puntini, qualche crepa e scheggia.
+// Quasi bianca; i giunti tra i rocchi li fa la geometria.
+function texturaPietraLiscia(R, seme = 61) {
+  return R(texturaCanvas(512, 512, (g, W) => {
+    const rnd = casuale(seme);
+    g.fillStyle = '#efece7'; g.fillRect(0, 0, W, W);
+    const chiazza = (x, y, r, colore, a) => {
+      for (const dx of [0, -W, W]) for (const dy of [0, -W, W]) {
+        const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        gr.addColorStop(0, colore.replace('A', a)); gr.addColorStop(1, colore.replace('A', 0));
+        g.fillStyle = gr; g.beginPath(); g.arc(x + dx, y + dy, r, 0, PI * 2); g.fill();
+      }
+    };
+    for (let i = 0; i < 46; i++) chiazza(rnd() * W, rnd() * W, 20 + rnd() * 70, rnd() < 0.55 ? 'rgba(178,170,172,A)' : 'rgba(255,253,248,A)', 0.25 + rnd() * 0.3);
+    for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < 0.6 ? 'rgba(120,112,118,0.35)' : 'rgba(255,255,255,0.6)'; g.fillRect(rnd() * W, rnd() * W, 1 + rnd() * 2, 1 + rnd() * 2); }
+    g.strokeStyle = 'rgba(96,88,98,0.55)'; g.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      let x = rnd() * W, y = rnd() * W;
+      g.lineWidth = 1 + rnd() * 1.6;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 7; k++) { x += (rnd() - 0.5) * 34; y += 8 + rnd() * 20; g.lineTo(x, y); }
+      g.stroke();
+    }
+    // scheggiature: piccoli spigoli più scuri con il bordo chiaro
+    for (let i = 0; i < 12; i++) {
+      const x = rnd() * W, y = rnd() * W, r = 6 + rnd() * 12;
+      g.fillStyle = 'rgba(150,140,146,0.5)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r, y + r * 0.3); g.lineTo(x + r * 0.4, y + r); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r, y + r * 0.3); g.stroke();
+    }
+  }, { ripeti: true, anisotropia: 8 }));
+}
+
 // Venature della roccia: righe verticali chiare e scure su fondo quasi bianco (moltiplicano i colori dei vertici).
 function texturaVenature(R, seme = 19) {
   return R(texturaCanvas(256, 256, (g, W) => {
     const rnd = casuale(seme);
     g.fillStyle = '#f2f0f4'; g.fillRect(0, 0, W, W);
-    for (let i = 0; i < 70; i++) {
-      const x = rnd() * W, y = rnd() * W, l = 20 + rnd() * 110, scura = rnd() < 0.62;
-      g.strokeStyle = scura ? 'rgba(70,72,110,0.30)' : 'rgba(255,255,255,0.55)';
-      g.lineWidth = scura ? 1 + rnd() * 2.2 : 1 + rnd() * 3;
+    for (let i = 0; i < 46; i++) {
+      const x = rnd() * W, y = rnd() * W, l = 30 + rnd() * 140, scura = rnd() < 0.55;
+      g.strokeStyle = scura ? 'rgba(60,64,110,0.3)' : 'rgba(255,255,255,0.5)';
+      g.lineWidth = scura ? 1.5 + rnd() * 2.5 : 2 + rnd() * 4;
       for (const dx of [0, -W, W]) for (const dy of [0, -W, W]) {
         g.beginPath(); g.moveTo(x + dx, y + dy);
         g.bezierCurveTo(x + dx + (rnd() - 0.5) * 6, y + dy + l * 0.35, x + dx + (rnd() - 0.5) * 8, y + dy + l * 0.7, x + dx + (rnd() - 0.5) * 5, y + dy + l);
         g.stroke();
       }
     }
-    for (let i = 0; i < 260; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(80,80,120,0.18)' : 'rgba(255,255,255,0.4)'; g.fillRect(rnd() * W, rnd() * W, 2, 3 + rnd() * 6); }
+    for (let i = 0; i < 120; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(80,80,120,0.14)' : 'rgba(255,255,255,0.35)'; g.fillRect(rnd() * W, rnd() * W, 2, 3 + rnd() * 6); }
   }, { ripeti: true, anisotropia: 4 }));
 }
 
@@ -274,37 +296,38 @@ function ciuffiATono(g, ciuffi, toni) {
 function texturaChiome(R, seme = 17) {
   const tex = texturaCanvas(1024, 512, (g) => {
     const rnd = casuale(seme);
-    const toni = [['#1f4b47', 1, 0], ['#326b45', 0.93, 0.06], ['#5a983d', 0.8, 0.15], ['#92c043', 0.6, 0.27], ['#cbe263', 0.33, 0.42]];
+    const toni = [['#1c4a4e', 1, 0], ['#3e7249', 0.92, 0.08], ['#7ca33f', 0.76, 0.2], ['#c4d254', 0.5, 0.36]];
     for (let k = 0; k < 4; k++) {
       const ox = (k % 2) * 512, oy = Math.floor(k / 2) * 256;
       const grandi = [];
-      if (k === 0) {
-        for (let i = 0; i < 7; i++) { const u = i / 6; grandi.push([ox + 70 + u * 372 + (rnd() - 0.5) * 20, oy + 186 - Math.sin(u * PI) * 58 - rnd() * 14, 52 + Math.sin(u * PI) * 26 + rnd() * 10, rnd() * 6]); }
-        for (let i = 0; i < 6; i++) grandi.push([ox + 64 + rnd() * 384, oy + 212, 38 + rnd() * 10, rnd() * 6]);
-      } else if (k === 1) {
-        grandi.push([ox + 256, oy + 116, 90, 0.3]);
-        for (let i = 0; i < 6; i++) { const a = PI * (0.08 + 0.84 * (i / 5)); grandi.push([ox + 256 - Math.cos(a) * 112, oy + 176 - Math.sin(a) * 74, 50 + rnd() * 12, rnd() * 6]); }
-        for (let i = 0; i < 4; i++) grandi.push([ox + 150 + rnd() * 212, oy + 212, 38, rnd() * 6]);
-      } else if (k === 2) {
-        for (let i = 0; i < 7; i++) grandi.push([ox + 52 + (i / 6) * 408, oy + 84 + rnd() * 22, 46 + rnd() * 14, rnd() * 6]);
-        for (let i = 0; i < 7; i++) grandi.push([ox + 70 + rnd() * 372, oy + 140 + rnd() * 64, 22 + rnd() * 18, rnd() * 6]);
-      } else {
-        for (let i = 0; i < 9; i++) grandi.push([ox + 42 + (i / 8) * 428 + (rnd() - 0.5) * 14, oy + 200 - rnd() * 30, 30 + rnd() * 16, rnd() * 6]);
+      if (k === 0) {                                     // macchia di bosco: una cupola larga di chiome tonde
+        for (let i = 0; i < 9; i++) { const u = i / 8; grandi.push([ox + 52 + u * 408 + (rnd() - 0.5) * 18, oy + 200 - Math.sin(u * PI) * 86 - rnd() * 14, 40 + Math.sin(u * PI) * 22 + rnd() * 8, rnd() * 6]); }
+        for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7; grandi.push([ox + 50 + u * 412, oy + 218 - rnd() * 16, 34 + rnd() * 8, rnd() * 6]); }
+      } else if (k === 1) {                              // albero tondo
+        grandi.push([ox + 256, oy + 112, 70, 0.3]);
+        for (let i = 0; i < 8; i++) { const a = PI * (0.0 + (i / 7)); grandi.push([ox + 256 - Math.cos(a) * 128, oy + 190 - Math.sin(a) * 96, 40 + rnd() * 10, rnd() * 6]); }
+        for (let i = 0; i < 4; i++) grandi.push([ox + 150 + rnd() * 212, oy + 210, 40, rnd() * 6]);
+      } else if (k === 2) {                              // bordo di rupe che ricade: largo in alto, a punte sotto
+        for (let i = 0; i < 8; i++) grandi.push([ox + 44 + (i / 7) * 424, oy + 72 + rnd() * 20, 40 + rnd() * 10, rnd() * 6]);
+        for (let i = 0; i < 7; i++) grandi.push([ox + 70 + rnd() * 372, oy + 128 + rnd() * 50, 22 + rnd() * 16, rnd() * 6]);
+        for (let i = 0; i < 5; i++) grandi.push([ox + 90 + rnd() * 332, oy + 196 + rnd() * 30, 12 + rnd() * 8, rnd() * 6]);
+      } else {                                           // cespugli bassi
+        for (let i = 0; i < 11; i++) grandi.push([ox + 34 + (i / 10) * 444 + (rnd() - 0.5) * 12, oy + 206 - rnd() * 30, 24 + rnd() * 14, rnd() * 6]);
       }
       g.save(); g.beginPath(); g.rect(ox + 2, oy + 2, 508, 252); g.clip();
       ciuffiATono(g, grandi, toni);
       // ciuffetti di foglie dentro la massa
       g.globalCompositeOperation = 'source-atop';
       const piccoli = [];
-      for (let i = 0; i < 110; i++) {
+      for (let i = 0; i < 90; i++) {
         const [cx, cy, cr] = grandi[Math.floor(rnd() * grandi.length)];
-        const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * cr * 0.9;
-        piccoli.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d, 8 + rnd() * 9, rnd() * 6]);
+        const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * cr * 0.85;
+        piccoli.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d, 8 + rnd() * 8, rnd() * 6]);
       }
       piccoli.sort((p, q) => p[1] - q[1]);
       for (const [x, y, r, giro] of piccoli) {
-        g.fillStyle = 'rgba(14,44,40,0.32)'; g.beginPath(); lobi(g, x + r * 0.22, y + r * 0.3, r, 6, giro); g.fill();
-        g.fillStyle = 'rgba(236,255,170,0.22)'; g.beginPath(); lobi(g, x - r * 0.18, y - r * 0.22, r * 0.68, 6, giro); g.fill();
+        g.fillStyle = 'rgba(14,44,40,0.2)'; g.beginPath(); lobi(g, x + r * 0.25, y + r * 0.32, r, 6, giro); g.fill();
+        g.fillStyle = 'rgba(236,255,170,0.14)'; g.beginPath(); lobi(g, x - r * 0.18, y - r * 0.22, r * 0.66, 6, giro); g.fill();
       }
       g.globalCompositeOperation = 'source-over';
       g.restore();
@@ -424,17 +447,19 @@ function texturaNuvole(R, seme = 9) {
 
 // Sagome dipinte su piani verso la camera (chiome, edera): atlante 2×2, tinta per istanza, nebbia,
 // ritaglio con l'alfa (scrivono la profondità: nessun problema d'ordine). Base del piano in basso.
-function creaSprite(R, tex, lista, nome) {
+function creaSprite(R, tex, lista, nome, opzVelo = { colore: '#4f86c6' }) {
+  lista = [...lista].sort((a, b) => b.z - a.z);                 // dalla più vicina: quelle dietro si scartano prima
   const geo = R(new THREE.PlaneGeometry(1, 1));
   geo.translate(0, 0.5, 0);
-  const celle = new Float32Array(lista.length);
+  const celle = new Float32Array(lista.length), veli = new Float32Array(lista.length);
   const mat = R(new THREE.ShaderMaterial({
-    uniforms: conNebbia({ uMappa: { value: null } }),
+    uniforms: conNebbia({ uMappa: { value: null }, uVelo: { value: new THREE.Color(opzVelo.colore) } }),
     vertexShader: /* glsl */`
       #include <fog_pars_vertex>
-      attribute float aCella;
-      varying vec2 vUv; varying vec3 vTinta;
+      attribute float aCella; attribute float aVelo;
+      varying vec2 vUv; varying vec3 vTinta; varying float vVelo;
       void main() {
+        vVelo = aVelo;
         float cx = mod(aCella, 2.0), cy = floor(aCella / 2.0);
         vUv = vec2((uv.x + cx) * 0.5, uv.y * 0.5 + 0.5 - cy * 0.5);
         vTinta = vec3(1.0);
@@ -446,13 +471,13 @@ function creaSprite(R, tex, lista, nome) {
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D uMappa;
-      varying vec2 vUv; varying vec3 vTinta;
+      uniform sampler2D uMappa; uniform vec3 uVelo;
+      varying vec2 vUv; varying vec3 vTinta; varying float vVelo;
       #include <fog_pars_fragment>
       void main() {
         vec4 t = texture2D(uMappa, vUv);
         if (t.a < 0.5) discard;
-        gl_FragColor = vec4(t.rgb / t.a * vTinta, 1.0);
+        gl_FragColor = vec4(mix(t.rgb / t.a * vTinta, uVelo * (0.75 + 0.5 * t.rgb / t.a), vVelo), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
@@ -466,8 +491,10 @@ function creaSprite(R, tex, lista, nome) {
     const t = s.tinta ?? [1, 1, 1];
     im.setColorAt(i, _c.setRGB(t[0], t[1], t[2]));
     celle[i] = s.cella ?? 0;
+    veli[i] = s.velo ?? 0;
   });
   geo.setAttribute('aCella', new THREE.InstancedBufferAttribute(celle, 1));
+  geo.setAttribute('aVelo', new THREE.InstancedBufferAttribute(veli, 1));
   im.name = nome;
   im.computeBoundingSphere();
   return im;
@@ -590,7 +617,7 @@ function materialeAcqua(R, tempo, opz) {
 // Geometria di un velo d'acqua: griglia (attraverso, in giù), lati un po' indietro, labbro della cresta in avanti.
 // opz: { x0, x1, cima (y o funzione di x), fondo, z, curva, labbro, nx, ny }
 function geoVelo(opz) {
-  const { x0, x1, fondo, z, curva = 0.1, labbro = 1.2, nx = 30, ny = 22 } = opz;
+  const { x0, x1, fondo, z, curva = 0.1, labbro = 1.2, nx = 30, ny = 22, allarga = 0 } = opz;
   const cima = typeof opz.cima === 'function' ? opz.cima : () => opz.cima;
   const W = x1 - x0;
   const H = Math.max(cima(x0), cima(x1)) - fondo;
@@ -598,8 +625,8 @@ function geoVelo(opz) {
   for (let j = 0; j <= ny; j++) {
     const t = j / ny, tt = t * t * 0.55 + t * 0.45;            // più righe vicino alla cresta
     for (let i = 0; i <= nx; i++) {
-      const u = i / nx, x = x0 + W * u;
-      const top = cima(x), Y = (top - fondo) * tt;
+      const u = i / nx, x = x0 + W * u + (u - 0.5) * W * allarga * t;     // si allarga cadendo
+      const top = cima(x0 + W * u), Y = (top - fondo) * tt;
       const zz = z - curva * W * (u - 0.5) * (u - 0.5) + labbro * Math.exp(-Y / 1.4);
       pos.push(x, top - Y, zz); xy.push(W * u, Y); dim.push(W, H);
     }
@@ -646,7 +673,7 @@ function creaNebbie(R, tempo, strati) {
     const cL = new THREE.Color(s.luce), cC = new THREE.Color(s.colore);
     for (const [x, y, u, v] of vs) {
       pos.push(x, y, s.z); q.push(u, v);
-      p1.push(i * 3.7 + (s.seme ?? 0), N, s.alfa ?? 1, s.vel ?? 1);
+      p1.push(i * 7 + (s.seme ?? 0) * 13, N, s.alfa ?? 1, s.vel ?? 1);   // seme e numero di sbuffi interi
       p2.push((s.cima - s.sotto) / H, (2 * s.alto) / H, (s.morbido ?? 0.25) / H, s.deriva ?? 1);
       col.push(cC.r, cC.g, cC.b); luce.push(cL.r, cL.g, cL.b);
     }
@@ -659,7 +686,14 @@ function creaNebbie(R, tempo, strati) {
   geo.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 3));
   geo.setAttribute('aLuce', new THREE.Float32BufferAttribute(luce, 3));
   geo.computeBoundingSphere();
-  const mat = R(new THREE.ShaderMaterial({
+  // una sola chiamata: i triangoli vanno dal banco più lontano al più vicino, quindi si fondono nell'ordine giusto
+  const m = new THREE.Mesh(geo, materialeNebbia(R, tempo));
+  m.name = 'nebbia';
+  m.renderOrder = 2;
+  return m;
+}
+function materialeNebbia(R, tempo) {
+  return R(new THREE.ShaderMaterial({
     uniforms: conNebbia({ uTempo: tempo }),
     vertexShader: /* glsl */`
       #include <fog_pars_vertex>
@@ -684,7 +718,8 @@ function creaNebbie(R, tempo, strati) {
         return sqrt(max(r * r - f * f, 0.0)) * (0.75 + 0.5 * h1(c * 1.7 + seme + 3.0));
       }
       void main() {
-        float seme = vP1.x, N = vP1.y, vel = vP1.w;
+        // seme e N arrivano interpolati con errori minimi: arrotondati, se no l'hash cambia da un pixel all'altro
+        float seme = floor(vP1.x + 0.5), N = floor(vP1.y + 0.5), vel = vP1.w;
         float t = uTempo;
         float x = vQ.x * N + t * 0.03 * vP2.w;
         float b = max(fila(x, seme, t, vel), fila(x + 0.5, seme + 11.0, t, vel) * 0.85);
@@ -705,10 +740,6 @@ function creaNebbie(R, tempo, strati) {
       }`,
     transparent: true, depthWrite: false, fog: true,
   }));
-  const m = new THREE.Mesh(geo, mat);
-  m.name = 'nebbia';
-  m.renderOrder = 2;
-  return m;
 }
 
 // Foglie (o petali) che volano col vento e cadono girando: tutto nel vertex shader, nessun costo per la CPU.
@@ -811,7 +842,7 @@ function materialeStendardo(R, tempo, mappa, opz) {
         float t = uTempo * uVelS + fase;
         float a1 = t * 3.1 - s * 6.5 + p.x * 1.7;
         float a2 = t * 1.9 - s * 3.8;
-        float w = s * s;
+        float w = pow(s, 2.6);                                  // in alto pende, in fondo il vento la porta via
         vec3 d = vec3(0.0);
         d.z = (sin(a1) * 0.75 + sin(a2) * 0.4) * uOnda * (0.25 + 0.75 * s);
         d.x = uSpinta.x * w + sin(a2 + 1.3) * uOnda * 0.35 * s;
@@ -994,7 +1025,7 @@ function creaRaggi(R, tempo, raggi, colore) {
       uniform float uTempo; uniform vec3 uColore;
       varying vec2 vQ; varying vec2 vPar;
       void main() {
-        float lato = 1.0 - smoothstep(0.35, 1.0, abs(vQ.x));
+        float lato = 1.0 - smoothstep(0.5, 1.0, abs(vQ.x));
         float lungo = smoothstep(0.0, 0.12, vQ.y) * (1.0 - smoothstep(0.45, 1.0, vQ.y));
         float a = vPar.x * lato * lungo * (0.72 + 0.28 * sin(uTempo * 0.55 + vPar.y));
         gl_FragColor = vec4(uColore * a, 1.0);
@@ -1005,6 +1036,31 @@ function creaRaggi(R, tempo, raggi, colore) {
   const m = new THREE.Mesh(geo, mat);
   m.name = 'raggi';
   m.renderOrder = 4;
+  return m;
+}
+
+// Bagliore del sole nascosto: un grande disco sfumato davanti al cielo e dietro a monti e nuvole, che scalda
+// l'azzurro come nei disegni (il cielo da solo può solo schiarire).
+function creaBagliore(R, centro, raggio, colore, forza) {
+  const geo = R(new THREE.PlaneGeometry(raggio * 2, raggio * 2));
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: { uColore: { value: new THREE.Color(colore) }, uForza: { value: forza } },
+    vertexShader: /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uColore; uniform float uForza; varying vec2 vUv;
+      void main() {
+        float d = length(vUv - 0.5) * 2.0;
+        float a = uForza * pow(max(0.0, 1.0 - d), 1.6);
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(uColore, a);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, fog: false,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.position.copy(centro);
+  m.name = 'bagliore';
+  m.renderOrder = -950;
   return m;
 }
 
@@ -1023,10 +1079,38 @@ function parete(opz) {
   for (const [k, v] of Object.entries({ luce: '#e8c39b', mezza: '#b9aec3', ombra: '#8096bd', buio: '#6a7fae', muschio: '#a6c34d', muschioOmbra: '#5f9163', ...(opz.toni ?? {}) })) T[k] = new THREE.Color(v);
   const r = casuale(seme);
   const f = [r() * 9, r() * 9, r() * 9, r() * 9];
-  const dente = (u) => { const q = u - Math.floor(u); return q < 0.78 ? q / 0.78 : (1 - q) / 0.22; };   // sale piano, scende ripido
+  // profilo a lastroni: nodi a distanze casuali, tra un nodo e l'altro un piano (inclinato a caso, più spesso verso
+  // sinistra = al sole), ogni tanto una fenditura stretta e profonda. Si sposta piano salendo (lastre oblique).
+  // Le salite (verso destra) sono lunghe e dolci: facce che guardano a sinistra, al sole; le discese corte e ripide.
+  const nodi = [];
+  const sole = opz.sole ?? 0.6;                                  // probabilità di una salita (più facce al sole)
+  for (let x = x0 - passo * 2, zk = rilievo * 0.5; x < x1 + passo * 3;) {
+    const sale = zk < rilievo * 0.25 ? true : zk > rilievo * 0.85 ? false : r() < sole;
+    if (sale) { x += passo * (0.4 + r() * 0.8); zk = Math.min(rilievo, zk + rilievo * (0.25 + r() * 0.45)); }
+    else { x += passo * (0.12 + r() * 0.3); zk = Math.max(0, zk - rilievo * (0.35 + r() * 0.5)); }
+    nodi.push([x, zk]);
+    if (r() < 0.16) {                                            // fenditura stretta e profonda
+      nodi.push([x + 0.45, zk - rilievo * (0.45 + r() * 0.35)]); x += 0.9; nodi.push([x, zk * (0.7 + r() * 0.3)]);
+    }
+  }
+  const lastre = (u) => {
+    let i = 0;
+    while (i < nodi.length - 2 && u > nodi[i + 1][0]) i++;
+    const [xa, za] = nodi[i], [xb, zb] = nodi[i + 1];
+    return za + (zb - za) * clamp((u - xa) / (xb - xa), 0, 1);
+  };
+  // fasce orizzontali (strati della roccia): ogni fascia sposta i lastroni, tra una e l'altra c'è un gradino
+  const fasce = [];
+  for (let y = y0 - 5, k = 0; y < 400; k++) { const h = 12 + r() * 22; fasce.push({ y, h, sposta: r() * passo * 3, rientra: (r() - 0.5) * rilievo * 0.4 }); y += h; }
+  const fascia = (y) => { let i = 0; while (i < fasce.length - 1 && y > fasce[i + 1].y) i++; return i; };
+  const inFascia = (i, x) => lastre(x + fasce[i].sposta) + fasce[i].rientra;
   const rilievoIn = (x, y) => {
-    const ond = Math.sin(y * 0.045 + f[0]) * 0.55 + Math.sin(y * 0.12 + f[1]) * 0.18;
-    return rilievo * (0.62 * dente(x / passo + ond + f[2]) + 0.28 * dente(x / (passo * 0.37) + ond * 1.7 + f[3]) + 0.1 * Math.sin(x * 1.7 + y * 0.4));
+    const i = fascia(y), F = fasce[i];
+    const ond = Math.sin(y * 0.04 + f[0]) * passo * 0.2;
+    let z = inFascia(i, x + ond);
+    const su = F.y + F.h - y;                                     // vicino al bordo alto si raccorda con la fascia sopra
+    if (su < 1.4 && i + 1 < fasce.length) z += (inFascia(i + 1, x + ond) - z) * (1 - su / 1.4);
+    return z + Math.sin(x * 1.9 + y * 0.35 + f[2]) * rilievo * 0.04;
   };
   const cols = nx + 1, dx = (x1 - x0) / nx;
   const P = [];
@@ -1064,17 +1148,16 @@ function parete(opz) {
   });
   const uv = new Float32Array(g.attributes.position.count * 2);
   const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) * 0.07; uv[i * 2 + 1] = p.getY(i) * 0.03; }
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) * 0.06; uv[i * 2 + 1] = p.getY(i) * 0.025; }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.userData.zCima = (x) => z + rilievoIn(x, cima(x)) - piega * piega * 0.35;   // dove mettere gli alberi della cima
-  g.userData.zFaccia = (x, y) => z + rilievoIn(x, y);
+  g.userData.zDavanti = z + rilievo * 1.3;                     // davanti a ogni punto della parete
   return g;
 }
 
 // Chiome lungo la cima di una parete, a file che scendono (bosco sui pendii alti). tinte: a sinistra e a destra
 // (si mescolano lungo x); le file più basse sono più scure (all'ombra degli alberi sopra).
 function chiomeSullaCima(lista, rnd, cima, g, x0, x1, opz) {
-  const { passo = 4, misura = [6, 10], sopra = 0.4, tintaSx, tintaDx, celle = [0, 0, 1, 2], strati = 1, giu = 0.55, salto = 0 } = opz;
+  const { passo = 4, misura = [6, 10], sopra = 0.4, tintaSx, tintaDx, celle = [0, 0, 1, 2], strati = 1, giu = 0.55, salto = 0, velo = [0, 0] } = opz;
   for (let k = 0; k < strati; k++) {
     for (let x = x0 + rnd() * passo; x < x1; x += passo * (0.6 + rnd() * 0.6)) {
       if (salto && rnd() < salto) continue;
@@ -1084,9 +1167,10 @@ function chiomeSullaCima(lista, rnd, cima, g, x0, x1, opz) {
       const u = clamp((x - x0) / (x1 - x0), 0, 1);
       const ch = (0.92 + rnd() * 0.16) * (1 - k * 0.1);
       const t = [0, 1, 2].map((i) => (tintaSx[i] + (tintaDx[i] - tintaSx[i]) * u) * ch);
-      const y = cima(x) - h * (1 - sopra) - k * h * giu;
-      const z = (k === 0 ? g.userData.zCima(x) : g.userData.zFaccia(x, y + h * 0.3) + 0.6) + 0.8 + rnd() * 1.2 + k * 0.3;
-      lista.push({ x, y, z, w, h, cella, specchio: rnd() < 0.5, tinta: t });
+      const y = cima(x) - h * (1 - sopra) - k * h * giu + (rnd() - 0.5) * h * (k ? 0.5 : 0.25);   // file non allineate
+      // davanti a tutta la parete (che si gonfia fino a z + rilievo): niente compenetrazioni che tremolano
+      const z = g.userData.zDavanti + 0.6 + rnd() * 1.4 + k * 0.5;
+      lista.push({ x, y, z, w, h, cella, specchio: rnd() < 0.5, tinta: t, velo: velo[0] + (velo[1] - velo[0]) * u });
     }
   }
 }
@@ -1101,11 +1185,11 @@ function texturaLastreGrandi(R) {
   return R(texturaCanvas(1024, 1024, (g, W) => {
     const rnd = casuale(303);
     const o = {
-      fuga: '#5b4a4c', fugaLarga: 5, scheggia: 6, angoliRotti: 0.4, macchie: 140, dimMacchia: 22, puntini: 170, crepe: 0.45, bordo: 4,
+      fuga: '#6a5654', fugaLarga: 3.5, scheggia: 6, angoliRotti: 0.4, macchie: 140, dimMacchia: 22, puntini: 170, crepe: 0.45, bordo: 4,
       base: '#cdbcae', chiaro: '#ead9c5', scuro: '#a49390', luce: 'rgba(255,244,226,0.4)', ombra: 'rgba(80,58,66,0.26)',
     };
     g.fillStyle = o.fuga; g.fillRect(0, 0, W, W);
-    const toni = ['#d0bdae', '#c9b8ad', '#d5c1ae', '#c4b5ae', '#ccb9a9', '#c7b4a7'];
+    const toni = ['#cab3a8', '#c3ada6', '#d0b6a7', '#bdabaa', '#c6aea3', '#c1aba4'];
     fileDiBlocchi(g, rnd, W, W, 8, 175, 305, o, (r2) => ({ ...o, base: toni[Math.floor(r2() * toni.length)] }));
     // muschio nelle fughe: ciuffetti verdi lungo le righe orizzontali e verticali
     for (let i = 0; i < 260; i++) {
@@ -1129,9 +1213,9 @@ function texturaLuceChiazze(R) {
   const tex = texturaCanvas(512, 256, (g, W, H) => {
     const rnd = casuale(808);
     g.fillStyle = '#000000'; g.fillRect(0, 0, W, H);
-    // grande pozza di luce che sfuma verso destra e verso il bordo
-    const gr = g.createRadialGradient(W * 0.3, H * 0.42, 10, W * 0.36, H * 0.45, W * 0.46);
-    gr.addColorStop(0, 'rgba(255,176,92,1)'); gr.addColorStop(0.5, 'rgba(250,150,72,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    // luce piena a sinistra (x < -6) che sfuma fino a x ≈ +5; la tela copre x ∈ [-30, 20] e z ∈ [-6.5, 14]
+    const gr = g.createLinearGradient(0, 0, W, 0);
+    gr.addColorStop(0, 'rgba(255,160,70,1)'); gr.addColorStop(0.46, 'rgba(255,150,64,0.95)'); gr.addColorStop(0.7, 'rgba(240,130,50,0)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     // buchi d'ombra delle foglie (chiazze)
     g.globalCompositeOperation = 'destination-out';
@@ -1170,6 +1254,7 @@ function costruisciCascata(R) {
   // la parte bassa del disegno (sotto la cresta) si accorcia per far stare il nostro pavimento, più alto sullo schermo
   const sch = (py) => (py < 200 ? py : 200 + (py - 200) * 0.752);
   const D = (px, py, z) => dalDisegno(px, py, z, sch);
+  const BORDO = -6.5;                                              // bordo della terrazza sull'abisso
 
   // Luci: sole caldo dall'alto a sinistra (come nel disegno), cielo azzurro e il rimbalzo caldo della terrazza.
   const sole = new THREE.DirectionalLight('#ffdcae', 2.75);
@@ -1193,10 +1278,10 @@ function costruisciCascata(R) {
     gruppo.add(creaNuvoleVR(R, {
       tempo, seme: 9, velocita: 1.6, largo: 980,
       nuvole: [
-        n(1420, 120, 240, 118, 0), n(1610, 60, 210, 100, 1, { specchio: true }), n(1270, 180, 170, 70, 1), n(1540, 205, 130, 52, 2),
-        n(330, 38, 220, 86, 1, { tinta: caldo }), n(150, 115, 160, 64, 2, { tinta: caldo }), n(480, 118, 130, 48, 2, { tinta: tiepido }),
-        n(810, 178, 150, 64, 0, { tinta: tiepido }), n(920, 210, 120, 42, 2), n(1060, 92, 190, 60, 3), n(800, 70, 180, 56, 3, { specchio: true }),
-        n(640, 112, 140, 46, 3), n(1190, 34, 160, 52, 3), n(-260, 80, 220, 90, 0, { tinta: caldo }), n(1960, 120, 220, 90, 1),
+        n(1470, 112, 270, 132, 0), n(1640, 50, 230, 110, 1, { specchio: true }), n(1300, 182, 150, 60, 1), n(1580, 214, 120, 46, 2),
+        n(330, 30, 240, 92, 1, { tinta: caldo }), n(170, 108, 160, 62, 2, { tinta: caldo }),
+        n(830, 186, 140, 58, 0, { tinta: tiepido }), n(950, 222, 110, 38, 2), n(1110, 62, 120, 40, 2, { specchio: true }),
+        n(-260, 80, 230, 92, 0, { tinta: caldo }), n(1960, 120, 230, 92, 1),
       ],
     }));
   }
@@ -1206,55 +1291,58 @@ function costruisciCascata(R) {
   matRoccia.map = texturaVenature(R);
   const chiome = [];
   const pareti = [];
-  const SOLE = [1.18, 1.08, 0.7], CALDO = [1.06, 1.04, 0.84], OMBRA = [0.62, 0.86, 1.02], LONTANO = [0.78, 0.92, 1.04];
-  const TONI_SOLE = { luce: '#efc596', mezza: '#c2a9b0', ombra: '#8697bf', buio: '#6d80ad' };
-  const TONI_DX = { luce: '#d9c0ad', mezza: '#a9a9c4', ombra: '#7d93be', buio: '#6a80ae' };
-  const TONI_LONTANI = { luce: '#dcc3a6', mezza: '#aeb2cc', ombra: '#8aa3c9', buio: '#7a93c0', muschio: '#9cc054', muschioOmbra: '#6a9a78' };
+  const SOLE = [1.24, 1.14, 0.62], CALDO = [1.08, 1.07, 0.76], OMBRA = [0.48, 0.76, 1.08], LONTANO = [0.6, 0.83, 1.1], BOSCO = [0.3, 0.6, 1.1];
+  const TONI_SOLE = { luce: '#f3b97f', mezza: '#ad97b4', ombra: '#5f82c2', buio: '#4a68ab' };
+  const TONI_DX = { luce: '#dcbca2', mezza: '#93a0c8', ombra: '#5f82c2', buio: '#4c6bae' };
+  const TONI_LONTANI = { luce: '#d8c2a8', mezza: '#a6aed0', ombra: '#86a2cd', buio: '#7590c2', muschio: '#9cc054', muschioOmbra: '#6a9a8a' };
+  const TONI_BASSI = { luce: '#90acd2', mezza: '#7092c8', ombra: '#5a80bf', buio: '#4b70b4', muschio: '#4f8f8e', muschioOmbra: '#3f7a94' };
   const metti = (def) => {
     const cima = profiloDisegno(def.punti, def.z, sch, def.incresp ?? 0.6, def.seme ?? 0);
-    const g = parete({ z: def.z, cima, rilievo: def.rilievo, seme: def.seme ?? 1, toni: def.toni, calo: def.calo, passo: def.passo, ny: def.ny });
+    const g = parete({ z: def.z, cima, rilievo: def.rilievo, seme: def.seme ?? 1, toni: def.toni, calo: def.calo, passo: def.passo, ny: def.ny, sole: def.sole, cella: def.cella });
     pareti.push(g);
     if (def.chiome) chiomeSullaCima(chiome, rnd, cima, g, cima.x0, cima.x1, def.chiome);
     return { cima, g };
   };
   // monte grande a sinistra: sommità coperta di bosco al sole
   metti({
-    z: -190, seme: 11, rilievo: 6, passo: 12, incresp: 0.9, toni: { ...TONI_SOLE, luce: '#f2cf9c' },
-    punti: [[-500, 330], [-120, 250], [60, 215], [140, 172], [215, 135], [300, 98], [380, 70], [452, 56], [525, 74], [600, 124], [660, 184], [720, 236], [800, 280]],
-    chiome: { passo: 6, misura: [16, 24], sopra: 0.5, strati: 3, giu: 0.5, tintaSx: [1.22, 1.12, 0.7], tintaDx: [1.08, 1.06, 0.8], celle: [0, 0, 1, 2] },
+    z: -190, seme: 11, rilievo: 7, passo: 14, cella: 2.2, ny: 26, incresp: 0.9, toni: { ...TONI_SOLE, luce: '#f3d09c' }, sole: 0.7,
+    punti: [[-260, 300], [-120, 250], [60, 215], [140, 172], [215, 135], [300, 98], [380, 70], [452, 56], [525, 74], [600, 124], [660, 184], [720, 236], [800, 280]],
+    chiome: { passo: 7, misura: [22, 30], sopra: 0.55, strati: 2, giu: 0.42, tintaSx: [1.26, 1.14, 0.6], tintaDx: [1.1, 1.06, 0.72], celle: [0, 0, 1, 2] },
   });
   // monte grande a destra
   metti({
-    z: -175, seme: 12, rilievo: 6, passo: 12, incresp: 0.9, toni: TONI_LONTANI, calo: 0.6,
-    punti: [[1180, 250], [1250, 206], [1330, 160], [1400, 124], [1452, 108], [1515, 116], [1590, 138], [1670, 152], [1800, 168], [2200, 210]],
-    chiome: { passo: 6, misura: [15, 22], sopra: 0.5, strati: 2, giu: 0.5, tintaSx: [1.02, 1.04, 0.9], tintaDx: LONTANO },
+    z: -175, seme: 12, rilievo: 7, passo: 14, cella: 2.2, ny: 26, incresp: 0.9, toni: TONI_LONTANI, calo: 0.6, sole: 0.55,
+    punti: [[1180, 250], [1250, 206], [1330, 160], [1400, 124], [1452, 108], [1515, 116], [1590, 138], [1670, 152], [1800, 168], [2020, 196]],
+    chiome: { passo: 7, misura: [20, 28], sopra: 0.55, strati: 2, giu: 0.42, tintaSx: [1.06, 1.08, 0.78], tintaDx: [0.9, 1.0, 0.95], velo: [0.05, 0.3] },
   });
   // rupe vicina a sinistra della cascata (la faccia al sole)
   metti({
-    z: -116, seme: 13, rilievo: 4.5, passo: 9, incresp: 0.5, toni: TONI_SOLE,
-    punti: [[150, 560], [260, 470], [330, 398], [385, 338], [445, 284], [505, 236], [560, 207], [615, 212], [662, 234], [700, 254]],
-    chiome: { passo: 4, misura: [10, 16], sopra: 0.4, strati: 2, giu: 0.45, tintaSx: SOLE, tintaDx: CALDO, celle: [0, 2, 2, 1] },
+    z: -116, seme: 13, rilievo: 5, passo: 10, cella: 1.4, ny: 30, incresp: 0.5, toni: TONI_SOLE, sole: 0.68,
+    punti: [[150, 560], [260, 470], [330, 398], [385, 338], [445, 284], [505, 236], [560, 207], [615, 212], [660, 234], [692, 252]],
+    chiome: { passo: 4.5, misura: [12, 18], sopra: 0.42, strati: 1, tintaSx: SOLE, tintaDx: CALDO, celle: [0, 2, 2, 1] },
   });
   // rupe vicina a destra della cascata
   metti({
-    z: -116, seme: 14, rilievo: 4.5, passo: 9, incresp: 0.5, toni: TONI_DX, calo: 0.7,
-    punti: [[1225, 238], [1262, 207], [1300, 196], [1342, 214], [1392, 254], [1445, 298], [1505, 328], [1585, 350], [1672, 364], [1900, 392]],
-    chiome: { passo: 4, misura: [10, 16], sopra: 0.4, strati: 2, giu: 0.45, tintaSx: CALDO, tintaDx: OMBRA, celle: [0, 2, 2, 1] },
+    z: -116, seme: 14, rilievo: 5, passo: 10, cella: 1.4, ny: 30, incresp: 0.5, toni: TONI_DX, calo: 0.7, sole: 0.55,
+    punti: [[1232, 240], [1262, 210], [1300, 196], [1342, 214], [1392, 254], [1445, 298], [1505, 328], [1585, 350], [1672, 364], [1880, 388]],
+    chiome: { passo: 4.5, misura: [12, 18], sopra: 0.42, strati: 1, tintaSx: CALDO, tintaDx: [0.85, 0.98, 0.98], velo: [0, 0.3], celle: [0, 2, 2, 1] },
   });
-  // gradoni bassi col bosco (in ombra azzurra, mezzi nella nebbia)
+  // gradoni bassi col bosco, in ombra azzurra e mezzi nella nebbia
   metti({
-    z: -78, seme: 15, rilievo: 3, passo: 7, ny: 8, incresp: 0.4, toni: { ...TONI_DX, luce: '#c7b9b4' },
-    punti: [[-300, 560], [160, 520], [262, 474], [345, 446], [420, 448], [486, 472], [548, 508], [606, 548], [660, 585]],
-    chiome: { passo: 3, misura: [7, 11], sopra: 0.55, strati: 2, giu: 0.5, tintaSx: [0.8, 0.98, 1.0], tintaDx: [0.62, 0.86, 1.04], celle: [0, 1, 3] },
+    z: -78, seme: 15, rilievo: 3, passo: 7, cella: 1.8, ny: 10, incresp: 0.4, toni: TONI_BASSI,
+    punti: [[-200, 545], [160, 520], [262, 474], [345, 446], [420, 448], [486, 472], [548, 508], [606, 548], [660, 585]],
+    chiome: { passo: 3.4, misura: [9, 14], sopra: 0.55, strati: 2, giu: 0.4, tintaSx: [0.8, 0.95, 1.0], tintaDx: [0.7, 0.9, 1.0], velo: [0.42, 0.5], celle: [0, 1, 3] },
   });
   metti({
-    z: -84, seme: 16, rilievo: 3, passo: 7, ny: 8, incresp: 0.4, toni: TONI_DX,
-    punti: [[1110, 560], [1175, 486], [1240, 444], [1305, 422], [1385, 426], [1468, 446], [1565, 470], [1672, 492], [2000, 520]],
-    chiome: { passo: 3, misura: [7, 11], sopra: 0.55, strati: 2, giu: 0.5, tintaSx: [0.68, 0.9, 1.04], tintaDx: [0.6, 0.84, 1.02], celle: [0, 1, 3] },
+    z: -84, seme: 16, rilievo: 3, passo: 7, cella: 1.8, ny: 10, incresp: 0.4, toni: TONI_BASSI,
+    punti: [[1110, 560], [1175, 486], [1240, 444], [1305, 422], [1385, 426], [1468, 446], [1565, 470], [1672, 492], [1900, 512]],
+    chiome: { passo: 3.4, misura: [9, 14], sopra: 0.55, strati: 2, giu: 0.4, tintaSx: [0.75, 0.92, 1.0], tintaDx: [0.7, 0.9, 1.0], velo: [0.5, 0.55], celle: [0, 1, 3] },
   });
   {
-    const m = new THREE.Mesh(R(unisci(pareti)), matRoccia);
+    // dalla più vicina alla più lontana, e dopo gli altri oggetti opachi: le parti coperte si scartano subito (early-z)
+    const m = new THREE.Mesh(R(unisci(pareti.sort((a, b) => b.userData.zDavanti - a.userData.zDavanti))), matRoccia);
     m.name = 'rupi';
+    m.renderOrder = 1;
     gruppo.add(m);
   }
 
@@ -1263,7 +1351,7 @@ function costruisciCascata(R) {
     const zC = -127;
     const sx = D(675, 258, zC), dx = D(1245, 238, zC);
     const cresta = (x) => { const u = clamp((x - sx.x) / (dx.x - sx.x), 0, 1); return sx.y + (dx.y - sx.y) * u + Math.sin(u * PI) * 1.1; };
-    const velo = geoVelo({ x0: sx.x - 2.5, x1: dx.x + 2.5, cima: cresta, fondo: -42, z: zC, curva: 0.05, labbro: 1.6, nx: 40, ny: 26 });
+    const velo = geoVelo({ x0: sx.x - 2.5, x1: dx.x + 2.5, cima: cresta, fondo: -42, z: zC, curva: 0.05, labbro: 1.6, nx: 40, ny: 26, allarga: 0.12 });
     const acqua = new THREE.Mesh(R(uniscieVeli([velo])), materialeAcqua(R, tempo, { colori: ['#2399c8', '#53c6e8', '#a7ecfb', '#ffffff'], velocita: 1, bianco: 0.04 }));
     acqua.name = 'cascata';
     acqua.renderOrder = 1;
@@ -1282,31 +1370,45 @@ function costruisciCascata(R) {
 
   // ---- Nebbia alla base: banchi a sbuffi dal fondo della cascata fino a sotto il bordo della terrazza ----
   {
+    // ogni banco scende solo fin dove una camera alta (y ≈ 11 sopra il bordo della terrazza) potrebbe vederlo:
+    // sotto c'è il fondo opaco dell'abisso, così i banchi trasparenti coprono poco schermo
     const banco = (pxA, pxB, py, z, extra) => {
       const a = D(pxA, py, z), b = D(pxB, py, z);
-      return { x0: a.x, x1: b.x, z, cima: a.y, sotto: a.y - 70, ...extra };
+      return { x0: a.x, x1: b.x, z, cima: a.y, sotto: Math.max(-34, Math.min(a.y - 4, 11 - 11 * (8.5 - z) / (8.5 - BORDO) - 1)), ...extra };
     };
     gruppo.add(creaNebbie(R, tempo, [
-      banco(-500, 2200, 590, -150, { alto: 8, colore: '#8ccbed', luce: '#dff5ff', alfa: 0.88, vel: 0.8, deriva: 0.6, seme: 2 }),
-      banco(590, 1330, 628, -123, { alto: 6.5, colore: '#bdeefd', luce: '#ffffff', alfa: 0.96, vel: 1.9, deriva: 1.6, seme: 1 }),
-      banco(560, 1360, 676, -117, { alto: 6, colore: '#a8e4fa', luce: '#ffffff', alfa: 0.96, vel: 1.5, deriva: -1.1, seme: 7 }),
-      banco(-600, 740, 598, -98, { alto: 6, colore: '#92d1f2', luce: '#eaf9ff', alfa: 0.92, vel: 1.0, deriva: 0.8, seme: 3 }),
-      banco(1080, 2300, 606, -100, { alto: 6, colore: '#92d1f2', luce: '#eaf9ff', alfa: 0.92, vel: 1.0, deriva: -0.8, seme: 4 }),
-      banco(-700, 2400, 668, -62, { alto: 4, colore: '#a1dbf6', luce: '#f2fcff', alfa: 0.94, vel: 1.2, deriva: 1.0, seme: 5 }),
-      banco(-900, 2600, 712, -34, { alto: 2.3, colore: '#b5e5f9', luce: '#ffffff', alfa: 1.0, vel: 1.3, deriva: -0.7, seme: 6 }),
+      banco(-500, 2200, 600, -150, { alto: 8, colore: '#5fb2e6', luce: '#c9efff', alfa: 0.86, vel: 0.8, deriva: 0.6, seme: 2 }),
+      banco(600, 1320, 690, -123, { alto: 5, colore: '#a6e6fb', luce: '#ffffff', alfa: 0.97, vel: 1.9, deriva: 1.6, seme: 1 }),
+      banco(560, 1360, 716, -117, { alto: 4.5, colore: '#8cdaf7', luce: '#f2fdff', alfa: 0.97, vel: 1.5, deriva: -1.1, seme: 7 }),
+      banco(-600, 700, 592, -98, { alto: 6.5, colore: '#5fb5e8', luce: '#cff1ff', alfa: 0.8, vel: 1.0, deriva: 0.8, seme: 3 }),
+      banco(1120, 2300, 602, -100, { alto: 6.5, colore: '#5fb5e8', luce: '#cff1ff', alfa: 0.8, vel: 1.0, deriva: -0.8, seme: 4 }),
+      banco(-700, 690, 652, -62, { alto: 4, colore: '#74c3ee', luce: '#e2f8ff', alfa: 0.9, vel: 1.2, deriva: 1.0, seme: 5 }),
+      banco(1110, 2400, 662, -62, { alto: 4, colore: '#74c3ee', luce: '#e2f8ff', alfa: 0.9, vel: 1.2, deriva: -1.0, seme: 8 }),
+      banco(-900, 2600, 714, -34, { alto: 2.2, colore: '#9ad8f6', luce: '#f6feff', alfa: 1.0, vel: 1.3, deriva: -0.7, seme: 6 }),
     ]));
   }
 
+  // Fondo dell'abisso: piano opaco color nebbia molto sotto la terrazza (copre qualunque buco tra i banchi).
+  {
+    const g = new THREE.PlaneGeometry(1200, 400);
+    g.rotateX(-PI / 2);
+    g.translate(0, -36, BORDO - 200.5);
+    const m = new THREE.Mesh(R(g), R(new THREE.MeshBasicMaterial({ color: '#9fd6f2', fog: true })));
+    m.name = 'abisso';
+    gruppo.add(m);
+  }
+
   // ---- Raggi del sole dall'alto a sinistra ----
+  gruppo.add(creaBagliore(R, dalDisegno(40, 150, -360), 150, '#ffd27c', 0.9));
   gruppo.add(creaRaggi(R, tempo, [
-    { da: [-100, 78, -160], verso: [0.62, -0.78], lungo: 130, largo0: 5, largo1: 26, alfa: 0.26, fase: 0 },
-    { da: [-100, 78, -160], verso: [0.76, -0.65], lungo: 140, largo0: 4, largo1: 18, alfa: 0.2, fase: 2.1 },
-    { da: [-100, 78, -160], verso: [0.48, -0.88], lungo: 120, largo0: 4, largo1: 16, alfa: 0.18, fase: 4.0 },
-    { da: [-100, 78, -160], verso: [0.86, -0.5], lungo: 130, largo0: 3, largo1: 12, alfa: 0.14, fase: 5.3 },
+    { da: [-62, 44, -88], verso: [0.6, -0.8], lungo: 84, largo0: 2.5, largo1: 13, alfa: 0.2, fase: 0 },
+    { da: [-62, 44, -88], verso: [0.72, -0.69], lungo: 90, largo0: 2, largo1: 8, alfa: 0.16, fase: 2.1 },
+    { da: [-62, 44, -88], verso: [0.5, -0.87], lungo: 76, largo0: 2, largo1: 9, alfa: 0.15, fase: 4.0 },
+    { da: [-62, 44, -88], verso: [0.82, -0.57], lungo: 84, largo0: 1.5, largo1: 6, alfa: 0.12, fase: 5.3 },
+    { da: [-62, 44, -88], verso: [0.66, -0.75], lungo: 70, largo0: 1, largo1: 4, alfa: 0.18, fase: 1.2 },
   ], '#ffd58e'));
 
   // ---- Terrazza: pavimento di grandi lastre (luce calda a chiazze a sinistra, più fredda a destra) ----
-  const BORDO = -6.5;
   {
     const W = 160, Z1 = 34, prof = Z1 - BORDO;
     const g = new THREE.PlaneGeometry(W, prof, 32, 8);
@@ -1315,7 +1417,7 @@ function costruisciCascata(R) {
     const p = g.attributes.position, col = new Float32Array(p.count * 3);
     const caldo = new THREE.Color('#ffffff'), freddo = new THREE.Color('#d3cde6');
     for (let i = 0; i < p.count; i++) {
-      _c.copy(caldo).lerp(freddo, clamp((p.getX(i) + 2) / 16, 0, 1) * 0.85);
+      _c.copy(caldo).lerp(freddo, clamp((p.getX(i) + 2) / 16, 0, 1) * 0.6);
       col.set([_c.r, _c.g, _c.b], i * 3);
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -1324,7 +1426,7 @@ function costruisciCascata(R) {
     mat.map.repeat.set(W / 16, prof / 16);
     mat.map.offset.set(0.5, -(prof / 16) % (1 / 8));          // una fila di lastre finisce giusta sul bordo
     mat.lightMap = texturaLuceChiazze(R);
-    mat.lightMapIntensity = 2.2;
+    mat.lightMapIntensity = 7;
     // la luce a chiazze copre x ∈ [-30, 20], z ∈ [-6.5, 14]
     mat.lightMap.repeat.set(W / 50, prof / (14 - BORDO));
     mat.lightMap.offset.set(-(W / 2 - 30) / 50, -(Z1 - 14) / (14 - BORDO));
@@ -1336,28 +1438,28 @@ function costruisciCascata(R) {
   // ---- Colonna spezzata con l'edera e lo stendardo (a sinistra), lanterna di pietra (a destra) ----
   // Stanno sul bordo della terrazza, ai lati: dietro i lottatori (z ≈ -5.5), dove le mette il disegno.
   const matPietra = R(toon(0xffffff, { nuovo: true, vertexColors: true }));
-  matPietra.map = texturaBlocchi(R);
+  matPietra.map = texturaPietraLiscia(R);
   const pezziPietra = [], conContorno = [];
   const CX = -11.55, CZ = -5.5;
   {
-    const pietra = '#e4e0d9', scura = '#cbc4bc';
+    const pietra = '#e2e0dc', scura = '#c9c5c1';
     const blocco = (w, h, d, x, y, z, ry = 0, colore = pietra, rx = 0, rz = 0) => {
       const g = pezzo(new THREE.BoxGeometry(w, h, d), colore, matrice(x, y, z, rx, ry, rz));
       pezziPietra.push(uvScatola(g, 0.22));
       conContorno.push(g.clone());
     };
     blocco(2.45, 0.55, 2.45, CX, 0.27, CZ, 0.05, scura);                            // zoccolo
-    blocco(1.68, 1.8, 1.68, CX, 0.55 + 0.9, CZ, 0.03);                              // fusto a rocchi
-    blocco(1.64, 1.75, 1.64, CX + 0.03, 2.35 + 0.875, CZ, -0.04);
-    blocco(1.66, 1.8, 1.66, CX - 0.03, 4.1 + 0.9, CZ, 0.05);
-    blocco(1.62, 1.25, 1.62, CX + 0.01, 5.9 + 0.625, CZ, -0.02);
-    blocco(2.5, 0.5, 2.5, CX, 7.15 + 0.25, CZ, 0.04, scura);                        // abaco del capitello
-    blocco(2.3, 0.9, 2.3, CX - 0.05, 7.65 + 0.45, CZ, 0.02);                        // capitello, rotto in cima
-    blocco(1.3, 0.75, 1.4, CX - 0.5, 8.45 + 0.3, CZ + 0.1, 0.3, pietra, 0.05, 0.12);
-    blocco(0.8, 0.5, 0.9, CX + 0.5, 8.4 + 0.2, CZ - 0.2, -0.4, pietra, -0.1, -0.2);
-    blocco(0.55, 0.42, 0.6, CX - 0.95, 8.95, CZ - 0.25, 0.7, pietra, 0.2, 0.3);
+    blocco(1.68, 1.7, 1.68, CX, 0.55 + 0.85, CZ, 0.03);                             // fusto a rocchi
+    blocco(1.64, 1.65, 1.64, CX + 0.03, 2.25 + 0.825, CZ, -0.04);
+    blocco(1.66, 1.7, 1.66, CX - 0.03, 3.9 + 0.85, CZ, 0.05);
+    blocco(1.62, 1.15, 1.62, CX + 0.01, 5.6 + 0.575, CZ, -0.02);
+    blocco(2.5, 0.48, 2.5, CX, 6.75 + 0.24, CZ, 0.04, scura);                       // abaco del capitello
+    blocco(2.3, 0.85, 2.3, CX - 0.05, 7.23 + 0.42, CZ, 0.02);                       // capitello, rotto in cima
+    blocco(1.3, 0.72, 1.4, CX - 0.5, 8.0 + 0.3, CZ + 0.1, 0.3, pietra, 0.05, 0.12);
+    blocco(0.8, 0.5, 0.9, CX + 0.5, 7.98 + 0.2, CZ - 0.2, -0.4, pietra, -0.1, -0.2);
+    blocco(0.55, 0.42, 0.6, CX - 0.95, 8.48, CZ - 0.25, 0.7, pietra, 0.2, 0.3);
     // bastone dello stendardo con i pomelli (sporge a destra, davanti)
-    const yb = 6.35, xb0 = CX + 0.84, xb1 = CX + 2.75, zb = CZ + 0.6;
+    const yb = 6.05, xb0 = CX + 0.84, xb1 = CX + 2.75, zb = CZ + 0.6;
     pezziPietra.push(uvScatola(pezzo(new THREE.CylinderGeometry(0.07, 0.07, xb1 - xb0, 8), '#7a5a3c', matrice((xb0 + xb1) / 2, yb, zb, 0, 0, PI / 2)), 0.5));
     pezziPietra.push(uvScatola(pezzo(new THREE.SphereGeometry(0.14, 8, 6), '#b08a4a', matrice(xb1, yb, zb)), 0.5));
     pezziPietra.push(uvScatola(pezzo(new THREE.CylinderGeometry(0.13, 0.13, 0.18, 8), '#6b5034', matrice(xb0 + 0.06, yb, zb, 0, 0, PI / 2)), 0.5));
@@ -1414,17 +1516,18 @@ function costruisciCascata(R) {
     const tex = texturaEdera(R, 23, false);
     const ed = [];
     const fronte = CZ + 0.86, latoSx = CX - 0.86, sole = [1.16, 1.1, 0.8], mezza = [1.02, 1.04, 0.9];
-    ed.push({ x: CX - 0.45, y: 0.3, z: fronte, w: 1.4, h: 3.5, cella: 0, tinta: sole });
-    ed.push({ x: CX - 0.55, y: 3.1, z: fronte + 0.01, w: 1.2, h: 3.4, cella: 0, tinta: sole });
-    ed.push({ x: CX - 0.35, y: 5.6, z: fronte + 0.02, w: 1.3, h: 2.1, cella: 1, tinta: sole });
-    ed.push({ x: CX + 0.4, y: 4.6, z: fronte + 0.03, w: 1.0, h: 2.5, cella: 2, tinta: mezza });
-    ed.push({ x: CX - 0.6, y: 6.6, z: fronte + 0.25, w: 1.6, h: 1.9, cella: 2, tinta: sole });
-    ed.push({ x: CX + 0.2, y: 1.2, z: fronte + 0.02, w: 1.0, h: 1.6, cella: 1, tinta: mezza });
-    ed.push({ x: CX, y: 0.0, z: fronte + 0.2, w: 2.8, h: 1.3, cella: 3, tinta: mezza });
-    ed.push({ x: latoSx, y: 0.3, z: CZ + 0.25, w: 1.5, h: 4.0, cella: 0, ry: -PI / 2, tinta: sole });
-    ed.push({ x: latoSx, y: 3.9, z: CZ - 0.1, w: 1.4, h: 3.6, cella: 0, ry: -PI / 2, tinta: sole });
-    ed.push({ x: latoSx - 0.02, y: 6.8, z: CZ + 0.1, w: 1.5, h: 1.6, cella: 1, ry: -PI / 2, tinta: sole });
-    ed.push({ x: CX - 1.3, y: 0.0, z: CZ + 1.35, w: 1.9, h: 1.1, cella: 1, tinta: sole });
+    ed.push({ x: CX - 0.45, y: 0.3, z: fronte, w: 1.9, h: 3.8, cella: 0, tinta: sole });
+    ed.push({ x: CX - 0.55, y: 3.0, z: fronte + 0.01, w: 1.7, h: 3.6, cella: 0, tinta: sole });
+    ed.push({ x: CX - 0.4, y: 5.2, z: fronte + 0.02, w: 1.8, h: 2.3, cella: 1, tinta: sole });
+    ed.push({ x: CX + 0.4, y: 4.4, z: fronte + 0.03, w: 1.3, h: 2.8, cella: 2, tinta: mezza });
+    ed.push({ x: CX - 0.6, y: 6.1, z: fronte + 0.25, w: 2.0, h: 2.1, cella: 2, tinta: sole });
+    ed.push({ x: CX + 0.2, y: 1.0, z: fronte + 0.02, w: 1.4, h: 2.0, cella: 1, tinta: mezza });
+    ed.push({ x: CX - 0.2, y: 2.6, z: fronte + 0.04, w: 1.3, h: 1.6, cella: 1, tinta: sole });
+    ed.push({ x: CX, y: 0.0, z: fronte + 0.2, w: 3.0, h: 1.4, cella: 3, tinta: mezza });
+    ed.push({ x: latoSx, y: 0.3, z: CZ + 0.25, w: 1.9, h: 4.2, cella: 0, ry: -PI / 2, tinta: sole });
+    ed.push({ x: latoSx, y: 3.8, z: CZ - 0.1, w: 1.8, h: 3.8, cella: 0, ry: -PI / 2, tinta: sole });
+    ed.push({ x: latoSx - 0.02, y: 6.2, z: CZ + 0.1, w: 1.9, h: 1.9, cella: 1, ry: -PI / 2, tinta: sole });
+    ed.push({ x: CX - 1.3, y: 0.0, z: CZ + 1.35, w: 2.1, h: 1.2, cella: 1, tinta: sole });
     ed.push({ x: LX + 0.7, y: 0.0, z: LZ + 0.8, w: 1.3, h: 0.6, cella: 3, tinta: mezza });
     gruppo.add(createSpriteEdera(R, tex, ed));
   }
@@ -1432,9 +1535,9 @@ function costruisciCascata(R) {
   // Stendardo rosso appeso al bastone, spinto a destra dal vento, col fondo strappato a lingue.
   {
     const mappa = texturaStendardo(R, { seme: 13, lingue: 4, fondo: 0.6, buchi: 5, rosso: '#c8392d', orlo: '#7a1d22' });
-    const mat = materialeStendardo(R, tempo, mappa, { lunghezza: 5.0, spinta: [2.3, 1.0], onda: 0.28, vel: 1 });
-    const st = creaStendardo(R, mat, { larghezza: 1.45, lunghezza: 5.0 });
-    st.position.set(CX + 1.72, 6.32, CZ + 0.66);
+    const mat = materialeStendardo(R, tempo, mappa, { lunghezza: 5.6, spinta: [2.5, 0.9], onda: 0.3, vel: 1 });
+    const st = creaStendardo(R, mat, { larghezza: 1.5, lunghezza: 5.6 });
+    st.position.set(CX + 1.72, 6.02, CZ + 0.66);
     gruppo.add(st);
   }
 
@@ -1455,8 +1558,8 @@ function costruisciCascata(R) {
 
   // Foglie che volano dal bosco verso destra e cadono girando.
   gruppo.add(creaFoglie(R, tempo, {
-    n: 46, seme: 77, min: [-30, -1, -26], dim: [60, 13, 27], vento: 2.4, caduta: 0.8, misura: 0.42,
-    colori: ['#c7df45', '#9ccc3c', '#e9d64c'],
+    n: 54, seme: 77, min: [-30, -1, -26], dim: [60, 14, 27], vento: 2.4, caduta: 0.8, misura: 0.62,
+    colori: ['#d4e64c', '#a8d342', '#f0dc52'],
   }));
 
   return {
@@ -1471,6 +1574,494 @@ function createChiome(R, lista) { return creaSprite(R, texturaChiome(R), lista, 
 function createSpriteEdera(R, tex, lista) { return creaSprite(R, tex, lista, 'edera'); }
 
 // =============================================================================================
+// Arena 4 — Rovine
+// =============================================================================================
+
+// Piazza di lastre più piccole a file sfalsate, grigie e lilla, con fughe scure dove spunta l'erba.
+// 1024 px per 12 unità: file da 0.75 unità, lastre da 1.2 a 2.2 unità.
+function texturaLastrePiccole(R) {
+  return R(texturaCanvas(1024, 1024, (g, W) => {
+    const rnd = casuale(404);
+    const o = {
+      fuga: '#4a4246', fugaLarga: 4, scheggia: 5, angoliRotti: 0.4, macchie: 50, dimMacchia: 12, puntini: 70, crepe: 0.3, bordo: 4,
+      base: '#bfb2ac', chiaro: '#ddd2c9', scuro: '#9a8f8f', luce: 'rgba(255,248,236,0.5)', ombra: 'rgba(60,50,64,0.3)',
+    };
+    g.fillStyle = o.fuga; g.fillRect(0, 0, W, W);
+    const toni = ['#c2aea6', '#bba9a4', '#c7b1a6', '#b4a4a3', '#bfaa9f', '#b9a69f', '#c5b1ab'];
+    fileDiBlocchi(g, rnd, W, W, 16, 100, 185, o, (r2) => ({ ...o, base: toni[Math.floor(r2() * toni.length)] }));
+    // muschio e fili d'erba nelle fughe
+    for (let i = 0; i < 420; i++) {
+      const riga = Math.floor(rnd() * 16) * (W / 16), x = rnd() * W;
+      g.fillStyle = ['#6f8f38', '#93b545', '#b9cf55'][Math.floor(rnd() * 3)];
+      for (const dx of [0, -W, W]) for (const dy of [0, -W, W]) {
+        g.beginPath(); g.ellipse(x + dx, riga + dy + (rnd() - 0.5) * 3, 3 + rnd() * 5, 1.5 + rnd() * 2, 0, 0, PI * 2); g.fill();
+      }
+    }
+  }, { ripeti: true, anisotropia: 16 }));
+}
+
+// Muro con le arcate (archi a tutto sesto) e la cima spezzata a blocchi: una sagoma coi fori, estrusa in profondità.
+// Centrato in x, base a y = 0, spessore prof lungo z. opz: { lungo, alto, prof, archi, luce, imposta (dove parte
+// l'arco), soglia (altezza del fondo dei fori), rotto (quanto è mangiata la cima, 0..1) }
+function geoArcate(opz, rnd) {
+  const { lungo, alto, prof, archi, luce, imposta, soglia = 0, rotto = 0.25 } = opz;
+  const x0 = -lungo / 2, x1 = lungo / 2, r = luce / 2;
+  const minimo = archi ? imposta + r + 0.45 : alto * 0.4;          // la cima rotta non scende sugli archi
+  const forma = new THREE.Shape();
+  forma.moveTo(x0, 0);
+  forma.lineTo(x1, 0);
+  const n = Math.max(3, Math.round(lungo / 0.8));
+  let y = Math.max(minimo, alto * (1 - rnd() * rotto * 0.5));
+  forma.lineTo(x1, y);
+  for (let i = n - 1; i >= 0; i--) {
+    if (rnd() < 0.5) y = Math.max(minimo, alto * (1 - rnd() * rotto));
+    forma.lineTo(x0 + (lungo * (i + 1)) / n, y);
+    forma.lineTo(x0 + (lungo * i) / n, y);
+  }
+  forma.lineTo(x0, 0);
+  const passo = lungo / Math.max(1, archi);
+  for (let k = 0; k < archi; k++) {
+    const cx = x0 + passo * (k + 0.5);
+    const foro = new THREE.Path();
+    foro.moveTo(cx - r, soglia);
+    foro.lineTo(cx + r, soglia);
+    foro.lineTo(cx + r, imposta);
+    foro.absarc(cx, imposta, r, 0, PI, false);
+    foro.lineTo(cx - r, soglia);
+    forma.holes.push(foro);
+  }
+  const g = new THREE.ExtrudeGeometry(forma, { depth: prof, bevelEnabled: false, curveSegments: 7 });
+  g.translate(0, 0, -prof / 2);
+  return g;
+}
+
+// Colonna rovinata: zoccolo, fusto (rotto a un'altezza), capitello solo se intera.
+function colonnaRotta(pezzi, x, y, z, alto, raggio, intera, colore, ry = 0) {
+  pezzi.push(pezzo(new THREE.BoxGeometry(raggio * 2.6, raggio * 0.9, raggio * 2.6), colore, matrice(x, y + raggio * 0.45, z, 0, ry, 0)));
+  pezzi.push(pezzo(new THREE.CylinderGeometry(raggio * 0.92, raggio, alto, 8), colore, matrice(x, y + raggio * 0.9 + alto / 2, z, 0, ry, 0)));
+  if (intera) {
+    pezzi.push(pezzo(new THREE.BoxGeometry(raggio * 2.5, raggio * 0.7, raggio * 2.5), colore, matrice(x, y + raggio * 0.9 + alto + raggio * 0.35, z, 0, ry, 0)));
+  } else {
+    pezzi.push(pezzo(new THREE.CylinderGeometry(raggio * 0.6, raggio * 0.92, raggio * 0.5, 7), colore, matrice(x, y + raggio * 0.9 + alto + raggio * 0.2, z, 0.25, ry, 0.15)));
+  }
+}
+
+// Il tempio in cima alla montagna: basamento a gradini, colonnato davanti, trabeazione, muri e una torre accanto.
+function tempio(pezzi, x, y, z, s, colori) {
+  const [luce, ombra] = colori;
+  pezzi.push(pezzo(new THREE.BoxGeometry(30 * s, 2.2 * s, 12 * s), ombra, matrice(x, y + 1.1 * s, z)));
+  pezzi.push(pezzo(new THREE.BoxGeometry(27 * s, 1.2 * s, 10.5 * s), luce, matrice(x, y + 2.8 * s, z)));
+  for (let i = 0; i < 9; i++) pezzi.push(pezzo(new THREE.CylinderGeometry(0.75 * s, 0.85 * s, 8 * s, 8), luce, matrice(x - 12 * s + i * 3 * s, y + 7.4 * s, z + 4.2 * s)));
+  pezzi.push(pezzo(new THREE.BoxGeometry(23 * s, 6.5 * s, 6 * s), ombra, matrice(x, y + 6.6 * s, z - 1.6 * s)));
+  pezzi.push(pezzo(new THREE.BoxGeometry(28 * s, 1.6 * s, 10.5 * s), luce, matrice(x, y + 12.2 * s, z)));
+  pezzi.push(pezzo(new THREE.BoxGeometry(26 * s, 1.1 * s, 9 * s), ombra, matrice(x, y + 13.5 * s, z)));
+  // torre e muri rotti accanto
+  pezzi.push(pezzo(new THREE.BoxGeometry(6 * s, 16 * s, 6 * s), luce, matrice(x + 19 * s, y + 8 * s, z - 2 * s)));
+  pezzi.push(pezzo(new THREE.BoxGeometry(7 * s, 1 * s, 7 * s), ombra, matrice(x + 19 * s, y + 16.4 * s, z - 2 * s)));
+  pezzi.push(pezzo(new THREE.BoxGeometry(10 * s, 7 * s, 3 * s), ombra, matrice(x + 27 * s, y + 3.5 * s, z - 3 * s)));
+  pezzi.push(pezzo(new THREE.BoxGeometry(5 * s, 10 * s, 5 * s), luce, matrice(x - 19 * s, y + 5 * s, z - 3 * s)));
+}
+
+// Uccelli lontani: «V» piatte che girano in cerchi larghi e battono le ali, tutto nel vertex shader.
+function creaUccelli(R, tempo, opz) {
+  const n = opz.n ?? 10;
+  const rnd = casuale(opz.seme ?? 88);
+  const ali = [0, 0.04, 0, -0.5, 0.22, 0, -0.5, 0.1, 0, 0, 0.04, 0, -0.5, 0.1, 0, 0, -0.06, 0, -0.5, 0.22, 0, -1.05, 0.0, 0, -0.5, 0.1, 0];
+  const v = [...ali];
+  for (let i = 0; i < ali.length; i += 3) v.push(-ali[i], ali[i + 1], ali[i + 2]);
+  const geo = R(new THREE.InstancedBufferGeometry());
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  const d = new Float32Array(n * 4), e = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    d.set([opz.centro[0] + (rnd() - 0.5) * opz.largo, opz.centro[1] + rnd() * opz.alto, opz.centro[2] - rnd() * opz.prof, 5 + rnd() * 12], i * 4);
+    e.set([(0.08 + rnd() * 0.1) * (rnd() < 0.5 ? -1 : 1), rnd() * PI * 2, 6 + rnd() * 3, 0.8 + rnd() * 0.5], i * 4);
+  }
+  geo.setAttribute('aD', new THREE.InstancedBufferAttribute(d, 4));
+  geo.setAttribute('aE', new THREE.InstancedBufferAttribute(e, 4));
+  geo.instanceCount = n;
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: conNebbia({ uTempo: tempo, uColore: { value: new THREE.Color(opz.colore ?? '#3b4a6e') }, uMisura: { value: opz.misura ?? 1.4 } }),
+    vertexShader: /* glsl */`
+      #include <fog_pars_vertex>
+      uniform float uTempo, uMisura;
+      attribute vec4 aD; attribute vec4 aE;
+      void main() {
+        float a = aE.y + aE.x * uTempo;
+        float plana = step(0.25, sin(uTempo * 0.5 + aE.y * 3.0));           // a tratti planano con le ali ferme
+        float ali = mix(sin(uTempo * aE.z + aE.y), 0.8, plana);
+        vec3 p = position * vec3(1.0, ali, 1.0) * uMisura * aE.w;
+        float inc = sin(a) * 0.25 * sign(aE.x);
+        p.xy = vec2(p.x * cos(inc) - p.y * sin(inc), p.x * sin(inc) + p.y * cos(inc));
+        vec3 c = vec3(aD.x + cos(a) * aD.w, aD.y + sin(uTempo * 0.7 + aE.y) * 0.6, aD.z + sin(a) * aD.w * 0.45);
+        vec4 mvPosition = modelViewMatrix * vec4(c + p, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uColore;
+      #include <fog_pars_fragment>
+      void main() {
+        gl_FragColor = vec4(uColore, 1.0);
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+    side: THREE.DoubleSide, fog: true,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'uccelli';
+  m.frustumCulled = false;
+  return m;
+}
+
+function costruisciRovine(R) {
+  const rnd = casuale(4409);
+  const gruppo = new THREE.Group();
+  gruppo.name = 'arena-rovine';
+  const tempo = tempoArena();
+  const aggiornamenti = [(dt, t) => { tempo.value = t; }];
+  // come per la Cascata: la parte bassa del disegno si accorcia (il nostro pavimento arriva più in alto)
+  const sch = (py) => (py < 160 ? py : 160 + (py - 160) * 0.753);
+  const D = (px, py, z) => dalDisegno(px, py, z, sch);
+
+  // Luci: sole bianco-caldo da sinistra in alto (come nel disegno), cielo azzurro, rimbalzo grigio della pietra.
+  const sole = new THREE.DirectionalLight('#fff0da', 2.7);
+  sole.position.set(-12, 14, 10);
+  sole.target.position.set(0, 0, -6);
+  const emisfero = new THREE.HemisphereLight('#b3d5ff', '#b1a28f', 1.3);
+  gruppo.add(sole, sole.target, emisfero);
+
+  // Cielo azzurro carico con tanti cumuli bianchi.
+  const ORIZZONTE = '#cfe9f8';
+  gruppo.add(creaCielo(R, {
+    zenit: '#1670e0', alto: '#2b8cf0', medio: '#62b6f2', orizzonte: ORIZZONTE, fasce: [0.06, 0.04, 0.2, 0.26],
+    dirSole: new THREE.Vector3(-0.6, 0.5, -0.6), alone: '#ffffff', forzaAlone: 0.25,
+  }));
+  const nebbia = new THREE.Fog('#bfe0f4', 100, 820);
+  {
+    const Z = -360, n = (px, py, w, h, k, extra = {}) => { const v = dalDisegno(px, py, Z); return { x: v.x, y: v.y, z: Z, w, h, k, ...extra }; };
+    gruppo.add(creaNuvoleVR(R, {
+      tempo, seme: 12, velocita: 1.4, largo: 1100,
+      nuvole: [
+        n(150, 40, 260, 110, 1), n(330, 90, 210, 98, 0, { specchio: true }), n(40, 160, 180, 72, 2), n(470, 22, 190, 70, 2),
+        n(250, 200, 170, 62, 2), n(620, 60, 150, 54, 2, { specchio: true }), n(930, 66, 150, 56, 2), n(800, 18, 140, 46, 2),
+        n(1330, 72, 250, 110, 0), n(1540, 30, 260, 110, 1, { specchio: true }), n(1630, 160, 190, 74, 2), n(1230, 150, 150, 56, 2),
+        n(1520, 290, 180, 62, 2), n(1060, 165, 130, 48, 2), n(-250, 90, 240, 100, 0), n(1960, 100, 240, 100, 1),
+      ],
+    }));
+  }
+
+  // ---- Montagna a gradoni: tre fasce di pareti, alberi sulle cenge, il tempio in cima ----
+  const matRoccia = R(new THREE.MeshBasicMaterial({ vertexColors: true, fog: true }));
+  matRoccia.map = texturaVenature(R, 29);
+  const pareti = [], chiome = [];
+  const TONI_MONTE = { luce: '#e4dcd8', mezza: '#8ea5d6', ombra: '#4c72bf', buio: '#3d5fad', muschio: '#8fbd4c', muschioOmbra: '#4e8f72' };
+  const TONI_ALTI = { luce: '#ebe5e4', mezza: '#9fb3dc', ombra: '#678dcc', buio: '#557abf', muschio: '#a2c662', muschioOmbra: '#6b9c8e' };
+  const TONI_MEZZO = { luce: '#e7dfdb', mezza: '#95abd9', ombra: '#5880c6', buio: '#476ab6', muschio: '#95c055', muschioOmbra: '#5a957c' };
+  const metti = (def) => {
+    const cima = profiloDisegno(def.punti, def.z, sch, def.incresp ?? 0.7, def.seme ?? 0);
+    const g = parete({ z: def.z, cima, rilievo: def.rilievo, seme: def.seme, toni: def.toni ?? TONI_MONTE, calo: def.calo ?? 0.3, passo: def.passo, ny: def.ny, sole: def.sole ?? 0.6, cella: def.cella, y0: def.y0 ?? -60 });
+    pareti.push(g);
+    if (def.chiome) chiomeSullaCima(chiome, rnd, cima, g, cima.x0, cima.x1, def.chiome);
+    return { cima, g };
+  };
+  const VERDE_SOLE = [1.04, 1.04, 0.82], VERDE = [0.74, 0.92, 0.96], VERDE_LONTANO = [0.58, 0.82, 1.06];
+  // fascia alta: le due cime col profilo del disegno
+  const alta = metti({
+    z: -250, seme: 21, rilievo: 11, passo: 20, cella: 3.0, ny: 24, toni: TONI_ALTI,
+    punti: [[-130, 300], [150, 262], [230, 250], [300, 165], [380, 132], [440, 102], [520, 94], [600, 64], [660, 48], [720, 46], [780, 72], [860, 98], [950, 142], [1010, 120], [1060, 80], [1110, 52], [1180, 46], [1240, 64], [1320, 118], [1390, 172], [1440, 240], [1520, 300], [1800, 340]],
+    chiome: { passo: 9, misura: [14, 22], sopra: 0.3, strati: 1, tintaSx: VERDE_SOLE, tintaDx: VERDE_LONTANO, salto: 0.55, velo: [0.25, 0.4], celle: [3, 3, 2] },
+  });
+  // fascia di mezzo: la grande cengia verde
+  metti({
+    z: -214, seme: 22, rilievo: 10, passo: 18, cella: 2.7, ny: 20, toni: TONI_MEZZO,
+    punti: [[-140, 360], [160, 340], [260, 300], [380, 282], [470, 272], [560, 268], [660, 262], [760, 280], [860, 300], [940, 292], [1020, 252], [1120, 220], [1200, 214], [1270, 238], [1360, 272], [1450, 318], [1560, 372], [1810, 400]],
+    chiome: { passo: 7, misura: [12, 20], sopra: 0.45, strati: 1, tintaSx: VERDE_SOLE, tintaDx: VERDE_LONTANO, salto: 0.55, velo: [0.18, 0.32], celle: [0, 1, 2, 2] },
+  });
+  // fascia bassa: le rupi sopra il bosco
+  metti({
+    z: -178, seme: 23, rilievo: 9, passo: 15, cella: 2.4, ny: 16,
+    punti: [[-150, 490], [150, 474], [260, 452], [380, 440], [480, 446], [580, 466], [680, 458], [800, 444], [900, 430], [1000, 440], [1100, 468], [1200, 440], [1300, 420], [1400, 446], [1540, 476], [1820, 500]],
+    chiome: { passo: 5, misura: [12, 20], sopra: 0.5, strati: 1, tintaSx: VERDE, tintaDx: VERDE_LONTANO, salto: 0.25, velo: [0.2, 0.3], celle: [0, 1, 1, 2] },
+  });
+  {
+    // dalla fascia più vicina alla più lontana, e dopo gli altri oggetti opachi (early-z)
+    const m = new THREE.Mesh(R(unisci(pareti.sort((a, b) => b.userData.zDavanti - a.userData.zDavanti))), matRoccia);
+    m.name = 'montagna';
+    m.renderOrder = 1;
+    gruppo.add(m);
+  }
+  // cascate sulle pareti (strette, bianche e azzurre): [px sinistra, px destra, py cresta, py fondo, z]
+  {
+    const veli = [];
+    for (const [pa, pb, pc, pf, z] of [
+      [506, 560, 276, 560, -170], [572, 640, 282, 560, -170], [898, 978, 358, 560, -170], [552, 600, 200, 300, -206],
+      [1236, 1304, 152, 250, -206], [890, 932, 282, 330, -206], [1118, 1150, 160, 232, -244], [584, 610, 488, 560, -150],
+      [812, 876, 528, 600, -150], [664, 690, 562, 620, -150],
+    ]) {
+      const a = D(pa, pc, z), b = D(pb, pc, z), f = D(pa, pf, z);
+      veli.push(geoVelo({ x0: a.x, x1: b.x, cima: a.y, fondo: f.y - 4, z, curva: 0, labbro: 0.6, nx: 6, ny: 14 }));
+    }
+    const acqua = new THREE.Mesh(R(uniscieVeli(veli)), materialeAcqua(R, tempo, { colori: ['#4aa9d6', '#8fd6f1', '#d9f5ff', '#ffffff'], velocita: 0.8, bianco: 0.12 }));
+    acqua.name = 'cascate';
+    acqua.renderOrder = 1;
+    gruppo.add(acqua);
+  }
+  // tempio sulla cima di destra e rovine sulla cima di sinistra (lontani, toni pallidi)
+  {
+    const pz = [];
+    const t = D(1145, 98, -246);
+    tempio(pz, t.x, t.y - 3, -246, 1.25, ['#e6e4ea', '#b8bfd6']);
+    const sx = D(690, 70, -246);
+    pz.push(pezzo(new THREE.BoxGeometry(9, 9, 5), '#d6d6e2', matrice(sx.x - 4, sx.y - 2, -246)));
+    pz.push(pezzo(new THREE.BoxGeometry(5, 14, 5), '#e4e2ea', matrice(sx.x + 4, sx.y, -246)));
+    pz.push(pezzo(new THREE.BoxGeometry(14, 4, 6), '#b8bfd6', matrice(sx.x, sx.y - 6, -244)));
+    const m = new THREE.Mesh(R(unisci(pz)), toon(0xffffff, { vertexColors: true }));
+    m.name = 'tempio';
+    gruppo.add(m);
+  }
+
+  // ---- Terreno più basso oltre la piazza (scende verso la montagna), bosco e nebbia ----
+  {
+    const g = new THREE.PlaneGeometry(700, 260, 70, 26).toNonIndexed();
+    g.rotateX(-PI / 2);
+    g.translate(0, 0, -10 - 130);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      p.setY(i, -3.2 + Math.min(0, z + 10) * 0.075 + Math.sin(x * 0.11 + z * 0.07) * 0.8 + Math.sin(x * 0.031 - z * 0.05) * 1.6);
+    }
+    g.computeVertexNormals();
+    const verde = new THREE.Color('#5d8f5a'), blu = new THREE.Color('#6f9cc4');
+    coloraFacce(g, (n, c) => _c.copy(verde).lerp(blu, clamp((-c.z - 20) / 140, 0, 1)).multiplyScalar(0.92 + 0.08 * Math.sin(c.x * 0.3)));
+    const m = new THREE.Mesh(R(g), toon(0xffffff, { vertexColors: true }));
+    m.name = 'terreno';
+    gruppo.add(m);
+  }
+  const quotaTerreno = (x, z) => -3.2 + Math.min(0, z + 10) * 0.075 + Math.sin(x * 0.11 + z * 0.07) * 0.8 + Math.sin(x * 0.031 - z * 0.05) * 1.6;
+
+  // ---- Rovine: archi grandi ai lati della piazza, acquedotto a sinistra, arcate a destra, colonne in mezzo ----
+  const matPietra = R(toon(0xffffff, { nuovo: true, vertexColors: true }));
+  matPietra.map = texturaBlocchi(R, 73);
+  const pietra = '#e2ded8', pietraOmbra = '#c9c4c1', pietraLontana = '#d6d9e3';
+  const vicini = [], lontani = [], conContorno = [];
+  const metti3 = (lista, geo, colore, m, contorno = false) => { const g = pezzo(geo, colore, m); lista.push(g); if (contorno) conContorno.push(g.clone()); geo.dispose(); };
+  // A sinistra: gradini bassi verso la piazza, il basamento e sopra il grande arco aperto (come nel disegno).
+  const TS = 3.0;                                                  // quota della base dell'arco di sinistra
+  const gradini = (x0, x1, z, prof, alto, colore) => {           // fila di gradini spezzata in blocchi
+    for (let x = x0; x < x1 - 0.5;) {
+      const w = Math.min(x1 - x, 2.2 + rnd() * 3.2), h = alto * (0.86 + rnd() * 0.14);
+      metti3(vicini, new THREE.BoxGeometry(w - 0.06, h, prof), colore, matrice(x + w / 2, h / 2, z + (rnd() - 0.5) * 0.12, 0, (rnd() - 0.5) * 0.03, 0), true);
+      x += w;
+    }
+  };
+  gradini(-31, -10.3, -10.55, 0.9, 0.75, pietra);
+  gradini(-31, -10.6, -11.45, 0.9, 1.5, pietraOmbra);
+  metti3(vicini, new THREE.BoxGeometry(6.2, TS, 2.0), pietraOmbra, matrice(-14.2, TS / 2, -13.0), true);
+  metti3(vicini, new THREE.BoxGeometry(2.2, TS, 2.0), pietraOmbra, matrice(-18.9, TS / 2, -13.4), true);
+  gradini(-31, -11.2, -12.35, 0.9, 2.2, pietra);
+  {
+    const arco = geoArcate({ lungo: 5.6, alto: 7.0, prof: 1.5, archi: 1, luce: 2.9, imposta: 3.1, soglia: 0.2, rotto: 0.08 }, rnd);
+    metti3(vicini, arco, pietra, matrice(-14.2, TS, -13.0), true);
+    metti3(vicini, new THREE.BoxGeometry(6.0, 0.3, 1.75), pietraOmbra, matrice(-14.2, TS + 7.0, -13.0), true);   // cornice in cima
+    for (const [x, w] of [[-16.25, 1.5], [-12.15, 1.5]]) metti3(vicini, new THREE.BoxGeometry(w, 0.24, 1.7), pietraOmbra, matrice(x, TS + 3.1, -13.0), true);   // capitelli all'imposta
+    metti3(vicini, new THREE.BoxGeometry(0.8, 1.5, 0.8), pietra, matrice(-16.5, TS + 7.9, -13.0, 0, 0.1, 0), true); // pilastrini rotti
+    metti3(vicini, new THREE.BoxGeometry(0.7, 0.9, 0.7), pietra, matrice(-14.8, TS + 7.6, -12.9, 0, -0.2, 0.08), true);
+    metti3(vicini, new THREE.BoxGeometry(0.8, 1.9, 0.8), pietra, matrice(-11.8, TS + 8.1, -13.0, 0, 0.15, 0), true);
+    metti3(vicini, new THREE.BoxGeometry(4.4, 0.22, 0.26), pietraOmbra, matrice(-14.2, TS + 8.2, -12.5), false);  // ringhiera spezzata
+    // pilastro più alto al bordo del quadro
+    metti3(vicini, new THREE.BoxGeometry(1.1, 9.8, 1.3), pietra, matrice(-18.9, TS + 4.9, -13.4), true);
+    metti3(vicini, new THREE.BoxGeometry(1.45, 0.32, 1.6), pietraOmbra, matrice(-18.9, TS + 9.9, -13.4), true);
+  }
+  // A destra: muretto basso davanti, il basamento e l'arcata alta con due aperture.
+  const TD = 2.0;
+  gradini(10.0, 31, -10.75, 1.0, 0.7, pietra);
+  gradini(10.2, 31, -11.85, 1.3, 1.4, pietraOmbra);
+  metti3(vicini, new THREE.BoxGeometry(12.4, TD, 2.4), pietraOmbra, matrice(16.1, TD / 2, -13.7), true);
+  {
+    const arco = geoArcate({ lungo: 10.2, alto: 10.6, prof: 1.7, archi: 2, luce: 3.6, imposta: 3.3, soglia: 0.15, rotto: 0.08 }, rnd);
+    metti3(vicini, arco, pietra, matrice(15.4, TD, -13.7), true);
+    for (const [x, w] of [[10.62, 1.2], [15.4, 1.6], [20.18, 1.2]]) metti3(vicini, new THREE.BoxGeometry(w, 0.26, 1.95), pietraOmbra, matrice(x, TD + 3.3, -13.7), true);
+    metti3(vicini, new THREE.BoxGeometry(10.7, 0.36, 2.0), pietraOmbra, matrice(15.4, TD + 7.3, -13.7), true);
+    metti3(vicini, new THREE.BoxGeometry(1.0, 1.7, 1.0), pietra, matrice(10.8, TD + 10.8, -13.7, 0, 0.2, 0), true);
+    // muretto più basso davanti, con un arco piccolo
+    const piccolo = geoArcate({ lungo: 3.2, alto: 2.9, prof: 0.9, archi: 1, luce: 1.6, imposta: 1.2, soglia: 0, rotto: 0.35 }, rnd);
+    metti3(vicini, piccolo, pietraOmbra, matrice(8.4, 0, -12.6, 0, 0.12, 0), true);
+  }
+  // blocchi caduti e gradini rotti lungo il bordo della piazza
+  for (let i = 0; i < 16; i++) {
+    const lato = i % 2 ? 1 : -1;
+    const x = lato * (8.5 + rnd() * 6), z = -9.3 + rnd() * 0.8;
+    metti3(vicini, new THREE.BoxGeometry(0.9 + rnd() * 1.4, 0.35 + rnd() * 0.5, 0.7 + rnd() * 0.6), rnd() < 0.5 ? pietra : pietraOmbra, matrice(x, 0.18, z, 0, (rnd() - 0.5) * 0.5, 0), true);
+  }
+  // la piazza finisce con due gradini e un muretto di sostegno che scende al terreno più basso
+  metti3(vicini, new THREE.BoxGeometry(60, 0.5, 0.8), pietraOmbra, matrice(0, -0.25, -10.2), false);
+  metti3(vicini, new THREE.BoxGeometry(60, 0.5, 0.8), pietraOmbra, matrice(0, -0.75, -11.0), false);
+  metti3(vicini, new THREE.BoxGeometry(60, 3.4, 1.0), pietraOmbra, matrice(0, -2.7, -11.8), false);
+  for (let i = 0; i < 9; i++) metti3(vicini, new THREE.BoxGeometry(1 + rnd() * 1.6, 0.45 + rnd() * 0.5, 0.8 + rnd() * 0.5), pietra, matrice(-7 + i * 1.7 + rnd(), -0.05, -9.8 - rnd() * 0.7, 0, (rnd() - 0.5) * 0.6, 0), true);
+  // acquedotto a sinistra: arcate che vanno verso il fondo
+  for (const [x, z, ry, lungo, alto, archi] of [[-19.2, -25, 1.22, 16, 8.4, 4], [-17.8, -43, 1.28, 18, 8.2, 4], [-16.2, -64, 1.33, 20, 8.0, 5]]) {
+    const y = quotaTerreno(x, z) - 0.5;
+    const luce = (lungo / archi) * 0.78;
+    metti3(lontani, geoArcate({ lungo, alto, prof: 1.3, archi, luce, imposta: alto - luce / 2 - 1.1, soglia: 0, rotto: 0.18 }, rnd), pietra, matrice(x, y, z, 0, ry, 0));
+  }
+  // arcate a destra (più di fronte) e una fila più lontana
+  {
+    const y = quotaTerreno(14, -42) - 0.5;
+    metti3(lontani, geoArcate({ lungo: 15, alto: 8.6, prof: 1.4, archi: 3, luce: 3.9, imposta: 5.5, soglia: 0, rotto: 0.2 }, rnd), pietra, matrice(14.5, y, -42, 0, -0.12, 0));
+    const y2 = quotaTerreno(24, -70) - 0.5;
+    metti3(lontani, geoArcate({ lungo: 12, alto: 9.5, prof: 1.3, archi: 3, luce: 3.0, imposta: 5.0, soglia: 0, rotto: 0.3 }, rnd), pietraLontana, matrice(26, y2, -70, 0, -0.3, 0));
+  }
+  // colonne e arcate in mezzo, lontane, che rimpiccioliscono
+  for (const [x, z, alto, intera] of [[-9, -72, 6.5, true], [-5, -80, 4.2, false], [3, -86, 7.2, true], [7, -80, 3.2, false], [11, -95, 6.8, true], [-13, -100, 5.5, false], [-2, -112, 6.2, true], [16, -118, 5.0, false], [21, -60, 7.6, true], [-24, -92, 6.0, true], [-7, -96, 7.4, true], [5, -104, 4.8, false], [13, -76, 5.6, false], [-17, -78, 7.0, true], [9, -128, 7.0, true], [-11, -134, 6.4, true]]) {
+    colonnaRotta(lontani, x, quotaTerreno(x, z) - 0.4, z, alto, 0.62, intera, z < -90 ? pietraLontana : pietra, rnd());
+  }
+  for (const [x, z, ry, lungo, alto, archi] of [[-3, -128, 0.05, 14, 7.5, 3], [24, -132, -0.2, 12, 8, 3], [-30, -140, 0.2, 14, 7, 3], [8, -150, 0, 10, 6, 2]]) {
+    const y = quotaTerreno(x, z) - 0.5;
+    metti3(lontani, geoArcate({ lungo, alto, prof: 1.2, archi, luce: (lungo / archi) * 0.74, imposta: alto - (lungo / archi) * 0.37 - 1.0, soglia: 0, rotto: 0.2 }, rnd), pietraLontana, matrice(x, y, z, 0, ry, 0));
+  }
+  {
+    const gv = unisci(vicini);
+    uvScatola(gv, 0.13);
+    const m = new THREE.Mesh(R(gv), matPietra);
+    m.name = 'rovine-vicine';
+    const co = new THREE.Mesh(R(guscioLiscio(unisci(conContorno))), materialeContorno(0.045));
+    co.name = 'contorni-rovine';
+    co.renderOrder = -1;
+    const gl = unisci(lontani);
+    uvScatola(gl, 0.16);
+    const ml = new THREE.Mesh(R(gl), matPietra);
+    ml.name = 'rovine-lontane';
+    gruppo.add(m, co, ml);
+  }
+
+  // ---- Alberi: bosco tra le rovine e alla base della montagna, cespugli fioriti ai piedi delle terrazze ----
+  {
+    const bosco = (x0, x1, z, y, passo, misura, tinta, velo, celle = [0, 1, 3]) => {
+      for (let x = x0; x < x1; x += passo * (0.6 + rnd() * 0.7)) {
+        const w = misura[0] + rnd() * (misura[1] - misura[0]), cella = celle[Math.floor(rnd() * celle.length)];
+        const ch = 0.9 + rnd() * 0.2;
+        chiome.push({ x, y: (y ?? quotaTerreno(x, z)) - w * 0.08, z: z + (rnd() - 0.5) * 3, w, h: w * (cella === 1 ? 0.62 : 0.5), cella, specchio: rnd() < 0.5, tinta: tinta.map((v) => v * ch), velo });
+      }
+    };
+    bosco(-90, 90, -170, -12, 7, [14, 22], [0.8, 0.94, 1.0], 0.5);
+    bosco(-80, 80, -150, null, 6, [11, 17], [0.82, 0.95, 1.0], 0.42);
+    bosco(-70, 70, -120, null, 5, [9, 14], [0.84, 0.96, 1.0], 0.32);
+    bosco(-60, 60, -95, null, 4.5, [7, 12], [0.86, 0.97, 0.98], 0.24);
+    bosco(-46, -14, -56, null, 3.6, [5, 9], [0.88, 0.98, 0.96], 0.12);
+    bosco(10, 48, -56, null, 3.6, [5, 9], [0.88, 0.98, 0.96], 0.12);
+    bosco(-34, 34, -30, null, 3.2, [4, 7], [0.92, 1.0, 0.92], 0.05);
+  }
+  gruppo.add(createChiome(R, chiome));
+
+  // Edera coi fiori gialli che ricade dagli archi e cespugli fioriti sulle terrazze.
+  {
+    const tex = texturaEdera(R, 31, true);
+    const ed = [], sole = [1.12, 1.08, 0.86], om = [0.92, 1.0, 0.96];
+    // arco di sinistra: tende che ricadono dalla cornice, tralci sui pilastri, cespugli fioriti sui gradini
+    const zs = -12.15;
+    ed.push({ x: -11.7, y: TS + 3.2, z: zs, w: 1.5, h: 3.3, cella: 2, tinta: sole });
+    ed.push({ x: -16.4, y: TS + 2.6, z: zs, w: 1.3, h: 3.9, cella: 2, tinta: sole });
+    ed.push({ x: -13.6, y: TS + 6.0, z: zs + 0.05, w: 3.0, h: 1.5, cella: 1, tinta: sole });
+    ed.push({ x: -18.6, y: TS + 0.3, z: -12.2, w: 1.6, h: 5.0, cella: 0, tinta: sole });
+    ed.push({ x: -18.4, y: TS + 7.6, z: -12.2, w: 1.8, h: 1.6, cella: 1, tinta: sole });
+    ed.push({ x: -12.2, y: 0.05, z: -10.0, w: 2.4, h: 1.1, cella: 3, tinta: sole });
+    ed.push({ x: -17.5, y: 1.45, z: -10.95, w: 3.4, h: 1.3, cella: 3, tinta: sole });
+    ed.push({ x: -22.5, y: 1.45, z: -10.95, w: 3.0, h: 1.4, cella: 1, tinta: sole });
+    ed.push({ x: -14.0, y: TS - 0.2, z: -11.85, w: 2.2, h: 1.0, cella: 3, tinta: sole });
+    // arcata di destra
+    const zd = -12.75;
+    ed.push({ x: 10.55, y: TD + 3.0, z: zd, w: 1.5, h: 4.8, cella: 2, tinta: om });
+    ed.push({ x: 15.4, y: TD + 1.0, z: zd, w: 1.4, h: 5.4, cella: 0, tinta: om });
+    ed.push({ x: 20.2, y: TD + 4.2, z: zd, w: 1.8, h: 5.0, cella: 2, tinta: om });
+    ed.push({ x: 17.6, y: TD + 8.4, z: zd + 0.05, w: 3.2, h: 2.0, cella: 1, tinta: sole });
+    ed.push({ x: 12.6, y: TD + 8.9, z: zd + 0.05, w: 2.6, h: 1.6, cella: 1, tinta: sole });
+    ed.push({ x: 14.0, y: 1.4, z: -11.15, w: 3.2, h: 1.3, cella: 3, tinta: sole });
+    ed.push({ x: 20.5, y: 1.4, z: -11.15, w: 3.4, h: 1.4, cella: 3, tinta: om });
+    ed.push({ x: 8.4, y: 2.6, z: -12.1, w: 2.0, h: 1.3, cella: 1, tinta: sole });
+    // cespugli fioriti lungo la base delle rovine ai lati
+    for (let i = 0; i < 9; i++) {
+      const lato = i % 2 ? 1 : -1, x = lato * (9.5 + rnd() * 13);
+      ed.push({ x, y: 0.0, z: -9.75 - rnd() * 0.3, w: 1.6 + rnd() * 1.4, h: 0.7 + rnd() * 0.5, cella: 3, tinta: sole, specchio: rnd() < 0.5 });
+    }
+    // sulle arcate lontane
+    ed.push({ x: -18.4, y: 3.0, z: -24.0, w: 2.6, h: 3.2, cella: 2, tinta: om });
+    ed.push({ x: 12.0, y: 1.5, z: -41.0, w: 3.0, h: 3.0, cella: 2, tinta: om });
+    gruppo.add(createSpriteEdera(R, tex, ed));
+  }
+
+  // ---- Nebbia: fasce davanti al bosco della montagna e tra le rovine lontane ----
+  {
+    const banco = (pxA, pxB, py, z, extra) => {
+      const a = D(pxA, py, z), b = D(pxB, py, z);
+      return { x0: a.x, x1: b.x, z, cima: a.y, sotto: a.y - 9, ...extra };
+    };
+    gruppo.add(creaNebbie(R, tempo, [
+      banco(-160, 1830, 500, -188, { alto: 6, colore: '#a3cfee', luce: '#eef9ff', alfa: 0.88, vel: 0.8, deriva: 0.5, seme: 1 }),
+      banco(-160, 1830, 620, -132, { alto: 4.5, colore: '#b3d8f1', luce: '#ffffff', alfa: 0.85, vel: 1.0, deriva: -0.6, seme: 3 }),
+      banco(-160, 1830, 688, -84, { alto: 2.6, colore: '#c3e1f3', luce: '#ffffff', alfa: 0.72, vel: 1.1, deriva: 0.8, seme: 4 }),
+    ]));
+  }
+
+  // ---- Piazza: lastre piccole con l'erba nelle fughe ----
+  const BORDO = -9.7;
+  {
+    const W = 120, Z1 = 34, prof = Z1 - BORDO;
+    const g = new THREE.PlaneGeometry(W, prof);
+    g.rotateX(-PI / 2);
+    g.translate(0, 0, (Z1 + BORDO) / 2);
+    const mat = R(toon(0xffffff, { nuovo: true }));
+    mat.map = texturaLastrePiccole(R);
+    mat.map.repeat.set(W / 10, prof / 10);
+    mat.map.offset.set(0.5, -(prof / 10) % (1 / 16));
+    const pav = new THREE.Mesh(R(g), mat);
+    pav.name = 'pavimento';
+    gruppo.add(pav);
+  }
+  // Erba: ciuffetti nelle fughe di tutta la piazza (non dove si lotta), ciuffi alti ai bordi e davanti agli angoli.
+  {
+    const posti = [];
+    for (let i = 0; i < 170; i++) {
+      const x = (rnd() - 0.5) * 44, z = BORDO + 0.3 + rnd() * 22;
+      if (Math.abs(x) < 6.5 && z > -4 && z < 3) continue;
+      posti.push({ x, z, s: 0.18 + rnd() * 0.16, tinta: [1, 1.04, 0.86] });
+    }
+    for (let i = 0; i < 46; i++) { const lato = i % 2 ? 1 : -1; posti.push({ x: lato * (7.5 + rnd() * 18), z: BORDO + 0.2 + rnd() * 1.4, s: 0.45 + rnd() * 0.45, tinta: [1.04, 1.04, 0.84] }); }
+    for (let i = 0; i < 30; i++) posti.push({ x: -10.5 - rnd() * 14, z: -9.9 + rnd() * 0.4, s: 0.35 + rnd() * 0.3, tinta: [1, 1.04, 0.86] });
+    gruppo.add(creaErba(R, tempo, posti, { seme: 43, base: '#47702e', punta: '#c6dc58' }));
+  }
+
+  // ---- Stendardi rossi con lo stemma, appesi ai bastoni degli archi ----
+  {
+    const mappa = texturaStendardo(R, { seme: 21, lingue: 2, fondo: 0.78, buchi: 2, stemma: true, rosso: '#c4372d', orlo: '#7b1c22', coloreStemma: '#efd6aa' });
+    const mat = materialeStendardo(R, tempo, mappa, { lunghezza: 3.9, spinta: [0.25, 0.15], onda: 0.16, vel: 0.8 });
+    const pezziB = [];
+    for (const [x, y, z, w] of [[-11.95, TS + 3.85, -12.15, 1.05], [12.85, TD + 4.6, -13.6, 1.4]]) {
+      const st = creaStendardo(R, mat, { larghezza: w, lunghezza: 3.9 });
+      st.position.set(x, y, z);
+      gruppo.add(st);
+      pezziB.push(pezzo(new THREE.CylinderGeometry(0.06, 0.06, w + 0.7, 8), '#5b4634', matrice(x, y + 0.05, z, 0, 0, PI / 2)));
+      for (const s of [-1, 1]) pezziB.push(pezzo(new THREE.SphereGeometry(0.11, 8, 6), '#b08a4a', matrice(x + s * (w / 2 + 0.35), y + 0.05, z)));
+    }
+    const b = new THREE.Mesh(R(unisci(pezziB)), toon(0xffffff, { vertexColors: true }));
+    b.name = 'bastoni';
+    gruppo.add(b);
+  }
+
+  // ---- Vita: uccelli lontani, petali e polvere che volano nella luce ----
+  gruppo.add(creaUccelli(R, tempo, { n: 11, centro: [0, 26, -90], largo: 120, alto: 22, prof: 70, misura: 1.5, colore: '#40507a', seme: 91 }));
+  gruppo.add(creaFoglie(R, tempo, {
+    nome: 'petali', n: 60, seme: 57, min: [-28, 0, -24], dim: [56, 12, 24], vento: 1.5, caduta: 0.45, misura: 0.2, petali: true,
+    colori: ['#fff6d8', '#ffe27a', '#f6f0ff'],
+  }));
+
+  return {
+    gruppo, nebbia, sfondo: null,
+    aggiorna: (dt, t) => { for (const f of aggiornamenti) f(dt, t); },
+    impatti: { seme: 7717, detriti: ['#dcd8d2', '#c3bfbd', '#ece9e3', '#a9b98a', '#c4372d', '#b5aaab'], polvere: ['#f2efe9', '#c7c2c6'] },
+  };
+}
+
+// =============================================================================================
 // Registrazione
 // =============================================================================================
 registraArena({
@@ -1479,3 +2070,9 @@ registraArena({
   descrizione: 'Una terrazza di lastre consumate davanti a una cascata enorme tra due rupi verdi: nebbia bianca alla base, cielo azzurro con grandi nuvole, la colonna spezzata con lo stendardo rosso e la lanterna di pietra.',
   coloreTema: '#36b9dc',
 }, costruisciCascata);
+registraArena({
+  id: 'rovine',
+  nome: 'Rovine',
+  descrizione: 'Una piazza di lastre con l\'erba tra le fughe, grandi archi in rovina con gli stendardi rossi, colonnati che si perdono lontano e una montagna a gradoni piena di cascate, con un tempio in cima.',
+  coloreTema: '#c4372d',
+}, costruisciRovine);

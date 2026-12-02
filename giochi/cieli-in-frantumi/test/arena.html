@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>arena</title>
+<style>html,body{margin:0;background:#000}</style>
+<script type="module">
+import { THREE } from '../js/stile.js';
+import { creaArena } from '../js/arene.js';
+import '../js/arene_voidrise.js';
+import '../js/arene_voidrise2.js';
+import '../js/arena_lanterne.js';
+import { caricaPacchetto, FiguraModello } from '../js/modelli.js';
+const q = new URLSearchParams(location.search), id = q.get('id') || 'lanterne', t = +(q.get('t') || 3);
+const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); const a = creaArena(id); s.add(a.gruppo); s.fog = a.nebbia; s.background = a.sfondo;
+if (q.has('lottatori')) { const [ren, kael] = await Promise.all([caricaPacchetto('ren', '../assets/voidrise/'), caricaPacchetto('kael', '../assets/voidrise/')]);
+  const A = new FiguraModello(ren); A.radice.position.x = -2.5; A.radice.rotation.y = 1.12; A.posa('Combat_Stance', 0.3); s.add(A.radice);
+  const B = new FiguraModello(kael); B.radice.position.x = 2.5; B.radice.rotation.y = -1.12; B.posa('Combat_Stance', 0.6); s.add(B.radice); }
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 700);
+const larga = q.has('larga'); cam.position.set(0, larga ? 3.8 : 2.2, larga ? 17 : 9.5); cam.lookAt(0, larga ? 2.5 : 1.9, 0);
+a.aggiorna(0.016, t); if (q.has('ko')) { a.impatto(4, 3, 1); for (let i = 0; i < 14; i++) a.aggiorna(0.016, t + i * 0.016); }
+r.render(s, cam); document.title = 'ok tri=' + r.info.render.triangles + ' calls=' + r.info.render.calls;
+</script>
