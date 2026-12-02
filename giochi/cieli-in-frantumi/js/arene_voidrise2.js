@@ -58,7 +58,7 @@ function uDaTheta(gradi) {
 // =============================================================================================
 // Caricamento delle texture dipinte
 // =============================================================================================
-function caricatore(R) {
+function caricatore(R, cartella = CARTELLA) {
   const attese = [];
   const pronto = { value: 0 };
   function tex(nome, o = {}) {
@@ -71,9 +71,9 @@ function caricatore(R) {
     img.decoding = 'async';
     attese.push(new Promise((ok) => {
       img.onload = () => { t.image = img; t.needsUpdate = true; ok(img); };
-      img.onerror = () => { console.warn(`[arene] non trovo ${CARTELLA + nome}`); ok(null); };
+      img.onerror = () => { console.warn(`[arene] non trovo ${cartella + nome}`); ok(null); };
     }));
-    img.src = CARTELLA + nome;
+    img.src = cartella + nome;
     return t;
   }
   // tutte le immagini arrivate: si accendono i materiali (prima c'è un ripiego a tinta unita)
@@ -94,12 +94,12 @@ function leggiQuota(img, intervallo = QUOTA) {
   return { q, n, m: img.height };
 }
 // Carica la quota (Promise: { q, n, m } oppure null se manca il file).
-function caricaQuota(nome, intervallo = QUOTA) {
+function caricaQuota(nome, intervallo = QUOTA, cartella = CARTELLA) {
   return new Promise((ok) => {
     const img = new Image();
     img.onload = () => ok(leggiQuota(img, intervallo));
-    img.onerror = () => { console.warn(`[arene] non trovo ${CARTELLA + nome}`); ok(null); };
-    img.src = CARTELLA + nome;
+    img.onerror = () => { console.warn(`[arene] non trovo ${cartella + nome}`); ok(null); };
+    img.src = cartella + nome;
   });
 }
 // Quota bilineare nel punto (x, z) della regione [x0, x1] × [z0 (riga 0), z1]. Fuori dalla regione vale la quota del
@@ -1468,3 +1468,15 @@ registraArena({
   descrizione: 'Una cengia di roccia scura sopra un mare di nuvole, davanti a cime innevate al crepuscolo: la nebbia scorre tra le valli e il vento porta la neve.',
   coloreTema: '#8a86c4',
 }, costruisciMontagne);
+
+// =============================================================================================
+// Attrezzi per altre arene dipinte allo stesso modo (stesse convenzioni di geometria di dipingi.py: archi col centro
+// in (0, ZC), u(θ) con uDaTheta, cielo e nuvole con CIELO_EL / NUV_EL / NUV_PERIODO). caricatore(R, cartella) e
+// caricaQuota(nome, intervallo, cartella) prendono la cartella delle immagini dell'altra arena.
+// =============================================================================================
+export const KIT_DIPINTI = {
+  caricatore, caricaQuota, leggiQuota, quotaIn, uDaTheta, raffica, texturaRumore, GLSL_FBM_T, GLSL_DITHER,
+  creaCielo, materialeDipinto, creaArco, creaPiano, creaFascia, creaSuolo, creaParticelle, creaVeli,
+  unisciVertici, geometriaMasso, geometriaGuglie, materialeMasso, geometriaTronco, materialeCorteccia, geometriaFelce, creaUccelli,
+  ZC, TH_S, TH_MAX, CIELO_EL, NUV_PERIODO, NUV_EL, QUOTA,
+};
