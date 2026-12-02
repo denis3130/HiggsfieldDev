@@ -383,3 +383,19 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
   guardato i pezzi finiti (la luce restava bianca per più di un secondo e sembrava un errore: ora è un lampo breve e Tesla si vede).
 - Un commento `//` aggiunto in fondo a una riga che finisce con `);` va DOPO il `);`: la prima volta l'ha commentato, il film non
   partiva più e i fermi immagine restavano in attesa senza errori.
+
+## Tesla v2 (2/12 sera): «graficamente voglio di più», cose imparate
+- Materiali: `sets/look.js` disegna le texture sulla tela (colore + rilievo: legno, mattoni, intonaco, carta da parati, marmo, stoffa,
+  lana, pelle, metallo, rame, pietra, ciottoli, erba, terra, tegole, carta, i dorsi dei libri) e `pbr()` le proietta sui tre assi
+  («triplanare»): vanno bene anche sui modelli a superficie sola, che non hanno coordinate di texture. `sets/materiali.js` dice il
+  materiale di ogni modello (`mod('nome')`); `m3()` del film lo usa anche per i modelli del v1. `toon()` ora è ombreggiatura morbida.
+- La luce d'ambiente generica (RoomEnvironment) schiarisce tutto e appiattisce: solo i metalli la riflettono (`impostaAmbiente`).
+  Le luci tarate per il toon con i materiali morbidi bruciano: esposizione × 0,72 e ogni set rifatto con le sue luci (finestre col
+  raggio di luce e la polvere, lampade con l'alone, riempimento basso).
+- L'occlusione ambientale (GTAO) vedeva aloni, raggi di luce e polvere come muri: rettangoli neri. In gl.js il passaggio delle
+  normali nasconde sprite, punti, materiali trasparenti o senza depthWrite e i contorni neri. Calcolata a metà risoluzione.
+- Velocità in software (SwiftShader, 4 core): un solo browser usa già tutti i core, più worker non aiutano. L'MSAA costa 2 s a
+  fotogramma: spento, al suo posto SMAA alla fine (bordi quasi uguali). Il colore da film e la grana sulla tela 2-D costavano 0,6 s:
+  ora sono un passaggio della scheda grafica (`set.tono`). In tutto circa 3,7 s a fotogramma (il v1 1,4 s).
+- Mobili per i pupazzetti: un tavolo alto 0,64 m è da uomo vero, per loro il piano sta a 0,43 m (scala 0,69).
+- Rendering: `rr/tesla_pezzi.sh` (2 worker) e `rr/tesla_monta2.sh`.
