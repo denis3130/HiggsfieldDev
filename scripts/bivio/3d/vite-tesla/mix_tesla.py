@@ -144,6 +144,7 @@ pz = [
     (f(SFX, 'interruttore.mp3'), td - 0.1, 0.0, 0.45, -9, 0.002, 0.1, ''),
     (f(A, 'esplosione.mp3'), td, 0.0, 3.2, -1, 0.002, 1.4, ''),
     (f(SFX, 'tuono.mp3'), td + 0.2, 5.0, 3.2, -9, 0.1, 1.6, 'lowpass=f=450'),
+    colpo(td + 1.05, -8, 'lowpass=f=500'),                           # la torre che tocca terra (cade tutta in 0,9 s)
     # 12 · loop: «… era un piccione.» Il parco, le ali della colomba che scende, l'atterraggio, il colpo
     (f(SFX, 'amb_bosco.mp3'), E.strana - 0.3, 40.0, E.amavo - E.strana + 0.1, -25, 1.0, 0.5, ''),
     *[(f(A, 'ali.mp3'), t, 0.1, 0.9, db, 0.01, 0.2, '') for t, db in ((E.strana - 0.1, -11), (E.strana + 0.8, -13), (E.strana + 1.7, -14), (E.strana + 2.5, -14))],

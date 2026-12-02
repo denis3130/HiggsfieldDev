@@ -395,7 +395,7 @@ async function setTorre() {                                            // Warden
     if (esplosione.visible) esplosione.aggiorna((i) => { const a = rg(i) * PI * 2, b = rg(i + 3) * PI / 2, r = (t - td) * (6 + 6 * rg(i + 5)); return [V(Math.cos(a) * Math.cos(b) * r, 0.5 + Math.sin(b) * r, Math.sin(a) * Math.cos(b) * r), (1 - (t - td) / 1.6) * (1 + rg(i + 8))]; });
     fumo.visible = v && t > td;
     if (fumo.visible) fumo.aggiorna((i) => { const a = rg(i) * PI * 2, r = 1 + k * (4 + 5 * rg(i + 2)); return [V(Math.cos(a) * r, 0.5 + k * (2 + 10 * rg(i + 4)), Math.sin(a) * r), (0.6 + 2.2 * k) * (0.6 + rg(i + 6))]; });
-    perno.rotation.z = v ? (PI / 2 - 0.05) * E.inCubic(clamp((t - td - 0.25) / 1.6)) : 0;
+    perno.rotation.z = v ? (PI / 2 - 0.05) * E.inQuad(clamp((t - td - 0.15) / 0.9)) : 0;   // cade tutta prima dello stacco
   }
   return { scene: sc, update };
 }
