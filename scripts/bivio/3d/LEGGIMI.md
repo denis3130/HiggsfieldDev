@@ -356,3 +356,21 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
   venivano più aggiunte al taxi).
 - Rendering: `rr/taxi2_pezzi.sh a:b ...` (pezzi da 20 s, circa 25 minuti l'uno, due per volta così ogni comando resta sotto le 2 ore),
   poi `rr/taxi2_monta.sh` (unione, mix con `mix_ep2.py`, controllo di loudness e formato).
+
+## Video biografico: Nikola Tesla (1-2/12), cose imparate
+- Gambe che camminano davvero: i pupazzi col flag `cammina` hanno due pose dei pantaloni modellate (`<nome>_passoA`/`_passoB` da
+  `pupazzi_tesla.py`); `posa({ passo })` le scambia (passo > 0,35 una gamba avanti, < -0,35 l'altra) e sposta le scarpe. Nel film
+  `passo: Math.sin(t * w)` insieme a `dondola` e `braccia`: il piede tocca terra quando il seno vale ±1, ed è lì che il mix mette i passi.
+- «Non troppo ravvicinata la cam, deve essere lontana cosicché inquadri tutto»: chi cammina si segue con una camera che è una funzione
+  del tempo (`o.camF(t)` in `sh(...)`, ha la precedenza sulle due camere A/B): sta 4-5 m dietro e un po' in alto, guarda poco davanti ai
+  piedi, così il personaggio resta intero sopra i sottotitoli. Il corridoio è stato allungato dietro la camera (fino a z = 6), se no in
+  basso si vedeva il vuoto.
+- Copertina dalla scena vera: `window.__pulito` toglie tutte le scritte (restano vignetta e luci), `window.__copertina` cambia la posa
+  nell'ultima scena e disegna il titolo (`D.copertina`); `rr/prova_cam.mjs` li accende coi campi `pulito` e `copertina` del job, e
+  `cam` prova un'altra camera senza toccare le inquadrature.
+- Una lampadina accesa in mano: sfera con `luce()` più una PointLight piccola (0,35, raggio 1,6 m); più forte brucia la faccia vicina.
+- Mix (`mix_tesla.py`): ogni suono ha il livello relativo ai picchi della voce (il programma misura il picco del pezzo usato), così le
+  registrazioni troppo piane o troppo forti non contano; `coda()` per le salite che devono finire su una parola; `'loop'` per i fondi
+  più corti della scena; i passi sono una traccia fatta in numpy con un passo vero (CC0) su ogni appoggio del piede; `STEMS=1` scrive
+  voce, suoni e musica separati per misurarli (voce -14,7 LUFS, musica -30,6: circa 16 dB sotto).
+- Rendering: `rr/tesla_pezzi.sh a:b ...` (pezzi da 20 s, circa 16 minuti l'uno a 0,7 fotogrammi al secondo), poi `rr/tesla_monta.sh`.

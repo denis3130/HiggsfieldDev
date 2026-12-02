@@ -1,0 +1,115 @@
+{
+ "pezzi": {
+  "piccione": {
+   "v": 2502,
+   "t": 5000,
+   "colore": "#8C909A"
+  },
+  "piccione_volo": {
+   "v": 2502,
+   "t": 5000,
+   "colore": "#8C909A"
+  },
+  "culla": {
+   "v": 4001,
+   "t": 7998,
+   "colore": "#8A5A36"
+  },
+  "fagotto": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#EFE9DA"
+  },
+  "lampada": {
+   "v": 2001,
+   "t": 3998,
+   "colore": "#B08A3C"
+  },
+  "casa_muri": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#DCD2C2"
+  },
+  "casa_tetto": {
+   "v": 3002,
+   "t": 6000,
+   "colore": "#7A3E2E"
+  },
+  "chiesa_muri": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#E2D8C8"
+  },
+  "chiesa_tetto": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#6E3A2C"
+  },
+  "nave_scafo": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#22232A"
+  },
+  "nave_ponte": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#E6E0D2"
+  },
+  "nave_ciminiere": {
+   "v": 2501,
+   "t": 4998,
+   "colore": "#B5422E"
+  },
+  "dinamo": {
+   "v": 3500,
+   "t": 7000,
+   "colore": "#3A3B44"
+  },
+  "dinamo_rame": {
+   "v": 4500,
+   "t": 9000,
+   "colore": "#B8743A"
+  },
+  "torre": {
+   "v": 14782,
+   "t": 30000,
+   "colore": "#7A5A3A"
+  },
+  "torre_cupola": {
+   "v": 4002,
+   "t": 8000,
+   "colore": "#8A8C92"
+  },
+  "scrivania": {
+   "v": 4002,
+   "t": 8000,
+   "colore": "#5E3A24"
+  },
+  "sedia": {
+   "v": 2501,
+   "t": 4998,
+   "colore": "#5E3A24"
+  },
+  "panchina": {
+   "v": 3500,
+   "t": 6998,
+   "colore": "#6B4A2E"
+  },
+  "scatolone": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#B48B5A"
+  },
+  "bobina": {
+   "v": 6040,
+   "t": 12000,
+   "colore": "#7C5A3E"
+  },
+  "biplano": {
+   "v": 4000,
+   "t": 8000,
+   "colore": "#6F6448"
+  }
+ },
+ "nota": "modelli del video su Tesla: ogni pezzo una superficie sola"
+}

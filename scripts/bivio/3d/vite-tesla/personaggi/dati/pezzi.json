@@ -1,0 +1,960 @@
+{
+ "pezzi": {
+  "tesla_giovane_capelli": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#18171B"
+  },
+  "tesla_giovane_maglia": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#2A2B33",
+   "fantasia": null
+  },
+  "tesla_giovane_pettorina": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#F6F4EE"
+  },
+  "tesla_giovane_papillon": {
+   "v": 1002,
+   "t": 2000,
+   "colore": "#141317"
+  },
+  "tesla_giovane_sotto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2A2B33"
+  },
+  "tesla_giovane_seduto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2A2B33"
+  },
+  "tesla_giovane_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "tesla_giovane_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "tesla_adulto_capelli": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#55545C"
+  },
+  "tesla_adulto_maglia": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#33343C",
+   "fantasia": null
+  },
+  "tesla_adulto_pettorina": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#F2F0EA"
+  },
+  "tesla_adulto_papillon": {
+   "v": 1002,
+   "t": 2000,
+   "colore": "#141317"
+  },
+  "tesla_adulto_sotto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#33343C"
+  },
+  "tesla_adulto_seduto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#33343C"
+  },
+  "tesla_adulto_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "tesla_adulto_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "tesla_vecchio_capelli": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#EEECE6"
+  },
+  "tesla_vecchio_maglia": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#3B3A40",
+   "fantasia": null
+  },
+  "tesla_vecchio_pettorina": {
+   "v": 2001,
+   "t": 3998,
+   "colore": "#EDEBE4"
+  },
+  "tesla_vecchio_papillon": {
+   "v": 1002,
+   "t": 2000,
+   "colore": "#141317"
+  },
+  "tesla_vecchio_sotto": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#3B3A40"
+  },
+  "tesla_vecchio_seduto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#3B3A40"
+  },
+  "tesla_vecchio_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#1A191C"
+  },
+  "tesla_vecchio_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#1A191C"
+  },
+  "madre_capelli": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#8C2F2C"
+  },
+  "madre_maglia": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#4A3B36",
+   "fantasia": null
+  },
+  "madre_sotto": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#3C302C"
+  },
+  "madre_seduto": {
+   "v": 6028,
+   "t": 12000,
+   "colore": "#3C302C"
+  },
+  "madre_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#2A221E"
+  },
+  "madre_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#2A221E"
+  },
+  "levatrice_capelli": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#3E4A3C"
+  },
+  "levatrice_maglia": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#5B4A3A",
+   "fantasia": null
+  },
+  "levatrice_sotto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#4D3F33"
+  },
+  "levatrice_seduto": {
+   "v": 6027,
+   "t": 11998,
+   "colore": "#4D3F33"
+  },
+  "levatrice_grembiule": {
+   "v": 2502,
+   "t": 5000,
+   "colore": "#ECE7DA"
+  },
+  "levatrice_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#2A221E"
+  },
+  "levatrice_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#2A221E"
+  },
+  "edison_capelli": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#4A3B2E"
+  },
+  "edison_maglia": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#4E4A44",
+   "fantasia": null
+  },
+  "edison_pettorina": {
+   "v": 2001,
+   "t": 3998,
+   "colore": "#F3F1EA"
+  },
+  "edison_papillon": {
+   "v": 1002,
+   "t": 2000,
+   "colore": "#141317"
+  },
+  "edison_sotto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#55524D"
+  },
+  "edison_seduto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#55524D"
+  },
+  "edison_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#1D1B19"
+  },
+  "edison_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#1D1B19"
+  },
+  "westinghouse_capelli": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#C9C5BC"
+  },
+  "westinghouse_maglia": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2B2C35",
+   "fantasia": null
+  },
+  "westinghouse_pettorina": {
+   "v": 2001,
+   "t": 3998,
+   "colore": "#F2F0EA"
+  },
+  "westinghouse_papillon": {
+   "v": 1002,
+   "t": 2000,
+   "colore": "#141317"
+  },
+  "westinghouse_sotto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2B2C35"
+  },
+  "westinghouse_seduto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2B2C35"
+  },
+  "westinghouse_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "westinghouse_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "cameriera_capelli": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#3A2A22"
+  },
+  "cameriera_cappello": {
+   "v": 5998,
+   "t": 12000,
+   "colore": "#F4F2EC"
+  },
+  "cameriera_maglia": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#1E1D22",
+   "fantasia": null
+  },
+  "cameriera_sotto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#1E1D22"
+  },
+  "cameriera_seduto": {
+   "v": 6023,
+   "t": 11999,
+   "colore": "#1E1D22"
+  },
+  "cameriera_grembiule": {
+   "v": 2502,
+   "t": 5000,
+   "colore": "#F4F2EC"
+  },
+  "cameriera_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "cameriera_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "agente_cappello": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#3A3A40"
+  },
+  "agente_maglia": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#8E7A5E",
+   "fantasia": null
+  },
+  "agente_sotto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2B2C33"
+  },
+  "agente_seduto": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2B2C33"
+  },
+  "agente_cappotto": {
+   "v": 4002,
+   "t": 8000,
+   "colore": "#8E7A5E"
+  },
+  "agente_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "agente_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "giudice_capelli": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#D6D3CB"
+  },
+  "giudice_maglia": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#141317",
+   "fantasia": null
+  },
+  "giudice_sotto": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#141317"
+  },
+  "giudice_seduto": {
+   "v": 6028,
+   "t": 11999,
+   "colore": "#141317"
+  },
+  "giudice_scarpaS": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "giudice_scarpaD": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#151417"
+  },
+  "mano": {
+   "v": 2252,
+   "t": 4500,
+   "colore": "#F4EEE2"
+  },
+  "mano_pugno": {
+   "v": 2250,
+   "t": 4500,
+   "colore": "#F4EEE2"
+  },
+  "mano_indice": {
+   "v": 2250,
+   "t": 4500,
+   "colore": "#F4EEE2"
+  },
+  "mano_artiglio": {
+   "v": 2252,
+   "t": 4500,
+   "colore": "#F4EEE2"
+  },
+  "mano_presa": {
+   "v": 2252,
+   "t": 4500,
+   "colore": "#F4EEE2"
+  },
+  "tesla_giovane_passoA": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#2A2B33"
+  },
+  "tesla_giovane_passoB": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#2A2B33"
+  },
+  "tesla_adulto_passoA": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#33343C"
+  },
+  "tesla_adulto_passoB": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#33343C"
+  },
+  "tesla_vecchio_passoA": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#3B3A40"
+  },
+  "tesla_vecchio_passoB": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#3B3A40"
+  },
+  "agente_passoA": {
+   "v": 6002,
+   "t": 12000,
+   "colore": "#2B2C33"
+  },
+  "agente_passoB": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#2B2C33"
+  }
+ },
+ "scheletri": {
+  "tesla_giovane": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.862,
+    0.0
+   ],
+   "pelle": "#F4EEE2",
+   "gambe": "tubo",
+   "braccio": [
+    0.08084,
+    0.6549999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.05816000000000002,
+     -0.10499999999999987,
+     0.02
+    ],
+    "mano": [
+     0.07816000000000001,
+     -0.23999999999999994,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.374,
+    "fondo": 0.35,
+    "corti": false
+   },
+   "pezzi": [
+    "tesla_giovane_capelli",
+    "tesla_giovane_maglia",
+    "tesla_giovane_pettorina",
+    "tesla_giovane_papillon",
+    "tesla_giovane_sotto",
+    "tesla_giovane_scarpaS",
+    "tesla_giovane_scarpaD"
+   ],
+   "cammina": true
+  },
+  "tesla_adulto": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.862,
+    0.0
+   ],
+   "pelle": "#F2EBDF",
+   "gambe": "tubo",
+   "braccio": [
+    0.08084,
+    0.6549999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.05816000000000002,
+     -0.10499999999999987,
+     0.02
+    ],
+    "mano": [
+     0.07816000000000001,
+     -0.23999999999999994,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.374,
+    "fondo": 0.35,
+    "corti": false
+   },
+   "pezzi": [
+    "tesla_adulto_capelli",
+    "tesla_adulto_maglia",
+    "tesla_adulto_pettorina",
+    "tesla_adulto_papillon",
+    "tesla_adulto_sotto",
+    "tesla_adulto_scarpaS",
+    "tesla_adulto_scarpaD"
+   ],
+   "cammina": true
+  },
+  "tesla_vecchio": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.842,
+    0.0
+   ],
+   "pelle": "#F1E8DA",
+   "gambe": "tubo",
+   "braccio": [
+    0.0774,
+    0.6349999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.05760000000000001,
+     -0.10099999999999987,
+     0.02
+    ],
+    "mano": [
+     0.0776,
+     -0.23199999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.362,
+    "fondo": 0.33799999999999997,
+    "corti": false
+   },
+   "pezzi": [
+    "tesla_vecchio_capelli",
+    "tesla_vecchio_maglia",
+    "tesla_vecchio_pettorina",
+    "tesla_vecchio_papillon",
+    "tesla_vecchio_sotto",
+    "tesla_vecchio_scarpaS",
+    "tesla_vecchio_scarpaD"
+   ],
+   "cammina": true
+  },
+  "madre": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.742,
+    0.0
+   ],
+   "pelle": "#F4EEE2",
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.5349999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.05872000000000001,
+     -0.08099999999999996,
+     0.02
+    ],
+    "mano": [
+     0.07872,
+     -0.19199999999999995,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.302,
+    "fondo": 0.27799999999999997,
+    "corti": false
+   },
+   "pezzi": [
+    "madre_capelli",
+    "madre_maglia",
+    "madre_sotto",
+    "madre_scarpaS",
+    "madre_scarpaD"
+   ]
+  },
+  "levatrice": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.732,
+    0.0
+   ],
+   "pelle": "#F0E6D6",
+   "gambe": "tubo",
+   "braccio": [
+    0.09029999999999999,
+    0.5249999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.0597,
+     -0.07899999999999996,
+     0.02
+    ],
+    "mano": [
+     0.0797,
+     -0.18799999999999994,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.296,
+    "fondo": 0.27199999999999996,
+    "corti": false
+   },
+   "pezzi": [
+    "levatrice_capelli",
+    "levatrice_maglia",
+    "levatrice_sotto",
+    "levatrice_grembiule",
+    "levatrice_scarpaS",
+    "levatrice_scarpaD"
+   ]
+  },
+  "edison": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.762,
+    0.0
+   ],
+   "pelle": "#F4EEE2",
+   "gambe": "tubo",
+   "braccio": [
+    0.09632,
+    0.5549999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.06068,
+     -0.08499999999999996,
+     0.02
+    ],
+    "mano": [
+     0.08067999999999999,
+     -0.19999999999999996,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.314,
+    "fondo": 0.29,
+    "corti": false
+   },
+   "pezzi": [
+    "edison_capelli",
+    "edison_maglia",
+    "edison_pettorina",
+    "edison_papillon",
+    "edison_sotto",
+    "edison_scarpaS",
+    "edison_scarpaD"
+   ]
+  },
+  "westinghouse": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.802,
+    0.0
+   ],
+   "pelle": "#F2EADC",
+   "gambe": "tubo",
+   "braccio": [
+    0.10492,
+    0.595,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.06207999999999998,
+     -0.09299999999999997,
+     0.02
+    ],
+    "mano": [
+     0.08208,
+     -0.21599999999999997,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.338,
+    "fondo": 0.314,
+    "corti": false
+   },
+   "pezzi": [
+    "westinghouse_capelli",
+    "westinghouse_maglia",
+    "westinghouse_pettorina",
+    "westinghouse_papillon",
+    "westinghouse_sotto",
+    "westinghouse_scarpaS",
+    "westinghouse_scarpaD"
+   ]
+  },
+  "cameriera": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.722,
+    0.0
+   ],
+   "pelle": "#F4EEE2",
+   "gambe": "tubo",
+   "braccio": [
+    0.0817,
+    0.5149999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.05830000000000002,
+     -0.07699999999999996,
+     0.02
+    ],
+    "mano": [
+     0.07830000000000001,
+     -0.18399999999999994,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.29,
+    "fondo": 0.26599999999999996,
+    "corti": false
+   },
+   "pezzi": [
+    "cameriera_capelli",
+    "cameriera_cappello",
+    "cameriera_maglia",
+    "cameriera_sotto",
+    "cameriera_grembiule",
+    "cameriera_scarpaS",
+    "cameriera_scarpaD"
+   ]
+  },
+  "agente": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.792,
+    0.0
+   ],
+   "pelle": "#F2EADC",
+   "gambe": "tubo",
+   "braccio": [
+    0.09029999999999999,
+    0.585,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.0597,
+     -0.09099999999999997,
+     0.02
+    ],
+    "mano": [
+     0.0797,
+     -0.21199999999999997,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.332,
+    "fondo": 0.308,
+    "corti": false
+   },
+   "pezzi": [
+    "agente_cappello",
+    "agente_maglia",
+    "agente_sotto",
+    "agente_cappotto",
+    "agente_scarpaS",
+    "agente_scarpaD"
+   ],
+   "cammina": true
+  },
+  "giudice": {
+   "R": 0.16,
+   "testa": [
+    0,
+    0.762,
+    0.0
+   ],
+   "pelle": "#F2EADC",
+   "gambe": "tubo",
+   "braccio": [
+    0.0946,
+    0.5549999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.04410000000000001,
+   "mano": 0.026,
+   "rm": 0.044,
+   "riposo": {
+    "gomito": [
+     0.060399999999999995,
+     -0.08499999999999996,
+     0.02
+    ],
+    "mano": [
+     0.08039999999999999,
+     -0.19999999999999996,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.17,
+    "ginocchio": 0.314,
+    "fondo": 0.29,
+    "corti": false
+   },
+   "pezzi": [
+    "giudice_capelli",
+    "giudice_maglia",
+    "giudice_sotto",
+    "giudice_scarpaS",
+    "giudice_scarpaD"
+   ]
+  }
+ },
+ "nota": "pezzi dei pupazzetti del video su Tesla (stile del taxi): ogni pezzo una superficie sola"
+}
