@@ -10,7 +10,7 @@ import { Comandi } from './input.js';
 import { Computer } from './ia.js';
 import { Audio } from './audio.js';
 import { UI } from './ui.js';
-import { ARENE, creaArena, miniatura } from './arene.js';
+import { ARENE, creaArena, miniatura, aspettaArena } from './arene.js';
 import './arene_voidrise.js';    // Cascata e Rovine (da Voidrise)
 import './arene_voidrise2.js';   // Deserto, Foresta, Montagne (da Voidrise)
 import './arena_lanterne.js';    // Gola delle Lanterne
@@ -116,13 +116,19 @@ async function avvio() {
     let img = { ritratto: null, figura: null }; try { img = d.modello ? ritrattiModello(renderer, PRONTI[d.modello], d.colori[0]) : ritratti(renderer, d.id, 0, POSE.guardia); } catch (e) { G.errori.push('ritratto ' + d.id + ': ' + e.message); }
     roster.push({ id: d.id, nome: d.nome, titolo: d.titolo, descrizione: d.descrizione, colori: d.colori.map((c) => ({ nome: c.nome, hex: c.sopra })), aiuti: d.aiuti, ritratto: img.ritratto, figura: img.figura });
   }
-  const arene = [];
-  for (const a of ARENE) { let m = null; try { m = await miniatura(renderer, a.id, 320, 180); } catch (e) { G.errori.push('miniatura ' + a.id + ': ' + e.message); } arene.push({ ...a, miniatura: m }); }
+  // miniature delle arene: si fanno una alla volta mentre giri nei menu (le arene dipinte aspettano i loro dipinti);
+  // se arrivi alla scelta dell'arena prima che siano pronte, al loro posto c'è il colore del tema
+  const arene = ARENE.map((a) => ({ ...a, miniatura: null }));
+  G.miniature = (async () => {
+    for (const a of arene) { try { a.miniatura = await miniatura(renderer, a.id, 320, 180); } catch (e) { G.errori.push('miniatura ' + a.id + ': ' + e.message); } }
+    return arene.filter((a) => a.miniatura).length;
+  })();
+  await aspettaArena(arena, 8000);            // l'arena dietro al titolo, con i suoi dipinti
   UI.caricamento(false); G.fase = 'menu';
   if (BOT) { // prova automatica: computer contro computer
     const [a, b] = [CAST[0].id, CAST[1 % CAST.length].id];
     const squadre = { p1: [{ id: a, aiuto: 'sfera', colore: 0 }, { id: b, aiuto: 'carica', colore: 0 }, { id: a, aiuto: 'pilastro', colore: 1 }], p2: [{ id: b, aiuto: 'sfera', colore: 1 }, { id: a, aiuto: 'carica', colore: 1 }, { id: b, aiuto: 'pilastro', colore: 0 }] };
-    montaArena(q.get('arena') || ARENE[0].id); UI.hud.mostra(true);
+    montaArena(q.get('arena') || ARENE[0].id); await aspettaArena(arena); UI.hud.mostra(true);
     await combatti({ modo: 'cpu', squadre, arenaId: arena, roster }); G.fase = 'finito'; return;
   }
   await UI.titolo({ nome: 'Cieli in frantumi' });
@@ -131,7 +137,7 @@ async function avvio() {
     const squadre = await UI.sceltaSquadre({ roster, modo });
     const scelta = await UI.sceltaArena({ arene, musiche: MUSICHE });
     let arenaId = scelta.arena; if (!ARENE.some((a) => a.id === arenaId)) arenaId = ARENE[Math.floor(Math.random() * ARENE.length)].id;
-    UI.caricamento(true, 'Carico l\'arena…'); await new Promise((r) => setTimeout(r, 30)); montaArena(arenaId); UI.caricamento(false);
+    UI.caricamento(true, 'Carico l\'arena…'); await new Promise((r) => setTimeout(r, 30)); montaArena(arenaId); await aspettaArena(arena); UI.caricamento(false);
     await UI.vs({ p1: squadre.p1, p2: squadre.p2, roster, arena: arenaId });
     let esito = 'rivincita';
     while (esito === 'rivincita') esito = await combatti({ modo, squadre, arenaId, roster });

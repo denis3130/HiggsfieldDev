@@ -1639,6 +1639,9 @@ export function creaArena(id) {
     gruppo: a.gruppo,
     nebbia: a.nebbia,
     sfondo: a.sfondo,
+    // le arene dipinte caricano le immagini a parte: questa promessa si risolve quando sono tutte arrivate
+    // (per le arene fatte solo col codice è già risolta)
+    pronta: a.pronta ?? a.gruppo.userData.pronta ?? Promise.resolve(true),
     // dt in secondi (limitato a 0.1 per non far saltare i detriti dopo una pausa); t facoltativo = tempo totale.
     aggiorna(dt = 0, t) {
       const d = clamp(Number.isFinite(dt) ? dt : 0, 0, 0.1);
@@ -1662,6 +1665,7 @@ export function creaArena(id) {
  */
 export async function miniatura(renderer, id, w = 320, h = 180) {
   const arena = creaArena(id);
+  await aspettaArena(arena);                                  // i dipinti devono essere arrivati, se no la miniatura è vuota
   const scena = new THREE.Scene();
   scena.add(arena.gruppo);
   scena.fog = arena.nebbia;
@@ -1702,6 +1706,18 @@ export async function miniatura(renderer, id, w = 320, h = 180) {
   for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
   g.putImageData(img, 0, 0);
   return cv.toDataURL('image/png');
+}
+
+/**
+ * Aspetta che un'arena abbia caricato i suoi dipinti, ma non più di `massimo` millisecondi (se un'immagine non arriva,
+ * il gioco va avanti lo stesso con quello che c'è).
+ * @returns {Promise<boolean>} true se è pronta, false se è scaduto il tempo
+ */
+export function aspettaArena(arena, massimo = 12000) {
+  if (!arena?.pronta) return Promise.resolve(true);
+  let timer = 0;
+  const scade = new Promise((ok) => { timer = setTimeout(() => ok(false), massimo); });
+  return Promise.race([arena.pronta.then(() => true, () => false), scade]).finally(() => clearTimeout(timer));
 }
 
 // ---------------------------------------------------------------------------------------------
