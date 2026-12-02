@@ -9,7 +9,9 @@ export async function caricaPacchetto(nome, base = 'assets/voidrise/') {
   if (CACHE.has(nome)) return CACHE.get(nome);
   const p = (async () => {
     const meta = await (await fetch(`${base}${nome}/${nome}.json`)).json();
-    const buf = await (await fetch(`${base}${nome}/${nome}.bin`)).arrayBuffer();
+    // la parte binaria (maglia e animazioni) è salvata in base64 in un .txt, perché le pagine pubblicate servono solo tipi di file noti
+    const b64 = (await (await fetch(`${base}${nome}/${nome}.b64.txt`)).text()).trim();
+    const buf = await (await fetch('data:application/octet-stream;base64,' + b64)).arrayBuffer();
     const m = meta.mesh, f32 = (a) => new Float32Array(buf, a[0], a[1]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(f32(m.pos), 3));
