@@ -4,6 +4,7 @@ import { THREE } from './stile.js';
 import { CFG, MOSSE, LODI } from './config.js';
 import { Figura, applicaPosa, mescola, PER_ID } from './lottatori.js';
 import { POSE } from './pose.js';
+import { FiguraModello, PRONTI } from './modelli.js';
 
 const AZIONABILI = new Set(['idle', 'cammina', 'aria', 'corsa']);
 const ANIME = new Set(['attacco', 'aiuto', 'colpito', 'lanciato', 'scatto', 'insegui', 'lampo', 'ingresso', 'parata', 'indietro', 'volo-ko']);
@@ -14,7 +15,10 @@ const ombraMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: tru
 class Lottatore {
   constructor(scena, scelta, lato, idx) {
     this.def = PER_ID[scelta.id]; this.id = scelta.id; this.scelta = scelta; this.lato = lato; this.idx = idx;
-    this.fig = new Figura(scelta.id, scelta.colore ?? 0); this.energia = new THREE.Color(this.fig.pal.energia);
+    const pal = this.def.colori[scelta.colore ?? 0] ?? this.def.colori[0];
+    if (this.def.modello && PRONTI[this.def.modello]) { this.fig = new FiguraModello(PRONTI[this.def.modello], { altezza: 1.86 * (this.def.corpo.scala ?? 1), tinta: pal.tinta ?? null }); this.fig.pal = pal; this.modello = true; }
+    else this.fig = new Figura(scelta.id, scelta.colore ?? 0);
+    this.energia = new THREE.Color(this.fig.pal.energia);
     this.scala = this.def.corpo.scala ?? 1; this.altezza = 1.86 * this.scala; this.massa = this.def.corpo.massa ?? 1;
     this.molt = { brakk: 1.14, mira: 0.92, lio: 0.96, nadia: 1.0, vex: 1.02, arden: 1.0 }[this.id] ?? 1;
     this.vel = { brakk: 0.85, mira: 1.18, lio: 0.95, nadia: 1.08, vex: 1.05, arden: 1.0 }[this.id] ?? 1;
@@ -532,11 +536,63 @@ export class Lotta {
       // un raggio resta acceso solo mentre la sua mossa è nei fotogrammi attivi
       if (f.raggioFx && (f.stato !== 'attacco' || !f.mossa || !f.mossa.raggio || f.mt < f.mossa.avvio || f.mt >= f.mossa.avvio + f.mossa.attivi)) { this.fx.fineRaggio(f.raggioFx); f.raggioFx = null; }
       if (!f.fig.radice.visible) continue;
-      const target = this.posaDi(f); const anime = ANIME.has(f.stato) || f.posaForzata;
-      if (!anime || (this.fotogramma + f.lato) % 2 === 0) { f.posa = mescola(f.posa, target, anime ? 1 : 0.38); applicaPosa(f.fig, f.posa); }
+      const target = f.modello ? null : this.posaDi(f); const anime = ANIME.has(f.stato) || f.posaForzata;
+      if (f.modello) { if (!anime || (this.fotogramma + f.lato) % 2 === 0) { const c = this.clipDi(f); f.fig.posa(c.nome, c.t, c); } }
+      else if (!anime || (this.fotogramma + f.lato) % 2 === 0) { f.posa = mescola(f.posa, target, anime ? 1 : 0.38); applicaPosa(f.fig, f.posa); }
       f.fig.radice.position.set(f.x, f.y, f.z);
       const giro = f.stato === 'aterra' ? 1.35 : 1.12; f.fig.radice.rotation.y = f.verso > 0 ? giro : -giro;
       f.ombra.position.set(f.x, 0.012, f.z); const h = Math.max(0, f.y); f.ombra.scale.setScalar(f.scala * (0.9 + f.massa * 0.15) * Math.max(0.35, 1 - h * 0.12)); f.ombra.material.opacity = 0.28;
+    }
+  }
+  // Lottatori modellati: quale animazione e in che punto. Gli attacchi sono allineati al colpo: l'avvio porta la clip al
+  // suo momento d'impatto, che resta fermo nei fotogrammi attivi (come le pose tenute dei cartoni), poi il recupero la finisce.
+  clipDi(f) {
+    const sec = this.fotogramma / 60, M = f.mossa, CL = (n) => f.fig.clip(n);
+    const colpo = (nome, mt, avvio, attivi, recupero, anticipo = 0) => {
+      const c = CL(nome); if (!c) return { nome: 'Combat_Stance', t: sec, ciclo: true };
+      const D = (c.n - 1) / c.fps, p = c.impatto ?? 0.45; let u;
+      if (mt <= avvio) u = (mt / Math.max(1, avvio)) * p; else if (mt <= avvio + attivi) u = p + anticipo * ((mt - avvio) / Math.max(1, attivi)); else u = p + anticipo + (1 - p - anticipo) * ((mt - avvio - attivi) / Math.max(1, recupero));
+      return { nome, t: Math.min(1, u) * D, bacino: f.inAria ? 'fermo' : 'y' };
+    };
+    const fermo = (nome, frazione, bacino = 'fermo') => { const c = CL(nome); return { nome, t: c ? frazione * (c.n - 1) / c.fps : 0, bacino }; };
+    const FORZATE = { jab: 'Left_Jab_from_Guard', diretto: 'Right_Jab_from_Guard', calcio: 'Boxing_Guard_Right_Straight_Kick', circolare: 'Roundhouse_Kick', raggio: 'Punch_Forward_with_Both_Fists', montante: 'Right_Uppercut_from_Guard' };
+    if (f.posaForzata) {
+      if (FORZATE[f.posaForzata]) { const c = CL(FORZATE[f.posaForzata]); return fermo(FORZATE[f.posaForzata], c?.impatto ?? 0.5, 'y'); }
+      if (f.posaForzata.startsWith('colpito')) return fermo('Face_Punch_Reaction', f.posaForzata === 'colpito' ? 0.25 : 0.4, 'y');
+      return { nome: 'Squat_Stance', t: sec, ciclo: true };
+    }
+    const MAPPA = { L1: 'Left_Jab_from_Guard', L2: 'Right_Jab_from_Guard', L3: 'Boxing_Guard_Right_Straight_Kick', L4: 'Right_Uppercut_from_Guard', M: 'Roundhouse_Kick', H: 'Rising_Flying_Kick',
+      aL1: 'Jumping_Punch', aL2: 'High_Kick', aM: 'High_Kick', aH: 'Punch_Forward_with_Both_Fists', S: 'Skill_01', aS: 'Skill_01', SUPER: 'Punch_Forward_with_Both_Fists', SUPER_ONDA: 'Sweeping_Kick',
+      aiuto_sfera: 'Skill_01', aiuto_carica: 'Rising_Flying_Kick', aiuto_pilastro: 'Skill_01' };
+    switch (f.stato) {
+      case 'idle': return { nome: 'Combat_Stance', t: sec + f.lato * 0.3, ciclo: true };
+      case 'cammina': return { nome: f.vx * f.verso >= 0 ? 'Walk_Fight_Forward' : 'Walk_Fight_Back', t: f.passo * 0.55, ciclo: true };
+      case 'corsa': return { nome: 'RunFast', t: f.passo * 0.18, ciclo: true };
+      case 'aria': case 'uscita': case 'indietro': return fermo('Regular_Jump', f.vy > 2 ? 0.38 : 0.55);
+      case 'scatto': return f.t < CFG.scatto.avvio ? { nome: 'Squat_Stance', t: sec, ciclo: true } : fermo('Jumping_Punch', CL('Jumping_Punch')?.impatto ?? 0.5);
+      case 'insegui': return fermo('Jumping_Punch', CL('Jumping_Punch')?.impatto ?? 0.5);
+      case 'lampo': return fermo('Roundhouse_Kick', CL('Roundhouse_Kick')?.impatto ?? 0.5, 'y');
+      case 'ingresso': return fermo('Rising_Flying_Kick', CL('Rising_Flying_Kick')?.impatto ?? 0.5);
+      case 'caricaKi': case 'carica': return { nome: 'Squat_Stance', t: sec, ciclo: true };
+      case 'colpito': return { nome: 'Face_Punch_Reaction', t: Math.min(0.9, f.t / 60 * 1.6), bacino: 'y' };
+      case 'parata': return fermo('Block1', 0.28, 'y');
+      case 'lanciato': case 'volo-ko': return fermo('BeHit_FlyUp', Math.min(0.55, 0.2 + f.t / 120));
+      case 'aterra': { if (f.stord > 24) return fermo('Dead', 0.98, 'y'); const c = CL('Arise'); return { nome: 'Arise', t: c ? (1 - f.stord / 24) * (c.n - 1) / c.fps : 0, bacino: 'y' }; }
+      case 'vittoria': return { nome: 'Squat_Stance', t: sec, ciclo: true };
+      case 'intro': return f.t < 30 ? { nome: 'Squat_Stance', t: f.t / 60, ciclo: true } : { nome: 'Combat_Stance', t: sec, ciclo: true };
+      case 'attacco': case 'aiuto': {
+        if (!M) return { nome: 'Combat_Stance', t: sec, ciclo: true };
+        const fine = M.avvio + (M.attivi ?? 1) + (M.recupero ?? 16);
+        if (M.multi || M.id === 'SUPER_RAFFICA') {   // raffica: un colpo diverso ogni 7 fotogrammi
+          if (f.mt < M.avvio) return { nome: 'Squat_Stance', t: sec, ciclo: true };
+          const giro = ['Left_Hook_from_Guard', 'High_Kick', 'Roundhouse_Kick', 'Left_Jab_from_Guard', 'Right_Jab_from_Guard', 'Right_Uppercut_from_Guard'];
+          const k = Math.floor((f.mt - M.avvio) / 7); if (f.mt >= M.avvio + M.attivi) return colpo('Right_Uppercut_from_Guard', f.mt - M.avvio - M.attivi + 10, 10, 0, M.recupero);
+          return colpo(giro[k % giro.length], ((f.mt - M.avvio) % 7) + 3, 4, 3, 1);
+        }
+        if (M.spari) { const i = M.spari.findIndex((x) => f.mt <= x + 10); const base = i < 0 ? M.spari[M.spari.length - 1] : M.spari[i]; return colpo('Skill_01', f.mt - base + 8, 8, 4, 10); }
+        return colpo(MAPPA[M.id] ?? 'Left_Jab_from_Guard', f.mt, M.avvio, M.attivi ?? 1, Math.max(1, fine - M.avvio - (M.attivi ?? 1)), M.raggio ? 0 : 0.08);
+      }
+      default: return { nome: 'Combat_Stance', t: sec, ciclo: true };
     }
   }
   aggiornaGrafica(dt) { for (const sq of this.lati) for (const f of sq.membri) f.fig.aggiornaLampo(dt); }

@@ -142,7 +142,38 @@ export const ROSTER = [
     supers: { uno: 'Cento petali', tre: 'Loto che sboccia' },
   },
 ];
-export const PER_ID = Object.fromEntries(ROSTER.map((r) => [r.id, r]));
+// Lottatori modellati di Voidrise (personaggi di Denis): stesso formato del roster, con `modello` al posto del corpo procedurale.
+export const ROSTER_MODELLI = [
+  {
+    id: 'ren', modello: 'ren', tipoSuper: 'SUPER', nome: 'Ren', titolo: 'Il pugno della cascata', descrizione: 'Equilibrato. Combo pulite e un\'onda d\'energia azzurra.',
+    corpo: { scala: 1.0, massa: 1.0 },
+    colori: [
+      { nome: 'Originale', sopra: '#1f6f63', energia: '#62f0ff' },
+      { nome: 'Notte', sopra: '#3b3f78', energia: '#9aa8ff', tinta: '#b4bcff' },
+    ],
+    aiuti: [
+      { id: 'sfera', nome: 'Sfera d\'acqua', descrizione: 'Lancia una sfera d\'energia dritta.' },
+      { id: 'carica', nome: 'Calcio risalente', descrizione: 'Entra con un calcio volante che solleva.' },
+      { id: 'pilastro', nome: 'Colonna di schiuma', descrizione: 'Una colonna d\'energia sale contro chi salta.' },
+    ],
+    supers: { uno: 'Onda della cascata', tre: 'Cascata infinita' },
+  },
+  {
+    id: 'kael', modello: 'kael', tipoSuper: 'SUPER_FALCE', nome: 'Kael', titolo: 'Il vento viola', descrizione: 'Aggressivo. Fendenti d\'energia e pressione continua.',
+    corpo: { scala: 1.0, massa: 1.0 },
+    colori: [
+      { nome: 'Originale', sopra: '#4a2a6a', energia: '#c98bff' },
+      { nome: 'Brace', sopra: '#6a2a2a', energia: '#ff9a6b', tinta: '#ffc8b0' },
+    ],
+    aiuti: [
+      { id: 'sfera', nome: 'Mezzaluna', descrizione: 'Un fendente d\'energia a mezzaluna.' },
+      { id: 'carica', nome: 'Scatto viola', descrizione: 'Attraversa lo schermo con un calcio volante.' },
+      { id: 'pilastro', nome: 'Pilastro viola', descrizione: 'Spine d\'energia escono dal suolo.' },
+    ],
+    supers: { uno: 'Lame del vuoto', tre: 'Il vuoto che divora' },
+  },
+];
+export const PER_ID = Object.fromEntries([...ROSTER, ...ROSTER_MODELLI].map((r) => [r.id, r]));
 
 // ---------- forme del corpo ----------
 // Ogni forma: { f: sdf, osso, zona, k (levigatura con il resto) }

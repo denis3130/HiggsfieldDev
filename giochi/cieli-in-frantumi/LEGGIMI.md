@@ -40,7 +40,9 @@ Parata: tieni la direzione opposta all'avversario.
 
 ## Struttura del codice (`js/`)
 - `config.js`: tutti i numeri del bilanciamento e le mosse (fotogrammi, danni, spinte).
-- `lottatori.js`: il cast (6 personaggi originali), corpi a superficie unica (forme morbide fuse e trasformate
+- `modelli.js`: i lottatori modellati di Voidrise (Ren e Kael, personaggi di Denis): carica i pacchetti json+bin+texture,
+  calcola il fotogramma d'impatto di ogni animazione e mette la posa giusta per ogni stato e mossa (`Lotta.clipDi`).
+- `lottatori.js`: il roster (Ren e Kael più i 6 lottatori fatti col codice, oggi fuori dal roster), corpi a superficie unica (forme morbide fuse e trasformate
   in maglia con il marching cubes, pesi delle ossa per vertice), pose con cinematica inversa, ritratti.
 - `pose.js`: libreria delle pose. `lotta.js`: regole della lotta e filmati. `camera.js`: regia.
 - `fx.js`: effetti. `input.js`: tastiera, gamepad, tocco. `ia.js`: computer. `audio.js`: suoni.

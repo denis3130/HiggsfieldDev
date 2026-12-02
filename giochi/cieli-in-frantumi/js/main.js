@@ -1,6 +1,7 @@
 // Avvio e giro principale: titolo → menu → scelta squadre → arena → VS → lotta → risultati.
 import { THREE } from './stile.js';
-import { ROSTER, ritratti } from './lottatori.js';
+import { ROSTER, ROSTER_MODELLI, ritratti } from './lottatori.js';
+import { caricaPacchetto, ritrattiModello, PRONTI } from './modelli.js';
 import { POSE } from './pose.js';
 import { Lotta } from './lotta.js';
 import { Effetti } from './fx.js';
@@ -103,17 +104,21 @@ async function avvio() {
   UI.init();
   UI.caricamento(true, 'Preparo i lottatori…');
   montaArena(ARENE[ARENE.length - 1].id);
+  // lottatori: quelli modellati di Voidrise; se i loro file mancano, si torna a quelli fatti col codice
+  const caricati = await Promise.all(ROSTER_MODELLI.map((d) => caricaPacchetto(d.modello).then(() => true, (e) => { G.errori.push('modello ' + d.id + ': ' + e.message); return false; })));
+  const CAST = caricati.every(Boolean) ? ROSTER_MODELLI : ROSTER;
   const roster = [];
-  for (const d of ROSTER) {
+  for (const d of CAST) {
     await new Promise((r) => setTimeout(r, 0));
-    let img = { ritratto: null, figura: null }; try { img = ritratti(renderer, d.id, 0, POSE.guardia); } catch (e) { G.errori.push('ritratto ' + d.id + ': ' + e.message); }
+    let img = { ritratto: null, figura: null }; try { img = d.modello ? ritrattiModello(renderer, PRONTI[d.modello], d.colori[0]) : ritratti(renderer, d.id, 0, POSE.guardia); } catch (e) { G.errori.push('ritratto ' + d.id + ': ' + e.message); }
     roster.push({ id: d.id, nome: d.nome, titolo: d.titolo, descrizione: d.descrizione, colori: d.colori.map((c) => ({ nome: c.nome, hex: c.sopra })), aiuti: d.aiuti, ritratto: img.ritratto, figura: img.figura });
   }
   const arene = [];
   for (const a of ARENE) { let m = null; try { m = await miniatura(renderer, a.id, 320, 180); } catch (e) { G.errori.push('miniatura ' + a.id + ': ' + e.message); } arene.push({ ...a, miniatura: m }); }
   UI.caricamento(false); G.fase = 'menu';
   if (BOT) { // prova automatica: computer contro computer
-    const squadre = { p1: [{ id: 'arden', aiuto: 'sfera', colore: 0 }, { id: 'mira', aiuto: 'carica', colore: 0 }, { id: 'brakk', aiuto: 'pilastro', colore: 0 }], p2: [{ id: 'vex', aiuto: 'sfera', colore: 0 }, { id: 'nadia', aiuto: 'carica', colore: 0 }, { id: 'lio', aiuto: 'pilastro', colore: 0 }] };
+    const [a, b] = [CAST[0].id, CAST[1 % CAST.length].id];
+    const squadre = { p1: [{ id: a, aiuto: 'sfera', colore: 0 }, { id: b, aiuto: 'carica', colore: 0 }, { id: a, aiuto: 'pilastro', colore: 1 }], p2: [{ id: b, aiuto: 'sfera', colore: 1 }, { id: a, aiuto: 'carica', colore: 1 }, { id: b, aiuto: 'pilastro', colore: 0 }] };
     montaArena(q.get('arena') || ARENE[0].id); UI.hud.mostra(true);
     await combatti({ modo: 'cpu', squadre, arenaId: arena, roster }); G.fase = 'finito'; return;
   }

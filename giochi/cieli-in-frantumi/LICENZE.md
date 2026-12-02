@@ -4,4 +4,6 @@
   `examples/jsm/objects/MarchingCubes.js`): licenza MIT, © 2010-2023 three.js authors.
 - **Suoni** (`assets/suoni/`): registrazioni vere da Freesound, tutte **CC0 1.0** (pubblico dominio).
   Titolo, autore e pagina di ognuno in `assets/suoni/licenze.json`. Modifiche: tagliati, sfumati, mono, volume normalizzato.
-- **Personaggi, arene, interfaccia, codice del gioco**: fatti per questo progetto, originali.
+- **Ren e Kael** (`assets/voidrise/`): personaggi di Denis dal suo gioco Voidrise (repository `denis3130/ZebbyFighterz`),
+  modelli e animazioni fatti per Voidrise con Meshy, impacchettati da `tools/meshy_pack.py` di Voidrise. Usati qui su sua richiesta.
+- **Arene, interfaccia, codice del gioco e lottatori procedurali (non più nel roster)**: fatti per questo progetto, originali.

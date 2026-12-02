@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>ritratti</title>
+<script type="module">
+import { THREE } from '../js/stile.js';
+import { caricaPacchetto, ritrattiModello } from '../js/modelli.js';
+import { ROSTER_MODELLI } from '../js/lottatori.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(320, 240); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const out = [];
+for (const d of ROSTER_MODELLI) { const dati = await caricaPacchetto(d.modello, '../assets/voidrise/'); for (const pal of d.colori) { const x = ritrattiModello(r, dati, pal); out.push(x.ritratto, x.figura); } }
+for (const u of out) { const i = new Image(); i.src = u; i.style.cssText = 'height:200px;background:#345;margin:4px'; document.body.appendChild(i); }
+document.title = 'ok';
+</script>

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>prova modelli</title>
+<style>body{margin:0;background:#777}</style>
+<script type="module">
+import { THREE } from '../js/stile.js';
+import { caricaPacchetto, FiguraModello } from '../js/modelli.js';
+import { Figura, applicaPosa } from '../js/lottatori.js';
+import { POSE } from '../js/pose.js';
+const W = 1600, H = 800, r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+r.outputColorSpace = THREE.SRGBColorSpace;
+const s = new THREE.Scene(); s.background = new THREE.Color(0xf0b48a);
+s.add(new THREE.HemisphereLight(0xfff2e0, 0x8a6a5a, 1.3)); const sole = new THREE.DirectionalLight(0xffe2c0, 2.4); sole.position.set(4, 7, 6); s.add(sole);
+const q = new URLSearchParams(location.search); const clip = q.get('clip') || 'Combat_Stance', t = +(q.get('t') || 0);
+const [ren, kael] = await Promise.all([caricaPacchetto('ren', '../assets/voidrise/'), caricaPacchetto('kael', '../assets/voidrise/')]);
+const a = new Figura('arden', 0); a.radice.position.x = -2.6; a.radice.rotation.y = 0.6; applicaPosa(a, POSE.guardia); s.add(a.radice);
+const R = new FiguraModello(ren); R.radice.position.x = 0; R.radice.rotation.y = 0.6; R.posa(clip, t); s.add(R.radice);
+const K = new FiguraModello(kael); K.radice.position.x = 2.6; K.radice.rotation.y = -0.6; K.posa(clip, t); s.add(K.radice);
+const cam = new THREE.PerspectiveCamera(32, W / H, 0.1, 100); cam.position.set(0, 1.25, 8.5); cam.lookAt(0, 1.0, 0);
+r.render(s, cam); document.title = 'ok ' + Object.keys(ren.perNome).length;
+</script>
