@@ -35,6 +35,14 @@ def picco(fi, ss=0.0, dur=None):                       # il picco del suono (RMS
     if len(x) < n: return 20 * math.log10(math.sqrt(float((x ** 2).mean()) + 1e-12))
     r = np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1) + 1e-12); return float(20 * np.log10(r.max()))
 
+_cache48 = {}
+def picco_campione(fi, ss=0.0, dur=None):              # il picco istantaneo del pezzo usato (dB): i suoni brevissimi (scintille, clic)
+    if fi not in _cache48: _cache48[fi] = leggi(fi, 48000)   # hanno l'RMS basso ma il picco alto: senza questo limite si alzano troppo
+    x = _cache48[fi]; a = int(ss * 48000); b = len(x) if dur is None else min(len(x), int((ss + dur) * 48000))
+    return float(20 * np.log10(np.percentile(np.abs(x[a:b]), 99.95) + 1e-9))
+TETTO = 0.0                                              # nessun suono da solo arriva a 0 dBFS; i picchi secchi li taglia il limitatore sugli effetti
+LIMITE = 0.63                                            # il limitatore sulla somma degli effetti: picchi a -4 dBFS (la voce arriva a -0,3)
+
 # ------------------------------------------------------------------ i tempi (gli stessi di film.js)
 e = dict(fulmini=w('fulmini', 0), levatrice=R(1), tempesta=w('tempesta', 1), madre=w('madre', 1), luce=w('luce', 1), smiljan=R(2), nikola=w('nikola', 2),
          ny=R(3), centesimi=w('quattro', 3), edison=R(4), cinquanta=w('cinquantamila', 4), riusci=w('riuscì', 4), rise=R(5), tu=w('tu', 5), mistero=R(6),
@@ -95,11 +103,11 @@ whoosh = lambda t, db=-10: (f(L7, 'whoosh_profondo.mp3'), t - 0.3, 0.0, 1.4, db,
 pz = [
     # 0 · il temporale a Smiljan: pioggia e vento; i tuoni sui lampi (0,25 · 1,9 · «fulmini»)
     (f(SFX, 'pioggia_vento.mp3'), 0.0, 2.0, tS + 0.2, -15, 0.05, 0.5, ''),
-    (f(SFX, 'tuono.mp3'), 0.1, 1.5, tS - 0.1, -3, 0.005, 0.4, ''),
+    (f(SFX, 'tuono.mp3'), 0.1, 1.5, tS - 0.1, -1, 0.005, 0.4, ''),
     # 1 · la stanza: la pioggia dietro la finestra, il tuono attraverso i muri, il neonato
     (f(SFX, 'tuono.mp3'), tS - 0.1, 1.5 + tS - 0.2, 2.6, -12, 0.1, 1.2, 'lowpass=f=700'),
     (f(SFX, 'pioggia_finestra.mp3'), tS - 0.1, 1.0, tA - tS + 0.6, -19, 0.3, 0.8, 'lowpass=f=2800'),
-    (f(A, 'neonato.mp3'), tS + 0.05, 4.2, 2.8, -13, 0.05, 0.9, ''),
+    (f(A, 'neonato.mp3'), tS + 0.05, 4.2, 2.8, -6, 0.05, 0.9, ''),
     (f(SFX, 'tuono.mp3'), E.tempesta - 0.2, 4.85, 2.6, -9, 0.02, 1.2, 'lowpass=f=900'),
     (f(SFX, 'tuono.mp3'), 9.1, 20.9, 2.4, -17, 0.05, 1.0, 'lowpass=f=600'),
     # 2 · l'alba: il vento tra gli alberi; il nome
@@ -108,7 +116,7 @@ pz = [
     (f(L7, 'whoosh_aria.mp3'), E.nikola - 0.5, 0.0, 0.5, -10, 0.02, 0.1, ''), colpo(E.nikola - 0.12, -5),
     # 3 · New York, 1884: il porto coi gabbiani, la sirena della nave; le monete
     (f(A, 'porto.mp3'), tNY - 0.05, 3.0, tE - tNY + 0.2, -17, 0.3, 0.5, ''),
-    (f(A, 'sirena_nave.mp3'), tNY + 0.05, 11.2, 3.0, -9, 0.1, 1.0, ''),
+    (f(A, 'sirena_nave.mp3'), tNY + 0.05, 11.2, 3.0, -5, 0.1, 1.0, ''),
     pop(E.centesimi - 0.05, -9), pop(E.centesimi + 0.15, -13),
     # 4 · l'officina: il ronzio delle macchine, le scintille di Tesla che lavora; i 50.000 dollari; «ci riuscì»: l'interruttore, la corrente
     (f(A, 'ronzio.mp3'), tE - 0.05, 0.0, E.riusci - tE + 0.1, -23, 0.3, 0.2, 'loop'),
@@ -130,7 +138,7 @@ pz = [
     (f(L7, 'grilli_notte.mp3'), tC, 2.0, E.contratto - tC, -26, 0.5, 0.6, ''),
     # 8 · l'ufficio: l'orologio; il contratto strappato (due strappi)
     (f(SFX, 'pendolo_tic.mp3'), E.contratto - 0.2, 0.0, E.alberghi - E.contratto, -24, 0.3, 0.5, 'loop'),
-    (f(A, 'strappo.mp3'), E.strappo - 0.4, 0.0, 1.75, -5, 0.01, 0.4, ''),
+    (f(A, 'strappo.mp3'), E.strappo - 0.4, 0.0, 1.75, 0, 0.01, 0.4, ''),
     # 9 · gli alberghi: le spunte e le croci, il «÷ 3», la porta 207 che si apre
     pop(E.camere - 0.1, -10), pop(E.camere + 0.05, -14), pop(E.tre - 0.35, -8),
     (f(SFX, 'porta_cigola.mp3'), E.tre - 0.35, 0.05, 1.6, -12, 0.02, 0.5, ''),
@@ -182,7 +190,7 @@ pz = [
     coda(f(SFX, 'rise_long.mp3'), E.raggio2, E.raggio2 - E.governo + 0.1, -16, 1.0), colpo(E.raggio2, -7),
     # 22 · la Corte Suprema: il martelletto su «torto», il brevetto di Tesla alzato
     whoosh(E.corte - 0.2, -11),
-    (f(A, 'martelletto.mp3'), E.torto - 0.2, 0.0, 0.95, -2, 0.002, 0.3, ''),
+    (f(A, 'martelletto.mp3'), E.torto - 0.2, 0.0, 0.95, 0, 0.002, 0.3, ''),
     (f(G7, 'carta_apre.mp3'), E.citando - 0.3, 0.0, 1.0, -11, 0.01, 0.3, ''),
     # 23 · la fine: il tuono, la bobina che lancia fulmini; il commento
     (f(SFX, 'tuono.mp3'), E.cta - 0.2, 1.5, DUR - E.cta + 0.2, -11, 0.05, 2.0, ''),
@@ -203,14 +211,14 @@ args += ['-i', VOCE, '-i', PASSI]
 for p in pz: args += ['-i', p[0]]
 args += ['-i', MUS]
 fc = [f'[{base}:a]aresample=48000,aformat=channel_layouts=stereo[voce]',
-      f'[{base + 1}:a]aresample=48000,aformat=channel_layouts=stereo,volume={VREF - picco(PASSI) - 11:.2f}dB[passi]']
+      f'[{base + 1}:a]aresample=48000,aformat=channel_layouts=stereo,volume={min(VREF - picco(PASSI) - 11, TETTO - picco_campione(PASSI)):.2f}dB[passi]']
 for i, (fi, t0, ss, dur, db, a, b, filtro) in enumerate(pz):
     loop = filtro.startswith('loop'); filtro = filtro[4:].lstrip(',') if loop else filtro
     if loop:
-        L = durata(fi); ss = ss % L; g = VREF + db - picco(fi)
+        L = durata(fi); ss = ss % L; g = min(VREF + db - picco(fi), TETTO - picco_campione(fi))
         pre = 'aloop=loop=-1:size=2147483647,'
     else:
-        g = VREF + db - picco(fi, ss, dur); pre = ''
+        g = min(VREF + db - picco(fi, ss, dur), TETTO - picco_campione(fi, ss, dur)); pre = ''
     fc.append(f'[{i + base + 2}:a]{pre}atrim={ss:.3f}:{ss + dur:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,{filtro + "," if filtro else ""}'
               f'volume={g:.2f}dB,afade=t=in:d={a},afade=t=out:st={max(0, dur - b):.3f}:d={b},adelay={int(t0 * 1000)}|{int(t0 * 1000)}[a{i}]')
 im = len(pz) + base + 2
@@ -218,12 +226,21 @@ fc.append(f'[{im}:a]atrim={MUS_OFF}:{MUS_OFF + DUR},asetpts=PTS-STARTPTS,aresamp
           f'acompressor=threshold=0.1:ratio=3:attack=60:release=900,volume={MUS_DB}dB,afade=t=in:d=1.2,afade=t=out:st={DUR - 2.5}:d=2.5[mus]')
 sfx = ''.join(f'[a{i}]' for i in range(len(pz)))
 if STEMS:
-    fc.append(f'[passi]{sfx}amix=inputs={len(pz) + 1}:normalize=0,atrim=0:{DUR}[s]')
+    fc.append(f'[passi]{sfx}amix=inputs={len(pz) + 1}:normalize=0,atrim=0:{DUR},alimiter=limit={LIMITE}:attack=3:release=60:level=0[s]')
     fc.append('[voce]atrim=0:%s[v]' % DUR); fc.append('[mus]anull[m]')
     d = os.path.splitext(OUT)[0]
     args += ['-filter_complex', ';'.join(fc), '-map', '[v]', d + '_voce.wav', '-map', '[s]', d + '_suoni.wav', '-map', '[m]', d + '_musica.wav']
 else:
-    fc.append(f'[voce][passi]{sfx}[mus]amix=inputs={len(pz) + 3}:normalize=0,atrim=0:{DUR},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[out]')
+    # due passate: prima si misura il mix, poi loudnorm lineare con le misure (arriva a -14 LUFS esatti e tiene il picco a -1,5)
+    fc.append(f'[passi]{sfx}amix=inputs={len(pz) + 1}:normalize=0,alimiter=limit={LIMITE}:attack=3:release=60:level=0[bus]')
+    mix = f'[voce][bus][mus]amix=inputs=3:normalize=0,atrim=0:{DUR},'
+    mis = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-v', 'info'] + args[3:] + ['-filter_complex', ';'.join(fc + [mix + 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[out]']), '-map', '[out]', '-f', 'null', '-'],
+                         capture_output=True, text=True, check=True).stderr
+    m = json.loads(mis[mis.rindex('{'):mis.rindex('}') + 1])
+    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+          f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    print('misura del mix:', m['input_i'], 'LUFS, picco', m['input_tp'], 'dBTP')
+    fc.append(mix + ln + ',aresample=48000[out]')
     args += ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]
 subprocess.run(args, check=True)
 print('ok', OUT)

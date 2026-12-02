@@ -374,3 +374,12 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
   più corti della scena; i passi sono una traccia fatta in numpy con un passo vero (CC0) su ogni appoggio del piede; `STEMS=1` scrive
   voce, suoni e musica separati per misurarli (voce -14,7 LUFS, musica -30,6: circa 16 dB sotto).
 - Rendering: `rr/tesla_pezzi.sh a:b ...` (pezzi da 20 s, circa 16 minuti l'uno a 0,7 fotogrammi al secondo), poi `rr/tesla_monta.sh`.
+- Mix, cose imparate: i suoni brevissimi (scintille, clic) hanno l'RMS basso e il picco alto, e alzati in base all'RMS superano 0 dBFS
+  (il mix arrivava a +11 dBTP e loudnorm schiacciava tutto). Un tetto uguale per ogni suono abbassa troppo quelli coi picchi secchi (lo
+  strappo del contratto spariva): si lascia ogni suono al suo livello e si mette un limitatore sulla somma degli effetti (`alimiter` a
+  -4 dBFS con `level=0`), poi `loudnorm` in due passate (misura, poi lineare con le misure): -14,0 LUFS, picco -1,1 dBFS.
+- Rifare solo pochi secondi: `render.mjs --range a:b` (il fotogramma n va da round(a·30) a round(b·30)-1) e in `tesla_monta.sh` si
+  incolla con `split` + `trim` dentro il pezzo da 20 s; la torre che crolla e la luce accecante sono state rifatte così dopo aver
+  guardato i pezzi finiti (la luce restava bianca per più di un secondo e sembrava un errore: ora è un lampo breve e Tesla si vede).
+- Un commento `//` aggiunto in fondo a una riga che finisce con `);` va DOPO il `);`: la prima volta l'ha commentato, il film non
+  partiva più e i fermi immagine restavano in attesa senza errori.
