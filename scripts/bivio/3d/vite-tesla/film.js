@@ -687,9 +687,9 @@ function inquadrature() {
     siede('tesla_vecchio', S.camera.scene, -0.55, -1.6, 1.85, { faccia: faccia('tesla_vecchio', t, k > 0.3 ? { occhi: 'chiusi', sopracciglia: 'preoccupate', bocca: 'urlo', boccaW: 40 } : { occhi: 'punto', sopracciglia: 'preoccupate', bocca: 'triste' }), testa: [0.1, -0.2, 0],
       braccia: k > 0.2 ? { S: { gomito: [0.08, 0.12, 0.1], mano: [0.0, 0.32, 0.2], forma: 'aperta', giro: 2.4 } } : {} }, 0.27);
     S.camera.bianca.position.set(0.3, 0.43, -1.85); S.camera.bianca.rotation.set(0, -1.3, 0); S.camera.bianca.visible = true;
-    S.camera.lampoBianco.position.set(0.25, 0.65, -1.7); S.camera.lampoBianco.intensity = 40 * k * (1 - sm(e.luce2 + 0.5, e.luce2 + 1.3, t)) * (0.85 + 0.15 * Math.sin(t * 40));
-    S.camera.occhi.forEach((o) => o.scale.setScalar(1 + 8 * k));
-  }, { bianco: (t) => 0.38 * sm(e.luce2 - 0.3, e.luce2 + 0.2, t) * (1 - sm(e.luce2 + 0.5, e.luce2 + 1.3, t)) });
+    S.camera.lampoBianco.position.set(0.25, 0.65, -1.7); S.camera.lampoBianco.intensity = 9 * k * (1 - sm(e.luce2 + 0.5, e.luce2 + 1.3, t)) * (0.85 + 0.15 * Math.sin(t * 40));   // forte ma Tesla si vede
+    S.camera.occhi.forEach((o) => o.scale.setScalar(1 + 6 * k));
+  }, { bianco: (t) => 0.5 * sm(e.luce2 - 0.12, e.luce2 + 0.04, t) * (1 - sm(e.luce2 + 0.1, e.luce2 + 0.6, t)) });   // un lampo breve, non un secondo di bianco
   // 16 · il raggio immaginato: gli aerei abbattuti (il cielo color sogno)
   sh(e.a78 - 0.2, e.giornali - 0.15, 'cielo', C_([-6, 6, 34], [-14, 15, -12], 56), C_([-4, 5.5, 30], [-8, 16, -12], 56), io, (t) => S.cielo.update(t), { sogno: true });
   // 17 · i giornali: l'edicola col titolo; Tesla vecchio si ferma a guardare
