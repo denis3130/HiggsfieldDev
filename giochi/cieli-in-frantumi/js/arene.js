@@ -1703,3 +1703,13 @@ export async function miniatura(renderer, id, w = 320, h = 180) {
   g.putImageData(img, 0, 0);
   return cv.toDataURL('image/png');
 }
+
+// ---------------------------------------------------------------------------------------------
+// Arene aggiunte da altri moduli (per esempio quelle di Voidrise): si registrano qui e funzionano come le altre
+// (creaArena, miniatura, crepe del K.O.). Il KIT espone gli strumenti usati per costruire Tetti e Saline.
+// ---------------------------------------------------------------------------------------------
+export function registraArena(meta, costruttore) {
+  if (!ARENE.some((a) => a.id === meta.id)) ARENE.push(meta);
+  COSTRUTTORI[meta.id] = costruttore;
+}
+export const KIT = { nuovaRaccolta, matrice, pezzo, unisci, piatta, texturaCanvas, guscioScatola, creaCielo, atlanteNuvole, creaNuvole, GLSL_RUMORE, Z_FONDALE, clamp };
