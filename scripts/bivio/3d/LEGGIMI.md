@@ -399,3 +399,6 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
   ora sono un passaggio della scheda grafica (`set.tono`). In tutto circa 3,7 s a fotogramma (il v1 1,4 s).
 - Mobili per i pupazzetti: un tavolo alto 0,64 m è da uomo vero, per loro il piano sta a 0,43 m (scala 0,69).
 - Rendering: `rr/tesla_pezzi.sh` (2 worker) e `rr/tesla_monta2.sh`.
+- Consegna: con la grana il video esce a 23 Mbit/s (391 MB per 2:13). Per mandarlo si ricodifica con x264 `-preset fast -crf 20
+  -maxrate 10M -bufsize 20M` (169 MB, la grana resta, 3 minuti): lo fa `tesla_monta2.sh` alla fine (`tesla_consegna.mp4`).
+- Tempi veri del v2: circa 30 minuti ogni 20 s di film (0,33 fotogrammi al secondo), 3 ore e mezza in tutto.
