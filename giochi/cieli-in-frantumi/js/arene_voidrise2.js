@@ -713,7 +713,9 @@ function materialeMasso(R, o) {
         c = mix(c, uRimbalzo, smoothstep(-0.2, -0.8, n.y) * 0.45);
         c = mix(c, uSopra, smoothstep(0.55, 0.8, n.y + (macchie - 0.5) * 0.4) * uForzaSopra);
         if (uStrati > 0.0) c *= 0.93 + 0.07 * smoothstep(0.2, 0.8, sin(vMondo.y * uStrati + rumore(vMondo.xz * 0.8) * 3.0));
-        float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * smoothstep(-0.2, 0.5, dot(n, uSole));
+        // controluce solo sui fianchi verso il sole: sulle facce di sopra, viste di sbieco, faceva sembrare i massi
+        // pagnotte glassate
+        float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * smoothstep(-0.2, 0.5, dot(n, uSole)) * (1.0 - smoothstep(0.5, 0.9, n.y));
         c = mix(c, uBordo, clamp(rim * 1.4, 0.0, 1.0));
         float dist = length(vMondo - cameraPosition);
         c = mix(c, uFoschia, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * 0.9);
@@ -807,7 +809,7 @@ function costruisciDeserto(R) {
     const geo = R(geometriaMasso(11, 3, 0.7));
     const mat = materialeMasso(R, {
       sole: [-0.75, 0.35, -0.55], ombra: '#3b2c37', luce: '#7c4a43', bordo: '#ff9a62', cielo: '#5d4a5e', rimbalzo: '#8f5a4f',
-      sopra: '#c98a70', forzaSopra: 0.3, foschia: '#d39a8c', foschiaDa: [45, 280], strati: 6.0,
+      sopra: '#a8705e', forzaSopra: 0.12, foschia: '#d39a8c', foschiaDa: [45, 280], strati: 6.0,
     });
     const im = R(new THREE.InstancedMesh(geo, mat, lista.length));
     im.name = 'massi'; im.frustumCulled = false;
