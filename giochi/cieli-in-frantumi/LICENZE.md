@@ -6,4 +6,6 @@
   Titolo, autore e pagina di ognuno in `assets/suoni/licenze.json`. Modifiche: tagliati, sfumati, mono, volume normalizzato.
 - **Ren e Kael** (`assets/voidrise/`): personaggi di Denis dal suo gioco Voidrise (repository `denis3130/ZebbyFighterz`),
   modelli e animazioni fatti per Voidrise con Meshy, impacchettati da `tools/meshy_pack.py` di Voidrise. Usati qui su sua richiesta.
+- **Dipinti delle arene di Voidrise** (`assets/arene_voidrise/`): disegni di Denis per Voidrise (Cascata, Rovine, miniature di
+  Deserto, Foresta e Montagne), dal repository `denis3130/ZebbyFighterz`. Usati qui su sua richiesta.
 - **Arene, interfaccia, codice del gioco e lottatori procedurali (non più nel roster)**: fatti per questo progetto, originali.
