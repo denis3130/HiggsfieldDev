@@ -852,28 +852,34 @@ function matrice(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
 }
 
 // Geometria unica: posizione, normale, colore (aColore, lineare) e quattro numeri per vertice (aDati) che il materiale
-// legge a modo suo (pietra: incavo, muschio, bagnato, seme; verde: peso del vento, fase, altezza, tipo).
+// legge a modo suo (pietra: incavo, muschio, bagnato, seme; verde: peso del vento, fase, altezza, tipo). Le pietre
+// dipinte (aDati.w da 5) hanno anche aUV: il punto del dipinto (uv dell'atlante) che va su quel vertice.
+const UV0 = [0, 0];
 class Insieme {
-  constructor() { this.p = []; this.n = []; this.c = []; this.d = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.d = []; this.u = []; this.i = []; this.conUV = false; }
   get conta() { return this.p.length / 3; }
-  vertice(x, y, z, nx, ny, nz, c, d) {
-    this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(c[0], c[1], c[2]); this.d.push(d[0], d[1], d[2], d[3]);
+  vertice(x, y, z, nx, ny, nz, c, d, u = UV0) {
+    this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(c[0], c[1], c[2]); this.d.push(d[0], d[1], d[2], d[3]); this.u.push(u[0], u[1]);
     return this.p.length / 3 - 1;
   }
   tri(a, b, c) { this.i.push(a, b, c); }
-  aggiungi(geo, m, colore, dati = [0, 0, 0, 0]) {
-    const P = geo.attributes.position, N = geo.attributes.normal;
+  // conUV: la geometria porta in 'uv' i punti del dipinto (vedi dipingiPietra)
+  aggiungi(geo, m, colore, dati = [0, 0, 0, 0], conUV = false) {
+    const P = geo.attributes.position, N = geo.attributes.normal, U = conUV ? geo.attributes.uv : null;
+    if (U) this.conUV = true;
     const base = this.conta;
     _m3.getNormalMatrix(m);
     const inv = m.determinant() < 0;
     const loc = new THREE.Vector3(), w = new THREE.Vector3(), nn = new THREE.Vector3();
+    const uv = [0, 0];
     for (let k = 0; k < P.count; k++) {
       loc.fromBufferAttribute(P, k);
       w.copy(loc).applyMatrix4(m);
       nn.fromBufferAttribute(N, k).applyMatrix3(_m3).normalize();
-      const c = typeof colore === 'function' ? colore(w, nn, loc) : colore;
-      const d = typeof dati === 'function' ? dati(w, nn, loc) : dati;
-      this.vertice(w.x, w.y, w.z, nn.x, nn.y, nn.z, c, d);
+      const c = typeof colore === 'function' ? colore(w, nn, loc, k) : colore;
+      const d = typeof dati === 'function' ? dati(w, nn, loc, k) : dati;
+      if (U) { uv[0] = U.getX(k); uv[1] = U.getY(k); }
+      this.vertice(w.x, w.y, w.z, nn.x, nn.y, nn.z, c, d, U ? uv : UV0);
     }
     const idx = geo.index ? geo.index.array : null;
     const n = idx ? idx.length : P.count;
@@ -888,6 +894,7 @@ class Insieme {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('aColore', new THREE.Float32BufferAttribute(this.c, 3));
     g.setAttribute('aDati', new THREE.Float32BufferAttribute(this.d, 4));
+    if (this.conUV) g.setAttribute('aUV', new THREE.Float32BufferAttribute(this.u, 2));
     g.setIndex(this.conta > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
     g.computeBoundingSphere();
     return g;
