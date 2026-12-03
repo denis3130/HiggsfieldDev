@@ -269,6 +269,7 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     ...uniformi,
   };
   const texture = [];
+  const strato = [];
   let dich = '', corpo = '';
   strati.forEach((st, i) => {
     // (il fondale si guarda quasi di fronte: il filtro anisotropo qui non si vede e costa, ~7% del fotogramma)
@@ -303,15 +304,19 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     // le nuvole scorrono e oltre i bordi si ripiegano: in un periodo fanno un numero intero di giri dello specchio
     const scorri = st.scorri ? ` - t * ${fv(st.scorri, 2 * (st.bordi?.[1] ?? RIF.W))}` : '';
     const sf = st.sfuma ? `c.a *= 1.0 - smoothstep(0.0, ${st.sfuma[0].toFixed(1)}, -px0) - smoothstep(0.0, ${st.sfuma[1].toFixed(1)}, px0 - ${RIF.W.toFixed(1)});` : '';
-    // (i rettangoli tolti hanno il bordo morbido: 24 pixel, o quanti ne dice il quinto numero; con 'sfoca' il livello lì
-    // non si toglie ma si legge molto sfocato: i frammenti spariscono e il velo chiaro attorno resta com'è. Ogni gruppo
-    // di rettangoli con lo stesso bordo è una distanza sola (la minima dai rettangoli) e un solo smoothstep; lo sfocato
-    // è la stessa lettura della texture con il livello di mipmap spostato, non una seconda lettura)
+    // (le zone tolte hanno il bordo morbido: 24 pixel, o quanti ne dice il quinto numero; con 'sfoca' il livello lì
+    // non si toglie ma si legge molto sfocato: i frammenti spariscono e il velo chiaro attorno resta com'è. Ogni zona è
+    // un ovale che contiene il rettangolo dato (con le nuvole che scorrono, un rettangolo si vedrebbe passare nel cielo
+    // aperto; un ovale morbido sembra uno sbuffo); ogni gruppo con lo stesso bordo è una distanza sola (la minima dagli
+    // ovali) e un solo smoothstep; lo sfocato è la stessa lettura della texture con il livello di mipmap spostato)
     const distanzaVia = (lista, nome) => {
       const perBordo = new Map();
       for (const [a, b, c2, d2, f = 24] of lista) (perBordo.get(f) ?? perBordo.set(f, []).get(f)).push([a, b, c2, d2]);
       return [...perBordo].map(([f, rr], k) => `float ${nome}${k} = 1e5;\n      `
-        + rr.map(([a, b, c2, d2]) => `{ vec2 dd = abs(p - vec2(${((a + c2) / 2).toFixed(1)}, ${((b + d2) / 2).toFixed(1)})) - vec2(${((c2 - a) / 2).toFixed(1)}, ${((d2 - b) / 2).toFixed(1)}); ${nome}${k} = min(${nome}${k}, max(dd.x, dd.y)); }`).join('\n      ')
+        + rr.map(([a, b, c2, d2]) => {
+          const hx = (c2 - a) / 2 * 1.25, hy = (d2 - b) / 2 * 1.25, m = Math.min(hx, hy);
+          return `${nome}${k} = min(${nome}${k}, (length((p - vec2(${((a + c2) / 2).toFixed(1)}, ${((b + d2) / 2).toFixed(1)})) * vec2(${(1 / hx).toFixed(5)}, ${(1 / hy).toFixed(5)})) - 1.0) * ${m.toFixed(1)});`;
+        }).join('\n      ')
         + `\n      ${nome}${k} = 1.0 - smoothstep(0.0, ${f.toFixed(1)}, ${nome}${k});`).map((s, k) => ({ s, v: `${nome}${k}` }));
     };
     const tolti = distanzaVia((st.via ?? []).filter((r) => r[5] !== 'sfoca'), 'kt');
@@ -320,20 +325,29 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     const via = tolti.map((x) => `${x.s}\n      c.a *= 1.0 - ${x.v};`).join('\n      ');
     // (il cielo e i livelli all'infinito si proiettano una volta sola per tutti: pInf)
     const proiezione = q ? `${q}\n      vec2 p = proietta(q);\n      p.y = rigaDipinto(p.y);` : 'vec2 p = pInf;';
-    corpo += `
+    // I livelli si compongono dal più vicino al più lontano: T è quanto lascia passare ciò che sta davanti, e dove i
+    // livelli davanti sono già pieni (T ~ 0) quelli dietro non si leggono nemmeno (stesso risultato, meno letture).
+    // Dentro quei rami la mipmap si sceglie con le derivate di pInf, prese fuori dai rami (valgono su ogni scheda).
+    const davanti = i === strati.length - 1;
+    const sc = `vec2(${(1 / (st.rett[2] - st.rett[0])).toFixed(8)}, ${(-1 / (st.rett[3] - st.rett[1])).toFixed(8)})`;
+    const lettura = davanti
+      ? `texture2D(uT${i}, uv${sfocati.length ? ', ks * 4.0' : ''})`
+      : `textureGrad(uT${i}, uv, pdx * ${sc}${sfocati.length ? ' * exp2(ks * 4.0)' : ''}, pdy * ${sc}${sfocati.length ? ' * exp2(ks * 4.0)' : ''})`;
+    strato.push(`
     {
       ${proiezione}
       float px0 = p.x;
       p.x = ripiega(p.x${scorri}, ${bs}, ${bd});
       vec2 uv = vec2((p.x - ${x0}) / (${x1} - ${x0}), 1.0 - (p.y - ${y0}) / (${y1} - ${y0}));
       ${ks}
-      vec4 c = texture2D(uT${i}, uv${sfocati.length ? ', ks * 4.0' : ''});
+      vec4 c = ${lettura};
       ${sf}
       ${via}
       ${(st.acqua ?? '').replaceAll('{T}', 'uT' + i).replaceAll('{M}', 'uM' + i)}
-      ${i === 0 ? 'col = c.rgb;' : 'col = mix(col, c.rgb, c.a);'}
-    }`;
+      ${i === 0 ? 'col += T * c.rgb;' : 'col += T * c.a * c.rgb; T *= 1.0 - c.a;'}
+    }`);
   });
+  for (let i = 0; i < strato.length; i++) corpo = i === 0 ? strato[0] : `${strato[i]}\n    if (T > 0.003) {${corpo}\n    }`;
   const geo = R(new THREE.SphereGeometry(50, 48, 24));
   const mat = R(new THREE.ShaderMaterial({
     uniforms: unif,
@@ -377,8 +391,10 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
         vec3 cam = cameraPosition;
         float t = uTempo;
         vec3 col = vec3(0.0);
+        float T = 1.0;
         vec2 pInf = proietta(d);
         pInf.y = rigaDipinto(pInf.y);
+        vec2 pdx = dFdx(pInf), pdy = dFdy(pInf);
         ${corpo}
         ${extra}
         gl_FragColor = vec4(col, 1.0);
@@ -2274,8 +2290,10 @@ const uvPezzo = (at, k) => { const [x0, y0, x1, y1, ax, ay] = at[k]; return [ax 
 // base, la nebbia dipinta che respira. Maschere: r acqua, g schiuma, b nebbia dipinta.
 // passo: quanti pixel del dipinto scorrono a ogni ciclo; altezza: righe della texture; vel: cicli al secondo.
 function glslAcqua({ passo = 28, altezza = 1120, vel = 1.55, fili = 0.16, schiuma = 0.22, gocce = 0.7, nebbia = 0.22, dopo = '' } = {}) {
+  // (dove il livello è vuoto, il cielo sopra le rupi, le maschere non si leggono: lì l'acqua non si vedrebbe)
   return /* glsl */`
-      vec3 m = texture2D({M}, uv).rgb;
+      vec3 m = vec3(0.0);
+      if (c.a > 0.004) m = texture2D({M}, uv).rgb;
       if (m.r > 0.003) {
         float fase = t * ${fv(vel)} + rumore(vec2(p.x * 0.011, 3.7)) * 1.2;
         float p0 = fract(fase), p1 = fract(fase + 0.5);
