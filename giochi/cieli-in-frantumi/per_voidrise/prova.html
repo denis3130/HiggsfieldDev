@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Arene di Cieli in Voidrise (r128)</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<!--
+  Prova del pacchetto: un'arena con la camera di Voidrise (fov 30, nessuna inclinazione, suolo all'86% dello schermo,
+  distanza da 6.5 a 9.6 m) e due sagome alte 1,86 m dove stanno i lottatori all'inizio (x = ±1,2 m).
+  Parametri: ?id=cascata  &dist=6.5  &x=0  &t=3  &w=1280&h=720  &pupazzi=0  &luci=arena  &colpo=1  &giro=1
+             &three=percorso/di/three.min.js  (se manca: three r128 da cdnjs)
+  Elenco delle arene: ?id=elenco
+-->
+<script>
+  const Q = new URLSearchParams(location.search);
+  document.write('<script src="' + (Q.get('three') || 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js') + '"><\/script>');
+</script>
+<script src="pacchetto/arene_cieli.js"></script>
+<script>
+(async () => {
+  if (document.readyState === 'loading') await new Promise((ok) => addEventListener('DOMContentLoaded', ok));
+  const num = (k, d) => (Q.has(k) && Number.isFinite(+Q.get(k)) ? +Q.get(k) : d);
+  if (Q.get('id') === 'elenco') { document.body.style.cssText = 'color:#eee;font:16px sans-serif;padding:16px;background:#111'; document.body.textContent = VoidriseArene.elenco.map((a) => a.id + ' — ' + a.nome).join('\n'); document.body.style.whiteSpace = 'pre'; return; }
+  const id = Q.get('id') || VoidriseArene.elenco[0].id;
+  const W = num('w', innerWidth), H = num('h', innerHeight), dist = num('dist', 8), x = num('x', 0), t = num('t', 3);
+  const r = new THREE.WebGLRenderer({ antialias: false });
+  r.setPixelRatio(1); r.setSize(W, H); document.body.appendChild(r.domElement);
+  const scena = new THREE.Scene();
+  const a = VoidriseArene.crea(id);
+  scena.add(a.gruppo); scena.fog = a.nebbia;
+  if (a.sfondoHex !== null) r.setClearColor(a.sfondoHex); else r.setClearColor(0x000000);
+
+  // camera di Voidrise (src/d_render.js, CFG.cam): guarda lungo -z, suolo sotto la camera all'86% dell'altezza
+  const FOV = 30, PIEDI = 0.86;
+  const cam = new THREE.PerspectiveCamera(FOV, W / H, 0.1, 1000);
+  cam.position.set(x, dist * (PIEDI - 0.5) * 2 * Math.tan(FOV * Math.PI / 360), dist);
+  // i pezzi trasparenti delle arene nell'ordine di r160 (con ?ordine=r128 quello di r128, per confronto)
+  if (Q.get('ordine') !== 'r128') r.setTransparentSort(VoidriseArene.ordineTrasparenti(cam));
+
+  // luci dei lottatori: quelle di Voidrise (sole caldo e cielo) oppure, con ?luci=arena, quelle dell'arena
+  if (Q.get('luci') === 'arena') for (const l of a.luci) scena.add(l);
+  else {
+    const sole = new THREE.DirectionalLight(0xfff2dc, 0.75); sole.position.set(-3, 5, 4);
+    scena.add(sole, new THREE.HemisphereLight(0xdcecff, 0x6b5a4a, 0.5));
+  }
+  // due sagome alte 1,86 m al posto dei lottatori (solo per la scala)
+  if (Q.get('pupazzi') !== '0') {
+    const profilo = [[0, 0], [0.16, 0], [0.17, 0.08], [0.2, 0.85], [0.24, 1.0], [0.27, 1.38], [0.2, 1.48], [0.07, 1.52], [0, 1.52]].map(([u, v]) => new THREE.Vector2(u, v));
+    const corpo = new THREE.LatheGeometry(profilo, 20), testa = new THREE.SphereGeometry(0.15, 20, 14);
+    [[-1.2, 0x2a3c46], [1.2, 0x3a2a44]].forEach(([px, c]) => {
+      const m = new THREE.MeshToonMaterial({ color: c }), g = new THREE.Group();
+      const b = new THREE.Mesh(corpo, m), h = new THREE.Mesh(testa, m); h.position.y = 1.7;
+      g.add(b, h); g.position.set(px, 0, px < 0 ? 0.05 : -0.05); scena.add(g);
+    });
+  }
+  const pronta = await VoidriseArene.aspetta(a, 15000);
+  a.aggiorna(0.016, t);
+  if (Q.has('colpo')) { a.impatto(0.4, 1.1, 1); for (let i = 0; i < 12; i++) a.aggiorna(0.016, t + (i + 1) * 0.016); }
+  const gl = r.getContext();
+  r.render(scena, cam); gl.finish();
+  const info = { calls: r.info.render.calls, tri: r.info.render.triangles };
+  let ms = 0;
+  if (Q.has('giro')) {
+    const n = 6, t0 = performance.now();
+    for (let i = 0; i < n; i++) { a.aggiorna(0.016, t + i * 0.016); r.render(scena, cam); gl.finish(); }
+    ms = (performance.now() - t0) / n;
+    a.aggiorna(0.016, t); r.render(scena, cam); gl.finish();
+  }
+  window.__prova = { ok: true, id, pronta, versione: VoidriseArene.versione, ...info, ms, luci: a.luci.length };
+  window.__dbg = { scena, r, cam, a };   // per le prove (nascondere pezzi e ridisegnare)
+  document.title = 'pronto';
+})().catch((e) => { window.__prova = { ok: false, errore: String((e && e.stack) || e) }; document.title = 'errore'; });
+</script>

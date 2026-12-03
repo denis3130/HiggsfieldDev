@@ -1,0 +1,479 @@
+# Arene di «Cieli in frantumi» in Voidrise: le modifiche fatte e provate sulla versione GitHub di Voidrise
+# (ramo claude/cool-fermi-fkx4iq, commit 8e47f0c del 13/11). Istruzioni in LEGGIMI.md accanto a questo file.
+# Si applica alla radice di Voidrise con:  git apply voidrise.patch   (poi: cartella arene/ = pacchetto/, bash mk.sh)
+diff --git a/build.py b/build.py
+index d659c3c..649648b 100644
+--- a/build.py
++++ b/build.py
+@@ -32,7 +32,10 @@ def build(out, js, wrap=False, head_file='head.html', extra=(), char=None, drop=
+     code = '\n'.join(open(os.path.join(SRC, f), encoding='utf-8').read() for f in js)
+     A = {k: v for k, v in assets(extra).items() if not k.startswith(tuple(drop))}   # (drop: key prefixes a page does not need)
+     a = 'const ASSETS=' + json.dumps(A, separators=(',', ':')) + ';\n'
+-    html = head + '\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script>\n(()=>{\n' + a + code + '\n})();\n</script>\n'
++    # the 3D arenas of «Cieli in frantumi» (arene/: arene_cieli.js, its pictures and miniatures), for the game's pages:
++    # a file next to the page, loaded after three.js (the game works without it: then only the painted arena)
++    arene = '<script src="arene/arene_cieli.js"></script>\n' if head_file == 'head.html' and os.path.isfile(os.path.join(ROOT, 'arene', 'arene_cieli.js')) else ''
++    html = head + '\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n' + arene + '<script>\n(()=>{\n' + a + code + '\n})();\n</script>\n'
+     if wrap:
+         html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + html + '</body></html>'
+     open(out, 'w', encoding='utf-8').write(html)
+diff --git a/src/d_render.js b/src/d_render.js
+index 3689de5..fc52d73 100644
+--- a/src/d_render.js
++++ b/src/d_render.js
+@@ -1,5 +1,7 @@
+ // Renderer: the WebGL canvas, the side camera, the painted backdrop with the flowing waterfall, drifting leaves, the
+ // fighters (e_fighter3d.js), their blob shadows and toScreen. Graphics only: it reads the sim state and never writes it.
++// The 3D arenas of «Cieli in frantumi» (arene/arene_cieli.js, the global VoidriseArene) take the painted backdrop's place
++// when one is chosen (renderArena): a real 3D place around the fighters, with its own fog and life.
+ // The 3D world is in metres: x = F.x/1000, y = F.y/1000, z = 0 (side 0 at +0.05, side 1 at -0.05); the camera looks
+ // along -z without pitch. The backdrop is a full-screen quad drawn first, with its own camera, so the 3D scene
+ // (fighters, leaves, shadows) draws over it.
+@@ -73,10 +75,42 @@ function rdRand() {
+ }
+ function rdIn(r) { return r[0] + rdRand() * r[1]; }   // in the range [min, spread]
+ 
++// --- 3D arenas (arene/arene_cieli.js) ---
++// a = the arena on stage (VoidriseArene.crea), id = its id, t = its clock in seconds (0 when it came on stage; it moves
++// by at most 0.1 s per frame, as in «Cieli in frantumi», so a long stall does not make it jump), prev = the nowMs of its
++// last frame, wait = the Promise of its loading, ok = its paintings have arrived.
++// With a 3D arena the painted backdrop and the leaves are not drawn; the fighters keep their own lights (f3Lights):
++// the arena's lights (a.luci) stay out, so the fighters look the same in every arena.
++const CIELI = {a: null, id: null, t: 0, prev: null, wait: null, ok: false};
++// They need WebGL2 (their pictures are sRGB textures): without it (or without the package) only the painted arena.
++const RD_ARENE = !!(window.VoidriseArene && renderer.capabilities.isWebGL2);
++function rdArena3D(id) { return RD_ARENE && VoidriseArene.elenco.some(x => x.id === id); }
++// Is arena id ready to fight on at once? The painted backdrop always; a 3D arena once it is on stage with its paintings.
++function renderArenaReady(id) { return !rdArena3D(id) || (CIELI.id === id && CIELI.ok); }
++// Puts arena id on stage (nothing to do if it is already there) and resolves once its paintings have arrived (at most
++// 15 s: then it draws with what has arrived). An id the package does not have (or no package) = the painted backdrop.
++function renderArena(id) {
++  if (CIELI.a && CIELI.id === id) return CIELI.wait;
++  if (CIELI.a) { CIELI.a.dispose(); CIELI.a = null; CIELI.id = null; CIELI.wait = null; CIELI.ok = false; scene.fog = null; }
++  const on = rdArena3D(id);
++  ARENA.leaves.visible = !on;
++  camera.far = on ? 1000 : 60; camera.updateProjectionMatrix();   // the arenas reach far beyond the stage
++  if (!on) { renderer.setClearColor(0x000000); return Promise.resolve(true); }
++  const a = VoidriseArene.crea(id);
++  scene.add(a.gruppo); scene.fog = a.nebbia;
++  renderer.setClearColor(a.sfondoHex === null ? 0x000000 : a.sfondoHex);   // the sky's colour until its painting arrives
++  CIELI.a = a; CIELI.id = id; CIELI.t = 0; CIELI.prev = null; CIELI.ok = false;
++  CIELI.wait = VoidriseArene.aspetta(a, 15000).then(r => { if (CIELI.a === a) CIELI.ok = true; return r; });
++  return CIELI.wait;
++}
++// The KO on a 3D arena: the cracks, dust and debris of «Cieli in frantumi» where the fallen fighter is (x, y in mm), as there.
++function rdArenaKO(x, y) { if (CIELI.a) CIELI.a.impatto(x / 1000, y / 1000 + .8, 1); }
++
+ // Loads the backdrop and its water mask, then builds the backdrop, the leaves and the shadows. Resolves once the
+ // textures are decoded and uploaded, so the first frame does not stall.
+ function renderInit() {
+   renderer.autoClear = false;
++  if (RD_ARENE) renderer.setTransparentSort(VoidriseArene.ordineTrasparenti(camera));   // the arenas' see-through layers in their own order
+   return Promise.all([rdTexture('arena/cascata.jpg'), rdTexture('arena/cascata_mask.png')]).then(([map, mask]) => {
+     const a = CFG.arena, gl2 = renderer.capabilities.isWebGL2;
+     map.generateMipmaps = gl2;   // WebGL1 has no mipmaps for this non-power-of-two image (three would shrink it)
+@@ -106,19 +140,24 @@ function renderResize() {
+   rdCamApply(); rdPlace();
+ }
+ 
+-// Draws S (null = no match: the empty arena) at nowMs: camera, backdrop, leaves, shadows, fighters, effects, then the 3D scene.
++// Draws S (null = no match: the empty arena) at nowMs: camera, backdrop (or the 3D arena), leaves, shadows, fighters,
++// effects, then the 3D scene.
+ // A shake (fxShakeApply) moves the camera for this draw only, and the backdrop by the same screen offset of the ground
+ // under the camera, so the whole picture trembles together (the fighters do not slide on the painted floor);
+ // afterwards cam, toScreen and the backdrop placement are as computed.
+ function renderFrame(S, nowMs) {
+-  ARENA.mat.uniforms.uTime.value = nowMs / 1000;
+-  rdCamStep(S); rdPlace(); rdLeavesStep(nowMs); rdShadowsStep(S); f3Sync(S);
++  const A = CIELI.a;
++  if (A) {   // the 3D arena lives on its own clock
++    const dt = CIELI.prev === null ? 0 : Math.min(.1, Math.max(0, (nowMs - CIELI.prev) / 1000));
++    CIELI.prev = nowMs; CIELI.t += dt; A.aggiorna(dt, CIELI.t);
++  } else ARENA.mat.uniforms.uTime.value = nowMs / 1000;
++  rdCamStep(S); rdPlace(); if (!A) rdLeavesStep(nowMs); rdShadowsStep(S); f3Sync(S);
+   fxUpdate(nowMs, S);
+   renderer.clear();
+   const p = ARENA.mat.uniforms.uPlace.value, px = p.x, py = p.y, g = RD.v.set(cam.x, 0, 0).project(camera), gx = g.x, gy = g.y;
+   const shaken = fxShakeApply();
+-  if (shaken) { RD.v.set(cam.x, 0, 0).project(camera); rdShift((RD.v.x - gx) / 2 * RD.W, (gy - RD.v.y) / 2 * RD.H); }
+-  renderer.render(RD.bgScene, RD.bgCam);
++  if (shaken && !A) { RD.v.set(cam.x, 0, 0).project(camera); rdShift((RD.v.x - gx) / 2 * RD.W, (gy - RD.v.y) / 2 * RD.H); }
++  if (!A) renderer.render(RD.bgScene, RD.bgCam);   // a 3D arena is all around: no painted backdrop behind it
+   renderer.render(scene, camera);
+   if (shaken) { rdCamApply(); p.x = px; p.y = py; }
+ }
+diff --git a/src/f_fx.js b/src/f_fx.js
+index 08b4469..84219f6 100644
+--- a/src/f_fx.js
++++ b/src/f_fx.js
+@@ -114,7 +114,7 @@ function fxEvents(S, now) {
+         const d = FX.side[e.side]; d.f[0] = FX.flash[0] = now; d.f[1] = FX.flash[1] = now + k.flashMs; break;
+       }
+       case 'ko':
+-        fxShake(k.shakeKO, now); FX.screenFlash[0] = now; FX.screenFlash[1] = now + FX_K.ko; break;
++        fxShake(k.shakeKO, now); FX.screenFlash[0] = now; FX.screenFlash[1] = now + FX_K.ko; rdArenaKO(e.x, e.y); break;
+     }
+   }
+ }
+diff --git a/src/u5_play.js b/src/u5_play.js
+index 71a365e..e748863 100644
+--- a/src/u5_play.js
++++ b/src/u5_play.js
+@@ -154,12 +154,49 @@ function selScreen() {
+ 
+ // --- Arena (params {mode, chars, rounds, timeS}): the arena with the focus fills the background; the cards of the coming
+ // arenas say so. «Conferma»: the VS in a versus, straight into the fight (after the loading) in training.
+-const AR_SEL = {cur: 'cascata'};   // the arena chosen on the arena screen (ARENA is the 3D arena of d_render.js)
++// The arena chosen on the arena screen (ARENA is the painted arena of d_render.js); busy = training is loading it;
++// jump = the next focus brings its card into view at once (the screen has just come in); hover = the card under the mouse.
++const AR_SEL = {cur: 'cascata', busy: false, jump: false, hover: null};
+ function arenaGo(dev) {
+   const p = NAV.stack[NAV.stack.length - 1].params, next = {mode: p.mode, chars: p.chars, rounds: p.rounds, timeS: p.timeS, arena: AR_SEL.cur, dev};
+   if (p.mode === 'versus') { navGo('vs', next); return; }
+-  try { bridgeWarm(next.arena, next.chars); } catch (_) { uiToast("Impossibile caricare l'arena", 'err'); return; }   // training: no VS, straight in
+-  bridgeStart(next);
++  // training: no VS, straight in. A 3D arena seen for the first time loads first (so its paintings do not pop in).
++  if (AR_SEL.busy) return;
++  if (renderArenaReady(next.arena)) {
++    try { bridgeWarm(next.arena, next.chars); } catch (_) { uiToast("Impossibile caricare l'arena", 'err'); return; }
++    bridgeStart(next); return;
++  }
++  AR_SEL.busy = true; uiToast("Caricamento dell'arena…");
++  UIB.preload(next.arena, next.chars).then(() => { AR_SEL.busy = false; if (NAV.cur === 'arena') bridgeStart(next); },
++    () => { AR_SEL.busy = false; uiToast("Impossibile caricare l'arena", 'err'); });
++}
++// The row of the arenas scrolls sideways when they do not fit (14 with the Cieli package): a finger or a trackpad move it
++// by themselves, a mouse wheel turns into a sideways scroll, and the focus (arrows, controller) brings its card into view
++// with a piece of its neighbours. The edges fade where more cards are hidden (data-l / data-r, see u_style.css).
++function arenaRow(c) {
++  const fade = () => { const max = c.scrollWidth - c.clientWidth; c.toggleAttribute('data-l', c.scrollLeft > 2); c.toggleAttribute('data-r', c.scrollLeft < max - 2); };
++  c.uiFade = fade;
++  c.addEventListener('scroll', fade, {passive: true});
++  addEventListener('resize', fade);
++  c.addEventListener('wheel', e => {
++    if (c.scrollWidth <= c.clientWidth || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
++    c.scrollBy({left: e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? c.clientWidth : 1)});
++    e.preventDefault();
++  }, {passive: false});
++  c.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') AR_SEL.hover = e.target.closest('.ucard'); });
++  c.addEventListener('pointerleave', () => { AR_SEL.hover = null; });
++  for (const k of c.children) k.uiDir = dir => {   // left / right go along the row (by distance alone they would jump down to «Conferma», in the middle)
++    if (dir !== 'left' && dir !== 'right') return false;
++    const n = dir === 'right' ? k.nextElementSibling : k.previousElementSibling;
++    if (n) navFocus(n);
++    return true;
++  };
++}
++function arenaInView(el, smooth) {   // (the cards' offsetLeft is inside the row: .arCards is position:relative)
++  const c = el.parentElement, w = el.offsetWidth, m = Math.max(0, Math.min(w * .6, (c.clientWidth - w) / 2));
++  const to = Math.min(Math.max(c.scrollLeft, el.offsetLeft + w + m - c.clientWidth), el.offsetLeft - m);
++  if (Math.abs(to - c.scrollLeft) > 1) c.scrollTo({left: to, behavior: smooth ? 'smooth' : 'auto'});
++  if (c.uiFade) c.uiFade();
+ }
+ function arenaScreen() {
+   navRegister({id: 'arena', scene: 'select', layers: () => ({}),
+@@ -168,24 +205,36 @@ function arenaScreen() {
+       r.appendChild(cHead("Scegli l'arena", 'Seleziona il luogo dello scontro.'));
+       const cards = uiEl('div', 'arCards');
+       for (const A of CFG.ui.arenas) {
+-        const img = A.ok ? '' : ASSETS['ui/arena_' + A.id + '.webp'];
++        const img = A.img || (A.ok ? '' : ASSETS['ui/arena_' + A.id + '.webp']);   // a 3D arena: its miniature
+         const c = cCard({label: A.name, img, locked: !A.ok, note: 'Arena in arrivo', act: dev => { AR_SEL.cur = A.id; arenaGo(dev); }});
+         c.dataset.arena = A.id;
+         if (A.ok) c.setAttribute('data-first', '');
+         cards.appendChild(c);
+       }
+       r.appendChild(cards);
++      arenaRow(cards);
+       const ok = cBtn({label: 'Conferma', kind: 'main', act0: 'go', act: dev => arenaGo(dev)});
+       ok.classList.add('arOk');
++      ok.querySelector('[data-focus]').uiDir = dir => {   // up from «Conferma»: back to the chosen arena (the card above it may be another one: the focus would choose it)
++        if (dir !== 'up') return false;
++        const k = cards.querySelector('[data-arena="' + AR_SEL.cur + '"]');
++        if (k) navFocus(k);
++        return !!k;
++      };
+       r.appendChild(ok);
+     },
+     enter() {
++      AR_SEL.jump = true;   // the first focus brings its card into view at once, the next ones slide
++      const A = CFG.ui.arenas.find(a => a.id === 'cascata');
++      if (!A || A.img) return;   // the 3D cascata has its miniature
+       const shot = bridgeArenaShot(), img = this.root.querySelector('.ucard[data-arena="cascata"] .ucardImg');   // the real arena, drawn by the game
+       if (shot && img) img.style.backgroundImage = 'url(' + shot + ')';
+     },
+     onFocus(el) {
+       const id = el.dataset.arena;
+       if (!id) return;
++      if (AR_SEL.hover !== el) arenaInView(el, !AR_SEL.jump);   // (a card the mouse is over stays where it is)
++      AR_SEL.jump = false;
+       const A = CFG.ui.arenas.find(a => a.id === id);
+       if (A.ok) AR_SEL.cur = id;
+       const bg = el.querySelector('.ucardImg').style.backgroundImage.replace(/^url\(["']?|["']?\)$/g, '');
+diff --git a/src/u9_bridge.js b/src/u9_bridge.js
+index 6e4f490..029af35 100644
+--- a/src/u9_bridge.js
++++ b/src/u9_bridge.js
+@@ -7,16 +7,33 @@ const UIB = {hits: [0, 0], maxCombo: [0, 0], S: null, shot: null, preload: null}
+ // The arena and the fighters drawn once, behind the menus (the 3D canvas is covered): compiles and uploads what the
+ // fight draws, so its first frames do not stall. Throws if the arena cannot be loaded.
+ function bridgeWarm(arena, chars) {
+-  if (arena !== 'cascata') throw new Error('arena ' + arena + ' not in the game yet');
++  if (arena !== 'cascata' && !rdArena3D(arena)) throw new Error('arena ' + arena + ' not in the game yet');
++  renderArena(arena);
++  if (CIELI.a) CIELI.a.azzeraImpatti();   // a new match: no cracks left from the last one
+   if (chars) renderCast(chars);
+   renderFrame(simCreate({seed: 1, mode: 'versus', chars: chars || ['ren', 'kael']}), performance.now());
+ }
+-// The loading the VS screen waits for (a Promise, ready for arenas that will load their pictures over time).
++// The loading the VS screen waits for: the arena on stage, its paintings arrived, then one more hidden frame so they
++// are uploaded too. Settled at once when the arena is ready (the painted backdrop, or a 3D arena already loaded);
++// a 3D arena seen for the first time loads its pictures over time.
+ function bridgePreload(arena, chars) {
+-  return new Promise((resolve, reject) => { try { bridgeWarm(arena, chars); resolve(); } catch (e) { reject(e); } });
++  return new Promise((resolve, reject) => {
++    try { bridgeWarm(arena, chars); } catch (e) { reject(e); return; }
++    if (renderArenaReady(arena)) { resolve(); return; }
++    renderArena(arena).then(() => { try { bridgeWarm(arena, chars); resolve(); } catch (e) { reject(e); } }, reject);
++  });
++}
++// The 3D arenas of the package (if it is there) in the arena list, all playable, each with its miniature: an arena
++// of Voidrise with the same id (cascata, rovine, montagne, tetti, foresta, deserto) becomes its 3D version in its
++// place and keeps its name; the others come after, in the package's order, with their own names (WebGL2 only).
++if (RD_ARENE) {
++  const P = VoidriseArene.elenco, have = new Set(CFG.ui.arenas.map(a => a.id));
++  CFG.ui.arenas = CFG.ui.arenas.map(a => { const p = P.find(x => x.id === a.id); return p ? Object.assign({}, a, {ok: true, img: p.miniatura}) : a; })
++    .concat(P.filter(p => !have.has(p.id)).map(p => ({id: p.id, name: p.nome, ok: true, img: p.miniatura})));
+ }
+ UIB.preload = bridgePreload;
+-// A picture of the real arena for its card (no reference shows it): the backdrop drawn once, taken from the 3D canvas.
++// A picture of the real arena for its card (no reference shows it): the backdrop drawn once, taken from the 3D canvas
++// (the painted arena only: the 3D arenas have their miniatures).
+ function bridgeArenaShot() {
+   if (UIB.shot) return UIB.shot;
+   try { renderFrame(null, performance.now()); UIB.shot = renderer.domElement.toDataURL('image/jpeg', .82); }
+diff --git a/src/u_style.css b/src/u_style.css
+index 07fd136..286d4cb 100644
+--- a/src/u_style.css
++++ b/src/u_style.css
+@@ -366,7 +366,17 @@
+ #sc-arena .umw{width:min(calc(var(--u)*110),92vw);align-self:center}
+ /* --- arena (u5_play.js), as the reference: the arena with the focus fills the background, the cards in a row --- */
+ #sc-arena{justify-content:space-between;background:linear-gradient(180deg,rgba(14,12,22,.55),rgba(14,12,22,0) 30%,rgba(14,12,22,0) 55%,rgba(14,12,22,.75))}
+-.arCards{display:flex;gap:calc(var(--u)*1.8);align-self:center;margin-top:auto;margin-bottom:calc(var(--u)*2)}
++/* when the arenas do not fit (14 with the Cieli package) the row scrolls sideways: finger, wheel, trackpad, and the focus
++   brings its card into view (arenaRow / arenaInView in u5_play.js). The padding keeps the glow of the focus (the margin
++   below takes it back, the cards stay where they were); the edges fade where more cards are hidden (data-l / data-r). */
++.arCards{--arP:max(14px,calc(var(--u)*3));--arF:max(28px,calc(var(--u)*8));position:relative;display:flex;gap:calc(var(--u)*1.8);
++  align-self:center;max-width:100%;margin-top:auto;margin-bottom:calc(var(--u)*2 - var(--arP));padding:var(--arP) max(16px,calc(var(--u)*4));
++  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
++.arCards::-webkit-scrollbar{display:none}
++.arCards[data-l],.arCards[data-r]{--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);
++  mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
++.arCards[data-l]{--fl:var(--arF)}
++.arCards[data-r]{--fr:var(--arF)}
+ .arCards .ucard{width:max(92px,calc(var(--u)*24));height:max(58px,calc(var(--u)*15))}
+ #uiLayers[data-scene="select"] #lyArena{filter:brightness(.78) saturate(.95)}
+ /* --- VS (u5_play.js), as the reference: the two faces, the golden VS between them, a line each, the loading bar --- */
+diff --git a/src/z_main.js b/src/z_main.js
+index b26c6ed..2109221 100644
+--- a/src/z_main.js
++++ b/src/z_main.js
+@@ -52,5 +52,5 @@ function startMatch(mode,o){
+   if(typeof hudReset==='function')hudReset(G.S);                 // their names and faces in the HUD at once
+   G.mode=mode; G.state='fight'; G.acc=0; G.last=null; menuSync();
+ }
+-window.__VF={G,CFG,ASSETS,BTN,simCreate,simStep,simClone,simHash,fighterOf,simRand,hitstunFor,scaleFor,canBeHit,moveBox,hurtBoxes,isBlocking,dummyInput,startMatch,frame,tick,menu,menuMove,menuPress,menuBack,menuPad,menuOrient,menuFpsInit,menuSync,navRegister,navGo,navBack,navReset,navReplace,navClear,navMove,navPress,navTab,navFocus,navPadPoll,uiTap,cLogo,cHead,cBtn,cItem,cCard,cTabs,cStepper,cStatBar,cProgress,cChip,cBack,uiToast,uiConfirm,layersSet,layersShift,layersDepth,layersQuality,layersFrame,uiFrame,introAt,introSkip,F3D_BY,renderCast,fxRecast,bridgePreload,bridgeWarm,bridgeStart,bridgeResult,bridgeArenaShot,uiEvents,inputInit,inputRead,inputAssign,IN,touchShow,renderInit,renderFrame,renderResize,cam,toScreen,ARENA,scene,camera,renderer,F3D,fighterBuild,poseOf,limbWorld,modelBuild,mdData,mdPoseOf,mdMix,mdSample,mdApply,headTop,FX,fxEvents,fxUpdate,hudInit,hudUpdate,hudEvents,HUD,UI:{get SV(){return SV;},NAV,LY,INTRO,UIB,VS,RS},MN,vsLife,rsLife,layersBurst,saveDefaults,saveLoad,saveWrite,progLevel,progMatchXp,progAddXp,progRecord};
++window.__VF={G,CFG,ASSETS,BTN,simCreate,simStep,simClone,simHash,fighterOf,simRand,hitstunFor,scaleFor,canBeHit,moveBox,hurtBoxes,isBlocking,dummyInput,startMatch,frame,tick,menu,menuMove,menuPress,menuBack,menuPad,menuOrient,menuFpsInit,menuSync,navRegister,navGo,navBack,navReset,navReplace,navClear,navMove,navPress,navTab,navFocus,navPadPoll,uiTap,cLogo,cHead,cBtn,cItem,cCard,cTabs,cStepper,cStatBar,cProgress,cChip,cBack,uiToast,uiConfirm,layersSet,layersShift,layersDepth,layersQuality,layersFrame,uiFrame,introAt,introSkip,F3D_BY,renderCast,fxRecast,bridgePreload,bridgeWarm,bridgeStart,bridgeResult,bridgeArenaShot,arenaInView,AR_SEL,uiEvents,inputInit,inputRead,inputAssign,IN,touchShow,renderInit,renderFrame,renderResize,renderArena,renderArenaReady,CIELI,cam,toScreen,ARENA,scene,camera,renderer,F3D,fighterBuild,poseOf,limbWorld,modelBuild,mdData,mdPoseOf,mdMix,mdSample,mdApply,headTop,FX,fxEvents,fxUpdate,hudInit,hudUpdate,hudEvents,HUD,UI:{get SV(){return SV;},NAV,LY,INTRO,UIB,VS,RS},MN,vsLife,rsLife,layersBurst,saveDefaults,saveLoad,saveWrite,progLevel,progMatchXp,progAddXp,progRecord};
+ boot();
+diff --git a/tests/lib.js b/tests/lib.js
+index dea6e3e..c6409e2 100644
+--- a/tests/lib.js
++++ b/tests/lib.js
+@@ -229,6 +229,14 @@ function toArena(mode) {
+   else { uiClick('Versus locale'); uiClick('Combatti'); keyTap('Enter'); keyTap('Enter'); }
+   if (__VF.UI.NAV.cur !== 'arena') throw new Error('arena not reached: ' + __VF.UI.NAV.cur);
+ }
++// The 3D arenas (arene/arene_cieli.js, when the page has them) load their paintings over time. arena3D() = the cascata on
++// stage with its paintings (real time, once per page: afterwards the arena screen and the VS go on in microtasks, as
++// with the painted backdrop); until(cond, ms) = wait in real time for cond (checked every 20 ms; an error after ms).
++function arena3D() { return window.VoidriseArene ? __VF.bridgePreload('cascata', ['ren', 'kael']) : Promise.resolve(); }
++function until(cond, ms = 30000) {
++  return new Promise((ok, no) => { const t0 = Date.now();
++    (function look() { if (cond()) ok(); else if (Date.now() - t0 > ms) no(new Error('timed out after ' + ms + ' ms')); else setTimeout(look, 20); })(); });
++}
+ // vsThrough(fn) = let the VS screen finish its loading (a microtask), run one frame (it starts the match: minMs 0 in the
+ // tests), then fn. Returns the Promise for the test to return.
+ function vsThrough(fn) { return Promise.resolve().then(() => { __VF.uiFrame(performance.now()); if (fn) fn(); }); }
+diff --git a/tests/menu.test.js b/tests/menu.test.js
+index 615f6c4..ed8912b 100644
+--- a/tests/menu.test.js
++++ b/tests/menu.test.js
+@@ -3,6 +3,7 @@
+ // «Gioca» moves to «Versus locale» (then the options, «Combatti», the fighter select and the arena); «Allenamento» goes to
+ // the fighter select and the arena. The confirm that starts a match is the arena's «Conferma» (toArena in lib.js).
+ const act = (scr, a) => document.querySelector('#sc-' + scr + ' [data-act="' + a + '"]');
++T.test('the 3D cascata loads (real time, once)', () => arena3D());   // (then the arena screen starts the fight at once)
+ T.test('menu → training with keyboard', () => { toArena('training'); key('Enter'); keyUp('Enter'); T.eq(__VF.G.state,'fight'); T.eq(__VF.G.mode,'training'); });
+ T.test('Esc pauses, Esc resumes', () => { key('Escape'); keyUp('Escape'); T.eq(__VF.G.state,'pause'); T.eq(__VF.UI.NAV.cur,'pause'); key('Escape'); keyUp('Escape'); T.eq(__VF.G.state,'fight'); T.eq(__VF.UI.NAV.cur,null); });
+ T.test('pause stops the sim', () => { __VF.menu.pause(); const f=__VF.G.S.frame; __VF.tick(performance.now()+500); T.eq(__VF.G.S.frame,f); __VF.menu.resume(); });
+diff --git a/tests/run.py b/tests/run.py
+index dd205e8..20133e3 100644
+--- a/tests/run.py
++++ b/tests/run.py
+@@ -15,8 +15,9 @@ from playwright.async_api import async_playwright
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ PAGE = os.path.join(ROOT, 'game_w.html')
+ INDEX = os.path.join(ROOT, 'index.html')
++# --allow-file-access-from-files: the 3D arenas read their pictures from arene/ next to the page (file:// here)
+ CHROME_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+-               '--ignore-gpu-blocklist', '--enable-webgl', '--no-sandbox']
++               '--ignore-gpu-blocklist', '--enable-webgl', '--no-sandbox', '--allow-file-access-from-files']
+ 
+ 
+ async def route_assets(r):
+diff --git a/tests/touch.test.js b/tests/touch.test.js
+index 766ae2d..782933c 100644
+--- a/tests/touch.test.js
++++ b/tests/touch.test.js
+@@ -1,3 +1,4 @@
++T.test('the 3D cascata loads (real time, once)', () => arena3D());   // (then the arena screen starts the fight at once)
+ T.test('touch controls are hidden before a match and after touchShow(false), which releases held buttons', () => {
+   T.ok(!vis('tP'), 'hidden at start');
+   __VF.touchShow(true); T.ok(vis('tP'), 'shown'); pd('tP',0,0,30); T.eq(__VF.inputRead(0)&B.P, B.P);
+diff --git a/tests/ui_flow.test.js b/tests/ui_flow.test.js
+index f7ad9f0..72bbcd1 100644
+--- a/tests/ui_flow.test.js
++++ b/tests/ui_flow.test.js
+@@ -1,5 +1,7 @@
+ // Interface U1, Task 10: arena, VS (with real loading: one hidden frame of the arena and the chosen fighters), the bridge to
+ // the real fight (the chosen fighters drawn on their sides, the HUD faces), the match statistics counted from the events.
++// (with the 3D arenas: every arena is playable, with its miniature; the cascata is loaded first, in real time)
++T.test('the 3D cascata loads (real time, once)', () => arena3D().then(() => T.ok(!window.VoidriseArene || (__VF.CIELI.id === 'cascata' && __VF.CIELI.ok))));
+ T.test('versus from the menu to the real fight', () => { __VF.CFG.ui.vs.minMs = 0; __VF.UI.SV.name = 'Lama'; __VF.navReset('menu'); uiClick('Versus locale'); uiClick('Combatti');
+   navFocusSlot(1); keyTap('Enter'); navFocusSlot(0); keyTap('Enter'); T.eq(__VF.UI.NAV.cur, 'arena'); uiClick('Conferma'); T.eq(__VF.UI.NAV.cur, 'vs');
+   T.ok(txt('sc-vs').includes('Kael') && txt('sc-vs').includes('Ren')); T.ok(txt('sc-vs').includes('Sei ancora in piedi?'));
+@@ -7,10 +9,34 @@ T.test('versus from the menu to the real fight', () => { __VF.CFG.ui.vs.minMs =
+     T.eq(__VF.fighterOf(__VF.G.S, 0).char, 'kael'); T.eq(__VF.F3D[0], __VF.F3D_BY.kael); T.eq(__VF.F3D[1], __VF.F3D_BY.ren); __VF.frame(1); T.eq(txt('name0'), 'KAEL');
+     T.ok($('face0').style.backgroundImage.includes('data:image/webp'), 'HUD face from the interface pictures'); T.eq(__VF.UI.SV.lastChar, 'kael'); }); });
+ T.test('the arena screen: the playable one and the coming ones', () => { __VF.menu.toTitle(); __VF.navGo('arena', {mode: 'versus', chars: ['ren', 'kael']});
+-  T.eq(document.querySelectorAll('#sc-arena .ucard').length, 6); T.eq(document.querySelectorAll('#sc-arena .ucard.lock').length, 5); T.ok(txt('sc-arena').includes('La Grande Cascata')); });
+-T.test('the playable arena shows a picture taken from the real arena', () => { const c = byText('La Grande Cascata'); T.ok(/data:image\/(jpeg|png|webp)/.test(c.querySelector('.ucardImg').style.backgroundImage)); });
+-T.test('the focused arena fills the background', () => { navFocusText('Foresta'); T.ok($('lyArena').classList.contains('on')); T.ok($('lyArena').style.backgroundImage.includes('data:image')); });
+-T.test('locked arena does not start', () => { uiClick('Foresta'); T.ok(txt('uiToast').includes('in arrivo')); T.eq(__VF.UI.NAV.cur, 'arena'); });
++  const n = window.VoidriseArene ? [14, 0] : [6, 5];   // with the 3D arenas: Voidrise's six (their names) and eight more
++  T.eq(document.querySelectorAll('#sc-arena .ucard').length, n[0]); T.eq(document.querySelectorAll('#sc-arena .ucard.lock').length, n[1]); T.ok(txt('sc-arena').includes('La Grande Cascata'));
++  if (window.VoidriseArene) { T.eq(document.querySelector('#sc-arena .ucard').dataset.arena, 'cascata'); T.ok(txt('sc-arena').includes('Foresta') && txt('sc-arena').includes('Giardino dei Petali')); } });
++T.test('the playable arena shows a picture taken from the real arena', () => { const c = byText('La Grande Cascata'), im = c.querySelector('.ucardImg').style.backgroundImage;
++  T.ok(window.VoidriseArene ? im.includes('miniature/cascata.webp') : /data:image\/(jpeg|png|webp)/.test(im), im.slice(0, 80)); });
++T.test('the focused arena fills the background', () => { navFocusText('Foresta'); T.ok($('lyArena').classList.contains('on'));
++  T.ok($('lyArena').style.backgroundImage.includes(window.VoidriseArene ? 'miniature/foresta.webp' : 'data:image')); });
++T.test('locked arena does not start (with the 3D arenas none is locked)', () => {
++  if (window.VoidriseArene) { T.ok(!byText('Foresta').classList.contains('lock')); T.eq(__VF.UI.NAV.cur, 'arena'); return; }
++  uiClick('Foresta'); T.ok(txt('uiToast').includes('in arrivo')); T.eq(__VF.UI.NAV.cur, 'arena'); });
++// 14 arenas do not fit in a row: the row scrolls, the arrows bring each card into view (sliding, real time) and the edges
++// fade only where more cards are hidden.
++T.test('the row of the arenas scrolls with the focus (real time)', () => { if (!window.VoidriseArene) return;
++  const V = __VF; V.menu.toTitle(); V.navGo('arena', {mode: 'versus', chars: ['ren', 'kael']});
++  const row = document.querySelector('#sc-arena .arCards'), cards = [...row.children];
++  const seen = el => { const r = el.getBoundingClientRect(), b = row.getBoundingClientRect();
++    return r.left >= b.left - 1 && r.right <= b.right + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
++  T.ok(row.scrollWidth > row.clientWidth, 'wider than the screen'); T.eq(V.UI.NAV.focus, cards[0]); T.eq(row.scrollLeft, 0);
++  T.ok(!row.hasAttribute('data-l') && row.hasAttribute('data-r'), 'at the start only the right edge fades');
++  let p = Promise.resolve();
++  for (let i = 1; i < cards.length; i++) p = p.then(() => { keyTap('ArrowRight'); T.eq(V.UI.NAV.focus, cards[i]); return until(() => seen(cards[i]), 3000); });
++  return p.then(() => { T.eq(V.AR_SEL.cur, cards[cards.length - 1].dataset.arena);
++    const end = () => row.scrollLeft >= row.scrollWidth - row.clientWidth - 2 && row.hasAttribute('data-l') && !row.hasAttribute('data-r');
++    return until(end, 3000).catch(() => {}).then(() => T.ok(end(), 'at the end only the left edge fades ' + JSON.stringify([row.scrollLeft, row.scrollWidth, row.clientWidth, row.hasAttribute('data-l'), row.hasAttribute('data-r')]))); })
++    .then(() => {
++      keyTap('ArrowRight'); T.eq(V.UI.NAV.focus, cards[cards.length - 1], 'the row ends there');
++      keyTap('ArrowDown'); T.ok(V.UI.NAV.focus.closest('.arOk'), 'down: Conferma');
++      keyTap('ArrowUp'); T.eq(V.UI.NAV.focus, cards[cards.length - 1], 'up: back to the chosen arena'); }); });
+ T.test('preload error: message, retry and back', () => { const UIB = __VF.UI.UIB, real = UIB.preload; UIB.preload = () => Promise.reject(new Error('test'));
+   __VF.navGo('vs', {mode: 'versus', chars: ['ren', 'kael'], arena: 'cascata', dev: 'kb'});
+   return Promise.resolve().then(() => Promise.resolve()).then(() => { T.ok($('sc-vs').classList.contains('err'), 'error shown'); T.ok(vis('sc-vs') && txt('sc-vs').includes("Impossibile caricare l'arena"));
+@@ -31,3 +57,12 @@ T.test('a hit flash keeps each fighter its own colours after a side swap', () =>
+   const it = V.F3D_BY.ren, m = Object.values(it.mats)[0]; T.ok(it.em0, 'colours kept on the fighter'); T.ok(m.emissive.equals(it.em0[0]), 'ren back to its own colour'); });
+ T.test('uiEvents counts hits and the best combo', () => { comboG(3); const r = __VF.bridgeResult(__VF.G.S); T.ok(r.hits[0] >= 3, 'hits ' + r.hits[0]); T.ok(r.maxCombo[0] >= 3, 'combo ' + r.maxCombo[0]); T.eq(r.chars.join(), 'ren,kael'); });
+ T.test('a new match starts the counters from zero', () => { __VF.startMatch('versus', {seed: 2}); __VF.frame(1); const r = __VF.bridgeResult(__VF.G.S); T.eq(r.hits[0] + r.hits[1], 0); T.eq(r.maxCombo[0], 0); });
++// The 3D arenas seen for the first time (real time): the VS waits for the paintings, training waits with a message.
++T.test('another 3D arena: the VS waits for its paintings, then the fight is on it', () => { if (!window.VoidriseArene) return;
++  const V = __VF; V.CFG.ui.vs.minMs = 0; V.menu.toTitle(); V.navGo('vs', {mode: 'versus', chars: ['ren', 'kael'], arena: 'giardino', dev: 'kb'});
++  T.ok(!V.UI.VS.ready, 'not ready before its paintings'); T.eq(V.CIELI.id, 'giardino');
++  return until(() => V.UI.VS.ready).then(() => { V.uiFrame(performance.now()); T.eq(V.G.state, 'fight'); T.eq(V.CIELI.id, 'giardino'); T.ok(V.CIELI.ok); V.menu.toTitle(); }); });
++T.test('training on a 3D arena seen for the first time: loading, then the fight', () => { if (!window.VoidriseArene) return;
++  const V = __VF; toArena('training'); uiClick('Saline di Cristallo'); T.eq(V.G.state, 'title', 'not before its paintings'); T.ok(txt('uiToast').includes('Caricamento'));
++  uiClick('Saline di Cristallo'); T.eq(V.UI.NAV.cur, 'arena', 'a second tap while loading does nothing');
++  return until(() => V.G.state === 'fight').then(() => { T.eq(V.G.mode, 'training'); T.eq(V.CIELI.id, 'saline'); T.ok(V.CIELI.ok); V.menu.toTitle(); }); });
+diff --git a/tests/ui_layout.test.js b/tests/ui_layout.test.js
+index 1c0dc66..e1dae5e 100644
+--- a/tests/ui_layout.test.js
++++ b/tests/ui_layout.test.js
+@@ -5,7 +5,9 @@ const SCREENS = [['title'], ['name'], ['menu'], ['vsopts'], ['select', {mode: 'v
+   ['arena', {mode: 'versus', chars: ['ren', 'kael']}], ['vs', {mode: 'versus', chars: ['ren', 'kael'], arena: 'cascata', dev: 'kb'}], ['results', R]];
+ for (const [id, p] of SCREENS) T.test('layout ' + id + (p && p.step ? ' G2' : ''), () => { __VF.CFG.ui.vs.minMs = 1e9; __VF.menu.toTitle(); if (id === 'name') __VF.UI.SV.name = null;
+   if (id === 'results') { __VF.G.state = 'end'; } __VF.navReset(id, p); const root = $('sc-' + id);
+-  for (const el of root.querySelectorAll('[data-focus]')) { if (!el.getClientRects().length) continue; const r = el.getBoundingClientRect(), name = id + ': ' + (el.textContent.trim() || el.className);
++  for (const el of root.querySelectorAll('[data-focus]')) { if (!el.getClientRects().length) continue;
++    if (el.parentElement.classList.contains('arCards')) __VF.arenaInView(el, false);   // the row of the arenas scrolls: a card counts once the focus has brought it into view
++    const r = el.getBoundingClientRect(), name = id + ': ' + (el.textContent.trim() || el.className);
+     T.ok(r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, name + ' off screen ' + JSON.stringify([r.left, r.top, r.right, r.bottom].map(Math.round)));
+     T.ok(Math.min(r.width, r.height) >= 43.5 || el.classList.contains('uSlot'), name + ' too small ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
+   T.ok(document.scrollingElement.scrollWidth <= innerWidth, 'no sideways scroll'); T.ok(noOverflow(root), id + ': text clipped ' + noOverflow.last);
+diff --git a/tests/ui_menu.test.js b/tests/ui_menu.test.js
+index d712bca..26fb694 100644
+--- a/tests/ui_menu.test.js
++++ b/tests/ui_menu.test.js
+@@ -1,5 +1,6 @@
+ // Interface U1, Task 8: the main menu (entries, the «Gioca» block with Arcade / Online / Versus locale, the player's chip)
+ // and the local versus options (rounds and time, sent into the match).
++T.test('the 3D cascata loads (real time, once)', () => arena3D());   // (then the VS ends its loading in a microtask)
+ T.test('main menu items and chip', () => { __VF.UI.SV.name = 'Lama'; __VF.navReset('menu'); for (const t of ['Gioca', 'Allenamento', 'Profilo', 'Pass stagionale', 'Impostazioni', 'Arcade', 'Online', 'Versus locale']) T.ok(byText(t), t);
+   T.ok(txt('sc-menu').includes('Lama')); T.ok(txt('sc-menu').includes('VOIDRISE')); T.eq(focused(), 'Gioca'); });
+ T.test('the hero is the last fighter used', () => { __VF.UI.SV.lastChar = 'kael'; __VF.navReset('menu'); T.eq($('lyHero').dataset.c, 'kael'); __VF.UI.SV.lastChar = 'ren'; __VF.navReset('menu'); T.eq($('lyHero').dataset.c, 'ren'); });
+diff --git a/tests/ui_touch.test.js b/tests/ui_touch.test.js
+index d019fca..5837e95 100644
+--- a/tests/ui_touch.test.js
++++ b/tests/ui_touch.test.js
+@@ -1,5 +1,6 @@
+ // Interface U1, Task 12: the whole path by touch on a phone held sideways (run with --viewport 844x390 --touch --mobile):
+ // title → name → menu → Versus locale → Combatti → G1 → G2 → arena → VS → the fight with the touch controls.
++T.test('the 3D cascata loads (real time, once)', () => arena3D());   // (then the VS ends its loading in a microtask)
+ T.test('the whole path by touch', () => { const V = __VF; V.UI.SV.name = null; V.navReset('title'); tapEl($('sc-title'), 1); T.eq(V.UI.NAV.cur, 'name');
+   tapEl(byText('Conferma'), 2); T.eq(V.UI.NAV.cur, 'menu'); T.ok(V.UI.SV.name && V.UI.SV.name.length >= 3);
+   tapEl(byText('Versus locale'), 3); tapEl(byText('Combatti'), 4); T.eq(V.UI.NAV.cur, 'select'); tapEl(slot(0), 5); tapEl(slot(1), 6); T.eq(V.UI.NAV.cur, 'arena');
+diff --git a/tools/make_play.py b/tools/make_play.py
+index 8d79be5..892f1ab 100644
+--- a/tools/make_play.py
++++ b/tools/make_play.py
+@@ -7,7 +7,7 @@ play/manifest.webmanifest, play/sw.js (caches the page for offline play), play/i
+ 
+ Run by mk.sh after index.html is built. Usage: python3 tools/make_play.py
+ """
+-import hashlib, json, os
++import hashlib, json, os, shutil
+ from PIL import Image, ImageDraw
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+@@ -69,10 +69,20 @@ def main():
+     assert page.count(CDN) == 1 and '</script' not in three and 'window.__VF=' not in page
+     html = HEAD + page.replace(CDN, '<script>\n' + three + '\n</script>') + REGISTER + '</body></html>'
+     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
++    # the 3D arenas (arene/, loaded by the page as a file next to it): copied as they are; the service worker keeps
++    # each picture once it has been seen (no arene/ = none in play/ either: an old copy would only take space)
++    shutil.rmtree(os.path.join(OUT, 'arene'), ignore_errors=True)
++    if os.path.isdir(os.path.join(ROOT, 'arene')):
++        shutil.copytree(os.path.join(ROOT, 'arene'), os.path.join(OUT, 'arene'))
+     open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(MANIFEST, ensure_ascii=False, indent=1) + '\n')
+     for n in (180, 192, 512):
+         icon(n).save(os.path.join(OUT, 'icon-%d.png' % n), optimize=True)
+-    ver = hashlib.sha256(html.encode('utf-8')).hexdigest()[:12]
++    # the cache's name changes with the page and with the arenas (a new package with the same page is fetched again)
++    h = hashlib.sha256(html.encode('utf-8'))
++    for d, _, fs in sorted(os.walk(os.path.join(OUT, 'arene'))):
++        for f in sorted(fs):
++            h.update(f.encode('utf-8')); h.update(open(os.path.join(d, f), 'rb').read())
++    ver = h.hexdigest()[:12]
+     open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(SW % {'ver': ver})
+     print('play', len(html), ver)
+ 
