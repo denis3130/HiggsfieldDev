@@ -617,6 +617,7 @@
    ===================================================================== */
 #ui .cf-arena {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   justify-items: center;
   gap: calc(var(--u) * 1.4);
@@ -632,10 +633,39 @@
   text-transform: uppercase;
   letter-spacing: .03em;
 }
-#ui .cf-arene { display: grid; align-content: center; gap: calc(var(--u) * 2); --lm: min(clamp(140px, calc(var(--u) * 40), 330px), 40vw); }
-#ui .cf-arene .cf-fila { gap: calc(var(--u) * 2.4); }
-#ui .cf-arene .cf-fila:nth-child(1) { transform: translateX(calc(var(--lm) * .06)); }
-#ui .cf-arene .cf-fila:nth-child(2) { transform: translateX(calc(var(--lm) * -.06)); }
+/* La griglia prende tutto lo spazio tra il titolo e il nome (è un contenitore: 100cqw e 100cqh sono la sua misura) e le
+   tessere (--lm di larghezza, 16:9) sono le più grandi che ci stanno in --col colonne e --righe file, file sfalsate comprese. */
+#ui .cf-arene {
+  --ga: calc(var(--u) * 2);
+  --lm: min(330px,
+    calc((100cqw - (var(--col, 5) - 1) * var(--ga) * 1.2) / (var(--col, 5) + .2)),
+    calc((100cqh - (var(--righe, 2) - 1) * var(--ga)) / var(--righe, 2) / 1.08 * 16 / 9));
+  container-type: size;
+  justify-self: stretch;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  gap: var(--ga);
+}
+@supports not (width: 1cqw) {
+  #ui .cf-arene { --lm: min(clamp(110px, calc(var(--u) * 26), 300px), calc(88vw / (var(--col, 5) + .4))); }
+}
+/* sul telefono le tessere sono piccole: il nome va su due righe invece di essere tagliato */
+@container (max-height: 300px) {
+  #ui .cf-arene .cf-miniatura__nome {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    font-size: clamp(10px, calc(var(--lm) * .1), 16px);
+    line-height: .95;
+    padding-top: .6em;
+  }
+}
+#ui .cf-arene .cf-fila { gap: calc(var(--ga) * 1.2); }
+#ui .cf-arene .cf-fila:nth-child(odd) { transform: translateX(calc(var(--lm) * .06)); }
+#ui .cf-arene .cf-fila:nth-child(even) { transform: translateX(calc(var(--lm) * -.06)); }
 #ui .cf-miniatura { position: relative; flex: none; width: var(--lm); height: calc(var(--lm) * 9 / 16); transition: transform 150ms var(--morbido); }
 #ui .cf-miniatura > .cf-corpo { position: absolute; inset: 0; overflow: hidden; background: var(--inchiostro-3); }
 #ui .cf-miniatura.cf-sel { transform: scale(1.05); z-index: 2; }
@@ -646,7 +676,7 @@
   padding: .7em calc(var(--taglio) + 4px) 0;
   font-family: var(--f-display);
   font-weight: 600;
-  font-size: clamp(16px, calc(var(--u) * 3.6), 28px);
+  font-size: clamp(12px, calc(var(--lm) * .082), 28px);
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: .03em;

@@ -916,7 +916,8 @@ async function sceltaArena({ arene = [], musiche = [] } = {}) {
   s.append(fondo());
   const titolo = el('h2', 'cf-arena__titolo cf-sopra-fondo', "Scegli l'arena");
 
-  // miniature su due file, più «A caso»
+  // miniature su due file (tre se sono più di 10), più «A caso»; la misura delle tessere la decide il CSS
+  // sullo spazio che resta (--col e --righe), così stanno tutte dentro lo schermo
   const griglia = el('div', 'cf-arene cf-sopra-fondo');
   const voci = [...arene.map((a) => ({ a })), { caso: true }];
   const tessere = voci.map((v) => {
@@ -934,11 +935,13 @@ async function sceltaArena({ arene = [], musiche = [] } = {}) {
     corpo.append(img, el('span', 'cf-miniatura__nome', v.caso ? 'A caso' : (v.a.nome || String(v.a.id))), el('span', 'cf-miniatura__spunta', 'Scelta'));
     return b;
   });
-  const perFila = Math.ceil(tessere.length / 2);
-  for (const gruppo of [tessere.slice(0, perFila), tessere.slice(perFila)]) {
-    if (!gruppo.length) continue;
+  const righe = tessere.length > 10 ? 3 : 2;
+  const perFila = Math.ceil(tessere.length / righe);
+  griglia.style.setProperty('--col', perFila);
+  griglia.style.setProperty('--righe', righe);
+  for (let i = 0; i < tessere.length; i += perFila) {
     const fila = el('div', 'cf-fila');
-    fila.append(...gruppo);
+    fila.append(...tessere.slice(i, i + perFila));
     griglia.append(fila);
   }
   const nomeArena = el('div', 'cf-arena__nome cf-sopra-fondo');
