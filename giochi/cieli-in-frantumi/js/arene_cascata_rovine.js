@@ -11,7 +11,8 @@
 //    vista nelle coordinate del dipinto. Ogni livello ha la sua distanza (parallasse); fuori dal quadro la proiezione
 //    continua senza stirarsi e il dipinto prosegue ripiegando i suoi bordi. Dentro: l'acqua che scorre, schiuma,
 //    goccioline, la nebbia dipinta che respira, le nuvole che scorrono, i raggi del sole da sinistra e (Cascata) un
-//    arcobaleno leggero negli spruzzi.
+//    arcobaleno leggero negli spruzzi. I livelli si compongono dal più vicino: dove quelli davanti sono pieni, quelli
+//    dietro non si leggono (è il pezzo più caro della scena).
 //  - Pezzi vicini «spessi» (colonna e lanterna; i due gruppi di archi): il pezzo del dipinto estruso lungo i raggi della
 //    camera di riferimento, cercato nello shader lungo il raggio. Dalla camera di riferimento è identico al dipinto; di
 //    lato e da vicino ha fianchi di pietra veri (nelle Rovine conci dipinti come le sue pietre, col muschio sopra),
@@ -26,8 +27,8 @@
 //  - Cose che si muovono: stendardi rossi che ondeggiano, nebbia della gola che sale (veli), sbuffi di spruzzi,
 //    goccioline al sole, foglie (Cascata) o petali e polvere nella luce (Rovine), rondini e uccelli lontani.
 //
-// Niente ombre in tempo reale né post-processing. Da sola (camera di base) la Cascata fa 15 draw call e ~37k
-// triangoli, le Rovine 17 draw call e ~67k triangoli (più quelli del K.O. che aggiunge arene.js). Il tempo degli shader
+// Niente ombre in tempo reale né post-processing. Da sola (camera di base) la Cascata fa 16 draw call e ~60k
+// triangoli, le Rovine 18 draw call e ~93k triangoli (più quelli del K.O. che aggiunge arene.js). Il tempo degli shader
 // torna su sé stesso (PERIODO): dopo ore nessun salto.
 //
 // Le texture si caricano senza fermare creaArena: le Texture nascono subito e l'immagine arriva dopo; ogni pezzo
@@ -270,7 +271,7 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
   };
   const texture = [];
   const strato = [];
-  let dich = '', corpo = '';
+  let dich = '', corpo = '', pre = '';
   strati.forEach((st, i) => {
     // (il fondale si guarda quasi di fronte: il filtro anisotropo qui non si vede e costa, ~7% del fotogramma)
     const t = caricaTexture(R, st.file, { anisotropia: 1 });
@@ -327,20 +328,23 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     const proiezione = q ? `${q}\n      vec2 p = proietta(q);\n      p.y = rigaDipinto(p.y);` : 'vec2 p = pInf;';
     // I livelli si compongono dal più vicino al più lontano: T è quanto lascia passare ciò che sta davanti, e dove i
     // livelli davanti sono già pieni (T ~ 0) quelli dietro non si leggono nemmeno (stesso risultato, meno letture).
-    // Dentro quei rami la mipmap si sceglie con le derivate di pInf, prese fuori dai rami (valgono su ogni scheda).
-    const davanti = i === strati.length - 1;
-    const sc = `vec2(${(1 / (st.rett[2] - st.rett[0])).toFixed(8)}, ${(-1 / (st.rett[3] - st.rett[1])).toFixed(8)})`;
-    const lettura = davanti
-      ? `texture2D(uT${i}, uv${sfocati.length ? ', ks * 4.0' : ''})`
-      : `textureGrad(uT${i}, uv, pdx * ${sc}${sfocati.length ? ' * exp2(ks * 4.0)' : ''}, pdy * ${sc}${sfocati.length ? ' * exp2(ks * 4.0)' : ''})`;
-    strato.push(`
+    // Le coordinate di tutti i livelli si calcolano prima, fuori dai rami: le letture dentro i rami scelgono la mipmap
+    // con le derivate di coordinate valide su ogni scheda (e SwiftShader resta sulla lettura veloce, per gruppi di 4).
+    pre += `
+    vec2 p${i}, uv${i}; float px0${i};
     {
       ${proiezione}
-      float px0 = p.x;
+      px0${i} = p.x;
       p.x = ripiega(p.x${scorri}, ${bs}, ${bd});
-      vec2 uv = vec2((p.x - ${x0}) / (${x1} - ${x0}), 1.0 - (p.y - ${y0}) / (${y1} - ${y0}));
+      p${i} = p;
+      uv${i} = vec2((p.x - ${x0}) / (${x1} - ${x0}), 1.0 - (p.y - ${y0}) / (${y1} - ${y0}));
+    }`;
+    strato.push(`
+    {
+      vec2 p = p${i}, uv = uv${i}; float px0 = px0${i};
+      vec4 c = texture2D(uT${i}, uv);
       ${ks}
-      vec4 c = ${lettura};
+      ${sfocati.length ? `if (ks > 0.002) c = mix(c, texture2D(uT${i}, uv, 4.0), ks);` : ''}
       ${sf}
       ${via}
       ${(st.acqua ?? '').replaceAll('{T}', 'uT' + i).replaceAll('{M}', 'uM' + i)}
@@ -348,6 +352,7 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     }`);
   });
   for (let i = 0; i < strato.length; i++) corpo = i === 0 ? strato[0] : `${strato[i]}\n    if (T > 0.003) {${corpo}\n    }`;
+  corpo = pre + corpo;
   const geo = R(new THREE.SphereGeometry(50, 48, 24));
   const mat = R(new THREE.ShaderMaterial({
     uniforms: unif,
@@ -394,7 +399,6 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
         float T = 1.0;
         vec2 pInf = proietta(d);
         pInf.y = rigaDipinto(pInf.y);
-        vec2 pdx = dFdx(pInf), pdy = dFdy(pInf);
         ${corpo}
         ${extra}
         gl_FragColor = vec4(col, 1.0);
@@ -3076,7 +3080,7 @@ function costruisciRovine(R) {
         via: [[20, 230, 150, 350], [1280, 280, 1470, 410], [1530, 200, 1650, 385],
           ...[[1250, 88, 1318, 136], [1322, 102, 1362, 134], [1356, 136, 1406, 176], [1408, 148, 1466, 216], [1478, 94, 1580, 126],
             [1580, 54, 1612, 90], [1604, 28, 1660, 50], [1178, 52, 1228, 100], [64, 98, 92, 128], [174, 146, 220, 178],
-            [424, 140, 446, 176], [326, 220, 346, 236], [494, 96, 520, 132]].map((r) => [...r, 16, 'sfoca'])] },
+            [424, 140, 446, 176], [326, 220, 346, 236], [494, 96, 520, 132]].map((r) => [...r, 12, 'sfoca'])] },
       { file: D.montagna.file, maschera: D.montagna.maschere, rett: D.montagna.rett, D: 150, segui: 0.3, bordi: [420, 420],
         acqua: glslAcqua({ passo: 18, altezza: 990, vel: 1.25, fili: 0.12, schiuma: 0.3, gocce: 0.6, nebbia: 0.3 }) },
     ],
