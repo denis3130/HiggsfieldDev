@@ -15,8 +15,7 @@ import { registraArena, KIT } from './arene.js';
 import { KIT_DIPINTI } from './arene_voidrise2.js';
 
 const { GLSL_RUMORE, clamp } = KIT;
-const { caricatore, creaArco, creaParticelle, creaVeli, texturaRumore, GLSL_FBM_T, GLSL_DITHER, ZC, uDaTheta, TH_MAX,
-  geometriaMasso, materialeMasso } = KIT_DIPINTI;
+const { caricatore, creaArco, creaParticelle, creaVeli, texturaRumore, GLSL_FBM_T, GLSL_DITHER, ZC, uDaTheta, TH_MAX } = KIT_DIPINTI;
 const CARTELLA = new URL('../assets/arene_caldera_faro/', import.meta.url).href;
 const PI = Math.PI;
 const GR = PI / 180;
@@ -33,6 +32,26 @@ const _b = new THREE.Vector3();
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const giro = (t, periodo) => ((t % periodo) + periodo) % periodo;       // tempo che si riavvolge sul periodo
 function hash(n) { const s = Math.sin(n * 12.9898 + 4.1414) * 43758.5453; return s - Math.floor(s); }
+// rumore 3D a valori (0…1, liscio) e la sua somma a ottave: per scolpire le rocce nei vertici
+function h3(i, j, k) {
+  let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+function rum3(x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+  let u = x - i, v = y - j, w = z - k;
+  u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+  const a = h3(i, j, k) + (h3(i + 1, j, k) - h3(i, j, k)) * u, b = h3(i, j + 1, k) + (h3(i + 1, j + 1, k) - h3(i, j + 1, k)) * u;
+  const c = h3(i, j, k + 1) + (h3(i + 1, j, k + 1) - h3(i, j, k + 1)) * u, d = h3(i, j + 1, k + 1) + (h3(i + 1, j + 1, k + 1) - h3(i, j + 1, k + 1)) * u;
+  const e = a + (b - a) * v, f = c + (d - c) * v;
+  return e + (f - e) * w;
+}
+function fbm3(x, y, z, ott = 3) {
+  let s = 0, am = 0.5, n = 0;
+  for (let o = 0; o < ott; o++) { s += am * rum3(x, y, z); n += am; x = x * 2.03 + 17.1; y = y * 2.03 - 9.7; z = z * 2.03 + 5.3; am *= 0.5; }
+  return s / n;
+}
 const SU = new THREE.Vector3(0, 1, 0);
 // punto su un arco col centro in (0, ZC): θ in gradi (0 = verso -z), r raggio
 const suArco = (th, r, y) => _p.set(Math.sin(th * GR) * r, y, ZC - Math.cos(th * GR) * r);
@@ -923,7 +942,8 @@ const FA = {
   mare: -2.4,
   luna: [-10, 11],                                   // yaw, elevazione (gradi): la stessa di pittura.py (FA_LUNA)
   faro: [-34, -62],                                  // x, z dell'asse del faro
-  lanterna: 18.2,                                    // quota del centro della lanterna
+  alza: 1.4,                                         // il faro sta in cima a uno scoglio alto: tutto alzato di tanto
+  lanterna: 18.2 + 1.4,                              // quota del centro della lanterna
   nubi: { yaw: [-100, 100], el: [0, 36] },          // finestra del banco di nuvole (FA_NUBI in pittura.py)
   costa: { r: 260, y0: -10, y1: 56 },
   molo: [-18, 18, -8, 22],                           // regione dipinta della pianta del molo
@@ -938,9 +958,9 @@ const GANCIO = new THREE.Vector3(FA.lampione[0] - 0.72, 3.02, FA.lampione[2]);  
 
 // Onde di Gerstner (direzione verso cui vanno, lunghezza d'onda, ampiezza): arrivano dal largo verso il molo. Le fasi
 // (ω t) le calcola il JS e le riavvolge su 2π; lo stesso conto dice quando una cresta sbatte sul muro (spruzzi).
-const ONDE = [[0.27, 1, 40, 1.05], [-0.4, 1, 22, 0.42], [0.62, 1, 13, 0.24], [-0.08, 1, 7.5, 0.11], [0.85, 0.55, 4.6, 0.05]]
+const ONDE = [[0.27, 1, 34, 0.85], [-0.42, 1, 17, 0.5], [0.6, 1, 10.5, 0.3], [-0.12, 1, 6.2, 0.16], [0.85, 0.55, 3.7, 0.075]]
   .map(([dx, dz, l, a]) => { const n = Math.hypot(dx, dz), k = 2 * PI / l; return { dx: dx / n, dz: dz / n, l, k, a, w: Math.sqrt(9.81 * k) }; });
-const Q_ONDE = 1.3;
+const Q_ONDE = 1.0;                                    // Σ Q·k·a ≈ 0,8: creste aguzze, mai a cappio
 const GLSL_ONDE = /* glsl */`
   uniform vec4 uOnde[5];
   uniform float uFasi[5];
@@ -998,9 +1018,9 @@ const piatta = (g) => { const gg = g.toNonIndexed(); g.dispose(); gg.computeVert
 // accende da dentro coi fulmini, nuvolaglia bassa che corre col vento ----
 function cieloFaro(R, L, st) {
   const uni = {
-    tCielo: { value: L.tex('faro_cielo.webp', { ripetiX: true }) },
-    tNubi: { value: L.tex('faro_nubi.webp') },
-    tScud: { value: L.tex('faro_scud.webp', { ripetiX: true }) },
+    tCielo: { value: L.tex('faro_cielo.webp', { ripetiX: true, anisotropia: 1 }) },
+    tNubi: { value: L.tex('faro_nubi.webp', { anisotropia: 1 }) },
+    tScud: { value: L.tex('faro_scud.webp', { ripetiX: true, anisotropia: 1 }) },
     tRumore: { value: texturaRumore() },
     uPronto: L.pronto, uScud: st.scud, uBolle: st.bolle, uLampo: st.lampo, uFlash: st.flash,
   };
@@ -1032,10 +1052,12 @@ function cieloFaro(R, L, st) {
         // la luna: disco coi mari, alone largo
         vec2 dm = vec2((yd - (${FA.luna[0].toFixed(1)})) * cos(radians(el)), el - ${FA.luna[1].toFixed(1)});
         float rm = length(dm);
-        float mari = fbmT(dm * 1.7 + 3.0);
-        vec3 luna = lin(vec3(0.94, 0.96, 1.0)) * (1.5 - 0.45 * smoothstep(0.45, 0.62, mari));
         c += lin(vec3(0.42, 0.5, 0.68)) * exp(-rm * rm / 10.0) * 0.5 + lin(vec3(0.24, 0.3, 0.44)) * exp(-rm / 7.0) * 0.35;
-        c = mix(c, luna, 1.0 - smoothstep(0.9, 1.0, rm));
+        if (rm < 1.0) {
+          float mari = fbmT(dm * 1.7 + 3.0);
+          vec3 luna = lin(vec3(0.94, 0.96, 1.0)) * (1.5 - 0.45 * smoothstep(0.45, 0.62, mari));
+          c = mix(c, luna, 1.0 - smoothstep(0.9, 1.0, rm));
+        }
         // banco di nuvole
         vec2 un = uvNubi(yd, el);
         if (un.x > 0.0 && un.x < 1.0 && un.y > 0.0 && un.y < 1.0) {
@@ -1070,16 +1092,30 @@ function cieloFaro(R, L, st) {
   return { mesh: m, tCielo: uni.tCielo.value, tNubi: uni.tNubi.value };
 }
 
-// ---- La costa dipinta su un arco (come creaArco), che il lampo schiarisce ----
+// ---- La costa dipinta su un arco (come creaArco), che il lampo schiarisce. L'arco si ferma appena sopra la roccia
+// dipinta (COSTA_PROFILO: la quota più alta in centesimi per 128 fasce della texture, da profilo_costa() in
+// pittura.py): così non si disegna il cielo trasparente ----
+const COSTA_PROFILO = [37, 36, 36, 36, 38, 38, 38, 35, 34, 36, 38, 37, 37, 37, 35, 33, 31, 28, 24, 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 45,
+  48, 47, 50, 61, 61, 60, 58, 48, 49, 54, 54, 60, 70, 75, 79, 78, 76, 76, 76, 100, 100, 85, 85, 81, 79, 80, 77, 76, 77, 75, 74, 74,
+  69, 59, 42, 21, 0, 0, 0, 20, 27, 35, 46, 55, 61, 63, 63, 62, 62, 69, 69, 66, 63, 60, 61];
 function costaFaro(R, L, st) {
   const { r, y0, y1 } = FA.costa;
-  const n = 160;
+  const n = 160, nb = COSTA_PROFILO.length;
+  const us = Array.from({ length: n + 1 }, (_, i) => uDaTheta(-TH_MAX + (2 * TH_MAX * i) / n));
+  // quota della cima di un vertice: la più alta delle fasce toccate dai due tratti accanto (più un margine)
+  const cima = (ua, ub) => {
+    let m = 0;
+    for (let b = Math.max(0, Math.floor(ua * nb) - 1); b <= Math.min(nb - 1, Math.floor(ub * nb) + 1); b++) m = Math.max(m, COSTA_PROFILO[b]);
+    return m ? Math.min(1, m / 100 + 0.02) : 0;
+  };
   const pos = new Float32Array((n + 1) * 6), uv = new Float32Array((n + 1) * 4), idx = [];
   for (let i = 0; i <= n; i++) {
-    const th = -TH_MAX + (2 * TH_MAX * i) / n, u = uDaTheta(th);
+    const th = -TH_MAX + (2 * TH_MAX * i) / n, u = us[i];
     const x = Math.sin(th * GR) * r, z = ZC - Math.cos(th * GR) * r;
-    pos.set([x, y0, z, x, y1, z], i * 6);
-    uv.set([u, 0, u, 1], i * 4);
+    const f = cima(us[Math.max(0, i - 1)], us[Math.min(n, i + 1)]);
+    pos.set([x, y0, z, x, y0 + (y1 - y0) * f, z], i * 6);
+    uv.set([u, 0, u, f], i * 4);
     if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
   }
   const geo = R(new THREE.BufferGeometry());
@@ -1087,7 +1123,7 @@ function costaFaro(R, L, st) {
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setIndex(idx);
   const mat = R(new THREE.ShaderMaterial({
-    uniforms: { tMappa: { value: L.tex('faro_costa.webp') }, uPronto: L.pronto, uFlash: st.flash },
+    uniforms: { tMappa: { value: L.tex('faro_costa.webp', { anisotropia: 1 }) }, uPronto: L.pronto, uFlash: st.flash },
     vertexShader: /* glsl */`
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -1115,7 +1151,6 @@ function costaFaro(R, L, st) {
 // lontano, dove la griglia è rada), normali per pixel. Riflesso del cielo (Fresnel), luccichio della luna, creste
 // trasparenti verdi in controluce, spuma sulle creste e strisce del vento, spuma che batte contro il molo e gli scogli.
 // Lontano sfuma nel colore dell'orizzonte preso dal cielo dipinto ----
-const SCOGLI_SCHIUMA = [[-34, -62, 9], [-28, -58, 6], [-40, -57, 6], [14, -27, 4.5], [22, -31, 6], [29, -25, 4], [34, -37, 6.5], [-18, -33, 3.5]];
 function mareFaro(R, L, st, cielo) {
   const nT = 168, nR = 108, r0 = 7, r1 = 254, thMax = 118;
   const pos = new Float32Array((nT + 1) * (nR + 1) * 3), idx = [];
@@ -1128,12 +1163,12 @@ function mareFaro(R, L, st, cielo) {
   }
   for (let j = 0; j < nR; j++) for (let i = 0; i < nT; i++) {
     const a = j * (nT + 1) + i, b = a + 1, c = a + nT + 1, d = c + 1;
-    idx.push(a, c, b, b, c, d);
+    idx.push(a, b, c, b, d, c);                          // facce verso l'alto (si guarda il mare da sopra)
   }
   const geo = R(new THREE.BufferGeometry());
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setIndex(idx);
-  const scogli = SCOGLI_SCHIUMA.map(([x, z, r]) => new THREE.Vector4(x, z, r, 0));
+  const scogli = SCOGLI.map(([x, z, , sx, sz]) => new THREE.Vector4(x, z, Math.max(sx, sz) * 0.78, 0));
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
       tCielo: { value: cielo.tCielo }, tNubi: { value: cielo.tNubi }, tRumore: { value: texturaRumore() },
@@ -1142,22 +1177,52 @@ function mareFaro(R, L, st, cielo) {
     },
     vertexShader: /* glsl */`
       ${GLSL_ONDE}
+      uniform vec4 uScogli[${SCOGLI.length}];
+      uniform sampler2D tCielo;
+      uniform vec3 uLanterna;
       varying vec3 vW; varying vec2 vP0; varying float vAlt;
+      varying vec3 vGr; varying vec2 vUrto; varying vec3 vOrizz; varying vec4 vLant;
+      ${GLSL_MOLO}
+      ${GLSL_CIELO_FARO}
       void main() {
         vec4 w0 = modelMatrix * vec4(position, 1.0);
         vec2 p = w0.xz;
         float r = length(p - cameraPosition.xz);
         vec3 off = vec3(0.0);
+        vec3 gr = vec3(0.0);
+        float s1 = 0.0;
         for (int i = 0; i < 5; i++) {
           vec4 o = uOnde[i];
           float lam = 6.2831853 / o.z;
           float a = o.w * (1.0 - smoothstep(lam * 3.0, lam * 6.5, r));
           float th = o.z * dot(o.xy, p) - uFasi[i];
-          off.xz += o.xy * (Q_ONDE * a * cos(th));
-          off.y += a * sin(th);
+          float s = sin(th), c = cos(th);
+          off.xz += o.xy * (Q_ONDE * a * c);
+          off.y += a * s;
+          // le due onde lunghe: pendenza e compressione qui nel vertice (variano piano), le altre nel pixel
+          if (i < 2) {
+            float wa = o.z * o.w * (1.0 - smoothstep(lam * 5.0, lam * 10.0, r));
+            gr += vec3(-o.x * wa * c, -Q_ONDE * wa * s, -o.y * wa * c);
+            if (i == 0) s1 = s;
+          }
         }
         vec3 w = w0.xyz + off;
-        vW = w; vP0 = p; vAlt = off.y;
+        vW = w; vP0 = p; vAlt = off.y; vGr = gr;
+        // schiuma contro il muro del molo e attorno agli scogli (più piena quando arriva la cresta)
+        float urto = exp(-max(sdfMolo(w.xz), 0.0) / 1.5) * (0.35 + 0.65 * smoothstep(0.2, 1.0, s1));
+        for (int i = 0; i < ${SCOGLI.length}; i++) {
+          float d = length((w.xz - uScogli[i].xy) * vec2(1.0, 0.8)) - uScogli[i].z;
+          urto += exp(-max(d, 0.0) / 2.0) * (0.35 + 0.65 * smoothstep(0.0, 1.0, s1));
+        }
+        // foschia verso l'orizzonte: dove guardare nel cielo dipinto e quanto
+        vec3 dv = w - cameraPosition;
+        float dist = length(dv);
+        float f = 1.0 - exp(-max(dist - 25.0, 0.0) / 150.0);
+        f = max(f, smoothstep(205.0, 250.0, length(w.xz - vec2(0.0, ${ZC.toFixed(1)}))));
+        vUrto = vec2(min(urto, 1.0), clamp(f, 0.0, 1.0));
+        vOrizz = texture2D(tCielo, uvCielo(atan(dv.x, -dv.z), -1.0)).rgb;
+        vec3 dl = uLanterna - w;
+        vLant = vec4(normalize(dl), exp(-length(dl.xz) / 70.0));
         gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
       }`,
     fragmentShader: /* glsl */`
@@ -1165,53 +1230,51 @@ function mareFaro(R, L, st, cielo) {
       uniform float uPronto, uFlash;
       uniform vec2 uScorri;
       uniform vec3 uLuna, uLanterna;
-      uniform vec4 uScogli[${SCOGLI_SCHIUMA.length}];
       ${GLSL_ONDE}
       varying vec3 vW; varying vec2 vP0; varying float vAlt;
+      varying vec3 vGr; varying vec2 vUrto; varying vec3 vOrizz; varying vec4 vLant;
       ${GLSL_FBM_T}
       ${GLSL_DITHER}
       ${GLSL_LIN}
-      ${GLSL_MOLO}
       ${GLSL_CIELO_FARO}
       void main() {
         vec3 v = normalize(cameraPosition - vW);
         float dist = length(vW - cameraPosition);
         float fp = length(fwidth(vP0)) + 0.001;
-        // normale per pixel dalle onde (quelle più piccole del pixel spariscono) e compressione (creste)
-        vec3 N = vec3(0.0, 1.0, 0.0);
-        float J = 1.0, s1 = 0.0;
-        for (int i = 0; i < 5; i++) {
+        // normale: le onde lunghe dal vertice, le tre piccole qui (quelle più piccole del pixel spariscono);
+        // la compressione J (creste) è la componente verticale prima delle increspature
+        vec3 N = vec3(vGr.x, 1.0 + vGr.y, vGr.z);
+        for (int i = 2; i < 5; i++) {
           vec4 o = uOnde[i];
           float lam = 6.2831853 / o.z;
           float wa = o.z * o.w * (1.0 - smoothstep(lam * 0.08, lam * 0.25, fp));
           float th = o.z * dot(o.xy, vP0) - uFasi[i];
           float s = sin(th), c = cos(th);
-          N.x -= o.x * wa * c; N.z -= o.y * wa * c; N.y -= Q_ONDE * wa * s;
-          J -= Q_ONDE * wa * s;
-          if (i == 0) s1 = s;
+          N -= vec3(o.x * c, Q_ONDE * s, o.y * c) * wa;
         }
-        // increspature del vento
+        float J = N.y;
+        // increspature del vento (tre rumori per lettura)
         float lr = 1.0 - smoothstep(0.6, 3.0, fp);
-        vec2 q = vW.xz * vec2(0.22, 0.32) + uScorri;
-        vec2 rp = vec2(fbmT(q), fbmT2(q * 1.3 + 2.1)) - 0.5;
-        vec2 q2 = vW.xz * vec2(0.7, 0.9) + uScorri * 1.7;
-        rp += (vec2(fbmT2(q2), rumT(q2)) - 0.5) * 0.7;
+        vec3 t1 = texture2D(tRumore, (vW.xz * vec2(0.22, 0.32) + uScorri) * 0.125).rgb;
+        vec3 t2 = texture2D(tRumore, (vW.xz * vec2(0.7, 0.9) + uScorri * 1.7) * 0.125).rgb;
+        vec2 rp = (t1.rg - 0.5) + (t2.gb - 0.5) * 0.7;
         N.xz += rp * 0.55 * lr;
         N = normalize(N);
         float ndv = max(dot(N, v), 0.0);
-        float F = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+        float q1 = 1.0 - ndv, q2 = q1 * q1;
+        float F = 0.02 + 0.98 * q2 * q2 * q1;
         vec3 r = reflect(-v, N);
         r.y = abs(r.y);
         float ry = atan(r.x, -r.z), re = degrees(asin(clamp(r.y, 0.0, 1.0)));
         vec3 cielo = texture2D(tCielo, uvCielo(ry, re)).rgb;
         vec2 un = uvNubi(degrees(ry), re);
         if (un.x > 0.0 && un.x < 1.0 && un.y < 1.0) { vec4 n = texture2D(tNubi, un, 1.0); cielo = mix(cielo, n.rgb, n.a); }
-        cielo *= 0.7 * (1.0 + uFlash * 3.0);
+        cielo *= 0.55 * (1.0 + uFlash * 3.0);
         // acqua scura; creste più chiare e verdi in controluce (la luna è dietro le onde)
-        vec3 acqua = lin(vec3(0.05, 0.1, 0.12));
+        vec3 acqua = lin(vec3(0.04, 0.085, 0.1));
         float cresta = smoothstep(-0.2, 0.9, vAlt);
         float contro = pow(max(dot(-v, normalize(vec3(uLuna.x, 0.0, uLuna.z))), 0.0), 2.0);
-        acqua += lin(vec3(0.16, 0.36, 0.34)) * cresta * (0.25 + 0.75 * contro) * (0.35 + 0.65 * smoothstep(0.2, 0.7, ndv + 0.3));
+        acqua += lin(vec3(0.14, 0.32, 0.31)) * cresta * (0.25 + 0.75 * contro) * (0.35 + 0.65 * smoothstep(0.2, 0.7, ndv + 0.3));
         vec3 c = mix(acqua, cielo, F);
         // luccichio della luna (tante faccette piccole) e della lanterna del faro
         vec3 Hm = normalize(uLuna + v);
@@ -1219,41 +1282,43 @@ function mareFaro(R, L, st, cielo) {
         float mg = mix(900.0, 70.0, smoothstep(15.0, 170.0, dist));
         float gl = pow(ndh, mg) * (mg + 8.0) / 64.0 * 0.85 + pow(ndh, 40.0) * 0.12;
         c += lin(vec3(0.85, 0.9, 1.0)) * gl;
-        vec3 dl = normalize(uLanterna - vW);
-        float gL = pow(max(dot(N, normalize(dl + v)), 0.0), 500.0) * 5.0 * exp(-length(uLanterna.xz - vW.xz) / 70.0);
+        float gL = pow(max(dot(N, normalize(vLant.xyz + v)), 0.0), 500.0) * 5.0 * vLant.w;
         c += lin(vec3(1.0, 0.8, 0.5)) * gL;
-        // spuma: creste che si rompono, strisce del vento, contro il molo e gli scogli (più forte quando arriva la cresta)
-        float nf = fbmT(vW.xz * 0.45 + uScorri * 0.3);
-        float nf2 = fbmT2(vW.xz * 1.3 - uScorri * 0.2);
-        float sch = smoothstep(0.62, 0.3, J) * (0.45 + 0.75 * nf);
-        // la spuma che resta dietro la cresta (si spegne man mano che la cresta va avanti), a chiazze e merletti
-        vec2 wd = uOnde[0].xy;
-        vec2 wp = vec2(wd.y, -wd.x);
-        float th0 = uOnde[0].z * dot(wd, vP0) - uFasi[0];
-        float th1 = uOnde[1].z * dot(uOnde[1].xy, vP0) - uFasi[1];
+        // spuma (tre letture del rumore, tre rumori l'una)
+        vec2 wd = uOnde[0].xy, wp = vec2(wd.y, -wd.x);
+        float u = dot(vW.xz, wp), lv = dot(vW.xz, wd);           // lungo la cresta, nel verso delle onde
+        vec3 A = texture2D(tRumore, vec2(u * 0.05, lv * 0.05) * 0.125 + uScorri * 0.008 + 0.37).rgb;   // macchie e tratti
+        vec3 B = texture2D(tRumore, vec2(u * 0.42, lv * 0.5) * 0.125 - uScorri * 0.04).rgb;            // venature, rottura
+        vec3 C = texture2D(tRumore, vec2(u * 0.9, lv * 1.1) * 0.125 + uScorri * 0.06 + 0.46).rgb;      // venature fini
+        float rotto = B.r, nf = B.b, nf2 = C.g;
+        // 1) le creste che si rompono: dove le onde si sommano e l'acqua si comprime
+        float sch = smoothstep(0.6, 0.3, J + (rotto - 0.5) * 0.35) * (0.7 + 0.3 * rotto);
+        // 2) la spuma lasciata dalle creste delle due onde lunghe: un merletto a venature che si apre e si spegne,
+        //    a macchie (in certi tratti c'è, in altri no)
+        float th0 = uOnde[0].z * dot(uOnde[0].xy, vP0) - uFasi[0], th1 = uOnde[1].z * dot(uOnde[1].xy, vP0) - uFasi[1];
         float dopo0 = mod(1.5707963 - th0, 6.2831853), dopo1 = mod(1.5707963 - th1, 6.2831853);
-        float scia = exp(-dopo0 / 1.3) * smoothstep(0.0, 0.2, dopo0) + 0.6 * exp(-dopo1 / 0.9) * smoothstep(0.0, 0.2, dopo1);
-        float chiazze = fbmT(vec2(dot(vW.xz, wp) * 0.07, dot(vW.xz, wd) * 0.11) + uScorri * 0.08);
-        float merletto = fbmT2(vec2(dot(vW.xz, wp) * 0.55, dot(vW.xz, wd) * 0.3) - uScorri * 0.4);
-        sch += scia * smoothstep(0.42, 0.68, chiazze + 0.12 * scia) * (0.55 + 0.6 * smoothstep(0.35, 0.65, merletto));
-        sch += smoothstep(0.7, 0.8, merletto) * 0.3 * (1.0 - smoothstep(30.0, 90.0, dist));
-        float dm = sdfMolo(vW.xz);
-        float urto = exp(-max(dm, 0.0) / 3.0) * (0.45 + 0.55 * smoothstep(0.2, 1.0, s1));
-        for (int i = 0; i < ${SCOGLI_SCHIUMA.length}; i++) {
-          float d = length((vW.xz - uScogli[i].xy) * vec2(1.0, 0.8)) - uScogli[i].z;
-          urto += exp(-max(d, 0.0) / 3.5) * (0.4 + 0.6 * smoothstep(0.0, 1.0, s1));
-        }
-        sch += urto * smoothstep(0.25, 0.65, nf2 + urto * 0.25);
+        float scia = exp(-dopo0 / 1.6) * smoothstep(0.0, 0.25, dopo0) + 0.7 * exp(-dopo1 / 1.1) * smoothstep(0.0, 0.25, dopo1);
+        float ven = 1.0 - abs(B.g * 2.0 - 1.0);
+        float ven2 = 1.0 - abs(C.r * 2.0 - 1.0);
+        float rete = max(smoothstep(0.82, 0.93, ven), smoothstep(0.86, 0.95, ven2) * 0.8 * (1.0 - smoothstep(30.0, 80.0, dist)));
+        float macchia = smoothstep(0.46, 0.7, A.r);
+        sch += scia * macchia * (0.2 + 0.8 * rete) * 0.85;
+        // 3) le creste delle due onde lunghe che si rompono a tratti: una riga bianca rotta sul colmo
+        float vic0 = min(dopo0, 6.2831853 - dopo0), vic1 = min(dopo1, 6.2831853 - dopo1);
+        //    (da vicino il bordo è sfrangiato e dentro ci sono bolle e buchi)
+        float bolle = 0.55 + 0.45 * max(rete, smoothstep(0.4, 0.62, nf2));
+        float bordo = (rotto - 0.5) * 0.3 + (nf2 - 0.5) * 0.3;
+        sch += smoothstep(0.5, 0.12, vic0 + bordo) * smoothstep(0.5, 0.66, A.g) * 0.95 * bolle;
+        sch += smoothstep(0.42, 0.1, vic1 + bordo) * smoothstep(0.52, 0.68, A.b) * 0.7 * bolle;
+        // 4) contro il muro del molo e attorno agli scogli: un bordo stretto (calcolato nel vertice), spuma che ribolle
+        float urto = vUrto.x;
+        sch += urto * mix(0.12, 1.0, max(rete, smoothstep(0.48, 0.7, nf2))) * smoothstep(0.15, 0.45, nf2 + urto * 0.3);
         sch = clamp(sch, 0.0, 1.0);
         vec3 bianco = lin(vec3(0.72, 0.8, 0.85)) * (0.75 + 0.25 * nf) * (1.0 + uFlash * 1.5);
         c = mix(c, bianco, sch * 0.85);
         c *= 1.0 + uFlash * 0.6;
         // foschia verso l'orizzonte (il colore del cielo dipinto appena sotto l'orizzonte)
-        vec3 dv = normalize(vW - cameraPosition);
-        vec3 orizz = texture2D(tCielo, uvCielo(atan(dv.x, -dv.z), -1.0)).rgb * (1.0 + uFlash * 0.9);
-        float f = 1.0 - exp(-max(dist - 25.0, 0.0) / 150.0);
-        f = max(f, smoothstep(205.0, 250.0, length(vW.xz - vec2(0.0, ${ZC.toFixed(1)}))));
-        c = mix(c, orizz, clamp(f, 0.0, 1.0));
+        c = mix(c, vOrizz * (1.0 + uFlash * 0.9), vUrto.y);
         c = mix(lin(vec3(0.12, 0.16, 0.2)), c, uPronto);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -1320,8 +1385,8 @@ function moloFaro(R, L, st, cielo) {
   const reg = FA.molo;
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
-      tMolo: { value: L.tex('faro_molo.webp', { anisotropia: 8 }) },
-      tGranito: { value: L.tex('faro_granito.webp', { ripeti: true, lineare: true, anisotropia: 8 }) },
+      tMolo: { value: L.tex('faro_molo.webp', { anisotropia: 4 }) },
+      tGranito: { value: L.tex('faro_granito.webp', { ripeti: true, lineare: true, anisotropia: 2 }) },
       tCielo: { value: cielo.tCielo }, tNubi: { value: cielo.tNubi }, tRumore: { value: texturaRumore() },
       uPronto: L.pronto, uFlash: st.flash, uPioggia: st.pioggiaFase, uLampada: st.lampada,
       uReg: { value: new THREE.Vector4(...reg) }, uLuna: { value: DIR_LUNA }, uLanterna: { value: LANTERNA },
@@ -1329,10 +1394,21 @@ function moloFaro(R, L, st, cielo) {
     },
     vertexShader: /* glsl */`
       attribute float aTipo;
+      uniform sampler2D tCielo;
+      uniform vec4 uLampada;
+      uniform vec3 uLanterna;
       varying vec3 vW, vN; varying float vTipo;
+      varying vec4 vDirLP, vNebbia;
+      ${GLSL_CIELO_FARO}
       void main() {
         vec4 w = modelMatrix * vec4(position, 1.0);
         vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vTipo = aTipo;
+        // da qui: dove stanno la lanterna del faro e il lampione (yaw, elevazione in gradi); variano piano
+        vec3 dL = uLanterna - w.xyz, dP = vec3(uLampada.x, 2.75, uLampada.y) - w.xyz;
+        vDirLP = vec4(degrees(atan(dL.x, -dL.z)), degrees(atan(dL.y, length(dL.xz))), degrees(atan(dP.x, -dP.z)), degrees(atan(dP.y, length(dP.xz))));
+        // lontano dal centro di lotta il molo sfuma un poco nella foschia (il cielo dipinto appena sotto l'orizzonte)
+        vec3 v = w.xyz - cameraPosition;
+        vNebbia = vec4(texture2D(tCielo, uvCielo(atan(v.x, -v.z), -1.0)).rgb, smoothstep(35.0, 90.0, length(v)) * 0.5);
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
@@ -1342,6 +1418,7 @@ function moloFaro(R, L, st, cielo) {
       uniform vec3 uLuna, uLanterna;
       uniform vec2 uFaro;
       varying vec3 vW, vN; varying float vTipo;
+      varying vec4 vDirLP, vNebbia;
       ${GLSL_RUMORE}
       ${GLSL_FBM_T}
       ${GLSL_DITHER}
@@ -1390,12 +1467,13 @@ function moloFaro(R, L, st, cielo) {
           vec2 dn = cerchi(vW.xz, 0.55, uPioggia, 0.75) + cerchi(vW.xz + 0.27, 0.38, uPioggia + 0.5, 1.0) * 0.8;
           N = normalize(N + vec3(dn.x, 0.0, dn.y) * 0.3 * pozza * (1.0 - smoothstep(8.0, 30.0, dist)));
         } else if (vTipo < 0.5) {
-          vec2 rr = (vec2(rumT(vW.xz * 2.1), fbmT2(vW.xz * 2.3 + 1.7)) - 0.5) * 0.18;
+          vec2 rr = (texture2D(tRumore, vW.xz * (2.2 * 0.125)).bg - 0.5) * 0.18;
           N = normalize(N + vec3(rr.x, 0.0, rr.y));
         }
         vec3 v = normalize(cameraPosition - vW);
         float ndv = max(dot(N, v), 0.0);
-        float F = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+        float q1 = 1.0 - ndv, q2 = q1 * q1;
+        float F = 0.02 + 0.98 * q2 * q2 * q1;
         vec3 r = reflect(-v, N);
         float ry = atan(r.x, -r.z), yd = degrees(ry), re = degrees(asin(clamp(r.y, -1.0, 1.0)));
         vec3 cielo = texture2D(tCielo, uvCielo(ry, max(re, -2.0))).rgb;
@@ -1408,12 +1486,10 @@ function moloFaro(R, L, st, cielo) {
         // bagnato: riflesso sfocato del cielo e strisce lunghe di luna, lanterna e lampione
         float bagnato = vTipo > 1.5 ? 0.55 + 0.45 * smoothstep(-0.5, -1.2, vW.y) : 1.0;
         vec3 sp = cielo * (0.55 + uFlash * 2.5);
-        vec3 dL = uLanterna - vW;
-        float yL = degrees(atan(dL.x, -dL.z)), eL = degrees(atan(dL.y, length(dL.xz)));
+        float yL = vDirLP.x, eL = vDirLP.y;
         sp += lin(vec3(0.8, 0.86, 1.0)) * striscia(yd, re, ${FA.luna[0].toFixed(1)}, ${FA.luna[1].toFixed(1)}, 1.6, 7.0) * 1.4;
         sp += lin(vec3(1.0, 0.78, 0.45)) * striscia(yd, re, yL, eL, 0.9, 5.5) * 1.6;
-        vec3 dP = vec3(uLampada.x, 2.75, uLampada.y) - vW;
-        sp += lin(vec3(1.0, 0.7, 0.36)) * striscia(yd, re, degrees(atan(dP.x, -dP.z)), degrees(atan(dP.y, length(dP.xz))), 2.5, 9.0) * uLampada.z * 1.6;
+        sp += lin(vec3(1.0, 0.7, 0.36)) * striscia(yd, re, vDirLP.z, vDirLP.w, 2.5, 9.0) * uLampada.z * 1.6;
         sp += lin(vec3(0.85, 0.85, 1.0)) * striscia(yd, re, uLampoDir.x, uLampoDir.y, 1.4, 10.0) * uLampoDir.z * 2.5;
         c += sp * F * bagnato * (1.0 - pozza);
         if (pozza > 0.02) {
@@ -1442,8 +1518,7 @@ function moloFaro(R, L, st, cielo) {
           float Fp = 0.03 + 0.97 * pow(1.0 - ndv, 4.0);
           c = mix(c, mix(alb * 0.35, sc, clamp(Fp * 1.6 + 0.12, 0.0, 1.0)), pozza);
         }
-        // lontano dal centro di lotta il molo sfuma un poco nella foschia
-        c = mix(c, texture2D(tCielo, uvCielo(atan(-v.x, v.z), -1.0)).rgb, smoothstep(35.0, 90.0, dist) * 0.5);
+        c = mix(c, vNebbia.rgb, vNebbia.a);
         c = mix(lin(vec3(0.16, 0.18, 0.2)), c, uPronto);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -1470,7 +1545,7 @@ function prisma(w, d, h) {
 function faroTorre(R, st) {
   const parti = [];
   const lathe = (pts, parte, seg = 8) => parti.push([piatta(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, PI / 8)), parte]);
-  lathe([[0, 1.6], [2.9, 1.6], [2.9, 4.25], [2.52, 4.45], [0, 4.45]], 5);                       // zoccolo di pietra
+  lathe([[0, -1.2], [3.05, -1.2], [2.9, 1.6], [2.9, 4.25], [2.52, 4.45], [0, 4.45]], 5);        // zoccolo di pietra (giù dentro lo scoglio)
   lathe([[2.42, 4.45], [2.26, 6.5], [2.06, 9.5], [1.88, 12.5], [1.72, 15.5], [1.64, 16.6]], 0);  // torre
   lathe([[1.64, 16.6], [2.62, 16.86], [2.64, 17.0], [1.3, 17.0]], 1);                          // ballatoio
   lathe([[1.3, 17.0], [1.3, 17.35]], 1);
@@ -1499,13 +1574,14 @@ function faroTorre(R, st) {
   fac(fc - 0.3, 1.86, 13.1, 0.3, 0.55, 0.25, 8);
   fac(fc + 0.1, 1.71, 15.6, 0.28, 0.5, 0.2, 7);
   // la casetta del guardiano, a destra della torre
-  const casa = new THREE.BoxGeometry(5.0, 3.8, 4.2); casa.translate(4.1, 4.2, 1.6); parti.push([casa, 4]);
+  const casa = new THREE.BoxGeometry(5.0, 5.6, 4.2); casa.translate(4.1, 3.3, 1.6); parti.push([casa, 4]);    // il fondo dentro lo scoglio
   const tetto = prisma(5.5, 4.7, 1.6); tetto.translate(4.1, 6.1, 1.6); parti.push([tetto, 3]);
-  const cam_ = new THREE.BoxGeometry(0.45, 1.2, 0.45); cam_.translate(5.6, 7.1, 1.0); parti.push([cam_, 4]);
+  const cam_ = new THREE.BoxGeometry(0.55, 1.7, 0.55); cam_.translate(5.6, 7.55, 1.0); parti.push([cam_, 4]);   // il comignolo spunta dal colmo
   const fin = new THREE.BoxGeometry(0.7, 0.9, 0.1); fin.translate(3.2, 4.6, 3.72); parti.push([fin, 8]);
   const fin2 = new THREE.BoxGeometry(0.7, 0.9, 0.1); fin2.translate(5.3, 4.6, 3.72); parti.push([fin2, 7]);
+  const porta = new THREE.BoxGeometry(0.85, 1.75, 0.1); porta.translate(4.25, 2.45, 3.72); parti.push([porta, 6]);
   const geo = unisci(R, parti);
-  geo.translate(FA.faro[0], 0, FA.faro[1]);
+  geo.translate(FA.faro[0], FA.alza, FA.faro[1]);
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
       tRumore: { value: texturaRumore() }, uPronto: { value: 1 }, uFlash: st.flash, uFascio: st.fascio,
@@ -1529,7 +1605,7 @@ function faroTorre(R, st) {
         vec3 n = normalize(vN);
         if (!gl_FrontFacing) n = -n;
         vec3 v = normalize(cameraPosition - vW);
-        vec3 q = vW - vec3(${FA.faro[0].toFixed(1)}, 0.0, ${FA.faro[1].toFixed(1)});
+        vec3 q = vW - vec3(${FA.faro[0].toFixed(1)}, ${FA.alza.toFixed(2)}, ${FA.faro[1].toFixed(1)});
         float p = vP;
         vec3 alb;
         if (p < 0.5) {
@@ -1539,7 +1615,11 @@ function faroTorre(R, st) {
         } else if (p < 1.5) alb = vec3(0.13, 0.14, 0.15);
         else if (p < 2.5) alb = vec3(1.0);
         else if (p < 3.5) alb = vec3(0.4, 0.12, 0.1);
-        else if (p < 4.5) alb = vec3(0.8, 0.8, 0.77) * (0.9 + 0.12 * fbmT(q.xy * 0.6));
+        else if (p < 4.5) {
+          // intonaco, con lo zoccolo di pietra in basso
+          alb = vec3(0.8, 0.8, 0.77) * (0.9 + 0.12 * fbmT(q.xy * 0.6));
+          if (q.y < 2.3) alb = vec3(0.42, 0.43, 0.44) * (0.8 + 0.3 * fbmT(q.xy * 1.7 + q.z));
+        }
         else if (p < 5.5) alb = vec3(0.4, 0.42, 0.44) * (0.85 + 0.25 * fbmT(vec2(atan(q.x, q.z) * 3.0, q.y * 1.5)));
         else if (p < 6.5) alb = vec3(0.2, 0.14, 0.11);
         else alb = vec3(0.07, 0.09, 0.11);
@@ -1570,36 +1650,184 @@ function faroTorre(R, st) {
 }
 
 // ---- Scogli: quello alto del faro e la scogliera oltre la fine del molo (dove le onde si rompono) ----
-// [x, z, cima sopra il mare, larghezza x, larghezza z, rotazione]
+// Ogni scoglio è una palla fitta (icosaedro suddiviso) gonfiata da bozzi larghi, tagliata da piani (pareti a scarpa sui
+// fianchi, falde storte in cima: niente sopra piatto né punte a piramide), poi resa ruvida da un rumore 3D a creste.
+// Sotto il pelo dell'acqua la parete scende dritta (nel cavo dell'onda non si scopre il fondo). Lo scoglio del faro ha
+// in cima un ripiano dove poggiano lo zoccolo e la casetta.
+// [x, z, cima sopra il mare, mezza larghezza x, mezza larghezza z, rotazione, dettaglio, seme]
 const SCOGLI = [
-  [-34, -62, 6.4, 9.5, 8.5, 0.3], [-27.5, -57.5, 3.2, 6.0, 5.5, 1.2], [-40.5, -56.5, 2.6, 6.5, 6.0, 2.1], [-31, -68, 4.0, 7.0, 6.5, 0.8],
-  [-18, -33, 2.0, 3.8, 3.4, 0.5], [-21.5, -36.5, 1.2, 2.6, 2.4, 2.4],
-  [14, -27, 2.6, 4.6, 4.2, 1.1], [22, -31, 3.8, 6.2, 5.6, 2.6], [29, -25, 2.2, 4.2, 3.8, 0.2], [34, -37, 4.6, 6.8, 6.2, 1.9],
-  [9.5, -33.5, 1.4, 3.2, 3.0, 2.9], [18.5, -38.5, 1.8, 3.5, 3.3, 0.7],
+  [-34, -62, 5.8, 10.0, 8.8, 0.3, 11, 4711],
+  [-25.8, -56.6, 3.0, 4.0, 3.4, 1.2, 6, 4723], [-42.0, -57.4, 2.6, 4.2, 3.6, 2.1, 6, 4729], [-29.5, -70.5, 4.6, 5.2, 4.4, 0.8, 6, 4733],
+  [-18.5, -34.0, 1.7, 2.4, 2.0, 0.5, 5, 4741],
+  [13.6, -27.5, 2.6, 3.0, 2.5, 1.1, 6, 4747], [21.5, -31.5, 4.2, 4.4, 3.6, 2.6, 7, 4751], [28.5, -26.5, 2.1, 2.8, 2.3, 0.2, 6, 4759],
+  [34.5, -37.5, 5.0, 5.2, 4.4, 1.9, 7, 4763], [9.0, -34.0, 1.4, 2.2, 1.9, 2.9, 5, 4769], [17.5, -39.5, 1.9, 2.6, 2.2, 0.7, 6, 4771],
 ];
-function scogliFaro(R) {
-  const geo = R(geometriaMasso(4711, 3, 0.62, 11));
-  geo.computeBoundingBox();
-  const alto = geo.boundingBox.max.y;
-  const colori = { ombra: '#10151c', luce: '#3a4552', bordo: '#7d8fa8', cielo: '#283343', rimbalzo: '#16232a', foschia: '#28323f', sopra: '#434d5b' };
-  const mat = materialeMasso(R, { sole: DIR_CHIAVE.toArray(), ...colori, foschiaDa: [25, 320], strati: 1.6, forzaSopra: 0.35 });
-  const m = new THREE.InstancedMesh(geo, mat, SCOGLI.length);
-  SCOGLI.forEach(([x, z, cima, sx, sz, ry], i) => {
-    const y0 = FA.mare - 1.2;
-    _q.setFromAxisAngle(SU, ry);
-    _m.compose(_p.set(x, y0, z), _q, _s.set(sx, (FA.mare + cima - y0) / alto, sz));
-    m.setMatrixAt(i, _m);
+const YW = 0.05;                                       // dove cade il pelo dell'acqua sulla palla di partenza
+function geometriaScoglio(seme, det) {
+  const g = KIT_DIPINTI.unisciVertici(new THREE.IcosahedronGeometry(1, det));
+  const p = g.attributes.position;
+  const rnd = casuale(seme);
+  const o1 = rnd() * 40, o2 = 50 + rnd() * 40, o3 = 100 + rnd() * 40, o4 = 150 + rnd() * 40;
+  const piani = [];
+  const nl = 7 + Math.floor(rnd() * 4), a0 = rnd() * PI * 2;
+  for (let k = 0; k < nl; k++) {                        // pareti: un poco a scarpa, tagli di profondità diverse
+    const a = a0 + (k / nl) * PI * 2 + (rnd() - 0.5) * 0.6;
+    piani.push([new THREE.Vector3(Math.cos(a), 0.08 + rnd() * 0.4, Math.sin(a)).normalize(), 0.6 + rnd() * 0.24]);
+  }
+  // in cima: una falda grande inclinata (un lato più alto dell'altro), tre falde ripide che smussano gli spigoli e uno
+  // spuntone verso il lato alto: niente sopra piatto, niente piramide
+  const aF = rnd() * PI * 2, incF = (18 + rnd() * 14) * GR;
+  piani.push([new THREE.Vector3(Math.sin(incF) * Math.cos(aF), Math.cos(incF), Math.sin(incF) * Math.sin(aF)), 0.5 + rnd() * 0.14]);
+  for (let k = 0; k < 3; k++) {
+    const a = aF + PI * (0.5 + k * 0.5) + (rnd() - 0.5) * 0.8, inc = (38 + rnd() * 22) * GR;
+    piani.push([new THREE.Vector3(Math.sin(inc) * Math.cos(a), Math.cos(inc), Math.sin(inc) * Math.sin(a)), 0.62 + rnd() * 0.2]);
+  }
+  const punte = Array.from({ length: 1 + Math.floor(rnd() * 2) }, (_, k) => {
+    const a = aF + PI + (rnd() - 0.5) * 1.4, inc = (20 + rnd() * 30 + k * 15) * GR;
+    return [new THREE.Vector3(Math.sin(inc) * Math.cos(a), Math.cos(inc), Math.sin(inc) * Math.sin(a)), 0.16 + rnd() * 0.2];
   });
+  const strati = 2.6 + rnd() * 1.0, fs = rnd() * 6;    // banchi di roccia quasi orizzontali: cornici sui fianchi
+  for (let i = 0; i < p.count; i++) {
+    _p.fromBufferAttribute(p, i);
+    if (_p.y < YW) { const f = Math.min(1.45, Math.sqrt(1 - YW * YW) / Math.sqrt(Math.max(1 - _p.y * _p.y, 0.22))); _p.x *= f; _p.z *= f; }
+    let k = 1 + 0.45 * (fbm3(_p.x * 1.15 + o1, _p.y * 1.15, _p.z * 1.15, 3) - 0.5);
+    for (const [d, a] of punte) k += a * Math.max(0, _p.dot(d)) ** 5;
+    _p.multiplyScalar(k);
+    for (let pass = 0; pass < 2; pass++) for (const [n, d] of piani) { const e = _p.dot(n) - d; if (e > 0) _p.addScaledVector(n, -e); }
+    // facce rotte: bozzi medi e grana; i banchi spingono fuori a gradini sui fianchi
+    const r1 = fbm3(_p.x * 2.3 + o2, _p.y * 2.3, _p.z * 2.3, 3);
+    const r2 = 1 - Math.abs(2 * fbm3(_p.x * 4.6 + o3, _p.y * 4.6, _p.z * 4.6, 2) - 1);
+    const sy = _p.y * strati + fs + 1.2 * fbm3(_p.x * 1.6 + o4, 0.3, _p.z * 1.6, 2);
+    const lato = Math.hypot(_p.x, _p.z) / Math.max(_p.length(), 1e-6);
+    const banco = (ss(0.0, 0.8, sy - Math.floor(sy)) - 0.5) * 0.07 * lato * ss(-0.1, 0.25, _p.y);
+    _p.multiplyScalar(1 + 0.17 * (r1 - 0.5) + 0.05 * r2 + banco);
+    p.setXYZ(i, _p.x, _p.y, _p.z);
+  }
+  return g;
+}
+function scogliFaro(R, st) {
+  const pos = [], par = [], idx = [];
+  SCOGLI.forEach(([x, z, cima, sx, sz, ry, det, seme], i) => {
+    const g = geometriaScoglio(seme, det);
+    g.computeBoundingBox();
+    // sotto l'acqua la parete scende dritta per 3 m e basta (più giù non si vede, e si disegnerebbe per niente)
+    const ky = cima / (g.boundingBox.max.y - YW), kg = 3.2 / (1 + YW);
+    const p = g.attributes.position, c = Math.cos(ry), s = Math.sin(ry);
+    for (let k = 0; k < p.count; k++) {
+      const lx = p.getX(k) * sx, lz = p.getZ(k) * sz, yy = p.getY(k) - YW;
+      const X = x + lx * c + lz * s, Z = z - lx * s + lz * c;
+      let Y = FA.mare + yy * (yy > 0 ? ky : kg);
+      if (i === 0) {
+        // il ripiano: sotto lo zoccolo e la casetta (alzato un poco e poi spianato); attorno spuntoni più alti
+        const fx = X - FA.faro[0], fz = Z - FA.faro[1];
+        const d = Math.min(Math.hypot(fx, fz) - 3.3, Math.max(1.2 - fx, fx - 7.0, -0.9 - fz, fz - 4.1));
+        Y += 1.6 * ss(4.5, 0.0, d) * clamp((Y - FA.mare) / 3, 0, 1);
+        Y = Math.min(Y, 1.55 + FA.alza + 1.4 * ss(0.8, 6.0, d) * (0.5 + 0.8 * rum3(fx * 0.45 + 3.3, 0.5, fz * 0.45)));
+      }
+      p.setXYZ(k, X, Y, Z);
+    }
+    const b = pos.length / 3;
+    for (let k = 0; k < p.array.length; k++) pos.push(p.array[k]);
+    for (let k = 0; k < p.count; k++) par.push(i === 0 ? 0 : 1);
+    for (let k = 0; k < g.index.count; k++) idx.push(b + g.index.getX(k));
+    g.dispose();
+  });
+  const geo = R(new THREE.BufferGeometry());
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('aParte', new THREE.Float32BufferAttribute(par, 1));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: {
+      tRumore: { value: texturaRumore() }, uFlash: st.flash, uOnde: st.onde, uFasi: st.fasi,
+      uChiave: { value: DIR_CHIAVE }, uLuna: { value: DIR_LUNA }, uLanterna: { value: LANTERNA },
+    },
+    vertexShader: /* glsl */`
+      attribute float aParte;
+      varying vec3 vW, vN; varying float vP;
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vP = aParte;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uFlash;
+      uniform vec3 uChiave, uLuna, uLanterna;
+      ${GLSL_ONDE}
+      varying vec3 vW, vN; varying float vP;
+      ${GLSL_FBM_T}
+      ${GLSL_LIN}
+      // rumore proiettato sui tre piani, pesato con la normale (niente strisce sulle pareti ripide); r, g, b sono tre
+      // rumori diversi della stessa lettura
+      vec3 tri3(vec3 p, vec3 w, float s) {
+        return texture2D(tRumore, p.zy * (s * 0.125)).rgb * w.x + texture2D(tRumore, (p.xz * s + 1.7) * 0.125).rgb * w.y
+             + texture2D(tRumore, (p.xy * s + 3.1) * 0.125).rgb * w.z;
+      }
+      // rilievo da una quota (derivate dello schermo)
+      vec3 rilievo(vec3 p, vec3 n, float h) {
+        vec3 dpx = dFdx(p), dpy = dFdy(p);
+        vec3 r1 = cross(dpy, n), r2 = cross(n, dpx);
+        float det = dot(dpx, r1);
+        vec3 gr = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+        return normalize(abs(det) * n - gr);
+      }
+      void main() {
+        vec3 n0 = normalize(vN);
+        vec3 v = normalize(cameraPosition - vW);
+        float dist = length(vW - cameraPosition);
+        vec3 w = pow(abs(n0), vec3(4.0)); w /= (w.x + w.y + w.z);
+        vec3 A = tri3(vW, w, 0.28), B = tri3(vW, w, 0.9);
+        float m1 = A.r, cr = A.g, m2 = B.g;
+        float vicino = 1.0 - smoothstep(35.0, 110.0, dist);
+        vec3 n = rilievo(vW, n0, (A.b * 0.8 + B.r * 0.6 + m2 * 0.2) * vicino);
+        float hO = 0.0;
+        for (int i = 0; i < 3; i++) { vec4 o = uOnde[i]; hO += o.w * sin(o.z * dot(o.xy, vW.xz) - uFasi[i]); }
+        float sopraM = vW.y - ${FA.mare.toFixed(2)};
+        float sopra = sopraM - hO;
+        // granito grigio caldo a macchie, crepe scure (dove il rumore passa per la metà), licheni gialli all'asciutto
+        // sulle facce che guardano in su
+        vec3 alb = mix(lin(vec3(0.21, 0.2, 0.19)), lin(vec3(0.46, 0.45, 0.42)), smoothstep(0.3, 0.78, m1));
+        alb *= 0.78 + 0.44 * m2;
+        alb *= 1.0 - 0.6 * smoothstep(0.045, 0.0, abs(cr - 0.5)) * (1.0 - smoothstep(30.0, 90.0, dist));
+        alb = mix(alb, lin(vec3(0.52, 0.47, 0.3)), smoothstep(0.6, 0.72, B.b) * smoothstep(2.0, 3.2, sopraM) * smoothstep(0.3, 0.8, n.y) * 0.55);
+        // il mare: bagnato più scuro in basso, alghe nere al pelo dell'acqua
+        float bag = smoothstep(2.6, 0.7, sopraM + (m1 - 0.5) * 0.8);
+        alb *= 1.0 - 0.45 * bag;
+        alb = mix(alb, lin(vec3(0.05, 0.065, 0.05)), smoothstep(1.3, 0.35, sopraM + (m1 - 0.5) * 1.0) * 0.8);
+        // luce: la chiave fredda di scena e il riempimento del cielo
+        float nk = dot(n, uChiave);
+        vec3 c = alb * (lin(vec3(0.74, 0.79, 0.92)) * smoothstep(-0.25, 0.9, nk) + lin(vec3(0.24, 0.28, 0.36)) * (0.6 + 0.4 * n.y));
+        // dove è bagnato: un poco di cielo nelle facce e qualche scintilla della luna; controluce solo sui fianchi
+        vec3 r = reflect(-v, n);
+        float q1 = 1.0 - max(dot(n, v), 0.0), q2 = q1 * q1;
+        float F = 0.04 + 0.96 * q2 * q2 * q1;
+        c += lin(vec3(0.2, 0.25, 0.34)) * F * (0.15 + 0.6 * bag);
+        c += lin(vec3(0.85, 0.9, 1.0)) * pow(max(dot(r, uLuna), 0.0), 80.0) * 1.2 * bag * smoothstep(0.5, 0.72, m2);
+        float rim = pow(1.0 - max(dot(n0, v), 0.0), 3.0) * smoothstep(-0.2, 0.5, dot(n0, uLuna)) * (1.0 - smoothstep(0.5, 0.9, n0.y));
+        c += lin(vec3(0.42, 0.5, 0.68)) * rim * 0.5;
+        // la lanterna del faro accende un poco la cima del suo scoglio
+        vec3 dL = uLanterna - vW;
+        float dl = length(dL);
+        c += alb * lin(vec3(1.0, 0.74, 0.42)) * max(dot(n, dL / dl), 0.0) * 2.6 / (1.0 + dl * dl * 0.004) * step(vP, 0.5);
+        // l'onda che sbatte: l'acqua sale sulla roccia subito dopo la cresta, poi scende a rivoli bianchi
+        vec4 o0 = uOnde[0];
+        float s0 = mod(1.5707963 - (o0.z * dot(o0.xy, vW.xz) - uFasi[0]), 6.2831853) / sqrt(9.81 * o0.z);
+        float corsa = 1.3 * smoothstep(0.0, 0.3, s0) * exp(-s0 / 0.8);
+        float rn = tri3(vW * vec3(1.0, 0.22, 1.0) + vec3(0.0, s0 * 0.3, 0.0), w, 1.4).g;
+        float sch = smoothstep(0.12, -0.08, sopra - corsa) * smoothstep(0.15, 0.5, corsa) * smoothstep(0.4, 0.62, rn * 0.7 + B.b * 0.3) * 0.9;  // l'acqua che sale
+        sch += smoothstep(0.8, 0.9, rn) * smoothstep(0.45, 0.7, B.b) * smoothstep(1.5, 0.2, sopra) * exp(-s0 / 1.6) * 0.45;  // rivoli che scendono
+        sch *= step(-0.05, sopra);
+        c = mix(c, lin(vec3(0.68, 0.76, 0.82)) * (0.85 + 0.3 * smoothstep(0.0, 1.0, n.y)), clamp(sch, 0.0, 1.0) * 0.85);
+        c *= 1.0 + uFlash * 1.6;
+        c = mix(c, lin(vec3(0.16, 0.2, 0.25)) * (1.0 + uFlash), smoothstep(30.0, 330.0, dist) * 0.8);
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    fog: false, extensions: { derivatives: true },
+  }));
+  const m = new THREE.Mesh(geo, mat);
   m.name = 'scogli'; m.renderOrder = -1100; m.frustumCulled = false;
-  const base = Object.fromEntries(Object.keys(colori).map((k) => [k, new THREE.Color(colori[k])]));
-  const U = mat.uniforms;
-  m.userData.lampo = (f) => {
-    U.uLuce.value.copy(base.luce).multiplyScalar(1 + f * 1.6);
-    U.uCielo.value.copy(base.cielo).multiplyScalar(1 + f * 2.0);
-    U.uOmbra.value.copy(base.ombra).multiplyScalar(1 + f * 1.2);
-    U.uSopra.value.copy(base.sopra).multiplyScalar(1 + f * 1.8);
-    U.uFoschia.value.copy(base.foschia).multiplyScalar(1 + f * 1.0);
-  };
   return m;
 }
 
@@ -1607,7 +1835,7 @@ function scogliFaro(R) {
 // pioggia (strisce che scendono), e spariscono quando puntano verso di noi: lì c'è il bagliore ----
 const FASCIO_P = 16;
 function fascioFaro(R, st) {
-  const LEN = 170, RAD = 8.5, seg = 28, nl = 12;
+  const LEN = 135, RAD = 5.2, seg = 28, nl = 14;
   const pos = [], s = [], idx = [];
   for (const verso of [1, -1]) {
     const b = pos.length / 3;
@@ -1652,11 +1880,12 @@ function fascioFaro(R, st) {
       void main() {
         vec3 v = normalize(cameraPosition - vW);
         float edge = abs(dot(normalize(vN), v));
-        float a = pow(edge, 2.6) * pow(1.0 - vS, 2.2) * smoothstep(0.0, 0.04, vS);
-        float pi = fbmT(vec2(vL.x * 0.05 + vL.z * 0.3, vW.y * 0.09 + uCade));
-        float nebbia = fbmT2(vec2(vL.x * 0.012, vL.y * 0.05 + vL.z * 0.05) + uCade * 0.02);
-        a *= (0.55 + 0.45 * smoothstep(0.35, 0.75, pi)) * (0.6 + 0.6 * nebbia);
-        gl_FragColor = vec4(lin(vec3(1.0, 0.9, 0.68)) * a * 0.075 * (1.0 + uFlash * 0.3), 1.0);
+        // più denso vicino alla lanterna, poi si apre e si spegne; raggi lunghi (la luce passa tra le gocce a fasci)
+        float a = pow(edge, 2.2) * (pow(1.0 - vS, 1.7) + 1.6 * exp(-vS * 14.0)) * smoothstep(0.0, 0.03, vS);
+        float raggi = fbmT(vec2(atan(vL.y, vL.z) * 1.6, abs(vL.x) * 0.008 + uCade * 0.03));
+        float pi = fbmT2(vec2(vL.x * 0.05 + vL.z * 0.3, vW.y * 0.09 + uCade));
+        a *= (0.45 + 0.75 * smoothstep(0.3, 0.75, raggi)) * (0.7 + 0.3 * smoothstep(0.35, 0.75, pi));
+        gl_FragColor = vec4(lin(vec3(1.0, 0.95, 0.84)) * a * 0.085 * (1.0 + uFlash * 0.3), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -1674,7 +1903,7 @@ function bagliori(R, st) {
     [LANTERNA.x, LANTERNA.y, LANTERNA.z, 10, 10, 0],
     [LANTERNA.x, LANTERNA.y, LANTERNA.z, 42, 2.2, 1],
     [GANCIO.x, GANCIO.y - 0.45, GANCIO.z, 1.9, 1.9, 2],
-    [FA.faro[0] + 3.2, 4.6, FA.faro[1] + 3.8, 2.2, 2.2, 3],
+    [FA.faro[0] + 3.2, 4.6 + FA.alza, FA.faro[1] + 3.8, 2.2, 2.2, 3],
     [Math.sin(9.4 * GR) * 214, 1.2, ZC - Math.cos(9.4 * GR) * 214, 7, 7, 4],
   ];
   const n = lista.length;
@@ -1747,9 +1976,10 @@ function bagliori(R, st) {
 const EMETTITORI = [
   [-16.4, -6.0, 1.0, 1], [-11.6, -7.0, 0.9, 1], [-6.6, -7.0, 0.7, 1], [-1.4, -7.0, 0.45, 1], [3.8, -7.0, 0.5, 1],
   [8.8, -7.0, 0.8, 1], [13.0, -7.0, 0.95, 1], [16.4, -6.0, 1.0, 1],
-  [22, -37.5, 1.0, 1.5], [34, -44, 1.0, 1.7], [14, -31.5, 0.9, 1.3], [29, -29.5, 0.85, 1.2], [-34, -71.5, 1.0, 1.9], [-18, -37, 0.8, 1.1],
+  [21.5, -35.6, 1.0, 1.5], [34.5, -42.4, 1.0, 1.7], [13.6, -30.4, 0.9, 1.3], [28.5, -29.2, 0.85, 1.2], [-36.5, -71.0, 1.0, 1.9],
+  [-42.0, -61.2, 0.9, 1.3], [-18.5, -36.4, 0.8, 1.1],
 ];
-const GOCCE_SPRUZZO = 26;
+const SBUFFI = 16, GOCCE_SPRUZZO = 20;
 function statoSpruzzi(t, out) {
   const o = ONDE[0], o2 = ONDE[1];
   EMETTITORI.forEach(([x, z, fe], e) => {
@@ -1759,17 +1989,17 @@ function statoSpruzzi(t, out) {
     const tau = (giri - n) * 2 * PI / o.w;
     const th2 = o2.k * (o2.dx * x + o2.dz * z) - o2.w * (t - tau);
     const f = (0.5 + 0.5 * Math.cos(th2)) * (0.7 + 0.6 * hash(n * 3.71 + e * 11.3)) * fe;
-    out[e].set(tau, Math.min(1, f), hash(n * 1.93 + e * 5.1) < 0.5 ? 0 : 1, hash(n * 0.77 + e * 2.9));
+    out[e].set(tau, Math.min(1, f), hash(n * 1.93 + e * 5.1), hash(n * 0.77 + e * 2.9));
   });
 }
 function spruzziFaro(R, L, st) {
-  const nE = EMETTITORI.length, n = nE * (1 + GOCCE_SPRUZZO);
+  const nE = EMETTITORI.length, per = SBUFFI + GOCCE_SPRUZZO, n = nE * per;
   const rnd = casuale(9123);
   const d1 = new Float32Array(n * 4), d2 = new Float32Array(n * 4);
   let k = 0;
   for (let e = 0; e < nE; e++) {
-    for (let j = 0; j <= GOCCE_SPRUZZO; j++, k++) {
-      d1.set([e, j === 0 ? 0 : 1, rnd(), rnd()], k * 4);
+    for (let j = 0; j < per; j++, k++) {
+      d1.set([e, j < SBUFFI ? 0 : 1, rnd(), rnd()], k * 4);
       d2.set([rnd(), rnd(), rnd(), rnd()], k * 4);
     }
   }
@@ -1777,60 +2007,68 @@ function spruzziFaro(R, L, st) {
   const emit = EMETTITORI.map(([x, z, , sc]) => new THREE.Vector4(x, z, sc, 0));
   const stato = EMETTITORI.map(() => new THREE.Vector4(9, 0, 0, 0));
   const mat = R(new THREE.ShaderMaterial({
-    uniforms: { tSpruzzo: { value: L.tex('faro_spruzzo.webp') }, uEmit: { value: emit }, uStato: { value: stato }, uFlash: st.flash, uPronto: L.pronto },
+    uniforms: { tSpruzzo: { value: L.tex('faro_spruzzo.webp', { anisotropia: 1 }) }, uEmit: { value: emit }, uStato: { value: stato }, uFlash: st.flash, uPronto: L.pronto },
     vertexShader: /* glsl */`
       attribute vec4 aDati, aDati2;
       uniform vec4 uEmit[${nE}], uStato[${nE}];
-      varying vec2 vUv; varying float vA, vTipo, vTau, vCella;
+      varying vec2 vUv; varying float vA, vTipo, vEta, vCella;
       void main() {
         int e = int(aDati.x + 0.5);
         vec4 em = uEmit[0], s = uStato[0];
         for (int i = 0; i < ${nE}; i++) if (i == e) { em = uEmit[i]; s = uStato[i]; }
         float tau = s.x, f = s.y;
-        vec3 base = vec3(em.x, ${(FA.mare + 1.0).toFixed(2)}, em.y);
-        float H = (2.0 + 3.8 * f) * em.z;
+        vec3 base = vec3(em.x, ${(FA.mare + 0.7).toFixed(2)}, em.y);
+        vec3 tc = cameraPosition - base; tc.y = 0.0; tc = normalize(tc);
+        vec3 dx = vec3(tc.z, 0.0, -tc.x);
+        base += tc * 0.9;
         vec4 mv;
-        vTau = tau; vTipo = aDati.y; vUv = uv; vCella = s.z;
+        vUv = uv; vTipo = aDati.y;
         if (aDati.y < 0.5) {
-          float cresce = 1.0 - exp(-tau / 0.17);
-          float cade = max(tau - 0.8, 0.0);
-          float h = H * (0.2 + 0.8 * cresce);
-          vec3 c = base - vec3(0.0, 1.6 * cade * cade, 0.0);
-          vec3 tc = cameraPosition - c; tc.y = 0.0; tc = normalize(tc);
-          vec3 dx = vec3(tc.z, 0.0, -tc.x);
-          float larg = h * (0.48 + 0.18 * smoothstep(0.2, 1.4, tau));
-          vec3 p = c + dx * position.x * larg + vec3(0.0, (position.y + 0.5) * h, 0.0) + tc * 0.6;
+          // sbuffo: parte un poco dopo l'urto, vola a ventaglio frenato dall'aria, il vento lo porta, si gonfia e si sfa
+          float a = tau - aDati.z * aDati.z * 0.5;
+          float ang = (aDati.w - 0.5) * 1.45;
+          float vel = (3.2 + 6.5 * aDati2.x) * sqrt(f) * sqrt(em.z) * (1.0 - 0.3 * abs(aDati.w - 0.5) * 2.0);
+          vec3 v0 = dx * sin(ang) * vel + vec3(0.0, cos(ang) * vel, 0.0) + tc * (aDati2.y - 0.5) * 2.5;
+          float fr = (1.0 - exp(-1.5 * max(a, 0.0))) / 1.5;
+          vec3 p = base + v0 * fr + vec3(1.3 * a, -2.2 * a * a, 0.0);
+          float sz = (0.6 + 0.9 * aDati2.z) * em.z * (0.35 + 1.05 * (1.0 - exp(-max(a, 0.0) / 0.5))) * (0.75 + 0.5 * f);
           mv = viewMatrix * vec4(p, 1.0);
-          vA = step(0.28, f) * smoothstep(2.7, 1.3, tau) * smoothstep(0.0, 0.06, tau) * (0.7 + 0.3 * f);
+          mv.xy += position.xy * sz * 2.0;
+          vA = step(0.28, f) * step(0.0, a) * smoothstep(0.0, 0.07, a) * (1.0 - smoothstep(1.1, 2.5, a)) * (0.7 + 0.3 * f);
+          vEta = a;
+          vCella = floor(fract(aDati2.w + s.z) * 3.999);
         } else {
           float td = tau - aDati.z * 0.3;
-          vec3 v0 = vec3((aDati.w - 0.5) * 6.0, (4.5 + 6.5 * aDati2.x) * sqrt(f) * sqrt(em.z), em.z > 1.05 ? (aDati2.y - 0.5) * 3.0 : 1.0 + 3.5 * aDati2.y);
-          vec3 p0 = base + vec3((aDati2.z - 0.5) * 2.2 * em.z, H * 0.25, 0.0);
+          vec3 v0 = dx * (aDati.w - 0.5) * 6.0 + vec3(0.0, (4.5 + 6.5 * aDati2.x) * sqrt(f) * sqrt(em.z), 0.0)
+            + tc * (em.z > 1.05 ? (aDati2.y - 0.5) * 3.0 : 1.0 + 3.5 * aDati2.y);
+          vec3 p0 = base + dx * (aDati2.z - 0.5) * 2.2 * em.z + vec3(0.0, 1.0, 0.0);
           vec3 p = p0 + v0 * td + vec3(0.0, -4.9 * td * td, 0.0);
           vec3 vel = v0 + vec3(0.0, -9.8 * td, 0.0);
           mv = viewMatrix * vec4(p, 1.0);
           vec3 vv = (viewMatrix * vec4(vel, 0.0)).xyz;
           vec2 dir = normalize(vv.xy + vec2(0.0, 1e-4));
-          float sz = (0.045 + 0.06 * aDati2.w) * (0.8 + 0.4 * em.z);
-          float lung = 1.0 + length(vv.xy) * 0.06;
+          float sz = (0.035 + 0.05 * aDati2.w) * (0.8 + 0.4 * em.z);
+          float lung = 1.0 + length(vv.xy) * 0.05;
           mv.xy += dir * position.y * sz * lung * 2.0 + vec2(-dir.y, dir.x) * position.x * sz;
           vA = step(0.28, f) * step(0.0, td) * smoothstep(2.3, 1.5, td) * step(${(FA.mare - 0.6).toFixed(2)}, p.y);
+          vEta = td; vCella = 0.0;
         }
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D tSpruzzo;
       uniform float uFlash, uPronto;
-      varying vec2 vUv; varying float vA, vTipo, vTau, vCella;
+      varying vec2 vUv; varying float vA, vTipo, vEta, vCella;
       ${GLSL_LIN}
       void main() {
         float a;
         vec3 col;
         if (vTipo < 0.5) {
-          vec4 t = texture2D(tSpruzzo, vec2(vCella * 0.5 + vUv.x * 0.5, vUv.y), vTau * 1.6);
-          float soglia = smoothstep(0.6, 2.4, vTau) * 0.8;
-          a = smoothstep(soglia, soglia + 0.3, t.a) * vA;
-          col = t.rgb * lin(vec3(0.62, 0.68, 0.76)) * 1.6;
+          vec2 cel = vec2(mod(vCella, 2.0), floor(vCella / 2.0)) * 0.5;
+          vec4 t = texture2D(tSpruzzo, cel + vUv * 0.5, vEta * 0.8);
+          float er = smoothstep(0.3, 2.3, vEta) * 0.8;
+          a = smoothstep(er, er + 0.3, t.a) * vA;
+          col = t.rgb * lin(vec3(0.78, 0.83, 0.9)) * 1.25;
         } else {
           float d = length(vUv - 0.5) * 2.0;
           a = (1.0 - smoothstep(0.25, 1.0, d)) * vA * 0.85;
@@ -1986,7 +2224,7 @@ const tubo = (punti, raggio, seg, rad = 6, chiuso = false) => {
 };
 function bitta(seme) {
   const prof = [[0, 0], [0.34, 0], [0.35, 0.05], [0.29, 0.09], [0.26, 0.2], [0.24, 0.4], [0.26, 0.48], [0.34, 0.55], [0.37, 0.59], [0.35, 0.63], [0.27, 0.67], [0.12, 0.7], [0, 0.705]];
-  const g = KIT_DIPINTI.unisciVertici(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 18));
+  const g = KIT_DIPINTI.unisciVertici(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 18).toNonIndexed());
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {                 // la ghisa vecchia non è mai tornita perfetta: ammaccature
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -2078,7 +2316,7 @@ function giriBitta(b, da, giri, quota = 0.33) {
 function lampione(parti) {
   const [lx, , lz] = FA.lampione;
   const prof = [[0, 0], [0.3, 0], [0.3, 0.12], [0.24, 0.16], [0.22, 0.3], [0.16, 0.36], [0.14, 0.5], [0.1, 0.62], [0.085, 2.66], [0.11, 2.74], [0.11, 2.82], [0.085, 2.86], [0.07, 3.16], [0.095, 3.22], [0.045, 3.36], [0.012, 3.5], [0, 3.52]];
-  const palo = KIT_DIPINTI.unisciVertici(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 10));
+  const palo = KIT_DIPINTI.unisciVertici(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 10).toNonIndexed());
   palo.computeVertexNormals();
   palo.translate(lx, 0, lz);
   parti.push([palo, 4]);
@@ -2270,8 +2508,7 @@ function costruisciFaro(R) {
   gruppo.add(mareFaro(R, L, st, cielo));
   gruppo.add(moloFaro(R, L, st, cielo));
   gruppo.add(faroTorre(R, st));
-  const scogli = scogliFaro(R);
-  gruppo.add(scogli);
+  gruppo.add(scogliFaro(R, st));
   gruppo.add(fascioFaro(R, st));
   const bag = bagliori(R, st);
   gruppo.add(bag);
@@ -2288,15 +2525,14 @@ function costruisciFaro(R) {
 
   // pioggia obliqua: l'inclinazione segue le raffiche
   const pioggia = creaParticelle(R, {
-    n: 1100, seme: 7711, tempo, nome: 'pioggia', min: [-26, -2.5, -32], taglia: [52, 22, 36], dim: [0.011, 0.02], allunga: 26,
-    vento: [0.3, -1, 0], colore: '#b4c6d8', colore2: '#8a9db2', opacita: 0.5, ordine: 3,
+    n: 1500, seme: 7711, tempo, nome: 'pioggia', min: [-26, -2.5, -32], taglia: [52, 22, 36], dim: [0.013, 0.024], allunga: 28,
+    vento: [0.3, -1, 0], colore: '#c2d2e2', colore2: '#93a6ba', opacita: 0.85, ordine: 3,
   });
   gruppo.add(pioggia);
 
   aggiornamenti.push((dt, t) => {
     fulmine.userData.aggiorna(t, st);
     const f = st.flash.value;
-    scogli.userData.lampo(f);
     luna.intensity = 1.45 * (1 + f * 1.1);
     contro.intensity = 0.95 * (1 + f * 1.6);
     emisfero.intensity = 1.05 * (1 + f * 1.3);

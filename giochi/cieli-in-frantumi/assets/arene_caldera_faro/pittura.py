@@ -763,6 +763,29 @@ def _tessera(T, celle, seme):
     return np.clip(0.5 + (t - t.mean()) / (t.std() + 1e-6) * 0.2, 0, 1).astype(np.float32)
 
 
+def batuffoli(X, Z, cella, seme):
+    """batuffoli morbidi: una gaussiana per cella (posto, grandezza e peso a caso), sommate sulle 9 celle vicine.
+    Dà una densità liscia a cavolfiore, senza spigoli tra una cella e l'altra."""
+    rng = np.random.default_rng(seme)
+    gx0, gz0 = int(math.floor(X.min() / cella)) - 2, int(math.floor(Z.min() / cella)) - 2
+    nx, nz = int(math.ceil(X.max() / cella)) - gx0 + 3, int(math.ceil(Z.max() / cella)) - gz0 + 3
+    px = rng.random((nz, nx)) * 0.9 + 0.05
+    pz = rng.random((nz, nx)) * 0.9 + 0.05
+    pr = rng.random((nz, nx))
+    pw = rng.random((nz, nx))
+    ci = np.floor(X / cella).astype(np.int32) - gx0
+    cj = np.floor(Z / cella).astype(np.int32) - gz0
+    d = np.zeros(X.shape, F)
+    for dj in (-1, 0, 1):
+        for di in (-1, 0, 1):
+            ii, jj = ci + di, cj + dj
+            qx = (ii + gx0 + px[jj, ii]) * cella
+            qz = (jj + gz0 + pz[jj, ii]) * cella
+            sg = cella * (0.32 + 0.2 * pr[jj, ii])
+            d += ((0.55 + 0.45 * pw[jj, ii]) * np.exp(-((X - qx) ** 2 + (Z - qz) ** 2) / (2 * sg ** 2))).astype(F)
+    return d
+
+
 def fa_nubi(W=2048, H=512):
     """il banco della tempesta visto da sotto, in prospettiva vera: il ventre delle nuvole è una superficie a quota HC
     sopra il mare, gonfia di bozzi; per ogni pixel (yaw, elevazione) si trova il punto del ventre e lo si dipinge.
@@ -783,62 +806,58 @@ def fa_nubi(W=2048, H=512):
     yr = np.radians(Y).astype(np.float64)
     PX, PZ = Dd * np.sin(yr), -Dd * np.cos(yr)
     impr = np.maximum(HC / np.sin(er) ** 2 * math.radians(1 / pxy), Dd * math.radians(1 / pxx))
+    # il ventre a cavolfiore: batuffoli grandi con sopra i medi e i piccoli; le ottave più piccole dell'impronta del
+    # pixel tornano alla media (niente rumore che frigge vicino all'orizzonte)
+    alt = np.zeros(Y.shape, F)
+    for k, (cella, amp, seme) in enumerate([(1000.0, 1.0, 1751), (420.0, 0.55, 1752), (170.0, 0.3, 1753)]):
+        b = batuffoli(PX, PZ, cella, seme)
+        w = (1 - ss(0.2 * cella, 0.6 * cella, impr))
+        alt += (amp * (0.45 + (b - 0.45) * w)).astype(F)
     T = 512
-    ott = [(5200.0, 1.0), (2600.0, 0.62), (1300.0, 0.42), (650.0, 0.28), (325.0, 0.18), (160.0, 0.12)]
-    tess = [_tessera(T, 16, 1700 + i) for i in range(len(ott))]
+    tess = [_tessera(T, 16, 1700 + i) for i in range(4)]
 
-    def fbm(dx=0.0, dz=0.0, seme=0, da=0):
-        s_ = np.zeros(Y.shape, np.float64)
-        tot = 0.0
-        for i in range(da, len(ott)):
-            c_, a_ = ott[i]
-            Tm = 16 * c_
-            u = (np.mod((PX + dx) / Tm + i * 0.37 + seme * 0.19, 1.0) * T).astype(np.float32)
-            v = (np.mod((PZ + dz) / Tm + i * 0.61 + seme * 0.43, 1.0) * T).astype(np.float32)
-            n = cv2.remap(tess[(i + seme) % len(tess)], u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
-            w = 1 - ss(0.25 * c_, 0.8 * c_, impr)
-            s_ += a_ * (0.5 + (n - 0.5) * w)
-            tot += a_
-        return (s_ / tot).astype(F)
+    def liscio(c_, i):
+        Tm = 16 * c_
+        u = (np.mod(PX / Tm + i * 0.37, 1.0) * T).astype(np.float32)
+        v = (np.mod(PZ / Tm + i * 0.61, 1.0) * T).astype(np.float32)
+        n = cv2.remap(tess[i], u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        return (0.5 + (n - 0.5) * (1 - ss(0.25 * c_, 0.8 * c_, impr))).astype(F)
 
-    n0 = fbm()
-    grande = fbm(seme=3, da=0) * 0.5 + fbm(seme=5, da=1) * 0.5        # masse grandi chiare e scure
-    # lo squarcio: ellisse sul ventre (lungo la vista è più profonda), sfrangiata
+    grande = liscio(6000.0, 0) * 0.6 + liscio(2800.0, 1) * 0.4      # masse grandi chiare e scure
+    # lo squarcio: ellisse sul ventre (lungo la vista è più profonda); il bordo lo fanno i batuffoli stessi
     Dg = HC / math.tan(math.radians(10.2))
     ux, uz = math.sin(math.radians(ym)), -math.cos(math.radians(ym))
     gx, gz = Dg * ux, Dg * uz
     qa = (PX - gx) * ux + (PZ - gz) * uz
     qb = -(PX - gx) * uz + (PZ - gz) * ux
-    rag = fbm(dx=7777.0, dz=3333.0, seme=2, da=2)
-    r = np.sqrt((qb / 640.0) ** 2 + (qa / 1000.0) ** 2) + (rag - 0.5) * 1.1
-    buco = ss(1.02, 0.74, r)
-    dens = n0 + 0.2 + (grande - 0.5) * 0.25 - buco * 0.8
-    cop = ss(0.43, 0.6, dens)                                       # copertura (dove è sottile si vede il fondo)
-    spesso = ss(0.55, 0.95, dens)
-    # normale del ventre (punta in giù): i bozzi pendono dove la nuvola è più spessa
-    dlt = np.maximum(90.0, impr * 1.5)
-    nx_ = (fbm(dx=dlt) - n0) / dlt * (-480.0)
-    nz_ = (fbm(dz=dlt) - n0) / dlt * (-480.0)
-    ln = np.sqrt(nx_ ** 2 + 1 + nz_ ** 2)
-    nx_, ny_, nz_ = nx_ / ln, -1 / ln, nz_ / ln
-    # luce che sale dal mare acceso sotto il buco: i fianchi dei bozzi rivolti al buco si schiariscono
-    lx, ly, lz = gx - PX, -HC * 1.2 * np.ones_like(PX), gz - PZ
-    ll = np.sqrt(lx ** 2 + ly ** 2 + lz ** 2)
-    lam = np.clip((nx_ * lx + ny_ * ly + nz_ * lz) / ll, 0, 1).astype(F)
-    dg = np.sqrt((PX - gx) ** 2 + (PZ - gz) ** 2)
-    vic = np.exp(-dg / 2300.0).astype(F)
-    # vicinanza angolare alla luna (gradi)
+    r = np.sqrt((qb / 650.0) ** 2 + (qa / 1050.0) ** 2) + (liscio(700.0, 2) - 0.5) * 0.8
+    buco = ss(1.35, 0.5, r)
+    dens = 0.08 + alt * 0.62 + (grande - 0.5) * 0.3 - buco * 0.9
+    cop = ss(0.38, 0.62, dens)                                      # copertura
+    # luce: verso la luna (in pixel della texture), i batuffoli si accendono dalla parte dello squarcio
     dang = np.sqrt(((Y - ym) * np.cos(np.radians(E))) ** 2 + (E - em) ** 2)
     pm = np.exp(-(dang / 13.0) ** 2).astype(F)
-    rgb = mix(tinta(E, colore('#161d29')), tinta(E, colore('#0b0f16')), spesso * 0.85)
-    rgb = mix(rgb, tinta(E, colore('#121822')), ss(0.45, 0.25, grande) * 0.6)          # masse più cupe
-    rgb = mix(rgb, tinta(E, colore('#242e3e')), ss(0.2, 0.9, lam) * (0.35 + 0.4 * ss(0.5, 0.75, grande)))
-    rgb = mix(rgb, tinta(E, colore('#4c5b75')), np.clip(ss(0.25, 1.0, lam) * vic * 1.3, 0, 1))
-    # argento: la nuvola sottile attorno al buco si accende in controluce, il filo del bordo di più vicino alla luna
-    sottile = ss(0.72, 0.47, dens) * cop
-    filo = np.clip(cop * (1 - cop) * 4, 0, 1)
-    rgb = mix(rgb, tinta(E, colore('#8d9dba')), np.clip(sottile * (0.25 + 1.1 * pm) * (0.4 + 0.6 * vic), 0, 1) * 0.8)
-    rgb = mix(rgb, tinta(E, colore('#e9f0fa')), np.clip(filo * (pm * 1.6 + vic * 0.25) - 0.15, 0, 1))
+    vx, vy = (ym - Y) * pxx, -(em - E) * pxy                        # verso la luna, in pixel (y in giù)
+    lv = np.sqrt(vx * vx + vy * vy) + 1e-3
+    passo = 3.0 + 4.0 * ss(2.0, 14.0, E)                            # vicino all'orizzonte i batuffoli sono piccoli
+    Xp, Yp = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
+    ds = sfoca(dens, 1.2)
+    vic1 = cv2.remap(ds, Xp + (vx / lv * passo).astype(np.float32), Yp + (vy / lv * passo).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    vic2 = cv2.remap(sfoca(dens, 2.5), Xp + (vx / lv * passo * 2.4).astype(np.float32), Yp + (vy / lv * passo * 2.4).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    acceso = ss(0.0, 0.3, dens - 0.55 * vic1 - 0.45 * vic2)
+    dg = np.sqrt((PX - gx) ** 2 + (PZ - gz) ** 2)
+    vic = np.exp(-dg / 2600.0).astype(F)
+    # dove la nuvola è sottile passa la luna (più chiaro), i batuffoli spessi sono scuri
+    spesso = ss(0.42, 0.95, sfoca(dens, 1.2))
+    chiaro = mix(tinta(E, colore('#28323f')), tinta(E, colore('#4b5a73')), np.clip(vic * 1.2 + pm * 0.4, 0, 1))
+    rgb = mix(chiaro, tinta(E, colore('#0d1118')), spesso)
+    rgb = mix(rgb, tinta(E, colore('#0a0d13')), ss(0.42, 0.22, grande) * 0.45 * spesso)    # masse più cupe
+    rgb = mix(rgb, tinta(E, colore('#344055')), np.clip(acceso * (0.5 + 0.3 * vic) * spesso, 0, 1))
+    rgb = mix(rgb, tinta(E, colore('#7686a3')), np.clip(acceso * (vic * 1.1 + pm * 0.7) - 0.15, 0, 1))
+    # argento: la nuvola sottile attorno allo squarcio si accende in controluce (un alone, non un filo)
+    sottile = ss(0.8, 0.38, sfoca(dens, 2.0)) * cop
+    rgb = mix(rgb, tinta(E, colore('#a3b2cc')), np.clip(sottile * (0.1 + 1.2 * pm) * (0.25 + 0.75 * vic), 0, 1) * 0.85)
+    rgb = mix(rgb, tinta(E, colore('#e6edf8')), np.clip(sottile * pm * 1.6 - 0.75, 0, 1))
     # foschia: il banco lontano sfuma nel colore dell'orizzonte
     hz = (1 - np.exp(-Dd / 15000.0)).astype(F)
     orizz = fa_orizzonte(Y) * 0.92
@@ -924,12 +943,15 @@ def fa_costa(W=LARGO):
     n, v, dd, hh = m['n'], m['v'], m['d'], m['h']
     Hh, Wh = dd.shape
     S = dir_mondo(np.array(FA_LUNA[0], F), np.array(FA_LUNA[1], F)).astype(F)
-    nl = np.sum(n * S, -1)
+    nl = sfoca_x(np.sum(n * S, -1), 7)        # la luce sulle pareti cambia piano da colonna a colonna (niente righe)
+    ripida = ss(0.55, 0.25, np.abs(n[..., 1]))
     # roccia in controluce: scura, i fianchi verso la luna un poco più chiari; strati orizzontali e fratture
     strati = rumore(Hh, Wh, 400, 1664, 3, cella_y=3) * 0.5 + 0.5 * np.sin(hh * 1.9 + rumore(Hh, Wh, 60, 1665, 3) * 4) * 0.5 + 0.25
-    frat = ss(0.7, 0.85, rumore(Hh, Wh, 2.2, 1666, 2, cella_y=14))
-    col = mix(tinta(dd, colore('#121821')), tinta(dd, colore('#1d2633')), ss(-0.25, 0.55, nl))
-    col = col * (0.85 + 0.3 * strati)[..., None] * (1 - 0.25 * frat)[..., None]
+    frat = ss(0.72, 0.86, rumore(Hh, Wh, 10, 1666, 2, cella_y=3.5))      # giunti a cengia, non a strisce verticali
+    col = mix(tinta(dd, colore('#121821')), tinta(dd, colore('#1a2230')), ss(-0.5, 0.9, nl))
+    col = col * (0.76 + 0.48 * strati)[..., None] * (1 - 0.2 * frat)[..., None]
+    blocchi = rumore(Hh, Wh, 18, 1669, 3, cella_y=6)                 # sulle pareti: blocchi e cenge, larghi e bassi
+    col = col * (1 + (blocchi - 0.5) * 0.55 * ripida)[..., None]
     col = mix(col, tinta(dd, colore('#28323f')), ss(0.6, 0.95, n[..., 1]) * 0.5)
     col = mix(col, tinta(dd, colore('#323d4d')), ss(0.45, 0.85, n[..., 1]) * ss(-0.2, 0.4, nl) * 0.45)
     # filo d'argento sul bordo di sopra della sagoma (la luna è dietro)
@@ -1142,44 +1164,63 @@ def fa_granito(N=512):
 
 
 def fa_spruzzo(N=512):
-    """atlante 2×2 di sbuffi d'acqua nebulizzata (256×256 l'uno) per gli spruzzi: un cavolfiore di bolle morbide coi
-    bordi rotti dal rumore e qualche goccia attorno. Nell'alfa la densità (non tagliata: lo shader la erode mentre lo
-    sbuffo si sfa); il colore è acceso dalla parte della luce (in alto a sinistra) e più grigio dentro."""
+    """atlante 2×2 di sbuffi d'acqua (256×256 l'uno) per gli spruzzi: tanti batuffoli piccoli a ventaglio che partono
+    dal punto d'urto in basso, sfrangiati da strisce che escono da lì (la lama d'acqua che si rompe), e goccioline
+    attorno. Nell'alfa la densità (non tagliata: lo shader la erode mentre lo sbuffo si sfa); colore quasi uniforme,
+    un poco più grigio dentro e acceso appena in alto a sinistra (la luna)."""
     C = N // 2
     out_rgb = np.zeros((N, N, 3), F)
     out_a = np.zeros((N, N), F)
     xs = ((np.arange(C) + 0.5) / C * 2 - 1).astype(F)
-    X, Yy = np.meshgrid(xs, xs)
+    X, Yy = np.meshgrid(xs, xs)                                  # Yy cresce verso il basso
+    ang_ = np.arctan2(X, 0.95 - Yy)
+    rad_ = np.hypot(X, 0.95 - Yy)
     for k in range(4):
         rng = np.random.default_rng(1741 + k)
-        n1 = rumore(C, C, 26, 1742 + k * 7, 4)
-        n2 = rumore(C, C, 8, 1743 + k * 7, 3)
         d = np.zeros((C, C), F)
-        for _ in range(int(rng.integers(7, 11))):
-            a_ = rng.uniform(0, 2 * math.pi)
-            rc = rng.uniform(0.0, 0.42) ** 0.8
-            cx_, cy_ = math.cos(a_) * rc, math.sin(a_) * rc * 0.85
-            rb = rng.uniform(0.2, 0.36) * (1.15 - rc * 0.6)
-            d = np.maximum(d, 1 - np.hypot(X - cx_, Yy - cy_) / rb)
-        d = d + (n1 - 0.5) * 0.55 + (n2 - 0.5) * 0.22
-        d = d * ss(0.98, 0.7, np.hypot(X, Yy))
-        dens = np.clip(d * 1.7, 0, 1)
-        # gocce attorno
-        for _ in range(40):
-            a_ = rng.uniform(0, 2 * math.pi)
-            rc = rng.uniform(0.45, 0.9)
-            gx_, gy_ = math.cos(a_) * rc, math.sin(a_) * rc
-            rr = rng.uniform(0.012, 0.03)
-            dens = np.maximum(dens, ss(rr, rr * 0.3, np.hypot(X - gx_, Yy - gy_)) * rng.uniform(0.5, 0.9))
-        sp = sfoca(dens, 6)
-        sp2 = cv2.warpAffine(sfoca(dens, 3), np.float32([[1, 0, 7], [0, 1, 7]]), (C, C), borderMode=cv2.BORDER_CONSTANT)
-        acceso = ss(0.0, 0.35, dens - sp2 * 0.9)
-        rgb = mix(tinta(dens, colore('#a9b9c8')), tinta(dens, colore('#6c7e90')), ss(0.4, 0.95, sp) * 0.75)
-        rgb = mix(rgb, tinta(dens, colore('#f1f6fa')), np.clip(acceso * 0.9 + ss(0.35, 0.0, dens) * 0.4, 0, 1))
+        for _ in range(36):
+            an = rng.normal(0, 0.5)
+            rr = rng.uniform(0.04, 1.0) ** 0.75 * 1.3
+            cx_, cy_ = math.sin(an) * rr * 0.72, 0.85 - math.cos(an) * rr * 0.92
+            sg = rng.uniform(0.06, 0.17) * (1.2 - 0.45 * rr / 1.3)
+            d += rng.uniform(0.45, 1.0) * np.exp(-((X - cx_) ** 2 + (Yy - cy_) ** 2) / (2 * sg * sg))
+        d = d / np.percentile(d, 99.3)
+        nst = rumore(C, C, 5, 1750 + k * 3, 3, cella_y=70)          # celle strette in x, lunghe in y
+        mx = ((ang_ + 1.7) / 3.4 * (C - 1)).astype(F)
+        my = (np.clip(rad_ / 2.1, 0, 1) * (C - 1)).astype(F)
+        strisce = cv2.remap(nst, mx, my, cv2.INTER_LINEAR)
+        d = d * (0.45 + 1.1 * strisce) * (0.7 + 0.6 * rumore(C, C, 9, 1760 + k * 3, 3))
+        d = d * ss(1.0, 0.72, np.hypot(X, Yy * 0.95))
+        dens = np.clip(d * 1.05 - 0.1, 0, 1) ** 0.85
+        for _ in range(55):                                          # goccioline sul bordo del ventaglio
+            an = rng.normal(0, 0.62)
+            rr = rng.uniform(0.75, 1.55)
+            gx_, gy_ = math.sin(an) * rr * 0.72, 0.85 - math.cos(an) * rr * 0.92
+            if abs(gx_) > 0.93 or gy_ < -0.93:
+                continue
+            r_ = rng.uniform(0.008, 0.022)
+            dens = np.maximum(dens, ss(r_, r_ * 0.3, np.hypot(X - gx_, Yy - gy_)) * rng.uniform(0.5, 0.9))
+        sp = sfoca(dens, 5)
+        sp2 = cv2.warpAffine(sfoca(dens, 3), np.float32([[1, 0, 5], [0, 1, 5]]), (C, C), borderMode=cv2.BORDER_CONSTANT)
+        acceso = ss(0.0, 0.4, dens - sp2 * 0.95)
+        rgb = mix(tinta(dens, colore('#c6d2dc')), tinta(dens, colore('#8e9eae')), ss(0.4, 1.0, sp) * 0.55)
+        rgb = mix(rgb, tinta(dens, colore('#eef3f7')), np.clip(acceso * 0.55 + ss(0.3, 0.0, dens) * 0.25, 0, 1))
         r0, c0 = (k // 2) * C, (k % 2) * C
         out_rgb[r0:r0 + C, c0:c0 + C] = rgb
         out_a[r0:r0 + C, c0:c0 + C] = dens
     return out_rgb, out_a
+
+
+def profilo_costa(file, fasce=128):
+    """La quota più alta dipinta (centesimi dell'altezza, arrotondati in su) in ogni fascia verticale della costa:
+    l'arco del gioco si ferma lì sopra, così non disegna il cielo trasparente."""
+    a = np.asarray(Image.open(file).convert('RGBA'))[..., 3].astype(np.float32) / 255
+    H, W = a.shape
+    out = []
+    for b in range(fasce):
+        righe = np.where(a[:, b * W // fasce:(b + 1) * W // fasce].max(1) > 0.002)[0]
+        out.append(0 if len(righe) == 0 else int(np.ceil((1 - righe.min() / H) * 100)))
+    return ','.join(map(str, out))
 
 
 def genera_faro(solo=()):
@@ -1197,6 +1238,7 @@ def genera_faro(solo=()):
         arco, c, a, _ = fa_costa()
         salva('faro_costa.webp', c, a, qualita=92)
         print(f'    R={arco.R} y {arco.y0}…{arco.y1}  {arco.W}x{arco.H}')
+        print('    COSTA_PROFILO (in arene_caldera_faro.js):', profilo_costa(os.path.join(QUI, 'faro_costa.webp')))
     if vuoi('molo'):
         mc, ma = fa_molo()
         salva_dati('faro_molo.webp', mc, ma, qualita=92)

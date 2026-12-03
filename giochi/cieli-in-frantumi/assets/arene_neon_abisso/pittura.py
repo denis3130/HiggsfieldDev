@@ -16,6 +16,15 @@
 # Abisso
 #   abisso_caustiche.webp  512x512 (lineare, si ripete): R e G due reti di caustiche, B granelli della sabbia.
 #   abisso_ventagli.webp   1024x1024 RGBA: quattro gorgonie a ventaglio (512x512), bianche (il colore lo dà lo shader).
+#   abisso_pietra.webp     512x512 (lineare, si ripete): R chiazze e grana della pietra (0.5 = tono medio), G buchi e
+#                          crepe (1 = pietra piena), B croste di alghe coralline.
+#   abisso_lontano.webp    2048x1024 RGBA (lineare): le sagome oltre il ciglio su tre archi di cilindro (centro x 0, z 14,
+#                          colonne con la densità di dipingi.py): L1 raggio 62, quote -14…22, in y 0..639 (tutta la
+#                          larghezza); L2 raggio 112, quote -24…44, in y 640..1023, x 0..1023; L3 raggio 185, quote
+#                          -36…74, in y 640..1023, x 1024..2047. R = luce (0 ombra, 1 bordo in controluce), G = coralli
+#                          caldi, B = R, A = copertura. Il colore (acqua più scura o più chiara) lo mette lo shader.
+#
+# Uso solo per le texture nuove dell'abisso (non tocca le altre):  python3 pittura.py abisso2
 import math
 import os
 import sys
@@ -660,6 +669,345 @@ def abisso_ventagli():
     D.salva('abisso_ventagli.webp', rgb, a, 90)
 
 
+# =============================================================================================
+# Abisso: pietra dell'arco e delle rovine (si ripete in x e in y)
+# =============================================================================================
+def rumore_periodico(N, celle, seme, ottave=4, pers=0.5, celle_y=None):
+    """fBm di rumore a valori che si ripete in x e in y (celle: celle per lato dell'ottava più grande), 0…1 circa."""
+    rng = np.random.default_rng(seme)
+    out = np.zeros((N, N), F)
+    a, tot = 1.0, 0.0
+    nx, ny = celle, celle_y or celle
+    for _ in range(ottave):
+        g = np.tile(rng.random((ny, nx)).astype(F), (3, 3))
+        up = cv2.resize(g, (3 * N, 3 * N), interpolation=cv2.INTER_CUBIC)
+        out += a * up[N:2 * N, N:2 * N]
+        tot += a
+        a *= pers
+        nx, ny = min(nx * 2, N), min(ny * 2, N)
+    out /= tot
+    m, s = out.mean(), out.std() + 1e-6
+    return np.clip(0.5 + (out - m) / s * 0.18, 0, 1).astype(F)
+
+
+def voronoi_rete(N, k, seme, jitter=0.45, deforma=0.0):
+    """F1 e F2 (in celle) per una griglia periodica k×k di punti mossi a caso: si ripete, cerca solo le celle vicine."""
+    rng = np.random.default_rng(seme)
+    jx = ((rng.random((k, k)) - 0.5) * 2 * jitter).astype(F)
+    jy = ((rng.random((k, k)) - 0.5) * 2 * jitter).astype(F)
+    yy, xx = np.mgrid[0:N, 0:N].astype(F)
+    xx = (xx + 0.5) * (k / N)
+    yy = (yy + 0.5) * (k / N)
+    if deforma:
+        xx = xx + onda_periodica(N, seme + 1) * deforma * k
+        yy = yy + onda_periodica(N, seme + 2) * deforma * k
+    cx, cy = np.floor(xx).astype(np.int32), np.floor(yy).astype(np.int32)
+    f1 = np.full((N, N), 9, F)
+    f2 = np.full((N, N), 9, F)
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            gx, gy = cx + ox, cy + oy
+            px = gx + 0.5 + jx[gy % k, gx % k]
+            py = gy + 0.5 + jy[gy % k, gx % k]
+            d = np.hypot(xx - px, yy - py).astype(F)
+            f2 = np.where(d < f1, f1, np.minimum(f2, d))
+            f1 = np.minimum(f1, d)
+    return f1, f2
+
+
+def abisso_pietra():
+    N = 512
+    grandi = rumore_periodico(N, 3, 61, ottave=5)
+    medie = rumore_periodico(N, 10, 62, ottave=3)
+    grana = rumore_periodico(N, 90, 63, ottave=2)
+    vene = rumore_periodico(N, 2, 64, ottave=4, celle_y=12)          # strati del sedimento, appena accennati
+    R = 0.5 + (grandi - 0.5) * 1.05 + (medie - 0.5) * 0.55 + (grana - 0.5) * 0.22 + (D.creste(vene) - 0.45) * 0.16
+    # crepe: pochi bordi di celle di Voronoi deformate, larghe dove il rumore lo vuole, e qualche capello sottile
+    f1, f2 = voronoi_rete(N, 3, 65, deforma=0.09)
+    larga = 0.012 + 0.03 * rumore_periodico(N, 6, 73, ottave=2)
+    crepa = (1 - D.ss(0.0, larga, f2 - f1)) * D.ss(0.5, 0.62, rumore_periodico(N, 4, 66, ottave=3))
+    f1, f2 = voronoi_rete(N, 6, 67, deforma=0.07)
+    crepa2 = (1 - D.ss(0.0, 0.022, f2 - f1)) * D.ss(0.58, 0.68, rumore_periodico(N, 5, 68, ottave=3))
+    # buchi: alveoli di misure diverse, radi, a gruppi
+    f1, _ = voronoi_rete(N, 22, 69, jitter=0.45, deforma=0.02)
+    r0 = 0.04 + 0.16 * D.ss(0.35, 0.8, rumore_periodico(N, 22, 74, ottave=1))
+    buchi = (1 - D.ss(r0, r0 + 0.1, f1)) * D.ss(0.6, 0.72, rumore_periodico(N, 7, 70, ottave=2))
+    G = D.sfoca(np.clip(1 - crepa * 0.8 - crepa2 * 0.45 - buchi * 0.7, 0, 1), 0.7)
+    # croste di alghe coralline: noduli irregolari, raggruppati a chiazze dal bordo sfrangiato
+    f1, _ = voronoi_rete(N, 16, 71, jitter=0.45, deforma=0.05)
+    rr = 0.18 + 0.2 * rumore_periodico(N, 16, 75, ottave=2)
+    noduli = 1 - D.ss(rr, rr + 0.18, f1)
+    chiazze = D.ss(0.47, 0.6, rumore_periodico(N, 4, 72, ottave=5))
+    B = D.sfoca(np.clip(chiazze * (0.25 + noduli * 0.75), 0, 1), 0.8)
+    salva_rgb('abisso_pietra.webp', np.stack([np.clip(R, 0, 1), G, B], -1), senza_perdita=True)
+
+
+# =============================================================================================
+# Abisso: le sagome oltre il ciglio, dipinte su tre archi di cilindro (guglie, colonnato, muro con la finestra…)
+# =============================================================================================
+class Strato:
+    """Un arco di cilindro dipinto sulla tela uniforme nell'angolo: θ in gradi (0 = dritto, + a destra), misure in metri."""
+
+    def __init__(self, R, y0, y1, W, H, seme):
+        self.R = R
+        self.arco = D.Arco(R, y0, y1, W, H)
+        self.tela = D.TelaArco(self.arco)
+        h, w = self.tela.H, self.tela.W
+        self.A = np.zeros((h, w), np.uint8)     # copertura
+        self.C = np.zeros((h, w), np.uint8)     # coralli (tinta calda)
+        self.K = np.zeros((h, w), np.uint8)     # fusti delle colonne (scanalature)
+        self.J = np.zeros((h, w), np.uint8)     # giunti tra i blocchi (linee scure)
+        self.rng = np.random.default_rng(seme)
+        self.seme = seme
+
+    def pt(self, th, dx, y):
+        x, yy = self.tela.px(th + dx / self.R * 57.29578, y)
+        return (float(x), float(yy))
+
+    def poli(self, th, pts, quale='A', v=255):
+        arr = np.round(np.asarray([self.pt(th, a, b) for a, b in pts], np.float64) * 16).astype(np.int32).reshape(-1, 1, 2)
+        cv2.fillPoly(getattr(self, quale), [arr], v, lineType=cv2.LINE_AA, shift=4)
+
+    def linea(self, th, pts, sp_m, quale='J', v=255):
+        arr = np.round(np.asarray([self.pt(th, a, b) for a, b in pts], np.float64) * 16).astype(np.int32).reshape(-1, 1, 2)
+        cv2.polylines(getattr(self, quale), [arr], False, v, thickness=max(1, int(round(sp_m * self.tela.Ky))), lineType=cv2.LINE_AA, shift=4)
+
+    def profilo(self, n, ampiezza, nodi):
+        k = self.rng.normal(0, 1, nodi + 2)
+        return np.interp(np.linspace(0, 1, n), np.linspace(0, 1, nodi + 2), k) * ampiezza
+
+    def scarpata(self, y_cresta, ruvido, y_fondo):
+        """la scarpata che scende nel blu, lungo tutto l'arco"""
+        ths = np.linspace(-112, 112, 900)
+        ys = y_cresta + self.profilo(900, ruvido, 60) + self.profilo(900, ruvido * 0.25, 160)
+        m = self.R / 57.29578
+        self.poli(0, [(t * m, y) for t, y in zip(ths, ys)] + [(112 * m, y_fondo), (-112 * m, y_fondo)])
+
+    def guglia(self, th, y0, y1, w0, storta=0.0, spalle=2, coralli=0, cima=None):
+        """guglia di roccia: fianchi a tratti dritti con qualche ripiano che sporge, cima a punta, rotta o doppia"""
+        rng, h = self.rng, y1 - y0
+        cima = cima or ['punta', 'rotta', 'doppia'][int(rng.integers(0, 3))]
+        lati, ripiani = [], []
+        for segno in (-1, 1):
+            pts, y = [], y0
+            while y < y1 - h * 0.08:
+                t = (y - y0) / h
+                m = w0 / 2 * (1 - 0.84 * t) * rng.uniform(0.82, 1.15)
+                if 0.15 < t < 0.8 and rng.random() < 0.12 * spalle:
+                    sp = w0 / 2 * rng.uniform(0.18, 0.4)
+                    pts += [(m, y), (m + sp, y + h * 0.012), (m + sp * 0.8, y + h * 0.035), (m * 0.9, y + h * 0.05)]
+                    ripiani.append((segno * (m + sp * 0.5), y + h * 0.035))
+                    y += h * 0.05
+                else:
+                    pts.append((m, y))
+                y += h * rng.uniform(0.05, 0.13)
+            fine = w0 / 2 * 0.16 * rng.uniform(0.7, 1.3)
+            pts.append((fine, y1 - h * 0.05))
+            # ruvido: ogni tratto spezzato in tre con un poco di rumore
+            fitti = []
+            for (xa, ya), (xb, yb) in zip(pts[:-1], pts[1:]):
+                for k in range(3):
+                    f = k / 3
+                    fitti.append((xa + (xb - xa) * f + (rng.random() - 0.5) * w0 * 0.035 * (k > 0), ya + (yb - ya) * f))
+            fitti.append(pts[-1])
+            lati.append([(segno * x + storta * (yy - y0) ** 2 / h, yy) for x, yy in fitti])
+        xs = storta * h
+        if cima == 'punta':
+            top = [(xs + rng.uniform(-0.1, 0.1) * w0, y1)]
+        elif cima == 'rotta':
+            top = [(xs - w0 * 0.07, y1 - h * 0.02), (xs - w0 * 0.02, y1 - h * 0.035), (xs + w0 * 0.05, y1 - h * 0.06)]
+        else:
+            top = [(xs - w0 * 0.06, y1), (xs - w0 * 0.01, y1 - h * 0.05), (xs + w0 * 0.04, y1 - h * 0.025)]
+        self.poli(th, lati[0] + top + lati[1][::-1])
+        for k in range(coralli):
+            if k == 0:
+                self.corallo(th, top[0][0], top[0][1] - h * 0.01, rng.uniform(0.5, 0.8) * max(1.0, w0 / 8), 'ventaglio' if rng.random() < 0.6 else 'cespuglio')
+            elif ripiani:
+                x, y = ripiani[int(rng.integers(0, len(ripiani)))]
+                self.corallo(th, x, y, rng.uniform(0.5, 0.9) * max(0.8, w0 / 10), ['tavola', 'cespuglio', 'mensola'][int(rng.integers(0, 3))])
+
+    def corallo(self, th, x, y, s, tipo=None):
+        rng = self.rng
+        tipo = tipo or ['tavola', 'ventaglio', 'cespuglio'][int(rng.integers(0, 3))]
+        pezzi = []
+        if tipo == 'tavola':
+            pezzi.append([(x - s * 0.07, y - s * 0.2), (x + s * 0.07, y - s * 0.2), (x + s * 0.05, y + s * 0.3), (x - s * 0.05, y + s * 0.3)])
+            pezzi.append([(x + math.cos(a) * s * 0.8, y + s * 0.3 + math.sin(a) * s * (0.12 if math.sin(a) > 0 else 0.06)) for a in np.linspace(0, 2 * math.pi, 28)])
+        elif tipo == 'mensola':
+            pezzi.append([(x + math.cos(a) * s * 0.8, y + math.sin(a) * s * (0.18 if math.sin(a) > 0 else 0.07)) for a in np.linspace(0, 2 * math.pi, 24)])
+        elif tipo == 'ventaglio':
+            ap = rng.uniform(1.0, 1.35)
+            pezzi.append([(x, y - s * 0.1)] + [(x + math.sin(a) * s * (0.92 + 0.08 * rng.random()), y + math.cos(a) * s * (0.92 + 0.08 * rng.random())) for a in np.linspace(-ap, ap, 22)])
+        else:
+            for _ in range(7):
+                a = rng.uniform(-1.1, 1.1)
+                cx, cy, rr = x + math.sin(a) * s * 0.45, y + math.cos(a) * s * 0.4, s * rng.uniform(0.18, 0.3)
+                pezzi.append([(cx + math.cos(b) * rr, cy + math.sin(b) * rr) for b in np.linspace(0, 2 * math.pi, 12)])
+        for p in pezzi:
+            self.poli(th, p)
+            self.poli(th, p, 'C')
+
+    def colonna(self, th, dx, y0, alta, r, rotta=0.0, capitello=True):
+        rng, top = self.rng, y0 + alta
+        if rotta > 0:
+            xs = np.linspace(-r, r, 7)
+            segno = 1 if rng.random() < 0.5 else -1
+            cima = [(dx + x, top + segno * rotta * x / r * 0.5 + rng.uniform(-0.12, 0.12) * r) for x in xs]
+        else:
+            cima = [(dx - r * 0.93, top), (dx + r * 0.93, top)]
+        pts = [(dx - r, y0)] + cima + [(dx + r, y0)]
+        self.poli(th, pts)
+        self.poli(th, pts, 'K')
+        if capitello and rotta <= 0:
+            self.poli(th, [(dx - r * 1.02, top - 0.04), (dx + r * 1.02, top - 0.04), (dx + r * 1.3, top + r * 0.42), (dx - r * 1.3, top + r * 0.42)])
+            self.poli(th, [(dx - r * 1.45, top + r * 0.4), (dx + r * 1.45, top + r * 0.4), (dx + r * 1.45, top + r * 0.78), (dx - r * 1.45, top + r * 0.78)])
+            self.linea(th, [(dx - r * 1.45, top + r * 0.41), (dx + r * 1.45, top + r * 0.41)], 0.05)
+            return top + r * 0.78
+        return top
+
+    def gradoni(self, th, x0, x1, y_top, n, alzata, rientro):
+        rng = self.rng
+        for k in range(n):
+            a, b = x0 + k * rientro * rng.uniform(0.8, 1.2), x1 - k * rientro * rng.uniform(0.8, 1.2)
+            ya, yb = y_top - (n - k) * alzata, y_top - (n - k - 1) * alzata
+            # spigolo rotto qua e là: una tacca nel bordo di sopra
+            ta = rng.uniform(a + 1, b - 2)
+            tw = rng.uniform(0.6, 1.4)
+            self.poli(th, [(a, ya - 2), (a, yb), (ta, yb), (ta + 0.2, yb - alzata * 0.45), (ta + tw, yb - alzata * 0.4), (ta + tw + 0.15, yb), (b, yb), (b, ya - 2)])
+            self.linea(th, [(a, yb - 0.02), (b, yb - 0.02)], 0.06)
+            x = a + rng.uniform(0.5, 1.4)
+            while x < b - 0.4:
+                self.linea(th, [(x, ya), (x, yb)], 0.05)
+                x += rng.uniform(1.2, 2.0)
+
+    def muro(self, th, x0, x1, y0, ysx, ydx, finestra=None, corso=0.75):
+        rng = self.rng
+        pts, x = [(x0, y0)], x0
+        while x < x1 - 0.1:
+            w = min(x1 - x, rng.uniform(0.9, 1.7))
+            f = (x + w / 2 - x0) / (x1 - x0)
+            yt = y0 + max(1, round((ysx + (ydx - ysx) * f - y0) / corso + rng.uniform(-0.8, 0.8))) * corso
+            pts += [(x, yt), (x + w, yt)]
+            x += w
+        pts.append((x1, y0))
+        self.poli(th, pts)
+        # i corsi dei blocchi: orizzontali e giunti verticali sfalsati
+        y, k = y0 + corso, 0
+        ymax = max(p[1] for p in pts)
+        while y < ymax:
+            self.linea(th, [(x0, y), (x1, y)], 0.05)
+            xx = x0 + (0.6 if k % 2 else 1.2)
+            while xx < x1:
+                self.linea(th, [(xx, y - corso), (xx, y)], 0.05)
+                xx += rng.uniform(1.4, 1.9)
+            y += corso
+            k += 1
+        if finestra:
+            cx, yb, w, h = finestra
+            arco = [(cx - w / 2, yb), (cx - w / 2, yb + h - w / 2)]
+            arco += [(cx + w / 2 * math.cos(a), yb + h - w / 2 + w / 2 * math.sin(a)) for a in np.linspace(math.pi, 0, 14)]
+            arco += [(cx + w / 2, yb)]
+            self.poli(th, arco, 'A', 0)
+
+    def acquedotto(self, th, x0, campate, luce, pila, y0, y_imposta, y_cima, rotta):
+        """arcate: pile larghe 'pila', campate larghe 'luce'; la campata 'rotta' ha il piano crollato"""
+        larg = campate * (luce + pila) + pila
+        self.poli(th, [(x0, y0), (x0, y_cima), (x0 + larg, y_cima), (x0 + larg, y0)])
+        for k in range(campate):
+            a = x0 + pila + k * (luce + pila)
+            arco = [(a, y0 - 1), (a, y_imposta)] + [(a + luce / 2 + luce / 2 * math.cos(t), y_imposta + luce / 2 * math.sin(t)) for t in np.linspace(math.pi, 0, 12)] + [(a + luce, y0 - 1)]
+            self.poli(th, arco, 'A', 0)
+            if k == rotta:
+                self.poli(th, [(a - 0.2, y_imposta + luce * 0.42), (a + luce * 0.3, y_cima + 0.1), (a + luce * 0.75, y_cima + 0.1), (a + luce + 0.2, y_imposta + luce * 0.3), (a + luce + 0.2, y_cima + 2), (a - 0.2, y_cima + 2)], 'A', 0)
+        self.linea(th, [(x0, y_cima - 0.6), (x0 + larg, y_cima - 0.6)], 0.15)
+
+    def componi(self, y_buio, y_chiaro, bordo=1.0):
+        A = self.A.astype(F) / 255
+        C = self.C.astype(F) / 255 * A
+        K = self.K.astype(F) / 255
+        J = self.J.astype(F) / 255
+        h, w = A.shape
+        V = 0.16 + 0.26 * D.ss(y_buio, y_chiaro, self.tela.Y)
+        V = V + D.bordi_luce(A, (0, -1), largo=8, morbido=4) * 0.3
+        V = V + D.bordi_luce(A, (0, -1), largo=2, morbido=0.8) * 0.5 * bordo
+        V = V + D.bordi_luce(A, (-0.45, -0.9), largo=2, morbido=0.8) * 0.2 * bordo
+        V = V + (D.rumore(h, w, 22, self.seme + 5, ottave=4) - 0.5) * 0.2
+        Xm = self.tela.TH * self.R / 57.29578
+        V = V + np.sin(Xm * 2 * math.pi / 0.3) * 0.05 * K
+        V = V - J * 0.12
+        img = np.stack([np.clip(V, 0, 1), np.clip(C, 0, 1), np.clip(V, 0, 1), A], -1)
+        return np.clip(self.tela.al_livello(img), 0, 1)
+
+
+def lontano_vicino():
+    S = Strato(62, -14, 22, 2048, 640, 81)
+    S.scarpata(-3.2, 1.2, -14)
+    for th, y1, w0 in [(-100, 4, 10), (-88, 6, 9), (-75, 9, 8), (-64, 5, 10), (64, 6, 10), (77, 9, 8), (90, 5, 9), (101, 4, 10)]:
+        S.guglia(th, -9, y1, w0, coralli=1)
+    S.guglia(-44, -10, 9, 9, coralli=3)
+    S.guglia(-37.5, -10, 16, 10, storta=0.03, spalle=3, coralli=4)
+    S.guglia(-32, -10, 10.5, 7, coralli=2)
+    S.muro(-25.5, -1.7, 1.7, -6, 9.2, 6.4)                         # torre crollata
+    # colonnato sui gradoni (si vede nel varco tra la parete sinistra e l'arco)
+    S.gradoni(-15, -5.2, 5.2, -2.0, 3, 0.55, 0.7)
+    t1 = S.colonna(-15, -3.7, -2.0, 7.4, 0.58)
+    S.colonna(-15, -1.55, -2.0, 4.6, 0.56, rotta=0.9)
+    S.colonna(-15, 0.6, -2.0, 7.4, 0.58)
+    S.colonna(-15, 2.7, -2.0, 2.3, 0.57, rotta=0.6)
+    S.colonna(-15, 4.4, -2.0, 5.8, 0.55, rotta=1.1)
+    S.poli(-15, [(-4.5, t1), (1.5, t1), (1.75, t1 + 0.35), (1.45, t1 + 0.55), (1.55, t1 + 0.8), (-4.5, t1 + 0.8)])
+    S.linea(-15, [(-4.5, t1 + 0.42), (1.6, t1 + 0.42)], 0.06)
+    S.corallo(-15, -2.6, t1 + 0.8, 0.9, 'ventaglio')
+    S.corallo(-15, 0.9, t1 + 0.8, 0.7, 'cespuglio')
+    # dentro l'arco: terrazze che scendono, una colonna spezzata e un moncone
+    S.gradoni(-1, -7.5, 6.5, -1.1, 2, 0.6, 1.3)
+    S.colonna(-3.6, 0, -1.1, 3.6, 0.55, rotta=0.7)
+    S.colonna(4.2, 0, -1.1, 1.3, 0.55, rotta=0.4)
+    # il muro con la finestra ad arco (nel varco a destra dell'arco) e due blocchi caduti
+    S.muro(15.5, -4.6, 4.4, -5, 7.6, 2.4, finestra=(-0.5, 0.0, 2.2, 4.4))
+    S.poli(15.5, [(4.9, -3.0), (6.2, -3.0), (6.3, -2.2), (5.0, -2.1)])
+    S.poli(15.5, [(6.6, -3.0), (7.4, -3.0), (7.5, -2.5), (6.7, -2.4)])
+    S.corallo(15.5, -3.6, 7.0, 0.8, 'cespuglio')
+    S.guglia(26, -10, 13, 8.5, coralli=3)
+    S.guglia(31.5, -10, 9, 7, coralli=2)
+    S.guglia(41, -10, 7.5, 14, spalle=3, coralli=4)
+    top = S.colonna(54, -1.3, -3, 5.2, 0.5)
+    S.colonna(54, 1.4, -3, 3.4, 0.5, rotta=0.7)
+    S.gradoni(54, -3, 3, -3, 1, 0.6, 0)
+    return S.componi(-6, 14)
+
+
+def lontano_medio():
+    S = Strato(112, -24, 44, 1024, 384, 82)
+    S.scarpata(-7, 2.5, -24)
+    for th, y1, w0, st in [(-70, 22, 16, 0.0), (-52, 30, 14, 0.02), (-33, 38, 15, 0.04), (-21, 24, 11, -0.02), (9, 31, 12, 0.03),
+                           (27, 41, 16, -0.03), (47, 28, 14, 0.0), (68, 24, 15, 0.02), (-90, 18, 18, 0.0), (88, 20, 18, 0.0)]:
+        S.guglia(th, -18, y1, w0, storta=st, spalle=3, coralli=0)
+    S.acquedotto(-7.5, -12, 4, 4.6, 1.7, -9, 4, 11.5, 2)
+    return S.componi(-14, 30, bordo=0.8)
+
+
+def lontano_lontano():
+    S = Strato(185, -36, 74, 1024, 384, 83)
+    S.scarpata(-14, 4, -36)
+    for th, y1, w0, st in [(-80, 40, 28, 0.0), (-58, 48, 26, 0.02), (-38, 62, 24, 0.03), (-16, 44, 20, -0.02), (14, 66, 26, 0.02),
+                           (36, 52, 22, -0.03), (60, 46, 24, 0.0), (82, 40, 28, 0.0)]:
+        S.guglia(th, -28, y1, w0, storta=st, spalle=3, coralli=0)
+    S.poli(1, [(-17, -20), (-16, 8), (-14.5, 12), (-15, 17), (-12, 21), (-6, 22.5), (-3, 21.5), (4, 23), (9, 21.8), (12, 18), (13.5, 11), (16, 6), (17, -20)])     # una mesa
+    return S.componi(-20, 50, bordo=0.6)
+
+
+def abisso_lontano():
+    out = np.zeros((1024, 2048, 4), F)
+    out[0:640] = lontano_vicino()
+    out[640:1024, 0:1024] = lontano_medio()
+    out[640:1024, 1024:2048] = lontano_lontano()
+    # margini vuoti tra un livello e l'altro (niente sbavature col filtro e le mipmap)
+    out[634:646, :, 3] = 0
+    out[640:, 1020:1028, 3] = 0
+    D.salva('abisso_lontano.webp', out[..., :3], out[..., 3], 92)
+
+
 if __name__ == '__main__':
     quali = sys.argv[1] if len(sys.argv) > 1 else 'tutte'
     if quali in ('neon', 'tutte'):
@@ -669,3 +1017,6 @@ if __name__ == '__main__':
     if quali in ('abisso', 'tutte'):
         abisso_caustiche()
         abisso_ventagli()
+    if quali in ('abisso', 'abisso2', 'tutte'):
+        abisso_pietra()
+        abisso_lontano()

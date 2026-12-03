@@ -10,7 +10,7 @@ import { registraArena, KIT } from './arene.js';
 import { KIT_DIPINTI } from './arene_voidrise2.js';
 
 const { GLSL_RUMORE, clamp } = KIT;
-const { caricatore, uDaTheta, raffica, texturaRumore, GLSL_FBM_T, GLSL_DITHER, creaArco, ZC, TH_MAX } = KIT_DIPINTI;
+const { caricatore, texturaRumore, GLSL_FBM_T, GLSL_DITHER, geometriaMasso, geometriaTronco, ZC, TH_MAX } = KIT_DIPINTI;
 const CARTELLA = new URL('../assets/arene_cielo_giardino/', import.meta.url).href;
 const PI = Math.PI, GR = PI / 180;
 const PERIODO = 1200;
@@ -106,10 +106,13 @@ const GLSL_MOTO = /* glsl */`
 // sinistra) e ombra fredda, cielo sopra, rimbalzo sotto, controluce del sole solo sui fianchi, strati nella roccia,
 // riflesso dell'oro, foschia verso il colore dell'orizzonte (preso dal cielo dipinto).
 // tipo: 0 marmo, 1 roccia a strati, 2 erba e prato, 3 oro, 4 corteccia e terra, 5 radici, 6 fiori (senza ombra forte)
+// livello: quota dell'acqua (sotto, la forma si schiaccia sul pelo dell'acqua e sopra c'è la fascia bagnata);
+// specchio: l'immagine riflessa (ribaltata attorno al livello, vista dalla camera specchiata, tinta dall'acqua).
 function materialeSolido(R, o, tempo, vento) {
   return R(new THREE.ShaderMaterial({
+    defines: o.specchio ? { SPECCHIO: 1 } : {},
     uniforms: {
-      uTempo: tempo, uVento: vento ?? { value: 0 },
+      uTempo: tempo, uVento: vento ?? { value: 0 }, uLivello: { value: o.livello ?? -1e9 }, uAcqua: { value: new THREE.Color(o.acqua ?? '#000000') },
       uChiave: { value: o.chiave.clone().normalize() }, uSole: { value: o.sole.clone().normalize() },
       uOmbra: { value: new THREE.Color(o.ombra) }, uLuce: { value: new THREE.Color(o.luce) },
       uCielo: { value: new THREE.Color(o.cielo) }, uRimbalzo: { value: new THREE.Color(o.rimbalzo) },
@@ -119,8 +122,9 @@ function materialeSolido(R, o, tempo, vento) {
     vertexShader: /* glsl */`
       attribute vec4 aMov, aRuota;
       attribute float aTipo;
+      uniform float uLivello;
       varying vec3 vN, vMondo, vLoc, vCol;
-      varying float vTipo;
+      varying float vTipo, vSopra;
       ${GLSL_TEMPO}
       ${GLSL_MOTO}
       void main() {
@@ -131,20 +135,34 @@ function materialeSolido(R, o, tempo, vento) {
         vTipo = aTipo;
         vec4 w = modelMatrix * vec4(p, 1.0);
         vMondo = w.xyz;
+        vSopra = w.y - uLivello;
         vN = normalize(mat3(modelMatrix) * rn);
+        w.y = max(w.y, uLivello);                         // sotto l'acqua: schiacciato sul pelo (non si vede)
+        #ifdef SPECCHIO
+          w.y = 2.0 * uLivello - w.y;
+          float ff = w.x * 0.9 + w.z * 1.3;
+          w.x += (sin(uTempo * W(260.0) + ff * 2.1) * 0.6 + sin(uTempo * W(410.0) - ff * 3.7) * 0.4) * 0.025 * (1.0 + 0.2 * vSopra);
+          if (aTipo > 6.5) w.xyz = vec3(0.0, uLivello - 50.0, 0.0);   // le ninfee non hanno immagine
+        #endif
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uChiave, uSole, uOmbra, uLuce, uCielo, uRimbalzo, uBordo, uFoschiaDa;
+      uniform vec3 uChiave, uSole, uOmbra, uLuce, uCielo, uRimbalzo, uBordo, uFoschiaDa, uAcqua;
       uniform sampler2D tCielo;
-      uniform float uPronto;
+      uniform float uPronto, uLivello;
       varying vec3 vN, vMondo, vLoc, vCol;
-      varying float vTipo;
+      varying float vTipo, vSopra;
       ${GLSL_RUMORE}
       void main() {
         vec3 n = normalize(vN);
-        if (!gl_FrontFacing) n = -n;
-        vec3 v = normalize(cameraPosition - vMondo);
+        vec3 cam = cameraPosition;
+        #ifdef SPECCHIO
+          if (gl_FrontFacing) n = -n;
+          cam.y = 2.0 * uLivello - cam.y;
+        #else
+          if (!gl_FrontFacing) n = -n;
+        #endif
+        vec3 v = normalize(cam - vMondo);
         float t = floor(vTipo + 0.5);
         float m = rumore(vLoc.xz * 1.3 + vLoc.y * 0.7) * 0.6 + rumore(vLoc.xy * 3.7 + vLoc.z) * 0.4;
         vec3 alb = vCol;
@@ -176,8 +194,14 @@ function materialeSolido(R, o, tempo, vento) {
         // foschia verso l'orizzonte dipinto
         float dist = length(vMondo - cameraPosition);
         vec3 dv = -v;
-        vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, (clamp(degrees(asin(dv.y)), -6.0, 30.0) * 0.6 + 2.0 + 12.0) / 90.0)).rgb;
-        c = mix(c, orizz, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * uFoschiaDa.z * uPronto);
+        if (dist > uFoschiaDa.x) {
+          vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, (clamp(degrees(asin(dv.y)), -6.0, 30.0) * 0.6 + 2.0 + 12.0) / 90.0)).rgb;
+          c = mix(c, orizz, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * uFoschiaDa.z * uPronto);
+        }
+        c *= mix(0.6, 1.0, smoothstep(0.0, 0.2, vSopra));           // fascia bagnata sul pelo dell'acqua
+        #ifdef SPECCHIO
+          c = mix(uAcqua, c * vec3(0.82, 0.9, 0.92), 0.74 - 0.3 * smoothstep(0.0, 9.0, vSopra));
+        #endif
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -535,7 +559,9 @@ function creaChiome(R, ciuffi, o, tempo, vento) {
   geo.instanceCount = n;
   quad.dispose();
   const mat = R(new THREE.ShaderMaterial({
+    defines: o.specchio ? { SPECCHIO: 1 } : {},
     uniforms: {
+      uLivello: { value: o.livello ?? 0 }, uAcqua: { value: new THREE.Color(o.acqua ?? '#000000') },
       uTempo: tempo, uVento: vento ?? { value: 0 }, tAtlante: { value: o.atlante }, tCielo: { value: o.tCielo }, uPronto: o.pronto,
       uChiave: { value: o.chiave.clone().normalize() }, uSole: { value: o.sole.clone().normalize() },
       uOmbra: { value: new THREE.Color(o.ombra) }, uMedio: { value: new THREE.Color(o.medio) }, uLuce: { value: new THREE.Color(o.luce) },
@@ -545,11 +571,12 @@ function creaChiome(R, ciuffi, o, tempo, vento) {
       attribute vec4 aP, aN, aM;
       varying vec2 vUv;
       varying vec3 vNorm, vMondo;
-      varying float vVar;
+      varying float vVar, vScuro;
       ${GLSL_TEMPO}
-      uniform float uTempo, uVento;
+      uniform float uTempo, uVento, uLivello;
       void main() {
         float cella = floor(aN.w + 0.5);
+        vScuro = max(aN.w - cella, 0.0);                                  // la parte decimale scurisce il ciuffo
         vUv = (uv + vec2(mod(cella, 2.0), 1.0 - floor(cella / 2.0))) * 0.5;
         vNorm = aN.xyz;
         vec3 p = aP.xyz;
@@ -559,27 +586,34 @@ function creaChiome(R, ciuffi, o, tempo, vento) {
         p.x += ond * (sin(uTempo * W(170.0) + f) * 0.7 + sin(uTempo * W(430.0) + f * 3.1) * 0.3);
         p.z += ond * 0.5 * sin(uTempo * W(140.0) + f * 1.9);
         p.y += ond * 0.3 * sin(uTempo * W(210.0) + f * 2.7);
+        p.x += aM.w * 2.2 * uVento * uVento;                           // la folata piega la chioma
         vMondo = p;
         vVar = fract(f * 7.31);
+        #ifdef SPECCHIO
+          p.y = 2.0 * uLivello - p.y;
+        #endif
         vec4 mv = viewMatrix * vec4(p, 1.0);
         float rot = (vVar - 0.5) * 1.2;
         vec2 q = position.xy * aP.w;
+        #ifdef SPECCHIO
+          q.y = -q.y;
+        #endif
         mv.xy += vec2(q.x * cos(rot) - q.y * sin(rot), q.x * sin(rot) + q.y * cos(rot));
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D tAtlante, tCielo;
-      uniform vec3 uChiave, uSole, uOmbra, uMedio, uLuce, uBordo, uFoschiaDa;
-      uniform float uPronto;
+      uniform vec3 uChiave, uSole, uOmbra, uMedio, uLuce, uBordo, uFoschiaDa, uAcqua;
+      uniform float uPronto, uLivello;
       varying vec2 vUv;
       varying vec3 vNorm, vMondo;
-      varying float vVar;
+      varying float vVar, vScuro;
       void main() {
         vec4 t = texture2D(tAtlante, vUv);
         float aw = fwidth(t.a) + 1e-3;
         float alfa = smoothstep(0.5 - aw, 0.5 + aw, t.a);
         if (alfa < 0.02) discard;
-        float lit = dot(vNorm, uChiave) * 0.5 + 0.5;
+        float lit = (dot(vNorm, uChiave) * 0.5 + 0.5) * (1.0 - vScuro);
         float l = lit * 0.75 + t.r * 0.45 - t.g * 0.35;
         vec3 c = mix(uOmbra, uMedio, smoothstep(0.2, 0.6, l));
         c = mix(c, uLuce, smoothstep(0.62, 0.95, l));
@@ -589,8 +623,13 @@ function creaChiome(R, ciuffi, o, tempo, vento) {
         c = mix(c, uBordo, t.b * contro * 0.85);
         float dist = length(vMondo - cameraPosition);
         vec3 dv = -v;
-        vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, (clamp(degrees(asin(dv.y)), -6.0, 30.0) * 0.6 + 14.0) / 90.0)).rgb;
-        c = mix(c, orizz, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * uFoschiaDa.z * uPronto);
+        if (dist > uFoschiaDa.x) {
+          vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, (clamp(degrees(asin(dv.y)), -6.0, 30.0) * 0.6 + 14.0) / 90.0)).rgb;
+          c = mix(c, orizz, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * uFoschiaDa.z * uPronto);
+        }
+        #ifdef SPECCHIO
+          c = mix(uAcqua, c * vec3(0.82, 0.9, 0.92), 0.7 - 0.25 * smoothstep(0.0, 10.0, vMondo.y - uLivello));
+        #endif
         gl_FragColor = vec4(c, alfa);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -623,7 +662,7 @@ function creaParticelle(R, o) {
   geo.instanceCount = n;
   quad.dispose();
   const uni = {
-    uTempo: o.tempo, uSposta: { value: new THREE.Vector3() }, uGiro: { value: 0 }, uOpacita: { value: o.opacita ?? 1 },
+    uTempo: o.tempo, uSposta: { value: new THREE.Vector3() }, uGiro: { value: 0 }, uForzaV: { value: 0 }, uOpacita: { value: o.opacita ?? 1 },
     uMin: { value: new THREE.Vector3(...o.min) }, uTaglia: { value: new THREE.Vector3(...o.taglia) },
     uDim: { value: new THREE.Vector2(...o.dim) }, uVel: { value: new THREE.Vector3(...(o.vel ?? [0, 0, 0])) },
     uOscilla: { value: new THREE.Vector3(...(o.oscilla ?? [0, 0, 0])) }, uVortice: { value: new THREE.Vector4(...(o.vortice ?? [0, 0, 0, 0])) },
@@ -635,7 +674,7 @@ function creaParticelle(R, o) {
     defines: { FORMA: o.forma ?? 0 },
     vertexShader: /* glsl */`
       attribute vec4 aSeme;
-      uniform float uTempo, uOpacita, uGiro;
+      uniform float uTempo, uOpacita, uGiro, uForzaV;
       uniform vec3 uSposta, uMin, uTaglia, uVel, uOscilla;
       uniform vec4 uVortice;
       uniform vec2 uDim;
@@ -656,10 +695,13 @@ function creaParticelle(R, o) {
         if (uVortice.w > 0.0) {
           vec2 d = p.xz - uVortice.xy;
           float r = length(d);
-          float a = uGiro * (0.6 + 0.8 * aSeme.y) * exp(-r / max(uVortice.z, 0.1));
+          // giro intero (1 o 2 volte uGiro: a uGiro = 2π ognuno è tornato al suo posto), pesato con la distanza
+          float a = uGiro * (1.0 + floor(aSeme.y * 2.0));
+          float pv = exp(-r / max(uVortice.z, 0.1));
           float ca = cos(a), sa = sin(a);
-          p.xz = uVortice.xy + vec2(ca * d.x - sa * d.y, sa * d.x + ca * d.y);
-          p.y += uVortice.w * exp(-r / max(uVortice.z, 0.1)) * (0.5 + aSeme.z);
+          vec2 giro = uVortice.xy + vec2(ca * d.x - sa * d.y, sa * d.x + ca * d.y) * (1.0 - 0.3 * pow(sin(a * 0.5), 2.0));
+          p.xz = mix(p.xz, giro, pv);
+          p.y += uVortice.w * pv * (0.5 + aSeme.z) * uForzaV;
         }
         vec3 b = smoothstep(vec3(0.0), vec3(0.06), q) * (1.0 - smoothstep(vec3(0.94), vec3(1.0), q));
         vAlfa = b.x * b.y * b.z * uOpacita * (0.55 + 0.45 * fract(aSeme.y * 13.7));
@@ -673,11 +715,16 @@ function creaParticelle(R, o) {
           float r = f + uTempo * W(60.0 + floor(aSeme.z * 80.0)) * (aSeme.y < 0.5 ? 1.0 : -1.0);
           v.x *= 0.25 + 0.75 * abs(cos(g));
           v = vec2(v.x * cos(r) - v.y * sin(r), v.x * sin(r) + v.y * cos(r));
-          vLuce = 0.55 + 0.45 * cos(g);
+          #if FORMA == 2
+            vLuce = 0.84 + 0.16 * cos(g);   // il petalo è sottile: anche di schiena lascia passare la luce
+          #else
+            vLuce = 0.55 + 0.45 * cos(g);
+          #endif
         #else
           vLuce = 1.0;
         #endif
         mv.xy += v;
+        vAlfa *= smoothstep(1.5, 4.0, -mv.z);   // non coprono l'obiettivo
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
@@ -1788,6 +1835,1344 @@ function costruisciCielo(R) {
 }
 
 // =============================================================================================
+// «Giardino dei Petali»: tardo pomeriggio di primavera, foschia calda. Un cortile di lastre irregolari col muschio nei
+// giunti e i petali caduti che scivolano alle folate; uno stagno calmo (riflessi increspati, carpe koi, ninfee e fiori
+// di loto), un ponte di legno ad arco basso verso l'isolotto col ciliegio piangente, i sassi da guado; il grande
+// ciliegio a sinistra e il pergolato di glicine sull'acqua a destra. Dietro, dipinti: la riva con le azalee potate,
+// le colline a terrazze col padiglione sul poggio, i monti azzurri. Ogni 6-8 s una folata fa girare i petali, piega le
+// chiome e fa dondolare i grappoli del glicine.
+// =============================================================================================
+const GI = {
+  sole: [-22, 8], acqua: -0.35, bordo: -6, fine: 43,
+  mappa: [-34, 34, -34, 16],                  // regione della mappa del suolo: x0, x1, z0, z1
+};
+// contorno dello stagno (x, z): il bordo dietro i lottatori, le due sponde che vanno indietro fino alla riva dipinta
+// (a 44 m dall'asse) e, fuori dal pavimento, la chiusura lontana
+const GI_STAGNO = [
+  [9.6, -6.0], [7.4, -5.75], [5.1, -6.05], [2.6, -5.7], [0.2, -5.9], [-2.4, -5.65], [-5.0, -5.95], [-7.6, -5.7], [-10.2, -6.05], [-12.4, -6.5],
+  [-13.6, -8.4], [-14.6, -11.2], [-15.9, -14.4], [-17.6, -18.2], [-19.2, -21.6], [-20.7, -24.8],
+  [-16, -30], [0, -32], [16, -30],
+  [20.7, -24.8], [18.6, -21.0], [16.5, -17.6], [14.6, -14.0], [12.8, -10.6], [11.2, -7.6],
+];
+function giDistanzaStagno(x, z) {
+  let d = 1e9, dentro = false;
+  const P = GI_STAGNO, n = P.length;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const [ax, az] = P[j], [bx, bz] = P[i];
+    const vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz;
+    const t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1);
+    d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t));
+    if ((az > z) !== (bz > z) && x < ax + ((z - az) / (bz - az)) * vx) dentro = !dentro;
+  }
+  return dentro ? -d : d;
+}
+// punto del contorno a una certa frazione di un lato (per mettere sassi e iris lungo le sponde)
+function giSulBordo(i, t) {
+  const [ax, az] = GI_STAGNO[i], [bx, bz] = GI_STAGNO[(i + 1) % GI_STAGNO.length];
+  return [ax + (bx - ax) * t, az + (bz - az) * t];
+}
+
+// Folata: ogni 6-8 s il vento sale in 0,7 s, resta un poco e cala in 2 s; sotto, una brezza leggera che respira.
+function folata(t) {
+  let e = 0;
+  const k0 = Math.floor(t / 7);
+  for (let k = k0 - 1; k <= k0; k++) {
+    const t0 = k * 7 + 0.9 * Math.sin(k * 2.3);
+    const tau = t - t0;
+    if (tau < 0 || tau > 3.8) continue;
+    const s = 0.7 + 0.3 * Math.sin(k * 1.3) ** 2;
+    const su = clamp(tau / 0.7, 0, 1), giu = clamp((tau - 1.5) / 2.3, 0, 1);
+    e = Math.max(e, s * su * su * (3 - 2 * su) * (1 - giu * giu * (3 - 2 * giu)));
+  }
+  return e;
+}
+
+// GLSL comune al cielo e all'acqua: i tre livelli dipinti letti col raggio (anche riflesso) e il cielo in una direzione
+// (il dipinto, il sole, le nuvole che scorrono). Servono tCielo, tNuvole, tRiva, tColline, tLontano, uTempo, uPronto.
+const GLSL_GI = /* glsl */`
+  ${GLSL_CILINDRI}
+  uniform sampler2D tCielo, tNuvole, tRiva, tColline, tLontano;
+  uniform float uTempo, uPronto;
+  const vec2 SOLE_G = vec2(${GI.sole[0].toFixed(1)}, ${GI.sole[1].toFixed(1)});
+  vec4 strato(sampler2D t, vec3 ro, vec3 rd, vec3 ry, out float dist) {
+    vec3 h = suCilindro(ro, rd, ry.x);
+    dist = h.z;
+    float v = (h.y - ry.y) / (ry.z - ry.y);
+    if (abs(h.x) > ${TH_MAX.toFixed(1)} || v < 0.0 || v > 1.0) return vec4(0.0);
+    float u = 0.5 + intQ(h.x / 50.0) / (2.0 * intQ(${(TH_MAX / 50).toFixed(4)}));
+    return texture2D(t, vec2(u, v));
+  }
+  vec3 cieloG(vec3 d, float morbido);
+  // i tre livelli dipinti lungo il raggio, dal più vicino: se uno copre del tutto, quelli dietro e il cielo non si
+  // calcolano nemmeno (le colline coprono quasi tutto sotto l'orizzonte)
+  vec3 scena(vec3 ro, vec3 rd, float morbido) {
+    float d1, d2, d3;
+    vec4 k3 = strato(tRiva, ro, rd, vec3(44.0, -1.0, 13.0), d3);
+    float a3 = k3.a * uPronto;
+    if (a3 > 0.997) return k3.rgb;
+    vec4 k2 = strato(tColline, ro, rd, vec3(72.0, -1.0, 31.0), d2);
+    float a2 = k2.a * uPronto;
+    vec3 c;
+    if (a2 > 0.997) c = k2.rgb;
+    else {
+      vec4 k1 = strato(tLontano, ro, rd, vec3(400.0, -40.0, 110.0), d1);
+      float a1 = k1.a * uPronto;
+      if (a1 > 0.997) c = k1.rgb;
+      else {
+        c = cieloG(rd, morbido);
+        if (a1 > 0.003) c = daS(mix(aS(c), aS(k1.rgb), a1));
+      }
+      if (a2 > 0.003) c = daS(mix(aS(c), aS(k2.rgb), a2));
+    }
+    if (a3 > 0.003) c = daS(mix(aS(c), aS(k3.rgb), a3));
+    return c;
+  }
+  vec3 cieloG(vec3 d, float morbido) {
+    float yawD = degrees(atan(d.x, -d.z));
+    float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
+    vec3 c = texture2D(tCielo, vec2(yawD / 360.0 + 0.5, (clamp(el, -12.0, 78.0) + 12.0) / 90.0)).rgb;
+    vec2 ds = vec2((yawD - SOLE_G.x) * cos(radians(el)), el - SOLE_G.y);
+    float r = length(ds);
+    c += vec3(1.0, 0.84, 0.58) * exp(-r / 3.2) * 0.32;
+    float aaS = max(fwidth(r), 0.03) + morbido;
+    c = mix(c, vec3(1.0, 0.97, 0.9), smoothstep(1.25 + aaS, 1.25 - aaS, r));
+    float vn = (el + 2.0) / 48.0;
+    if (vn > 0.0 && vn < 1.0) {
+      vec4 nv = texture2D(tNuvole, vec2(yawD / 120.0 + uTempo * S(3.0), vn));
+      c = mix(c, nv.rgb, nv.a);
+    }
+    return mix(mix(vec3(0.98, 0.86, 0.76), vec3(0.62, 0.66, 0.86), smoothstep(-5.0, 40.0, el)), c, uPronto);
+  }`;
+
+// Tronchi e rami: la corteccia come in materialeCorteccia (striature lungo il tronco, muschio sopra, filo caldo dal
+// lato del sole) con la luce di chiave del giardino, la foschia dal cielo dipinto e l'immagine riflessa nello stagno.
+function materialeTronchi(R, o, tempo) {
+  return R(new THREE.ShaderMaterial({
+    defines: o.specchio ? { SPECCHIO: 1 } : {},
+    uniforms: {
+      uTempo: tempo, uChiave: { value: o.chiave.clone().normalize() }, uSole: { value: o.sole.clone().normalize() },
+      uScuro: { value: new THREE.Color(o.scuro) }, uChiaro: { value: new THREE.Color(o.chiaro) }, uBordo: { value: new THREE.Color(o.bordo) },
+      uMuschio: { value: new THREE.Color(o.muschio) }, uAcqua: { value: new THREE.Color(o.acqua) }, uLivello: { value: o.livello },
+      tCielo: { value: o.tCielo }, uPronto: o.pronto,
+    },
+    vertexShader: /* glsl */`
+      uniform float uTempo, uLivello;
+      varying vec3 vN, vMondo; varying vec2 vUv; varying float vSopra;
+      ${GLSL_TEMPO}
+      void main() {
+        vUv = uv;
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vMondo = w.xyz;
+        vSopra = w.y - uLivello;
+        vN = normalize(mat3(modelMatrix) * normal);
+        w.y = max(w.y, uLivello);
+        #ifdef SPECCHIO
+          w.y = 2.0 * uLivello - w.y;
+          float ff = w.x * 0.9 + w.z * 1.3;
+          w.x += (sin(uTempo * W(260.0) + ff * 2.1) * 0.6 + sin(uTempo * W(410.0) - ff * 3.7) * 0.4) * 0.025 * (1.0 + 0.2 * vSopra);
+        #endif
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uChiave, uSole, uScuro, uChiaro, uBordo, uMuschio, uAcqua;
+      uniform sampler2D tCielo;
+      uniform float uPronto, uLivello;
+      varying vec3 vN, vMondo; varying vec2 vUv; varying float vSopra;
+      ${GLSL_RUMORE}
+      void main() {
+        vec3 n = normalize(vN);
+        vec3 cam = cameraPosition;
+        #ifdef SPECCHIO
+          cam.y = 2.0 * uLivello - cam.y;
+        #endif
+        vec3 v = normalize(cam - vMondo);
+        float strie = rumore(vec2(vUv.y * 9.0, vUv.x * 40.0)) * 0.6 + rumore(vec2(vUv.y * 21.0, vUv.x * 90.0)) * 0.4;
+        float anelli = smoothstep(0.7, 0.95, rumore(vec2(vUv.x * 160.0, vUv.y * 2.0)));
+        vec3 c = mix(uScuro, uChiaro, smoothstep(0.3, 0.8, strie) * 0.55);
+        c *= 1.0 - 0.25 * anelli;
+        float nl = dot(n, uChiave);
+        c *= mix(0.62, 1.18, smoothstep(-0.3, 0.7, nl));
+        float muschio = smoothstep(0.45, 0.85, n.y + (rumore(vMondo.xz * 1.9 + vMondo.y) - 0.5) * 0.6);
+        c = mix(c, uMuschio, muschio * 0.7);
+        float rim = pow(1.0 - max(dot(n, v), 0.0), 3.5) * smoothstep(-0.3, 0.6, dot(n, uSole)) * (1.0 - smoothstep(0.45, 0.9, n.y));
+        c = mix(c, uBordo, clamp(rim * 1.3, 0.0, 1.0) * 0.6);
+        float dist = length(vMondo - cameraPosition);
+        vec3 dv = -v;
+        if (dist > 25.0) {
+          vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, (clamp(degrees(asin(dv.y)), -6.0, 30.0) * 0.6 + 14.0) / 90.0)).rgb;
+          c = mix(c, orizz, smoothstep(25.0, 160.0, dist) * 0.8 * uPronto);
+        }
+        c *= mix(0.6, 1.0, smoothstep(0.0, 0.2, vSopra));
+        #ifdef SPECCHIO
+          c = mix(uAcqua, c * vec3(0.82, 0.9, 0.92), 0.74 - 0.3 * smoothstep(0.0, 9.0, vSopra));
+        #endif
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    // l'immagine riflessa ha i triangoli girati: si disegnano le facce di dietro, che sono quelle viste dallo specchio
+    side: o.specchio ? THREE.BackSide : THREE.FrontSide, fog: false,
+  }));
+}
+
+// Grappoli di glicine: quadrati verticali che girano attorno all'asse verticale verso la camera, appesi a un punto e
+// piegati come un pendolo (dondolio lento, la folata li spinge di lato). aA = (punto, lunghezza), aB = (larghezza,
+// grappolo dell'atlante 0-3, fase, -). Colore: lilla chiaro in cima, viola in punta, luce dall'atlante (R luce, G ombra,
+// B bordo dalla parte del sole).
+function creaGlicine(R, grappoli, o, tempo, vento) {
+  const n = grappoli.length;
+  const piano = new THREE.PlaneGeometry(1, 1, 1, 6);
+  const geo = R(new THREE.InstancedBufferGeometry());
+  geo.setIndex(piano.index);
+  geo.setAttribute('position', piano.attributes.position);
+  geo.setAttribute('uv', piano.attributes.uv);
+  const aA = new Float32Array(n * 4), aB = new Float32Array(n * 4);
+  grappoli.forEach((g, i) => { aA.set([g.p[0], g.p[1], g.p[2], g.l], i * 4); aB.set([g.w, g.cella, g.fase, g.tipo ?? 0], i * 4); });
+  // due tavolozze (in cima / in punta): 0 glicine (lilla che scurisce nei boccioli in punta), 1 ciliegio piangente
+  const tav = (...h) => ({ value: h.map((x) => new THREE.Color(x)) });
+  geo.setAttribute('aA', new THREE.InstancedBufferAttribute(aA, 4));
+  geo.setAttribute('aB', new THREE.InstancedBufferAttribute(aB, 4));
+  geo.instanceCount = n;
+  piano.dispose();
+  const mat = R(new THREE.ShaderMaterial({
+    defines: o.specchio ? { SPECCHIO: 1 } : {},
+    uniforms: {
+      uTempo: tempo, uVento: vento, uLivello: { value: o.livello }, tAtlante: { value: o.atlante }, tCielo: { value: o.tCielo }, uPronto: o.pronto,
+      uSole: { value: o.sole.clone().normalize() }, uAcqua: { value: new THREE.Color(o.acqua) },
+      uOm: tav('#5b4486', '#3d2868', '#b87898', '#a86688'), uMe: tav('#a990da', '#7a58c2', '#f2b9d0', '#e9a3c1'),
+      uLu: tav('#efe6ff', '#bda2ec', '#fff0f5', '#ffdbe8'),
+    },
+    vertexShader: /* glsl */`
+      attribute vec4 aA, aB;
+      uniform float uTempo, uVento, uLivello;
+      varying vec2 vUv;
+      varying float vV, vVar, vTipo, vCella;
+      varying vec3 vMondo;
+      ${GLSL_TEMPO}
+      void main() {
+        vTipo = aB.w;
+        float v = 1.0 - uv.y;
+        float L = aA.w, f = aB.z;
+        float ang = 0.06 * sin(uTempo * W(190.0) + f) + 0.035 * sin(uTempo * W(470.0) + f * 2.3) + uVento * (0.42 + 0.12 * sin(uTempo * W(900.0) + f * 1.3)) * (1.0 - 0.5 * aB.w);
+        float angZ = 0.05 * sin(uTempo * W(150.0) + f * 1.7) + uVento * 0.08 * sin(f * 3.1);
+        float curva = pow(v, 1.4);
+        vec3 p = aA.xyz + vec3(sin(ang) * L * curva, -L * v * (1.0 - 0.06 * uVento), sin(angZ) * L * curva);
+        vec3 aCam = cameraPosition - p;
+        vec3 dx = normalize(vec3(aCam.z, 0.0, -aCam.x) + vec3(1e-4, 0.0, 0.0));
+        p += dx * position.x * aB.x * (1.0 - 0.15 * v);
+        vMondo = p;
+        #ifdef SPECCHIO
+          p.y = 2.0 * uLivello - p.y;
+        #endif
+        vUv = vec2(position.x + 0.5, v);
+        vCella = aB.y;
+        vV = v;
+        vVar = fract(f * 3.71);
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      uniform sampler2D tAtlante, tCielo;
+      uniform vec3 uSole, uAcqua;
+      uniform float uPronto, uLivello;
+      uniform vec3 uOm[4], uMe[4], uLu[4];
+      varying vec2 vUv;
+      varying float vV, vVar, vTipo, vCella;
+      varying vec3 vMondo;
+      void main() {
+        vec4 t;
+        if (vTipo > 0.5) {
+          // la tenda del ciliegio: due grappoli in fila che si accavallano
+          t = vec4(0.0);
+          for (int k = 0; k < 2; k++) {
+            float vk = (vUv.y - float(k) * 0.4) / 0.6;
+            vec4 tk = texture2D(tAtlante, vec2((vUv.x + mod(vCella + float(k), 4.0)) / 4.0, clamp(1.0 - vk, 0.0, 1.0)));
+            tk.a *= step(0.0, vk) * step(vk, 1.0);
+            if (tk.a > t.a) t = tk;
+          }
+        } else {
+          t = texture2D(tAtlante, vec2((vUv.x + vCella) / 4.0, 1.0 - vUv.y));
+        }
+        float aw = fwidth(t.a) + 1e-3;
+        float alfa = smoothstep(0.5 - aw, 0.5 + aw, t.a);
+        if (alfa < 0.02) discard;
+        float l = 0.47 + t.r * 0.45 - t.g * 0.35;
+        vec3 om = mix(mix(uOm[0], uOm[1], vV), mix(uOm[2], uOm[3], vV), vTipo);
+        vec3 me = mix(mix(uMe[0], uMe[1], vV), mix(uMe[2], uMe[3], vV), vTipo);
+        vec3 lu = mix(mix(uLu[0], uLu[1], vV), mix(uLu[2], uLu[3], vV), vTipo);
+        vec3 c = mix(om, me, smoothstep(0.2, 0.6, l));
+        c = mix(c, lu, smoothstep(0.62, 0.95, l));
+        c *= 0.92 + 0.16 * vVar;
+        vec3 v = normalize(cameraPosition - vMondo);
+        c = mix(c, vec3(1.0, 0.92, 0.82), t.b * smoothstep(0.0, 0.6, -dot(v, uSole) + 0.4) * 0.7);
+        float dist = length(vMondo - cameraPosition);
+        vec3 dv = -v;
+        if (dist > 25.0) {
+          vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, (clamp(degrees(asin(dv.y)), -6.0, 30.0) * 0.6 + 14.0) / 90.0)).rgb;
+          c = mix(c, orizz, smoothstep(25.0, 160.0, dist) * 0.8 * uPronto);
+        }
+        #ifdef SPECCHIO
+          c = mix(uAcqua, c * vec3(0.82, 0.9, 0.92), 0.7);
+        #endif
+        gl_FragColor = vec4(c, alfa);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    alphaToCoverage: true, side: THREE.DoubleSide, fog: false,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.frustumCulled = false;
+  m.name = o.nome ?? 'glicine';
+  return m;
+}
+
+// Farfalle e libellule: due ali (un quadrato piegato sul corpo) che battono; posizione e direzione aggiornate in JS.
+// aT = (tipo 0 farfalla / 1 libellula, apertura, fase del battito, tinta 0-2).
+function creaInsetti(R, n, tempo) {
+  const piano = new THREE.PlaneGeometry(2, 1, 2, 1);
+  piano.rotateX(-PI / 2);
+  const geo = R(new THREE.InstancedBufferGeometry());
+  geo.setIndex(piano.index);
+  geo.setAttribute('position', piano.attributes.position);
+  geo.setAttribute('uv', piano.attributes.uv);
+  const aP = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+  aP.setUsage(THREE.DynamicDrawUsage);
+  const aT = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+  geo.setAttribute('aP', aP);
+  geo.setAttribute('aT', aT);
+  geo.instanceCount = n;
+  piano.dispose();
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: { uTempo: tempo },
+    vertexShader: /* glsl */`
+      attribute vec4 aP, aT;
+      uniform float uTempo;
+      varying vec2 vUv;
+      varying float vTipo, vTinta, vLuce;
+      ${GLSL_TEMPO}
+      void main() {
+        vUv = uv;
+        vTipo = aT.x; vTinta = aT.w;
+        vec3 q = position;
+        float ali;
+        if (aT.x < 0.5) ali = 0.2 + 1.05 * abs(sin(uTempo * W(6600.0) + aT.z));      // farfalla: battito ampio
+        else ali = 0.12 + 0.22 * sin(uTempo * W(30000.0) + aT.z);                       // libellula: vibrano
+        float lato = sign(q.x);
+        float ax = abs(q.x);
+        q = vec3(lato * ax * cos(ali), ax * sin(ali), q.z) * aT.y;
+        if (aT.x > 0.5) q.z *= 1.6;
+        float c = cos(aP.w), s = sin(aP.w);
+        q = vec3(c * q.x + s * q.z, q.y, -s * q.x + c * q.z);
+        vLuce = 0.75 + 0.25 * cos(ali);
+        gl_Position = projectionMatrix * viewMatrix * vec4(aP.xyz + q, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv;
+      varying float vTipo, vTinta, vLuce;
+      void main() {
+        vec2 q = vec2(abs(vUv.x - 0.5) * 2.0, vUv.y - 0.5);   // q.x: dal corpo alla punta dell'ala, q.y: avanti/dietro
+        float a; vec3 c;
+        if (vTipo < 0.5) {
+          // farfalla: ala anteriore grande e tonda, posteriore più piccola, bordo scuro, corpo sottile
+          float ant = length((q - vec2(0.42, 0.16)) / vec2(0.5, 0.34));
+          float pos = length((q - vec2(0.3, -0.2)) / vec2(0.34, 0.3));
+          float d = min(ant, pos);
+          a = 1.0 - smoothstep(0.92, 1.0, d);
+          vec3 base = vTinta < 0.5 ? vec3(1.0, 0.93, 0.62) : (vTinta < 1.5 ? vec3(0.72, 0.84, 1.0) : vec3(1.0, 0.97, 0.94));
+          vec3 punta = vTinta < 1.5 ? vec3(0.25, 0.2, 0.26) : vec3(1.0, 0.62, 0.3);
+          c = mix(base, punta, smoothstep(0.62, 0.95, ant) * step(ant, pos + 0.2) * 0.9);
+          c = mix(c, vec3(0.2, 0.16, 0.18), 1.0 - smoothstep(0.03, 0.07, q.x));
+          a = max(a, (1.0 - smoothstep(0.03, 0.06, q.x)) * (1.0 - smoothstep(0.3, 0.38, abs(q.y))));
+        } else {
+          // libellula: corpo lungo verde-azzurro, quattro ali strette e trasparenti
+          float corpo = (1.0 - smoothstep(0.035, 0.06, q.x)) * (1.0 - smoothstep(0.44, 0.5, abs(q.y)));
+          float a1 = 1.0 - smoothstep(0.85, 1.0, length((q - vec2(0.5, 0.1)) / vec2(0.5, 0.075)));
+          float a2 = 1.0 - smoothstep(0.85, 1.0, length((q - vec2(0.47, -0.08)) / vec2(0.47, 0.08)));
+          float ali = max(a1, a2);
+          a = max(corpo, ali * 0.45);
+          c = mix(vec3(0.88, 0.95, 1.0), vec3(0.12, 0.55, 0.6), corpo);
+        }
+        if (a < 0.02) discard;
+        gl_FragColor = vec4(c * vLuce, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.frustumCulled = false;
+  m.renderOrder = 5;
+  m.name = 'farfalle-e-libellule';
+  m.userData.aP = aP; m.userData.aT = aT;
+  return m;
+}
+
+function costruisciGiardino(R) {
+  const gruppo = new THREE.Group();
+  gruppo.name = 'arena-giardino';
+  gruppo.userData.bordo = GI.bordo;
+  const agg = [];
+  const tempo = { value: 0 };
+  const vento = { value: 0 };          // brezza + folata (chiome)
+  const folataU = { value: 0 };        // solo la folata (glicine, acqua)
+  agg.push((dt, t) => { tempo.value = t % PERIODO; });
+  const L = caricatore(R, CARTELLA);
+  const pronto = L.pronto;
+  const rnd = casuale(4401);
+  const W_ = GI.acqua;
+  const SOLE = dirDa(GI.sole[0], GI.sole[1]);
+  const CHIAVE = new THREE.Vector3(-0.5, 0.68, 0.55).normalize();
+  const ACQUA = '#3d5c58';
+
+  // Luci per i lottatori: chiave calda da davanti a sinistra, controluce dorato dal sole basso dietro il ciliegio,
+  // cielo rosa e lilla sopra, rimbalzo verde muschio da sotto.
+  const luce = new THREE.DirectionalLight('#ffe4c8', 2.0);
+  luce.position.set(-8, 7, 12);
+  const contro = new THREE.DirectionalLight('#ffc890', 1.4);
+  contro.position.set(-7, 4, -18);
+  const emisfero = new THREE.HemisphereLight('#f0d2e2', '#7f9a6a', 1.1);
+  gruppo.add(luce, contro, emisfero);
+  const nebbia = new THREE.Fog('#f2d8c8', 90, 600);
+
+  const tCielo = L.tex('giardino_cielo.webp');
+  const tNuvole = L.tex('giardino_nuvole.webp', { ripetiX: true });
+  const tLontano = L.tex('giardino_lontano.webp');
+  const tColline = L.tex('giardino_colline.webp');
+  const tRiva = L.tex('giardino_riva.webp');
+  const tGlicine = L.tex('giardino_glicine.webp', { lineare: true });
+  const tCiuffi = L.tex('comune_ciuffi.webp', { lineare: true });
+  const tRumore = texturaRumore();
+  const uniStrati = { tCielo: { value: tCielo }, tNuvole: { value: tNuvole }, tRiva: { value: tRiva }, tColline: { value: tColline }, tLontano: { value: tLontano } };
+
+  // ---- Mappa del suolo: R distanza con segno dalla sponda (±4 m), G cortile di lastre, B petali caduti ----
+  const [X0, X1, Z0, Z1] = GI.mappa;
+  let tMappa;
+  {
+    const NX = 272, NZ = 200;
+    const dati = new Uint8Array(NX * NZ * 4);
+    const onde = Array.from({ length: 6 }, () => [rnd() * 6.28, 0.18 + rnd() * 0.4, 0.5 + rnd() * 0.9]);
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      const x = X0 + ((i + 0.5) / NX) * (X1 - X0), z = Z0 + ((j + 0.5) / NZ) * (Z1 - Z0);
+      const sd = giDistanzaStagno(x, z);
+      let ru = 0;
+      for (const [f, k, a] of onde) ru += Math.sin(x * k + f) * Math.cos(z * k * 0.8 + f * 1.7) * a * 0.5;
+      const cort = Math.min(14.8 + ru - Math.abs(x), sd - 1.1 + ru * 0.3, z + 8.5 + ru * 0.6);
+      const ciliegio = Math.exp(-((x + 12) ** 2 + (z + 12) ** 2) / (2 * 6.5 ** 2));
+      const destra = Math.exp(-((x - 15) ** 2 + (z + 20) ** 2) / (2 * 6 ** 2));
+      const orlo = Math.exp(-((sd - 0.7) ** 2) / 0.6);
+      const pet = clamp(0.22 + 0.75 * ciliegio + 0.4 * destra + 0.3 * orlo - 0.12 * clamp(z / 10, 0, 1), 0, 1);
+      dati.set([Math.round(clamp(sd / 8 + 0.5, 0, 1) * 255), Math.round(clamp(cort / 1.4 + 0.5, 0, 1) * 255), Math.round(pet * 255), 255], (j * NX + i) * 4);
+    }
+    tMappa = R(new THREE.DataTexture(dati, NX, NZ, THREE.RGBAFormat));
+    tMappa.magFilter = tMappa.minFilter = THREE.LinearFilter;
+    tMappa.needsUpdate = true;
+  }
+  const uReg = new THREE.Vector4(X0, X1, Z0, Z1);
+
+  // ---- Cielo: il dipinto col sole, le nuvole che scorrono e i tre livelli dipinti (riva, colline, monti) ----
+  {
+    const geo = R(new THREE.SphereGeometry(400, 48, 24));
+    const mat = R(new THREE.ShaderMaterial({
+      uniforms: { ...uniStrati, uTempo: tempo, uPronto: pronto },
+      vertexShader: /* glsl */`
+        varying vec3 vDir;
+        void main() {
+          vDir = position;
+          vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_Position = vec4(p.xy, p.w * 0.99999, p.w);
+        }`,
+      fragmentShader: /* glsl */`
+        varying vec3 vDir;
+        ${GLSL_TEMPO}
+        ${GLSL_DITHER}
+        ${GLSL_GI}
+        void main() {
+          vec3 d = normalize(vDir);
+          vec3 c = scena(cameraPosition, d, 0.0);
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          gl_FragColor.rgb += ditherV2(gl_FragCoord.xy) / 255.0;
+        }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    }));
+    const m = new THREE.Mesh(geo, mat);
+    m.name = 'cielo-del-giardino';
+    m.renderOrder = 1000;
+    m.frustumCulled = false;
+    m.onBeforeRender = (_r, _sc, cam) => {
+      m.position.copy(cam.position);
+      if (m.parent) m.parent.worldToLocal(m.position);
+      m.updateMatrixWorld();
+    };
+    gruppo.add(m);
+  }
+
+  // ---- Lo stagno: increspature, riflesso del cielo e dei livelli dipinti, fondale (basso vicino alle sponde), carpe
+  //      koi sotto il pelo, petali che galleggiano, scintille del sole; oltre la riva (dove il pavimento non c'è) i
+  //      livelli dipinti davanti. Disegnato in fondo al buffer di profondità: le immagini riflesse lo coprono ----
+  const KOI = [
+    // centro x, z, raggi, velocità angolare (rad/s), fase, lunghezza, colori
+    { c: [-6.5, -10.5], r: [4.2, 2.2], w: 0.16, f: 0.0, l: 0.62, a: '#f4f0ea', b: '#e0532c' },
+    { c: [-2.0, -12.5], r: [3.2, 2.6], w: -0.13, f: 2.1, l: 0.55, a: '#f07a24', b: '#ffb040' },
+    { c: [1.5, -9.5], r: [3.6, 1.8], w: 0.19, f: 4.0, l: 0.5, a: '#f6f2ec', b: '#272226' },
+    { c: [-9.5, -15.0], r: [2.8, 3.4], w: -0.11, f: 1.0, l: 0.6, a: '#f3c242', b: '#fff2c0' },
+    { c: [4.0, -15.5], r: [3.0, 2.4], w: 0.14, f: 5.2, l: 0.52, a: '#2a2428', b: '#ea6a2a' },
+  ];
+  const uKoi = KOI.map(() => new THREE.Vector4());
+  const scivola = { a: new THREE.Vector2(), b: new THREE.Vector2(), c: new THREE.Vector2() };
+  {
+    // solo dove serve: il contorno dello stagno allargato di 0,6 m (il pavimento lo copre fino alla sponda), tagliato
+    // a 44 m dalla camera, dove comincia la riva dipinta
+    const contorno = [];
+    for (let i = 0; i < GI_STAGNO.length; i++) {
+      for (let k = 0; k < 6; k++) {
+        const [x, z] = giSulBordo(i, k / 6);
+        const e = 0.05;
+        const gx = giDistanzaStagno(x + e, z) - giDistanzaStagno(x - e, z), gz = giDistanzaStagno(x, z + e) - giDistanzaStagno(x, z - e);
+        const gl = Math.hypot(gx, gz) || 1;
+        let X = x + (gx / gl) * 0.6, Z = z + (gz / gl) * 0.6;
+        const dz = Z - 14, rr = Math.hypot(X, dz);
+        if (rr > 43.95) { X *= 43.95 / rr; Z = 14 + dz * 43.95 / rr; }
+        contorno.push(new THREE.Vector2(X, -Z));
+      }
+    }
+    const geo = R(new THREE.ShapeGeometry(new THREE.Shape(contorno)));
+    geo.rotateX(-PI / 2);
+    geo.translate(0, W_, 0);
+    const mat = R(new THREE.ShaderMaterial({
+      uniforms: {
+        ...uniStrati, tRumore: { value: tRumore }, tMappa: { value: tMappa }, uReg: { value: uReg }, uTempo: tempo, uPronto: pronto,
+        uSole: { value: SOLE }, uFolata: folataU, uScivola: { value: scivola.c },
+        uKoi: { value: uKoi }, uKoiA: { value: KOI.map((k) => new THREE.Color(k.a)) }, uKoiB: { value: KOI.map((k) => new THREE.Color(k.b)) },
+        uKoiL: { value: KOI.map((k) => k.l) },
+      },
+      vertexShader: /* glsl */`
+        varying vec3 vMondo;
+        void main() {
+          vec4 w = modelMatrix * vec4(position, 1.0);
+          vMondo = w.xyz;
+          vec4 p = projectionMatrix * viewMatrix * w;
+          gl_Position = vec4(p.xy, p.w * 0.99998, p.w);
+        }`,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tMappa;
+        uniform vec4 uReg;
+        uniform vec3 uSole;
+        uniform float uFolata;
+        uniform vec2 uScivola;
+        uniform vec4 uKoi[5];
+        uniform vec3 uKoiA[5], uKoiB[5];
+        uniform float uKoiL[5];
+        varying vec3 vMondo;
+        ${GLSL_TEMPO}
+        ${GLSL_FBM_T}
+        ${GLSL_DITHER}
+        ${GLSL_GI}
+        float h12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+        // increspature: tre onde lunghe (con la derivata esatta) e il rumore che scorre (derivata a differenze);
+        // durante le folate si arruffano a chiazze. Restituisce (altezza, pendenza x, pendenza z)
+        vec3 onde(vec2 p) {
+          vec2 k1 = vec2(0.82, 0.57) * 2.3, k2 = vec2(-0.45, 0.89) * 3.1, k3 = vec2(0.99, -0.12) * 4.7;
+          float f1 = dot(p, k1) - uTempo * W(700.0), f2 = dot(p, k2) - uTempo * W(980.0), f3 = dot(p, k3) - uTempo * W(1500.0);
+          float h = (sin(f1) * 0.5 + sin(f2) * 0.35 + sin(f3) * 0.2) * 0.012;
+          vec2 g = (cos(f1) * 0.5 * k1 + cos(f2) * 0.35 * k2 + cos(f3) * 0.2 * k3) * 0.012;
+          vec2 q = (p * 1.3 + vec2(uTempo * S(16.0), uTempo * S(8.0))) * 0.125;
+          const float e = 0.06 * 1.3 * 0.125;
+          float n0 = texture2D(tRumore, q).r;
+          h += (n0 - 0.5) * 0.024;
+          g += vec2(texture2D(tRumore, q + vec2(e, 0.0)).r - n0, texture2D(tRumore, q + vec2(0.0, e)).r - n0) * (0.024 / 0.06);
+          if (uFolata > 0.02) {
+            float chiazza = smoothstep(0.45, 0.75, texture2D(tRumore, (p * 0.12 - vec2(uTempo * S(24.0), 0.0)) * 0.125).g);
+            vec2 q2 = (p * 4.0 + vec2(uTempo * S(64.0), 0.0)) * 0.125;
+            const float e2 = 0.06 * 4.0 * 0.125;
+            float m0 = texture2D(tRumore, q2).g;
+            g += vec2(texture2D(tRumore, q2 + vec2(e2, 0.0)).g - m0, texture2D(tRumore, q2 + vec2(0.0, e2)).g - m0) * (0.02 / 0.06) * uFolata * (0.4 + chiazza);
+          }
+          return vec3(h, g);
+        }
+        void main() {
+          vec3 dv = normalize(vMondo - cameraPosition);
+          float dist = length(vMondo - cameraPosition);
+          vec2 p = vMondo.xz;
+          vec2 uv = (p - vec2(uReg.x, uReg.z)) / vec2(uReg.y - uReg.x, uReg.w - uReg.z);
+          float sd = (texture2D(tMappa, clamp(uv, 0.0, 1.0)).r - 0.5) * 8.0;
+          float prof = clamp(-sd / 2.6, 0.0, 1.0);
+          // normale dalle increspature (più calma lontano: il riflesso si fa specchio)
+          vec2 gr = onde(p).yz * mix(1.0, 0.35, smoothstep(20.0, 60.0, dist));
+          vec3 n = normalize(vec3(-gr.x, 1.0, -gr.y));
+          vec3 r = reflect(dv, n);
+          r.y = max(r.y, 0.004);
+          vec3 rifl = scena(vMondo, r, 0.4);
+          // il corpo dell'acqua: verde scuro dove è fondo, più chiaro e caldo vicino alle sponde (il fondale di sassi)
+          vec4 nb = texture2D(tRumore, p * (0.4 * 0.125));
+          vec3 corpo = mix(vec3(0.24, 0.31, 0.22), vec3(0.08, 0.15, 0.16), smoothstep(0.0, 1.0, prof));
+          corpo *= 0.9 + 0.2 * nb.r;
+          // carpe koi sotto il pelo (spostate un poco dalla rifrazione); le macchie sono disegnate sul pesce
+          vec2 pk = p + dv.xz / max(-dv.y, 0.05) * 0.25;
+          float koiM = 0.0;
+          vec3 koiC = vec3(0.0);
+          for (int i = 0; i < 5; i++) {
+            vec4 k = uKoi[i];
+            vec2 d = pk - k.xy;
+            float Lk = uKoiL[i];
+            if (dot(d, d) > Lk * Lk * 2.6) continue;
+            float ca = cos(k.z), sa = sin(k.z);
+            vec2 l = vec2(dot(d, vec2(ca, sa)), dot(d, vec2(-sa, ca)));
+            l.y -= sin(k.w - l.x * 5.0) * 0.06 * smoothstep(Lk * 0.4, -Lk, l.x);
+            float xr = l.x / Lk;
+            float larg = 0.2 * Lk * sqrt(max(0.0, 1.0 - xr * xr)) * (xr > 0.0 ? 1.0 : 1.0 + xr * 0.55);
+            float corpoK = (1.0 - smoothstep(larg * 0.6, larg, abs(l.y))) * step(-Lk, l.x) * step(l.x, Lk);
+            float coda = (1.0 - smoothstep(0.05, 0.13 * Lk / 0.6, abs(l.y) - (-l.x - Lk) * 0.6)) * step(l.x, -Lk * 0.9) * step(-Lk * 1.35, l.x);
+            float pinne = (1.0 - smoothstep(0.0, 0.05, abs(abs(l.y) - larg * 1.35) - 0.02)) * step(abs(l.x - Lk * 0.35), 0.08);
+            float m = max(max(corpoK, coda * 0.8), pinne * 0.5);
+            float macchie = smoothstep(-0.2, 0.2, sin(l.x * 10.0 / Lk * 0.6 + float(i) * 2.3 + 1.0) * cos(l.y * 14.0 - l.x * 5.0 + float(i)));
+            vec3 kc = mix(uKoiA[i], uKoiB[i], macchie);
+            corpo = mix(corpo, kc * 0.78, m * (0.85 - 0.45 * prof));
+            koiC = mix(koiC, kc, m); koiM = max(koiM, m);
+          }
+          // Fresnel (dipinto: anche guardando giù l'acqua tiene un po' di cielo)
+          float cosv = max(dot(-dv, n), 0.0);
+          float fres = 0.12 + 0.88 * pow(1.0 - cosv, 4.0);
+          fres = mix(fres, 1.0, 0.2);
+          vec3 c = mix(corpo, rifl, fres);
+          // le carpe nuotano appena sotto il pelo: si vedono anche dove l'acqua riflette (come nei disegni)
+          c = mix(c, koiC * 0.8, koiM * 0.5 * (1.0 - 0.5 * prof));
+          // scintille del sole sulle increspature
+          float sc = pow(max(dot(r, uSole), 0.0), 260.0);
+          sc *= smoothstep(0.55, 0.8, texture2D(tRumore, (p * 3.0 + vec2(uTempo * S(80.0), 0.0)) * 0.125).r);
+          c += vec3(1.0, 0.9, 0.72) * sc * 2.4;
+          // petali che galleggiano e vanno col vento
+          vec2 q = (p - uScivola) / 0.45;
+          vec2 cel = floor(q);
+          vec2 cm = mod(cel, 64.0);
+          float hp = h12(cm + 3.1);
+          if (hp < 0.16) {
+            vec2 o = vec2(h12(cm + 7.7), h12(cm + 1.9)) * 0.6 + 0.2;
+            float ang = h12(cm + 5.3) * 6.2832 + uTempo * W(20.0) * (hp < 0.08 ? 1.0 : -1.0);
+            vec2 dd = fract(q) - o;
+            dd = vec2(cos(ang) * dd.x + sin(ang) * dd.y, -sin(ang) * dd.x + cos(ang) * dd.y);
+            float ep = length(dd / vec2(0.16, 0.1));
+            float aa = fwidth(ep) + 0.05;
+            float pe = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, ep);
+            c = mix(c, mix(vec3(1.0, 0.82, 0.88), vec3(1.0, 0.94, 0.96), h12(cm + 9.9)), pe * 0.92);
+          }
+          // il filo chiaro dove l'acqua tocca la sponda
+          c += vec3(0.5, 0.45, 0.4) * exp(-pow((sd + 0.12) / 0.09, 2.0)) * 0.18;
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          gl_FragColor.rgb += ditherV2(gl_FragCoord.xy) / 255.0;
+        }`,
+      fog: false,
+    }));
+    const m = new THREE.Mesh(geo, mat);
+    m.name = 'stagno';
+    m.frustumCulled = false;
+    m.renderOrder = 900;
+    gruppo.add(m);
+  }
+  agg.push((dt, t) => {
+    for (let i = 0; i < KOI.length; i++) {
+      const k = KOI[i];
+      const a = k.f + k.w * t;
+      const x = k.c[0] + k.r[0] * Math.cos(a) + 0.4 * Math.sin(a * 3 + i);
+      const z = k.c[1] + k.r[1] * Math.sin(a);
+      const vx = -k.r[0] * Math.sin(a) * k.w + 1.2 * Math.cos(a * 3 + i) * k.w, vz = k.r[1] * Math.cos(a) * k.w;
+      uKoi[i].set(x, z, Math.atan2(vz, vx), (t * 5.5 + i) % (PI * 2));
+    }
+  });
+
+  // ---- Il pavimento: lastre irregolari col muschio nei giunti, prato e muschio attorno, la sponda bagnata, i petali
+  //      caduti che scivolano alle folate, luce a macchie sotto il grande ciliegio ----
+  {
+    const geo = R(new THREE.PlaneGeometry(110, 74, 1, 1));
+    geo.rotateX(-PI / 2);
+    geo.translate(0, 0, -15);
+    const mat = R(new THREE.ShaderMaterial({
+      uniforms: {
+        tRumore: { value: tRumore }, tCielo: { value: tCielo }, tMappa: { value: tMappa }, uReg: { value: uReg },
+        uSole: { value: SOLE }, uChiave: { value: CHIAVE }, uPronto: pronto, uTempo: tempo, uVento: vento,
+        uScivolaA: { value: scivola.a }, uScivolaB: { value: scivola.b },
+      },
+      vertexShader: /* glsl */`
+        varying vec3 vMondo;
+        void main() { vec4 w = modelMatrix * vec4(position, 1.0); vMondo = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tCielo, tMappa;
+        uniform vec3 uSole, uChiave;
+        uniform vec4 uReg;
+        uniform vec2 uScivolaA, uScivolaB;
+        uniform float uPronto, uTempo, uVento;
+        varying vec3 vMondo;
+        ${GLSL_FBM_T}
+        ${GLSL_TEMPO}
+        ${GLSL_DITHER}
+        float h12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+        vec2 h22(vec2 p) { return vec2(h12(p), h12(p + 17.31)); }
+        // petali sparsi su una griglia che scorre (si ripete ogni 64 celle: lo scorrimento si riavvolge senza salti)
+        float petali(vec2 p, vec2 off, float cs, float dens, float seme, out float tono) {
+          vec2 q = (p - off) / cs;
+          vec2 cm = mod(floor(q), 64.0);
+          tono = h12(cm + seme + 5.1);
+          if (h12(cm + seme) > dens) return 0.0;
+          vec2 o = h22(cm + seme * 1.7) * 0.6 + 0.2;
+          float ang = h12(cm + seme + 9.3) * 6.2832;
+          vec2 d = fract(q) - o;
+          d = vec2(cos(ang) * d.x + sin(ang) * d.y, -sin(ang) * d.x + cos(ang) * d.y);
+          float e = length(d / vec2(0.22, 0.13));
+          float aa = fwidth(e) + 0.03;
+          float m = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, e);
+          m *= 1.0 - (1.0 - smoothstep(0.0, 0.035, abs(d.y))) * step(0.15, d.x);
+          return m;
+        }
+        void main() {
+          vec2 p = vMondo.xz;
+          vec2 a0 = p - vec2(0.0, 14.0);
+          if (dot(a0, a0) > ${(GI.fine * GI.fine).toFixed(1)}) discard;
+          vec2 uv = (p - vec2(uReg.x, uReg.z)) / vec2(uReg.y - uReg.x, uReg.w - uReg.z);
+          vec4 mp = texture2D(tMappa, clamp(uv, 0.0, 1.0));
+          // quattro letture del rumore (tre canali indipendenti ciascuna) bastano per tutto il pavimento
+          vec3 nA = texture2D(tRumore, p * (0.3 * 0.125)).rgb;    // larga: deformazione delle lastre, chiazze del prato
+          vec3 nB = texture2D(tRumore, p * (0.8 * 0.125)).rgb;    // media: orlo della sponda, giunti, muschio
+          float sd = (mp.r - 0.5) * 8.0 + (nB.r - 0.5) * 0.3;
+          if (sd < 0.0) discard;
+          vec3 nC = texture2D(tRumore, p * (1.6 * 0.125)).rgb;    // fine: macchie delle lastre, licheni, toni del muschio
+          vec3 nD = texture2D(tRumore, p * (6.0 * 0.125)).rgb;    // finissima: grana della pietra e dell'erba
+          // lastre: celle di Voronoi deformate
+          vec2 q = p / 1.05 + (nA.rg - 0.5) * 0.7;
+          vec2 cel = floor(q), fq = fract(q);
+          float d1 = 8.0, d2 = 8.0;
+          vec2 id = vec2(0.0);
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+            vec2 g = vec2(float(i), float(j));
+            vec2 o = h22(cel + g) * 0.76 + 0.12;
+            vec2 rr = g + o - fq;
+            float dd = dot(rr, rr);
+            if (dd < d1) { d2 = d1; d1 = dd; id = cel + g; } else if (dd < d2) d2 = dd;
+          }
+          float bl = sqrt(d2) - sqrt(d1);
+          float fw = fwidth(bl) + 1e-3;
+          float lg = 0.045 + 0.045 * nB.g;
+          float giunto = 1.0 - smoothstep(lg - fw, lg + fw, bl);
+          float hs = h12(id);
+          // le lastre (toni pensati in sRGB e portati in lineare): grigio caldo, beige, grigio freddo, rosato, verdognolo
+          vec3 ps = mix(vec3(0.6, 0.56, 0.51), vec3(0.69, 0.63, 0.54), smoothstep(0.15, 0.85, hs));
+          ps = mix(ps, vec3(0.55, 0.55, 0.54), step(0.68, fract(hs * 7.13)) * 0.8);
+          ps = mix(ps, vec3(0.68, 0.58, 0.56), step(0.8, fract(hs * 3.71)) * 0.75);
+          ps = mix(ps, vec3(0.54, 0.56, 0.48), step(0.9, fract(hs * 13.7)) * 0.75);
+          ps *= 0.88 + 0.2 * fract(hs * 29.3);
+          ps *= 0.9 + 0.16 * mix(nC.g, nC.b, step(0.5, fract(hs * 17.1))) + 0.08 * (nD.b - 0.5);
+          // licheni chiari a macchie su qualche lastra
+          float lich = smoothstep(0.7, 0.78, nC.r) * step(0.55, fract(hs * 5.3));
+          ps = mix(ps, vec3(0.76, 0.75, 0.6), lich * 0.45);
+          vec3 pietra = pow(ps, vec3(2.2));
+          // bordo smussato: più scuro verso il giunto
+          float bomb = smoothstep(0.0, 0.24, bl);
+          pietra *= 0.74 + 0.26 * bomb;
+          // il muschio sale sulle lastre dove è umido (vicino all'acqua e sotto il grande ciliegio)
+          vec2 dcl = p - vec2(-13.0, -11.0);
+          float umido = clamp(1.0 - smoothstep(0.4, 3.0, sd) + exp(-dot(dcl, dcl) / 60.0) * 0.7, 0.0, 1.0);
+          vec3 muschio = pow(mix(vec3(0.3, 0.38, 0.19), vec3(0.45, 0.52, 0.26), nC.b), vec3(2.2));
+          pietra = mix(pietra, muschio, smoothstep(0.55, 0.78, nB.b) * (1.0 - bomb * 0.75) * (0.3 + 0.6 * umido));
+          // nei giunti terra scura e muschio
+          vec3 cGi = pow(mix(vec3(0.3, 0.28, 0.22), vec3(0.36, 0.44, 0.23), smoothstep(0.35, 0.65, nB.b)), vec3(2.2));
+          vec3 cG = mix(pietra, cGi, giunto);
+          // fuori dal cortile: prato a ciuffi, muschio, qualche fiorellino
+          vec3 pr = mix(vec3(0.35, 0.45, 0.23), vec3(0.5, 0.58, 0.29), smoothstep(0.3, 0.75, nA.b));
+          pr = mix(pr, vec3(0.3, 0.4, 0.2), smoothstep(0.45, 0.8, nC.g) * 0.6);
+          pr *= 0.84 + 0.3 * nD.r * nD.g;
+          vec3 prato = pow(pr, vec3(2.2));
+          vec2 gf = p / 0.3;
+          vec2 cf = floor(gf);
+          float fiore = (1.0 - smoothstep(0.08, 0.2, length(fract(gf) - 0.5 - (h22(cf + 1.3) - 0.5) * 0.5))) * step(0.9, h12(cf + 0.5));
+          prato = mix(prato, mix(vec3(1.0, 0.92, 0.74), vec3(0.74, 0.56, 0.95), step(0.5, h12(cf + 5.5))), fiore * 0.9);
+          float pieno = smoothstep(0.38, 0.62, mp.g + (hs - 0.5) * 0.9);
+          vec3 c = mix(prato, cG, pieno);
+          // la sponda: terra bagnata e muschio scuro
+          float bag = 1.0 - smoothstep(0.0, 0.7, sd);
+          c = mix(c, vec3(0.05, 0.065, 0.04), bag * 0.75);
+          // petali caduti (due strati che scivolano a velocità diverse)
+          float t1, t2;
+          float dens = mp.b * (1.0 - bag * 0.6);
+          float pe1 = petali(p, uScivolaA, 0.24, dens * 0.5, 1.0, t1);
+          float pe2 = petali(p, uScivolaB, 0.2, dens * 0.36, 7.0, t2);
+          c = mix(c, mix(vec3(0.98, 0.56, 0.68), vec3(0.9, 0.38, 0.52), t1), pe1 * 0.95);
+          c = mix(c, mix(vec3(1.0, 0.8, 0.86), vec3(0.96, 0.62, 0.72), t2), pe2 * 0.9 * (1.0 - pe1));
+          // luce a macchie sotto il grande ciliegio (si muove col vento)
+          vec2 dc = p - vec2(-13.0, -11.0);
+          float sotto = exp(-dot(dc, dc) / 70.0);
+          float macchie = smoothstep(0.4, 0.62, fbmT(p * 0.5 + vec2(uTempo * S(8.0), 0.0) + uVento * 0.3));
+          c *= mix(1.0, mix(0.6, 1.1, macchie), sotto);
+          // il cielo basso (riflesso radente sulle lastre e foschia in fondo) e luce calda radente verso il sole
+          vec3 v = normalize(cameraPosition - vMondo);
+          vec3 r = reflect(-v, vec3(0.0, 1.0, 0.0));
+          vec3 orizz = texture2D(tCielo, vec2(atan(-v.x, v.z) / 6.2831853 + 0.5, 14.0 / 90.0)).rgb;
+          float fres = pow(1.0 - max(v.y, 0.0), 5.0);
+          float lucido = pieno * (1.0 - giunto) * (1.0 - pe1);
+          c = mix(c, orizz * 0.8, fres * 0.22 * lucido * uPronto);
+          c += vec3(1.0, 0.78, 0.52) * pow(max(dot(r, uSole), 0.0), 10.0) * 0.2 * lucido;
+          c *= 0.8 + 0.2 * smoothstep(12.0, -4.0, p.y);
+          c *= vec3(1.0, 0.95, 0.94);
+          float dist = length(vMondo - cameraPosition);
+          c = mix(c, orizz, smoothstep(25.0, 120.0, dist) * 0.7 * uPronto);
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          gl_FragColor.rgb += ditherV2(gl_FragCoord.xy) / 255.0;
+        }`,
+      fog: false,
+    }));
+    const m = new THREE.Mesh(geo, mat);
+    m.name = 'cortile-e-prato';
+    m.frustumCulled = false;
+    gruppo.add(m);
+  }
+
+  // ---- Le cose modellate: sassi della sponda, sassi da guado, l'isolotto, il ponte, la pedana e il pergolato, iris,
+  //      ninfee e fiori di loto; tutto in una geometria, più la sua immagine riflessa nello stagno ----
+  const solidi = new Insieme();
+  const tronchi = [];
+  const ciuffiRosa = [], ciuffiVerdi = [], grappoli = [];
+  const LEGNO = new THREE.Color('#8d7462'), LEGNO_S = new THREE.Color('#6a5446'), LEGNO_C = new THREE.Color('#a98e78');
+
+  function sasso(x, y, z, r, o = {}) {
+    const g = geometriaMasso(Math.floor(rnd() * 1e6), 2, o.schiaccia ?? 0.62, o.tagli ?? 7);
+    const base = new THREE.Color(o.base ?? '#a59a93').offsetHSL((rnd() - 0.5) * 0.03, 0, (rnd() - 0.5) * 0.08);
+    const muschio = new THREE.Color(o.muschio ?? '#6d8a4a');
+    const verde = o.verde ?? 0.8;
+    _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(_v.set(0, 1, 0), rnd() * PI * 2), _s.set(r * (0.9 + rnd() * 0.3), r * (o.alto ?? 1), r * (0.9 + rnd() * 0.3)));
+    solidi.aggiungi(g, { m: _m.clone(), tipo: 4, coloreDi: (p, n) => _c.copy(base).lerp(muschio, clamp((n.y - 0.5) * 2.4, 0, 1) * verde) });
+  }
+  function scatola(cx, cy, cz, sx, sy, sz, colore, ry = 0, rz = 0) {
+    const g = new THREE.BoxGeometry(sx, sy, sz);
+    _m.compose(_p.set(cx, cy, cz), _q.setFromEuler(new THREE.Euler(0, ry, rz)), _s.set(1, 1, 1));
+    solidi.aggiungi(g, { m: _m.clone(), tipo: 4, colore });
+  }
+  function palo(x, y0, y1, z, r, colore, lati = 8) {
+    const g = new THREE.CylinderGeometry(r * 0.92, r, y1 - y0, lati, 1);
+    g.translate(x, (y0 + y1) / 2, z);
+    solidi.aggiungi(g, { tipo: 4, colore });
+    const cap = new THREE.SphereGeometry(r * 1.05, lati, 4, 0, PI * 2, 0, PI / 2);
+    cap.scale(1, 0.6, 1);
+    cap.translate(x, y1, z);
+    solidi.aggiungi(cap, { tipo: 4, colore });
+  }
+  function trave(punti, r, colore, lati = 6) {
+    const curva = new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p)));
+    solidi.aggiungi(new THREE.TubeGeometry(curva, Math.max(4, punti.length * 5), r, lati, false), { tipo: 4, colore });
+  }
+
+  // sassi lungo la sponda vicina e lungo le due sponde
+  for (let i = 0; i < GI_STAGNO.length; i++) {
+    const [ax, az] = GI_STAGNO[i], [bx, bz] = GI_STAGNO[(i + 1) % GI_STAGNO.length];
+    if (i >= 15 && i <= 18) continue;                              // la chiusura lontana (oltre la riva dipinta)
+    const len = Math.hypot(bx - ax, bz - az);
+    let t = rnd() * 0.3;
+    while (t < len) {
+      const [x, z] = giSulBordo(i, t / len);
+      if (Math.hypot(x, z - 14) < GI.fine - 0.8) {
+        const r = 0.32 + rnd() * 0.5;
+        const nx = (bz - az) / len, nz = -(bx - ax) / len;          // verso l'acqua? (il contorno gira in senso orario)
+        const off = (rnd() - 0.4) * 0.5;
+        sasso(x + nx * off, W_ - 0.15 + r * 0.25, z + nz * off, r, { alto: 0.8 + rnd() * 0.4 });
+      }
+      t += 0.7 + rnd() * 1.6;
+    }
+  }
+  // sassi da guado verso la riva lontana (l'approdo è dipinto a 6,5°)
+  const guado = [[3.6, -7.2], [4.9, -9.4], [3.5, -11.8], [5.0, -14.2], [3.7, -16.7], [5.2, -19.3], [4.0, -22.0], [5.4, -24.7], [4.6, -27.5]];
+  for (const [x, z] of guado) sasso(x, W_ - 0.05, z, 0.62 + rnd() * 0.2, { schiaccia: 0.36, tagli: 9, alto: 0.7, base: '#b4a89c', verde: 0.45 });
+  // l'isolotto: un dosso di prato con la riva di sassi
+  {
+    const g = new THREE.SphereGeometry(1, 28, 8, 0, PI * 2, 0, PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      _p.fromBufferAttribute(p, i);
+      const a = Math.atan2(_p.z, _p.x);
+      const k = 1 + 0.12 * Math.sin(a * 3 + 1.2) + 0.07 * Math.sin(a * 7 + 0.3);
+      p.setXYZ(i, _p.x * 2.9 * k, _p.y * 0.85 - 0.2, _p.z * 2.4 * k);
+    }
+    g.computeVertexNormals();
+    g.translate(-4.5, W_, -18.6);
+    const erba = new THREE.Color('#6f8f4a'), terra = new THREE.Color('#5d5346');
+    solidi.aggiungi(g, { tipo: 2, coloreDi: (q, n) => _c.copy(terra).lerp(erba, clamp((q.y - W_ - 0.12) * 4, 0, 1)) });
+    for (let k = 0; k < 9; k++) {
+      const a = (k / 9) * PI * 2 + rnd() * 0.4;
+      sasso(-4.5 + Math.cos(a) * 2.7, W_ - 0.05, -18.6 + Math.sin(a) * 2.25, 0.32 + rnd() * 0.3);
+    }
+  }
+  // il ponte di legno: dalla sponda sinistra all'isolotto, ad arco basso; travi, assi, pali coi cappucci, due correnti
+  {
+    const A = new THREE.Vector3(-15.8, 0.15, -16.4), B = new THREE.Vector3(-6.9, 0.2, -17.6);
+    const dir = B.clone().sub(A); const lung = dir.length(); dir.normalize();
+    const lat = new THREE.Vector3(-dir.z, 0, dir.x);
+    const quota = (t) => A.y + (B.y - A.y) * t + 0.85 * Math.sin(PI * t);
+    const pt = (t, s, dy = 0) => A.clone().addScaledVector(dir, lung * t).addScaledVector(lat, s).setY(quota(t) + dy);
+    const larg = 0.8;
+    // le due travi
+    for (const s of [-larg, larg]) trave(Array.from({ length: 9 }, (_, i) => pt(i / 8, s, -0.12).toArray()), 0.09, LEGNO_S);
+    // le assi
+    const nA = 26;
+    for (let i = 0; i < nA; i++) {
+      const t = (i + 0.5) / nA;
+      const c = pt(t, 0, 0);
+      const t2 = Math.min(1, t + 0.01);
+      const pend = Math.atan2(quota(t2) - quota(t), lung * 0.01);
+      const g = new THREE.BoxGeometry(lung / nA * 0.86, 0.06, larg * 2 + 0.24);
+      const ang = Math.atan2(-dir.z, dir.x);
+      _m.compose(c, _q.setFromEuler(new THREE.Euler(0, ang, pend, 'YXZ')), _s.set(1, 1, 1));
+      const tinta = LEGNO.clone().offsetHSL(0, (rnd() - 0.5) * 0.04, (rnd() - 0.5) * 0.07);
+      solidi.aggiungi(g, { m: _m.clone(), tipo: 4, colore: tinta });
+    }
+    // pali, correnti, piloni nell'acqua
+    for (const s of [-larg - 0.04, larg + 0.04]) {
+      const top = [], mid = [];
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        const c = pt(t, s, 0);
+        palo(c.x, c.y - 0.05, c.y + 0.95, c.z, 0.07, LEGNO_S, 7);
+        top.push(pt(t, s, 0.86).toArray());
+        mid.push(pt(t, s, 0.45).toArray());
+      }
+      trave(top, 0.05, LEGNO_C);
+      trave(mid, 0.035, LEGNO);
+      for (const t of [0.3, 0.7]) { const c = pt(t, s * 0.9, 0); palo(c.x, W_ - 1, c.y - 0.1, c.z, 0.11, LEGNO_S, 8); }
+    }
+  }
+  // la pedana sull'acqua e il pergolato di glicine (a destra)
+  {
+    const x0 = 7.3, x1 = 11.3, z0 = -6.3, z1 = -15.9, yP = 0.2;
+    const nA = 18;
+    for (let i = 0; i < nA; i++) {
+      const x = x0 + ((i + 0.5) / nA) * (x1 - x0);
+      const tinta = LEGNO.clone().offsetHSL(0, (rnd() - 0.5) * 0.04, (rnd() - 0.5) * 0.07);
+      scatola(x, yP, (z0 + z1) / 2, (x1 - x0) / nA * 0.88, 0.07, z0 - z1, tinta);
+    }
+    scatola(x0 - 0.02, yP - 0.09, (z0 + z1) / 2, 0.12, 0.16, z0 - z1 + 0.1, LEGNO_S);
+    scatola(x1 + 0.02, yP - 0.09, (z0 + z1) / 2, 0.12, 0.16, z0 - z1 + 0.1, LEGNO_S);
+    for (const x of [x0 + 0.2, x1 - 0.2]) for (const z of [-7, -10, -13, -15.5]) palo(x, W_ - 1, yP - 0.05, z, 0.1, LEGNO_S, 7);
+    // il pergolato: otto pali, due travi lunghe, i correnti di traverso
+    const px = [7.7, 10.9], pz = [-6.8, -9.7, -12.6, -15.4], hP = 3.3;
+    for (const x of px) for (const z of pz) palo(x, yP, hP, z, 0.12, LEGNO_S, 8);
+    for (const x of px) scatola(x, hP + 0.06, (pz[0] + pz[3]) / 2, 0.16, 0.2, pz[0] - pz[3] + 1.2, LEGNO_S);
+    for (let i = 0; i < 11; i++) {
+      const z = pz[0] + 0.45 - (i / 10) * (pz[0] - pz[3] + 0.9);
+      scatola((px[0] + px[1]) / 2, hP + 0.22, z, px[1] - px[0] + 0.9, 0.12, 0.1, LEGNO);
+    }
+    // i fusti del glicine che salgono attorcigliati ai due pali davanti e corrono sulle travi
+    for (const [x, z, giri] of [[7.7, -6.8, 2.5], [10.9, -6.8, -2.2]]) {
+      const pts = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16, a = t * giri * PI * 2;
+        pts.push([x + Math.cos(a) * 0.17, yP + t * (hP - yP + 0.1), z + Math.sin(a) * 0.17]);
+      }
+      for (let i = 1; i <= 8; i++) pts.push([x + Math.sin(i * 1.3) * 0.12, hP + 0.28 + Math.sin(i) * 0.06, z - i * 1.05]);
+      tronchi.push({ punti: pts, r: (t) => 0.085 * (1 - 0.45 * t) * (1 + 0.15 * Math.sin(t * 40)), lati: 7, anelli: 60 });
+    }
+    // i grappoli: appesi sotto i correnti e le travi, fitti al centro, più corti ai bordi; le foglie sopra
+    for (let i = 0; i < 280; i++) {
+      // più fitti lungo i bordi (quelli che si vedono dal cortile) e sotto i correnti
+      let x = px[0] - 0.35 + rnd() * (px[1] - px[0] + 0.7);
+      let z = pz[0] + 0.45 - rnd() * (pz[0] - pz[3] + 0.9);
+      if (rnd() < 0.35) x = rnd() < 0.5 ? px[0] - 0.3 + rnd() * 0.5 : px[1] + 0.3 - rnd() * 0.5;
+      if (rnd() < 0.15) z = pz[0] + 0.45 - rnd() * 0.5;
+      const bordo = Math.min(x - px[0] + 0.35, px[1] + 0.35 - x, pz[0] + 0.45 - z, z - pz[3] + 0.45);
+      const l = (0.6 + rnd() * 0.75) * (0.6 + 0.4 * clamp(bordo / 1.0, 0, 1));
+      grappoli.push({ p: [x, hP + 0.1 + rnd() * 0.12, z], l, w: 0.19 + rnd() * 0.08, cella: Math.floor(rnd() * 4), fase: rnd() * 6.28 });
+    }
+    for (let i = 0; i < 230; i++) {
+      const x = px[0] - 0.5 + rnd() * (px[1] - px[0] + 1.0), z = pz[0] + 0.6 - rnd() * (pz[0] - pz[3] + 1.2);
+      ciuffiVerdi.push({ p: [x, hP + 0.22 + rnd() * 0.32, z], d: 0.34 + rnd() * 0.26, n: [(x - 9.3) * 0.6 + (rnd() - 0.5), 0.5 + rnd() * 0.4, 0.3 + (rnd() - 0.5)], cella: 2 + Math.floor(rnd() * 2) + 0.15 + rnd() * 0.25, vento: 0.06 });
+    }
+    // qualche ciuffo di foglie che ricade dai bordi, tra i grappoli
+    for (let i = 0; i < 40; i++) {
+      const lato = i % 3;
+      const x = lato === 0 ? px[0] - 0.25 : lato === 1 ? px[1] + 0.25 : px[0] + rnd() * (px[1] - px[0]);
+      const z = lato === 2 ? pz[0] + 0.35 : pz[0] + 0.3 - rnd() * (pz[0] - pz[3] + 0.6);
+      ciuffiVerdi.push({ p: [x, hP + 0.05 - rnd() * 0.25, z], d: 0.32 + rnd() * 0.24, n: [lato === 0 ? -1 : lato === 1 ? 1 : 0, -0.2, lato === 2 ? 1 : 0.3], cella: 2 + Math.floor(rnd() * 2) + 0.1 + rnd() * 0.2, vento: 0.08 });
+    }
+  }
+  // iris e ciuffi d'erba lungo le sponde (foglie a spada che ondeggiano, qualche fiore viola)
+  {
+    const foglia = new THREE.Color('#4d7246'), punta = new THREE.Color('#8fae62'), viola = new THREE.Color('#6a4cae');
+    const posti = [[-11.6, -6.6], [-8.8, -6.3], [-5.9, -6.4], [-1.2, -6.2], [1.6, -6.4], [6.4, -6.5], [8.6, -6.6], [-13.9, -9.6],
+      [-15.1, -12.6], [-16.6, -15.8], [-18.3, -19.6], [13.5, -12.0], [15.4, -15.6], [17.4, -19.0], [-3.8, -16.6], [-6.4, -19.9]];
+    for (const [x, z] of posti) {
+      const n = 7 + Math.floor(rnd() * 6);
+      const alto = 0.6 + rnd() * 0.5;
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * PI * 2, inc = 0.1 + rnd() * 0.35, h = alto * (0.6 + rnd() * 0.4);
+        const bx = x + Math.cos(a) * 0.12, bz = z + Math.sin(a) * 0.12;
+        const pos = [], idx = [];
+        for (let j = 0; j <= 4; j++) {
+          const t = j / 4, w = 0.045 * (1 - t * 0.9);
+          const cx = bx + Math.cos(a) * inc * h * t * t, cz = bz + Math.sin(a) * inc * h * t * t, cy = W_ + 0.05 + h * t;
+          pos.push(cx - Math.sin(a) * w, cy, cz + Math.cos(a) * w, cx + Math.sin(a) * w, cy, cz - Math.cos(a) * w);
+          if (j < 4) idx.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        solidi.aggiungi(g, { tipo: 2, coloreDi: (q) => _c.copy(foglia).lerp(punta, clamp((q.y - W_) / h, 0, 1)), ondeggiaDi: (q) => clamp((q.y - W_) / h, 0, 1) ** 2 * 0.06 });
+        if (rnd() < 0.3) {
+          const fg = new THREE.OctahedronGeometry(0.075, 0);
+          fg.scale(1, 0.7, 1);
+          fg.translate(bx + Math.cos(a) * inc * h, W_ + 0.1 + h, bz + Math.sin(a) * inc * h);
+          solidi.aggiungi(fg, { tipo: 6, colore: viola, ondeggiaDi: () => 0.06 });
+        }
+      }
+    }
+  }
+  // ninfee (tipo 7: niente immagine) e fiori di loto
+  {
+    const gruppi = [[-9.2, -9.6, 8], [-1.6, -13.2, 6], [-7.0, -21.8, 6], [12.4, -19.6, 5], [-12.6, -15.8, 5], [1.8, -21.0, 5], [-3.6, -9.0, 3]];
+    const verde = new THREE.Color('#4f7a40'), chiaro = new THREE.Color('#7da658'), rosso = new THREE.Color('#8a5a48');
+    const loti = [];
+    for (const [cx, cz, n] of gruppi) {
+      for (let k = 0; k < n; k++) {
+        const r = 0.3 + rnd() * 0.32;
+        const x = cx + (rnd() - 0.5) * 2.6, z = cz + (rnd() - 0.5) * 1.9;
+        if (giDistanzaStagno(x, z) > -r - 0.2) continue;
+        const tacca = 0.45 + rnd() * 0.2;
+        const g = new THREE.CircleGeometry(r, 18, tacca / 2, PI * 2 - tacca);
+        g.rotateX(-PI / 2);
+        const p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setY(i, (p.getX(i) ** 2 + p.getZ(i) ** 2) / (r * r) * 0.025);
+        g.rotateY(rnd() * PI * 2);
+        g.translate(x, W_ + 0.015, z);
+        const bordo = rnd() < 0.3 ? rosso : verde;
+        solidi.aggiungi(g, { tipo: 7, mov: [0.012, 40, rnd() * 6, 0], coloreDi: (q) => _c.copy(chiaro).lerp(bordo, clamp(Math.hypot(q.x - x, q.z - z) / r, 0, 1) ** 1.5) });
+        if (rnd() < 0.3) loti.push([x + (rnd() - 0.5) * r * 0.6, z + (rnd() - 0.5) * r * 0.6, rnd() < 0.3]);
+      }
+    }
+    const bianco = new THREE.Color('#fff2f4'), rosa = new THREE.Color('#ee86ac'), giallo = new THREE.Color('#ffd25a');
+    for (const [x, z, boccio] of loti) {
+      const prof = boccio
+        ? [[0.0, 0.0], [0.05, 0.03], [0.07, 0.1], [0.05, 0.19], [0.0, 0.25]]
+        : [[0.0, 0.0], [0.05, 0.02], [0.12, 0.07], [0.17, 0.14], [0.2, 0.2]];
+      const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 24);
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        _p.fromBufferAttribute(p, i);
+        const a = Math.atan2(_p.z, _p.x);
+        const punte = Math.abs(Math.cos(a * 4)) ** 3;
+        if (!boccio) p.setY(i, _p.y + (_p.y / 0.2) ** 2 * (punte * 0.07 - 0.02));
+      }
+      g.computeVertexNormals();
+      g.translate(x, W_ + 0.02, z);
+      solidi.aggiungi(g, { tipo: 6, mov: [0.012, 40, x, 0], coloreDi: (q) => _c.copy(bianco).lerp(rosa, clamp((q.y - W_ - 0.05) / 0.22, 0, 1) ** 1.3) });
+      if (!boccio) {
+        const c = new THREE.CylinderGeometry(0.045, 0.05, 0.05, 10);
+        c.translate(x, W_ + 0.07, z);
+        solidi.aggiungi(c, { tipo: 6, colore: giallo, mov: [0.012, 40, x, 0] });
+      }
+    }
+  }
+
+  // ---- Gli alberi: il grande ciliegio a sinistra (tronco storto che si piega sull'acqua), il ciliegio piangente
+  //      sull'isolotto, un ciliegio sulla sponda destra; le chiome sono ciuffi di fiori dell'atlante ----
+  function chioma(centri, n, o) {
+    // centri: [x, y, z, rx, ry, rz]; i ciuffi stanno soprattutto verso la superficie; normale dal centro generale
+    const g = o.centro;
+    for (let i = 0; i < n; i++) {
+      const [cx, cy, cz, rx, ry, rz] = centri[Math.floor(rnd() * centri.length)];
+      let x, y, z, l;
+      do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; l = x * x + y * y + z * z; } while (l > 1 || l < 0.25);
+      const p = [cx + x * rx, cy + y * ry, cz + z * rz];
+      (o.lista ?? ciuffiRosa).push({
+        p, d: o.d[0] + rnd() * (o.d[1] - o.d[0]), n: [p[0] - g[0], (p[1] - g[1]) * 1.3, p[2] - g[2]],
+        cella: (o.celle ?? [0, 1])[Math.floor(rnd() * (o.celle ?? [0, 1]).length)], mov: [0.04, 30 + Math.floor(rnd() * 20), rnd() * 6], vento: o.vento ?? 0.09,
+      });
+    }
+  }
+  // grande ciliegio
+  tronchi.push({ punti: [[-16.3, -0.4, -11.6], [-16.0, 1.2, -12.0], [-15.2, 2.7, -12.4], [-14.0, 3.9, -12.6], [-12.6, 4.9, -12.6]], r: (t, a) => (0.62 - 0.28 * t) * (1 + 0.5 * Math.exp(-t * 10)) * (1 + 0.07 * Math.sin(a * PI * 8 + t * 9)), lati: 14, anelli: 26 });
+  // rami: dal tronco verso i lobi della chioma, piegati e un po' storti, con i rametti che salgono tra i fiori;
+  // ogni punta finisce dentro un mucchio di ciuffi
+  function ramo(a, b, piega, r0, rametti, lobo) {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), P = new THREE.Vector3(...piega);
+    const pts = [];
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6;
+      const q = A.clone().lerp(B, t).addScaledVector(P, Math.sin(PI * t));
+      if (i > 0 && i < 6) q.add(_v.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.28));
+      pts.push(q.toArray());
+    }
+    tronchi.push({ punti: pts, r: (t) => r0 * (1 - 0.85 * t) + 0.022, lati: 8, anelli: 16 });
+    const punte = [b];
+    for (let k = 0; k < rametti; k++) {
+      const i = 3 + Math.floor(rnd() * 3);
+      const da = pts[i];
+      const verso = [lobo[0] + (rnd() - 0.5) * lobo[3] * 1.4, lobo[1] + (rnd() - 0.2) * lobo[4], lobo[2] + (rnd() - 0.5) * lobo[5] * 1.4];
+      const mezzo = [(da[0] + verso[0]) / 2 + (rnd() - 0.5) * 0.4, (da[1] + verso[1]) / 2 + 0.2, (da[2] + verso[2]) / 2 + (rnd() - 0.5) * 0.4];
+      tronchi.push({ punti: [da, mezzo, verso], r: (t) => r0 * 0.3 * (1 - 0.8 * t) + 0.012, lati: 5, anelli: 8 });
+      punte.push(verso);
+    }
+    for (const [x, y, z] of punte) {
+      for (let i = 0; i < 4; i++) {
+        ciuffiRosa.push({ p: [x + (rnd() - 0.5) * 1.3, y + (rnd() - 0.55) * 0.9, z + (rnd() - 0.5) * 1.3], d: 0.95 + rnd() * 0.5, n: [x + 13, y - 9.2, z + 12.5],
+          cella: Math.floor(rnd() * 2), mov: [0.04, 30 + Math.floor(rnd() * 20), rnd() * 6], vento: 0.09 });
+      }
+    }
+  }
+  const LOBI = [[-18.4, 8.6, -15.2, 3.0, 1.9, 2.8], [-12.2, 9.1, -16.0, 3.2, 1.9, 2.8], [-7.4, 8.3, -10.8, 3.1, 1.7, 2.6], [-11.6, 9.8, -8.6, 2.8, 1.7, 2.6],
+    [-19.4, 7.2, -9.2, 2.6, 1.7, 2.6], [-14.4, 10.2, -12.0, 3.4, 1.8, 3.2], [-9.4, 9.6, -13.8, 2.6, 1.6, 2.4]];
+  ramo([-15.4, 2.4, -12.3], [-18.2, 8.0, -15.0], [-0.7, 0.2, 0.3], 0.3, 3, LOBI[0]);
+  ramo([-14.0, 3.9, -12.6], [-12.4, 8.5, -15.6], [0.6, 0.1, 0.2], 0.28, 3, LOBI[1]);
+  ramo([-12.8, 4.8, -12.6], [-7.8, 7.8, -10.9], [0.2, 0.9, 0.1], 0.27, 3, LOBI[2]);
+  ramo([-12.8, 4.8, -12.6], [-11.6, 9.2, -8.9], [-0.5, 0.1, 0.2], 0.25, 3, LOBI[3]);
+  ramo([-15.2, 2.9, -12.4], [-19.0, 6.8, -9.4], [0.1, 0.7, 0.2], 0.24, 3, LOBI[4]);
+  ramo([-13.6, 4.4, -12.6], [-14.3, 9.6, -12.2], [0.4, 0.0, -0.4], 0.24, 3, LOBI[5]);
+  ramo([-10.9, 6.0, -12.2], [-9.5, 9.0, -13.7], [0.3, 0.1, 0.1], 0.14, 2, LOBI[6]);
+  chioma(LOBI, 230, { centro: [-13, 8, -12.5], d: [1.2, 1.8] });
+  // ciliegio piangente sull'isolotto: tronco corto, rami ad arco che ricadono, tende di fiori fino quasi all'acqua
+  tronchi.push({ punti: [[-4.4, W_ + 0.2, -18.8], [-4.3, 1.6, -18.9], [-4.5, 3.0, -18.7], [-4.3, 4.2, -18.9]], r: (t) => 0.3 * (1 - 0.4 * t) * (1 + 0.4 * Math.exp(-t * 9)), lati: 10, anelli: 14 });
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * PI * 2 + rnd() * 0.3, R2 = 2.0 + rnd() * 0.8;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const arco = (t) => [-4.4 + ca * R2 * Math.sin(t * PI * 0.55), 4.0 + 1.0 * Math.sin(t * PI * 0.9) - 3.0 * t * t, -18.8 + sa * R2 * Math.sin(t * PI * 0.55) * 0.9];
+    if (k % 2 === 0) tronchi.push({ punti: [0, 0.25, 0.5].map(arco), r: (t) => 0.07 * (1 - 0.6 * t) + 0.015, lati: 5, anelli: 8 });
+    // ciuffi lungo la parte alta dell'arco (la cupola)
+    for (let j = 0; j < 4; j++) {
+      const p = arco(0.06 + j * 0.1);
+      ciuffiRosa.push({ p: [p[0] + (rnd() - 0.5) * 0.25, p[1] + 0.1, p[2] + (rnd() - 0.5) * 0.25], d: 0.62 + rnd() * 0.25, n: [ca, 0.7, sa],
+        cella: Math.floor(rnd() * 2), mov: [0.03, 35, rnd() * 6], vento: 0.06 });
+    }
+    // le tende: grappoli lunghi che pendono dall'arco fin quasi all'acqua (più corti vicino al tronco)
+    for (let j = 0; j < 10; j++) {
+      const t = 0.05 + rnd() * 0.7;
+      const p = arco(t);
+      const fondo = W_ + 0.2 + rnd() * 0.9 + (0.75 - t) * 1.3 * rnd();
+      grappoli.push({ p: [p[0] + (rnd() - 0.5) * 0.35, p[1] + 0.05, p[2] + (rnd() - 0.5) * 0.35], l: Math.max(0.8, p[1] - fondo), w: 0.24 + rnd() * 0.18,
+        cella: Math.floor(rnd() * 4), fase: rnd() * 6.28, tipo: 1 });
+    }
+  }
+  chioma([[-4.4, 4.75, -18.8, 2.3, 0.85, 2.0]], 46, { centro: [-4.4, 3.9, -18.8], d: [0.75, 1.15] });
+  // ciliegio sulla sponda destra, più in fondo
+  tronchi.push({ punti: [[18.6, -0.3, -23.2], [18.4, 1.8, -23.4], [17.6, 3.6, -23.6], [16.8, 4.8, -23.8]], r: (t) => 0.45 * (1 - 0.4 * t) * (1 + 0.4 * Math.exp(-t * 9)), lati: 12, anelli: 18 });
+  for (const r of [[[17.6, 3.6, -23.6], [15.8, 5.4, -22.6], [14.2, 6.4, -21.6]], [[17.0, 4.4, -23.7], [18.6, 6.2, -25.0], [19.8, 7.2, -26.0]], [[16.8, 4.8, -23.8], [16.6, 6.8, -24.8], [16.0, 7.8, -25.2]]]) {
+    tronchi.push({ punti: r, r: (t) => 0.22 * (1 - 0.7 * t) + 0.03, lati: 7, anelli: 10 });
+  }
+  chioma([[14.4, 7.0, -21.6, 2.6, 1.6, 2.4], [19.6, 7.6, -25.6, 2.8, 1.7, 2.4], [16.6, 8.6, -24.6, 3.0, 1.7, 2.6]], 150, { centro: [17, 7, -24], d: [1.2, 1.7] });
+  // cespugli verdi tondi ai piedi degli alberi e lungo le sponde (foglie)
+  for (const [x, z, r] of [[-17.8, -8.4, 1.1], [-19.6, -13.4, 1.3], [-14.4, -5.0, 0.8], [13.6, -8.2, 0.9], [15.6, -11.8, 1.1], [19.2, -17.6, 1.2], [-20.6, -18.4, 1.0]]) {
+    chioma([[x, r * 0.55, z, r, r * 0.6, r]], Math.round(26 * r), { centro: [x, 0, z], d: [0.45, 0.72], celle: [2, 3], lista: ciuffiVerdi, vento: 0.04 });
+  }
+
+  // materiali e meshe dei solidi, dei tronchi e delle chiome (con le immagini riflesse)
+  const oSolidi = {
+    chiave: CHIAVE, sole: SOLE, ombra: '#7f7896', luce: '#fff0e0', cielo: '#e8c8d8', rimbalzo: '#9aa880', bordo: '#ffe2b0',
+    foschiaDa: [30, 260, 0.85], tCielo, pronto, livello: W_, acqua: ACQUA,
+  };
+  const geoSolidi = solidi.geometria(R);
+  const mSolidi = new THREE.Mesh(geoSolidi, materialeSolido(R, oSolidi, tempo, vento));
+  mSolidi.name = 'sponde-ponte-pergolato';
+  mSolidi.frustumCulled = false;
+  gruppo.add(mSolidi);
+  const mSolidiS = new THREE.Mesh(geoSolidi, materialeSolido(R, { ...oSolidi, specchio: true }, tempo, vento));
+  mSolidiS.name = 'sponde-ponte-pergolato-riflessi';
+  mSolidiS.frustumCulled = false;
+  mSolidiS.renderOrder = 850;
+  gruppo.add(mSolidiS);
+  {
+    const geos = tronchi.map((tr) => geometriaTronco(tr.punti, tr.r, tr.lati, tr.anelli));
+    const pos = [], nor = [], uv = [], idx = [];
+    for (const g of geos) {
+      const b = pos.length / 3;
+      pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array);
+      for (let i = 0; i < g.index.count; i++) idx.push(b + g.index.getX(i));
+      g.dispose();
+    }
+    const geo = R(new THREE.BufferGeometry());
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeBoundingSphere();
+    const oT = { chiave: CHIAVE, sole: SOLE, scuro: '#4c3d3c', chiaro: '#8c7468', bordo: '#ffcf9a', muschio: '#5f7448', acqua: ACQUA, livello: W_, tCielo, pronto };
+    const mT = new THREE.Mesh(geo, materialeTronchi(R, oT, tempo));
+    mT.name = 'tronchi-e-rami'; mT.frustumCulled = false;
+    const mTS = new THREE.Mesh(geo, materialeTronchi(R, { ...oT, specchio: true }, tempo));
+    mTS.name = 'tronchi-riflessi'; mTS.frustumCulled = false; mTS.renderOrder = 850;
+    gruppo.add(mT, mTS);
+  }
+  const oRosa = {
+    atlante: tCiuffi, tCielo, pronto, chiave: CHIAVE, sole: SOLE, livello: W_, acqua: ACQUA,
+    ombra: '#b0749a', medio: '#eba8c6', luce: '#ffe0ec', bordo: '#ffe4da', foschiaDa: [30, 260, 0.85], nome: 'fiori-di-ciliegio',
+  };
+  const oVerdi = { ...oRosa, ombra: '#273d30', medio: '#486a3e', luce: '#7c9c50', bordo: '#e0d494', nome: 'foglie' };
+  const daCam = (q) => q.p[0] ** 2 + (q.p[1] - 3.5) ** 2 + (q.p[2] - 14) ** 2;
+  for (const [lista, o] of [[ciuffiRosa, oRosa], [ciuffiVerdi, oVerdi]]) {
+    lista.sort((a, b) => daCam(a) - daCam(b));
+    const m = creaChiome(R, lista, o, tempo, vento);
+    const s = creaChiome(R, lista, { ...o, specchio: true, nome: `${o.nome}-riflessi` }, tempo, vento);
+    s.renderOrder = 850;
+    gruppo.add(m, s);
+  }
+  // i grappoli del glicine e la loro immagine
+  {
+    const oG = { atlante: tGlicine, tCielo, pronto, sole: SOLE, livello: W_, acqua: ACQUA };
+    grappoli.sort((a, b) => daCam(a) - daCam(b));
+    const g1 = creaGlicine(R, grappoli, oG, tempo, folataU);
+    const g2 = creaGlicine(R, grappoli, { ...oG, specchio: true, nome: 'glicine-riflesso' }, tempo, folataU);
+    g2.renderOrder = 850;
+    gruppo.add(g1, g2);
+  }
+
+  // ---- Raggi di sole tra i rami: un velo additivo davanti al fondo, a strisce che partono dal sole ----
+  {
+    const zR = -15;
+    const tS = (zR - 14) / SOLE.z;
+    const ancora = new THREE.Vector2(SOLE.x * tS, 3.5 + SOLE.y * tS);
+    const geo = R(new THREE.PlaneGeometry(24, 9.6, 1, 1));
+    geo.translate(ancora.x + 9, ancora.y - 4.2, zR);
+    const mat = R(new THREE.ShaderMaterial({
+      uniforms: { tRumore: { value: tRumore }, uTempo: tempo, uAncora: { value: ancora }, uPronto: pronto, uVento: vento },
+      vertexShader: /* glsl */`
+        varying vec3 vMondo;
+        void main() { vec4 w = modelMatrix * vec4(position, 1.0); vMondo = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: /* glsl */`
+        uniform vec2 uAncora;
+        uniform float uPronto, uVento, uTempo;
+        varying vec3 vMondo;
+        ${GLSL_FBM_T}
+        ${GLSL_TEMPO}
+        void main() {
+          vec2 d = vMondo.xy - uAncora;
+          float l = length(d);
+          float ang = atan(d.y, d.x);
+          float giu = smoothstep(0.2, -0.5, d.y / max(l, 1e-3)) * smoothstep(-0.95, -0.3, d.y / max(l, 1e-3) + d.x / max(l, 1e-3) * 0.2);
+          float strisce = smoothstep(0.42, 0.85, fbmT(vec2(ang * 9.0, uTempo * S(8.0)))) * (0.6 + 0.4 * fbmT2(vec2(ang * 23.0 + uVento * 0.5, uTempo * S(16.0))));
+          float a = strisce * giu * exp(-l / 12.0) * smoothstep(1.5, 5.0, l) * smoothstep(-0.5, 2.5, vMondo.y) * 0.12 * uPronto;
+          if (a < 0.002) discard;
+          gl_FragColor = vec4(vec3(1.0, 0.86, 0.62) * a, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    }));
+    const m = new THREE.Mesh(geo, mat);
+    m.name = 'raggi-di-sole'; m.renderOrder = 2; m.frustumCulled = false;
+    gruppo.add(m);
+  }
+  // ---- Velo di foschia bassa sull'acqua in fondo ----
+  gruppo.add(creaVeli(R, [
+    { x: 0, y: W_ - 0.3, z: -30, w: 70, h: 3.2, colore: '#f6e0d4', alfa: 0.3, vel: 2, scala: 0.05, seme: 1, basso: 0.25, cima: 0.55 },
+    { x: -20, y: W_ - 0.2, z: -36, w: 60, h: 4.0, colore: '#f0dccf', alfa: 0.25, vel: 3, scala: 0.04, seme: 2, basso: 0.25, cima: 0.5 },
+  ], tempo, 'foschia-sull-acqua', 1));
+
+  // ---- Petali nell'aria (vanno col vento e girano nel vortice delle folate) e pulviscolo nella luce ----
+  const petali = creaParticelle(R, {
+    n: 680, seme: 91, tempo, nome: 'petali', forma: 2, min: [-28, -0.4, -30], taglia: [56, 13, 33],
+    dim: [0.09, 0.15], vel: [4, -14, 1], oscilla: [0.9, 0.4, 0.7], vortice: [-3, -3.5, 5.5, 2.4],
+    colore: '#ffc2d6', colore2: '#fff0f4', opacita: 0.95, ordine: 4,
+  });
+  gruppo.add(petali);
+  // i petali che la folata solleva dal cortile: stanno a terra (invisibili) e salgono girando nel vortice
+  const turbine = creaParticelle(R, {
+    n: 380, seme: 94, tempo, nome: 'petali-nel-vortice', forma: 2, min: [-9.5, -0.3, -10.0], taglia: [13, 1.6, 13],
+    dim: [0.1, 0.17], vel: [1, 0, 1], oscilla: [0.6, 0.3, 0.6], vortice: [-3, -3.5, 3.4, 4.2],
+    colore: '#ffb8d0', colore2: '#fff2f6', opacita: 0, ordine: 4,
+  });
+  gruppo.add(turbine);
+  const polvere = creaParticelle(R, {
+    n: 130, seme: 92, tempo, nome: 'pulviscolo', forma: 0, additivo: true, min: [-26, 0, -18], taglia: [30, 9, 22],
+    dim: [0.03, 0.08], vel: [1, 1, 0], oscilla: [0.5, 0.4, 0.5], colore: '#ffe2a8', colore2: '#ffffff', opacita: 0.5, ordine: 4,
+  });
+  gruppo.add(polvere);
+  // ---- Farfalle (sotto il ciliegio e tra le azalee) e libellule sullo stagno ----
+  const insetti = creaInsetti(R, 9, tempo);
+  gruppo.add(insetti);
+  const VOLI = [
+    { c: [-9, 1.6, -5], r: [2.6, 0.7, 1.6], w: [0.31, 0.53, 0.43], tipo: 0, ap: 0.11, tinta: 0 },
+    { c: [-12, 2.4, -8], r: [2.0, 0.9, 2.2], w: [-0.27, 0.61, 0.37], tipo: 0, ap: 0.1, tinta: 2 },
+    { c: [13.5, 1.9, -5.5], r: [1.8, 0.8, 1.5], w: [0.35, 0.47, -0.29], tipo: 0, ap: 0.1, tinta: 1 },
+    { c: [-6, 2.8, -14], r: [3.0, 1.0, 2.0], w: [0.22, 0.41, 0.33], tipo: 0, ap: 0.12, tinta: 0 },
+    { c: [10.5, 2.6, -10], r: [1.5, 0.6, 2.6], w: [-0.33, 0.57, 0.39], tipo: 0, ap: 0.09, tinta: 2 },
+    { c: [17, 1.6, -9], r: [2.4, 0.6, 1.8], w: [0.29, 0.5, 0.31], tipo: 0, ap: 0.1, tinta: 1 },
+    { c: [-3, 0.7, -10], r: [3.5, 0.3, 2.5], tipo: 1, ap: 0.13, tinta: 0, seme: 11 },
+    { c: [2, 0.8, -16], r: [4.0, 0.3, 3.0], tipo: 1, ap: 0.12, tinta: 0, seme: 23 },
+    { c: [-9, 0.65, -18], r: [3.0, 0.3, 2.5], tipo: 1, ap: 0.12, tinta: 0, seme: 37 },
+  ];
+  {
+    const aT = insetti.userData.aT;
+    VOLI.forEach((v, i) => aT.setXYZW(i, v.tipo, v.ap * (v.tipo ? 2.2 : 3.2), rnd() * 6.28, v.tinta));
+    aT.needsUpdate = true;
+  }
+  const h1 = (n) => { const x = Math.sin(n * 127.1 + 0.3) * 43758.5453; return x - Math.floor(x); };
+  agg.push((dt, t) => {
+    const aP = insetti.userData.aP;
+    VOLI.forEach((v, i) => {
+      let x, y, z, vx, vz;
+      if (v.tipo === 0) {
+        const [w1, w2, w3] = v.w;
+        x = v.c[0] + v.r[0] * Math.sin(w1 * t * 2 + i) + 0.25 * Math.sin(t * 3.1 + i * 2);
+        y = v.c[1] + v.r[1] * Math.sin(w2 * t * 2 + i * 1.7) + 0.12 * Math.sin(t * 7.3 + i);
+        z = v.c[2] + v.r[2] * Math.sin(w3 * t * 2 + i * 0.7);
+        vx = v.r[0] * w1 * 2 * Math.cos(w1 * t * 2 + i) + 0.78 * Math.cos(t * 3.1 + i * 2);
+        vz = v.r[2] * w3 * 2 * Math.cos(w3 * t * 2 + i * 0.7);
+      } else {
+        // libellula: sta ferma a mezz'aria e ogni 2,5 s scatta in un altro punto
+        const seg = Math.floor(t / 2.5), f = t / 2.5 - seg;
+        const P = (k) => [v.c[0] + (h1(k * 3.1 + v.seme) - 0.5) * 2 * v.r[0], v.c[1] + (h1(k * 7.7 + v.seme) - 0.5) * 2 * v.r[1], v.c[2] + (h1(k * 5.3 + v.seme) - 0.5) * 2 * v.r[2]];
+        const a = P(seg), b = P(seg + 1);
+        const s = clamp((f - 0.82) / 0.12, 0, 1), k = s * s * (3 - 2 * s);
+        x = a[0] + (b[0] - a[0]) * k + 0.03 * Math.sin(t * 9 + i);
+        y = a[1] + (b[1] - a[1]) * k + 0.04 * Math.sin(t * 6 + i * 2);
+        z = a[2] + (b[2] - a[2]) * k;
+        vx = b[0] - a[0]; vz = b[2] - a[2];
+      }
+      aP.setXYZW(i, x, y, z, Math.atan2(-vx, -vz));
+    });
+    aP.needsUpdate = true;
+  });
+
+  // ---- Vento: brezza e folate. Le folate piegano chiome e grappoli, fanno girare i petali nel vortice (un giro o
+  //      due, poi si fermano dove erano partiti), li spingono di lato e fanno scivolare quelli caduti ----
+  let giro = 0, velGiro = 0;
+  const box = petali.userData.u.uTaglia.value;
+  agg.push((dt, t) => {
+    const f = folata(t);
+    const brezza = 0.14 + 0.06 * Math.sin(t * 0.43) + 0.04 * Math.sin(t * 1.1 + 2);
+    vento.value = brezza + f;
+    folataU.value = f;
+    const up = petali.userData.u;
+    up.uForzaV.value = f;
+    if (f > 0.04) velGiro += (f * 2.8 - velGiro) * (1 - Math.exp(-dt * 3));
+    else {
+      const resto = PI * 2 - giro;
+      velGiro = Math.max(Math.min(velGiro, resto * 1.6), 0.25);
+    }
+    if (giro > 0 || f > 0.04) {
+      giro += velGiro * dt;
+      if (f <= 0.04 && giro >= PI * 2) { giro = 0; velGiro = 0; }
+      else giro %= PI * 2;
+    }
+    up.uGiro.value = giro;
+    const ut = turbine.userData.u;
+    ut.uGiro.value = giro;
+    ut.uForzaV.value = f;
+    ut.uOpacita.value = clamp(f * 1.8 - 0.15, 0, 1);
+    const spinta = (0.15 + 2.2 * f) * dt;
+    up.uSposta.value.x = (up.uSposta.value.x + spinta) % (box.x * 4);
+    polvere.userData.u.uSposta.value.x = (polvere.userData.u.uSposta.value.x + spinta * 0.4) % (polvere.userData.u.uTaglia.value.x * 4);
+    const sc = f * f * dt;
+    scivola.a.set((scivola.a.x + sc * 0.9) % (64 * 0.24), (scivola.a.y + sc * 0.25) % (64 * 0.24));
+    scivola.b.set((scivola.b.x + sc * 0.55) % (64 * 0.2), (scivola.b.y + sc * 0.12) % (64 * 0.2));
+    scivola.c.set((scivola.c.x + (0.05 + 0.6 * f) * dt) % (64 * 0.45), (scivola.c.y + 0.02 * dt) % (64 * 0.45));
+  });
+
+  const pronta = L.tutte().then(() => true);
+  gruppo.userData.pronta = pronta;
+  return {
+    gruppo, nebbia, sfondo: null, pronta,
+    aggiorna: (dt, t) => { for (const f of agg) f(dt, t); },
+    impatti: { seme: 7711, detriti: ['#ffc8d8', '#f49ac0', '#b8aca0', '#7d9a5a', '#a88ad8', '#fff2f6'], polvere: ['#ffe8ee', '#e8dccc'] },
+  };
+}
+
+// =============================================================================================
 // Registrazione
 // =============================================================================================
 registraArena({
@@ -1796,3 +3181,10 @@ registraArena({
   descrizione: 'Un’isola di marmo bianco sospesa sopra un mare di nuvole al tramonto: il cielo è crepato come un vetro e dalle fessure si vede una notte stellata che pulsa di luce.',
   coloreTema: '#ffd36b',
 }, costruisciCielo);
+
+registraArena({
+  id: 'giardino',
+  nome: 'Giardino dei Petali',
+  descrizione: 'Un giardino di primavera nel tardo pomeriggio: lastre di pietra col muschio, uno stagno calmo con le carpe koi e le ninfee, ciliegi in fiore e un pergolato di glicine; a ogni folata i petali girano nell’aria.',
+  coloreTema: '#ff9ec7',
+}, costruisciGiardino);
