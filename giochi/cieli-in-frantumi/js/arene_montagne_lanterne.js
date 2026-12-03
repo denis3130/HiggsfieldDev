@@ -1171,20 +1171,23 @@ function costruisciMontagne(R) {
           float rotto = smoothstep(0.6, 0.7, M.b * 0.5 + Q.r * 0.5) * labbro;
           float ciglio = (1.0 - smoothstep(0.15, 1.3, bd)) * sopra * 0.55 + labbro * (1.0 - rotto);
           c = mix(c, ${col3('#ffd6c4')}, ciglio * 0.5 * (0.55 + 0.45 * vs) * (1.0 - om * 0.6) * (1.0 - roccia));
-          c = mix(c, tonoRoccia(vec3(0.66), normalize(n + (Q - 0.5) * 0.6), L, 0.2), rotto);
-          // la traccia di passi che va al palo: buche ovali alternate, in ombra blu con l'orlo chiaro
+          if (rotto > 0.0) c = mix(c, tonoRoccia(vec3(0.62), normalize(n + (Q - 0.5) * 0.6), luceTramonto(uSoleA, v), 0.2), rotto);
+          // la traccia di passi che va al palo: un solco di neve pestata e dentro le orme allungate, alternate, in ombra blu
+          // (la parete in fondo all'orma presa dalla luce)
           vec2 pa = uPassi.xy, dp = uPassi.zw - pa;
           float lp = length(dp);
           vec2 du = dp / lp, rel = p - pa;
           float tp = dot(rel, du), lat = du.x * rel.y - du.y * rel.x;
-          if (tp > 0.0 && tp < lp && abs(lat) < 0.45) {
-            float k = floor(tp / 0.68);
+          if (tp > 0.0 && tp < lp && abs(lat) < 0.6) {
+            float k = floor(tp / 0.72);
             float lt = mod(k, 2.0) * 2.0 - 1.0;
-            vec2 q = vec2(tp - (k + 0.5) * 0.68, lat - lt * 0.14 + (h12(vec2(k, 3.0)) - 0.5) * 0.06);
-            float e = length(q / vec2(0.15, 0.075));
+            vec2 q = vec2(tp - (k + 0.5) * 0.72, lat - lt * 0.15 + (h12(vec2(k, 3.0)) - 0.5) * 0.07);
+            float e = length(q / vec2(0.2, 0.085));
             float fine = smoothstep(0.0, 2.5, tp) * (1.0 - smoothstep(lp - 1.6, lp - 0.4, tp)) * sopra;
-            c = mix(c, ${col3('#6a6caa')}, (1.0 - smoothstep(0.7, 1.0, e)) * 0.55 * fine);
-            c = mix(c, ${col3('#d4cdf0')}, smoothstep(0.85, 1.05, e) * (1.0 - smoothstep(1.05, 1.35, e)) * step(0.0, q.x) * 0.35 * fine);
+            c = mix(c, ${col3('#7c7cb8')}, (1.0 - smoothstep(0.2, 0.55, abs(lat))) * 0.22 * fine);
+            float dentro = 1.0 - smoothstep(0.75, 1.0, e);
+            c = mix(c, mix(${col3('#4c50a0')}, ${col3('#8c84c0')}, smoothstep(-0.12, 0.16, q.x)), dentro * 0.7 * fine);
+            c = mix(c, ${col3('#e6d2e2')}, smoothstep(0.9, 1.05, e) * (1.0 - smoothstep(1.05, 1.3, e)) * smoothstep(0.0, 0.1, q.x) * 0.45 * fine);
           }
           // scintille sulla neve vicina, che brillano piano
           vec2 gs = p / 0.085;
