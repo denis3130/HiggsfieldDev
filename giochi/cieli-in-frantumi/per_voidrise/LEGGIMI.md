@@ -106,11 +106,12 @@ arene vanno pubblicate come file a parte: la pagina più la cartella `arene/` (9
 - **FPS qui:** 30 con lo sfondo dipinto, 7-12 con le arene 3D. Non è il numero del telefono: qui la scheda video la
   imita il processore, e gli shader delle arene (luci, nebbia, acqua) gli costano molto più del quadro dipinto.
   Il numero vero si legge sul telefono con `?fps=1` («FPS · sim · disegno»).
-- **Test di Voidrise** (i 42 comandi di «Build e test» in `docs/HANDOFF.md` e `docs/HANDOFF-UI.md`): `ui_layout`
-  9/9 a 640×360, 844×390, 1280×720 e 1920×1080 e `ui_flow` 17/17, con la riga delle arene che scorre. `viewer_check`
-  (viewer.html e viewer_kael.html) fallisce allo stesso modo anche sul Voidrise originale senza la patch: in console
-  ci sono i messaggi del driver grafico simulato («GPU stall due to ReadPixels»), quindi non dipende dalle arene.
-  La serie completa con la versione finale: in corso.
+- **Test di Voidrise** (i 42 comandi di «Build e test» in `docs/HANDOFF.md` e `docs/HANDOFF-UI.md`, più `play_check`
+  e `viewer_check`), con la patch e il pacchetto: 518 prove, tutte passate, compresi `ui_layout` a 640×360, 844×390,
+  1280×720 e 1920×1080 e `ui_flow` con la riga delle arene che scorre; `play_check` passato, anche fuori rete.
+  `viewer_check` (viewer.html e viewer_kael.html) fallisce allo stesso modo anche sul Voidrise originale senza la
+  patch: in console ci sono i messaggi del driver grafico simulato («GPU stall due to ReadPixels»), quindi non
+  dipende dalle arene.
 - **Telefono simulato** (915×412 e 640×360, tocco vero): il dito fa scorrere la riga delle arene senza sceglierne
   una, un tocco su una carta la sceglie e porta alla VS.
 
