@@ -1428,20 +1428,21 @@ function mareFaro(R, L, st, cielo) {
   const geo = R(new THREE.BufferGeometry());
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setIndex(idx);
-  const scogli = SCOGLI.map(([x, z, , sx, sz]) => new THREE.Vector4(x, z, Math.max(sx, sz) * 0.78, 0));
+  const scogli = SCOGLI.map(([x, z, , sx, sz], i) => new THREE.Vector4(x, z, Math.max(sx, sz) * 0.8, (i * 2.4) % (2 * PI)));
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
       tCielo: { value: cielo.tCielo }, tNubi: { value: cielo.tNubi }, tRumore: { value: texturaRumore() },
-      uOnde: st.onde, uFasi: st.fasi, uPronto: L.pronto, uFlash: st.flash, uScorri: st.scorri,
+      uOnde: st.onde, uFasi: st.fasi, uPronto: L.pronto, uFlash: st.flash, uScorri: st.scorri, uGira: st.gira,
       uLuna: { value: DIR_LUNA }, uLanterna: { value: LANTERNA }, uScogli: { value: scogli },
     },
     vertexShader: /* glsl */`
       ${GLSL_ONDE}
       uniform vec4 uScogli[${SCOGLI.length}];
+      uniform float uGira;
       uniform sampler2D tCielo;
       uniform vec3 uLanterna;
       varying vec3 vW; varying vec2 vP0; varying float vAlt;
-      varying vec3 vGr; varying vec2 vUrto; varying vec3 vOrizz; varying vec4 vLant;
+      varying vec3 vGr; varying vec3 vUrto; varying vec3 vOrizz; varying vec4 vLant;
       ${GLSL_MOLO}
       ${GLSL_CIELO_FARO}
       void main() {
@@ -1468,18 +1469,28 @@ function mareFaro(R, L, st, cielo) {
         }
         vec3 w = w0.xyz + off;
         vW = w; vP0 = p; vAlt = off.y; vGr = gr;
-        // schiuma contro il muro del molo e attorno agli scogli (più piena quando arriva la cresta)
+        // schiuma contro il muro del molo (più piena quando arriva la cresta) e attorno agli scogli: lì non un anello
+        // pari ma a lobi che girano piano (i mulinelli), con le scie strappate dietro, nel verso delle onde
         float urto = exp(-max(sdfMolo(w.xz), 0.0) / 1.5) * (0.35 + 0.65 * smoothstep(0.2, 1.0, s1));
+        float urtoS = 0.0;
+        vec2 wd = uOnde[0].xy;
         for (int i = 0; i < ${SCOGLI.length}; i++) {
-          float d = length((w.xz - uScogli[i].xy) * vec2(1.0, 0.8)) - uScogli[i].z;
-          urto += exp(-max(d, 0.0) / 2.0) * (0.35 + 0.65 * smoothstep(0.0, 1.0, s1));
+          vec2 rel = w.xz - uScogli[i].xy;
+          float d = length(rel * vec2(1.0, 0.8)) - uScogli[i].z;
+          if (d < 12.0) {
+            float an = atan(rel.y, rel.x), se = uScogli[i].w;
+            float lobi = 0.5 + 0.28 * sin(3.0 * an + se + uGira) + 0.22 * sin(5.0 * an - 2.0 * se - 2.0 * uGira);
+            float dietro = max(dot(rel, wd), 0.0) / max(length(rel), 0.001);
+            float scia = dietro * dietro * (0.55 + 0.45 * sin(7.0 * an + 3.0 * se - uGira));
+            urtoS += exp(-max(d, 0.0) / (0.8 + 1.8 * lobi + 3.4 * scia)) * (0.3 + 0.7 * smoothstep(0.0, 1.0, s1)) * (0.4 + 0.6 * lobi);
+          }
         }
         // foschia verso l'orizzonte: dove guardare nel cielo dipinto e quanto
         vec3 dv = w - cameraPosition;
         float dist = length(dv);
         float f = 1.0 - exp(-max(dist - 25.0, 0.0) / 150.0);
         f = max(f, smoothstep(205.0, 250.0, length(w.xz - vec2(0.0, ${ZC.toFixed(1)}))));
-        vUrto = vec2(min(urto, 1.0), clamp(f, 0.0, 1.0));
+        vUrto = vec3(min(urto, 1.0), clamp(f, 0.0, 1.0), min(urtoS, 1.0));
         vOrizz = texture2D(tCielo, uvCielo(atan(dv.x, -dv.z), -1.0)).rgb;
         vec3 dl = uLanterna - w;
         vLant = vec4(normalize(dl), exp(-length(dl.xz) / 70.0));
@@ -1492,7 +1503,7 @@ function mareFaro(R, L, st, cielo) {
       uniform vec3 uLuna, uLanterna;
       ${GLSL_ONDE}
       varying vec3 vW; varying vec2 vP0; varying float vAlt;
-      varying vec3 vGr; varying vec2 vUrto; varying vec3 vOrizz; varying vec4 vLant;
+      varying vec3 vGr; varying vec3 vUrto; varying vec3 vOrizz; varying vec4 vLant;
       ${GLSL_FBM_T}
       ${GLSL_DITHER}
       ${GLSL_LIN}
@@ -1570,9 +1581,12 @@ function mareFaro(R, L, st, cielo) {
         float bordo = (rotto - 0.5) * 0.3 + (nf2 - 0.5) * 0.3;
         sch += smoothstep(0.5, 0.12, vic0 + bordo) * smoothstep(0.5, 0.66, A.g) * 0.95 * bolle;
         sch += smoothstep(0.42, 0.1, vic1 + bordo) * smoothstep(0.52, 0.68, A.b) * 0.7 * bolle;
-        // 4) contro il muro del molo e attorno agli scogli: un bordo stretto (calcolato nel vertice), spuma che ribolle
+        // 4) contro il muro del molo: un bordo stretto (calcolato nel vertice), spuma che ribolle; attorno agli scogli
+        //    a chiazze e merletti rotti, piena solo addosso alla roccia
         float urto = vUrto.x;
         sch += urto * mix(0.12, 1.0, max(rete, smoothstep(0.48, 0.7, nf2))) * smoothstep(0.15, 0.45, nf2 + urto * 0.3);
+        float uS = vUrto.z;
+        sch += uS * mix(0.1, 1.0, max(rete, smoothstep(0.5, 0.72, nf2))) * smoothstep(0.32, 0.62, nf2 * 0.55 + A.r * 0.45 + uS * 0.34);
         sch = clamp(sch, 0.0, 1.0);
         vec3 bianco = lin(vec3(0.72, 0.8, 0.85)) * (0.75 + 0.25 * nf) * (1.0 + uFlash * 1.5);
         c = mix(c, bianco, sch * 0.85);
@@ -1792,8 +1806,13 @@ function moloFaro(R, L, st, cielo) {
   return m;
 }
 
-// ---- Il faro sullo scoglio: torre ottagonale bianca a due fasce rosse, ballatoio con la ringhiera, lanterna a vetri
-// (accesa, più forte dove guarda il fascio), tetto a cupola col pomo; la casetta del guardiano con una finestra accesa ----
+// ---- Il faro sullo scoglio: torre tonda di muratura intonacata, un poco rastremata (profilo appena concavo), bianca a
+// due fasce rosse, sullo zoccolo di conci di granito con la cornice; qualche finestrella con la cornice scura e il
+// davanzale (due accese); il ballatoio sulle mensole con la ringhiera; la lanterna a vetri (accesa, più forte dove
+// guarda il fascio) e il tetto a cupola col pomo. Accanto, la casetta del guardiano: muri di pietra intonacata e
+// scrostata, tetto a falde sporgenti di coppi col colmo, comignolo di pietra coi vasi (il fumo: fumoComignolo),
+// finestre con la cornice, il davanzale, l'architrave e gli scuri, la luce calda dietro i vetri rigati di pioggia, la
+// porta con gli stipiti e il gradino, la lanterna accanto alla porta ----
 function prisma(w, d, h) {
   const a = [-w / 2, 0, d / 2], b = [w / 2, 0, d / 2], c = [w / 2, h, 0], e = [-w / 2, h, 0], f = [-w / 2, 0, -d / 2], g = [w / 2, 0, -d / 2];
   const tri = [a, b, c, a, c, e, g, f, e, g, e, c, f, a, e, b, g, c];
@@ -1802,223 +1821,689 @@ function prisma(w, d, h) {
   geo.computeVertexNormals();
   return geo;
 }
-function faroTorre(R, st) {
-  const parti = [];
-  const lathe = (pts, parte, seg = 8) => parti.push([piatta(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, PI / 8)), parte]);
-  lathe([[0, -1.2], [3.05, -1.2], [2.9, 1.6], [2.9, 4.25], [2.52, 4.45], [0, 4.45]], 5);        // zoccolo di pietra (giù dentro lo scoglio)
-  lathe([[2.42, 4.45], [2.26, 6.5], [2.06, 9.5], [1.88, 12.5], [1.72, 15.5], [1.64, 16.6]], 0);  // torre
-  lathe([[1.64, 16.6], [2.62, 16.86], [2.64, 17.0], [1.3, 17.0]], 1);                          // ballatoio
-  lathe([[1.3, 17.0], [1.3, 17.35]], 1);
-  lathe([[1.3, 17.35], [1.3, 19.1]], 2);                                                        // vetri
-  lathe([[1.33, 18.18], [1.33, 18.27]], 1);
-  lathe([[1.3, 19.1], [1.52, 19.14], [1.52, 19.3]], 1);
-  lathe([[1.52, 19.3], [1.3, 19.55], [0.86, 20.1], [0.36, 20.55], [0.0, 20.7]], 3);             // tetto
-  const sfera = new THREE.SphereGeometry(0.22, 8, 6); sfera.translate(0, 20.85, 0); parti.push([sfera, 1]);
-  const asta = new THREE.CylinderGeometry(0.025, 0.025, 1.0, 4); asta.translate(0, 21.5, 0); parti.push([asta, 1]);
+// coordinate relative all'asse del faro (alla quota dell'alzata): la casa sta a destra della torre, il colmo lungo x
+const CASA = { x0: 1.6, x1: 6.6, z0: -0.5, z1: 3.7, y0: 0.5, piano: 1.55, gronda: 5.4, falda: 0.78, porta: 4.15 };
+CASA.colmo = CASA.gronda + ((CASA.z1 - CASA.z0) / 2) * CASA.falda;
+const RIF_FARO = new THREE.Vector3(FA.faro[0], FA.alza, FA.faro[1]);
+const LUME = new THREE.Vector3(4.83, 3.3, CASA.z1 + 0.25).add(RIF_FARO);          // la lanterna accanto alla porta
+const COMIGNOLO = new THREE.Vector3(5.91, 8.84, (CASA.z0 + CASA.z1) / 2).add(RIF_FARO);   // da dove esce il fumo
+// finestre: [faccia ('z' la facciata, 'x' il timpano di destra), centro lungo il muro (x sulla facciata, z sul timpano),
+// quota del davanzale, larghezza, altezza, luce (0 spenta), scuri [sinistro, destro] in gradi (0 chiuso, 180 aperto
+// contro il muro)]
+const FINESTRE = [
+  ['z', 2.75, 2.7, 0.72, 1.08, 1.0, [168, 116]],
+  ['z', 5.9, 2.7, 0.72, 1.08, 0.7, [160, 0]],
+  ['x', 1.6, 2.7, 0.72, 1.08, 0, [174, 150]],
+  ['x', 1.6, 5.72, 0.46, 0.6, 0.85, null],
+];
+const raggioFusto = (y) => 1.66 + 0.8 * Math.pow(clamp(1 - (y - 4.2) / 12.4, 0, 1), 1.3);
+function torreFaro(parti) {
+  const banda = (r0, y0, r1, y1, parte, seg = 28) => parti.push([new THREE.LatheGeometry([new THREE.Vector2(r0, y0), new THREE.Vector2(r1, y1)], seg), parte]);
+  // zoccolo di granito a scarpa (giù dentro lo scoglio) con la cornice
+  banda(3.2, -1.2, 2.98, 3.85, 5, 24);
+  banda(2.98, 3.85, 3.13, 3.93, 5, 24);
+  banda(3.13, 3.93, 3.13, 4.12, 5, 24);
+  banda(3.13, 4.12, 2.4, 4.2, 5, 24);
+  // il fusto tondo, rastremato
+  const fusto = [];
+  for (let k = 0; k <= 10; k++) { const y = 4.2 + (k / 10) * 12.4; fusto.push(new THREE.Vector2(raggioFusto(y), y)); }
+  parti.push([new THREE.LatheGeometry(fusto, 32), 0]);
+  // il ballatoio sporgente, sulle mensole; la ringhiera a 24 colonnine col corrimano e un corrente
+  banda(1.64, 16.6, 2.62, 16.86, 1, 32);
+  banda(2.62, 16.86, 2.64, 17.0, 1, 32);
+  banda(2.64, 17.0, 1.3, 17.0, 1, 32);
   for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * PI * 2, b = new THREE.BoxGeometry(0.05, 0.85, 0.05);
-    b.translate(Math.sin(a) * 2.5, 17.42, Math.cos(a) * 2.5);
+    const g = piatta(new THREE.BoxGeometry(0.15, 1, 1)), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const s = p.getZ(i) + 0.5, t = p.getY(i) + 0.5;
+      const r = 1.6 + 0.98 * s, yb = 16.02 + 0.6 * s, yt = 16.62 + 0.24 * s;
+      p.setXYZ(i, p.getX(i), yb + (yt - yb) * t, r);
+    }
+    g.computeVertexNormals();
+    g.rotateY(((k + 0.5) / 16) * PI * 2);
+    parti.push([g, 0]);
+  }
+  for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * PI * 2, b = new THREE.BoxGeometry(0.04, 0.92, 0.04);
+    b.translate(Math.sin(a) * 2.56, 17.46, Math.cos(a) * 2.56);
     parti.push([b, 1]);
   }
-  for (const y of [17.45, 17.86]) { const tor = new THREE.TorusGeometry(2.5, 0.03, 3, 32); tor.rotateX(PI / 2); tor.translate(0, y, 0); parti.push([tor, 1]); }
+  for (const [y, r] of [[17.9, 0.042], [17.43, 0.022]]) { const tor = new THREE.TorusGeometry(2.56, r, 4, 40); tor.rotateX(PI / 2); tor.translate(0, y, 0); parti.push([tor, 1]); }
+  // la lanterna: base, vetri, cerchio, cornicione, cupola, pomo, asta, montanti
+  const lathe8 = (pts, parte) => parti.push([piatta(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 8, PI / 8)), parte]);
+  lathe8([[1.3, 17.0], [1.3, 17.35]], 1);
+  lathe8([[1.3, 17.35], [1.3, 19.1]], 2);
+  lathe8([[1.33, 18.18], [1.33, 18.27]], 1);
+  lathe8([[1.3, 19.1], [1.52, 19.14], [1.52, 19.3]], 1);
+  lathe8([[1.52, 19.3], [1.3, 19.55], [0.86, 20.1], [0.36, 20.55], [0.0, 20.7]], 3);
+  const sfera = new THREE.SphereGeometry(0.22, 8, 6); sfera.translate(0, 20.85, 0); parti.push([sfera, 1]);
+  const asta = new THREE.CylinderGeometry(0.025, 0.025, 1.0, 4); asta.translate(0, 21.5, 0); parti.push([asta, 1]);
   for (let k = 0; k < 8; k++) {
     const a = PI / 8 + (k / 8) * PI * 2, b = new THREE.BoxGeometry(0.08, 1.75, 0.08);
     b.translate(Math.sin(a) * 1.31, 18.22, Math.cos(a) * 1.31);
     parti.push([b, 1]);
   }
-  // porta e finestrelle dalla parte della camera
+  // finestrelle della scala, dalla parte della camera (sotto il tetto della casa non si vedrebbero): vetro, cornice
+  // scura, davanzalino di pietra
   const fc = Math.atan2(-FA.faro[0], ZC - FA.faro[1]);
-  const fac = (phi, r, y, w, h, d, parte) => { const b = new THREE.BoxGeometry(w, h, d); b.rotateY(phi); b.translate(Math.sin(phi) * r, y, Math.cos(phi) * r); parti.push([b, parte]); };
-  fac(fc, 2.42, 5.3, 0.95, 1.7, 0.32, 6);
-  fac(fc + 0.35, 2.02, 10.0, 0.32, 0.6, 0.25, 7);
-  fac(fc - 0.3, 1.86, 13.1, 0.3, 0.55, 0.25, 8);
-  fac(fc + 0.1, 1.71, 15.6, 0.28, 0.5, 0.2, 7);
-  // la casetta del guardiano, a destra della torre
-  const casa = new THREE.BoxGeometry(5.0, 5.6, 4.2); casa.translate(4.1, 3.3, 1.6); parti.push([casa, 4]);    // il fondo dentro lo scoglio
-  const tetto = prisma(5.5, 4.7, 1.6); tetto.translate(4.1, 6.1, 1.6); parti.push([tetto, 3]);
-  const cam_ = new THREE.BoxGeometry(0.55, 1.7, 0.55); cam_.translate(5.6, 7.55, 1.0); parti.push([cam_, 4]);   // il comignolo spunta dal colmo
-  const fin = new THREE.BoxGeometry(0.7, 0.9, 0.1); fin.translate(3.2, 4.6, 3.72); parti.push([fin, 8]);
-  const fin2 = new THREE.BoxGeometry(0.7, 0.9, 0.1); fin2.translate(5.3, 4.6, 3.72); parti.push([fin2, 7]);
-  const porta = new THREE.BoxGeometry(0.85, 1.75, 0.1); porta.translate(4.25, 2.45, 3.72); parti.push([porta, 6]);
+  for (const [da, y, acceso] of [[-0.8, 5.9, 0], [-0.3, 8.45, 1], [0.32, 10.9, 0], [-0.12, 13.25, 1], [0.38, 15.35, 0]]) {
+    const a = fc + da, r = raggioFusto(y);
+    const pz = (w, h, d, dx, dy, dr, parte, ex) => {
+      const g = new THREE.BoxGeometry(w, h, d);
+      g.translate(dx, dy, 0); g.rotateY(a); g.translate(Math.sin(a) * (r + dr), y, Math.cos(a) * (r + dr));
+      parti.push([g, parte, ex]);
+    };
+    pz(0.34, 0.6, 0.06, 0, 0, -0.012, acceso ? 8 : 7, acceso ? 0.75 : 0);
+    for (const s of [-1, 1]) pz(0.06, 0.72, 0.08, s * 0.2, 0, 0, 1);
+    for (const s of [-1, 1]) pz(0.46, 0.06, 0.08, 0, s * 0.33, 0, 1);
+    pz(0.5, 0.05, 0.14, 0, -0.385, 0.04, 5);
+  }
+}
+function casaGuardiano(parti) {
+  const { x0, x1, z0, z1, y0, piano, gronda, falda, porta, colmo } = CASA;
+  const W = x1 - x0, D = z1 - z0, XC = (x0 + x1) / 2, ZM = (z0 + z1) / 2;
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  // i muri (il fondo dentro lo scoglio) e i timpani
+  const muri = box(W, gronda - y0, D); muri.translate(XC, (gronda + y0) / 2, ZM); parti.push([muri, 4]);
+  const timpano = prisma(W, D, colmo - gronda); timpano.translate(XC, gronda, ZM); parti.push([timpano, 4]);
+  // il tetto: due falde spesse, sporgenti sulla gronda (45 cm) e sui timpani (30 cm); il colmo di coppi
+  const TH = Math.atan(falda), sp = 0.14, yT = colmo + sp / Math.cos(TH), L = (D / 2 + 0.45) / Math.cos(TH) + 0.06;
+  for (const lato of [1, -1]) {
+    const g = box(W + 0.6, sp, L);
+    g.translate(0, -sp / 2, L / 2 - 0.06);
+    g.rotateX(TH);
+    if (lato < 0) g.rotateY(PI);
+    g.translate(XC, yT, ZM);
+    parti.push([g, 9]);
+  }
+  const cm = new THREE.CylinderGeometry(0.11, 0.11, W + 0.62, 7); cm.rotateZ(PI / 2); cm.translate(XC, yT + 0.02, ZM); parti.push([cm, 9]);
+  // il comignolo sul colmo, verso il timpano di destra: canna di pietra, cappello, due vasi di coccio
+  const canna = box(0.72, 2.5, 0.62); canna.translate(6.05, 7.05, ZM); parti.push([canna, 5]);
+  const capp = box(0.92, 0.1, 0.82); capp.translate(6.05, 8.35, ZM); parti.push([capp, 5]);
+  for (const [dx, h] of [[-0.14, 0.42], [0.17, 0.33]]) { const v = new THREE.CylinderGeometry(0.095, 0.12, h, 7); v.translate(6.05 + dx, 8.4 + h / 2, ZM); parti.push([v, 3]); }
+  // un pezzo nel riferimento di una facciata: x lungo il muro (verso destra guardandolo), y su, z fuori dal muro
+  const pezzo = (geo, f, base, du, dy, dn, parte, ex = 0) => {
+    if (f === 'x') { geo.rotateY(PI / 2); geo.translate(base[0] + dn, base[1] + dy, base[2] - du); } else geo.translate(base[0] + du, base[1] + dy, base[2] + dn);
+    parti.push([geo, parte, ex]);
+  };
+  for (const [f, u, ys, w, h, luce, scuri] of FINESTRE) {
+    const base = f === 'z' ? [u, ys, z1] : [x1, ys, u];
+    pezzo(box(w, h, 0.03), f, base, 0, h / 2, 0.012, luce > 0 ? 8 : 7, luce);
+    for (const s of [-1, 1]) pezzo(box(0.07, h + 0.14, 0.09), f, base, s * (w / 2 + 0.035), h / 2, 0.045, 11);
+    pezzo(box(w + 0.14, 0.07, 0.09), f, base, 0, h + 0.035, 0.045, 11);
+    pezzo(box(0.035, h, 0.04), f, base, 0, h / 2, 0.03, 11);                     // la croce dei vetri
+    pezzo(box(w, 0.035, 0.04), f, base, 0, h * 0.62, 0.03, 11);
+    pezzo(box(w + 0.3, 0.07, 0.17), f, base, 0, -0.035, 0.07, 5);                // davanzale
+    pezzo(box(w + 0.36, 0.16, 0.05), f, base, 0, h + 0.15, 0.025, 5);            // architrave
+    if (scuri) scuri.forEach((gradi, k) => {
+      const lato = k ? 1 : -1, sw = w / 2 + 0.035, b = gradi * GR;
+      const g = box(sw, h + 0.1, 0.035);
+      g.translate(-lato * sw / 2, 0, 0);                                          // chiuso: dal cardine verso il centro
+      g.rotateY(lato < 0 ? -b : b);
+      pezzo(g, f, base, lato * (w / 2 + 0.07), h / 2, 0.11, 10);
+    });
+  }
+  // la porta: battente, stipiti e architrave di pietra, il gradino
+  const bp = [porta, piano, z1];
+  pezzo(box(0.92, 1.98, 0.05), 'z', bp, 0, 1.03, 0.015, 6);
+  for (const s of [-1, 1]) pezzo(box(0.16, 2.2, 0.1), 'z', bp, s * 0.54, 1.1, 0.04, 5);
+  pezzo(box(1.3, 0.2, 0.12), 'z', bp, 0, 2.3, 0.05, 5);
+  pezzo(box(1.45, 0.17, 0.5), 'z', bp, 0, 0.02, 0.24, 5);
+  // la lanterna accanto alla porta, appesa alla sua staffa
+  const Lr = LUME.clone().sub(RIF_FARO);
+  const staffa = box(0.035, 0.035, 0.3); staffa.translate(Lr.x, Lr.y + 0.24, z1 + 0.15); parti.push([staffa, 1]);
+  const lat = (pts, parte) => { const g = piatta(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 4, PI / 4)); g.translate(Lr.x, Lr.y, Lr.z); parti.push([g, parte]); };
+  lat([[0, 0.21], [0.04, 0.2], [0.13, 0.11], [0.12, 0.09], [0.09, 0.09]], 1);
+  lat([[0.088, 0.09], [0.088, -0.13]], 12);
+  lat([[0.1, -0.13], [0.07, -0.18], [0, -0.2]], 1);
+}
+function faroTorre(R, st) {
+  const parti = [];
+  torreFaro(parti);
+  casaGuardiano(parti);
   const geo = unisci(R, parti);
   geo.translate(FA.faro[0], FA.alza, FA.faro[1]);
+  // le finestre accese scaldano davanzali, cornici, scuri e il muro attorno
+  const luci = FINESTRE.filter((f) => f[5] > 0).map(([f, u, ys, , h, luce]) => (f === 'z'
+    ? new THREE.Vector4(u, ys + h / 2, CASA.z1 + 0.2, luce) : new THREE.Vector4(CASA.x1 + 0.2, ys + h / 2, u, luce)).add(new THREE.Vector4(FA.faro[0], FA.alza, FA.faro[1], 0)));
+  const f2 = (v) => v.toFixed(2);
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
-      tRumore: { value: texturaRumore() }, uPronto: { value: 1 }, uFlash: st.flash, uFascio: st.fascio,
-      uChiave: { value: DIR_CHIAVE }, uLuna: { value: DIR_LUNA },
+      tRumore: { value: texturaRumore() }, uPronto: { value: 1 }, uFlash: st.flash, uFascio: st.fascio, uCade: st.cade, uLume: st.lume,
+      uChiave: { value: DIR_CHIAVE }, uLuna: { value: DIR_LUNA }, uFinestre: { value: luci },
     },
     vertexShader: /* glsl */`
-      attribute float aParte;
-      varying vec3 vW, vN; varying float vP;
+      attribute float aParte, aExtra;
+      varying vec3 vW, vN; varying float vP, vX;
       void main() {
         vec4 w = modelMatrix * vec4(position, 1.0);
-        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vP = aParte;
+        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vP = aParte; vX = aExtra;
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
-      uniform float uFlash, uFascio;
+      uniform float uFlash, uFascio, uCade;
       uniform vec3 uChiave, uLuna;
-      varying vec3 vW, vN; varying float vP;
+      uniform vec4 uLume, uFinestre[${luci.length}];
+      varying vec3 vW, vN; varying float vP, vX;
       ${GLSL_FBM_T}
       ${GLSL_LIN}
+      float h12(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      // muratura a corsi su una faccia (metri: x lungo il corso, y quota): (dentro la pietra 0…1 dal giunto, tono)
+      vec2 conci(vec2 p, float alto, float lungo) {
+        float corso = floor(p.y / alto);
+        float l = lungo * (0.7 + 0.6 * h12(vec2(corso, 3.1)));
+        float u = p.x / l + h12(vec2(corso, 1.7));
+        float cx = fract(u), cy = fract(p.y / alto);
+        float g = min(min(cx, 1.0 - cx) * l, min(cy, 1.0 - cy) * alto);
+        return vec2(smoothstep(0.01, 0.045, g), h12(vec2(corso, floor(u))));
+      }
       void main() {
         vec3 n = normalize(vN);
         if (!gl_FrontFacing) n = -n;
         vec3 v = normalize(cameraPosition - vW);
-        vec3 q = vW - vec3(${FA.faro[0].toFixed(1)}, ${FA.alza.toFixed(2)}, ${FA.faro[1].toFixed(1)});
+        vec3 q = vW - vec3(${f2(FA.faro[0])}, ${f2(FA.alza)}, ${f2(FA.faro[1])});
         float p = vP;
-        vec3 alb;
+        float dist = length(vW - cameraPosition);
+        vec2 fa = abs(n.z) > abs(n.x) ? q.xy : q.zy;                 // la faccia dritta che guarda di più
+        vec2 ta = vec2(atan(q.x, q.z) * length(q.xz), q.y);          // sulla torre tonda: arco × quota
+        vec3 alb = vec3(0.5);
+        float lucido = 0.2;
         if (p < 0.5) {
+          // torre: intonaco bianco e due fasce rosse, i corsi appena segnati, colature di ruggine dal ballatoio
           float banda = step(7.2, q.y) * step(q.y, 9.6) + step(12.0, q.y) * step(q.y, 14.4);
           alb = mix(vec3(0.86, 0.87, 0.85), vec3(0.66, 0.13, 0.11), banda);
-          alb *= 0.86 + 0.18 * fbmT(vec2(atan(q.x, q.z) * 2.6, q.y * 0.18)) - 0.14 * smoothstep(8.0, 4.6, q.y);
-        } else if (p < 1.5) alb = vec3(0.13, 0.14, 0.15);
+          alb *= 0.93 + 0.07 * conci(ta, 0.62, 1.25).x;
+          alb *= 0.88 + 0.16 * fbmT(vec2(ta.x * 0.5, q.y * 0.18)) - 0.14 * smoothstep(8.0, 4.6, q.y);
+          alb *= 1.0 - 0.3 * smoothstep(0.58, 0.85, fbmT(vec2(ta.x * 2.2, q.y * 0.07))) * smoothstep(16.9, 12.5, q.y);
+          lucido = 0.3;
+        } else if (p < 1.5) { alb = vec3(0.13, 0.14, 0.15); lucido = 0.7; }
         else if (p < 2.5) alb = vec3(1.0);
-        else if (p < 3.5) alb = vec3(0.4, 0.12, 0.1);
+        else if (p < 3.5) { alb = vec3(0.42, 0.14, 0.1); lucido = 0.4; }
         else if (p < 4.5) {
-          // intonaco, con lo zoccolo di pietra in basso
-          alb = vec3(0.8, 0.8, 0.77) * (0.9 + 0.12 * fbmT(q.xy * 0.6));
-          if (q.y < 2.3) alb = vec3(0.42, 0.43, 0.44) * (0.8 + 0.3 * fbmT(q.xy * 1.7 + q.z));
-        }
-        else if (p < 5.5) alb = vec3(0.4, 0.42, 0.44) * (0.85 + 0.25 * fbmT(vec2(atan(q.x, q.z) * 3.0, q.y * 1.5)));
-        else if (p < 6.5) alb = vec3(0.2, 0.14, 0.11);
-        else alb = vec3(0.07, 0.09, 0.11);
+          // muro della casa: pietre a corsi irregolari sotto l'intonaco a calce, scrostato a chiazze (di più in basso,
+          // agli spigoli); colature d'umido sotto la gronda e verde al piede; lo zoccolo grigio
+          vec2 cz = conci(fa, 0.3, 0.55);
+          vec3 pietra = vec3(0.42, 0.4, 0.37) * (0.72 + 0.45 * cz.y) * (0.4 + 0.6 * cz.x);
+          float dAng = abs(n.z) > abs(n.x) ? min(abs(q.x - ${f2(CASA.x1)}), abs(q.x - ${f2(CASA.x0)})) : min(abs(q.z - ${f2(CASA.z1)}), abs(q.z - ${f2(CASA.z0)}));
+          float scr = fbmT(fa * 0.85 + 7.0) * 0.65 + fbmT(fa * 2.9 + 1.3) * 0.35;
+          float soglia = 0.39 + 0.07 * smoothstep(3.4, 1.8, q.y) + 0.08 * smoothstep(0.7, 0.0, dAng) + 0.03 * smoothstep(4.6, 5.4, q.y) - 0.05 * smoothstep(5.6, 6.6, q.y);
+          float into = smoothstep(soglia - 0.012, soglia + 0.012, scr);
+          vec3 calce = vec3(0.78, 0.76, 0.7) * (0.86 + 0.16 * fbmT(fa * 0.45 + 2.0));
+          float umido = smoothstep(0.52, 0.82, fbmT(vec2(fa.x * 3.2, fa.y * 0.22))) * (0.35 + 0.65 * smoothstep(4.0, 5.3, q.y) + 0.5 * smoothstep(2.6, 1.7, q.y));
+          calce *= 1.0 - 0.32 * umido;
+          calce = mix(calce, vec3(0.45, 0.5, 0.38), smoothstep(2.6, 1.7, q.y) * 0.4);
+          alb = mix(pietra, calce, into);
+          alb *= 1.0 - 0.3 * smoothstep(0.03, 0.0, abs(scr - soglia));
+          float zoc = smoothstep(${f2(CASA.piano + 0.6)}, ${f2(CASA.piano + 0.56)}, q.y);
+          alb = mix(alb, vec3(0.36, 0.37, 0.38) * (0.8 + 0.3 * fbmT(fa * 1.5)), zoc * 0.85);
+          alb *= 0.6 + 0.4 * smoothstep(${f2(CASA.piano)}, ${f2(CASA.piano + 0.4)}, q.y);
+          lucido = 0.25;
+        } else if (p < 5.5) {
+          // granito a conci: lo zoccolo della torre (tondo), il comignolo, stipiti, davanzali, architravi, gradino
+          vec2 pp = (length(q.xz) < 3.3 && q.y < 4.3) ? ta : fa;
+          vec2 cz = conci(pp, 0.5, 1.0);
+          alb = vec3(0.43, 0.43, 0.44) * (0.78 + 0.34 * cz.y) * (0.5 + 0.5 * cz.x) * (0.85 + 0.3 * fbmT(pp * 1.4));
+          alb = mix(alb, vec3(0.62, 0.58, 0.46), smoothstep(0.63, 0.76, fbmT(pp * 0.8 + 3.0)) * 0.3);
+          lucido = 0.35;
+        } else if (p < 6.5) {
+          // la porta: assi verticali verniciate di verde scuro, la vernice saltata qua e là
+          float k = fa.x / 0.15, tv = fract(k);
+          alb = vec3(0.15, 0.24, 0.2) * (0.8 + 0.3 * h12(vec2(floor(k), 2.0))) * (0.65 + 0.35 * smoothstep(0.0, 0.14, min(tv, 1.0 - tv)));
+          alb = mix(alb, vec3(0.3, 0.27, 0.24), smoothstep(0.58, 0.72, fbmT(fa * 2.2)) * 0.6);
+          lucido = 0.4;
+        } else if (p < 7.5) { alb = vec3(0.04, 0.05, 0.07); lucido = 2.2; }
+        else if (p < 8.5) alb = vec3(0.0);
+        else if (p < 9.5) {
+          if (n.y < 0.2) alb = vec3(0.1, 0.085, 0.075);               // sotto la gronda e le testate delle falde
+          else {
+            // coppi: corsi orizzontali, sfalsati, ognuno di un tono; l'ombra sotto il corso di sopra; muschio; bagnati
+            float s = (${f2(CASA.colmo + 0.3)} - q.y) / 0.21;
+            float corso = floor(s), fs = fract(s);
+            float u = q.x / 0.23 + 0.5 * mod(corso, 2.0);
+            float fine = 1.0 - smoothstep(0.25, 0.6, fwidth(u));
+            alb = mix(vec3(0.4, 0.16, 0.1), vec3(0.56, 0.27, 0.16), mix(0.5, h12(vec2(corso, floor(u))), fine));
+            alb *= (0.5 + 0.5 * smoothstep(0.0, 0.4, fs)) * (1.0 - 0.18 * fine * (1.0 - sin(fract(u) * 3.14159)));
+            alb = mix(alb, vec3(0.32, 0.34, 0.2), smoothstep(0.6, 0.76, fbmT(q.xz * 0.8 + q.y)) * 0.55);
+            alb *= 0.8;
+            lucido = 1.4;
+          }
+        } else if (p < 10.5) {
+          // scuri: verde acqua sbiadito, le stecche (solo se si vedono), la vernice saltata
+          float sl = q.y / 0.075, fine = 1.0 - smoothstep(0.25, 0.6, fwidth(sl));
+          alb = vec3(0.25, 0.42, 0.45) * (1.0 - 0.3 * fine * (1.0 - smoothstep(0.1, 0.6, fract(sl))));
+          alb = mix(alb, vec3(0.37, 0.35, 0.32), smoothstep(0.56, 0.72, fbmT(vec2(q.x + q.z, q.y) * 2.6)) * 0.7);
+          lucido = 0.35;
+        } else if (p < 11.5) { alb = vec3(0.8, 0.79, 0.74) * (0.85 + 0.15 * fbmT(fa * 3.0)); lucido = 0.3; }
+        else alb = vec3(0.0);
         vec3 A = lin(alb);
         float nk = dot(n, uChiave);
         vec3 c = A * (lin(vec3(0.52, 0.58, 0.74)) * smoothstep(-0.25, 0.85, nk) + lin(vec3(0.17, 0.21, 0.29)) * (0.65 + 0.35 * n.y));
         float rim = pow(1.0 - max(dot(n, v), 0.0), 2.5) * smoothstep(-0.3, 0.6, dot(n, uLuna));
         c += lin(vec3(0.55, 0.62, 0.8)) * rim * 0.45;
         c += A * lin(vec3(1.0, 0.75, 0.42)) * exp(-abs(q.y - 18.2) / 1.1) * 0.9;
+        // calde: la lanterna della porta (trema appena) e le finestre accese
+        vec3 dL = uLume.xyz - vW;
+        float dl = length(dL);
+        c += A * lin(vec3(1.0, 0.68, 0.36)) * uLume.w * (0.25 + 0.75 * max(dot(n, dL / dl), 0.0)) * 2.2 / (1.0 + dl * dl * 1.6);
+        for (int i = 0; i < ${luci.length}; i++) {
+          vec3 dF = uFinestre[i].xyz - vW;
+          float df = length(dF);
+          c += A * lin(vec3(1.0, 0.7, 0.4)) * uFinestre[i].w * (0.2 + 0.8 * max(dot(n, dF / df), 0.0)) * 0.9 / (1.0 + df * df * 4.0);
+        }
+        // bagnato: il cielo nelle facce lisce (coppi, vetri, ferro) e la luna
+        vec3 r = reflect(-v, n);
+        float F = 0.04 + 0.96 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+        c += lin(vec3(0.22, 0.27, 0.36)) * F * lucido * (0.55 + 0.45 * r.y);
+        c += lin(vec3(0.8, 0.86, 1.0)) * pow(max(dot(r, uLuna), 0.0), 60.0) * lucido * 0.7;
         c *= 1.0 + uFlash * 1.5;
         if (p > 1.5 && p < 2.5) {
           vec2 dir = vec2(sin(uFascio), cos(uFascio));
           float f = pow(abs(dot(normalize(q.xz), dir)), 6.0);
           c = lin(vec3(1.0, 0.84, 0.52)) * (1.2 + 2.4 * f);
         }
-        if (p > 7.5) c = lin(vec3(1.0, 0.72, 0.38)) * 1.4;
-        float dist = length(vW - cameraPosition);
+        // la pioggia che cola sui vetri: righe verticali che scendono piano
+        float riv = smoothstep(0.58, 0.82, texture2D(tRumore, vec2(fa.x * 2.0, fa.y * 0.35 + uCade) * 0.125).g);
+        if (p > 6.5 && p < 7.5) c += lin(vec3(0.3, 0.36, 0.48)) * riv * 0.3;
+        if (p > 7.5 && p < 8.5) {
+          // vetri accesi: la stanza calda dietro (più chiara in basso, dove sta il lume), rigati dalla pioggia
+          float stanza = 0.78 + 0.45 * fbmT(fa * 1.8 + 11.0);
+          c = lin(vec3(1.0, 0.68, 0.34)) * 1.3 * vX * stanza * (0.7 + 0.55 * riv);
+          c += lin(vec3(0.55, 0.6, 0.75)) * F * 0.4;
+        }
+        if (p > 11.5) c = lin(vec3(1.0, 0.74, 0.42)) * (1.2 + 1.0 * uLume.w);
         c = mix(c, lin(vec3(0.22, 0.27, 0.35)) * (1.0 + uFlash), smoothstep(40.0, 300.0, dist) * 0.5);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
-    fog: false, side: THREE.DoubleSide,
+    fog: false, side: THREE.DoubleSide, extensions: { derivatives: true },
   }));
   const m = new THREE.Mesh(geo, mat);
   m.name = 'faro'; m.renderOrder = -1100; m.frustumCulled = false;
   return m;
 }
 
-// ---- Scogli: quello alto del faro e la scogliera oltre la fine del molo (dove le onde si rompono) ----
-// Ogni scoglio è una palla fitta (icosaedro suddiviso) gonfiata da bozzi larghi, tagliata da piani (pareti a scarpa sui
-// fianchi, falde storte in cima: niente sopra piatto né punte a piramide), poi resa ruvida da un rumore 3D a creste.
-// Sotto il pelo dell'acqua la parete scende dritta (nel cavo dell'onda non si scopre il fondo). Lo scoglio del faro ha
-// in cima un ripiano dove poggiano lo zoccolo e la casetta.
-// [x, z, cima sopra il mare, mezza larghezza x, mezza larghezza z, rotazione, dettaglio, seme]
+// ---- Il fumo del comignolo: sbuffi che salgono appena e il vento strappa verso destra (x+): crescono, si sfilacciano
+// e si spengono. Ogni sbuffo è funzione della sua età (la fase si riavvolge): niente stato ----
+const FUMO_N = 26, FUMO_P = 6.5;
+function fumoComignolo(R, st) {
+  const rnd = casuale(9137);
+  const dati = new Float32Array(FUMO_N * 4);
+  for (let i = 0; i < FUMO_N; i++) dati.set([i / FUMO_N, rnd(), rnd(), rnd()], i * 4);
+  const geo = geometriaQuadratini(R, FUMO_N, [['aDati', 4, dati]]);
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: { tRumore: { value: texturaRumore() }, uFase: st.fumo, uVento: st.vento, uFlash: st.flash, uO: { value: COMIGNOLO } },
+    vertexShader: /* glsl */`
+      attribute vec4 aDati;
+      uniform float uFase, uVento;
+      uniform vec3 uO;
+      varying vec2 vUv, vSeme; varying float vA, vU;
+      void main() {
+        float u = fract(uFase + aDati.x);
+        // esce in su, il vento la piega subito e la porta via verso x+ (più lontano nelle raffiche), serpeggiando
+        float lungo = 5.5 + 4.5 * uVento;
+        vec3 c = uO + vec3(lungo * u + 0.25 * sin(u * 9.0 + aDati.y * 6.28),
+                           1.6 * sqrt(u) * (1.0 - 0.45 * uVento) + (aDati.z - 0.5) * 1.2 * u,
+                           (aDati.w - 0.5) * 2.0 * u);
+        float s = 0.38 + 2.4 * u;
+        vec4 mv = modelViewMatrix * vec4(c, 1.0);
+        mv.xy += position.xy * vec2(s * (1.0 + 0.9 * u), s);
+        vUv = uv; vU = u; vSeme = aDati.yz;
+        vA = smoothstep(0.0, 0.07, u) * pow(1.0 - u, 1.5);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform sampler2D tRumore;
+      uniform float uFlash;
+      varying vec2 vUv, vSeme; varying float vA, vU;
+      ${GLSL_LIN}
+      void main() {
+        vec2 q = vUv * 2.0 - 1.0;
+        float d = dot(q, q);
+        // batuffolo sfilacciato: invecchiando il rumore se lo mangia (il vento lo strappa)
+        float r = texture2D(tRumore, vUv * 0.45 + vSeme * 7.0 - vec2(vU * 0.6, 0.0)).r * 0.65 + texture2D(tRumore, vUv * 1.1 + vSeme * 3.0).g * 0.35;
+        float a = smoothstep(1.0, 0.15, d) * smoothstep(0.22 + 0.4 * vU, 0.6 + 0.3 * vU, r + 0.35 * (1.0 - d));
+        a *= vA * 0.55;
+        if (a < 0.004) discard;
+        vec3 col = lin(vec3(0.52, 0.56, 0.63)) * (0.8 + 0.35 * r) * (1.0 + uFlash * 1.8);
+        gl_FragColor = vec4(col, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, fog: false,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'fumo'; m.renderOrder = -655; m.frustumCulled = false;
+  return m;
+}
+
+// ---- Scogli di granito: blocchi a facce piatte impilati a strati ----
+// Ogni scoglio è una pila di blocchi. Un blocco è un prisma: un poligono convesso irregolare sul piano di posa, lo
+// stesso rientrato sotto lo spigolo di cima (la scarpa: le facce pendono verso dentro; i vertici appena spostati, così
+// le facce si rompono in triangoli storti), uno smusso sullo spigolo e la cima appena bombata. In uno scoglio i piani
+// di posa hanno tutti la stessa pendenza (gli strati); ogni strato poggia tutto dentro la cima di quello sotto; quello
+// in cima a volte è spaccato in due da un giunto; qualche blocco caduto giace al piede, mezzo in acqua. Gli spigoli
+// (dove due facce si piegano di più di 14°) li trova il JS: per ogni triangolo dà a ogni vertice la distanza dal lato
+// opposto, se quel lato è uno spigolo; lo shader ne ricava i metri dallo spigolo più vicino (lì la pietra è più chiara
+// e bagnata). Nella stessa geometria il cordolo del molo (blocchi bassi lungo il bordo, con le alghe).
+// [x, z, cima sopra il mare, mezza larghezza x, mezza larghezza z, rotazione, strati, seme]
 const SCOGLI = [
-  [-34, -62, 5.8, 10.0, 8.8, 0.3, 11, 4711],
-  [-25.8, -56.6, 3.0, 4.0, 3.4, 1.2, 6, 4723], [-42.0, -57.4, 2.6, 4.2, 3.6, 2.1, 6, 4729], [-29.5, -70.5, 4.6, 5.2, 4.4, 0.8, 6, 4733],
-  [-18.5, -34.0, 1.7, 2.4, 2.0, 0.5, 5, 4741],
-  [13.6, -27.5, 2.6, 3.0, 2.5, 1.1, 6, 4747], [21.5, -31.5, 4.2, 4.4, 3.6, 2.6, 7, 4751], [28.5, -26.5, 2.1, 2.8, 2.3, 0.2, 6, 4759],
-  [34.5, -37.5, 5.0, 5.2, 4.4, 1.9, 7, 4763], [9.0, -34.0, 1.4, 2.2, 1.9, 2.9, 5, 4769], [17.5, -39.5, 1.9, 2.6, 2.2, 0.7, 6, 4771],
+  [-34, -62, 5.8, 10.0, 8.8, 0.3, 0, 4711],                         // lo scoglio del faro: scoglioFaro
+  [-25.8, -56.6, 3.0, 4.0, 3.4, 1.2, 2, 4723], [-42.0, -57.4, 2.6, 4.2, 3.6, 2.1, 2, 4729], [-29.5, -70.5, 4.6, 5.2, 4.4, 0.8, 3, 4733],
+  [-18.5, -34.0, 1.7, 2.4, 2.0, 0.5, 1, 4741],
+  [13.6, -27.5, 2.6, 3.0, 2.5, 1.1, 2, 4747], [21.5, -31.5, 4.2, 4.4, 3.6, 2.6, 3, 4751], [28.5, -26.5, 2.1, 2.8, 2.3, 0.2, 2, 4759],
+  [34.5, -37.5, 5.0, 5.2, 4.4, 1.9, 3, 4763], [9.0, -34.0, 1.4, 2.2, 1.9, 2.9, 1, 4769], [17.5, -39.5, 1.9, 2.6, 2.2, 0.7, 2, 4771],
 ];
-const YW = 0.05;                                       // dove cade il pelo dell'acqua sulla palla di partenza
-function geometriaScoglio(seme, det) {
-  const g = KIT_DIPINTI.unisciVertici(new THREE.IcosahedronGeometry(1, det));
-  const p = g.attributes.position;
-  const rnd = casuale(seme);
-  const o1 = rnd() * 40, o2 = 50 + rnd() * 40, o3 = 100 + rnd() * 40, o4 = 150 + rnd() * 40;
-  const piani = [];
-  const nl = 7 + Math.floor(rnd() * 4), a0 = rnd() * PI * 2;
-  for (let k = 0; k < nl; k++) {                        // pareti: un poco a scarpa, tagli di profondità diverse
-    const a = a0 + (k / nl) * PI * 2 + (rnd() - 0.5) * 0.6;
-    piani.push([new THREE.Vector3(Math.cos(a), 0.08 + rnd() * 0.4, Math.sin(a)).normalize(), 0.6 + rnd() * 0.24]);
+const BITTE_BORDO = [[-8.4, 0, -6.22], [8.9, 0, -6.22]];   // le due bitte sul bordo lontano del molo (nei vuoti del cordolo)
+// poligoni convessi nel piano (x, z), in senso antiorario
+function scafo2D(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
+function areaPoligono(P) {
+  let a = 0;
+  for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; }
+  return a / 2;
+}
+// la parte di un poligono convesso dove (p - o)·nrm <= 0
+function tagliaPoligono(P, o, nrm) {
+  const out = [], s = P.map(([x, z]) => (x - o[0]) * nrm[0] + (z - o[1]) * nrm[1]);
+  for (let i = 0; i < P.length; i++) {
+    const j = (i + 1) % P.length;
+    if (s[i] <= 0) out.push(P[i]);
+    if ((s[i] < 0 && s[j] > 0) || (s[i] > 0 && s[j] < 0)) {
+      const t = s[i] / (s[i] - s[j]);
+      out.push([P[i][0] + (P[j][0] - P[i][0]) * t, P[i][1] + (P[j][1] - P[i][1]) * t]);
+    }
   }
-  // in cima: una falda grande inclinata (un lato più alto dell'altro), tre falde ripide che smussano gli spigoli e uno
-  // spuntone verso il lato alto: niente sopra piatto, niente piramide
-  const aF = rnd() * PI * 2, incF = (18 + rnd() * 14) * GR;
-  piani.push([new THREE.Vector3(Math.sin(incF) * Math.cos(aF), Math.cos(incF), Math.sin(incF) * Math.sin(aF)), 0.5 + rnd() * 0.14]);
-  for (let k = 0; k < 3; k++) {
-    const a = aF + PI * (0.5 + k * 0.5) + (rnd() - 0.5) * 0.8, inc = (38 + rnd() * 22) * GR;
-    piani.push([new THREE.Vector3(Math.sin(inc) * Math.cos(a), Math.cos(inc), Math.sin(inc) * Math.sin(a)), 0.62 + rnd() * 0.2]);
-  }
-  const punte = Array.from({ length: 1 + Math.floor(rnd() * 2) }, (_, k) => {
-    const a = aF + PI + (rnd() - 0.5) * 1.4, inc = (20 + rnd() * 30 + k * 15) * GR;
-    return [new THREE.Vector3(Math.sin(inc) * Math.cos(a), Math.cos(inc), Math.sin(inc) * Math.sin(a)), 0.16 + rnd() * 0.2];
+  return out;
+}
+const intersecaPoligoni = (P, Q) => Q.reduce((S, a, i) => {
+  const b = Q[(i + 1) % Q.length];
+  return S.length < 3 ? S : tagliaPoligono(S, a, [b[1] - a[1], a[0] - b[0]]);
+}, P);
+// rientrato di d metri (d < 0: allargato; d può essere un numero per lato); se viene storto o troppo piccolo,
+// scalato attorno al baricentro
+function rientra(P, dd) {
+  const n = P.length, ds = typeof dd === 'number' ? P.map(() => dd) : dd;
+  const d = ds.reduce((s, v) => s + v, 0) / n;
+  const L = P.map((a, i) => {
+    const b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / l, ez = (b[1] - a[1]) / l;
+    return [a[0] - ez * ds[i], a[1] + ex * ds[i], ex, ez];
   });
-  const strati = 2.6 + rnd() * 1.0, fs = rnd() * 6;    // banchi di roccia quasi orizzontali: cornici sui fianchi
-  for (let i = 0; i < p.count; i++) {
-    _p.fromBufferAttribute(p, i);
-    if (_p.y < YW) { const f = Math.min(1.45, Math.sqrt(1 - YW * YW) / Math.sqrt(Math.max(1 - _p.y * _p.y, 0.22))); _p.x *= f; _p.z *= f; }
-    let k = 1 + 0.45 * (fbm3(_p.x * 1.15 + o1, _p.y * 1.15, _p.z * 1.15, 3) - 0.5);
-    for (const [d, a] of punte) k += a * Math.max(0, _p.dot(d)) ** 5;
-    _p.multiplyScalar(k);
-    for (let pass = 0; pass < 2; pass++) for (const [n, d] of piani) { const e = _p.dot(n) - d; if (e > 0) _p.addScaledVector(n, -e); }
-    // facce rotte: bozzi medi e grana; i banchi spingono fuori a gradini sui fianchi
-    const r1 = fbm3(_p.x * 2.3 + o2, _p.y * 2.3, _p.z * 2.3, 3);
-    const r2 = 1 - Math.abs(2 * fbm3(_p.x * 4.6 + o3, _p.y * 4.6, _p.z * 4.6, 2) - 1);
-    const sy = _p.y * strati + fs + 1.2 * fbm3(_p.x * 1.6 + o4, 0.3, _p.z * 1.6, 2);
-    const lato = Math.hypot(_p.x, _p.z) / Math.max(_p.length(), 1e-6);
-    const banco = (ss(0.0, 0.8, sy - Math.floor(sy)) - 0.5) * 0.07 * lato * ss(-0.1, 0.25, _p.y);
-    _p.multiplyScalar(1 + 0.17 * (r1 - 0.5) + 0.05 * r2 + banco);
-    p.setXYZ(i, _p.x, _p.y, _p.z);
+  const Q = L.map((q, i) => {
+    const p = L[(i + n - 1) % n], den = p[2] * q[3] - p[3] * q[2];
+    if (Math.abs(den) < 1e-6) return [q[0], q[1]];
+    const t = ((q[0] - p[0]) * q[3] - (q[1] - p[1]) * q[2]) / den;
+    return [p[0] + p[2] * t, p[1] + p[3] * t];
+  });
+  let ok = areaPoligono(Q) > 0.15 * areaPoligono(P);
+  for (let i = 0; ok && i < n; i++) {
+    const a = Q[i], b = Q[(i + 1) % n], c = Q[(i + 2) % n];
+    if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < -1e-6) ok = false;
   }
-  return g;
+  if (ok) return Q;
+  let cx = 0, cz = 0, rm = 0;
+  for (const [x, z] of P) { cx += x / n; cz += z / n; }
+  for (const [x, z] of P) rm += Math.hypot(x - cx, z - cz) / n;
+  const k = Math.max(0.2, 1 - d / Math.max(rm, 1e-3));
+  return P.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k]);
+}
+// poligono di roccia attorno a un'ellisse (semiassi a, b, ruotata di rot) centrata in (cx, cz): pochi lati storti di
+// lunghezza diversa, poi uno o due tagli netti (i giunti del granito) che lasciano lati lunghi e dritti
+function poligono(rnd, n, a, b, rot, cx, cz, tagli = 1 + Math.floor(rnd() * 2)) {
+  const pts = [], f0 = rnd() * PI * 2, c = Math.cos(rot), s = Math.sin(rot);
+  const mondo = (x, z) => [cx + x * c + z * s, cz - x * s + z * c];
+  for (let k = 0; k < n; k++) {
+    const t = f0 + ((k + (rnd() - 0.5) * 0.9) / n) * PI * 2, r = 0.8 + rnd() * 0.28;
+    pts.push(mondo(Math.cos(t) * a * r, Math.sin(t) * b * r));
+  }
+  let P = scafo2D(pts);
+  for (let k = 0; k < tagli; k++) {
+    const t = rnd() * PI * 2, h = Math.hypot(a * Math.cos(t), b * Math.sin(t)) * (0.68 + rnd() * 0.18);
+    const o = mondo(Math.cos(t) * h, Math.sin(t) * h), nn = [Math.cos(t) * c + Math.sin(t) * s, -Math.cos(t) * s + Math.sin(t) * c];
+    const Q = tagliaPoligono(P, o, nn);
+    if (Q.length >= 3 && areaPoligono(Q) > 0.62 * areaPoligono(P)) P = Q;
+  }
+  return P;
+}
+const COS_SPIGOLO = Math.cos(14 * GR);
+// scrive i triangoli di un blocco (V vertici, F facce): normali piatte verso fuori, spigoli, dati
+const chiaveLato = (i, j) => (i < j ? i * 4096 + j : j * 4096 + i);
+function emetti(T, V, F, cen, posa, d, str) {
+  const N = F.map((f) => {
+    const a = V[f[0]], b = V[f[1]], c = V[f[2]];
+    _a.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    _b.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
+    const nn = new THREE.Vector3().crossVectors(_a, _b);
+    const area2 = nn.length();
+    nn.divideScalar(area2 || 1);
+    const mx = (a[0] + b[0] + c[0]) / 3 - cen[0], my = (a[1] + b[1] + c[1]) / 3 - cen[1], mz = (a[2] + b[2] + c[2]) / 3 - cen[2];
+    if (nn.x * mx + nn.y * my + nn.z * mz < 0) { const t = f[1]; f[1] = f[2]; f[2] = t; nn.negate(); }
+    return [nn, area2];
+  });
+  const lati = new Map();
+  F.forEach((f, k) => {
+    for (let e = 0; e < 3; e++) { const c = chiaveLato(f[e], f[(e + 1) % 3]); if (!lati.has(c)) lati.set(c, []); lati.get(c).push(k); }
+  });
+  F.forEach((f, k) => {
+    const [nn, area2] = N[k];
+    const alt = [1e3, 1e3, 1e3];
+    for (let e = 0; e < 3; e++) {
+      const i = f[(e + 1) % 3], j = f[(e + 2) % 3], fs = lati.get(chiaveLato(i, j));
+      if (fs.length !== 2) continue;
+      if (nn.dot(N[fs[0] === k ? fs[1] : fs[0]][0]) < COS_SPIGOLO) alt[e] = area2 / Math.hypot(V[i][0] - V[j][0], V[i][1] - V[j][1], V[i][2] - V[j][2]);
+    }
+    for (let e = 0; e < 3; e++) {
+      const v = V[f[e]];
+      T.pos.push(v[0], v[1], v[2]);
+      T.nor.push(nn.x, nn.y, nn.z);
+      T.bar.push(e === 0 ? 1 : 0, e === 1 ? 1 : 0, e === 2 ? 1 : 0);
+      T.alt.push(alt[0], alt[1], alt[2]);
+      T.dat.push(d[0], v[1] - posa(v[0], v[2]), d[1], typeof d[2] === 'function' ? d[2](v[0], v[2]) : d[2]);
+      T.str.push(str[0], str[1], str[2]);
+    }
+  });
+}
+// un blocco: P poligono del piano di posa; sotto(x, z) e sopra(x, z) le quote dei piani di posa e di cima; sc la
+// scarpa (m di rientro in cima alle facce); sm lo smusso (m); d [parte, tono, w (numero o funzione di (x, z))];
+// str [gx, gz, fase] degli strati; posa(x, z): da dove si misura l'altezza per l'ombra al piede; ru quanto è grezzo
+// (0 = pietra squadrata: il cordolo); piatta: la cima resta in piano (ci sta sopra la casa)
+function blocco(T, P, sotto, sopra, sc, sm, rnd, d, str, posa = sotto, ru = 1, piatta = false) {
+  const n = P.length;
+  let cx = 0, cz = 0;
+  for (const [x, z] of P) { cx += x / n; cz += z / n; }
+  const V = [], F = [];
+  // ogni faccia è un piano col suo pendio (qualcuna quasi a piombo) e si piega una volta sopra il pelo dell'acqua:
+  // facce piane di inclinazione diversa, come i giunti del granito; lo smusso in cima è uguale per tutta la pietra
+  const H = Math.max(sopra(cx, cz) - sotto(cx, cz), 0.1), hS = Math.max(H - sm, 0.05), kb = sc / hS;
+  const pend1 = P.map(() => kb + ru * (rnd() * 0.15 - 0.035)), pend2 = P.map(() => kb + ru * (rnd() * 0.15 - 0.035));
+  const anello = (Q, quota) => { const b = V.length; for (const [x, z] of Q) V.push([x, quota(x, z), z]); return b; };
+  const anelli = [anello(P, sotto)];
+  let dS = pend1.map((p) => p * hS);
+  const hv = Math.max(0, FA.mare + 0.25 - sotto(cx, cz));          // la piega sopra il pelo dell'acqua, dove si vede
+  if (ru > 0 && hS - hv > 0.6) {
+    const hk = hv + (hS - hv) * (0.3 + rnd() * 0.4);
+    anelli.push(anello(rientra(P, pend1.map((p) => p * hk)), (x, z) => sotto(x, z) + hk));
+    dS = pend1.map((p, i) => p * hk + pend2[i] * (hS - hk));
+  }
+  const P1 = rientra(P, dS), P2 = rientra(P1, sm);
+  anelli.push(anello(P1, (x, z) => sopra(x, z) - sm));
+  anelli.push(anello(P2, sopra));
+  for (let a = 0; a < anelli.length - 1; a++) {
+    const A = anelli[a], B = anelli[a + 1];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; F.push([A + i, A + j, B + j], [A + i, B + j, B + i]); }
+  }
+  const S = anelli[anelli.length - 1];
+  V.push([cx, sopra(cx, cz), cz]);
+  for (let i = 0; i < n; i++) F.push([S + i, S + ((i + 1) % n), V.length - 1]);
+  emetti(T, V, F, [cx, (sotto(cx, cz) + sopra(cx, cz)) / 2, cz], posa, d, str);
+  return P2;
+}
+// uno scoglio qualunque: strati sempre più stretti, la cima spaccata a volte, blocchi caduti al piede
+function pilaScoglio(T, [x, z, cima, sx, sz, ry, ns, seme], parte) {
+  const rnd = casuale(seme);
+  const M = FA.mare;
+  const ga = rnd() * PI * 2, gm = 0.08 + rnd() * 0.14, g = [Math.cos(ga) * gm, Math.sin(ga) * gm];
+  const str = [g[0], g[1], rnd() * 9];
+  const piano = (y) => (X, Z) => y + g[0] * (X - x) + g[1] * (Z - z);
+  const fr = ns === 1 ? [1] : ns === 2 ? [0.55 + rnd() * 0.12, 1] : ns === 3 ? [0.4 + rnd() * 0.1, 0.7 + rnd() * 0.1, 1] : [0.3, 0.52, 0.75, 1];
+  // gli strati di sopra arretrano tutti dalla stessa parte: di là una parete sola, di qua i gradini
+  const da = rnd() * PI * 2, ddx = Math.cos(da), ddz = Math.sin(da);
+  let sotto = piano(M - 3), yPrima = M - 3;
+  let P = poligono(rnd, 6 + Math.floor(rnd() * 2), sx, sz, ry, x, z);
+  let ax = sx, az = sz, cx = x, cz = z;
+  for (let s = 0; s < ns; s++) {
+    const yTop = M + cima * fr[s], sopra = piano(yTop);
+    const sc = 0.05 * (yTop - yPrima) + 0.04, sm = Math.min(0.3, 0.1 + 0.05 * Math.min(ax, az));
+    const dati = () => [parte, rnd(), s ? 1 : 0];
+    let cimaB = null;
+    if (Math.min(ax, az) > 1.1 && rnd() < (s === ns - 1 ? 0.65 : 0.3)) {
+      // un giunto spacca il blocco in due: una metà più bassa (lo strato di sopra sta sull'altra)
+      const a = rnd() * PI, nx = Math.cos(a), nz = Math.sin(a), gap = 0.06 + rnd() * 0.07;
+      const ox = cx + (rnd() - 0.5) * ax * 0.5, oz = cz + (rnd() - 0.5) * az * 0.5;
+      const A = tagliaPoligono(P, [ox + nx * gap, oz + nz * gap], [nx, nz]);
+      const B = tagliaPoligono(P, [ox - nx * gap, oz - nz * gap], [-nx, -nz]);
+      if (A.length >= 3) cimaB = blocco(T, A, sotto, sopra, sc, sm, rnd, dati(), str);
+      if (B.length >= 3) blocco(T, B, sotto, piano(yTop - (yTop - yPrima) * (0.15 + rnd() * 0.2)), sc, sm, rnd, dati(), str);
+    } else cimaB = blocco(T, P, sotto, sopra, sc, sm, rnd, dati(), str);
+    if (s === ns - 1 || !cimaB) break;
+    // lo strato di sopra: poco più stretto, arretrato, appoggiato sulla cima vera di questo (sporge appena)
+    const appoggio = rientra(cimaB, -0.1);
+    ax *= 0.8 + rnd() * 0.15; az *= 0.8 + rnd() * 0.15;
+    const sd = 0.1 + rnd() * 0.16;
+    cx += ddx * sd * ax; cz += ddz * sd * az;
+    P = intersecaPoligoni(poligono(rnd, 5 + Math.floor(rnd() * 3), ax, az, ry + (rnd() - 0.5) * 0.5, cx, cz), appoggio);
+    if (P.length < 3) break;
+    sotto = piano(yTop - 0.12); yPrima = yTop;
+  }
+  // lastre staccate appoggiate alla pila dalla parte dei gradini, inclinate in fuori
+  const nl = Math.floor(rnd() * 2.5);
+  for (let k = 0; k < nl; k++) {
+    const a = da + PI + (rnd() - 0.5) * 2.4, dim = (0.32 + rnd() * 0.2) * Math.min(sx, sz), pend = 0.16 + rnd() * 0.22;
+    const px = x + Math.cos(a) * sx * 0.86, pz = z + Math.sin(a) * sz * 0.86;
+    const gb = [-Math.cos(a) * pend, -Math.sin(a) * pend], yb = M + cima * (0.3 + rnd() * 0.3);
+    const pb = (y) => (X, Z) => y + gb[0] * (X - px) + gb[1] * (Z - pz);
+    blocco(T, poligono(rnd, 5 + Math.floor(rnd() * 2), dim, dim * (0.55 + rnd() * 0.3), -a - PI / 2 + (rnd() - 0.5) * 0.6, px, pz), pb(M - 2.4), pb(yb), 0.05, 0.1, rnd, [parte, rnd(), 0], [gb[0], gb[1], rnd() * 9]);
+  }
+  // blocchi caduti al piede, bassi e larghi, mezzi in acqua, storti
+  const nc = Math.floor(rnd() * 2.6);
+  for (let k = 0; k < nc; k++) {
+    const a = rnd() * PI * 2, dim = Math.max(0.55, (0.3 + rnd() * 0.18) * Math.min(sx, sz));
+    const px = x + Math.cos(a) * sx * 1.05, pz = z + Math.sin(a) * sz * 1.05;
+    const ta = rnd() * PI * 2, tp = 0.2 + rnd() * 0.3, gb = [Math.cos(ta) * tp, Math.sin(ta) * tp], yb = M + 0.15 + rnd() * 0.35;
+    const pb = (y) => (X, Z) => y + gb[0] * (X - px) + gb[1] * (Z - pz);
+    blocco(T, poligono(rnd, 5 + Math.floor(rnd() * 2), dim, dim * (0.6 + rnd() * 0.3), rnd() * 6, px, pz), pb(M - 2.2), pb(yb), 0.06, 0.08, rnd, [parte, rnd(), 0], [gb[0], gb[1], rnd() * 9]);
+  }
+}
+// lo scoglio del faro, fatto a mano: la base larga, il ripiano piatto dove stanno lo zoccolo e la casetta, spuntoni
+// dietro (a sinistra della torre e a destra della casa), gradini davanti più bassi del ripiano, blocchi caduti
+function scoglioFaro(T) {
+  const [x, z] = FA.faro, M = FA.mare;
+  const rnd = casuale(4711);
+  const str = [0.0, -0.04, 3.7];
+  const piano = (y) => (X, Z) => y + str[0] * (X - x) + str[1] * (Z - z);
+  blocco(T, poligono(rnd, 9, 10.0, 8.6, 0.3, x + 0.6, z + 0.3), piano(M - 3), piano(M + 2.7), 0.35, 0.3, rnd, [0, 0.5, 0], str);
+  // il ripiano: copre lo zoccolo e la casetta (più un margine), la cima piatta a 1,55 m sopra l'alzata; i fianchi grezzi
+  const req = [];
+  for (let k = 0; k < 7; k++) { const a = ((k + 0.3) / 7) * PI * 2; req.push([x + Math.cos(a) * 3.9, z + Math.sin(a) * 3.9]); }
+  for (const [dx, dz] of [[CASA.x0 - 0.4, CASA.z0 - 0.55], [CASA.x1 + 0.55, CASA.z0 - 0.55], [CASA.x1 + 0.55, CASA.z1 + 0.6], [CASA.x0 - 0.4, CASA.z1 + 0.7], [CASA.porta, CASA.z1 + 0.85]]) req.push([x + dx, z + dz]);
+  for (let k = 0; k < 4; k++) { const a = rnd() * PI * 2; req.push([x + 2.2 + Math.cos(a) * 5.4, z + 1.1 + Math.sin(a) * 4.4]); }
+  const yR = CASA.piano + FA.alza, base = piano(M + 2.7);
+  blocco(T, rientra(scafo2D(req), -0.36), piano(M - 2.5), () => yR, 0.2, 0.16, rnd, [0, 0.42, 1], [0, 0, 1.3], base, 0.6, true);
+  // [dx, dz, semiasse x, semiasse z, rotazione, cima sopra il mare, vertici]
+  for (const [dx, dz, ax, az, ro, h, n] of [
+    [-6.0, -3.4, 3.0, 2.4, 0.5, 6.9, 8], [-3.5, -6.6, 3.4, 2.2, 1.0, 6.2, 7], [8.7, -3.5, 2.2, 1.8, 2.2, 6.0, 7],
+    [5.0, -6.2, 3.0, 2.0, 0.2, 5.6, 7], [-5.6, 4.7, 2.6, 1.9, 0.9, 3.9, 7], [-8.6, 0.8, 2.0, 1.7, 0.3, 3.3, 6],
+  ]) blocco(T, poligono(rnd, n, ax, az, ro, x + dx, z + dz), piano(M - 2.0), piano(M + h), 0.04 * (h + 2) + 0.04, 0.14, rnd, [0, rnd(), 1], str, base);
+  for (const [dx, dz, d, h] of [[3.2, 8.0, 1.5, 0.8], [9.4, 4.6, 1.3, 1.3], [-9.6, 4.4, 1.6, 1.0], [-1.6, 8.6, 1.1, 0.5]]) {
+    const gb = [(rnd() - 0.5) * 0.5, (rnd() - 0.5) * 0.5], px = x + dx, pz = z + dz;
+    const pb = (y) => (X, Z) => y + gb[0] * (X - px) + gb[1] * (Z - pz);
+    blocco(T, poligono(rnd, 6, d, d * 0.8, rnd() * 6, px, pz), pb(M - 2), pb(M + h), 0.06, 0.1, rnd, [0, rnd(), 0], [gb[0], gb[1], rnd() * 9]);
+  }
+}
+// il cordolo del molo: blocchi lungo il bordo (12-16 cm sopra le lastre, la faccia esterna sul filo del muro), con
+// giunti, smussi e qualche spigolo rotto; si salta dove stanno il lampione e le due bitte del bordo
+function cordoloMolo(T) {
+  const rnd = casuale(5101);
+  const X0 = FA.lato - FA.angolo, ZA = FA.fine + FA.angolo, W = 0.47, Y0 = -0.45;
+  const salta = [[FA.lampione[0], FA.lampione[2], 0.75], ...BITTE_BORDO.map(([bx, , bz]) => [bx, bz, 0.66])];
+  const pietra = (pts, wfn) => {
+    let mx = 0, mz = 0;
+    for (const [px, pz] of pts) { mx += px / pts.length; mz += pz / pts.length; }
+    if (salta.some(([sx, sz, r]) => Math.hypot(mx - sx, mz - sz) < r)) return;
+    let P = scafo2D(pts);
+    if (rnd() < 0.45) {                                   // uno spigolo rotto: l'angolo tagliato di sbieco
+      const k = Math.floor(rnd() * P.length), a = P[(k + P.length - 1) % P.length], b = P[k], c = P[(k + 1) % P.length], t = 0.05 + rnd() * 0.08;
+      const la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]);
+      P.splice(k, 1, [b[0] + (a[0] - b[0]) * t / la, b[1] + (a[1] - b[1]) * t / la], [b[0] + (c[0] - b[0]) * t / lc, b[1] + (c[1] - b[1]) * t / lc]);
+    }
+    const h = 0.12 + rnd() * 0.045, gx = (rnd() - 0.5) * 0.03, gz = (rnd() - 0.5) * 0.03;
+    blocco(T, P, () => Y0, (X, Z) => h + gx * (X - mx) + gz * (Z - mz), 0.006, 0.035 + rnd() * 0.025, rnd, [2, rnd(), wfn], [0, 0, 0], () => 0, 0);
+  };
+  const dritto = (ax, az, bx, bz, nx, nz) => {               // bordo esterno da a a b, normale verso il mare
+    const L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L;
+    const o = (u, w) => [ax + tx * u - nx * w, az + tz * u - nz * w];
+    for (let u = 0; u < L - 0.3;) {
+      const l = Math.min(L - u, 1.05 + rnd() * 0.75), u1 = u + l - 0.035;
+      pietra([o(u, -0.03), o(u1, -0.03), o(u1, W), o(u, W)], (X, Z) => (ax - X) * nx + (az - Z) * nz);
+      u += l;
+    }
+  };
+  const angolo = (cx, cz, a0, a1) => {
+    const R1 = FA.angolo + 0.03, R0 = FA.angolo - W, da = (a1 - a0) / 4;
+    const pt = (a, r) => [cx + Math.cos(a) * r, cz + Math.sin(a) * r];
+    for (let k = 0; k < 4; k++) {
+      const b0 = a0 + da * k + 0.006, b1 = a0 + da * (k + 1) - 0.006;
+      pietra([pt(b0, R1), pt((b0 + b1) / 2, R1 * 1.004), pt(b1, R1), pt(b1, R0), pt(b0, R0)], (X, Z) => FA.angolo - Math.hypot(X - cx, Z - cz));
+    }
+  };
+  dritto(-FA.lato, 2.2, -FA.lato, ZA, -1, 0);
+  angolo(-X0, ZA, PI, 1.5 * PI);
+  dritto(-X0, FA.fine, X0, FA.fine, 0, -1);
+  angolo(X0, ZA, 1.5 * PI, 2 * PI);
+  dritto(FA.lato, ZA, FA.lato, 2.2, 1, 0);
 }
 function scogliFaro(R, st) {
-  const pos = [], par = [], idx = [];
-  SCOGLI.forEach(([x, z, cima, sx, sz, ry, det, seme], i) => {
-    const g = geometriaScoglio(seme, det);
-    g.computeBoundingBox();
-    // sotto l'acqua la parete scende dritta per 3 m e basta (più giù non si vede, e si disegnerebbe per niente)
-    const ky = cima / (g.boundingBox.max.y - YW), kg = 3.2 / (1 + YW);
-    const p = g.attributes.position, c = Math.cos(ry), s = Math.sin(ry);
-    for (let k = 0; k < p.count; k++) {
-      const lx = p.getX(k) * sx, lz = p.getZ(k) * sz, yy = p.getY(k) - YW;
-      const X = x + lx * c + lz * s, Z = z - lx * s + lz * c;
-      let Y = FA.mare + yy * (yy > 0 ? ky : kg);
-      if (i === 0) {
-        // il ripiano: sotto lo zoccolo e la casetta (alzato un poco e poi spianato); attorno spuntoni più alti
-        const fx = X - FA.faro[0], fz = Z - FA.faro[1];
-        const d = Math.min(Math.hypot(fx, fz) - 3.3, Math.max(1.2 - fx, fx - 7.0, -0.9 - fz, fz - 4.1));
-        Y += 1.6 * ss(4.5, 0.0, d) * clamp((Y - FA.mare) / 3, 0, 1);
-        Y = Math.min(Y, 1.55 + FA.alza + 1.4 * ss(0.8, 6.0, d) * (0.5 + 0.8 * rum3(fx * 0.45 + 3.3, 0.5, fz * 0.45)));
-      }
-      p.setXYZ(k, X, Y, Z);
-    }
-    const b = pos.length / 3;
-    for (let k = 0; k < p.array.length; k++) pos.push(p.array[k]);
-    for (let k = 0; k < p.count; k++) par.push(i === 0 ? 0 : 1);
-    for (let k = 0; k < g.index.count; k++) idx.push(b + g.index.getX(k));
-    g.dispose();
-  });
+  const T = { pos: [], nor: [], bar: [], alt: [], dat: [], str: [] };
+  scoglioFaro(T);
+  SCOGLI.forEach((s, i) => { if (i > 0) pilaScoglio(T, s, 1); });
+  cordoloMolo(T);
   const geo = R(new THREE.BufferGeometry());
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('aParte', new THREE.Float32BufferAttribute(par, 1));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(T.pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(T.nor, 3));
+  geo.setAttribute('aBari', new THREE.Float32BufferAttribute(T.bar, 3));
+  geo.setAttribute('aAlt', new THREE.Float32BufferAttribute(T.alt, 3));
+  geo.setAttribute('aDati', new THREE.Float32BufferAttribute(T.dat, 4));
+  geo.setAttribute('aStrato', new THREE.Float32BufferAttribute(T.str, 3));
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
-      tRumore: { value: texturaRumore() }, uFlash: st.flash, uOnde: st.onde, uFasi: st.fasi,
+      tRumore: { value: texturaRumore() }, uFlash: st.flash, uOnde: st.onde, uFasi: st.fasi, uLampada: st.lampada, uLume: st.lume,
       uChiave: { value: DIR_CHIAVE }, uLuna: { value: DIR_LUNA }, uLanterna: { value: LANTERNA },
     },
     vertexShader: /* glsl */`
-      attribute float aParte;
-      varying vec3 vW, vN; varying float vP;
+      attribute vec3 aBari, aAlt, aStrato;
+      attribute vec4 aDati;
+      varying vec3 vW, vN, vBar, vAlt, vStr; varying vec4 vDat;
       void main() {
         vec4 w = modelMatrix * vec4(position, 1.0);
-        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vP = aParte;
+        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
+        vBar = aBari; vAlt = aAlt; vStr = aStrato; vDat = aDati;
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
       uniform float uFlash;
       uniform vec3 uChiave, uLuna, uLanterna;
+      uniform vec4 uLampada, uLume;
       ${GLSL_ONDE}
-      varying vec3 vW, vN; varying float vP;
+      varying vec3 vW, vN, vBar, vAlt, vStr; varying vec4 vDat;
       ${GLSL_FBM_T}
       ${GLSL_LIN}
-      // rumore proiettato sui tre piani, pesato con la normale (niente strisce sulle pareti ripide); r, g, b sono tre
-      // rumori diversi della stessa lettura
+      // rumore proiettato sui tre piani, pesato con la normale; r, g, b sono tre rumori diversi della stessa lettura
       vec3 tri3(vec3 p, vec3 w, float s) {
         return texture2D(tRumore, p.zy * (s * 0.125)).rgb * w.x + texture2D(tRumore, (p.xz * s + 1.7) * 0.125).rgb * w.y
              + texture2D(tRumore, (p.xy * s + 3.1) * 0.125).rgb * w.z;
@@ -2035,47 +2520,94 @@ function scogliFaro(R, st) {
         vec3 n0 = normalize(vN);
         vec3 v = normalize(cameraPosition - vW);
         float dist = length(vW - cameraPosition);
+        float parte = vDat.x;
         vec3 w = pow(abs(n0), vec3(4.0)); w /= (w.x + w.y + w.z);
         vec3 A = tri3(vW, w, 0.28), B = tri3(vW, w, 0.9);
         float m1 = A.r, cr = A.g, m2 = B.g;
         float vicino = 1.0 - smoothstep(35.0, 110.0, dist);
-        vec3 n = rilievo(vW, n0, (A.b * 0.8 + B.r * 0.6 + m2 * 0.2) * vicino);
+        // facce piatte: solo la grana
+        vec3 n = rilievo(vW, n0, (A.b * 0.45 + B.r * 0.35 + m2 * 0.12) * vicino);
         float hO = 0.0;
         for (int i = 0; i < 3; i++) { vec4 o = uOnde[i]; hO += o.w * sin(o.z * dot(o.xy, vW.xz) - uFasi[i]); }
         float sopraM = vW.y - ${FA.mare.toFixed(2)};
         float sopra = sopraM - hO;
-        // granito grigio caldo a macchie, crepe scure (dove il rumore passa per la metà), licheni gialli all'asciutto
-        // sulle facce che guardano in su
-        vec3 alb = mix(lin(vec3(0.21, 0.2, 0.19)), lin(vec3(0.46, 0.45, 0.42)), smoothstep(0.3, 0.78, m1));
-        alb *= 0.78 + 0.44 * m2;
-        alb *= 1.0 - 0.6 * smoothstep(0.045, 0.0, abs(cr - 0.5)) * (1.0 - smoothstep(30.0, 90.0, dist));
-        alb = mix(alb, lin(vec3(0.52, 0.47, 0.3)), smoothstep(0.6, 0.72, B.b) * smoothstep(2.0, 3.2, sopraM) * smoothstep(0.3, 0.8, n.y) * 0.55);
-        // il mare: bagnato più scuro in basso, alghe nere al pelo dell'acqua
-        float bag = smoothstep(2.6, 0.7, sopraM + (m1 - 0.5) * 0.8);
-        alb *= 1.0 - 0.45 * bag;
-        alb = mix(alb, lin(vec3(0.05, 0.065, 0.05)), smoothstep(1.3, 0.35, sopraM + (m1 - 0.5) * 1.0) * 0.8);
+        // spigoli: metri dal più vicino (esatti sul piano del triangolo), sbocconcellati dal rumore
+        float dS = min(min(vBar.x * vAlt.x, vBar.y * vAlt.y), vBar.z * vAlt.z);
+        float wS = (0.045 + 0.0011 * dist) * (0.55 + 0.9 * B.b);
+        float spig = smoothstep(wS, wS * 0.15, dS) * smoothstep(0.3, 0.52, A.b * 0.55 + m2 * 0.45);
+        vec3 alb;
+        float bag;
+        if (parte < 1.5) {
+          // granito grigio caldo a macchie (ogni blocco un poco diverso), crepe scure; gli strati: righe sottili e
+          // fasce di tono sui fianchi, con la pendenza dello scoglio
+          alb = mix(lin(vec3(0.27, 0.26, 0.25)), lin(vec3(0.46, 0.44, 0.41)), smoothstep(0.22, 0.82, m1));
+          alb *= (0.78 + 0.44 * m2) * (0.84 + 0.32 * vDat.z);
+          // le crepe: giunti che scendono lungo i fianchi (rumore stirato in quota), a tratti
+          float crk = tri3(vW * vec3(1.0, 0.2, 1.0) + 5.3, w, 0.45).g;
+          alb *= 1.0 - 0.6 * smoothstep(0.035, 0.0, abs(crk - 0.5)) * smoothstep(0.42, 0.6, B.r) * (1.0 - smoothstep(30.0, 90.0, dist));
+          float sy = (vW.y - vStr.x * vW.x - vStr.y * vW.z) / 0.46 + vStr.z + (B.r - 0.5) * 0.45;
+          float fy = fract(sy), fianco = 1.0 - smoothstep(0.5, 0.8, n0.y);
+          alb *= 1.0 - 0.5 * smoothstep(0.075, 0.0, min(fy, 1.0 - fy)) * smoothstep(0.32, 0.55, A.g) * fianco * (1.0 - smoothstep(30.0, 95.0, dist));
+          alb *= 1.0 + (fract(sin(floor(sy) * 12.9898 + vStr.z * 78.233) * 43758.5453) - 0.5) * 0.22 * fianco;
+          // licheni gialli all'asciutto sulle facce che guardano in su
+          alb = mix(alb, lin(vec3(0.52, 0.47, 0.3)), smoothstep(0.6, 0.72, B.b) * smoothstep(2.0, 3.2, sopraM) * smoothstep(0.3, 0.8, n.y) * 0.55);
+          // ombra al piede dei blocchi impilati
+          alb *= mix(1.0, 0.42 + 0.58 * smoothstep(0.1, 0.7, vDat.y), vDat.w);
+          // il mare: bagnato più scuro in basso, alghe nere al pelo dell'acqua
+          bag = smoothstep(2.6, 0.7, sopraM + (m1 - 0.5) * 0.8);
+          alb *= 1.0 - 0.45 * bag;
+          alb = mix(alb, lin(vec3(0.05, 0.065, 0.05)), smoothstep(1.3, 0.35, sopraM + (m1 - 0.5) * 1.0) * 0.8);
+        } else {
+          // il cordolo: granito come le lastre, ogni pietra di un tono; alghe verdi scure sulla faccia verso il mare e
+          // sul filo esterno, a chiazze sulla cima (le onde ci passano sopra), nei giunti e al piede verso le lastre
+          alb = mix(lin(vec3(0.26, 0.26, 0.25)), lin(vec3(0.36, 0.35, 0.33)), vDat.z) * (0.8 + 0.4 * m2);
+          alb *= 1.0 - 0.45 * smoothstep(0.045, 0.0, abs(cr - 0.5)) * (1.0 - smoothstep(20.0, 60.0, dist));
+          float fuori = smoothstep(0.3, -0.02, vDat.w + (m1 - 0.5) * 0.25);
+          float chiazze = smoothstep(0.5, 0.66, B.b * 0.6 + m1 * 0.4);
+          float giunto = (1.0 - smoothstep(0.3, 0.6, n0.y)) * smoothstep(0.1, 0.0, dS);
+          float piede = smoothstep(0.075, 0.0, vDat.y + (m2 - 0.5) * 0.06) * (1.0 - smoothstep(0.3, 0.6, n0.y));
+          float alghe = clamp(max(max(fuori * (0.55 + 0.45 * chiazze), chiazze * 0.75), max(giunto * 0.8, piede)), 0.0, 1.0);
+          vec3 verde = mix(lin(vec3(0.16, 0.24, 0.09)), lin(vec3(0.3, 0.42, 0.13)), smoothstep(0.55, 0.8, B.r));
+          alb = mix(alb, verde * (0.75 + 0.5 * m2), alghe * 0.9);
+          alb *= 0.6 + 0.4 * smoothstep(0.0, 0.1, vDat.y);
+          spig *= 0.4;
+          bag = 0.6;
+        }
+        // gli spigoli: la pietra consumata, più chiara
+        alb = mix(alb, alb * 1.85 + lin(vec3(0.03, 0.035, 0.04)), spig * 0.8);
         // luce: la chiave fredda di scena e il riempimento del cielo
         float nk = dot(n, uChiave);
         vec3 c = alb * (lin(vec3(0.74, 0.79, 0.92)) * smoothstep(-0.25, 0.9, nk) + lin(vec3(0.24, 0.28, 0.36)) * (0.6 + 0.4 * n.y));
-        // dove è bagnato: un poco di cielo nelle facce e qualche scintilla della luna; controluce solo sui fianchi
+        // bagnato: un poco di cielo nelle facce e qualche scintilla della luna; gli spigoli lucidi; controluce sui fianchi
         vec3 r = reflect(-v, n);
         float q1 = 1.0 - max(dot(n, v), 0.0), q2 = q1 * q1;
         float F = 0.04 + 0.96 * q2 * q2 * q1;
-        c += lin(vec3(0.2, 0.25, 0.34)) * F * (0.15 + 0.6 * bag);
+        c += lin(vec3(0.2, 0.25, 0.34)) * F * (0.12 + 0.5 * bag);
         c += lin(vec3(0.85, 0.9, 1.0)) * pow(max(dot(r, uLuna), 0.0), 80.0) * 1.2 * bag * smoothstep(0.5, 0.72, m2);
+        c += lin(vec3(0.5, 0.57, 0.72)) * spig * (0.1 + 0.35 * F + 0.3 * pow(max(dot(r, uLuna), 0.0), 6.0));
         float rim = pow(1.0 - max(dot(n0, v), 0.0), 3.0) * smoothstep(-0.2, 0.5, dot(n0, uLuna)) * (1.0 - smoothstep(0.5, 0.9, n0.y));
-        c += lin(vec3(0.42, 0.5, 0.68)) * rim * 0.5;
-        // la lanterna del faro accende un poco la cima del suo scoglio
-        vec3 dL = uLanterna - vW;
-        float dl = length(dL);
-        c += alb * lin(vec3(1.0, 0.74, 0.42)) * max(dot(n, dL / dl), 0.0) * 2.6 / (1.0 + dl * dl * 0.004) * step(vP, 0.5);
+        c += lin(vec3(0.42, 0.5, 0.68)) * rim * 0.4;
+        if (parte < 0.5) {
+          // la lanterna del faro accende un poco la cima del suo scoglio; la lanterna della porta il ripiano davanti
+          vec3 dL = uLanterna - vW;
+          float dl = length(dL);
+          c += alb * lin(vec3(1.0, 0.74, 0.42)) * max(dot(n, dL / dl), 0.0) * 2.6 / (1.0 + dl * dl * 0.004);
+          vec3 dP = uLume.xyz - vW;
+          float dp = length(dP);
+          c += alb * lin(vec3(1.0, 0.68, 0.36)) * uLume.w * max(dot(n, dP / dp), 0.0) * 2.0 / (1.0 + dp * dp * 1.2);
+        } else if (parte > 1.5) {
+          // il cordolo: la pozza di luce calda del lampione (dondola con lui)
+          vec3 dP = vec3(uLampada.x, 2.75, uLampada.y) - vW;
+          vec2 dlp = vW.xz - uLampada.xy;
+          c += alb * lin(vec3(1.0, 0.72, 0.4)) * uLampada.z / (1.0 + dot(dlp, dlp) / 2.6) * 2.4 * (0.4 + 0.6 * max(dot(n, normalize(dP)), 0.0));
+        }
         // l'onda che sbatte: l'acqua sale sulla roccia subito dopo la cresta, poi scende a rivoli bianchi
         vec4 o0 = uOnde[0];
         float s0 = mod(1.5707963 - (o0.z * dot(o0.xy, vW.xz) - uFasi[0]), 6.2831853) / sqrt(9.81 * o0.z);
         float corsa = 1.3 * smoothstep(0.0, 0.3, s0) * exp(-s0 / 0.8);
         float rn = tri3(vW * vec3(1.0, 0.22, 1.0) + vec3(0.0, s0 * 0.3, 0.0), w, 1.4).g;
-        float sch = smoothstep(0.12, -0.08, sopra - corsa) * smoothstep(0.15, 0.5, corsa) * smoothstep(0.4, 0.62, rn * 0.7 + B.b * 0.3) * 0.9;  // l'acqua che sale
-        sch += smoothstep(0.8, 0.9, rn) * smoothstep(0.45, 0.7, B.b) * smoothstep(1.5, 0.2, sopra) * exp(-s0 / 1.6) * 0.45;  // rivoli che scendono
+        float sch = smoothstep(0.12, -0.08, sopra - corsa) * smoothstep(0.15, 0.5, corsa) * smoothstep(0.4, 0.62, rn * 0.7 + B.b * 0.3) * 0.9;
+        sch += smoothstep(0.8, 0.9, rn) * smoothstep(0.45, 0.7, B.b) * smoothstep(1.5, 0.2, sopra) * exp(-s0 / 1.6) * 0.45;
         sch *= step(-0.05, sopra);
         c = mix(c, lin(vec3(0.68, 0.76, 0.82)) * (0.85 + 0.3 * smoothstep(0.0, 1.0, n.y)), clamp(sch, 0.0, 1.0) * 0.85);
         c *= 1.0 + uFlash * 1.6;
@@ -2163,7 +2695,8 @@ function bagliori(R, st) {
     [LANTERNA.x, LANTERNA.y, LANTERNA.z, 10, 10, 0],
     [LANTERNA.x, LANTERNA.y, LANTERNA.z, 42, 2.2, 1],
     [GANCIO.x, GANCIO.y - 0.45, GANCIO.z, 1.9, 1.9, 2],
-    [FA.faro[0] + 3.2, 4.6 + FA.alza, FA.faro[1] + 3.8, 2.2, 2.2, 3],
+    [FA.faro[0] + FINESTRE[0][1], FA.alza + FINESTRE[0][2] + 0.55, FA.faro[1] + CASA.z1 + 0.3, 1.5, 1.5, 3],
+    [LUME.x, LUME.y, LUME.z + 0.1, 1.2, 1.2, 3],
     [Math.sin(9.4 * GR) * 214, 1.2, ZC - Math.cos(9.4 * GR) * 214, 7, 7, 4],
   ];
   const n = lista.length;
@@ -2618,6 +3151,16 @@ function oggettiMolo(R, st) {
   catena([[c.x, c.y, c.z], [c.x - 0.15, Math.max(0.03, c.y * 0.35), c.z - 0.25], [c.x - 0.1, 0.03, c.z - 0.6], [c.x - 0.45, 0.03, c.z - 0.95],
     [-14.4, 0.03, -4.75], [bS[0] + 0.55, 0.08, bS[2] + 0.2], ...gc, [bS[0] - 0.42, 0.03, bS[2] - 0.12]], parti);
   parti.push([rotolo([-13.55, 0, -5.55], 0.32, 3.4, 8823, [[-13.25, 0.15, -5.4], [-13.05, 0.03, -5.1], [-13.2, 0.03, -4.7]]), 3]);
+  // sul bordo lontano, nei vuoti del cordolo: due bitte con la cima avvolta, che scende in mare oltre il bordo; il
+  // capo libero posato sul cordolo
+  const [b1, b2] = BITTE_BORDO;
+  for (const [b, seme] of [[b1, 2.7], [b2, 5.9]]) { const g = bitta(seme); g.translate(...b); parti.push([g, 0]); }
+  const g1 = giriBitta(b1, [b1[0] - 0.6, 0, b1[2] - 0.35], 2.3);
+  parti.push([tubo([[b1[0] - 1.0, -1.9, b1[2] - 0.47], [b1[0] - 0.95, -0.9, b1[2] - 0.45], [b1[0] - 0.85, -0.12, b1[2] - 0.38], [b1[0] - 0.7, 0.14, b1[2] - 0.3],
+    [b1[0] - 0.5, 0.26, b1[2] - 0.24], ...g1, [b1[0] + 0.36, 0.22, b1[2] + 0.06], [b1[0] + 0.62, 0.18, b1[2] - 0.02], [b1[0] + 0.9, 0.175, b1[2] - 0.08], [b1[0] + 1.12, 0.175, b1[2] - 0.05]], 0.027, 90, 6), 3]);
+  const g2 = giriBitta(b2, [b2[0] + 0.6, 0, b2[2] - 0.35], 1.7, 0.31);
+  parti.push([tubo([[b2[0] + 1.05, -1.8, b2[2] - 0.47], [b2[0] + 0.98, -0.8, b2[2] - 0.45], [b2[0] + 0.86, -0.1, b2[2] - 0.38], [b2[0] + 0.7, 0.15, b2[2] - 0.3],
+    [b2[0] + 0.5, 0.25, b2[2] - 0.22], ...g2, [b2[0] - 0.4, 0.2, b2[2] + 0.02], [b2[0] - 0.66, 0.18, b2[2] - 0.06], [b2[0] - 0.95, 0.175, b2[2] - 0.12], [b2[0] - 1.18, 0.175, b2[2] - 0.08]], 0.027, 80, 6), 3]);
   const geo = unisci(R, parti);
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
@@ -2726,10 +3269,14 @@ function costruisciFaro(R) {
     fasi: { value: ONDE.map(() => 0) }, scorri: { value: new THREE.Vector2() }, pioggiaFase: { value: 0 },
     lampada: { value: new THREE.Vector4(GANCIO.x, GANCIO.z, 1, 0) }, fascio: { value: 0 }, cade: { value: 0 },
     oscilla: { value: 0 }, rosso: { value: 0 }, deriva: { value: 0 }, vento: { value: 0 },
+    fumo: { value: 0 }, gira: { value: 0 }, lume: { value: new THREE.Vector4(LUME.x, LUME.y, LUME.z, 1) },
   };
   aggiornamenti.push((dt, t) => {
     tempo.value = t;
     ONDE.forEach((o, i) => { st.fasi.value[i] = giro(o.w * t, 2 * PI); });
+    st.fumo.value = giro(t / FUMO_P, 1);
+    st.gira.value = giro(t * 0.3, 2 * PI);
+    st.lume.value.w = 0.85 + 0.1 * Math.sin(giro(t * 9.1, 2 * PI)) + 0.05 * Math.sin(giro(t * 23.7, 2 * PI) + 1);
     st.scud.value = giro(t * 0.0045, 1);
     st.bolle.value.set(giro(t * 0.011, 8), giro(t * 0.007, 8));
     st.scorri.value.set(giro(-t * 0.12, 8), giro(-t * 0.35, 8));
@@ -2768,6 +3315,7 @@ function costruisciFaro(R) {
   gruppo.add(mareFaro(R, L, st, cielo));
   gruppo.add(moloFaro(R, L, st, cielo));
   gruppo.add(faroTorre(R, st));
+  gruppo.add(fumoComignolo(R, st));
   gruppo.add(scogliFaro(R, st));
   gruppo.add(fascioFaro(R, st));
   const bag = bagliori(R, st);

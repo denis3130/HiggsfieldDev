@@ -55,12 +55,22 @@ Parata: tieni la direzione opposta all'avversario.
   Le immagini le fa `assets/arene_voidrise2/dipingi.py` (`python3 dipingi.py deserto montagne`, circa 3 minuti; dà
   sempre gli stessi file).
 - `arena_lanterne.js`: Gola delle Lanterne (originale).
+- Sei arene originali, ognuna con i suoi fondali dipinti col codice da un `pittura.py` nella sua cartella degli asset
+  (tutti deterministici: rifarli dà gli stessi file):
+  - `arene_caldera_faro.js`: Caldera di Brace e Faro della Tempesta. Immagini da `assets/arene_caldera_faro/pittura.py`
+    (`PYTHONDONTWRITEBYTECODE=1 python3 pittura.py [caldera|faro|tutte]`). Se ridipingi la costa del faro, ricopia nel
+    modulo la riga `COSTA_PROFILO` che lo script stampa.
+  - `arene_neon_abisso.js`: Viale dei Neon e Abisso di Corallo. Immagini da `assets/arene_neon_abisso/pittura.py`
+    (`python3 pittura.py [neon|abisso|tutte]`, serve anche opencv).
+  - `arene_cielo_giardino.js`: Il Cielo Spezzato e Giardino dei Petali. Immagini da
+    `assets/arene_cielo_giardino/pittura.py` (`python3 pittura.py [cielo|giardino|comune|tutte]`).
 - Le arene dipinte caricano le immagini a parte: `creaArena(id).pronta` si risolve quando sono arrivate e il gioco
   le aspetta con `aspettaArena` (al massimo 12 s) prima di mostrare un'arena o farne la miniatura.
 - `ui.js` + `css/ui.css`: menu e HUD. `main.js`: avvio e flusso delle schermate.
 - `test/`: `foglio_pose.html` (foglio delle pose), `lotta.html` (lotta computer contro computer senza menu),
   `arena.html?id=cascata&lottatori=1` (un'arena da sola, con Ren e Kael).
-- `anteprime/`: per ogni arena il disegno di Voidrise accanto al gioco.
+- `anteprime/`: un'immagine per arena. Per quelle di Voidrise (1-5) c'è il disegno di Voidrise accanto al gioco; per
+  le arene originali (6-12) ci sono le viste del gioco (dalla 7 in poi: durante la lotta, inquadratura larga, di lato).
 
 ## Prove
 - `test/lotta.html` + Playwright: partita intera computer contro computer con i numeri (fasi, vite, combo).

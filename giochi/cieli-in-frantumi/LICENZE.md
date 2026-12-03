@@ -11,4 +11,8 @@
   `cascata_*.webp` e `rovine_*.webp` sono gli stessi dipinti tagliati in piani per il 2,5D.
 - **Fondali di Deserto, Foresta e Montagne** (`assets/arene_voidrise2/`): dipinti col codice per questo progetto
   (`dipingi.py`), rifatti sulle miniature di Voidrise di Denis.
+- **Fondali delle sei arene originali** (Caldera di Brace, Faro della Tempesta, Viale dei Neon, Abisso di Corallo,
+  Il Cielo Spezzato, Giardino dei Petali; cartelle `assets/arene_caldera_faro/`, `assets/arene_neon_abisso/`,
+  `assets/arene_cielo_giardino/`): dipinti col codice per questo progetto (`pittura.py` in ogni cartella), originali.
+  Le scritte delle insegne del Viale dei Neon sono segni inventati, senza marchi veri.
 - **Arene, interfaccia, codice del gioco e lottatori procedurali (non più nel roster)**: fatti per questo progetto, originali.

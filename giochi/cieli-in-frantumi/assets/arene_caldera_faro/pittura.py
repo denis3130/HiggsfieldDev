@@ -5,7 +5,7 @@
 # Tutto è deterministico (semi fissi): rifarlo dà gli stessi file.
 #
 # Uso:  python3 pittura.py [caldera|faro|tutte] [nomi delle texture di quell'arena; caldera: cielo fumi nube vulcano
-#       lontane vicine terrazza crosta lava cascate fulmini; faro: cielo nubi scud costa molo granito spruzzo casa]
+#       lontane vicine terrazza crosta lava cascate fulmini; faro: cielo nubi scud costa molo granito spruzzo]
 #       [--anteprima DIR] [--veloce]
 #   --anteprima DIR: scrive in DIR la vista della camera di base ricostruita in Python (solo fondale).
 #   --veloce: texture a metà risoluzione (per provare la composizione).
