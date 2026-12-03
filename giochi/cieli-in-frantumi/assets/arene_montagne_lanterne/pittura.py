@@ -148,8 +148,9 @@ def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, 
     ril = np.maximum(ril, np.clip((Y - cima) * 0.25, 0, 5))
     n1 = rumore(H, W, W / 64, seme + 1, 4, ripeti=True) - 0.5
     n2 = rumore(H, W, W / 200, seme + 3, 3, ripeti=True) - 0.5
-    dens = ss(-0.03, 0.06, m + n1 * 0.1 + n2 * 0.05)
-    N = normali(sfoca(ril, 1.2) + n1 * 4 + n2 * 2, 1.0)
+    # bordi sfumati (non ritagliati) e le bolle che si fondono in masse morbide: dipinte, non batuffoli col contorno
+    dens = ss(-0.16, 0.14, m + n1 * 0.2 + n2 * 0.09)
+    N = normali(sfoca(ril, 2.6) + n1 * 5 + n2 * 2.5, 1.0)
     dif = luce(N, (0.0, 0.75, -0.3))
     va = v / alt + n1 * 0.15
     c = mix(tinta(v, colori[0]), tinta(v, colori[1]), ss(0.1, 0.6, va))
@@ -157,10 +158,11 @@ def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, 
     c = mix(c, mix(tinta(v, colori[1]), tinta(v, colori[2]), 0.4), ss(0.3, 0.85, dif) * (1 - ss(0.3, 0.75, va)) * 0.55)
     c = c * (0.88 + 0.18 * ss(0.1, 0.8, dif))[..., None]
     dog = sfoca(ril, 1.0) - sfoca(ril, 4.0)
-    piega = np.maximum(ss(6.0, 0.0, sfoca(ril, 2.0)) * ss(0.25, 0.6, va), ss(-0.3, -2.5, dog))
-    c = mix(c, tinta(v, colori[0]) * 0.9, piega * 0.45)
-    rim = bordi_luce(dens, (0.0, -1.0), 2.5, 1.0)
-    c = mix(c, tinta(v, colori[3]), rim * 0.9)
+    piega = np.maximum(ss(6.0, 0.0, sfoca(ril, 2.0)) * ss(0.25, 0.6, va), ss(-0.6, -3.5, dog))
+    c = mix(c, tinta(v, colori[0]) * 0.9, piega * 0.32)
+    # le cime accese dal sole: una luce larga e morbida sul bordo in alto, non un filo
+    rim = bordi_luce(dens, (0.0, -1.0), 6.0, 3.0)
+    c = mix(c, tinta(v, colori[3]), rim * 0.4)
     dv = dist_varco(xv)[None, :]
     if varchi:
         dc = np.abs(((xv[:, None] - centri_v + Wv / 2) % Wv) - Wv / 2)
@@ -484,10 +486,17 @@ def ml_tono(m, yaw_px, pal, seme):
     c = mix(roccia, nevec, neve)
     radente = (1 - np.clip(np.sum(n * v, -1), 0, 1)) ** 2.5
     bordo = np.clip(radente ** 1.5 * ss(0.35, 0.7, nl) * 2.0, 0, 1)
-    c = mix(c, tinta(d, colore(pal['bordo'])), bordo * (0.2 + 0.45 * vic))
+    c = mix(c, tinta(d, colore(pal['bordo'])), bordo * (pal.get('bordo_base', 0.2) + 0.45 * vic))
     c = c * (1 + pen[..., None] * 0.07)
     # il filo di controluce sugli spigoli che si stagliano: più forte verso il sole, più caldo sulla neve
-    filo = m['filo'] * (pal.get('filo', 0.6) * (0.3 + 0.7 * vic))
+    # con 'filo_largo' resta solo vicino al sole (dove il controluce ha senso), con 'filo_sfoca' è sfumato
+    if pal.get('filo_largo'):
+        fb = pal.get('filo_base', 0.3)
+        filo = m['filo'] * (pal.get('filo', 0.6) * (fb + (1 - fb) * ml_vicino(yaw_px, pal['filo_largo'])))
+    else:
+        filo = m['filo'] * (pal.get('filo', 0.6) * (0.3 + 0.7 * vic))
+    if pal.get('filo_sfoca'):
+        filo = sfoca(np.ascontiguousarray(filo, F), pal['filo_sfoca'])
     c = mix(c, tinta(d, colore(pal['bordo'])), np.clip(filo, 0, 1))
     orizz = ml_orizzonte(yaw_px)
     neb = 1 - np.exp(-np.maximum(d - pal['neb_da'], 0) / pal['neb_scala'])
@@ -508,7 +517,7 @@ ML_PAL = {
                     neb_da=150, neb_scala=500, neb_max=0.45, base=(-12, 12), base_forza=0.6, filo=0.55, fine=0.3, nebbia='#a296c0',
                     nebbia_sole=0.4, sole_h=(12, 40, 20)),
     'medio': dict(r_ombra='#1c1b31', r_luce='#463c5e', n_ombra='#465082', n_mezzo='#6a6c9c', n_luce='#d0a4aa', n_oro='#f0b58c', bordo='#ffcc9a',
-                  neb_da=120, neb_scala=2000, neb_max=0.12, base=(-16, -6), base_forza=0.55, filo=0.95, vic=24.0, nebbia='#5e557f',
+                  neb_da=120, neb_scala=2000, neb_max=0.12, base=(-16, -6), base_forza=0.55, filo=0.6, filo_base=0.0, filo_largo=14.0, filo_sfoca=1.2, bordo_base=0.06, vic=24.0, nebbia='#5e557f',
                   nebbia_sole=0.3, fine=0.4, sole_h=(0, 16, 10)),
 }
 
@@ -572,11 +581,11 @@ def montagne_livello(quale, seme, W=2048):
 
 # ---- Le file di cuscini del mare di nuvole (raggio, y0, y1, periodo in gradi, W, H): gli stessi numeri nel modulo JS ----
 ML_CUSCINI = [
-    ('montagne_cuscini1.webp', 95.0, -18.0, -6.0, 56.0, 1024, 256),
-    ('montagne_cuscini2.webp', 135.0, -18.0, -5.0, 60.0, 1024, 128),
-    ('montagne_cuscini3.webp', 230.0, -18.0, -2.0, 64.0, 1024, 128),
+    ('montagne_cuscini1.webp', 52.0, -14.0, 1.5, 50.0, 1024, 256),
+    ('montagne_cuscini2.webp', 85.0, -16.0, -1.5, 56.0, 1024, 192),
+    ('montagne_cuscini3.webp', 140.0, -18.0, -3.0, 64.0, 1024, 128),
 ]
-# la quarta fila (raggio 340, tra la catena e le cime lontane) riusa la terza, spostata
+# la quarta fila (raggio 230, davanti alla catena) riusa la terza, spostata
 
 
 def montagne_cuscini():
@@ -584,11 +593,13 @@ def montagne_cuscini():
     for i, (nome, R, y0, y1, per, W, H) in enumerate(ML_CUSCINI):
         gradi_v = math.degrees((y1 - y0) / R)
         asp = (H / gradi_v) / (W / per)
-        col = [['#3e3566', '#655887', '#b98ea8', '#ffd0b8'], ['#463c70', '#706292', '#c497ae', '#ffd4bc'],
-               ['#544a7e', '#7f72a0', '#cfa2b2', '#ffd8c2']][i]
+        # ombra (le pance viola), corpo, luce (le cime al sole), orlo
+        col = [['#41376a', '#6a5b8d', '#d7a0ae', '#ffd3b6'], ['#483e72', '#736594', '#d3a3b2', '#ffd6bc'],
+               ['#544a7e', '#7f72a0', '#cfa6b6', '#ffd8c2']][i]
         larghe = [(0.5, 1.5), (0.45, 1.3), (0.4, 1.1)][i]
-        bolla = [30, 18, 16][i] * H / 256 * (2 if H <= 128 else 1)
-        rgb, a = fascia_masse(W, H, 2600 + i, asp, larghe, (0.45, 1.0), bolla, 2 if i < 2 else 1, [colore(h) for h in col], 0.9)
+        alte, alt = [((0.78, 1.0), 0.96), ((0.6, 1.0), 0.9), ((0.45, 1.0), 0.9)][i]
+        bolla = [36, 22, 18][i] * H / 256 * (2 if H <= 128 else 1)
+        rgb, a = fascia_masse(W, H, 2600 + i, asp, larghe, alte, bolla, 2 if i < 2 else 1, [colore(h) for h in col], alt)
         out.append((nome, rgb, a))
     return out
 
