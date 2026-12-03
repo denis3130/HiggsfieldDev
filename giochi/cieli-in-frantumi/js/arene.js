@@ -1725,7 +1725,8 @@ export function aspettaArena(arena, massimo = 12000) {
 // (creaArena, miniatura, crepe del K.O.). Il KIT espone gli strumenti usati per costruire Tetti e Saline.
 // ---------------------------------------------------------------------------------------------
 export function registraArena(meta, costruttore) {
-  if (!ARENE.some((a) => a.id === meta.id)) ARENE.push(meta);
+  const i = ARENE.findIndex((a) => a.id === meta.id);
+  if (i < 0) ARENE.push(meta); else Object.assign(ARENE[i], meta);   // un modulo può rifare un'arena che c'è già: tiene il posto nel menu
   COSTRUTTORI[meta.id] = costruttore;
 }
 export const KIT = { nuovaRaccolta, matrice, pezzo, unisci, piatta, texturaCanvas, guscioScatola, creaCielo, atlanteNuvole, creaNuvole, GLSL_RUMORE, Z_FONDALE, clamp };
