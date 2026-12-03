@@ -414,7 +414,7 @@ def genera_tetti():
 
 
 # =============================================================================================
-# SALINE DI CRISTALLO — mezzogiorno su una distesa di sale: cielo azzurro limpido che schiarisce in una foschia
+# SALINE DI CRISTALLO — primo pomeriggio su una distesa di sale: cielo azzurro limpido che schiarisce in una foschia
 # lilla sull'orizzonte, cumuli dipinti con la base piatta e la pancia grigio-azzurra, cirri alti; monti lontani
 # nella foschia chiara, col miraggio che li stacca dalla piana.
 # =============================================================================================
@@ -452,7 +452,7 @@ def _sfoca_giro(x, s, P=72):
 
 def saline_nuvole(W=2048, H=1024):
     """la fascia che scorre, dipinta come nel Giardino e nel Cielo: cumuli con la base piatta, la pancia grigio-azzurra
-    in ombra e la cima accesa dal sole alto alle spalle a sinistra; bordi sfrangiati; banchi bassi e velati
+    in ombra e la cima accesa dal sole a sinistra; bordi sfrangiati; banchi bassi e velati
     sull'orizzonte (i lontani più chiari); cirri alti pettinati dal vento, sopra i cumuli."""
     Y, E = griglia_nuvole(W, H)
     dens = np.zeros((H, W), F)
@@ -511,8 +511,8 @@ def saline_nuvole(W=2048, H=1024):
 
 
 # ---- I monti lontani su un arco: catene vere (creste che scendono dalle cime, come in dipingi.py) viste dalla camera
-# di base e «cotte» sull'arco; bassi e lontani al centro, massicci più alti ai lati. Il sole alto alle spalle a
-# sinistra accende i versanti che guardano la camera e la sinistra; in ombra pervinca; la foschia chiara li vela con
+# di base e «cotte» sull'arco; bassi e lontani al centro, massicci più alti ai lati. Il sole di lato a sinistra
+# accende i versanti che guardano la sinistra, di taglio quelli verso la camera; in ombra pervinca; la foschia li vela con
 # la distanza e verso il piede, dove il miraggio li stacca dalla piana con una fascia chiarissima. ----
 SA_MONTI = dict(R=420.0, y0=-6.0, y1=66.0)
 

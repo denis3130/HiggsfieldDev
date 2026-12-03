@@ -257,7 +257,9 @@ function materiale(R, { vert = VERT_PIANO, frag, uniformi }) {
 // strati: [{ file, rett: [x0, y0, x1, y1] (pixel del dipinto coperti dalla texture), D (distanza; Infinity = cielo),
 //            segui (0..1: quanto segue la camera), bordi: [sx, dx] (pixel ripiegati a specchio oltre i bordi del quadro;
 //            0 = la texture finisce lì), sfuma: [sx, dx] (pixel oltre i bordi in cui il livello svanisce),
-//            scorri (pixel al secondo verso destra), maschera (texture delle animazioni), acqua: GLSL (usa c, p, uv, t) }]
+//            scorri (pixel al secondo verso destra), maschera (texture delle animazioni), acqua: GLSL (usa c, p, uv, t),
+//            via: [[x0, y0, x1, y1, bordo?, 'sfoca'?], ...] (pixel della texture, nelle coordinate del dipinto, dove il
+//            livello è vuoto, o sfocato) }]
 // La prima è il cielo, opaco. extra: GLSL eseguito alla fine (nebbia procedurale ecc.), con accesso a col, d, cam.
 const TE = THREE.MathUtils.degToRad(34);       // oltre questo angolo dal centro la proiezione diventa lineare
 function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, base = 941, uniformi = {} }) {
@@ -301,6 +303,13 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     // le nuvole scorrono e oltre i bordi si ripiegano: in un periodo fanno un numero intero di giri dello specchio
     const scorri = st.scorri ? ` - t * ${fv(st.scorri, 2 * (st.bordi?.[1] ?? RIF.W))}` : '';
     const sf = st.sfuma ? `c.a *= 1.0 - smoothstep(0.0, ${st.sfuma[0].toFixed(1)}, -px0) - smoothstep(0.0, ${st.sfuma[1].toFixed(1)}, px0 - ${RIF.W.toFixed(1)});` : '';
+    // (i rettangoli tolti hanno il bordo morbido: 24 pixel, o quanti ne dice il quinto numero; con 'sfoca' il livello lì
+    // non si toglie ma si legge molto sfocato: i frammenti spariscono e il velo chiaro attorno resta com'è)
+    const rettVia = ([a, b, c2, d2, f = 24]) => `smoothstep(${(a - f).toFixed(1)}, ${a.toFixed(1)}, p.x) * (1.0 - smoothstep(${c2.toFixed(1)}, ${(c2 + f).toFixed(1)}, p.x)) * smoothstep(${(b - f).toFixed(1)}, ${b.toFixed(1)}, p.y) * (1.0 - smoothstep(${d2.toFixed(1)}, ${(d2 + f).toFixed(1)}, p.y))`;
+    const tolti = (st.via ?? []).filter((r) => r[5] !== 'sfoca'), sfocati = (st.via ?? []).filter((r) => r[5] === 'sfoca');
+    const via = tolti.map((r) => `c.a *= 1.0 - ${rettVia(r)};`).join('\n      ')
+      + (sfocati.length ? `\n      float ks = 0.0;\n      ${sfocati.map((r) => `ks = max(ks, ${rettVia(r)});`).join('\n      ')}
+      c = mix(c, texture2D(uT${i}, uv, 4.0), ks);` : '');
     corpo += `
     {
       ${q}
@@ -311,6 +320,7 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
       vec2 uv = vec2((p.x - ${x0}) / (${x1} - ${x0}), 1.0 - (p.y - ${y0}) / (${y1} - ${y0}));
       vec4 c = texture2D(uT${i}, uv);
       ${sf}
+      ${via}
       ${(st.acqua ?? '').replaceAll('{T}', 'uT' + i).replaceAll('{M}', 'uM' + i)}
       ${i === 0 ? 'col = c.rgb;' : 'col = mix(col, c.rgb, c.a);'}
     }`;
@@ -847,10 +857,13 @@ class Insieme {
 }
 
 // Blocco di pietra squadrato (centro nell'origine): spigoli smussati, schegge sugli angoli, facce appena mosse.
-function geoBlocco(w, h, d, seme, { smusso = 0.05, schegge = 2, ruvido = 0.012, passo = 0.2 } = {}) {
+// piatto: le facce a piani (normali di ogni triangolo, come i tasselli delle pietre dipinte) invece che lisce: un blocco
+// piccolo con le normali lisce sembra un cuscino.
+function geoBlocco(w, h, d, seme, { smusso = 0.05, schegge = 2, ruvido = 0.012, passo = 0.2, piatto = false } = {}) {
   const rnd = casuale(seme * 7 + 3);
   const seg = (L) => Math.max(1, Math.min(6, Math.round(L / passo)));
-  const g = unisciVertici(new THREE.BoxGeometry(w, h, d, seg(w), seg(h), seg(d)).toNonIndexed());
+  const scatola = new THREE.BoxGeometry(w, h, d, seg(w), seg(h), seg(d)).toNonIndexed();
+  const g = piatto ? scatola : unisciVertici(scatola);
   const p = g.attributes.position;
   const hx = w / 2, hy = h / 2, hz = d / 2;
   const r = Math.min(smusso, hx * 0.45, hy * 0.45, hz * 0.45);
@@ -989,7 +1002,8 @@ function felce(ins, rnd, x, y, z, { fronde = 7, lung = 0.8, scuro, chiaro, dir =
 }
 // Edera che pende da un bordo: fili che scendono con le foglie a rombo, appena staccate dalla superficie.
 // o: punto di partenza (in alto a sinistra); dx: lungo il bordo; giu: in giù lungo la superficie; fuori: la normale.
-function edera(ins, rnd, o, dx, giu, fuori, { largo, lungo, fitta = 1, foglia = 0.07, colori }) {
+// pende: per i fili che pendono liberi, quanto la punta si muove col vento (0: quasi fermi, attaccati al muro).
+function edera(ins, rnd, o, dx, giu, fuori, { largo, lungo, fitta = 1, foglia = 0.07, colori, pende = 0 }) {
   const nFili = Math.max(1, Math.round(largo * 8 * fitta));
   const v = new THREE.Vector3(), aa = new THREE.Vector3(), bb = new THREE.Vector3(), nn = new THREE.Vector3();
   for (let f = 0; f < nFili; f++) {
@@ -1008,7 +1022,7 @@ function edera(ins, rnd, o, dx, giu, fuori, { largo, lungo, fitta = 1, foglia = 
       aa.multiplyScalar(Math.cos(g)).addScaledVector(bb, Math.sin(g));
       bb.crossVectors(nn, aa);
       const c = colori[Math.floor(rnd() * colori.length)];
-      const dd = [0.15 + 0.35 * (s / Math.max(L, 0.01)), fase, 0.4, 2];
+      const dd = [pende > 0 ? 0.1 + pende * (s / Math.max(L, 0.01)) ** 1.5 : 0.15 + 0.35 * (s / Math.max(L, 0.01)), fase, 0.4, 2];
       const a0 = ins.vertice(v.x - aa.x * sz * 0.4, v.y - aa.y * sz * 0.4, v.z - aa.z * sz * 0.4, nn.x, nn.y, nn.z, per(c, 0.8), dd);
       const a1 = ins.vertice(v.x + bb.x * sz * 0.42, v.y + bb.y * sz * 0.42, v.z + bb.z * sz * 0.42, nn.x, nn.y, nn.z, c, dd);
       const a2 = ins.vertice(v.x + aa.x * sz * 0.62, v.y + aa.y * sz * 0.62, v.z + aa.z * sz * 0.62, nn.x, nn.y, nn.z, per(c, 1.12), dd);
@@ -1083,18 +1097,20 @@ function materialePietra(R, o) {
         float dist = length(cameraPosition - vW);
         float seme = fract(vD.w);
         // aDati.w: 0..1 roccia, 1..2 pietra squadrata, 2..3 col colore delle lastre, 3..4 roccia grande (piani larghi
-        // come le rupi dipinte vicine, non un mosaico di schegge)
+        // come le rupi dipinte vicine, non un mosaico di schegge), 4..5 concio visto da vicino (schegge larghe e appena
+        // accennate: la faccia resta un piano, come i blocchi degli archi dipinti)
         float tipo = floor(vD.w + 0.001);
         bool lastra = tipo > 1.5 && tipo < 2.5;
-        bool grande = tipo > 2.5;
+        bool grande = tipo > 2.5 && tipo < 3.5;
+        bool concio = tipo > 3.5;
         // le schegge sul piano più di fronte alla normale; ogni scheggia piega la normale a modo suo
         // (sui fianchi le schegge sono schiacciate: strati orizzontali, come le rupi dipinte)
         vec3 an = abs(n);
         vec2 pc = an.y > max(an.x, an.z) ? vW.xz : (an.x > an.z ? vW.zy : vW.xy) * vec2(1.0, 1.8);
-        vec3 sc = schegge(pc / (uCella * (grande ? 3.2 : 1.0)) + seme * 17.0);
+        vec3 sc = schegge(pc / (uCella * (grande ? 3.2 : (concio ? 2.2 : 1.0))) + seme * 17.0);
         vec2 hc = h22(sc.xy + 3.1);
         float hk = h22(sc.xy + 7.7).x;
-        float forza = lastra ? 0.35 : (grande ? 0.7 : (tipo > 0.5 ? 0.75 : 1.0));
+        float forza = lastra ? 0.35 : (grande ? 0.7 : (concio ? 0.28 : (tipo > 0.5 ? 0.75 : 1.0)));
         vec3 ns = normalize(n + (vec3(hc, hk) - 0.5) * 0.5 * forza);
         // pennellate: macchie larghe, grana più fine
         float m1 = fbmT(vW.xz * 0.6 + vW.y * vec2(0.45, -0.3) + seme * 3.0);
@@ -2042,6 +2058,97 @@ function muretto(pietra, verde, rnd, punti, { corsi = 2, hCorso = [0.32, 0.42], 
     }
   }
 }
+// Il muretto crollato sul bordo dietro i lottatori (Rovine): il retro a filo del bordo, un corso di blocchi coi buchi
+// di quelli caduti, a tratti il secondo corso (rotto in cima, storto), qualche moncone più alto; nei buchi i blocchi
+// caduti e i cocci, l'erba e i fiori gialli; qua e là un rocchio di colonna caduto lungo il bordo. Tutto basso: la
+// sagoma del bordo diventa irregolare, il dipinto dietro resta.
+// monconi: [[x, corsi], ...]; rocchi: [[x, lungo, r, ry], ...] (al posto del muro, sdraiati sulle ultime lastre).
+function murettoCrollato(pietra, verde, rnd, bordo, { da, a, prof = [0.26, 0.36], h1 = [0.19, 0.27], h2 = [0.16, 0.23], buchi = 0.22,
+  secondo = 0.4, monconi = [], rocchi = [], muschio = 0.4, tinta = () => [1, 1, 1], erba, fiore, fiori = 0.35, felce: coloriFelce = null, seme = 3000 }) {
+  let s = seme;
+  const fiorito = (x, y, z, alto, f = fiori, n = 7) => ciuffo(verde, rnd, x, y, z, { n: n + Math.floor(rnd() * 5), alto, ...erba, fiore, fiori: f });
+  // (a piani, gli spigoli vivi appena smussati; le facce davanti un poco più scure delle cime, come nel dipinto)
+  const blocco = (x, y, z, w, h, d, { rx = 0, ry = 0, rz = 0, schegge = 3, mu = muschio, y0 = 0 } = {}) => {
+    const g = geoBlocco(w, h, d, s++, { smusso: 0.022, schegge, ruvido: 0.004, passo: 0.11, piatto: true });
+    const t = tinta();
+    pietra.aggiungi(g, matrice(x, y, z, rx, ry, rz), (wp, n) => per(t, n.y > 0.6 ? 1.05 : n.z > 0.45 ? 0.84 : 0.93),
+      datiBlocco(mu * (0.5 + rnd()), 4 + rnd() * 0.9, y0, 0.22, [w / 2, h / 2, d / 2]));
+    g.dispose();
+  };
+  // cocci e blocchetti caduti in un buco (bassi, storti, un poco interrati)
+  const cocci = (x0, x1, zb) => {
+    const n = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) {
+      const w = 0.14 + rnd() * 0.2, h = 0.07 + rnd() * 0.09, d = 0.12 + rnd() * 0.16;
+      blocco(x0 + (x1 - x0) * (0.15 + 0.7 * rnd()), h * 0.35, zb + 0.08 + rnd() * 0.22, w, h, d,
+        { rx: (rnd() - 0.5) * 0.5, ry: rnd() * PI, rz: (rnd() - 0.5) * 0.6, schegge: 5, mu: muschio * 1.3 });
+    }
+  };
+  const inRocchio = (x) => rocchi.some(([xr, L]) => Math.abs(x - xr) < L / 2 + 0.12);
+  const moncone = (x) => monconi.find(([xm]) => Math.abs(x - xm) < 0.35);
+  let x = da;
+  while (x < a - 0.2) {
+    const Lb = Math.min(a - x, 0.36 + rnd() * 0.4);
+    const xc = x + Lb / 2, zb = zBordo(bordo, xc);
+    if (inRocchio(xc)) { x += Lb; continue; }
+    const mc = moncone(xc);
+    if (!mc && rnd() < buchi) {
+      // il buco di un blocco caduto: i cocci e quello che ci è cresciuto
+      cocci(x, x + Lb, zb);
+      fiorito(xc + (rnd() - 0.5) * Lb * 0.5, 0, zb + 0.15 + rnd() * 0.12, 0.2 + rnd() * 0.14, Math.min(1, fiori * 1.8), 9);
+      if (rnd() < 0.5) fiorito(xc + (rnd() - 0.5) * Lb * 0.6, 0, zb + 0.06, 0.16 + rnd() * 0.1);
+      x += Lb;
+      continue;
+    }
+    const d = prof[0] + rnd() * (prof[1] - prof[0]);
+    const zc = zb - 0.06 + d / 2;           // (il retro sporge appena sul vuoto: il davanti resta lontano dai piedi)
+    const storto = rnd() < 0.22;
+    let h = h1[0] + rnd() * (h1[1] - h1[0]);
+    blocco(xc, h / 2 - 0.012 - (storto ? 0.02 : 0), zc, Lb - 0.03, h, d,
+      { rx: storto ? (rnd() - 0.5) * 0.12 : (rnd() - 0.5) * 0.02, ry: (rnd() - 0.5) * 0.06, rz: storto ? (rnd() - 0.5) * 0.14 : (rnd() - 0.5) * 0.02, schegge: storto ? 4 : 3 });
+    let y = h - 0.012;
+    // il secondo corso a tratti (più corto, sfalsato, la cima rotta); i monconi ne hanno di più
+    const nSu = mc ? mc[1] - 1 : rnd() < secondo ? 1 : 0;
+    let w2 = Lb;
+    for (let k = 0; k < nSu; k++) {
+      const ultimo = k === nSu - 1;
+      w2 = Math.max(0.26, w2 * (ultimo ? 0.55 + rnd() * 0.35 : 0.85 + rnd() * 0.12));
+      const h2v = h2[0] + rnd() * (h2[1] - h2[0]) + (mc ? 0.04 : 0);
+      const d2 = d * (ultimo ? 0.7 + rnd() * 0.25 : 0.92 + rnd() * 0.08);
+      const ox = (rnd() - 0.5) * (Lb - w2) * 0.9;
+      const st2 = ultimo && rnd() < 0.5;
+      blocco(xc + ox, y + h2v / 2 - (st2 ? 0.015 : 0), zc + (rnd() - 0.5) * (d - d2) * 0.8, w2 - 0.03, h2v, d2,
+        { rx: st2 ? (rnd() - 0.5) * 0.16 : (rnd() - 0.5) * 0.03, ry: (rnd() - 0.5) * 0.1, rz: st2 ? (rnd() - 0.5) * 0.18 : (rnd() - 0.5) * 0.03, schegge: ultimo ? 5 : 3, y0: 0 });
+      y += h2v - 0.01;
+      if (ultimo && rnd() < 0.55) fiorito(xc + ox + (rnd() - 0.5) * w2 * 0.4, y - 0.03, zc, 0.13 + rnd() * 0.1, Math.min(1, fiori * 1.5));
+    }
+    if (mc && coloriFelce && rnd() < 0.7) felce(verde, rnd, xc + (rnd() - 0.5) * 0.2, y - 0.04, zc, { fronde: 5, lung: 0.28 + rnd() * 0.15, scuro: coloriFelce[0], chiaro: coloriFelce[1] });
+    // davanti, dove il blocco tocca le lastre: un ciuffo, a volte coi fiori
+    if (rnd() < 0.45) fiorito(xc + (rnd() - 0.5) * Lb * 0.8, 0, zb + d - 0.03 + rnd() * 0.04, 0.12 + rnd() * 0.1, fiori * 0.8, 5);
+    x += Lb;
+  }
+  // i rocchi caduti, sdraiati lungo il bordo, con l'erba attorno
+  for (const [xr, L, r, ry] of rocchi) {
+    const zb = zBordo(bordo, xr);
+    rocchioCaduto(pietra, rnd, xr, zb + r * 0.55, r, L, ry, { tinta: tinta(), muschio, seme: s++, tipo: 4 });
+    for (let k = 0; k < 4; k++) fiorito(xr + (rnd() - 0.5) * L * 1.1, 0, zb + (rnd() < 0.5 ? 0.04 : 1.55 * r + 0.03), 0.14 + rnd() * 0.12, fiori * 1.2, 6);
+  }
+}
+// Rocchio di colonna caduto, sdraiato (l'asse in orizzontale, girato di ry; centro in x, z): scanalato, i giunti scuri.
+function rocchioCaduto(pietra, rnd, x, z, r, L, ry, { tinta = [1, 1, 1], muschio = 0.4, seme = 1, rotto = rnd() < 0.5, y = r * 0.93, tipo = 1 } = {}) {
+  const g = geoRocchio(r, L, seme, { rotto });
+  g.translate(0, -L / 2, 0);
+  const m = matrice(x, y, z, 0, ry, PI / 2 + (rnd() - 0.5) * 0.06);
+  const mu2 = muschio * (0.6 + 0.8 * rnd()), sm = tipo + rnd() * 0.9;
+  pietra.aggiungi(g, m, tinta, (w, n, l) => {
+    const ly = l.y + L / 2;
+    const e = Math.min(ly, Math.max(0, L - ly));
+    const inc = 0.24 * (1 - liscio01(-0.02, 0.2, w.y)) + 0.3 * (1 - liscio01(0.0, 0.08, e)) * (Math.hypot(l.x, l.z) > 0.8 * r ? 1 : 0.4);
+    return [Math.min(0.6, inc), mu2, 0, sm];
+  });
+  g.dispose();
+  return m;
+}
 // Rocchio di colonna (asse y, base nell'origine): scanalature, bordi scheggiati; rotto: la faccia di sopra spezzata.
 function geoRocchio(r, h, seme, { scan = 14, rotto = false } = {}) {
   const rnd = casuale(seme * 31 + 7);
@@ -2692,6 +2799,10 @@ const PAESAGGIO_ROVINE = /* glsl */`
   float rettR(vec2 g, vec4 r) { return step(r.x, g.x) * step(g.x, r.z) * step(r.y, g.y) * step(g.y, r.w); }
   float paesaggio(vec2 g) {
     float p = max(max(rettR(g, vec4(228.0, 290.0, 252.0, 340.0)), rettR(g, vec4(216.0, 338.0, 244.0, 470.0))), rettR(g, vec4(1556.0, 342.0, 1604.0, 455.0)));
+    // a sinistra della pietra del pilastro (fino al moncone davanti alla sua base) è tutto paesaggio, anche la frangia
+    // di pixel azzurrini: vista dalla camera di gioco faceva un orlo sfrangiato, e la torre sembrava galleggiare
+    float bp = g.y < 300.0 ? 1349.0 : (g.y < 376.0 ? 1361.0 : (g.y < 405.0 ? 1355.0 : 1364.0));
+    p = max(p, rettR(g, vec4(1326.0, 250.0, bp, 440.0)));
     if (p < 0.5 && rettR(g, vec4(1326.0, 250.0, 1378.0, 515.0)) > 0.5) {
       vec3 s = sqrt(textureLod(uMappa, uvAt(g), 0.0).rgb);
       p = step(0.27, s.b - s.r);
@@ -2874,7 +2985,14 @@ function costruisciRovine(R) {
     tempo, alza, base: D.pavimento.yBordo,
     strati: [
       { file: D.cielo.file, rett: D.cielo.rett, D: Infinity, bordi: [500, 700] },
-      { file: D.nuvole.file, rett: D.nuvole.rett, D: Infinity, bordi: [1672, 1672], scorri: 1.2 },
+      // (via i pezzetti di nuvola dipinti dentro le finestre degli archi: scorrendo nel cielo aperto facevano un alone ad
+      // anello, con la forma della finestra; e sfocati i frammenti rimasti attaccati sotto le nuvole lungo il castello e
+      // la cima degli archi, torrette e fiori gialli: con le nuvole che scorrono e la camera spostata volavano nel cielo)
+      { file: D.nuvole.file, rett: D.nuvole.rett, D: Infinity, bordi: [1672, 1672], scorri: 1.2,
+        via: [[20, 230, 150, 350], [1280, 280, 1470, 410], [1530, 200, 1650, 385],
+          ...[[1250, 88, 1318, 136], [1322, 102, 1362, 134], [1356, 136, 1406, 176], [1408, 148, 1466, 216], [1478, 94, 1580, 126],
+            [1580, 54, 1612, 90], [1604, 28, 1660, 50], [1178, 52, 1228, 100], [64, 98, 92, 128], [174, 146, 220, 178],
+            [424, 140, 446, 176], [326, 220, 346, 236], [494, 96, 520, 132]].map((r) => [...r, 10, 'sfoca'])] },
       { file: D.montagna.file, maschera: D.montagna.maschere, rett: D.montagna.rett, D: 150, segui: 0.3, bordi: [420, 420],
         acqua: glslAcqua({ passo: 18, altezza: 990, vel: 1.25, fili: 0.12, schiuma: 0.3, gocce: 0.6, nebbia: 0.3 }) },
     ],
@@ -2882,7 +3000,8 @@ function costruisciRovine(R) {
       + glslNebbia({ D: 60, colore: '#e4f2ff', fascia: [520, 700, 120, 120], forza: 0.3 }),
   }));
   // rondini sopra la valle e uccelli più lontani attorno alla montagna
-  gruppo.add(creaUccelli(R, { n: 5, centro: [-2, 7.5, -32], largo: 46, alto: 5, misura: 0.45, colore: '#34405e', tempo, seme: 23 }));
+  // (le rondini passano anche nella camera di gioco, sopra il muretto)
+  gruppo.add(creaUccelli(R, { n: 5, centro: [-1, 6.2, -17], largo: 36, alto: 4, misura: 0.36, colore: '#34405e', tempo, seme: 23 }));
   gruppo.add(creaUccelli(R, { n: 9, centro: [4, 22, -85], largo: 110, alto: 16, misura: 1.25, colore: '#3f4f72', tempo, seme: 91 }));
 
   // 2) I due gruppi di archi sul bordo del pavimento: i pezzi del dipinto con il loro spessore (di lato e da vicino
@@ -2929,14 +3048,71 @@ function costruisciRovine(R) {
   const FIORE = { r: 0.03, colore: lin('#ffe23e'), centro: lin('#f0a020') };
   const FELCE = [lin('#22471c'), lin('#8fc045')];
   const EDERA = [lin('#2f5a22'), lin('#4f8a2c'), lin('#7fb240'), lin('#a8c94e')];
-  cornice(pietra, verde, rnd, bordo, [
-    [-5.75, 4.85, 0.03, 0.06, { L: [0.9, 1.8], buchi: 0.05, storti: 0.1, prof: [0.24, 0.32], erba: 0.35 }],
-  ], { prof: [0.26, 0.36], muschio: 0.1, erba: ERBA, fiore: FIORE, fiori: 0.15, mondo: true, colore: [1.12, 1.12, 1.12] });
+  // dietro i lottatori il muretto crollato: un corso di blocchi coi buchi, a tratti il secondo, due monconi, due rocchi
+  // caduti lungo il bordo, l'erba e i fiori gialli nei buchi
+  const tintaMuro = () => per([1 + (rnd() - 0.5) * 0.06, 1, 1 + (rnd() - 0.5) * 0.08], 0.9 + rnd() * 0.18);
+  murettoCrollato(pietra, verde, rnd, bordo, { da: -5.95, a: 5.1, buchi: 0.2, secondo: 0.42, muschio: 0.4, tinta: tintaMuro,
+    monconi: [[-4.85, 3], [3.55, 3]], rocchi: [[-0.55, 0.6, 0.22, 0.6], [4.45, 0.55, 0.2, -0.65]],
+    erba: ERBA, fiore: FIORE, fiori: 0.4, felce: FELCE, seme: 3100 });
+  // ai lati del pavimento, davanti ai piedi degli archi (dietro il piano di lotta, fuori dalla zona dei piedi): a
+  // sinistra un capitello caduto accanto al suo rocchio spezzato, a destra un rocchio sdraiato; sopra l'edera, attorno
+  // l'erba, le felci e i fiori gialli
+  {
+    const ciuffi = (x, z, r, n) => {
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * 2 * PI, rr = r * (0.7 + 0.5 * rnd());
+        const px = x + Math.cos(a) * rr, pz = Math.min(-0.12, Math.max(-0.62, z + Math.sin(a) * rr * 0.6));
+        if (rnd() < 0.2) felce(verde, rnd, px, 0, pz, { fronde: 6, lung: 0.32 + rnd() * 0.22, scuro: FELCE[0], chiaro: FELCE[1] });
+        else ciuffo(verde, rnd, px, 0, pz, { n: 8 + Math.floor(rnd() * 5), alto: 0.16 + rnd() * 0.14, ...ERBA, fiore: FIORE, fiori: 0.4 });
+      }
+    };
+    const ederaSopra = (x, y, z, largo, lungo, ry = 0) => {
+      const dx = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
+      const o = new THREE.Vector3(x, y, z).addScaledVector(dx, -largo / 2);
+      edera(verde, rnd, o, dx, new THREE.Vector3(0, -1, 0), new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), { largo, lungo, fitta: 1.4, foglia: 0.07, colori: EDERA, pende: 0.6 });
+    };
+    // (tutto tra z = -0,65 e -0,12: davanti c'è il piano di lotta, dietro i piedi degli archi dipinti)
+    // sinistra: il capitello caduto (l'abaco squadrato in piedi su un fianco, appoggiato all'indietro, e l'echino
+    // tondo accanto) e un rocchio spezzato
+    const xc = -8.85;
+    const gA = geoBlocco(0.62, 0.15, 0.62, 4401, { smusso: 0.03, schegge: 5, ruvido: 0.004, passo: 0.11, piatto: true });
+    pietra.aggiungi(gA, matrice(xc, 0.29, -0.5, 1.32, 0.16, 0.08), tintaMuro(), datiBlocco(0.5, 4.4, 0, 0.22, [0.31, 0.075, 0.31]));
+    gA.dispose();
+    rocchioCaduto(pietra, rnd, xc + 0.52, -0.37, 0.23, 0.3, 0.1, { tinta: tintaMuro(), muschio: 0.5, seme: 4402, rotto: false, tipo: 4 });
+    rocchioCaduto(pietra, rnd, xc + 1.15, -0.38, 0.21, 0.5, -0.15, { tinta: tintaMuro(), muschio: 0.45, seme: 4403, rotto: true, tipo: 4 });
+    ederaSopra(xc + 0.02, 0.6, -0.42, 0.46, 0.42, 0.16);
+    ciuffi(xc + 0.5, -0.32, 0.8, 9);
+    // destra: un rocchio sdraiato, un altro più piccolo girato di traverso
+    const xd = 8.85;
+    rocchioCaduto(pietra, rnd, xd, -0.4, 0.22, 0.8, 0.12, { tinta: tintaMuro(), muschio: 0.5, seme: 4404, rotto: true, tipo: 4 });
+    rocchioCaduto(pietra, rnd, xd + 0.78, -0.4, 0.18, 0.4, 1.2, { tinta: tintaMuro(), muschio: 0.45, seme: 4405, rotto: true, tipo: 4 });
+    ederaSopra(xd - 0.08, 0.43, -0.3, 0.56, 0.34, 0.12);
+    ciuffi(xd + 0.3, -0.32, 0.85, 9);
+  }
   cornice(pietra, verde, rnd, bordo, [
     [-11.1, -6.9, 0.12, 0.42, { L: [0.5, 1.1], buchi: 0.18, storti: 0.4 }],
     [6.3, 11.5, 0.12, 0.42, { L: [0.5, 1.1], buchi: 0.18, storti: 0.4 }],
   ], { prof: [0.35, 0.5], muschio: 0.45, erba: ERBA, fiore: FIORE, fiori: 0.25, tipo: 1 });
   for (const s of [1, -1]) rovineLaterali(pietra, verde, rnd, bordo, s, { ERBA, FIORE, FELCE, EDERA });
+  // l'edera che pende dall'imposta dell'arco di destra, davanti al pilastro e lungo il suo fianco (quello che la camera
+  // di gioco vede in alto a destra): fili lunghi che il vento fa oscillare
+  {
+    const Sdx = (gx) => sV * (1 + 0.25 * liscio(1390, 1168, gx));
+    const faccia = (gx, gy, avanti = 0) => puntoDipinto(gx, gy - alzaV(gx, gy), Sdx(gx) - avanti, new THREE.Vector3());
+    const giu = new THREE.Vector3(0, -1, 0), verso = RIF.f.clone().negate();
+    const dx = new THREE.Vector3(1, 0, 0);
+    edera(verde, rnd, faccia(1346, 263, 0.07), dx, giu, verso, { largo: 0.42, lungo: 1.75, fitta: 1.5, foglia: 0.08, colori: EDERA, pende: 2.0 });
+    // lungo il fianco (la parete va indietro lungo il raggio della camera di riferimento): dall'imposta, appena fuori
+    // dal muro, per quasi tutta la sua profondità
+    const o = faccia(1350, 266, -0.03);
+    const lungoMuro = o.clone().sub(RIF.pos).setY(0).normalize();
+    const fuoriMuro = new THREE.Vector3(lungoMuro.z, 0, -lungoMuro.x);
+    if (fuoriMuro.x > 0) fuoriMuro.negate();
+    o.addScaledVector(fuoriMuro, 0.03);
+    edera(verde, rnd, o, lungoMuro, giu, fuoriMuro, { largo: 0.95, lungo: 1.45, fitta: 1.5, foglia: 0.08, colori: EDERA, pende: 2.4 });
+    // e un ciuffo che ricade dal moncone del colonnato, più in basso
+    edera(verde, rnd, faccia(1290, 455, 0.05), dx, giu, verso, { largo: 0.3, lungo: 0.7, fitta: 1.3, foglia: 0.075, colori: EDERA, pende: 1.5 });
+  }
   // la luce delle forme modellate: il sole del dipinto, da sinistra e dall'alto
   const luce = { sole: [-8, 10, 5], cielo: [0.05, 0.07, 0.11], foschia: '#d3e6f6', foschiaDa: [16, 70, 0.55], tempo };
   const tMondo = pav.material.uniforms.uMondo.value;
@@ -2957,6 +3133,8 @@ function costruisciRovine(R) {
   // 5) La foschia della valle che sale dietro il bordo e respira.
   gruppo.add(creaVeli(R, [
     { x: 0, y: -2.6, z: -7.5, w: 46, h: 3.0, colore: '#eaf5ff', alfa: 0.22, vel: 0.14, scala: 0.07, seme: 2.1, cima: 0.6, basso: 0.3 },
+    // la polvere chiara che sale appena dietro il muretto: fonde la sua sagoma col dipinto
+    { x: 0, y: -0.7, z: -1.3, w: 16, h: 2.2, colore: '#f7f3ea', ombra: '#d5dae3', alfa: 0.3, vel: 0.1, scala: 0.08, seme: 3.3, cima: 0.62, basso: 0.3, sale: 0.12 },
     { x: -4, y: -4.6, z: -17, w: 74, h: 6.0, colore: '#e6f2ff', alfa: 0.26, vel: -0.1, scala: 0.05, seme: 5.3, cima: 0.62, basso: 0.3 },
   ], tempo, 'foschia-valle', 1));
 
@@ -2966,8 +3144,14 @@ function costruisciRovine(R) {
   // 7) Petali e polvere che volano nella luce, e qualche granello che brilla al sole.
   gruppo.add(creaVolanti(R, {
     nome: 'petali', mappa: tAtl, uvRett: uvPezzo(at, 'petalo'),
-    n: 30, min: [-24, 0.4, -0.5], dim: [48, 7.5, 4.5], vento: 1.3, caduta: 0.35, misura: 0.085, seme: 57, tempo,
+    n: 34, min: [-24, 0.4, -0.5], dim: [48, 7.5, 4.5], vento: 1.3, caduta: 0.35, misura: 0.12, seme: 57, tempo,
     tinte: ['#fff6d8', '#ffe27a', '#fffdf2', '#f7e7a6'],
+  }));
+  // (e quelli che il vento trascina sulle lastre)
+  gruppo.add(creaVolanti(R, {
+    nome: 'petali-a-terra', mappa: tAtl, uvRett: uvPezzo(at, 'petalo'), terra: true,
+    n: 16, min: [-14, 0, -0.3], dim: [28, 0.2, 3.4], vento: 1.05, caduta: 0, misura: 0.13, seme: 263, tempo,
+    tinte: ['#fff3c0', '#ffe27a', '#fffbea', '#f3dc8c'],
   }));
   gruppo.add(creaVolanti(R, {
     nome: 'polvere', mappa: tAtl, uvRett: uvPezzo(at, 'polvere'),
@@ -2975,8 +3159,8 @@ function costruisciRovine(R) {
     tinte: ['#fff8e6', '#ffeec2', '#ffffff'],
   }));
   gruppo.add(creaParticelle(R, {
-    nome: 'pulviscolo', n: 36, min: [-15, 0.4, -5], dim: [30, 5.5, 8], vel: [0.12, 0.05, 0], oscilla: [0.35, 0.25, 0.2],
-    misura: [0.05, 0.1], alfa: 0.75, lampeggio: 1.1, colore: '#fff3d2', colore2: '#ffe6a8', forma: 0, additivo: true, vicino: 3, seme: 61, tempo, ordine: 3,
+    nome: 'pulviscolo', n: 44, min: [-15, 0.4, -5], dim: [30, 5.5, 8], vel: [0.12, 0.05, 0], oscilla: [0.35, 0.25, 0.2],
+    misura: [0.065, 0.13], alfa: 0.75, lampeggio: 1.1, colore: '#fff3d2', colore2: '#ffe6a8', forma: 0, additivo: true, vicino: 3, seme: 61, tempo, ordine: 3,
   }));
 
   // pronta: si risolve quando tutti i dipinti sono arrivati e i pezzi sono visibili (per miniatura()).
