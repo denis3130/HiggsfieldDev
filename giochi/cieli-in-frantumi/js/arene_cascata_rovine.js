@@ -286,7 +286,7 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     const [bs, bd] = (st.bordi ?? [0, 0]).map((v) => v.toFixed(1));
     // distanza del livello: fissa (D) oppure una funzione del punto del dipinto (prof: GLSL che usa pp e dà la distanza),
     // trovata con due giri a punto fisso: le parti vicine del livello scorrono più delle lontane (un telo elastico).
-    let q = 'vec3 q = d;';
+    let q = '';
     if (Number.isFinite(st.D) && !st.prof) {
       q = `vec3 e = ${(1 - (st.segui ?? 0)).toFixed(4)} * (cam - uC0); float b = dot(e, d); float cc = dot(e, e) - ${(st.D * st.D).toFixed(1)};
          vec3 q = e + (-b + sqrt(max(b * b - cc, 0.0))) * d;`;
@@ -304,21 +304,30 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
     const scorri = st.scorri ? ` - t * ${fv(st.scorri, 2 * (st.bordi?.[1] ?? RIF.W))}` : '';
     const sf = st.sfuma ? `c.a *= 1.0 - smoothstep(0.0, ${st.sfuma[0].toFixed(1)}, -px0) - smoothstep(0.0, ${st.sfuma[1].toFixed(1)}, px0 - ${RIF.W.toFixed(1)});` : '';
     // (i rettangoli tolti hanno il bordo morbido: 24 pixel, o quanti ne dice il quinto numero; con 'sfoca' il livello lì
-    // non si toglie ma si legge molto sfocato: i frammenti spariscono e il velo chiaro attorno resta com'è)
-    const rettVia = ([a, b, c2, d2, f = 24]) => `smoothstep(${(a - f).toFixed(1)}, ${a.toFixed(1)}, p.x) * (1.0 - smoothstep(${c2.toFixed(1)}, ${(c2 + f).toFixed(1)}, p.x)) * smoothstep(${(b - f).toFixed(1)}, ${b.toFixed(1)}, p.y) * (1.0 - smoothstep(${d2.toFixed(1)}, ${(d2 + f).toFixed(1)}, p.y))`;
-    const tolti = (st.via ?? []).filter((r) => r[5] !== 'sfoca'), sfocati = (st.via ?? []).filter((r) => r[5] === 'sfoca');
-    const via = tolti.map((r) => `c.a *= 1.0 - ${rettVia(r)};`).join('\n      ')
-      + (sfocati.length ? `\n      float ks = 0.0;\n      ${sfocati.map((r) => `ks = max(ks, ${rettVia(r)});`).join('\n      ')}
-      c = mix(c, texture2D(uT${i}, uv, 4.0), ks);` : '');
+    // non si toglie ma si legge molto sfocato: i frammenti spariscono e il velo chiaro attorno resta com'è. Ogni gruppo
+    // di rettangoli con lo stesso bordo è una distanza sola (la minima dai rettangoli) e un solo smoothstep; lo sfocato
+    // è la stessa lettura della texture con il livello di mipmap spostato, non una seconda lettura)
+    const distanzaVia = (lista, nome) => {
+      const perBordo = new Map();
+      for (const [a, b, c2, d2, f = 24] of lista) (perBordo.get(f) ?? perBordo.set(f, []).get(f)).push([a, b, c2, d2]);
+      return [...perBordo].map(([f, rr], k) => `float ${nome}${k} = 1e5;\n      `
+        + rr.map(([a, b, c2, d2]) => `{ vec2 dd = abs(p - vec2(${((a + c2) / 2).toFixed(1)}, ${((b + d2) / 2).toFixed(1)})) - vec2(${((c2 - a) / 2).toFixed(1)}, ${((d2 - b) / 2).toFixed(1)}); ${nome}${k} = min(${nome}${k}, max(dd.x, dd.y)); }`).join('\n      ')
+        + `\n      ${nome}${k} = 1.0 - smoothstep(0.0, ${f.toFixed(1)}, ${nome}${k});`).map((s, k) => ({ s, v: `${nome}${k}` }));
+    };
+    const tolti = distanzaVia((st.via ?? []).filter((r) => r[5] !== 'sfoca'), 'kt');
+    const sfocati = distanzaVia((st.via ?? []).filter((r) => r[5] === 'sfoca'), 'ks');
+    const ks = sfocati.length ? `${sfocati.map((x) => x.s).join('\n      ')}\n      float ks = ${sfocati.map((x) => x.v).join(' + ')};` : '';
+    const via = tolti.map((x) => `${x.s}\n      c.a *= 1.0 - ${x.v};`).join('\n      ');
+    // (il cielo e i livelli all'infinito si proiettano una volta sola per tutti: pInf)
+    const proiezione = q ? `${q}\n      vec2 p = proietta(q);\n      p.y = rigaDipinto(p.y);` : 'vec2 p = pInf;';
     corpo += `
     {
-      ${q}
-      vec2 p = proietta(q);
-      p.y = rigaDipinto(p.y);
+      ${proiezione}
       float px0 = p.x;
       p.x = ripiega(p.x${scorri}, ${bs}, ${bd});
       vec2 uv = vec2((p.x - ${x0}) / (${x1} - ${x0}), 1.0 - (p.y - ${y0}) / (${y1} - ${y0}));
-      vec4 c = texture2D(uT${i}, uv);
+      ${ks}
+      vec4 c = texture2D(uT${i}, uv${sfocati.length ? ', ks * 4.0' : ''});
       ${sf}
       ${via}
       ${(st.acqua ?? '').replaceAll('{T}', 'uT' + i).replaceAll('{M}', 'uM' + i)}
@@ -368,6 +377,8 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
         vec3 cam = cameraPosition;
         float t = uTempo;
         vec3 col = vec3(0.0);
+        vec2 pInf = proietta(d);
+        pInf.y = rigaDipinto(pInf.y);
         ${corpo}
         ${extra}
         gl_FragColor = vec4(col, 1.0);
@@ -2318,16 +2329,13 @@ function glslArcobaleno({ centro = [1000, 1110], raggio = 520, largo = 26, forza
 }
 
 // Raggi di sole: fasci caldi che partono dal sole dipinto (sole: pixel del dipinto, anche fuori dal quadro) e scendono
-// sul fondale, a ventaglio tra gli angoli a0 e a1; respirano e scorrono piano. Su una sfera lontana (D), come il cielo.
-function glslRaggi({ D = 200, sole = [-120, 40], angoli = [0.15, 1.25], dist = [110, 320, 520, 1500], colore = '#ffe2a8', forza = 0.07 } = {}) {
+// sul fondale, a ventaglio tra gli angoli a0 e a1; respirano e scorrono piano. Lontani come il cielo: usano la sua
+// proiezione (pInf), già fatta.
+function glslRaggi({ sole = [-120, 40], angoli = [0.15, 1.25], dist = [110, 320, 520, 1500], colore = '#ffe2a8', forza = 0.07 } = {}) {
   const c = lin(colore);
   return /* glsl */`
     {
-      vec3 e = 0.9 * (cam - uC0); float b = dot(e, d); float cc = dot(e, e) - ${(D * D).toFixed(1)};
-      vec3 q = e + (-b + sqrt(max(b * b - cc, 0.0))) * d;
-      vec2 p = proietta(q);
-      p.y = rigaDipinto(p.y);
-      vec2 v = p - vec2(${sole[0].toFixed(1)}, ${sole[1].toFixed(1)});
+      vec2 v = pInf - vec2(${sole[0].toFixed(1)}, ${sole[1].toFixed(1)});
       float r = length(v);
       float ang = atan(v.y, v.x);
       float spazio = smoothstep(${angoli[0].toFixed(3)}, ${(angoli[0] + 0.18).toFixed(3)}, ang) * (1.0 - smoothstep(${(angoli[1] - 0.25).toFixed(3)}, ${angoli[1].toFixed(3)}, ang))
