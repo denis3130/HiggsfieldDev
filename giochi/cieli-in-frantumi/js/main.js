@@ -14,6 +14,8 @@ import { ARENE, creaArena, miniatura, aspettaArena } from './arene.js';
 import './arene_voidrise.js';    // Cascata e Rovine (da Voidrise)
 import './arene_voidrise2.js';   // Deserto, Foresta, Montagne (da Voidrise)
 import './arena_lanterne.js';    // Gola delle Lanterne
+import './arene_neon_abisso.js';    // Viale dei Neon, Abisso di Corallo
+import './arene_cielo_giardino.js'; // Il Cielo Spezzato, Giardino dei Petali
 
 const q = new URLSearchParams(location.search);
 const BOT = q.has('bot'), VELOCE = Math.max(1, +(q.get('veloce') || 1));

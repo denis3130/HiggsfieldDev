@@ -5,7 +5,7 @@
 # Tutto è deterministico (semi fissi): rifarlo dà gli stessi file.
 #
 # Uso:  python3 pittura.py [caldera|faro|tutte] [nomi delle texture di quell'arena; caldera: cielo fumi nube vulcano
-#       lontane vicine terrazza crosta lava fulmini; faro: cielo nubi scud costa molo granito spruzzo casa]
+#       lontane vicine terrazza crosta lava cascate fulmini; faro: cielo nubi scud costa molo granito spruzzo casa]
 #       [--anteprima DIR] [--veloce]
 #   --anteprima DIR: scrive in DIR la vista della camera di base ricostruita in Python (solo fondale).
 #   --veloce: texture a metà risoluzione (per provare la composizione).
@@ -287,20 +287,137 @@ def ca_tono_pareti(m, yaw_px, vicine=True):
     return c
 
 
-def ca_aggiungi_cascate(c, a, arco, m, quali):
-    """il canale della cascata dipinto sulla parete: roccia accesa d'arancio attorno, una lingua chiara sotto il
-    nastro di lava 3D (che sta davanti) e il bagliore alla base."""
-    TH = arco.TH
-    Y = arco.Y
-    for th0, alto in quali:
-        lat = np.abs(TH - th0)
-        top = CA_LAGO + alto + 2.0
-        k = ss(top + 4, top - 6, Y) * ss(CA_LAGO - 4, CA_LAGO + 2, Y)
-        alone = np.exp(-(lat / 3.2) ** 2) * k
-        c = mix(c, c * colore('#ff8a46') * 2.2 + colore('#2a0804'), np.clip(alone * 0.5, 0, 1))
-        c = mix(c, colore('#ff7a2a'), np.clip(np.exp(-(lat / 1.6) ** 2) * k * 0.7, 0, 1))
-        base = np.exp(-(lat / 6) ** 2 - ((Y - CA_LAGO) / 6) ** 2)
-        c = mix(c, colore('#ffb05a'), np.clip(base * 0.5, 0, 1))
+# ---- Le due cascate di lava sulle pareti vicine ----
+# Canali che escono dalla gola nell'orlo, si allargano in pozze sui gradini di roccia, si dividono in lingue di
+# larghezza diversa e finiscono a ventaglio nel lago. Coordinate dell'arco delle pareti vicine (R = 150): X metri lungo
+# l'arco dal centro della cascata (verso gli yaw che crescono), Y quota sull'arco. La stessa forma va nella texture dei
+# dati (caldera_cascate.webp: il JS ci fa scorrere la lava, con le croste) e nella parete dipinta (roccia accesa
+# attorno, gradini con lo spigolo acceso e l'ombra sotto).
+CA_CASC_X = 9.0                                     # mezza larghezza del riquadro di ogni cascata (m)
+CA_CASC_Y = (-4.5, 39.5)                            # quote del riquadro
+CA_CASC_TAU = 12.0                                  # secondi di viaggio che stanno in B = 1
+CA_CASC_FORMA = (
+    # sinistra (yaw -27): la lingua grande scende storta e si allarga in una pozza sul primo gradino; da lì trabocca
+    # a destra (larga) e a sinistra (un filo che serpeggia); sul secondo gradino la lingua larga fa un'altra pozza e si
+    # apre in un velo che scende a sinistra, più un rivolo a destra
+    dict(rami=(((0.0, 39.2, 1.8), (-0.4, 36.0, 2.2), (0.2, 33.0, 2.6), (0.9, 30.6, 3.0), (0.4, 29.4, 4.2)),
+               ((0.9, 28.9, 3.2), (1.6, 26.0, 2.5), (1.2, 23.0, 3.2), (1.8, 20.0, 2.3), (2.4, 17.4, 3.0), (1.8, 16.3, 4.4)),
+               ((-1.4, 29.0, 1.5), (-2.4, 26.5, 0.9), (-2.1, 24.0, 1.2), (-3.0, 21.0, 0.8), (-3.6, 18.0, 1.1),
+                (-3.8, 15.4, 1.4), (-4.6, 11.0, 0.9), (-5.0, 7.0, 1.3), (-5.6, 2.0, 2.2), (-6.2, -4.5, 3.0)),
+               ((0.9, 15.6, 3.6), (-0.4, 12.8, 3.0), (-0.8, 9.6, 3.8), (-1.6, 6.4, 3.0), (-2.2, 3.2, 4.4), (-2.6, -4.5, 6.0)),
+               ((3.4, 15.8, 1.5), (4.0, 12.0, 1.0), (4.4, 8.4, 1.4), (5.0, 4.0, 2.0), (5.6, -4.5, 3.0))),
+         pozze=((0.4, 29.4, 5.4), (1.8, 16.3, 5.2)),
+         gradini=((29.0, -5.0, 5.2), (15.6, -3.0, 6.4))),
+    # destra (yaw 29): pozza larga sul primo gradino che trabocca in tre: un filo lungo a sinistra fino al lago, la
+    # lingua di mezzo che fa un'altra pozza e scende in un velo largo, e un rivolo a destra da quella pozza
+    dict(rami=(((0.0, 38.9, 2.2), (0.5, 35.5, 2.6), (0.2, 32.6, 3.0), (-0.6, 30.8, 3.4), (-0.8, 29.9, 4.6)),
+               ((-2.8, 29.4, 1.8), (-3.6, 26.0, 1.3), (-3.2, 22.6, 1.6), (-4.0, 19.4, 1.2), (-4.4, 16.0, 1.6),
+                (-5.0, 12.0, 1.2), (-5.4, 7.0, 1.8), (-6.0, 2.0, 2.6), (-6.4, -4.5, 3.2)),
+               ((-0.2, 29.2, 3.2), (0.4, 26.0, 2.6), (0.0, 22.4, 3.4), (0.6, 19.0, 2.8), (1.0, 17.6, 3.4), (0.6, 16.7, 4.6)),
+               ((0.2, 15.9, 4.2), (-0.4, 12.0, 4.8), (0.2, 8.0, 4.0), (-0.2, 4.0, 5.4), (-0.4, -4.5, 7.0)),
+               ((2.9, 16.3, 1.2), (3.6, 12.6, 0.8), (4.2, 9.0, 1.0), (4.6, 4.0, 1.6), (5.0, -4.5, 2.4))),
+         pozze=((-0.8, 29.9, 6.2), (0.6, 16.7, 5.6)),
+         gradini=((30.4, -6.2, 4.6), (17.2, -3.8, 5.6))),
+)
+
+
+def ca_cascata_campi(k, X, Y):
+    """campi della cascata k sui punti (X, Y) (metri dell'arco): copertura (0…1, bordo morbido), cuore (1 in mezzo
+    alla lingua), pozza (1 sui gradini, dove la lava rallenta e si allarga), viaggio (secondi dalla cima: lento sulle
+    pozze, svelto sui salti)."""
+    f = CA_CASC_FORMA[k]
+    X = np.asarray(X, F)
+    Y = np.asarray(Y, F)
+    sem = 1470 + 10 * k
+    # le lingue non sono tubi: la larghezza cambia scendendo, il filo di mezzo serpeggia appena
+    larg = 1 + 0.45 * (rumore_loc(X * 0.25, Y, 2.2, sem) - 0.5) + 0.2 * (rumore_loc(X * 0.25, Y, 0.8, sem + 1) - 0.5)
+    Xs = X + 0.5 * (rumore_loc(X * 0.15, Y, 3.0, sem + 2) - 0.5)
+    cov = np.zeros(X.shape, F)
+    cuore = np.zeros(X.shape, F)
+    for ramo in f['rami']:
+        for (x0, y0, w0), (x1, y1, w1) in zip(ramo[:-1], ramo[1:]):
+            dx, dy = x1 - x0, y1 - y0
+            s = np.clip(((Xs - x0) * dx + (Y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+            d = np.hypot(Xs - (x0 + s * dx), Y - (y0 + s * dy))
+            hw = 0.5 * (w0 + (w1 - w0) * s) * larg
+            cov = np.maximum(cov, ss(hw + 0.22, hw - 0.22, d))
+            cuore = np.maximum(cuore, np.clip(1 - d / hw, 0, 1))
+    pozza = np.zeros(X.shape, F)
+    for x0, y0, w in f['pozze']:
+        e = np.hypot((Xs - x0) / (0.5 * w), (Y - y0) / 1.2) * (1 + 0.25 * (rumore_loc(X, Y, 0.9, sem + 3) - 0.5))
+        p = ss(1.12, 0.82, e)
+        pozza = np.maximum(pozza, p)
+        cov = np.maximum(cov, p)
+        cuore = np.maximum(cuore, 0.55 * ss(1.0, 0.2, e))
+    # viaggio: tempo per arrivare alla quota Y (sui gradini la lava rallenta)
+    ys = np.linspace(CA_CASC_Y[1], CA_CASC_Y[0], 2000)
+    vel = np.full(ys.shape, 7.5)
+    for x0, y0, w in f['pozze']:
+        vel = vel - 6.2 * np.exp(-((ys - y0) / 1.3) ** 2)
+    vel = np.maximum(vel, 1.1)
+    tau = np.concatenate([[0.0], np.cumsum(np.diff(-ys) / (0.5 * (vel[1:] + vel[:-1]))) ])
+    viaggio = np.interp(-Y, -ys, tau).astype(F)
+    return np.clip(cov, 0, 1), np.clip(cuore, 0, 1), pozza, viaggio
+
+
+def ca_cascate(W=256, H=512):
+    """texture dei dati delle due cascate (una accanto all'altra): R copertura, G cuore, B viaggio / 12 s, A pozza.
+    Senza perdite: sono numeri, non colori."""
+    xs = ((np.arange(W) + 0.5) / W * 2 - 1) * CA_CASC_X
+    ys = CA_CASC_Y[1] - (np.arange(H) + 0.5) / H * (CA_CASC_Y[1] - CA_CASC_Y[0])
+    X, Y = np.meshgrid(xs.astype(F), ys.astype(F))
+    pannelli = []
+    for k in range(2):
+        cov, cuore, pozza, viaggio = ca_cascata_campi(k, X, Y)
+        pannelli.append(np.stack([cov, cuore, np.clip(viaggio / CA_CASC_TAU, 0, 1), 0.02 + 0.98 * pozza], -1))
+    arr = np.concatenate(pannelli, 1)
+    im = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA')
+    pth = os.path.join(QUI, 'caldera_cascate.webp')
+    im.save(pth, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+    print(f'  caldera_cascate.webp: {im.size[0]}x{im.size[1]} {os.path.getsize(pth) / 1024:.0f} KB')
+
+
+def ca_aggiungi_cascate(c, arco):
+    """le cascate dipinte sulla parete (sotto la lava 3D che scorre): il canale rovente, la roccia accesa d'arancio
+    attorno, i gradini di roccia (spigolo acceso dalle pozze, ombra sotto) e il bagliore alla base."""
+    for k, (th0, _) in enumerate(CA_CASCATE):
+        cols = np.nonzero(np.abs(arco.th - th0) < 7.5)[0]
+        sl = slice(cols[0], cols[-1] + 1)
+        TH = arco.TH[:, sl]
+        Y = arco.Y[:, sl]
+        X = ((TH - th0) * math.pi / 180 * CA_VICINE['R']).astype(F)
+        cov, cuore, pozza, _ = ca_cascata_campi(k, X, Y)
+        cc = c[:, sl]
+        f = CA_CASC_FORMA[k]
+        # gradini: lo spigolo segue la roccia (un po' storto), sopra la faccia piana accesa dalle pozze, sotto l'ombra
+        vicino = cv2.GaussianBlur(cov, (0, 0), 6)                    # dove la lava è vicina, la roccia è accesa
+        for yl, x0, x1 in f['gradini']:
+            # lo spigolo del gradino: storto, a denti, e finisce sfrangiato
+            lip = (yl + 0.9 * (rumore_loc(X * 0.7, X * 0.0 + yl, 2.0, 1480 + k) - 0.5)
+                   + 0.35 * (rumore_loc(X * 1.3, X * 0.0 + yl, 0.6, 1482 + k) - 0.5))
+            fine = rumore_loc(X * 0.9, X * 0.0 + yl, 1.0, 1484 + k) * 1.6
+            lungo = ss(x0 - 0.4 - fine, x0 + 0.8, X) * ss(x1 + 0.4 + fine, x1 - 0.8, X)
+            sopra = ss(lip - 0.05, lip + 0.15, Y) * ss(lip + 1.3, lip + 0.3, Y) * lungo
+            sotto = ss(lip - 3.6, lip - 0.5, Y) * ss(lip + 0.02, lip - 0.25, Y) * lungo
+            filo = ss(0.2, 0.0, np.abs(Y - lip)) * lungo
+            cc = cc * (1 - 0.72 * sotto)[..., None]
+            acceso = np.clip(vicino * 2.2, 0.15, 1)
+            cc = mix(cc, tinta(Y, colore('#a8482a')), sopra * 0.55 * acceso)
+            cc = mix(cc, tinta(Y, colore('#ffa860')), filo * 0.65 * acceso)
+        # la roccia attorno alla lava accesa d'arancio (la luce cala in fretta allontanandosi)
+        px_m_x = arco.pxgrado * float(np.mean(arco.dens[sl])) / (math.pi / 180 * CA_VICINE['R'])
+        px_m_y = arco.H / (arco.y1 - arco.y0)
+        alone = cv2.GaussianBlur(cov, (0, 0), sigmaX=2.2 * px_m_x, sigmaY=2.2 * px_m_y)
+        alone2 = cv2.GaussianBlur(cov, (0, 0), sigmaX=0.7 * px_m_x, sigmaY=0.7 * px_m_y)
+        cc = mix(cc, cc * colore('#ff8a46') * 2.3 + colore('#300a04'), np.clip(alone * 1.4, 0, 1) * 0.7)
+        cc = mix(cc, tinta(Y, colore('#ff7a30')), np.clip(alone2 * 1.2 - cov, 0, 1) * 0.5)
+        # il canale rovente sotto la lava 3D (i bordi sfrangiati della lava si posano su questo)
+        cc = mix(cc, tinta(Y, colore('#b83a18')), cov * 0.9)
+        cc = mix(cc, tinta(Y, colore('#ff9a40')), cov * cuore * 0.6)
+        # bagliore alla base, dove la lava entra nel lago
+        base = np.exp(-((Y - CA_LAGO) / 4.5) ** 2) * ss(9.0, 4.0, np.abs(X))
+        cc = mix(cc, tinta(Y, colore('#ffb05a')), np.clip(base * 0.55, 0, 1))
+        c[:, sl] = cc
     return c
 
 
@@ -343,7 +460,7 @@ def ca_vicine(W=LARGO):
     c.h = (c.h + (creste(c.rumore(9, 1352, 4)) * 2.2 + creste(c.rumore(3, 1353, 3)) * 0.7 - 1.45) * k).astype(F)
     m = rilievo_su_arco(arco, c, 60, 330, K=900, vuoto=CA_LAGO - 2.5, sfuma=1.5)
     col = ca_tono_pareti(m, arco.TH, vicine=True)
-    col = ca_aggiungi_cascate(col, m['alfa'], arco, m, CA_CASCATE)
+    col = ca_aggiungi_cascate(col, arco)
     # fessure accese qua e là sulle facce basse
     fes = ss(0.93, 0.97, rumore(arco.H, W, 5, 1354, 3, cella_y=2)) * ss(30, 4, m['h'] - CA_LAGO) * ss(0.2, 0.5, m['n'][..., 2] * 0 + 1)
     col = mix(col, colore('#ff7a30'), fes * 0.8)
@@ -512,6 +629,9 @@ def _finestra(xs, zs, x, z, r):
     return slice(max(j0 - 1, 0), min(j1 + 1, len(zs))), slice(max(i0 - 1, 0), min(i1 + 1, len(xs)))
 
 
+CA_CORDE = [(-4.6, 4.6, 2.3), (5.2, 5.0, 2.0), (-2.5, -6.6, 2.8), (8.5, -6.0, 2.4), (-12.5, -3.0, 2.4)]   # lava a corda
+CA_CENERE = [(-1.2, 5.0, 1.5), (2.8, 4.0, 1.2), (-8.0, 3.8, 1.6), (-6.5, -7.0, 1.8), (3.5, -7.5, 1.4), (9.5, -5.0, 1.5)]
+
 CA_CRISTALLI = [(-14.6, -9.4), (-19, -6), (-23.5, 0.5), (-13.9, -4.4), (-29, -8), (14.8, -9.9), (20.5, -3), (25, 3),
                 (14.3, -5.4), (30, -9)]                     # i gruppi di ossidiana 3D (cristalli() nel JS)
 
@@ -567,36 +687,48 @@ def ca_terrazza(W=LARGO, H=None):
     # quota: lastre bombate col labbro appena rialzato prima della crepa, ognuna inclinata e alta a modo suo
     ang = id1 * 2 * math.pi
     incl = (Xw - cx1) * np.cos(ang) + (Zw - cz1) * np.sin(ang)
-    Hq = 0.05 * ss(0.0, 0.3, e1) + 0.02 * incl + (per_lastra(id1, 3.71) - 0.5) * 0.03
+    Hq = 0.06 * ss(0.0, 0.3, e1) + (0.03 + 0.05 * per_lastra(id1, 2.93)) * incl + (per_lastra(id1, 3.71) - 0.5) * 0.03
     Hq = Hq + 0.012 * ss(0.02, 0.07, e1) * ss(0.2, 0.07, e1)
     Hq = Hq - 0.07 * k1 - 0.03 * k2 - 0.015 * ss(0.08, 0.0, e2) * pezzi
     Hq = Hq + (rumore_loc(X, Z, 5, 1402) - 0.5) * 0.2 + (rumore_loc(X, Z, 1.2, 1403) - 0.5) * 0.03
-    rug = rumore(H, W, 3.0, 1450, 3) - 0.5                         # ruvido (nei pixel: fine dove la texture è fitta)
-    Hq = Hq + rug * 0.012 * (1 - 0.5 * piedi)
+    rug = rumore(H, W, 2.5, 1450, 3) - 0.5                         # ruvido (nei pixel: fine dove la texture è fitta)
+    Hq = Hq + rug * 0.014 * (1 - 0.4 * piedi)
+    bolle = ss(0.74, 0.8, rumore(H, W, 2.0, 1455, 2)) * (1 - 0.6 * piedi)   # bollicine: buchetti nella crosta
+    Hq = Hq - bolle * 0.012
 
     # ---- lava a corda: alcuni lobi della vecchia colata, con le pieghe ad arco girate verso il lago ----
-    l1, l2, lid, lcx, lcz = voronoi(X + wx * 2.5, Z + wz * 2.5, 4.6, 1419, jit=0.9)
-    lobo = ss(0.6, 0.64, rumore_loc(lcx, lcz, 10.0, 1418)) * (1 - ss(0.2, 0.6, piedi))
+    l1, l2, lid, lcx, lcz = voronoi(X + wx * 1.6, Z + wz * 1.6, 2.1, 1419, jit=0.9)
+    # i lobi a corda: dove la camera li vede (davanti e dietro i lottatori, mai sotto i piedi) e qua e là ai lati
+    lobo = ss(0.62, 0.66, rumore_loc(lcx, lcz, 10.0, 1418)) * ss(14, 20, np.abs(lcx))
+    for zx, zz, zr in CA_CORDE:
+        lobo = np.maximum(lobo, ss(zr, zr * 0.55, np.hypot(lcx - zx, lcz - zz)))
+    lobo = lobo * (1 - ss(0.2, 0.6, piedi))
     el = (l2 - l1) * 0.5                                            # metri dal bordo del lobo
     flu = -0.5 * math.pi + (lid - 0.5) * 1.8
     du, dv = np.cos(flu), np.sin(flu)
     u_ = (X - lcx) * du + (Z - lcz) * dv
     v_ = -(X - lcx) * dv + (Z - lcz) * du
-    passo = 0.3 + 0.1 * per_lastra(lid, 5.3)
-    fase = (u_ + (0.16 + 0.1 * per_lastra(lid, 9.1)) * v_ * v_ + (rumore_loc(X, Z, 1.0, 1420) - 0.5) * 0.35) / passo
+    passo = 0.34 + 0.14 * per_lastra(lid, 5.3)
+    fase = (u_ + (0.45 + 0.35 * per_lastra(lid, 9.1)) * v_ * v_ + (rumore_loc(X, Z, 1.0, 1420) - 0.5) * 0.25) / passo
     corda = np.sin(math.pi * np.mod(fase, 1.0)) ** 0.7
     corda = corda * (0.85 + 0.15 * (0.5 + 0.5 * np.sin(2 * math.pi * (v_ / 0.11 + fase * 1.3))))   # attorcigliate
-    corde = lobo * ss(0.05, 0.35, el) * ss(2.0, 4.0, passo / pm)  # dove i pixel non bastano, spariscono
-    Hq = mix(Hq, Hq * 0.3 + 0.05 * corda, corde)
-    Hq = Hq - 0.03 * ss(0.06, 0.0, el) * lobo                       # il lobo finisce con un solco
+    corde = lobo * ss(0.03, 0.2, el) * ss(2.0, 4.0, passo / pm)  # dove i pixel non bastano, spariscono
+    gonfio = 0.08 * np.sqrt(np.clip(el / 0.6, 0, 1))                 # ogni dito di lava è gonfio, col bordo che scende
+    Hq = mix(Hq, Hq * 0.25 + gonfio + 0.045 * corda, ss(0.0, 0.05, el) * lobo)
+    Hq = Hq - 0.03 * ss(0.05, 0.0, el) * lobo                       # tra un dito e l'altro un solco
     k1v = k1 * (1 - 0.8 * corde)
     k2v = k2 * (1 - corde)
 
     # ---- cenere: chiazze grigio chiaro dai bordi netti e frastagliati, un velo sottile attorno ----
     cz_ = rumore_loc(X, Z, 3.6, 1421) * 0.68 + rumore_loc(X, Z, 0.9, 1422) * 0.22 + rumore(H, W, 4, 1453, 2) * 0.1
-    zona_c = (1 - 0.9 * piedi) * (1 - 0.75 * lago) * (1 - 0.7 * lobo)
-    cenere = ss(0.585, 0.605, cz_) * zona_c
-    velo = ss(0.53, 0.6, cz_) * zona_c * 0.45
+    fascia = ss(12.5, 9.0, ax) * ss(-5.5, -4.0, Z) * ss(3.2, 2.2, Z)  # niente chiazze chiare nella fascia di lotta
+    zona_c = (1 - fascia) * (1 - 0.75 * lago) * (1 - 0.7 * lobo)
+    qui = np.zeros_like(X)
+    for qx, qz, qr in CA_CENERE:
+        qui = np.maximum(qui, ss(qr, qr * 0.35, np.hypot(X - qx, (Z - qz) * 1.3)))
+    cz_ = cz_ + qui * 0.16
+    cenere = ss(0.6, 0.62, cz_) * zona_c
+    velo = ss(0.55, 0.62, cz_) * zona_c * 0.4
     Hq = mix(Hq, sfoca(Hq, 2.0), cenere * 0.75)
     k1v = k1v * (1 - 0.7 * cenere)
     k2v = k2v * (1 - 0.9 * cenere)
@@ -620,7 +752,7 @@ def ca_terrazza(W=LARGO, H=None):
     sdb = sz - ca_bordo_z(sx)
     spi = ss(11.5, 7.5, np.abs(sx)) * ss(-3.2, -1.4, sz) * ss(2.4, 1.1, sz)
     sdav = ss(1.5, 4.5, sz)
-    mucchi = ss(0.35, 0.7, rumore_loc(sx, sz, 2.5, 1462))           # i sassi stanno a gruppi
+    mucchi = ss(0.35, 0.7, rumore_loc(sx[None], sz[None], 2.5, 1462).reshape(-1))   # i sassi stanno a gruppi
     dens = (0.08 + 0.55 * np.maximum(np.maximum(ss(4.0, 0.0, sdb), ss(11, 20, np.abs(sx))), sdav))
     dens = dens * (0.25 + 1.5 * mucchi) * (1 - 0.75 * spi) * (sdb > 0.25)
     tieni = rng.random(n) < dens
@@ -642,7 +774,7 @@ def ca_terrazza(W=LARGO, H=None):
         # sasso a facce: il minimo di qualche piano inclinato e un tetto piatto (spigoli netti, niente pagnotte)
         rf = np.random.default_rng(14630 + int(k))
         nf = 5 + int(nfac * 3)
-        hh = np.full(uu.shape, 0.42 + 0.06 * rf.random(), F)
+        hh = np.full(uu.shape, 0.5 + 0.08 * rf.random(), F)
         for i in range(nf):
             ph = (i + (rf.random() - 0.5) * 0.55) / nf * 2 * math.pi
             sl = 0.85 + 0.4 * rf.random()
@@ -659,7 +791,8 @@ def ca_terrazza(W=LARGO, H=None):
         cs_[rs, cs] = cs_[rs, cs] * (1 - m)[..., None] + col * m[..., None]
         ms[rs, cs] = ms[rs, cs] + m * (1 - ms[rs, cs])
         uo = np.hypot(dx - 0.4 * r, dz + 0.3 * r) / (r * 1.3)       # ombra dietro a destra (luce davanti a sinistra)
-        omb[rs, cs] = np.maximum(omb[rs, cs], ss(1.3, 0.55, uo) * (1 - m))
+        omb[rs, cs] = np.maximum(omb[rs, cs], ss(1.35, 0.5, uo) * (1 - m))
+        omb[rs, cs] = np.maximum(omb[rs, cs], ss(-0.22, 0.0, hh) * (1 - m) * 0.7)  # il sasso poggia: anello scuro
     # schegge di ossidiana: poligoni neri e lucidi, un lato acceso (arancio dal lago dietro, viola dal cielo)
     no = 900
     ox = rng.uniform(-32, 32, no).astype(F)
@@ -697,10 +830,10 @@ def ca_terrazza(W=LARGO, H=None):
         sm = pm[rs, cs] * 0.6
         m = ss(-sm, sm, d)
         gdir = par[k, 4] * 2 * math.pi
-        g = ss(-0.2, 0.9, (dx * math.cos(gdir) + dz * math.sin(gdir)) / r)
-        lampo = colore('#ffa060') if math.sin(gdir) < -0.2 else colore('#b8a8f0')
-        col = tinta(m, colore('#0d0b12')) + lampo * (g * 0.8 * (0.6 + 0.4 * par[k, 5]))[..., None]
-        col = col + colore('#fff0e0') * (ss(0.6, 0.05, np.abs(d - 0.004) / sm) * g * 0.55)[..., None]   # filo sul bordo
+        g = ss(0.35, 1.0, (dx * math.cos(gdir) + dz * math.sin(gdir)) / r)
+        lampo = colore('#ff9a50') if math.sin(gdir) < -0.2 else colore('#9a88d8')
+        col = tinta(m, colore('#0b0910')) + lampo * (g * 0.55 * (0.6 + 0.4 * par[k, 5]))[..., None]
+        col = col + colore('#ffe8d0') * (ss(0.6, 0.05, np.abs(d - 0.004) / sm) * ss(0.1, 0.8, g) * 0.6)[..., None]   # filo
         cs_[rs, cs] = cs_[rs, cs] * (1 - m)[..., None] + col * m[..., None]
         ms[rs, cs] = ms[rs, cs] + m * (1 - ms[rs, cs])
         Hs[rs, cs] = np.maximum(Hs[rs, cs], 0.012 * m)
@@ -709,13 +842,13 @@ def ca_terrazza(W=LARGO, H=None):
     Hq = Hq + Hs
 
     # ---- colore: zone nette lastra per lastra (ognuna prende il tono della sua zona) più macchie e granelli ----
-    zA = rumore_loc(cx1, cz1, 7.0, 1404) * 0.6 + rumore_loc(X, Z, 6.5, 1407) * 0.4
-    zB = rumore_loc(cx1, cz1, 4.2, 1405)
-    zC = rumore_loc(cx1, cz1, 5.5, 1406)
-    alb = mix(tinta(X, colore('#2d2535')), tinta(X, colore('#4e3b31')), ss(0.32, 0.68, zA))
-    alb = mix(alb, tinta(X, colore('#4a474f')), ss(0.56, 0.74, zB) * 0.75)
-    alb = mix(alb, tinta(X, colore('#5c3528')), np.clip(ss(0.62, 0.8, zC) * 0.65 + lago * 0.3, 0, 0.8))
-    alb = alb * (1 + (per_lastra(id1, 5.17) - 0.5) * (0.36 - 0.2 * piedi))[..., None]
+    zA = rumore_loc(X, Z, 6.5, 1407) * 0.75 + rumore_loc(cx1, cz1, 7.0, 1404) * 0.25
+    zB = rumore_loc(X, Z, 4.2, 1405) * 0.75 + rumore_loc(cx1, cz1, 4.2, 1435) * 0.25
+    zC = rumore_loc(X, Z, 5.5, 1406)
+    alb = mix(tinta(X, colore('#2c2533')), tinta(X, colore('#4c3a2f')), ss(0.38, 0.62, zA))
+    alb = mix(alb, tinta(X, colore('#4b4850')), ss(0.56, 0.7, zB) * 0.7)
+    alb = mix(alb, tinta(X, colore('#583327')), np.clip(ss(0.62, 0.76, zC) * 0.6 + lago * 0.2, 0, 0.7))
+    alb = alb * (1 + (per_lastra(id1, 5.17) - 0.5) * (0.16 - 0.08 * piedi))[..., None]
     alb = alb * (1 + (rumore_loc(X, Z, 0.7, 1452) - 0.5) * 0.3)[..., None]       # macchie dentro la lastra
     sp = rumore(H, W, 1.6, 1460, 1)
     alb = alb * (1 + 0.18 * ss(0.68, 0.8, sp) - 0.16 * ss(0.32, 0.2, sp))[..., None]   # granelli chiari e scuri
@@ -725,11 +858,11 @@ def ca_terrazza(W=LARGO, H=None):
         zolfo = np.maximum(zolfo, ss(3.2, 0.6, dd + (rumore_loc(X, Z, 0.8, 1406) - 0.5) * 1.8))
     alb = mix(alb, tinta(X, colore('#8a7838')), zolfo * 0.65)
     alb = mix(alb, tinta(X, colore('#c8b050')), ss(0.6, 0.95, zolfo) * 0.45)
-    alb = mix(alb, tinta(X, colore('#2a2432')), corde * 0.75)                       # corde: basalto fresco, vetroso
-    alb = alb * (1 + (corda - 0.5) * 0.3 * corde)[..., None]
+    alb = mix(alb, tinta(X, colore('#2a2226')), corde * 0.8)                        # corde: basalto fresco, vetroso
+    alb = alb * (1 + (corda - 0.5) * 0.5 * corde)[..., None]
     gc = rumore(H, W, 2.0, 1454, 2)
-    cen_col = tinta(X, colore('#88837f')) * (0.82 + 0.36 * gc)[..., None]
-    alb = mix(alb, cen_col, np.clip(cenere * 0.92 + velo, 0, 1))
+    cen_col = tinta(X, colore('#716c69')) * (0.8 + 0.4 * gc)[..., None]
+    alb = mix(alb, cen_col, np.clip(cenere * 0.85 + velo, 0, 0.9))
     alb = alb * (1 - ms)[..., None] + cs_
 
     # ---- luce: cielo viola dall'alto, chiave calda davanti a sinistra (come i lottatori), lago arancio da dietro ----
@@ -743,9 +876,9 @@ def ca_terrazza(W=LARGO, H=None):
     nc = np.clip(np.sum(nrm * versore([0.1, 1.0, -0.2]), -1), 0, 1)
     nk = np.clip(np.sum(nrm * versore([-0.45, 0.62, 0.64]), -1), 0, 1)
     nl = np.sum(nrm * versore([0.0, 0.3, -1.0]), -1)
-    ao = np.clip(1 - (0.66 * k1v + 0.4 * k2v) * (1 - 0.25 * piedi) - 0.45 * omb, 0, 1)
+    ao = np.clip(1 - (0.56 * k1v + 0.36 * k2v) * (1 - 0.25 * piedi) - 0.45 * omb, 0, 1)
     k_lago = 0.12 + 0.88 * np.exp(-np.maximum(dal_bordo, 0) / 4.5)
-    luce = (colore('#9088ba') * (0.5 + 0.5 * nc)[..., None] + colore('#b08a78') * (nk * 0.6)[..., None]
+    luce = (colore('#9088ba') * (0.42 + 0.5 * nc)[..., None] + colore('#b08a78') * (nk * 0.85)[..., None]
             + colore('#ff7a38') * (np.clip(nl * 2.0 + 0.25, 0, 1.6) * k_lago)[..., None])
     c = alb * luce * ao[..., None]
     # crepe attorno alla cenere: piene di cenere, fili grigi invece che neri
@@ -753,8 +886,8 @@ def ca_terrazza(W=LARGO, H=None):
     # lucido: le corde e l'ossidiana riflettono il lago (le facce girate verso il fondo) e il cielo (quelle davanti)
     verso_lago = ss(0.12, 0.45, -nrm[..., 2])
     verso_cielo = ss(0.1, 0.4, nrm[..., 2])
-    c = c + (colore('#ff8a48') * (verso_lago * (0.25 + 0.75 * k_lago) * 0.45)[..., None]
-             + colore('#7a6aa8') * (verso_cielo * 0.22)[..., None]) * corde[..., None]
+    c = c + (colore('#ff8a48') * (verso_lago * (0.2 + 0.8 * k_lago) * 0.4)[..., None]
+             + colore('#a08878') * (verso_cielo * ss(0.7, 1.0, corda) * 0.3)[..., None]) * corde[..., None]
     c = c + colore('#2a2440') * (cenere * 0.12)[..., None] * nc[..., None]
     # il bordo verso il lago: acceso d'arancio da sotto
     c = mix(c, colore('#ff8a3a'), ss(0.8, 0.0, dal_bordo) * 0.5)
@@ -946,7 +1079,7 @@ def anteprima_caldera(dir_out, liv, cielo, fumi, nube, ter):
 
 def genera_caldera(dir_ant=None, solo=()):
     """tutte le texture della Caldera, o solo quelle nominate (cielo fumi nube vulcano lontane vicine terrazza crosta
-    lava fulmini); l'anteprima solo quando si rifà tutto."""
+    lava cascate fulmini); l'anteprima solo quando si rifà tutto."""
     print('caldera')
     vuoi = lambda nome: not solo or nome in solo
     if vuoi('cielo'):
@@ -972,6 +1105,8 @@ def genera_caldera(dir_ant=None, solo=()):
         salva('caldera_crosta.webp', ca_crosta(), qualita=90)
     if vuoi('lava'):
         ca_lava()
+    if vuoi('cascate'):
+        ca_cascate()
     if vuoi('fulmini'):
         fr_, fa_ = fulmini()
         salva('fulmini.webp', fr_, fa_, qualita=92)

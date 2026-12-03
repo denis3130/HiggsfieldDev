@@ -88,9 +88,9 @@ function geometriaQuadratini(R, n, attributi) {
 const CA = {
   lago: -2,
   vulc: [7.0, 5.4],                                  // yaw, elevazione della bocca del vulcano (gradi)
-  // yaw e altezza sul lago della cima dei nastri: la gola dipinta (pittura.py, CA_CASCATE: 42 e 43 m, a ~178 m)
-  // vista dalla camera di base cade su questi 36-37 m dell'arco (r ≈ 147)
-  cascate: [[-27, 36], [29, 37]],
+  // yaw delle due cascate di lava (la gola dipinta nell'orlo, pittura.py CA_CASCATE) e altezza della gola sul lago
+  // a ~178 m; la forma delle cascate è nella texture caldera_cascate.webp
+  cascate: [[-27, 42], [29, 43]],
   vicine: { r: 150, y0: -12, y1: 84 },
   lontane: { r: 300, y0: -16, y1: 104 },
   vulcano: { r: 380, y0: -20, y1: 96 },
@@ -315,59 +315,74 @@ function fulminiNube(R, L) {
   return m;
 }
 
-// ---- Cascate di lava: due nastri appoggiati alle pareti vicine, dalla tacca nell'orlo fino al lago ----
+// ---- Cascate di lava: colano lungo le pareti vicine dalla gola nell'orlo; sui gradini di roccia si allargano in
+// pozze e si dividono in lingue che cambiano larghezza, portano giù croste scure; alla base schizzi e vapore. La forma
+// è nella texture dei dati (pittura.py, ca_cascate: copertura, cuore, tempo di viaggio, pozze; la stessa forma è
+// dipinta sulla parete, coi gradini); qui sopra la lava scorre: croste e strisce vanno giù col tempo di viaggio, così
+// rallentano sulle pozze e si stirano sui salti ----
+const CASC_X = 9, CASC_Y = [-4.5, 39.5], CASC_TAU = 12, CASC_R = 148.6;
+// dove le lingue entrano nel lago: [X lungo l'arco (m), larghezza] (le ultime punte dei rami in pittura.py)
+const CASC_PIEDI = [[[-6.2, 3.0], [-2.6, 6.0], [5.6, 3.0]], [[-6.4, 3.2], [-0.4, 7.0], [5.0, 2.4]]];
 function cascateLava(R, L, st) {
-  const pos = [], uv = [], seme = [], idx = [];
-  const nv = 28;
-  CA.cascate.forEach(([th, alto], k) => {
-    const top = CA.lago + alto + 1.6, fondo = CA.lago - 1.5;
+  const pos = [], uv = [], dati = [], idx = [];
+  const NC = 10;
+  CA.cascate.forEach(([th0], k) => {
     const b = pos.length / 3;
-    const tx = Math.cos(th * GR), tz = Math.sin(th * GR);                       // tangente all'arco
-    for (let j = 0; j <= nv; j++) {
-      const v = j / nv;
-      const y = top + (fondo - top) * v;
-      const mezza = 2.0 + 3.4 * v ** 1.5;
-      const r = 146.5 - 2.2 * Math.sin(v * PI * 0.9);                          // si stacca un poco dalla parete
-      const lat = 0.7 * Math.sin(v * 4.3 + k * 2.1) * v;
-      for (const u of [-1, 1]) {
-        const cx = Math.sin(th * GR) * r + tx * (lat + u * mezza), cz = ZC - Math.cos(th * GR) * r + tz * (lat + u * mezza);
-        pos.push(cx, y, cz);
-        uv.push(u, v);
-        seme.push(k * 3.7);
+    for (let j = 0; j < 2; j++) {
+      const Y = j ? CASC_Y[0] : CASC_Y[1];                                     // quota sull'arco delle pareti (R 150)
+      const y = 3.5 + (Y - 3.5) * CASC_R / 150;                                // lo stesso punto visto dalla camera di base
+      for (let i = 0; i <= NC; i++) {
+        const X = (i / NC * 2 - 1) * CASC_X;
+        suArco(th0 + X / 150 / GR, CASC_R, y);
+        pos.push(_p.x, _p.y, _p.z);
+        uv.push((k + i / NC) / 2, 1 - j);
+        dati.push(X, k);
       }
-      if (j < nv) { const a = b + j * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     }
+    for (let i = 0; i < NC; i++) { const a = b + i, c = a + NC + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
   });
   const geo = R(new THREE.BufferGeometry());
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('aSeme', new THREE.Float32BufferAttribute(seme, 1));
+  geo.setAttribute('aDati', new THREE.Float32BufferAttribute(dati, 2));
   geo.setIndex(idx);
   const mat = R(new THREE.ShaderMaterial({
-    uniforms: { tRumore: { value: texturaRumore() }, uPronto: L.pronto, uScorri: st.scorri },
+    uniforms: {
+      tForma: { value: L.tex('caldera_cascate.webp', { lineare: true, anisotropia: 1 }) }, tRumore: { value: texturaRumore() },
+      uPronto: L.pronto, uFlusso: st.flusso, uGuizzo: st.guizzo,
+    },
     vertexShader: /* glsl */`
-      attribute float aSeme;
-      varying vec2 vUv; varying float vSeme;
-      void main() { vUv = uv; vSeme = aSeme; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      attribute vec2 aDati;
+      varying vec2 vUv, vD;
+      void main() { vUv = uv; vD = aDati; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform float uPronto; uniform vec2 uScorri;
-      varying vec2 vUv; varying float vSeme;
+      uniform sampler2D tForma;
+      uniform float uPronto, uFlusso, uGuizzo;
+      varying vec2 vUv, vD;
       ${GLSL_FBM_T}
       ${GLSL_LIN}
       void main() {
-        float x = vUv.x, v = vUv.y;
-        // strisce lunghe che scendono (rumore stirato in verticale), bordo sfrangiato, crosta scura a tratti
-        float n = fbmT(vec2(x * 1.1 + vSeme, v * 4.0 - uScorri.x));
-        float n2 = fbmT2(vec2(x * 4.5 + vSeme * 2.0, v * 6.0 - uScorri.y));
-        float centro = 1.0 - smoothstep(0.0, 0.95, abs(x + (n - 0.5) * 0.45));
-        float a = 1.0 - smoothstep(0.62, 1.0, abs(x) + (n2 - 0.5) * 0.4);
-        a *= smoothstep(0.0, 0.025, v);
-        vec3 c = mix(vec3(0.62, 0.14, 0.04), vec3(1.0, 0.46, 0.1), centro);
-        c = mix(c, vec3(1.0, 0.88, 0.58), smoothstep(0.5, 0.95, centro * (0.62 + 0.45 * n2)));
-        c *= 0.62 + 0.38 * smoothstep(0.22, 0.52, n2);
-        a *= uPronto;
-        if (a < 0.004) discard;
-        gl_FragColor = vec4(lin(c), a);
+        vec4 f = texture2D(tForma, vUv);
+        if (f.r < 0.02) discard;
+        float cuore = f.g, pozza = clamp((f.a - 0.02) / 0.98, 0.0, 1.0);
+        // il tempo di viaggio meno il tempo: le cose scendono con la lava (8 s e 2 s: i periodi del rumore)
+        float s = f.b * ${CASC_TAU.toFixed(1)} - uFlusso;
+        float sem = vD.y * 3.7;
+        float n1 = fbmT(vec2(vD.x * 0.9 + sem, s * 2.0)) * 0.7 + fbmT2(vec2(vD.x * 1.9 - sem, s * 4.0 + 0.37)) * 0.3;   // croste
+        float n2 = fbmT2(vec2(vD.x * 1.7 + sem, s * 4.0));           // strisce stirate lungo la colata
+        float a = smoothstep(0.3, 0.7, f.r + (n2 - 0.5) * 0.4);
+        if (a < 0.01) discard;
+        vec3 c = mix(vec3(0.7, 0.15, 0.04), vec3(1.0, 0.45, 0.09), smoothstep(0.0, 0.7, cuore));
+        c = mix(c, vec3(1.0, 0.86, 0.5), smoothstep(0.55, 0.95, cuore * (0.7 + 0.6 * n2)) * (1.0 - 0.45 * pozza));
+        c *= 0.78 + 0.4 * n2;
+        // croste scure trascinate giù: tante sulle pozze e ai bordi, strappate sui salti; filo acceso attorno
+        float soglia = mix(0.74, 0.58, max(pozza, 1.0 - smoothstep(0.1, 0.6, cuore)));
+        float cr = smoothstep(soglia, soglia + 0.09, n1);
+        float orlo = smoothstep(soglia - 0.1, soglia, n1) * (1.0 - cr);
+        c = mix(c, vec3(0.24, 0.08, 0.05), cr * 0.85);
+        c += vec3(1.0, 0.45, 0.08) * orlo * 0.5;
+        c *= 0.92 + 0.16 * uGuizzo;
+        gl_FragColor = vec4(lin(c), a * uPronto);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -375,6 +390,89 @@ function cascateLava(R, L, st) {
   }));
   const m = new THREE.Mesh(geo, mat);
   m.name = 'cascate'; m.renderOrder = -845; m.frustumCulled = false;
+  return m;
+}
+
+// ---- Schizzi alla base delle cascate: gocce di fuoco che saltano dove le lingue entrano nel lago (ognuna col suo
+// giro, tutti divisori di 24 s) e un bagliore che pulsa su ogni piede ----
+const SCHIZZI_P = 24;
+function schizziCascate(R, st) {
+  const rnd = casuale(5311);
+  const piedi = [];
+  CA.cascate.forEach(([th0], k) => CASC_PIEDI[k].forEach(([X, w]) => piedi.push([th0 + X / 150 / GR, w])));
+  const PER = [0.8, 1.0, 1.2, 1.5, 2.0, 2.4];                                 // divisori di 24 s
+  const N_G = 12, n = piedi.length * (N_G + 1);
+  const base = new Float32Array(n * 4), vel = new Float32Array(n * 4), dati = new Float32Array(n * 4);
+  let q = 0;
+  for (const [th, w] of piedi) {
+    const r0 = 146.6;
+    const rx = Math.sin(th * GR), rz = -Math.cos(th * GR);                     // dal centro verso la parete
+    for (let i = 0; i <= N_G; i++, q++) {
+      const lat = (rnd() - 0.5) * w * 0.9;
+      base.set([rx * r0 + Math.cos(th * GR) * lat, CA.lago, ZC + rz * r0 + Math.sin(th * GR) * lat, 0], q * 4);   // lungo la parete
+      if (i === N_G) { dati.set([w * 1.6 + 3.0, 0, rnd(), 1], q * 4); continue; }     // bagliore sul piede
+      const fuori = 1.2 + 2.8 * rnd(), su = 3.0 + 4.0 * rnd(), lato = (rnd() - 0.5) * 2.0;
+      const volo = 2 * su / 9.8;                                                  // il giro non taglia il volo
+      const P = PER.find((x) => x >= volo + 0.05 + rnd() * 0.5) ?? 3.0;
+      vel.set([-rx * fuori + Math.cos(th * GR) * lato, su, -rz * fuori + Math.sin(th * GR) * lato, P], q * 4);
+      dati.set([0.35 + 0.35 * rnd(), rnd(), rnd(), 0], q * 4);
+    }
+  }
+  const geo = geometriaQuadratini(R, n, [['aBase', 4, base], ['aVel', 4, vel], ['aDati', 4, dati]]);
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: { uT: st.tSchizzi, uGuizzo: st.guizzo },
+    vertexShader: /* glsl */`
+      uniform float uT, uGuizzo;
+      attribute vec4 aBase, aVel, aDati;
+      varying vec2 vUv; varying float vT, vB, vA;
+      void main() {
+        vUv = uv; vB = aDati.w;
+        if (aDati.w > 0.5) {
+          vec4 mb = modelViewMatrix * vec4(aBase.xyz + vec3(0.0, 1.2, 0.0), 1.0);
+          mb.xy += position.xy * aDati.x * vec2(1.0, 0.55);
+          vA = 0.55 + 0.25 * sin(uT * 2.6 + aDati.z * 6.28) + 0.2 * uGuizzo; vT = 0.0;
+          gl_Position = projectionMatrix * mb;
+          return;
+        }
+        float te = fract(uT / aVel.w + aDati.y) * aVel.w;            // ogni goccia riparte col suo giro
+        vec3 p = aBase.xyz + aVel.xyz * te - vec3(0.0, 4.9 * te * te, 0.0);
+        vA = step(${CA.lago.toFixed(2)}, p.y);
+        vT = clamp(te / 1.3, 0.0, 1.0);
+        vec3 v = aVel.xyz - vec3(0.0, 9.8 * te, 0.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vec4 mv2 = modelViewMatrix * vec4(p - v * 0.06, 1.0);
+        vec2 d = mv.xy - mv2.xy;
+        float l = length(d);
+        vec2 dir = l > 1e-4 ? d / l : vec2(0.0, 1.0);
+        float g = aDati.x;
+        mv.xy += vec2(dir.y, -dir.x) * position.x * g + dir * (position.y * (g + l) - 0.5 * l);
+        gl_Position = vA < 0.5 ? vec4(0.0, 0.0, -2.0, 1.0) : projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv; varying float vT, vB, vA;
+      ${GLSL_LIN}
+      void main() {
+        float d = length((vUv - 0.5) * 2.0);
+        if (vB > 0.5) {
+          float b = pow(max(0.0, 1.0 - d), 2.0) * vA * 0.42;
+          if (b < 0.004) discard;
+          gl_FragColor = vec4(lin(vec3(1.0, 0.52, 0.18)) * b, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          return;
+        }
+        float a = 1.0 - smoothstep(0.35, 1.0, d);
+        if (a < 0.01) discard;
+        vec3 c = mix(vec3(1.0, 0.84, 0.48), vec3(1.0, 0.42, 0.08), smoothstep(0.0, 0.6, vT));
+        c = mix(c, vec3(0.6, 0.12, 0.03), smoothstep(0.6, 1.0, vT));
+        gl_FragColor = vec4(lin(c) * a, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'schizzi-cascate'; m.frustumCulled = false; m.renderOrder = -790;
   return m;
 }
 
@@ -583,10 +681,10 @@ function lagoLava(R, L, st) {
         crosta += vec3(0.2, 0.15, 0.3) * pow(1.0 - clamp(vv.y * 3.0, 0.0, 1.0), 4.0) * 0.4;
         float orlo = exp(-max(eG - wG, 0.0) / (0.28 + 0.35 * apri));
         vec3 c = mix(crosta, vec3(0.88, 0.25, 0.05), orlo * (0.5 + 0.35 * resp));
-        // crepette accese dentro metà delle placche
-        float wP = (0.02 + 0.05 * resp + 0.1 * apri) * step(0.45, fract(id * 7.31));
+        // crepette sottili e rosse dentro alcune placche (la crosta si spacca, non è un alveare)
+        float wP = (0.012 + 0.025 * resp + 0.03 * apri) * step(0.6, fract(id * 7.31));
         float aaP = fwidth(eP) * 0.8 + 0.006;
-        c = mix(c, vec3(1.0, 0.52, 0.12), (1.0 - smoothstep(wP - aaP, wP + aaP, eP)) * (0.55 + 0.35 * resp));
+        c = mix(c, vec3(0.95, 0.36, 0.08), (1.0 - smoothstep(wP - aaP, wP + aaP, eP)) * (0.35 + 0.3 * resp));
         // la lava fusa: arancio vivo, gialla in mezzo ai canali (più calda), la pelle più rossa che s'increspa
         float cuore = clamp(1.0 - eG / max(wG, 0.1), 0.0, 1.0);
         vec3 fusa = mix(vec3(1.0, 0.47, 0.09), vec3(1.0, 0.84, 0.44), smoothstep(0.3, 1.0, cuore) * (0.55 + 0.45 * resp));
@@ -632,8 +730,8 @@ function fontanaLava(R, st) {
   const vel = new Float32Array(FONT_N * 4), dati = new Float32Array(FONT_N * 4);
   for (let i = 0; i < FONT_N - 1; i++) {
     const grossa = i < 14;                                         // le prime: il cumulo che ribolle alla base
-    const a = rnd() * PI * 2, oriz = grossa ? 0.3 + rnd() * 0.8 : 0.25 + 1.5 * rnd() ** 1.6;
-    const su = grossa ? 2.0 + rnd() * 2.0 : 6.0 + 5.5 * rnd();
+    const a = rnd() * PI * 2, oriz = grossa ? 0.5 + rnd() * 1.2 : 0.5 + 2.8 * rnd() ** 1.3;   // si apre a ombrello
+    const su = grossa ? 2.0 + rnd() * 2.2 : 5.5 + 5.0 * rnd();
     vel.set([Math.cos(a) * oriz, su, Math.sin(a) * oriz, grossa ? rnd() * 1.1 : 0.05 + 0.95 * rnd() ** 1.3], i * 4);
     dati.set([grossa ? 0.5 + rnd() * 0.35 : 0.16 + rnd() * 0.26, rnd(), rnd(), 0], i * 4);
   }
@@ -919,15 +1017,18 @@ const VAP_P = 7;
 function vapori(R, st) {
   const sorgenti = [];
   for (const [x, z] of CA.fumarole) sorgenti.push([x, caQuota(x, z) + 0.05, z, 0.7, 0.85, 10]);
-  for (const [th] of CA.cascate) { suArco(th, 143, CA.lago + 0.5); sorgenti.push([_p.x, _p.y, _p.z, 9, 2.2, 5]); }
+  // ai piedi delle cascate: vapore caldo (acceso da sotto) che sale lungo la parete da ogni lingua che entra nel lago
+  CA.cascate.forEach(([th], k) => {
+    for (const [X, w] of CASC_PIEDI[k]) { suArco(th + X / 150 / GR, 145, CA.lago + 0.3); sorgenti.push([_p.x, _p.y, _p.z, 3.5 + w * 0.9, 2.6, 4, 1]); }
+  });
   const n = sorgenti.reduce((s, x) => s + x[5], 0);
   const base = new Float32Array(n * 4), dati = new Float32Array(n * 4);
   const rnd = casuale(4401);
   let i = 0;
-  for (const [x, y, z, sc, su, k] of sorgenti) {
+  for (const [x, y, z, sc, su, k, caldo = 0] of sorgenti) {
     for (let j = 0; j < k; j++, i++) {
       base.set([x + (rnd() - 0.5) * sc * 0.3, y, z + (rnd() - 0.5) * sc * 0.3, sc * (0.8 + rnd() * 0.5)], i * 4);
-      dati.set([j / k + rnd() * 0.08, su * (0.8 + rnd() * 0.4), (rnd() - 0.5) * 0.4, rnd()], i * 4);
+      dati.set([j / k + rnd() * 0.08, su * (0.8 + rnd() * 0.4), (rnd() - 0.5) * 0.4, caldo + rnd() * 0.99], i * 4);
     }
   }
   const geo = geometriaQuadratini(R, n, [['aBase', 4, base], ['aDati', 4, dati]]);
@@ -936,11 +1037,11 @@ function vapori(R, st) {
     vertexShader: /* glsl */`
       uniform float uFase, uVento;
       attribute vec4 aBase, aDati;
-      varying vec2 vUv; varying float vA, vT, vS;
+      varying vec2 vUv; varying float vA, vT, vS, vC;
       void main() {
         vUv = uv;
         float tau = fract(uFase + aDati.x);
-        vT = tau; vS = aDati.w;
+        vT = tau; vS = fract(aDati.w); vC = floor(aDati.w);
         vec3 p = aBase.xyz + vec3(aDati.z * aBase.w + uVento * tau * tau * aBase.w, aDati.y * tau * 7.0, 0.0);
         float s = aBase.w * (0.6 + 2.6 * tau);
         vA = smoothstep(0.0, 0.12, tau) * (1.0 - smoothstep(0.45, 1.0, tau));
@@ -949,17 +1050,18 @@ function vapori(R, st) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      varying vec2 vUv; varying float vA, vT, vS;
+      varying vec2 vUv; varying float vA, vT, vS, vC;
       ${GLSL_FBM_T}
       ${GLSL_LIN}
       void main() {
         vec2 q = vUv - 0.5;
         float d = length(q) * 2.0;
         float n = fbmT(vUv * 2.0 + vec2(vS * 7.0, -vT * 1.5)) * 0.65 + fbmT2(vUv * 4.2 + vS * 3.0) * 0.35;
-        float a = (1.0 - smoothstep(0.1, 1.0, d + (n - 0.5) * 1.0)) * vA * 0.32;
+        float a = (1.0 - smoothstep(0.1, 1.0, d + (n - 0.5) * 1.0)) * vA * (0.32 + 0.2 * vC);
         if (a < 0.004) discard;
-        // vapore acceso di caldo da sotto, viola in cima
+        // vapore acceso di caldo da sotto, viola in cima (quello delle cascate più acceso: è sopra la lava)
         vec3 c = mix(vec3(0.82, 0.46, 0.34), vec3(0.46, 0.4, 0.54), smoothstep(0.1, 0.85, vUv.y * 0.5 + vT * 0.8));
+        c = mix(c, vec3(1.0, 0.62, 0.4), vC * (1.0 - smoothstep(0.2, 0.9, vT)) * 0.7);
         gl_FragColor = vec4(lin(c), a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -980,11 +1082,11 @@ function costruisciCaldera(R) {
   // fasi animate (si riavvolgono: vedi in cima al file)
   const st = {
     fumi: { value: 0 }, bolle: { value: new THREE.Vector2() }, lampo: { value: new THREE.Vector4(0, 0, 0, 9) }, stelle: { value: 0 },
-    bagliore: { value: 0.5 }, sale: { value: new THREE.Vector2() }, lampoColonna: { value: 0 }, scorri: { value: new THREE.Vector2() },
+    bagliore: { value: 0.5 }, sale: { value: new THREE.Vector2() }, lampoColonna: { value: 0 },
     deriva: { value: new THREE.Vector2() }, respiro: { value: new THREE.Vector2() }, fase: { value: 0 },
     bolle4: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 1, 0)),
     respiroT: { value: new THREE.Vector2() }, guizzo: { value: 0 }, vapore: { value: 0 }, vento: { value: 0 },
-    fontana: { value: new THREE.Vector4(0, -999, 0, -1) },
+    fontana: { value: new THREE.Vector4(0, -999, 0, -1) }, flusso: { value: 0 }, tSchizzi: { value: 0 },
   };
   aggiornamenti.push((dt, t) => {
     tempo.value = t;
@@ -993,7 +1095,6 @@ function costruisciCaldera(R) {
     st.stelle.value = giro(t * 1.7, PI * 2);
     st.bagliore.value = 0.55 + 0.25 * Math.sin(giro(t * 0.9, PI * 2)) + 0.2 * Math.sin(giro(t * 2.3, PI * 2) + 1.0);
     st.sale.value.set(giro(t * 0.07, 8), giro(t * 0.16, 8));
-    st.scorri.value.set(giro(t * 0.55, 8), giro(t * 1.2, 8));
     st.deriva.value.set(giro(t * 0.0014, 2), giro(-t * 0.0006, 2));
     st.respiro.value.set(giro(t * 0.031, 8), giro(t * 0.017, 8));
     st.fase.value = giro(t * 0.6, PI * 2);
@@ -1001,6 +1102,8 @@ function costruisciCaldera(R) {
     st.guizzo.value = 0.6 + 0.25 * Math.sin(giro(t * 3.1, PI * 2)) + 0.15 * Math.sin(giro(t * 7.3, PI * 2));
     st.vapore.value = giro(t / VAP_P, 1);
     st.vento.value = 0.6 + 0.5 * Math.sin(giro(t * 0.21, PI * 2));
+    st.flusso.value = giro(t, 8);
+    st.tSchizzi.value = giro(t, SCHIZZI_P);
   });
 
   // Luci per i lottatori: calda e morbida da davanti a sinistra (le crepe e il riverbero), controluce viola
@@ -1026,6 +1129,7 @@ function costruisciCaldera(R) {
   gruppo.add(creaArco(R, L.tex('caldera_vicine.webp'), tempo, L.pronto, { ...CA.vicine, nome: 'pareti-vicine', ordine: -850, tremolio: [0.0006, -2, 8, 0.9] }));
   gruppo.add(cascateLava(R, L, st));
   gruppo.add(lagoLava(R, L, st));
+  gruppo.add(schizziCascate(R, st));
   const bolle = bolleLago(R, L, st);
   gruppo.add(bolle);
   aggiornamenti.push((dt, t) => bolle.userData.aggiorna(t));
@@ -1035,9 +1139,10 @@ function costruisciCaldera(R) {
 
   // foschia calda che scorre bassa sul lago
   gruppo.add(creaVeli(R, [
-    { x: -20, y: CA.lago - 0.5, z: -34, w: 120, h: 7, colore: '#b8452a', alfa: 0.32, vel: 0.35, scala: 0.03, seme: 1.3, basso: 0.2, cima: 0.55 },
-    { x: 30, y: CA.lago - 1, z: -62, w: 170, h: 12, colore: '#a03a2a', alfa: 0.36, vel: 0.25, scala: 0.022, seme: 2.9, basso: 0.2, cima: 0.55 },
-    { x: -40, y: CA.lago - 1, z: -110, w: 260, h: 18, colore: '#8a3028', alfa: 0.4, vel: 0.2, scala: 0.016, seme: 4.4, basso: 0.2, cima: 0.5 },
+    { x: -20, y: CA.lago - 0.5, z: -34, w: 120, h: 7, colore: '#ff8a48', alfa: 0.26, vel: 0.35, scala: 0.03, seme: 1.3, basso: 0.2, cima: 0.55 },
+    { x: 30, y: CA.lago - 1, z: -62, w: 170, h: 12, colore: '#f0703a', alfa: 0.3, vel: 0.25, scala: 0.022, seme: 2.9, basso: 0.2, cima: 0.55 },
+    { x: -40, y: CA.lago - 1, z: -110, w: 260, h: 18, colore: '#c8502e', alfa: 0.36, vel: 0.2, scala: 0.016, seme: 4.4, basso: 0.2, cima: 0.5 },
+    { x: 0, y: CA.lago - 1, z: -140, w: 300, h: 26, colore: '#e0683a', alfa: 0.22, vel: 0.15, scala: 0.012, seme: 6.1, basso: 0.15, cima: 0.45 },
   ], tempo, 'foschia-del-lago', { ordine: -820 }));
 
   gruppo.add(terrazza(R, L, st));

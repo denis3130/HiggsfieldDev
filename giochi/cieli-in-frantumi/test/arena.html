@@ -6,6 +6,8 @@ import { creaArena } from '../js/arene.js';
 import '../js/arene_voidrise.js';
 import '../js/arene_voidrise2.js';
 import '../js/arena_lanterne.js';
+import '../js/arene_neon_abisso.js';
+import '../js/arene_cielo_giardino.js';
 import { caricaPacchetto, FiguraModello } from '../js/modelli.js';
 const q = new URLSearchParams(location.search), id = q.get('id') || 'lanterne', t = +(q.get('t') || 3);
 const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);

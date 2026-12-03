@@ -1191,13 +1191,68 @@ def gi_terreno():
     poggio(84, 6.5, 100, 30, 26, boschi=1.0)
     poggio(-66, 6.0, 96, 30, 26, boschi=1.0)
     poggio(-84, 6.5, 100, 30, 26, boschi=1.0)
+    # la collina del padiglione non è simmetrica: una spalla più bassa a destra e uno sperone davanti a sinistra
+    # (terrazzati anche loro; la maschera degli alberi sparsi resta quella di prima)
+    terr2 = np.zeros_like(h)
+    for (yaw, el, d, rx, rz) in [(20.5, 3.9, 77.0, 9.0, 8.0), (8.0, 2.3, 71.0, 7.0, 8.5)]:
+        x, z = gi_punto(yaw, d)
+        q = ((X - x) / rx) ** 2 + ((Z - z) / rz) ** 2
+        colli = np.maximum(colli, (CAMV[1] + d * math.tan(math.radians(el))) * np.exp(-q * 1.3))
+        terr2 = np.maximum(terr2, np.exp(-q * 0.6))
     hc = suolo + colli
+    # le colline coltivate hanno dossi e vallette (rumore largo): la sagoma non è un cono; la cima col padiglione
+    # resta piana
+    wt = np.clip(np.maximum(terr, terr2) * 1.4, 0, 1)
+    fuori_cima = ss(4.6, 9.0, np.hypot(X - xp, Z - zp)) * ss(0.5, 3.0, colli)
+    hc = hc + (c.rumore(26.0, 1790, 3) - 0.5) * 2.6 * wt * fuori_cima
+    liscio = hc.copy()
+    # le terrazze seguono curve irregolari: lungo il giro i ripiani salgono e scendono piano (rumore lungo in x),
+    # così da davanti i bordi non sono righe dritte una sopra l'altra
+    piega_t = (c.rumore(16.0, 1792, 2, cella_z=40.0) - 0.5) * 4.4 * wt * fuori_cima
     passo = 1.4
-    kq = np.floor(hc / passo)
-    f = hc / passo - kq
-    ht = passo * (kq + ss(0.68, 1.0, f))
-    tm = np.clip(terr * 1.4, 0, 1) * ss(1.0, 2.0, hc)
+    hp_ = hc + piega_t
+    kq = np.floor(hp_ / passo)
+    f = hp_ / passo - kq
+    ht = passo * (kq + ss(0.68, 1.0, f)) - piega_t
+    # qualche tratto senza gradini (il pendio naturale col prato): le terrazze non fanno tutto il giro
+    rotte = ss(0.36, 0.47, c.rumore(30.0, 1791, 3))
+    tm = wt * ss(1.0, 2.0, hc) * rotte
     hc = hc * (1 - tm) + ht * tm
+    c.fase = ss(0.68, 1.0, f).astype(F)                       # dove si è sul ripiano (0) o sull'alzata (0…1)
+    # la scala di pietra che sale al padiglione in tre rampe a zig-zag sul fianco, tagliata nelle terrazze (i
+    # tornanti fanno da pianerottoli); i gradini sono dipinti (gi_tono) su rampe che seguono il pendio, con un
+    # cordolo per lato
+    P = [gi_punto(y_, d_) for (y_, d_) in ((11.2, 61.0), (16.8, 69.0), (12.2, 74.2), (GI_POGGIO[0], GI_POGGIO[2] - 4.2))]
+    sl = c.finestra(xp - 2.0, zp + 12.0, 24.0)
+    Xw, Zw = X[sl], Z[sl]
+    vic = np.full(Xw.shape, 1e9, F)
+    s_w = np.zeros(Xw.shape, F)
+    acc, tratti_ = 0.0, []
+    for (ax_, az_), (bx_, bz_) in zip(P[:-1], P[1:]):
+        vx, vz = bx_ - ax_, bz_ - az_
+        L_ = math.hypot(vx, vz)
+        t = np.clip(((Xw - ax_) * vx + (Zw - az_) * vz) / (L_ * L_), 0, 1)
+        dist = np.hypot(Xw - (ax_ + t * vx), Zw - (az_ + t * vz)).astype(F)
+        s_w = np.where(dist < vic, acc + t * L_, s_w)
+        vic = np.minimum(vic, dist)
+        tratti_.append((acc, L_, ax_, az_, vx / L_, vz / L_))
+        acc += L_
+    ss_ = np.linspace(0, acc, 320)
+    xs_, zs_ = np.zeros_like(ss_), np.zeros_like(ss_)
+    for (a0, L_, ax_, az_, ux, uz) in tratti_:
+        k = (ss_ >= a0) & (ss_ <= a0 + L_ + 1e-6)
+        xs_[k], zs_[k] = ax_ + ux * (ss_[k] - a0), az_ + uz * (ss_[k] - a0)
+    hs = c.leggi(liscio, xs_[None].astype(F), zs_[None].astype(F))[0]
+    hs = np.maximum.accumulate(cv2.GaussianBlur(hs[None].astype(F), (0, 0), 5)[0])
+    Hw = np.interp(s_w, ss_, hs).astype(F)
+    scala, cordolo, Hs = np.zeros_like(h), np.zeros_like(h), np.zeros_like(h)
+    scala[sl] = ss(1.04, 0.96, vic)
+    cordolo[sl] = ss(0.92, 1.0, vic) * ss(1.32, 1.24, vic)
+    Hs[sl] = Hw
+    hc = mix(hc, Hs, scala)
+    hc = mix(hc, Hs + 0.22, cordolo)
+    c.scala, c.cordolo, c.Hs = scala.astype(F), cordolo.astype(F), Hs.astype(F)
+    c.terr_v = (wt * rotte * (1 - np.maximum(scala, cordolo))).astype(F)
     bm = np.clip(bosco * 1.3, 0, 1) * ss(0.8, 2.5, hc)
     hc = hc + (c.rumore(3.0, 1702, 3) - 0.5) * 1.6 * bm
     h = np.maximum(h, hc).astype(F)
@@ -1217,8 +1272,9 @@ def gi_tono(m, c):
     hh, ww = d.shape
     TH = np.degrees(np.arctan2(X, CAMV[2] - Z))
     le = lambda A: c.leggi(A, X, Z)
-    terr = le(c.terr) * ss(1.0, 2.0, h)
+    terr = le(c.terr_v) * ss(1.0, 2.0, h)
     bosco = le(c.bosco) * ss(0.8, 2.5, h)
+    scala, cordolo = le(c.scala), le(c.cordolo)
     az, siepe, pietra, sponda = le(c.az), le(c.siepe), le(c.pietra), le(c.sponda)
     azc = le(c.azc)
     S = D.dir_mondo(GI_SOLE[0], GI_SOLE[1] + 16)
@@ -1236,7 +1292,7 @@ def gi_tono(m, c):
     col = mix(mix(T('#5d7f60'), T('#6c875a'), r1), mix(T('#a3bf78'), T('#c0c98a'), r1), lato)
     col = col * (0.84 + 0.16 * ss(52, 75, d))[..., None]
     # terrazze: alzata con la siepe scura, filo chiaro in cima, file di cespugli e aiuole fiorite sui ripiani
-    fr = (h / 1.4) % 1.0
+    fr = le(c.fase)
     alzata = ss(0.04, 0.12, fr) * ss(0.98, 0.9, fr) * terr
     col = mix(col, mix(T('#3d5d42'), T('#5b7d4e'), lato), alzata * 0.9)
     cima = ss(0.72, 0.86, fr) * ss(0.98, 0.92, fr) * terr
@@ -1254,6 +1310,14 @@ def gi_tono(m, c):
     tenero = ss(0.62, 0.72, rumore(hh, ww, 12, 1718, 3)) * (1 - rosa)
     b_col = mix(b_col, mix(T('#7b985c'), T('#b7cd84'), lato), tenero * 0.7)
     col = mix(col, b_col, bosco)
+    # la scala al padiglione: pedate di pietra chiara e alzate in ombra ogni 0.6 m di quota, un filo di muschio sui
+    # lati; il cordolo di pietra chiara col fianco in ombra
+    ph = (le(c.Hs) / 0.6) % 1.0
+    alz = ss(0.6, 0.7, ph) * ss(1.0, 0.93, ph)
+    sc_col = mix(T('#dccfbb'), T('#857a72'), alz * 0.8) * (0.88 + 0.16 * lato)[..., None]
+    sc_col = mix(sc_col, T('#7f9a5e'), ss(0.15, 0.5, scala) * ss(0.95, 0.6, scala) * 0.45)
+    col = mix(col, sc_col, scala)
+    col = mix(col, mix(T('#a39686'), T('#e3d6c2'), lato), cordolo)
     # sponda: terra scura e muschio, bagnata vicino all'acqua
     col = mix(col, mix(T('#55574a'), T('#7f8a5e'), lato), sponda * 0.65)
     col = mix(col, T('#3c4442'), sponda * ss(0.05, -0.3, h) * 0.8)
@@ -1344,6 +1408,21 @@ def gi_alberi(c):
         x, z = xp + dx_, zp + dz_
         hb = c.q1(x, z)
         al.append((math.hypot(x, z - CAMV[2]), (x, hb + r * 1.5, z), r, tipo))
+    # sulla collina a terrazze: qualche albero e qualche cespuglio sui ripiani rompono i gradini, e due file di
+    # cespugli potati accompagnano la scala
+    for (yaw, d, r, tipo) in [(5.6, 75.5, 1.5, 'ciliegio_chiaro'), (8.3, 70.0, 1.1, 'scuro!'), (9.6, 78.5, 1.3, 'verde'),
+                              (4.2, 68.5, 1.2, 'verde!'), (20.6, 74.5, 1.6, 'ciliegio'), (18.2, 69.0, 1.0, 'verde!'),
+                              (23.0, 79.0, 1.3, 'scuro'), (24.6, 70.5, 1.1, 'verde!'), (17.6, 77.5, 0.9, 'scuro!'),
+                              (10.6, 73.5, 0.9, 'verde!'), (7.4, 66.0, 1.3, 'ciliegio'), (21.8, 66.5, 1.2, 'verde'),
+                              (19.4, 72.0, 0.8, 'scuro!'), (9.0, 76.0, 0.8, 'verde!'),
+                              (18.9, 69.6, 0.75, 'scuro!'), (10.2, 74.7, 0.7, 'scuro!'), (9.8, 61.3, 0.6, 'scuro!'),
+                              (13.7, 69.4, 0.65, 'verde!'), (15.9, 75.6, 0.5, 'scuro!')]:
+        x, z = gi_punto(yaw, d)
+        hb = c.q1(x, z)
+        if tipo.endswith('!'):
+            al.append((d, (x, hb + r * 0.62, z), r, tipo))
+        else:
+            al.append((d, (x, hb + r * 0.78 + r * 0.72, z), r, tipo))
     al.sort(key=lambda a_: -a_[0])
     return al
 
@@ -1412,20 +1491,7 @@ def giardino_colline():
     rng = np.random.default_rng(1760)
     xp, hp, zp = c.padiglione
     hh, ww = alfa.shape
-    # il sentiero di lastre che sale a zig-zag al padiglione
-    pts = []
-    for i in range(9):
-        t = i / 8
-        xx = xp + (1.3 if i % 2 else -1.7) * (1 - t) * 3.0
-        zz = zp + 15 - t * 12.0
-        pts.append(gi_proietta(tela, (xx, c.q1(xx, zz) + 0.12, zz)))
-    for (ax, ay, ad, as_), (bx, by, bd, bs) in zip(pts[:-1], pts[1:]):
-        tmp = np.zeros((hh, ww), np.float32)
-        cv2.line(tmp, (int(ax), int(ay)), (int(bx), int(by)), 1.0, max(1, int(round(0.45 * as_))), cv2.LINE_AA)
-        gradini = 0.55 + 0.45 * (np.sin(np.arange(ww)[None, :] * 1.3 + np.arange(hh)[:, None] * 2.1) > -0.2)
-        vis = tmp * (dd > min(ad, bd) - 3) * gradini
-        fo, k = gi_foschia_punto(ad, GI_POGGIO[0], 8)
-        rgb = mix(rgb, mix(tinta(tmp, colore('#a99c8c')), tinta(tmp, fo), k), vis * 0.7)
+    # (la scala che sale al padiglione è nel rilievo: gi_terreno e gi_tono)
     dist_p = math.hypot(xp, zp - CAMV[2])
     fatto = False
     for (dist, P, r, tipo) in gi_alberi(c):
@@ -1552,7 +1618,8 @@ def genera_giardino(dir_ant=None, quali=('cielo', 'nuvole', 'lontano')):
 
 
 # =============================================================================================
-# COMUNE — atlante dei ciuffi delle chiome (2×2 celle da 256): 0-1 fiori di ciliegio, 2-3 foglie.
+# COMUNE — atlante dei ciuffi delle chiome (2×2 celle da 256): 0-1 fiori di ciliegio (ciuffo_fiori, solo giardino),
+# 2-3 foglie (ciuffo, usate anche dalle chiome d'oro del cielo).
 # Canali: R = luce dentro il ciuffo (volume illuminato dall'alto e fiorellini), G = ombra tra i fiori/foglie,
 # B = vicinanza al bordo della sagoma (1 sul bordo), A = sagoma. Il colore lo mette lo shader.
 # =============================================================================================
@@ -1609,16 +1676,104 @@ def ciuffo(seme, fiori=True, N=256, S=2):
     return cv2.resize(out, (N, N), interpolation=cv2.INTER_AREA)
 
 
+def ciuffo_fiori(seme, specchio=False, N=256, S=2):
+    """celle 0-1 (ciliegi del giardino): un mazzo di fiori a lobi di misure diverse, non una palla. Tre lobi grandi che
+    si sovrappongono e 3-5 piccoli sopra e ai lati (a volte quasi staccati), il bordo a smerli; ogni lobo ha la sua luce
+    (dall'alto a sinistra) e la piega scura dove tocca gli altri; sopra, fiorellini a cinque petali di misure diverse
+    (sul bordo sporgono dalla sagoma) e puntini chiari e scuri. Canali come ciuffo()."""
+    rng = np.random.default_rng(seme)
+    M = N * S
+    Y, X = np.mgrid[0:M, 0:M].astype(F) / M
+    lobi = []
+    grandi = rng.permutation([0.24, 0.19, 0.15])
+    for (bx, by), r in zip(((0.37, 0.6), (0.63, 0.58), (0.5, 0.4)), grandi):
+        lobi.append((bx + rng.uniform(-0.06, 0.06), by + rng.uniform(-0.05, 0.05), r * rng.uniform(0.92, 1.08)))
+    for _ in range(int(rng.integers(3, 6))):
+        a = rng.uniform(0.9 * math.pi, 2.1 * math.pi)                         # sopra e ai lati, non sotto
+        if specchio:
+            a = 3 * math.pi - a
+        d = rng.uniform(0.25, 0.33)
+        lobi.append((0.5 + math.cos(a) * d, 0.52 + math.sin(a) * d * 0.85, rng.uniform(0.08, 0.13)))
+    inv = np.full((M, M), -9.0, F)
+    sec = np.full((M, M), -9.0, F)
+    nx = np.zeros((M, M), F)
+    ny = np.zeros((M, M), F)
+    for (cx, cy, r) in lobi:
+        dx, dy = X - cx, Y - cy
+        d = np.sqrt(dx * dx + dy * dy) + 1e-6
+        th = np.arctan2(dy, dx)
+        f1, f2 = rng.uniform(0, 2 * math.pi, 2)
+        k1, k2 = int(rng.integers(6, 10)), int(rng.integers(13, 19))
+        rr = r * (1 + 0.09 * np.sin(k1 * th + f1) + 0.05 * np.sin(k2 * th + f2))
+        rr = rr * (1 - 0.18 * ss(0.2, 1.0, np.sin(th)))                      # sotto il lobo è più schiacciato
+        v = 1 - d / rr
+        meglio = v > inv
+        sec = np.where(meglio, inv, np.maximum(sec, v))
+        nx = np.where(meglio, dx / rr, nx)
+        ny = np.where(meglio, dy / rr, ny)
+        inv = np.maximum(inv, v)
+    # luce per lobo (dall'alto a sinistra, davanti) e piega scura dove due lobi si toccano
+    nz = np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1))
+    lit = 0.5 + 0.5 * np.clip(nx * -0.45 + ny * -0.62 + nz * 0.64, -1, 1)
+    piega = ss(0.3, 0.0, inv - sec) * ss(-0.3, 0.1, sec)
+    glob = ss(0.78, 0.25, Y)                                                   # tutto il mazzo: più chiaro in alto
+    dentro = ss(-0.01, 0.02, inv)
+    # fiorellini a cinque petali e puntini
+    fa = np.zeros((M, M), F)
+    fl = np.zeros((M, M), F)
+    fo = np.zeros((M, M), F)
+    for _ in range(520):
+        x, y = rng.uniform(0.04, 0.96, 2)
+        v = float(inv[int(y * M), int(x * M)])
+        if v < -0.13:
+            continue
+        r = rng.uniform(0.012, 0.027) * M * (0.8 if v < 0.02 else 1.0)
+        rot = rng.uniform(0, 2 * math.pi)
+        cxp, cyp = x * M, y * M
+        luce_f = float(rng.uniform(0.6, 1.0))
+        for p in range(5):
+            a = rot + p * 2 * math.pi / 5
+            px_, py_ = cxp + math.cos(a) * r * 0.55, cyp + math.sin(a) * r * 0.55
+            cv2.ellipse(fa, (int(px_), int(py_)), (max(1, int(r * 0.6)), max(1, int(r * 0.42))), math.degrees(a), 0, 360, 1.0, -1, cv2.LINE_AA)
+            cv2.ellipse(fl, (int(px_), int(py_)), (max(1, int(r * 0.48)), max(1, int(r * 0.3))), math.degrees(a), 0, 360, luce_f, -1, cv2.LINE_AA)
+        cv2.circle(fo, (int(cxp), int(cyp)), max(1, int(r * 0.2)), 1.0, -1, cv2.LINE_AA)
+    pc = np.zeros((M, M), F)
+    ps = np.zeros((M, M), F)
+    for _ in range(900):
+        x, y = rng.uniform(0.04, 0.96, 2)
+        if float(inv[int(y * M), int(x * M)]) < -0.06:
+            continue
+        r = rng.uniform(0.0035, 0.008) * M
+        cv2.circle(pc if rng.random() < 0.45 else ps, (int(x * M), int(y * M)), max(1, int(round(r))), 1.0, -1, cv2.LINE_AA)
+    alfa = np.clip(np.maximum(dentro, fa * ss(-0.13, -0.02, inv) * (1 - dentro)), 0, 1)
+    tra = (1 - fa) * dentro                                                    # tra i fiori: il fondo del mazzo
+    var = rumore(M, M, 40, seme + 3, 3)
+    R = 0.40 * lit + 0.16 * glob + 0.42 * fl * (0.45 + 0.55 * lit) + 0.22 * pc * (0.4 + 0.6 * lit) + 0.08 * (var - 0.5)
+    G = 0.5 * piega + 0.4 * fo + 0.22 * tra * (1 - 0.5 * lit) + 0.42 * ps * (1 - fa * 0.6) + 0.18 * ss(0.55, 0.0, lit)
+    R = np.clip(R - 0.12 * piega, 0, 1)
+    G = np.clip(G, 0, 1)
+    a8 = (alfa > 0.5).astype(np.uint8)
+    dist = cv2.distanceTransform(a8, cv2.DIST_L2, 5) / S
+    B = np.clip(1 - dist / 12.0, 0, 1) * alfa
+    out = np.stack([R, G, B, np.clip(alfa, 0, 1)], -1)
+    return cv2.resize(out, (N, N), interpolation=cv2.INTER_AREA)
+
+
 def genera_comune():
     print('comune')
-    celle = [ciuffo(901, True), ciuffo(902, True), ciuffo(903, False), ciuffo(904, False)]
+    celle = [ciuffo_fiori(901), ciuffo_fiori(902, specchio=True), ciuffo(903, False), ciuffo(904, False)]
     atl = np.zeros((512, 512, 4), F)
     for i, c in enumerate(celle):
         x, y = (i % 2) * 256, (i // 2) * 256
         atl[y:y + 256, x:x + 256] = c
-    im = Image.fromarray((np.clip(atl, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA')
+    im8 = (np.clip(atl, 0, 1) * 255 + 0.5).astype(np.uint8)
     p = os.path.join(QUI, 'comune_ciuffi.webp')
-    im.save(p, 'WEBP', lossless=True, quality=100, method=6)
+    if os.path.exists(p):
+        # le foglie (celle 2-3) le usano anche le chiome d'oro del cielo: restano identiche bit per bit, compresi i
+        # pixel trasparenti (che il filtro della texture mescola sul bordo)
+        im8[256:] = np.asarray(Image.open(p).convert('RGBA'))[256:]
+    im = Image.fromarray(im8, 'RGBA')
+    im.save(p, 'WEBP', lossless=True, quality=100, method=6, exact=True)
     print(f'  comune_ciuffi.webp: 512x512 {os.path.getsize(p) / 1024:.0f} KB')
 
 

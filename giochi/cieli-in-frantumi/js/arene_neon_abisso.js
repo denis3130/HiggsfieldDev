@@ -2652,13 +2652,15 @@ function alghePendenti(M, x, y, z, s, rnd, cB, cP) {
   }
 }
 
-// Colonia massiccia che cresce dalla roccia lungo la normale n (girata un poco verso l'alto) e incassata per un quarto,
-// così sembra nata lì: 'cervello' (cupola liscia, i meandri li disegna lo shader), 'lobi' (gonfia di lobi grossi, con le
-// valli più scure e i polipi) o 'cuscino' (bassa, larga e bozzata). s = raggio.
+// Colonia massiccia che cresce dalla roccia lungo la normale n (girata verso l'alto di quanto dice 'alza': le colonie
+// crescono verso la luce) e incassata per 'affonda' del raggio, così sembra nata lì: 'cervello' (cupola liscia, i meandri
+// li disegna lo shader, sempre della stessa misura), 'lobi' (gonfia di lobi grossi, con le valli più scure e i polipi) o
+// 'cuscino' (bassa, larga e bozzata). s = raggio. Rende la cima.
 const _su = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
-function coralloCupola(M, p, n, s, rnd, c, tipo = 'cervello') {
-  const fitta = s > 0.5;
-  const g = salda(new THREE.SphereGeometry(1, fitta ? 15 : 10, fitta ? 6 : 4, 0, PI * 2, 0, PI * 0.56));
+function coralloCupola(M, p, n, s, rnd, c, tipo = 'cervello', alza = 1.2, affonda = 0.26, vicina = false) {
+  // i segmenti secondo la misura (le teste grandi si vedono anche da vicino, dalle camere ai lati: niente spigoli)
+  const fitta = s > 0.5 || vicina, grande = s > 0.85, minima = s < 0.3 && !vicina;
+  const g = salda(new THREE.SphereGeometry(1, grande ? 16 : fitta ? 12 : minima ? 8 : 10, grande ? 6 : fitta ? 5 : minima ? 3 : 4, 0, PI * 2, 0, PI * 0.56));
   const P = g.attributes.position, seme = rnd() * 40, cols = [];
   const lobi = tipo === 'lobi' ? Array.from({ length: 5 + Math.floor(rnd() * 3) }, () => [vNorm([rnd() - 0.5, 0.2 + rnd() * 0.8, rnd() - 0.5]), 0.17 + rnd() * 0.15]) : [];
   const alto = tipo === 'cuscino' ? 0.5 : tipo === 'lobi' ? 0.88 : 0.72, bozza = tipo === 'cuscino' ? 0.24 : 0.13;
@@ -2676,15 +2678,17 @@ function coralloCupola(M, p, n, s, rnd, c, tipo = 'cervello') {
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
   g.computeVertexNormals();
-  _su.set(n[0], n[1] + 0.55, n[2]).normalize();
+  _su.set(n[0], n[1] + alza, n[2]).normalize();
   g.rotateY(rnd() * PI * 2);
   g.scale(s, s, s);
   g.applyQuaternion(_q.setFromUnitVectors(_y, _su));
-  const b = [p[0] - _su.x * 0.26 * s, p[1] - _su.y * 0.26 * s, p[2] - _su.z * 0.26 * s];
+  const b = [p[0] - _su.x * affonda * s, p[1] - _su.y * affonda * s, p[2] - _su.z * affonda * s];
   g.translate(b[0], b[1], b[2]);
-  const T = tipo === 'cervello' ? 1 : tipo === 'lobi' ? 4 : 0;
-  M.geo(g, 'attributo', T === 1 ? (X, Y, Z) => [1, ((X - b[0]) / s) * 2.4 + seme, ((Y - b[1]) / s) * 2.4, ((Z - b[2]) / s) * 2.4] : [T, 0, 0, 0]);
-  return [b[0] + _su.x * 0.7 * s, b[1] + _su.y * 0.7 * s, b[2] + _su.z * 0.7 * s];
+  const T = tipo === 'cervello' ? 1 : tipo === 'lobi' ? 4 : 0, kL = (2.4 * Math.max(1, s / 0.55)) / s;
+  M.geo(g, 'attributo', T === 1 ? (X, Y, Z) => [1, (X - b[0]) * kL + seme, (Y - b[1]) * kL, (Z - b[2]) * kL] : [T, 0, 0, 0]);
+  // la cima, appena sotto la superficie (ci si posa sopra un'altra cosa)
+  const h = (tipo === 'cuscino' ? 0.52 : tipo === 'lobi' ? 0.92 : 0.77) * s;
+  return [b[0] + _su.x * h, b[1] + _su.y * h, b[2] + _su.z * h];
 }
 
 // Masso della barriera: il masso scolpito del KIT (palla bozzata tagliata da piani: facce larghe e spigoli vivi, mai una
@@ -2748,7 +2752,7 @@ function anemone(M, x, y, z, s, rnd, cCorpo, cTent, cPunta, luce) {
     M.v(x + Math.cos(a1) * r, yy, z + Math.sin(a1) * r, 0, 1, 0, cCorpo, [0, fase, 0, 0]);
     M.v(x + Math.cos(a0) * r, yy, z + Math.sin(a0) * r, 0, 1, 0, cCorpo, [0, fase, 0, 0]);
   }
-  const nT = 12;
+  const nT = 10;
   for (let k = 0; k < nT; k++) {
     const a = (k / nT) * PI * 2 + rnd() * 0.15, interno = k % 2 === 1;
     const r0 = (interno ? 0.09 : 0.16) * s;
@@ -2777,8 +2781,9 @@ function ciuffoAlghe(M, x, z, s, rnd, cB, cP, y0 = null) {
     const fa = rnd() * PI, fx = Math.cos(fa), fz = Math.sin(fa), nrm = [fz, 0, -fx];
     const fase = rnd() * 0.8;
     let prima = null;
-    for (let j = 0; j <= 3; j++) {
-      const t = j / 3;
+    const nS = s < 0.32 ? 2 : 3;
+    for (let j = 0; j <= nS; j++) {
+      const t = j / nS;
       const c = [bx + lx * h * t * t, by + h * t * (1 - 0.1 * t), bz + lz * h * t * t];
       const hw = (w * (1 - 0.75 * t)) / 2;
       const L = [c[0] - fx * hw, c[1], c[2] - fz * hw], Rr = [c[0] + fx * hw, c[1], c[2] + fz * hw];
@@ -2815,7 +2820,7 @@ function frustate(M, x, y, z, s, rnd, c, cP) {
 // aDati = (quanto batte la coda, 0 corpo / 1 pinna).
 function geometriaPesce() {
   const anelli = [[0.5, 0, 0], [0.37, 0.085, 0.052], [0.12, 0.14, 0.073], [-0.16, 0.1, 0.05], [-0.32, 0.035, 0.02]];
-  const L = 6, pos = [], nor = [], dati = [];
+  const L = 4, pos = [], nor = [], dati = [];
   const coda = (z) => clamp((0.3 - z) / 0.82, 0, 1);
   const P = (i, k) => { const [z, h, w] = anelli[i], a = (k / L) * PI * 2; return [Math.cos(a) * w, Math.sin(a) * h, z]; };
   const N = (i, k) => {
@@ -2913,7 +2918,7 @@ function istanze(R, base, n, attributi) {
 }
 
 function costruisciAbisso(R) {
-  const rnd = casuale(31337);
+  let rnd = casuale(31337);   // let: qualche tratto usa per un momento un generatore suo
   const gruppo = new THREE.Group();
   gruppo.name = 'arena-abisso';
   const aggiornamenti = [];
@@ -3045,7 +3050,7 @@ function costruisciAbisso(R) {
   const fessure = [];        // [x, y, z, quanto conta]: da dove escono le bolle
   const PIETRA = col('#b9ac95'), CHIAVE = col('#cdbf9c');
   // la roccia della barriera è fredda e più scura dei coralli (così le colonie calde si staccano); la cornice ancora di più
-  const ROCCIA = col('#6a6482'), SCURA = col('#38304c'), GRIGIA = col('#7c7888');
+  const ROCCIA = col('#6a6482'), SCURA = col('#5e3470'), GRIGIA = col('#7c7888'), SASSO = col('#a0968a');
   const tinta = (base) => (x, y, z) => _c.copy(base).multiplyScalar(0.6 + 0.4 * ss(-0.15, 0.9, y - quotaFondo(x, z)));
   let nPietre = 0;
   const semePietra = () => (nPietre++ * 0.618034) % 1;
@@ -3104,7 +3109,7 @@ function costruisciAbisso(R) {
       coralloMensola(MC, x + lat[0] * sp - d[0] * 0.07 * k, y + k * 0.36 * s, z + lat[2] * sp - d[2] * 0.07 * k, d, s * (k ? 0.72 : 1), rnd, a, b);
     }
   };
-  const colonia = (p, n, s, tipo = 'cervello', tav = CUPOLE[tipo]) => coralloCupola(MC, p, n, s, rnd, scegli(tav), tipo);
+  const colonia = (p, n, s, tipo = 'cervello', tav = CUPOLE[tipo], alza = 1.2, affonda = 0.26, vicina = false) => coralloCupola(MC, p, n, s, rnd, scegli(tav), tipo, alza, affonda, vicina);
   const anem = (x, y, z, s, quale = Math.floor(rnd() * 4), tav = ANEMONI) => { const [a, b, c, l] = tav[quale % tav.length]; anemone(MS, x, y, z, s, rnd, a, b, c, l); };
   const alghe = (x, z, s, y0 = null) => { const [a, b] = scegli(ALGHE); ciuffoAlghe(MS, x, z, s, rnd, a, b, y0); };
   const fruste = (x, y, z, s) => frustate(MS, x, y, z, s, rnd, col('#c8322a'), col('#ff9a5a'));
@@ -3274,15 +3279,16 @@ function costruisciAbisso(R) {
   fessure.push([0.4, Y_IMP + R_IN + 1.3, AZ + 0.2, 0.6]);
 
   // =============================================================================================
-  // La barriera ai lati del ripiano. Ogni gruppo ha un cuore di roccia (uno o due massi scolpiti, il secondo posato sul
-  // primo) quasi tutto coperto di colonie posate proprio sulla roccia: in cima una colonia grande e tre medie, sui
-  // fianchi verso la camera le cupole (cervelli, colonie a lobi, cuscini), le mensole a gradini, vasi, anemoni e
-  // ventagli. 'c' = cornice (davanti, scura e satura: entra dal bordo dell'inquadratura), 'p' = le pareti del piano medio
+  // La barriera ai lati del ripiano. Ogni gruppo ha un cuore di roccia, ma la parete la fanno le colonie: le teste
+  // grandi (cervelli, colonie a lobi, cuscini) ai piedi verso la camera e in cima alla roccia; sopra di loro e sulla
+  // roccia le tavole a piani, i ventagli, i ramificati, i vasi; sui fianchi le mensole a gradini, cuscini, anemoni.
+  // 'c' = cornice (davanti, scura e satura: entra dal bordo dell'inquadratura), 'p' = le pareti del piano medio
   // (coralli caldi), 't' = passaggio basso verso la sabbia. Qui il lato destro; il sinistro è lo specchio, un poco
   // spostato in fuori e indietro, con altre misure e altri coralli.
   // Lungo il volo del K.O. (z tra -7,3 e -1) solo cose alte oltre |x| 13,8 o basse oltre |x| 12,5; le fronti delle
   // pareti stanno dietro z = -7,6.
-  // [x, z, tipo, pezzi: [sx, sy, sz, dx, dz, schiaccia, inclinazione]]
+  // [x, z, tipo, pezzi di roccia: [sx, sy, sz, dx, dz, schiaccia, inclinazione]]: nelle pareti e nella cornice la roccia
+  // è solo il primo pezzo, più basso; al posto del secondo c'è una testa di corallo grande posata sulla roccia.
   // =============================================================================================
   const BARRIERA = [
     [13.0, -9.3, 'c', [[2.5, 3.8, 2.0], [1.7, 2.8, 1.4, 0.45, -0.25, 1, -0.12]]],
@@ -3296,8 +3302,8 @@ function costruisciAbisso(R) {
     [15.8, -13.4, 'p', [[2.8, 4.0, 2.3], [2.0, 3.2, 1.7, 0.3, -0.2]]],
     [17.0, -10.4, 'p', [[2.9, 4.2, 2.3], [2.0, 3.0, 1.6, 0.4, 0.1]]],
     [20.8, -12.8, 'p', [[3.2, 4.4, 2.5], [2.2, 3.2, 1.8]]],
-    [23.0, -8.8, 'p', [[3.0, 3.8, 2.4]]],
-    [17.9, -17.6, 'p', [[2.6, 3.0, 2.2]]],
+    [23.0, -8.8, 'p', [[3.0, 3.8, 2.4], [1.8, 2.4, 1.5, -0.3, 0.2]]],
+    [17.9, -17.6, 'p', [[2.6, 3.0, 2.2], [1.6, 2.2, 1.4, 0.2, 0.2]]],
     [24.6, -16.4, 'p', [[3.2, 4.0, 2.6]]],
     [9.6, -9.7, 't', [[1.4, 1.6, 1.1, 0, 0, 0.95]]],
     [13.4, -0.9, 't', [[1.1, 1.3, 0.9, 0, 0, 0.9]]],
@@ -3311,37 +3317,88 @@ function costruisciAbisso(R) {
   const pesca = (lista) => { for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lista[i], lista[j]] = [lista[j], lista[i]]; } return lista; };
   // un ventaglio che esce da un fianco: il piede appena fuori dalla roccia, girato verso la camera
   const ventaglioFianco = (p, n, h, tav) => ventaglio(p[0] + n[0] * 0.12, p[1] - 0.1, p[2] + n[2] * 0.12, h, scegli(tav), versoCamera(p[0], p[2]));
+  // una colonia posata su (p) regge la sua grandezza solo se il bordo poggia (sulla roccia o sulla sabbia): sennò si
+  // rimpicciolisce (mai cappelli che sporgono nel vuoto)
+  const reggeSu = (geos, p, s) => {
+    for (let k = 0; k < 5; k++, s *= 0.85) {
+      let ok = true;
+      for (let i = 0; i < 8 && ok; i++) {
+        const a = (i / 8) * PI * 2, qx = p[0] + Math.cos(a) * s * 0.8, qz = p[2] + Math.sin(a) * s * 0.8;
+        let y = quotaFondo(qx, qz);
+        for (const g of geos) y = Math.max(y, cimaDi(g, qx, qz, 0.3));
+        if (y < p[1] - 0.36 * s) ok = false;
+      }
+      if (ok) return s;
+    }
+    return 0;
+  };
+  // punti sparsi a caso sulle facce di una roccia (in proporzione all'area), con la normale interpolata
+  const puntiFacce = (g, quanti) => {
+    const P = g.attributes.position, N = g.attributes.normal, I = g.index, nT = I ? I.count / 3 : P.count / 3, aree = [];
+    const v = (t, j) => (I ? I.getX(t * 3 + j) : t * 3 + j), C3 = (A, i) => [A.getX(i), A.getY(i), A.getZ(i)];
+    let somma = 0;
+    for (let t = 0; t < nT; t++) {
+      const a = C3(P, v(t, 0)), b = C3(P, v(t, 1)), c = C3(P, v(t, 2));
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      somma += 0.5 * Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]);
+      aree.push(somma);
+    }
+    const punti = [];
+    for (let k = 0; k < quanti; k++) {
+      const r = rnd() * somma;
+      let lo = 0, hi = nT - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (aree[m] < r) lo = m + 1; else hi = m; }
+      let u = rnd(), w = rnd();
+      if (u + w > 1) { u = 1 - u; w = 1 - w; }
+      const i0 = v(lo, 0), i1 = v(lo, 1), i2 = v(lo, 2), u0 = 1 - u - w;
+      const mix3 = (A) => { const a = C3(A, i0), b = C3(A, i1), c = C3(A, i2); return [0, 1, 2].map((j) => u0 * a[j] + u * b[j] + w * c[j]); };
+      punti.push({ p: mix3(P), n: vNorm(mix3(N)), k: 0 });
+    }
+    return punti;
+  };
+  // una colonia in cima a una roccia: grande quanto la roccia la regge (sennò al suo posto un anemone)
+  let rocceQui = [];
+  const coloniaSopra = (p, n, s, tipo, tav) => {
+    const s2 = reggeSu(rocceQui, p, s);
+    if (s2 >= 0.2) colonia(p, n, s2, tipo, tav);
+    else anem(p[0], p[1] - 0.02, p[2], 0.5, Math.floor(rnd() * 3), tav === CUP_SCURE ? ANEM_SCURI : ANEMONI);
+  };
   // le colonie: in cima (una grande e le medie) e sui fianchi, per ogni tipo di gruppo; ognuna dice quanto spazio prende
   const COLONIE = {
     p: {
-      grande: ({ p: [x, y, z], n }) => {
+      grande: ({ p: [x, y, z] }) => {
         const r = rnd();
-        if (r < 0.22) { tavola(x, y - 0.05, z, 1.1 + rnd() * 0.4, 2 + (rnd() < 0.5 ? 1 : 0)); return 1.7; }
-        if (r < 0.44) { ventaglio(x, y - 0.05, z, 2.5 + rnd() * 0.9, scegli(VENTAGLI), versoCamera(x, z)); return 1.3; }
-        if (r < 0.6) { ramificato(x, y, z, 1.3 + rnd() * 0.4, true); return 1.4; }
-        if (r < 0.8) { colonia([x, y, z], n, 0.95 + rnd() * 0.35, 'cervello'); return 1.2; }
-        vasi(x, y - 0.05, z, 1.1 + rnd() * 0.35, 3 + (rnd() < 0.5 ? 1 : 0)); return 1.1;
+        if (r < 0.3) { tavola(x, y - 0.05, z, 1.0 + rnd() * 0.4, 2 + (rnd() < 0.5 ? 1 : 0)); return 1.6; }
+        if (r < 0.62) { ventaglio(x, y - 0.05, z, 2.3 + rnd() * 0.9, scegli(VENTAGLI), versoCamera(x, z)); return 1.2; }
+        if (r < 0.82) { ramificato(x, y, z, 1.2 + rnd() * 0.4, true); return 1.3; }
+        vasi(x, y - 0.05, z, 1.0 + rnd() * 0.35, 3 + (rnd() < 0.5 ? 1 : 0)); return 1.1;
       },
       medio: ({ p: [x, y, z], n }) => {
         const r = rnd();
-        if (r < 0.18) tavola(x, y - 0.04, z, 0.6 + rnd() * 0.3, rnd() < 0.5 ? 2 : 1);
-        else if (r < 0.42) ventaglio(x, y - 0.04, z, 1.4 + rnd() * 0.7, scegli(VENTAGLI), versoCamera(x, z));
-        else if (r < 0.54) ramificato(x, y, z, 0.75 + rnd() * 0.3, rnd() < 0.5);
-        else if (r < 0.72) colonia([x, y, z], n, 0.55 + rnd() * 0.3, rnd() < 0.5 ? 'lobi' : 'cervello');
-        else if (r < 0.84) vasi(x, y - 0.04, z, 0.6 + rnd() * 0.3, 2 + (rnd() < 0.4 ? 1 : 0));
-        else if (r < 0.92) colonne(x, y, z, 0.65 + rnd() * 0.3);
+        if (r < 0.22) tavola(x, y - 0.04, z, 0.6 + rnd() * 0.3, rnd() < 0.5 ? 2 : 1);
+        else if (r < 0.44) ventaglio(x, y - 0.04, z, 1.3 + rnd() * 0.7, scegli(VENTAGLI), versoCamera(x, z));
+        else if (r < 0.6) ramificato(x, y, z, 0.7 + rnd() * 0.3);
+        else if (r < 0.76) { const tp = rnd() < 0.5 ? 'lobi' : 'cervello'; coloniaSopra([x, y, z], n, 0.5 + rnd() * 0.3, tp, CUPOLE[tp]); }
+        else if (r < 0.9) vasi(x, y - 0.04, z, 0.6 + rnd() * 0.3, 2 + (rnd() < 0.4 ? 1 : 0));
+        else if (r < 0.96) colonne(x, y, z, 0.6 + rnd() * 0.3);
         else anem(x, y, z, 0.65 + rnd() * 0.2);
-        return 1.3;
+        return 1.25;
       },
+      // sui fianchi (le mensole poche: dalla camera di base si vedono di taglio, come righe)
       lato: ({ p, n }) => {
         const r = rnd(), [x, y, z] = p;
-        if (r < 0.42) { colonia(p, n, 0.42 + rnd() * 0.36, r < 0.16 ? 'cervello' : r < 0.32 ? 'lobi' : 'cuscino'); return 1.0; }
-        if (r < 0.66) { mensole(x - n[0] * 0.05, y, z - n[2] * 0.05, [n[0], 0, n[2]], 0.38 + rnd() * 0.24, 1 + (rnd() < 0.6 ? 1 : 0)); return 0.9; }
-        if (r < 0.78) { ventaglioFianco(p, n, 1.0 + rnd() * 0.5, VENTAGLI); return 0.9; }
-        if (r < 0.88 || n[1] < 0.15) { vasi(x + n[0] * 0.05, y - 0.05, z + n[2] * 0.05, 0.42 + rnd() * 0.2, 1 + Math.floor(rnd() * 2)); return 0.8; }
+        if (n[1] < 0.2) {
+          if (r < 0.55) { colonia(p, n, 0.36 + rnd() * 0.24, r < 0.3 ? 'cuscino' : 'lobi', undefined, 1.5, 0.3); return 0.85; }
+          if (r < 0.85) { ventaglioFianco(p, n, 1.0 + rnd() * 0.5, VENTAGLI); return 0.9; }
+          anem(x + n[0] * 0.06, y, z + n[2] * 0.06, 0.55 + rnd() * 0.2); return 0.8;
+        }
+        if (r < 0.45) { colonia(p, n, 0.4 + rnd() * 0.3, r < 0.15 ? 'cervello' : r < 0.3 ? 'lobi' : 'cuscino', undefined, 1.4); return 0.95; }
+        if (r < 0.65) { vasi(x + n[0] * 0.05, y - 0.05, z + n[2] * 0.05, 0.42 + rnd() * 0.2, 1 + Math.floor(rnd() * 2)); return 0.8; }
+        if (r < 0.8) { ventaglioFianco(p, n, 1.0 + rnd() * 0.4, VENTAGLI); return 0.85; }
+        if (r < 0.9) { mensole(x - n[0] * 0.05, y, z - n[2] * 0.05, [n[0], 0, n[2]], 0.38 + rnd() * 0.22, 2); return 0.9; }
         anem(x + n[0] * 0.06, y, z + n[2] * 0.06, 0.55 + rnd() * 0.2); return 0.8;
       },
-      medi: 3, lati: 6,
+      medi: 3, lati: 8, piedi: true,
     },
     c: {
       grande: ({ p: [x, y, z] }) => {
@@ -3353,31 +3410,30 @@ function costruisciAbisso(R) {
       },
       medio: ({ p: [x, y, z], n }) => {
         const r = rnd();
-        if (r < 0.55) ventaglio(x, y - 0.04, z, 1.5 + rnd() * 0.7, scegli(VENT_SCURI), versoCamera(x, z));
-        else if (r < 0.78) anem(x, y, z, 0.7 + rnd() * 0.25, Math.floor(rnd() * 3), ANEM_SCURI);
-        else colonia([x, y, z], n, 0.5 + rnd() * 0.25, 'lobi', CUP_SCURE);
-        return 1.3;
+        if (r < 0.45) ventaglio(x, y - 0.04, z, 1.5 + rnd() * 0.7, scegli(VENT_SCURI), versoCamera(x, z));
+        else if (r < 0.7) anem(x, y, z, 0.7 + rnd() * 0.25, Math.floor(rnd() * 3), ANEM_SCURI);
+        else coloniaSopra([x, y, z], n, 0.5 + rnd() * 0.25, 'lobi', CUP_SCURE);
+        return 1.25;
       },
       lato: ({ p, n }) => {
         const r = rnd(), [x, y, z] = p;
-        if (r < 0.42) { colonia(p, n, 0.4 + rnd() * 0.3, rnd() < 0.5 ? 'lobi' : 'cuscino', CUP_SCURE); return 0.9; }
-        if (r < 0.7) { mensole(x - n[0] * 0.05, y, z - n[2] * 0.05, [n[0], 0, n[2]], 0.4 + rnd() * 0.2, 1 + (rnd() < 0.5 ? 1 : 0), TAV_SCURE); return 0.9; }
-        if (r < 0.84 || n[1] < 0.2) { ventaglioFianco(p, n, 1.0 + rnd() * 0.5, VENT_SCURI); return 0.9; }
-        anem(x + n[0] * 0.06, y, z + n[2] * 0.06, 0.6 + rnd() * 0.25, Math.floor(rnd() * 3), ANEM_SCURI); return 0.9;
+        if (r < 0.5) { colonia(p, n, 0.36 + rnd() * 0.28, rnd() < 0.5 ? 'lobi' : 'cuscino', CUP_SCURE, n[1] < 0.2 ? 1.5 : 1.3, 0.3); return 0.75; }
+        if (r < 0.8) { ventaglioFianco(p, n, 1.0 + rnd() * 0.5, VENT_SCURI); return 0.8; }
+        anem(x + n[0] * 0.06, y, z + n[2] * 0.06, 0.6 + rnd() * 0.25, Math.floor(rnd() * 3), ANEM_SCURI); return 0.75;
       },
-      medi: 2, lati: 4,
+      medi: 2, lati: 11, piedi: true,
     },
+    // il sasso di passaggio è piccolo: le cose stanno più strette (passo e ingombro della cima più corti)
     t: {
-      grande: ({ p: [x, y, z], n }) => {
+      grande: ({ p, n }) => { const tp = rnd() < 0.5 ? 'lobi' : 'cervello'; coloniaSopra(p, n, 0.42 + rnd() * 0.1, tp, CUPOLE[tp]); return 0; },
+      medio: ({ p: [x, y, z] }) => { anem(x, y - 0.02, z, 0.5 + rnd() * 0.15); return 0.5; },
+      lato: ({ p, n }) => {
         const r = rnd();
-        if (r < 0.4) anem(x, y, z, 0.55 + rnd() * 0.2);
-        else if (r < 0.7) colonia([x, y, z], n, 0.32 + rnd() * 0.1, 'cervello');
-        else fruste(x, y, z, 0.8 + rnd() * 0.3);
-        return 0;
+        if (r < 0.62) colonia(p, n, 0.22 + rnd() * 0.1, r < 0.3 ? 'cuscino' : 'lobi', undefined, 1.5, 0.3);
+        else anem(p[0] + n[0] * 0.06, p[1], p[2] + n[2] * 0.06, 0.42 + rnd() * 0.15);
+        return 0.5;
       },
-      medio: ({ p, n }) => { colonia(p, n, 0.24 + rnd() * 0.08, rnd() < 0.5 ? 'lobi' : 'cuscino'); return 0.8; },
-      lato: ({ p, n }) => { if (rnd() < 0.5) colonia(p, n, 0.26 + rnd() * 0.1, 'cuscino'); else mensola(p[0] - n[0] * 0.05, p[1], p[2] - n[2] * 0.05, [n[0], 0, n[2]], 0.28 + rnd() * 0.12); return 0.7; },
-      medi: 1, lati: 2,
+      medi: 1, lati: 4, piedi: false, passo: 0.6, cima: 0.6, fianco: 0.45,
     },
   };
   {
@@ -3388,9 +3444,13 @@ function costruisciAbisso(R) {
       gruppi.push([-(x + rnd() * 0.6), z - rnd() * 0.5, tipo, pezzi, 0.9 + rnd() * 0.14]);
     }
     for (const [x, z, tipo, pezzi, scala] of gruppi) {
-      const lato = Math.sign(x), geos = [];
+      const lato = Math.sign(x), geos = [], C = COLONIE[tipo], usati = [], cupole = [], cime = [];
+      const fR = tipo === 'p' ? [0.92, 0.98, 0.92] : tipo === 'c' ? [0.95, 0.9, 0.95] : [1, 1, 1];
+      let testa = null;
       pezzi.forEach(([sx, sy, sz, dx = 0, dz = 0, sch = 1, incl = 0], k) => {
-        const px = x + dx * lato, pz = z + dz, S = [sx * scala, sy * scala, sz * scala];
+        const px = x + dx * lato, pz = z + dz;
+        if (k > 0 && tipo !== 't') { testa = [px, pz, 0.31 * (sx + sz) * scala]; return; }
+        const S = [sx * scala * fR[0], sy * scala * fR[1], sz * scala * fR[2]];
         let py;
         if (k === 0) py = quotaFondo(px, pz) - 0.1 * S[1];
         else {
@@ -3402,7 +3462,7 @@ function costruisciAbisso(R) {
         const dett = Math.max(S[0], S[1]) > 3.6 ? 3 : 2;
         geos.push(massoBarriera(1000 + nPezzi++ * 37, dett, S, [px, py, pz], rnd() * PI * 2, sch, incl * lato, Math.min(0.16, 0.035 * Math.max(S[0], S[1]))));
       });
-      // dove i coralli si possono posare: sulla roccia vera, non dentro un altro masso né sotto
+      // dove i coralli si possono posare: sulla roccia vera, non dentro un altro masso né sotto, né dentro una testa
       const centri = geos.map((g) => { g.computeBoundingBox(); return g.boundingBox.getCenter(new THREE.Vector3()); });
       const dentroAltro = (p, k) => geos.some((g, j) => {
         if (j === k) return false;
@@ -3423,48 +3483,137 @@ function costruisciAbisso(R) {
         for (let i = 0; i < P.count; i++) if (P.getY(i) > p[1] + 0.05 && Math.hypot(P.getX(i) - p[0], P.getZ(i) - p[2]) < 0.5) return true;
         return false;
       });
-      const sopra = [], fianchi = [];
+      const dentroCupola = (p, salta = null) => cupole.some((c) => c !== salta && Math.hypot(p[0] - c.c[0], p[1] - c.c[1], p[2] - c.c[2]) < c.s * 0.95);
+      const nuovaCupola = (cima, s, tp, regge) => {
+        const c = { c: [cima[0], cima[1] - 0.5 * s, cima[2]], s };
+        cupole.push(c);
+        if (regge && tp !== 'cuscino') cime.push({ p: cima, n: [0, 1, 0], k: -1, cupola: c });
+        return c;
+      };
+      // la roccia in pianta: centro, raggio medio e la direzione della camera di base
+      const bb = geos[0].boundingBox, rr = 0.25 * (bb.max.x - bb.min.x + bb.max.z - bb.min.z);
+      const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, aCam = Math.atan2(-cx, 14 - cz);
+      // la testa grande in cima alla roccia (nelle pareti, al posto del secondo masso)
+      if (testa) {
+        const [px, pz, s0] = testa;
+        let py = -Infinity;
+        for (const r of [0.35 * s0, 0.7 * s0]) if (!Number.isFinite(py)) for (const g of geos) py = Math.max(py, cimaDi(g, px, pz, r));
+        const p = [px, py, pz], s = Number.isFinite(py) ? reggeSu(geos, p, s0) : 0;
+        if (s > 0.42) {
+          const tp = tipo === 'c' ? 'lobi' : rnd() < 0.55 ? 'cervello' : 'lobi';
+          nuovaCupola(colonia(p, [0, 1, 0], s, tp, tipo === 'c' ? CUP_SCURE : CUPOLE[tp], 1.2, 0.3), s, tp, true);
+        }
+      }
+      // ai piedi, verso la camera (sulla sabbia, addosso alla roccia): soprattutto teste di corallo di misure diverse,
+      // ogni tanto un ciuffo di vasi, un ramificato o una tavola bassa
+      if (C.piedi) {
+        const nPiedi = rr > 1.05 ? 3 : 2;
+        for (let i = 0; i < nPiedi; i++) {
+          const a = aCam + (nPiedi === 3 ? (i - 1) * 0.95 : (i - 0.5) * 1.15) + (rnd() - 0.5) * 0.35;
+          const s = rr * (0.42 + rnd() * 0.4) * (tipo === 'c' ? 0.9 : 1), d = rr * (0.8 + rnd() * 0.18);
+          const px = cx + Math.sin(a) * d, pz = cz + Math.cos(a) * d, py = quotaFondo(px, pz);
+          if (Math.abs(px) - s < 13.8 && pz + s > -7.6) continue;   // il volo del K.O.
+          const r = tipo === 'c' ? 0 : rnd();
+          if (r < 0.62) {
+            const tp = tipo === 'c' ? (rnd() < 0.5 ? 'lobi' : 'cuscino') : scegli(['cervello', 'lobi', 'lobi', 'cuscino', 'cervello']);
+            nuovaCupola(colonia([px, py, pz], [Math.sin(a), 0, Math.cos(a)], s, tp, tipo === 'c' ? CUP_SCURE : CUPOLE[tp], 2.2, 0.22), s, tp, false);
+          } else {
+            if (r < 0.76) vasi(px, py, pz, 0.75 + rnd() * 0.3, 3);
+            else if (r < 0.88) ramificato(px, py, pz, 0.8 + rnd() * 0.3);
+            else tavola(px, py, pz, 0.55 + rnd() * 0.25, 2);
+            cupole.push({ c: [px, py + 0.4, pz], s: 0.7 });
+          }
+          ingombri.push([px, pz, s]);
+          ombre.push([px, pz, s * 1.05, 0.45]);
+        }
+      }
+      const sopra = [...cime], fianchi = [];
+      rocceQui = geos;
       geos.forEach((g, k) => {
         const a = appoggi(g);
         for (const s of a.sopra) sopra.push({ ...s, k });
         for (const s of a.lati) fianchi.push({ ...s, k });
       });
       sopra.sort((a, b) => b.p[1] - a.p[1]);
-      const C = COLONIE[tipo], usati = [];
-      // la colonia grande sulla cima più alta, poi le medie
+      // la cosa grande sulla cima più alta, poi le medie
       for (const a of sopra) {
         if (usati.length >= 1 + C.medi) break;
-        if (!lontanoDa(a.p, usati, usati.length ? 1.4 : 0) || dentroAltro(a.p, a.k) || coperto(a.p, a.k)) continue;
+        if (!lontanoDa(a.p, usati, usati.length ? C.passo ?? 1.3 : 0) || coperto(a.p, a.k) || dentroCupola(a.p, a.cupola)) continue;
+        if (!a.cupola && dentroAltro(a.p, a.k)) continue;
         if (!usati.length) {
           const r = C.grande(a);
           if (r > 0) teste.push([a.p[0], a.p[1] + r * 0.5, a.p[2], r + 0.6]);
-          usati.push([a.p, 1.6]);
+          usati.push([a.p, C.cima ?? 1.6]);
         } else usati.push([a.p, C.medio(a)]);
       }
-      // i fianchi verso la camera
+      // i fianchi verso la camera (sulle rocce più alte più colonie)
+      const nLati = C.lati + Math.round(Math.max(0, bb.max.y - quotaFondo(cx, cz) - 2.6) * 2);
       let messi = 0, bolla = tipo !== 'p';
       for (const a of pesca(fianchi)) {
-        if (messi >= C.lati) break;
+        if (messi >= nLati) break;
         const suolo = quotaFondo(a.p[0], a.p[2]);
-        if (a.p[1] < suolo + 0.45 || verso(a) < 0.35 || !lontanoDa(a.p, usati, 0.85) || dentroAltro(a.p, a.k)) continue;
+        if (a.p[1] < suolo + 0.45 || verso(a) < 0.25 || !lontanoDa(a.p, usati, C.fianco ?? (tipo === 'c' ? 0.7 : 0.8)) || dentroCupola(a.p) || dentroAltro(a.p, a.k)) continue;
         usati.push([a.p, C.lato(a)]);
         messi++;
-        if (!bolla && a.p[1] < suolo + 1.4) { fessure.push([a.p[0] + a.n[0] * 0.2, a.p[1], a.p[2] + a.n[2] * 0.2, 1]); bolla = true; }
+        if (!bolla && a.p[1] < suolo + 1.6) { fessure.push([a.p[0] + a.n[0] * 0.2, a.p[1], a.p[2] + a.n[2] * 0.2, 1]); bolla = true; }
+      }
+      // la cornice si vede da vicino dalle camere ai lati: nei buchi che restano, ventagli scuri, cuscini e anemoni
+      if (tipo === 'c') {
+        let altri = 0;
+        for (const a of fianchi) {
+          if (altri >= 4) break;
+          const suolo = quotaFondo(a.p[0], a.p[2]);
+          if (a.p[1] < suolo + 0.4 || verso(a) < 0.2 || dentroCupola(a.p) || dentroAltro(a.p, a.k)) continue;
+          if (!usati.every(([q, r]) => Math.hypot(a.p[0] - q[0], a.p[1] - q[1], a.p[2] - q[2]) >= Math.max(0.55, r * 0.62))) continue;
+          const r = rnd(), [px, py, pz] = a.p;
+          if (r < 0.55) ventaglioFianco(a.p, a.n, 0.7 + rnd() * 0.4, VENT_SCURI);
+          else if (r < 0.85) colonia(a.p, a.n, 0.26 + rnd() * 0.08, 'cuscino', CUP_SCURE, 1.5, 0.3);
+          else anem(px + a.n[0] * 0.06, py, pz + a.n[2] * 0.06, 0.5, Math.floor(rnd() * 3), ANEM_SCURI);
+          usati.push([a.p, 0.55]);
+          altri++;
+        }
+        // e sulle facce larghe che restano nude (i fianchi e le facce in pendenza, che dall'alto si vedono di più; sono
+        // fatte di pochi vertici, quindi qui i punti si prendono sparsi sulle facce) ancora ventagli scuri e cuscini, con un
+        // generatore suo (così il resto della barriera resta com'è)
+        const salva = rnd;
+        rnd = casuale(9100 + Math.round(x * 10));
+        altri = 0;
+        for (const a of puntiFacce(geos[0], 260)) {
+          if (altri >= 9) break;
+          const suolo = quotaFondo(a.p[0], a.p[2]);
+          if (a.n[1] < -0.25 || a.n[1] > 0.92 || a.p[1] < suolo + 0.5 || verso(a) < 0.3 || dentroCupola(a.p)) continue;
+          if (Math.abs(a.p[0]) < 13.8 && a.p[2] > -7.6) continue;   // il volo del K.O.
+          if (!usati.every(([q, r]) => Math.hypot(a.p[0] - q[0], a.p[1] - q[1], a.p[2] - q[2]) >= Math.max(0.6, r * 0.7))) continue;
+          const pend = a.n[1] > 0.5, r = rnd();
+          if (r < (pend ? 0.5 : 0.7)) ventaglioFianco(a.p, a.n, 0.8 + rnd() * 0.5, VENT_SCURI);
+          else colonia(a.p, a.n, 0.24 + rnd() * 0.1, pend && r > 0.8 ? 'lobi' : 'cuscino', CUP_SCURE, pend ? 1.2 : 1.5, 0.3);
+          usati.push([a.p, 0.6]);
+          altri++;
+        }
+        rnd = salva;
       }
       const base = tipo === 'c' ? SCURA : tipo === 't' ? GRIGIA : ROCCIA;
       let r0 = 0;
       for (const g of geos) {
         g.computeBoundingSphere();
         r0 = Math.max(r0, Math.hypot(g.boundingSphere.center.x - x, g.boundingSphere.center.z - z) + g.boundingSphere.radius * 0.7);
-        roccia(g, base, tipo === 'c' ? 1 : 0);
+        roccia(g, base, tipo === 'c' ? 0.7 : 0);
       }
       ombre.push([x, z, r0 * 0.85, 0.5]);
       ingombri.push([x, z, r0]);
-      // le alghe ai piedi
+      // le alghe ai piedi (del sasso di passaggio, dalla parte della camera: un ciuffo basso e un cuscinetto)
       if (tipo !== 't') for (let k = 0; k < 2; k++) {
         const a = rnd() * PI * 2, d = r0 * (1.0 + rnd() * 0.25), ax = x + Math.cos(a) * d, az = z + Math.sin(a) * d;
         if (az > -7.4 && Math.abs(ax) < 12.5) continue;
         alghe(ax, az, 0.7 + rnd() * 0.5);
+      }
+      else for (let k = 0; k < 2; k++) {
+        const a = aCam + (k - 0.5) * 1.3 + (rnd() - 0.5) * 0.4, d = r0 * (0.9 + rnd() * 0.15);
+        const ax = cx + Math.sin(a) * d, az = cz + Math.cos(a) * d;
+        if (az > -7.4 && Math.abs(ax) < 12.5) continue;
+        if (k === 0) alghe(ax, az, 0.4 + rnd() * 0.15);
+        else colonia([ax, quotaFondo(ax, az), az], [Math.sin(a), 0, Math.cos(a)], 0.2 + rnd() * 0.06, 'cuscino', CUSCINI, 2.2, 0.22);
+        ingombri.push([ax, az, 0.3]);
       }
     }
   }
@@ -3480,7 +3629,7 @@ function costruisciAbisso(R) {
       if (ax > 1.0) {
         const s = 0.5 + rnd() * (0.4 + 1.5 * ss(4, 15, ax));
         const z = zBordo(x) + 0.5 + rnd() * 0.9, y0 = quotaFondo(x, z);
-        const g = massoBarriera(3000 + k * 7, s > 1.5 ? 3 : 2, [s, s * (0.5 + rnd() * 0.35), s * (0.75 + rnd() * 0.3)], [x, y0 - 0.12 * s, z], rnd() * PI * 2, 1, (rnd() - 0.5) * 0.3, 0.035 * s);
+        const g = massoBarriera(3000 + k * 7, s > 0.85 ? 2 : 1, [s, s * (0.5 + rnd() * 0.35), s * (0.75 + rnd() * 0.3)], [x, y0 - 0.12 * s, z], rnd() * PI * 2, 1, (rnd() - 0.5) * 0.3, 0.035 * s);
         const cima = piuAlto(g);
         roccia(g, GRIGIA, 0.25);
         ombre.push([x, z, s * 0.9, 0.4]);
@@ -3489,10 +3638,10 @@ function costruisciAbisso(R) {
         if (r < 0.26) tavola(cima[0], cima[1] - 0.05, cima[2], (0.45 + s * 0.35) * piccolo, rnd() < 0.3 ? 2 : 1);
         else if (r < 0.52) ventaglio(cima[0], cima[1] - 0.05, cima[2], (0.9 + s * 0.7) * piccolo, scegli(VENTAGLI), versoCamera(cima[0], cima[2]));
         else if (r < 0.66) ramificato(cima[0], cima[1], cima[2], (0.5 + s * 0.3) * piccolo);
-        else if (r < 0.86) colonia(cima, [0, 1, 0], (0.26 + s * 0.18) * piccolo, rnd() < 0.5 ? 'cervello' : 'lobi');
+        else if (r < 0.86) { const tp = rnd() < 0.5 ? 'cervello' : 'lobi'; rocceQui = [g]; coloniaSopra(cima, [0, 1, 0], (0.26 + s * 0.18) * piccolo, tp, CUPOLE[tp]); }
         k++;
       }
-      x += 1.5 + rnd() * 1.7;
+      x += 1.9 + rnd() * 1.8;
     }
     for (const x of [-21.5, -16.8, -12.6, -8.9, -5.3, -2.4, 1.1, 3.9, 7.2, 10.6, 14.4, 18.8, 23.2]) {
       const z = zBordo(x) + 0.12, y = quotaFondo(x, z + 0.3), ax = Math.abs(x), r = rnd();
@@ -3509,7 +3658,7 @@ function costruisciAbisso(R) {
     while (y < cima - 0.4 * s && k < 6) {
       const sk = s * (1 - k * 0.12), h = sk * (1.1 + rnd() * 0.4);
       const px = x + (rnd() - 0.5) * 0.4 * s, pz = z + (rnd() - 0.5) * 0.4 * s;
-      g = massoBarriera(6000 + Math.round(x * 31) + k * 13, 2, [sk, h, sk * 0.9], [px, y + h * 0.3, pz], rnd() * PI * 2, 1, (rnd() - 0.5) * 0.25, 0.05 * sk);
+      g = massoBarriera(6000 + Math.round(x * 31) + k * 13, 1, [sk, h, sk * 0.9], [px, y + h * 0.3, pz], rnd() * PI * 2, 1, (rnd() - 0.5) * 0.25, 0.05 * sk);
       y = piuAlto(g)[1] - 0.12 * h;
       roccia(g, ROCCIA, 0.55);
       k++;
@@ -3521,48 +3670,93 @@ function costruisciAbisso(R) {
   }
 
   // =============================================================================================
-  // Davanti, negli angoli in basso dell'inquadratura di base (z 3,6-6, fuori dalla zona di lotta): cenge di roccia scura
-  // quasi sepolte nella sabbia, con qualche colonia piccola e scura (niente più alto di 60 cm: non coprono i piedi dei
-  // lottatori da nessuna camera di gioco).
+  // Davanti, negli angoli in basso dell'inquadratura di base (z 4,4-6,6, fuori dalla zona di lotta): macchie di
+  // barriera basse attorno a un sasso piatto, colonie scure e sature (lobi, cuscini, un cervello) strette l'una
+  // all'altra, anemoni, un ventaglietto e alghe; niente più alto di 60 cm (non coprono i piedi dei lottatori da nessuna
+  // camera di gioco).
   // =============================================================================================
-  for (const [x, z, s, ry] of [[6.5, 4.9, 1.6, 0.4], [8.6, 4.0, 1.3, 1.2], [10.8, 4.7, 1.4, 2.0], [-6.7, 4.6, 1.5, 2.6], [-8.8, 5.2, 1.6, 0.9], [-11.0, 3.9, 1.2, 1.7]]) {
-    const y0 = quotaFondo(x, z);
-    const g = massoBarriera(4000 + Math.round(x * 10), 2, [s, 0.5, s * 0.72], [x, y0 - 0.06, z], ry, 0.6, 0, 0.03);
-    const p = piuAlto(g);
-    roccia(g, SCURA, 1);
-    ombre.push([x, z, s * 0.8, 0.35]);
-    ingombri.push([x, z, s * 0.8]);
-    const a = appoggi(g).sopra.filter((v) => Math.hypot(v.p[0] - p[0], v.p[2] - p[2]) > 0.45);
-    colonia(p, [0, 1, 0], 0.24 + rnd() * 0.05, rnd() < 0.5 ? 'lobi' : 'cervello', CUP_SCURE);
-    if (a.length) {
-      const q = a[Math.floor(rnd() * a.length)];
-      if (rnd() < 0.5) anem(q.p[0], q.p[1] - 0.02, q.p[2], 0.36 + rnd() * 0.06, Math.floor(rnd() * 3), ANEM_SCURI);
-      else ventaglio(q.p[0], q.p[1] - 0.04, q.p[2], 0.42, scegli(VENT_SCURI), versoCamera(q.p[0], q.p[2]));
+  for (const [x, z, s] of [[5.4, 5.5, 1.0], [8.3, 4.6, 0.8], [-5.6, 5.4, 1.0], [-8.5, 4.8, 0.85]]) {
+    const sg = Math.sign(x);
+    const g = massoBarriera(4000 + Math.round(x * 10), 2, [1.0 * s, 0.32, 0.72 * s], [x + sg * 0.3 * s, quotaFondo(x, z) - 0.05, z], rnd() * PI, 0.6, 0, 0.03);
+    roccia(g, ROCCIA, 0.6);
+    ombre.push([x, z, 1.25 * s, 0.4]);
+    ingombri.push([x, z, 1.2 * s]);
+    // le macchie dentro l'inquadratura fitte (undici cose strette), quelle più in fuori più rade; a turno: lobi scuri,
+    // un ramificato basso e fitto, un cervello caldo, cuscini, anemoni, le dita (colonne), un ventaglietto
+    const SEQ = ['lobi', 'rami', 'cervello', 'anem', 'cuscino', 'rami', 'lobi', 'colonne', 'anem', 'cuscino', 'ventaglio'];
+    const fitta = Math.abs(x) < 7, quante = fitta ? 11 : 6, passo = fitta ? 0.34 : 0.44;
+    const posti = [], quota = (px, pz) => Math.max(quotaFondo(px, pz), cimaDi(g, px, pz, 0.12) - 0.02);
+    for (let k = 0; k < 160 && posti.length < quante; k++) {
+      const a = rnd() * PI * 2, d = Math.sqrt(rnd()) * 1.2 * s, px = x - sg * 0.12 * s + Math.cos(a) * d, pz = z + Math.sin(a) * d * 0.72;
+      if (posti.some((q) => Math.hypot(q[0] - px, q[2] - pz) < passo)) continue;
+      const y = quota(px, pz), sulSasso = y > quotaFondo(px, pz) + 0.1, cosa = SEQ[posti.length], k2 = sulSasso ? 0.75 : 1;
+      if (cosa === 'lobi' || cosa === 'cuscino') colonia([px, y, pz], [0, 1, 0], (0.24 + rnd() * 0.08) * k2, cosa, CUP_SCURE, 1.2, 0.3, true);
+      else if (cosa === 'cervello') colonia([px, y, pz], [0, 1, 0], 0.26 * k2, 'cervello', CERVELLI, 1.2, 0.3, true);
+      else if (cosa === 'rami') ramificato(px, y, pz, 0.36 * k2, false, RAMI_SCURI);
+      else if (cosa === 'colonne') colonne(px, y, pz, 0.3 * k2);
+      else if (cosa === 'anem') anem(px, y - 0.02, pz, 0.32 + rnd() * 0.06, Math.floor(rnd() * 3), ANEM_SCURI);
+      else if (!sulSasso) ventaglio(px, y - 0.04, pz, 0.45, scegli(VENT_SCURI), versoCamera(px, pz));
+      posti.push([px, y, pz]);
     }
-    alghe(x + (rnd() - 0.5) * s, z + s * 0.55, 0.32);
+    alghe(x + (rnd() - 0.5) * s, z + s * 0.75, 0.3);
+    alghe(x - sg * s * 1.25, z + (rnd() - 0.5) * s * 0.5, 0.26);
   }
 
   // =============================================================================================
-  // Sulla sabbia: ai lati ciuffi d'alghe bassi, sassi, conchiglie grandi e coralli piccoli (il centro, dove si lotta,
-  // resta tranquillo); più indietro, davanti all'arco e ai piedi delle pareti, sassi e coralli un poco più grandi.
+  // Sulla sabbia: ai lati le praterie (ciuffi bassi veri sulle chiazze d'alghe che dipinge il fondo), mucchietti di
+  // sassi, conchiglie e coralli piccoli (il centro, dove si lotta, resta tranquillo); più indietro, davanti all'arco e ai
+  // piedi delle pareti, sassi e coralli un poco più grandi.
   // =============================================================================================
   {
     const libero = (x, z, r) => !ingombri.some(([a, b, q]) => (x - a) ** 2 + (z - b) ** 2 < (q + r) ** 2);
     const sasso = (x, z, s) => {
       const g = massoBarriera(5000 + Math.round(x * 13 + z * 7), 1, [s, s * (0.45 + rnd() * 0.3), s * (0.7 + rnd() * 0.3)], [x, quotaFondo(x, z) - 0.08 * s, z], rnd() * PI * 2, 1, 0, 0.02);
-      roccia(g, rnd() < 0.5 ? GRIGIA : ROCCIA, 0.2);
+      roccia(g, rnd() < 0.6 ? SASSO : GRIGIA, 0);
       ombre.push([x, z, s * 0.8, 0.3]);
     };
+    // le chiazze d'alghe del fondo, con la stessa maschera dello shader (il rumore è la stessa texture, letta qui)
+    const RT = texturaRumore().image.data;
+    const rumoreT = (u, v, ch) => {
+      const X = u * 128 - 0.5, Y = v * 128 - 0.5, i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j;
+      const at = (a, b) => RT[((b & 127) * 128 + (a & 127)) * 4 + ch] / 255;
+      return (at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fy;
+    };
+    const prateria = (x, z) => {
+      const ax = Math.abs(x), zb = zBordo(x);
+      const zolle = Math.max(Math.max(ss(7.0, 9.5, ax), ss(2.6, 4.6, z) * ss(4, 6.5, ax)), ss(-9, -14, z) * 0.8) * (1 - ss(zb + 3, zb + 0.8, z));
+      const u = x * 0.056 + 0.31, v = z * 0.056 + 0.31, q = rumoreT(u, v, 2) * 0.62 + rumoreT(u, v, 1) * 0.38;
+      return ss(0.56, 0.6, q + zolle * 0.05 - 0.04) * zolle;
+    };
+    // prima i posti buoni (dentro le chiazze, fitti), poi un ciuffo ogni tanto: al massimo 170
+    const prato = [];
+    for (let zz = -18.5; zz < 6.4; zz += 0.6) for (let xx = 7.6; xx < 19; xx += 0.6) for (const sg of [-1, 1]) {
+      const x = sg * (xx + (rnd() - 0.5) * 0.45), z = zz + (rnd() - 0.5) * 0.45;
+      if (Math.abs(x) < 8.5 && Math.abs(z) < 4) continue;
+      const m = prateria(x, z);
+      if (m > 0.5) prato.push([x, z, m]);
+    }
+    let fatti = 0;
+    for (const [x, z, m] of pesca(prato)) {
+      if (fatti >= 170) break;
+      if (rnd() > 0.4 + 0.6 * m || !libero(x, z, 0.2)) continue;
+      alghe(x, z, 0.16 + rnd() * 0.14 + (z < -8 ? 0.12 : 0));
+      ingombri.push([x, z, 0.2]);
+      fatti++;
+    }
     // davanti e lungo il volo del K.O.: solo cose basse (fino a 35-45 cm), mai dove si lotta
-    for (let k = 0, fatti = 0; k < 400 && fatti < 28; k++) {
-      const lato = rnd() < 0.5 ? -1 : 1, x = lato * (8 + rnd() * 9), z = -7.3 + rnd() * 13.5;
+    for (let k = 0, fatti = 0; k < 500 && fatti < 30; k++) {
+      const lato = rnd() < 0.5 ? -1 : 1, x = lato * (8 + rnd() ** 1.6 * 9), z = -7.3 + rnd() * 13.5;
       if ((Math.abs(z) < 1.8 && Math.abs(x) < 12) || !libero(x, z, 0.45)) continue;
       const y = quotaFondo(x, z), r = rnd();
-      if (r < 0.46) alghe(x, z, 0.3 + rnd() * 0.15);
-      else if (r < 0.72) sasso(x, z, 0.18 + rnd() * 0.22);
-      else if (r < 0.84) colonia([x, y, z], [0, 1, 0], 0.13 + rnd() * 0.06, rnd() < 0.5 ? 'cervello' : 'cuscino');
-      else if (r < 0.93) anem(x, y, z, 0.35 + rnd() * 0.1);
-      else colonne(x, y, z, 0.3 + rnd() * 0.08);
+      if (r < 0.3) {
+        // un mucchietto di sassi
+        const n = 2 + Math.floor(rnd() * 3);
+        for (let i = 0; i < n; i++) sasso(x + (rnd() - 0.5) * 0.7, z + (rnd() - 0.5) * 0.5, (i ? 0.12 : 0.22) + rnd() * 0.16);
+      } else if (r < 0.52) alghe(x, z, 0.3 + rnd() * 0.15);
+      else if (r < 0.7) colonia([x, y, z], [0, 1, 0], 0.13 + rnd() * 0.07, rnd() < 0.5 ? 'cervello' : 'cuscino');
+      else if (r < 0.84) anem(x, y, z, 0.35 + rnd() * 0.1);
+      else if (r < 0.93) colonne(x, y, z, 0.3 + rnd() * 0.08);
+      else vasi(x, y, z, 0.3 + rnd() * 0.08, 1 + Math.floor(rnd() * 2));
       ingombri.push([x, z, 0.4]);
       fatti++;
     }
@@ -3662,16 +3856,17 @@ function costruisciAbisso(R) {
           float zb = zBordo(xz.x);
           // chiazze d'alghe basse ai lati, negli angoli davanti e davanti all'arco (dove si lotta niente): piccole, dal
           // bordo sfrangiato, a ciuffetti (la grana della sabbia fa i fili), verdi, qualcuna rossiccia
-          float zolle = max(max(smoothstep(7.5, 11.0, ax), smoothstep(2.6, 4.6, xz.y) * smoothstep(4.0, 6.5, ax)), smoothstep(-9.0, -14.0, xz.y) * 0.8)
+          float zolle = max(max(smoothstep(7.0, 9.5, ax), smoothstep(2.6, 4.6, xz.y) * smoothstep(4.0, 6.5, ax)), smoothstep(-9.0, -14.0, xz.y) * 0.8)
             * (1.0 - smoothstep(zb + 3.0, zb + 0.8, xz.y));
           if (zolle > 0.01 && dist < 60.0) {
             float q = nP.b * 0.62 + nP.g * 0.38 + (gr - 0.5) * 0.22;
             float m = smoothstep(0.56, 0.6, q + zolle * 0.05 - 0.04) * zolle;
-            float fil = smoothstep(0.25, 0.85, gr);
-            vec3 alga = mix(${lin('#4c5e24')}, ${lin('#98ac48')}, fil);
+            // (la grana sta quasi tutta tra 0,24 e 0,49: i fili chiari e il verde scuro in mezzo, mezzo e mezzo)
+            float fil = smoothstep(0.26, 0.48, gr);
+            vec3 alga = mix(${lin('#3e5a26')}, ${lin('#a4bf55')}, fil);
             alga = mix(alga, ${lin('#7a3c2c')} * (0.8 + 0.4 * fil), smoothstep(0.58, 0.64, nG.b) * 0.8);
-            alga *= 0.85 + 0.3 * smoothstep(0.6, 0.66, q);
-            sab = mix(sab, alga, m * (0.55 + 0.4 * fil));
+            alga *= 0.8 + 0.35 * smoothstep(0.6, 0.68, q);
+            sab = mix(sab, alga, m * (0.74 + 0.26 * fil));
           }
           // conchiglie, sassolini e pezzetti di corallo bianco (rari al centro, più fitti ai lati)
           if (dist < 30.0) {
@@ -3680,7 +3875,8 @@ function costruisciAbisso(R) {
             float h = h21(cel);
             if (h > mix(0.92, 0.72, fuori)) {
               vec2 o = vec2(h21(cel + 1.7), h21(cel + 5.3)) - 0.5;
-              vec2 q = (fract(g) - 0.5 - o * 0.6) * 0.85;
+              // ai lati le conchiglie e i sassolini più grandi
+              vec2 q = (fract(g) - 0.5 - o * 0.6) * 0.85 / mix(1.0, 1.7, fuori);
               float an = h21(cel + 9.1) * 6.2832;
               q = mat2(cos(an), sin(an), -sin(an), cos(an)) * q;
               float k = h21(cel + 3.3);
@@ -3797,7 +3993,7 @@ function costruisciAbisso(R) {
             // il tappeto d'alghe sulle facce in alto
             float sopra = smoothstep(0.5, 0.92, n.y + (t.r - 0.5) * 0.5) * (1.0 - scura * 0.6);
             c = mix(c, mix(${lin('#4a5a2a')}, ${lin('#7d8c3c')}, t.r) * (0.7 + 0.3 * t.g), sopra * 0.55);
-            c *= mix(luce + uColA * caust * 1.3, (luce + uColA * caust * 0.5) * 0.7, scura);
+            c *= mix(luce + uColA * caust * 1.3, (luce + uColA * caust * 0.5) * 0.82, scura);
             float gg = dot(c, vec3(0.3, 0.55, 0.15));
             c = max(mix(vec3(gg), c, 1.0 + 0.4 * scura), 0.0);
             // controluce solo sui fianchi dalla parte del sole
@@ -3838,7 +4034,7 @@ function costruisciAbisso(R) {
             c *= 0.82 + 0.32 * smoothstep(0.35, 0.7, rumT(vMondo.xy * 9.0 + vMondo.z * 5.0));
           } else if (vT.x < 1.5) {
             float q = fbmT(L.xz * 0.9 + L.y * 0.6) * 10.0 + fbmT2(L.xy * 0.7 + L.z * 0.3) * 4.0;
-            c *= mix(0.38, 1.12, smoothstep(0.12, 0.7, abs(sin(q * 3.14159))));
+            c *= mix(0.55, 1.1, smoothstep(0.1, 0.75, abs(sin(q * 3.14159))));
           } else if (vT.x < 2.5) {
             float a = atan(L.z, L.x), r = length(L.xz);
             c *= (0.84 + 0.2 * (0.5 + 0.5 * sin(a * 70.0 + r * 4.0))) * (0.9 + 0.12 * sin(r * 40.0));

@@ -680,7 +680,7 @@ function creaParticelle(R, o) {
   };
   const mat = R(new THREE.ShaderMaterial({
     uniforms: uni,
-    defines: { FORMA: o.forma ?? 0 },
+    defines: o.rari ? { FORMA: o.forma ?? 0, RARI: 1 } : { FORMA: o.forma ?? 0 },
     vertexShader: /* glsl */`
       attribute vec4 aSeme;
       uniform float uTempo, uOpacita, uGiro, uForzaV;
@@ -731,6 +731,16 @@ function creaParticelle(R, o) {
           #endif
         #else
           vLuce = 1.0;
+        #endif
+        #ifdef RARI
+          // i petali vicini all'obiettivo (grandi e sfocati) sono pochi (uno su otto) e mai sopra i lottatori: si
+          // tengono solo nella fascia alta e ai lati dello schermo, e sfumano quando ci entrano
+          float grande = s * projectionMatrix[1][1] / max(-mv.z, 0.1);
+          vec4 cp = projectionMatrix * mv;
+          vec2 nd = cp.xy / max(cp.w, 0.1);
+          float fuori = max(smoothstep(0.3, 0.55, nd.y), smoothstep(0.62, 0.85, abs(nd.x)));
+          float tieni = step(fract(aSeme.y * 53.7 + aSeme.x * 7.1), 0.125) * fuori;
+          vAlfa *= mix(1.0, tieni, smoothstep(0.035, 0.06, grande));
         #endif
         mv.xy += v;
         vAlfa *= smoothstep(1.5, 4.0, -mv.z);   // non coprono l'obiettivo
@@ -1943,7 +1953,7 @@ function costruisciCielo(R) {
           vec3 marmo = mix(vec3(0.74, 0.64, 0.55), vec3(0.65, 0.56, 0.47), fract(id * 7.3));
           marmo = mix(marmo, vec3(0.71, 0.56, 0.52), step(0.78, fract(id * 3.1)) * 0.8);
           marmo = mix(marmo, vec3(0.58, 0.54, 0.5), step(0.88, fract(id * 5.7)) * 0.8);
-          marmo *= 0.9 + 0.16 * (N1.b * 0.5 + N2.g * 0.5);
+          marmo *= 0.76 + 0.16 * (N1.b * 0.5 + N2.g * 0.5);                         // medio-chiaro, non bianco
           float av = id * TAU;
           vec2 rv = vec2(cos(av) * p.x + sin(av) * p.y, -sin(av) * p.x + cos(av) * p.y);
           float tv = rv.x * 0.3 + (N1.r - 0.5) * 3.6 + (N3.g - 0.5) * 0.5;
@@ -2227,14 +2237,16 @@ function materialeTronchi(R, o, tempo) {
       uTempo: tempo, uChiave: { value: o.chiave.clone().normalize() }, uSole: { value: o.sole.clone().normalize() },
       uScuro: { value: new THREE.Color(o.scuro) }, uChiaro: { value: new THREE.Color(o.chiaro) }, uBordo: { value: new THREE.Color(o.bordo) },
       uMuschio: { value: new THREE.Color(o.muschio) }, uAcqua: { value: new THREE.Color(o.acqua) }, uLivello: { value: o.livello },
-      tCielo: { value: o.tCielo }, uPronto: o.pronto,
+      uDentro: { value: new THREE.Color(o.dentro ?? o.scuro) }, tCielo: { value: o.tCielo }, uPronto: o.pronto,
     },
     vertexShader: /* glsl */`
       uniform float uTempo, uLivello;
-      varying vec3 vN, vMondo; varying vec2 vUv; varying float vSopra;
+      attribute float aOmbra;
+      varying vec3 vN, vMondo; varying vec2 vUv; varying float vSopra, vOmbra;
       ${GLSL_TEMPO}
       void main() {
         vUv = uv;
+        vOmbra = aOmbra;
         vec4 w = modelMatrix * vec4(position, 1.0);
         vMondo = w.xyz;
         vSopra = w.y - uLivello;
@@ -2248,10 +2260,10 @@ function materialeTronchi(R, o, tempo) {
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uChiave, uSole, uScuro, uChiaro, uBordo, uMuschio, uAcqua;
+      uniform vec3 uChiave, uSole, uScuro, uChiaro, uBordo, uMuschio, uAcqua, uDentro;
       uniform sampler2D tCielo;
       uniform float uPronto, uLivello;
-      varying vec3 vN, vMondo; varying vec2 vUv; varying float vSopra;
+      varying vec3 vN, vMondo; varying vec2 vUv; varying float vSopra, vOmbra;
       ${GLSL_RUMORE}
       void main() {
         vec3 n = normalize(vN);
@@ -2267,9 +2279,11 @@ function materialeTronchi(R, o, tempo) {
         float nl = dot(n, uChiave);
         c *= mix(0.62, 1.18, smoothstep(-0.3, 0.7, nl));
         float muschio = smoothstep(0.45, 0.85, n.y + (rumore(vMondo.xz * 1.9 + vMondo.y) - 0.5) * 0.6);
-        c = mix(c, uMuschio, muschio * 0.7);
+        c = mix(c, uMuschio, muschio * 0.7 * (1.0 - vOmbra));
         float rim = pow(1.0 - max(dot(n, v), 0.0), 3.5) * smoothstep(-0.3, 0.6, dot(n, uSole)) * (1.0 - smoothstep(0.45, 0.9, n.y));
-        c = mix(c, uBordo, clamp(rim * 1.3, 0.0, 1.0) * 0.6);
+        c = mix(c, uBordo, clamp(rim * 1.3, 0.0, 1.0) * 0.6 * (1.0 - vOmbra));
+        // dentro la chioma il legno sta all'ombra dei fiori: più scuro e tinto di malva, così resta dietro ai ciuffi
+        c = mix(c, uDentro, 0.5 * vOmbra) * (1.0 - 0.18 * vOmbra);
         float dist = length(vMondo - cameraPosition);
         vec3 dv = -v;
         if (dist > 25.0) {
@@ -3145,7 +3159,78 @@ function costruisciGiardino(R) {
   }
 
   // ---- Gli alberi: il grande ciliegio a sinistra (tronco storto che si piega sull'acqua), il ciliegio piangente
-  //      sull'isolotto, un ciliegio sulla sponda destra; le chiome sono ciuffi di fiori dell'atlante ----
+  //      sull'isolotto, un ciliegio sulla sponda destra; le chiome sono mazzi di fiori dell'atlante (celle 0-1, a
+  //      lobi) di misure diverse, più scuri sotto, con qualche varco e i ciuffetti sciolti in punta ai rametti ----
+  // I ciliegi prendono i numeri casuali da rc; da rnd si consumano gli stessi numeri di prima (brucia), così le tende
+  // del ciliegio piangente, i cespugli e le farfalle restano quelli di prima.
+  const rc = casuale(7321);
+  const brucia = (n) => { for (let i = 0; i < n; i++) rnd(); };
+  const bruciaChioma = (n) => {
+    for (let i = 0; i < n; i++) {
+      rnd();
+      let l;
+      do { const x = rnd() * 2 - 1, y = rnd() * 2 - 1, z = rnd() * 2 - 1; l = x * x + y * y + z * z; } while (l > 1 || l < 0.25);
+      brucia(4);
+    }
+  };
+  function chiomaFiori(centri, n, o) {
+    // centri: [x, y, z, rx, ry, rz]. Ciuffi soprattutto verso la superficie, tanti piccoli e pochi grandi; in molti
+    // lobi un varco (un cilindro verso chi guarda, spostato verso il bordo del lobo) lascia vedere i rami e il cielo;
+    // la parte decimale della cella scurisce i ciuffi in basso. Normale dal centro generale.
+    const g = o.centro;
+    let y0 = Infinity, y1 = -Infinity;
+    for (const [, cy, , , ry] of centri) { y0 = Math.min(y0, cy - ry); y1 = Math.max(y1, cy + ry); }
+    const varchi = centri.map(([cx, cy, cz, rx, ry, rz]) => {
+      if (rc() > (o.varchi ?? 0.5)) return null;
+      const t = new THREE.Vector3(-cx / rx, (3.5 - cy) / ry, (14 - cz) / rz).normalize();
+      const u = new THREE.Vector3().crossVectors(t, _v.set(0, 1, 0)).normalize();
+      const w = new THREE.Vector3().crossVectors(u, t);
+      const a = rc() * PI * 2, s = 0.38 + rc() * 0.3;
+      return { t, c: u.multiplyScalar(Math.cos(a) * s).addScaledVector(w, Math.sin(a) * s), r: 0.26 + rc() * 0.14 };
+    });
+    for (let fatti = 0, tent = 0; fatti < n && tent < n * 30; tent++) {
+      const li = Math.floor(rc() * centri.length);
+      const [cx, cy, cz, rx, ry, rz] = centri[li];
+      let x, y, z, l;
+      do { x = rc() * 2 - 1; y = rc() * 2 - 1; z = rc() * 2 - 1; l = x * x + y * y + z * z; } while (l > 1 || l < 0.12);
+      const vr = varchi[li];
+      if (vr) {
+        _v.set(x, y, z).sub(vr.c);
+        const lungo = _v.dot(vr.t);
+        if (_v.lengthSq() - lungo * lungo < vr.r * vr.r) continue;
+      }
+      const p = [cx + x * rx, cy + y * ry, cz + z * rz];
+      const rel = (p[1] - y0) / Math.max(y1 - y0, 1e-3);
+      ciuffiRosa.push({
+        p, d: o.d[0] + (o.d[1] - o.d[0]) * Math.pow(rc(), 1.25), n: [p[0] - g[0], (p[1] - g[1]) * 1.3, p[2] - g[2]],
+        cella: Math.floor(rc() * 2) + Math.min(0.45, (o.scuro ?? 0.44) * Math.pow(1 - rel, 1.3)),
+        mov: [0.04, 30 + Math.floor(rc() * 20), rc() * 6], vento: o.vento ?? 0.09,
+      });
+      fatti++;
+    }
+  }
+  // rametti sottili che escono dal fianco basso del lobo (di lato o in giù, mai verso chi guarda: così il legno si
+  // vede contro il fondo e non sopra i fiori) con i ciuffetti sciolti lungo la metà esterna; la punta del legno resta
+  // dentro l'ultimo ciuffetto, che sta un poco più avanti
+  function rametti(lobo, dirs) {
+    const [cx, cy, cz, rx, ry, rz] = lobo;
+    for (const d0 of dirs) {
+      const d = _v.set(...d0).normalize().toArray();
+      const lung = 0.8 + rc() * 0.6;
+      const da = [cx + d[0] * rx * 0.72, cy + d[1] * ry * 0.72, cz + d[2] * rz * 0.72];
+      const a = [cx + d[0] * (rx + lung), cy + d[1] * (ry + lung) - 0.25 * lung, cz + d[2] * (rz + lung)];
+      const mezzo = [(da[0] + a[0]) / 2 + (rc() - 0.5) * 0.25, (da[1] + a[1]) / 2 + 0.1, (da[2] + a[2]) / 2 + (rc() - 0.5) * 0.25];
+      tronchi.push({ punti: [da, mezzo, a], r: (t) => 0.026 * (1 - 0.6 * t) + 0.01, lati: 5, anelli: 8 });
+      const k = 5 + Math.floor(rc() * 3);
+      for (let i = 0; i < k; i++) {
+        const t = i === 0 ? 1 : 0.18 + 0.78 * (i - 1 + rc()) / (k - 1);
+        const q = [0, 1, 2].map((j) => (1 - t) * (1 - t) * da[j] + 2 * (1 - t) * t * mezzo[j] + t * t * a[j]);
+        const p = i === 0 ? [q[0], q[1] + 0.04, q[2] + 0.18] : [q[0] + (rc() - 0.5) * 0.3, q[1] + (rc() - 0.3) * 0.3, q[2] + 0.08 + rc() * 0.2];
+        ciuffiRosa.push({ p, d: i === 0 ? 0.55 + rc() * 0.15 : 0.3 + rc() * 0.28, n: [d[0], d[1] * 1.3 + 0.15, d[2]],
+          cella: Math.floor(rc() * 2) + (d[1] < 0 ? 0.18 : 0.0), mov: [0.02, 30 + Math.floor(rc() * 20), rc() * 6], vento: 0.05 });
+      }
+    }
+  }
   function chioma(centri, n, o) {
     // centri: [x, y, z, rx, ry, rz]; i ciuffi stanno soprattutto verso la superficie; normale dal centro generale
     const g = o.centro;
@@ -3162,9 +3247,19 @@ function costruisciGiardino(R) {
   }
   // grande ciliegio
   tronchi.push({ punti: [[-16.3, -0.4, -11.6], [-16.0, 1.2, -12.0], [-15.2, 2.7, -12.4], [-14.0, 3.9, -12.6], [-12.6, 4.9, -12.6]], r: (t, a) => (0.62 - 0.28 * t) * (1 + 0.5 * Math.exp(-t * 10)) * (1 + 0.07 * Math.sin(a * PI * 8 + t * 9)), lati: 14, anelli: 26 });
-  // rami: dal tronco verso i lobi della chioma, piegati e un po' storti, con i rametti che salgono tra i fiori;
-  // ogni punta finisce dentro un mucchio di ciuffi
-  function ramo(a, b, piega, r0, rametti, lobo) {
+  // la punta di un ramo grosso finisce dentro un ciuffo spostato verso chi guarda (la media delle direzioni delle
+  // camere), e dentro la chioma il ramo porta qualche ciuffetto: dove un varco della chioma lo lascia scoperto si vede
+  // un ramo fiorito che si perde tra i fiori, non un bastone tagliato (niente numeri casuali: il resto non cambia)
+  let punte = 0;
+  const dentroChioma = (p, lobi) => lobi.some(([cx, cy, cz, rx, ry, rz]) => Math.hypot((p[0] - cx) / rx, (p[1] - cy) / ry, (p[2] - cz) / rz) < 0.95);
+  const fioriSulRamo = (b, g, verso, d, avanti) => {
+    const k = punte++;
+    ciuffiRosa.push({ p: [b[0] + verso[0] * avanti, b[1] + verso[1] * avanti, b[2] + verso[2] * avanti], d, n: [b[0] - g[0], (b[1] - g[1]) * 1.3, b[2] - g[2]],
+      cella: (k % 2) + 0.12, mov: [0.04, 30 + (k * 7) % 20, k * 0.9], vento: 0.09 });
+  };
+  // rami: dal tronco verso i lobi della chioma, piegati e un po' storti; entrano nella chioma da sotto e finiscono
+  // nel mezzo del lobo (niente rametti che spuntano tra i fiori)
+  function ramo(a, b, piega, r0, nr) {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), P = new THREE.Vector3(...piega);
     const pts = [];
     for (let i = 0; i <= 6; i++) {
@@ -3174,32 +3269,26 @@ function costruisciGiardino(R) {
       pts.push(q.toArray());
     }
     tronchi.push({ punti: pts, r: (t) => r0 * (1 - 0.85 * t) + 0.022, lati: 8, anelli: 16 });
-    const punte = [b];
-    for (let k = 0; k < rametti; k++) {
-      const i = 3 + Math.floor(rnd() * 3);
-      const da = pts[i];
-      const verso = [lobo[0] + (rnd() - 0.5) * lobo[3] * 1.4, lobo[1] + (rnd() - 0.2) * lobo[4], lobo[2] + (rnd() - 0.5) * lobo[5] * 1.4];
-      const mezzo = [(da[0] + verso[0]) / 2 + (rnd() - 0.5) * 0.4, (da[1] + verso[1]) / 2 + 0.2, (da[2] + verso[2]) / 2 + (rnd() - 0.5) * 0.4];
-      tronchi.push({ punti: [da, mezzo, verso], r: (t) => r0 * 0.3 * (1 - 0.8 * t) + 0.012, lati: 5, anelli: 8 });
-      punte.push(verso);
-    }
-    for (const [x, y, z] of punte) {
-      for (let i = 0; i < 4; i++) {
-        ciuffiRosa.push({ p: [x + (rnd() - 0.5) * 1.3, y + (rnd() - 0.55) * 0.9, z + (rnd() - 0.5) * 1.3], d: 0.95 + rnd() * 0.5, n: [x + 13, y - 9.2, z + 12.5],
-          cella: Math.floor(rnd() * 2), mov: [0.04, 30 + Math.floor(rnd() * 20), rnd() * 6], vento: 0.09 });
-      }
-    }
+    brucia(nr * 6 + (1 + nr) * 28);                                  // i rametti e i ciuffi di prima
+    for (const q of [pts[4], pts[5]]) if (dentroChioma(q, LOBI)) fioriSulRamo(q, [-13, 8, -12.5], [0.45, -0.29, 0.85], 0.6, 0.2);
+    fioriSulRamo(b, [-13, 8, -12.5], [0.45, -0.29, 0.85], 1.0, 0.3);
   }
   const LOBI = [[-18.4, 8.6, -15.2, 3.0, 1.9, 2.8], [-12.2, 9.1, -16.0, 3.2, 1.9, 2.8], [-7.4, 8.3, -10.8, 3.1, 1.7, 2.6], [-11.6, 9.8, -8.6, 2.8, 1.7, 2.6],
     [-19.4, 7.2, -9.2, 2.6, 1.7, 2.6], [-14.4, 10.2, -12.0, 3.4, 1.8, 3.2], [-9.4, 9.6, -13.8, 2.6, 1.6, 2.4]];
-  ramo([-15.4, 2.4, -12.3], [-18.2, 8.0, -15.0], [-0.7, 0.2, 0.3], 0.3, 3, LOBI[0]);
-  ramo([-14.0, 3.9, -12.6], [-12.4, 8.5, -15.6], [0.6, 0.1, 0.2], 0.28, 3, LOBI[1]);
-  ramo([-12.8, 4.8, -12.6], [-7.8, 7.8, -10.9], [0.2, 0.9, 0.1], 0.27, 3, LOBI[2]);
-  ramo([-12.8, 4.8, -12.6], [-11.6, 9.2, -8.9], [-0.5, 0.1, 0.2], 0.25, 3, LOBI[3]);
-  ramo([-15.2, 2.9, -12.4], [-19.0, 6.8, -9.4], [0.1, 0.7, 0.2], 0.24, 3, LOBI[4]);
-  ramo([-13.6, 4.4, -12.6], [-14.3, 9.6, -12.2], [0.4, 0.0, -0.4], 0.24, 3, LOBI[5]);
-  ramo([-10.9, 6.0, -12.2], [-9.5, 9.0, -13.7], [0.3, 0.1, 0.1], 0.14, 2, LOBI[6]);
-  chioma(LOBI, 230, { centro: [-13, 8, -12.5], d: [1.2, 1.8] });
+  ramo([-15.4, 2.4, -12.3], [-18.2, 8.0, -15.0], [-0.7, 0.2, 0.3], 0.3, 3);
+  ramo([-14.0, 3.9, -12.6], [-12.4, 8.5, -15.6], [0.6, 0.1, 0.2], 0.28, 3);
+  ramo([-12.8, 4.8, -12.6], [-7.8, 7.8, -10.9], [0.2, 0.9, 0.1], 0.27, 3);
+  ramo([-12.8, 4.8, -12.6], [-11.6, 9.2, -8.9], [-0.5, 0.1, 0.2], 0.25, 3);
+  ramo([-15.2, 2.9, -12.4], [-19.0, 6.8, -9.4], [0.1, 0.7, 0.2], 0.24, 3);
+  ramo([-13.6, 4.4, -12.6], [-14.3, 9.6, -12.2], [0.4, 0.0, -0.4], 0.24, 3);
+  ramo([-10.75, 6.7, -11.95], [-9.5, 9.0, -13.7], [0.3, 0.1, 0.1], 0.14, 2);   // nasce dal ramo grosso
+  chiomaFiori(LOBI, 250, { centro: [-13, 8, -12.5], d: [0.8, 2.4] });
+  bruciaChioma(230);
+  rametti(LOBI[0], [[-0.9, -0.35, 0.1]]);
+  rametti(LOBI[2], [[0.9, -0.3, 0.1], [0.45, -0.85, 0.15]]);
+  rametti(LOBI[3], [[0.2, -0.95, 0.15]]);
+  rametti(LOBI[4], [[-0.85, -0.45, 0.1], [-0.3, -0.9, 0.15]]);
+  rametti(LOBI[6], [[0.95, -0.2, -0.1]]);
   // ciliegio piangente sull'isolotto: tronco corto, rami ad arco che ricadono, tende di fiori fino quasi all'acqua
   tronchi.push({ punti: [[-4.4, W_ + 0.2, -18.8], [-4.3, 1.6, -18.9], [-4.5, 3.0, -18.7], [-4.3, 4.2, -18.9]], r: (t) => 0.3 * (1 - 0.4 * t) * (1 + 0.4 * Math.exp(-t * 9)), lati: 10, anelli: 14 });
   for (let k = 0; k < 14; k++) {
@@ -3210,8 +3299,9 @@ function costruisciGiardino(R) {
     // ciuffi lungo la parte alta dell'arco (la cupola)
     for (let j = 0; j < 4; j++) {
       const p = arco(0.06 + j * 0.1);
-      ciuffiRosa.push({ p: [p[0] + (rnd() - 0.5) * 0.25, p[1] + 0.1, p[2] + (rnd() - 0.5) * 0.25], d: 0.62 + rnd() * 0.25, n: [ca, 0.7, sa],
-        cella: Math.floor(rnd() * 2), mov: [0.03, 35, rnd() * 6], vento: 0.06 });
+      brucia(5);
+      ciuffiRosa.push({ p: [p[0] + (rc() - 0.5) * 0.3, p[1] + 0.1, p[2] + (rc() - 0.5) * 0.3], d: 0.48 + Math.pow(rc(), 1.5) * 0.55, n: [ca, 0.7, sa],
+        cella: Math.floor(rc() * 2), mov: [0.03, 35, rc() * 6], vento: 0.06 });
     }
     // le tende: grappoli lunghi che pendono dall'arco fin quasi all'acqua (più corti vicino al tronco)
     for (let j = 0; j < 10; j++) {
@@ -3222,13 +3312,21 @@ function costruisciGiardino(R) {
         cella: Math.floor(rnd() * 4), fase: rnd() * 6.28, tipo: 1 });
     }
   }
-  chioma([[-4.4, 4.75, -18.8, 2.3, 0.85, 2.0]], 46, { centro: [-4.4, 3.9, -18.8], d: [0.75, 1.15] });
+  chiomaFiori([[-4.4, 4.75, -18.8, 2.3, 0.85, 2.0]], 46, { centro: [-4.4, 3.9, -18.8], d: [0.55, 1.3], varchi: 0, scuro: 0.2 });
+  bruciaChioma(46);
   // ciliegio sulla sponda destra, più in fondo
+  const LOBI_D = [[14.4, 7.0, -21.6, 2.6, 1.6, 2.4], [19.6, 7.6, -25.6, 2.8, 1.7, 2.4], [16.6, 8.6, -24.6, 3.0, 1.7, 2.6]];
   tronchi.push({ punti: [[18.6, -0.3, -23.2], [18.4, 1.8, -23.4], [17.6, 3.6, -23.6], [16.8, 4.8, -23.8]], r: (t) => 0.45 * (1 - 0.4 * t) * (1 + 0.4 * Math.exp(-t * 9)), lati: 12, anelli: 18 });
   for (const r of [[[17.6, 3.6, -23.6], [15.8, 5.4, -22.6], [14.2, 6.4, -21.6]], [[17.0, 4.4, -23.7], [18.6, 6.2, -25.0], [19.8, 7.2, -26.0]], [[16.8, 4.8, -23.8], [16.6, 6.8, -24.8], [16.0, 7.8, -25.2]]]) {
     tronchi.push({ punti: r, r: (t) => 0.22 * (1 - 0.7 * t) + 0.03, lati: 7, anelli: 10 });
+    const q = r[1].map((v, j) => (v + r[2][j]) / 2);
+    if (dentroChioma(q, LOBI_D)) fioriSulRamo(q, [17, 7, -24], [-0.33, -0.13, 0.93], 0.6, 0.2);
+    fioriSulRamo(r[2], [17, 7, -24], [-0.33, -0.13, 0.93], 1.0, 0.3);
   }
-  chioma([[14.4, 7.0, -21.6, 2.6, 1.6, 2.4], [19.6, 7.6, -25.6, 2.8, 1.7, 2.4], [16.6, 8.6, -24.6, 3.0, 1.7, 2.6]], 150, { centro: [17, 7, -24], d: [1.2, 1.7] });
+  chiomaFiori(LOBI_D, 160, { centro: [17, 7, -24], d: [0.8, 2.3] });
+  bruciaChioma(150);
+  rametti(LOBI_D[0], [[-0.9, -0.4, 0.1], [-0.35, -0.9, 0.15]]);
+  rametti(LOBI_D[1], [[0.9, -0.35, 0.05]]);
   // cespugli verdi tondi ai piedi degli alberi e lungo le sponde (foglie)
   for (const [x, z, r] of [[-17.8, -8.4, 1.1], [-19.6, -13.4, 1.3], [-14.4, -5.0, 0.8], [13.6, -8.2, 0.9], [15.6, -11.8, 1.1], [19.2, -17.6, 1.2], [-20.6, -18.4, 1.0]]) {
     chioma([[x, r * 0.55, z, r, r * 0.6, r]], Math.round(26 * r), { centro: [x, 0, z], d: [0.45, 0.72], celle: [2, 3], lista: ciuffiVerdi, vento: 0.04 });
@@ -3262,9 +3360,18 @@ function costruisciGiardino(R) {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    // quanto il legno sta dentro le chiome dei due ciliegi grandi (0 fuori, 1 nel mezzo di un lobo)
+    const omb = new Float32Array(pos.length / 3), lobi = [...LOBI, ...LOBI_D];
+    for (let i = 0; i < omb.length; i++) {
+      for (const [cx, cy, cz, rx, ry, rz] of lobi) {
+        const dn = Math.hypot((pos[i * 3] - cx) / rx, (pos[i * 3 + 1] - cy) / ry, (pos[i * 3 + 2] - cz) / rz);
+        omb[i] = Math.max(omb[i], clamp((1.0 - dn) / 0.4, 0, 1));
+      }
+    }
+    geo.setAttribute('aOmbra', new THREE.BufferAttribute(omb, 1));
     geo.setIndex(idx);
     geo.computeBoundingSphere();
-    const oT = { chiave: CHIAVE, sole: SOLE, scuro: '#4c3d3c', chiaro: '#8c7468', bordo: '#ffcf9a', muschio: '#5f7448', acqua: ACQUA, livello: W_, tCielo, pronto };
+    const oT = { chiave: CHIAVE, sole: SOLE, scuro: '#4c3d3c', chiaro: '#8c7468', bordo: '#ffcf9a', muschio: '#5f7448', dentro: '#7a5468', acqua: ACQUA, livello: W_, tCielo, pronto };
     const mT = new THREE.Mesh(geo, materialeTronchi(R, oT, tempo));
     mT.name = 'tronchi-e-rami'; mT.frustumCulled = false;
     const mTS = new THREE.Mesh(geo, materialeTronchi(R, { ...oT, specchio: true }, tempo));
@@ -3340,14 +3447,14 @@ function costruisciGiardino(R) {
   const petali = creaParticelle(R, {
     n: 680, seme: 91, tempo, nome: 'petali', forma: 2, min: [-28, -0.4, -30], taglia: [56, 13, 33],
     dim: [0.09, 0.15], vel: [4, -14, 1], oscilla: [0.9, 0.4, 0.7], vortice: [-3, -3.5, 5.5, 2.4],
-    colore: '#ffc2d6', colore2: '#fff0f4', opacita: 0.95, ordine: 4,
+    colore: '#ffc2d6', colore2: '#fff0f4', opacita: 0.95, ordine: 4, rari: true,
   });
   gruppo.add(petali);
   // i petali che la folata solleva dal cortile: stanno a terra (invisibili) e salgono girando nel vortice
   const turbine = creaParticelle(R, {
     n: 380, seme: 94, tempo, nome: 'petali-nel-vortice', forma: 2, min: [-9.5, -0.3, -10.0], taglia: [13, 1.6, 13],
     dim: [0.1, 0.17], vel: [1, 0, 1], oscilla: [0.6, 0.3, 0.6], vortice: [-3, -3.5, 3.4, 4.2],
-    colore: '#ffb8d0', colore2: '#fff2f6', opacita: 0, ordine: 4,
+    colore: '#ffb8d0', colore2: '#fff2f6', opacita: 0, ordine: 4, rari: true,
   });
   gruppo.add(turbine);
   const polvere = creaParticelle(R, {
