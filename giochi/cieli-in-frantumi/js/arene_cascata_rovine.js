@@ -552,10 +552,15 @@ function creaPavimento(R, def) {
           // Dietro il bordo dipinto (lastre che sporgono, le piazze laterali) le ultime lastre continuano a specchio e più in
           // là si passa alla fascia davanti, la più nitida.
           float zz = vW.z;
+          float radente = 0.0;
           ${def.latiNitidi ? `
           // ai lati, fuori dal quadro, le ultime righe del dipinto raddrizzato sono stirate (righe dipinte lontane): lì e
           // dietro il bordo si passa piano alla fascia davanti, la più nitida, ripetuta a specchio
           float dietro = max(smoothstep(zB - 0.1, zB - 1.1, zz), smoothstep(8.6, 9.8, abs(vW.x)) * smoothstep(zB + 2.0, zB + 0.9, zz));
+          // e guardato radente (le camere ai lati, vicine al bordo): una riga dipinta lontana copre tanti pixel e si stira
+          // in strisce; anche lì la fascia davanti, e il dipinto proiettato si spegne
+          radente = smoothstep(0.32, 0.12, fwidth(rp)) * smoothstep(zB + 2.0, zB + 0.9, zz) * step(0.5, vC0.w);
+          dietro = max(dietro, radente);
           float zd = specchio(zz, zF - L, zF);
           if (zz > zF) zz = zd;
           else if (zz < zB) zz = specchio(zz, zB, zB + 1.4);` : `
@@ -575,14 +580,16 @@ function creaPavimento(R, def) {
             col = mix(col, texture2D(uMondo, uvD).rgb, dietro);
             sfuma = dietro;
           }` : ''}
-          // quanti pixel del dipinto per pixel dello schermo (sotto 1 il dipinto è ingrandito)
+          // quanti pixel del dipinto per pixel dello schermo (sotto 1 il dipinto è ingrandito); la media delle due
+          // direzioni: guardato radente (le camere ai lati) il pavimento è ingrandito in una e rimpicciolito nell'altra, e
+          // il contrasto e le fughe ridisegnate lì facevano strisce
           vec2 dw = fwidth(vW.xz);
-          pp = min(dw.x * 92.0, dw.y * 40.0);
-          if (vC0.w > 0.5) pp = min(fwidth(u) * ${RIF.W.toFixed(1)}, fwidth(rp));
+          pp = sqrt(dw.x * 92.0 * dw.y * 40.0);
+          if (vC0.w > 0.5) pp = sqrt(fwidth(u) * ${RIF.W.toFixed(1)} * fwidth(rp));
           // il dipinto proiettato dalla camera di riferimento, dove c'è (non dietro il suo bordo)
           if (vTipo < 0.5 && vC0.w > 0.5 && vW.z > zB - 0.02) {
             float w = smoothstep(0.0, 0.004, u) * (1.0 - smoothstep(0.996, 1.0, u)) * (1.0 - smoothstep(uRighe.w - 7.0, uRighe.w, rp))
-                    * smoothstep(zB - 0.02, zB + 0.06, vW.z);
+                    * smoothstep(zB - 0.02, zB + 0.06, vW.z) * (1.0 - radente);
             if (w > 0.0) {
               vec2 uvP = vec2(u, 1.0 - (rp - uStr.x) / (uStr.y - uStr.x));
               col = mix(col, texture2D(uStriscia, uvP).rgb, w);
@@ -1454,6 +1461,47 @@ function geometriaGusci(pezzi, sV, spost) {
 // spessore: GLSL facoltativo, «float spessore(vec2 g)» (0..1, quanto dello spessore T ha quel pixel: le aste sottili).
 // L'erba (la maschera che la fa piegare) è sottile da sola. Le pareti prendono il disegno della faccia «girato
 // attorno allo spigolo» (a ogni profondità il pixel che sta altrettanto all'interno), con la luce del sole.
+// Le pareti a conci dipinti (usa d, o, oa, g, nW; scrive bc): vedi creaGusci.
+const GLSL_CONCI = /* glsl */`
+          // pareti a conci dipinti come le pietre di Denis: corsi irregolari (22-38 pixel) lungo lo spigolo, conci lunghi
+          // 34-70 in profondità e sfalsati, fughe scure un po' mosse; ogni concio ha il suo tono (la pietra dipinta lì
+          // vicino, sfocata e senza l'edera, mescolata ai toni delle sue pietre), più chiaro in alto con un filo di luce
+          // sul bordo di sopra, qualche macchia e qualche crepa; muschio sulle facce in su e verso terra. Nei primi pixel
+          // il disegno della faccia continua attorno allo spigolo, così lo spigolo resta quello dipinto.
+          float dp = d * uPxM;
+          float ap = abs(o.x) > abs(o.y) ? g.y : g.x;
+          float apw = ap + 2.5 * (rumore(vec2(dp * 0.05, ap * 0.02)) - 0.5);
+          float c0 = floor(apw / 30.0);
+          float corso = apw < 30.0 * c0 + 8.0 * (hash12(vec2(c0, 2.3)) - 0.5) ? c0 - 1.0 : c0;
+          float bA = 30.0 * corso + 8.0 * (hash12(vec2(corso, 2.3)) - 0.5);
+          float bB = 30.0 * (corso + 1.0) + 8.0 * (hash12(vec2(corso + 1.0, 2.3)) - 0.5);
+          float hc = hash12(vec2(corso, 5.1));
+          float lq = 34.0 + 36.0 * hc;
+          float dpw = dp + 2.5 * (rumore(vec2(ap * 0.05 + 3.0, dp * 0.02)) - 0.5);
+          float q = (dpw + 7.0 + hc * 29.0) / lq;
+          float iq = floor(q);
+          float hb = hash12(vec2(corso, iq) + 1.9);
+          float fq = min(fract(q), 1.0 - fract(q)) * lq;
+          float fa = min(apw - bA, bB - apw);
+          float giunto = 1.0 - smoothstep(0.5, 1.8, min(fq, fa));
+          vec4 e1 = leggi(g.xy - o * 9.0, 2.2);
+          vec3 loc = (e1.a > 0.85 && cielo(e1.rgb) < 0.5) ? e1.rgb : vec3(0.7, 0.68, 0.64);
+          float lum = dot(loc, vec3(0.3, 0.59, 0.11));
+          float veg = max(smoothstep(0.012, 0.05, loc.g - max(loc.r, loc.b)), smoothstep(0.08, 0.24, min(loc.r, loc.g) - loc.b));
+          loc = mix(loc, vec3(lum) * vec3(1.02, 1.0, 0.97), veg);
+          vec3 pal = mix(mix(vec3(0.84, 0.79, 0.71), vec3(0.6, 0.62, 0.67), hb), vec3(0.76, 0.7, 0.6), step(0.72, hash12(vec2(iq, corso) + 4.4)));
+          bc = mix(pal, loc, 0.4) * (0.78 + 0.3 * hash12(vec2(iq, corso) + 6.6));
+          float tv = clamp((apw - bA) / max(bB - bA, 1.0), 0.0, 1.0);
+          bc *= (1.08 - 0.26 * tv * tv) * (0.86 + 0.28 * rumore(vec2(ap, dp) * 0.08 + hb * 7.0));
+          bc *= 1.0 - 0.2 * smoothstep(0.55, 0.75, rumore(vec2(ap, dp) * 0.03 + 5.0));
+          bc *= 1.0 + 0.14 * (1.0 - smoothstep(0.8, 2.6, apw - bA)) * (1.0 - giunto);
+          bc *= 1.0 - 0.45 * giunto;
+          float cr = abs(rumore(vec2(ap, dp) * 0.07 + 11.0) - 0.5);
+          bc *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.025, cr)) * step(0.7, hash12(vec2(corso, iq) + 8.1));
+          float su = max(smoothstep(0.45, 0.85, nW.y), 0.6 * smoothstep(600.0, 700.0, g.y));
+          if (su > 0.0) bc = mix(bc, vec3(0.2, 0.3, 0.09) * (0.8 + 0.4 * hb), su * smoothstep(0.42, 0.68, rumore(vec2(ap, dp) * 0.045)) * 0.7);
+          vec4 bw = leggi(g.xy - oa * (3.5 + 0.5 * dp), 0.6);
+          bc = mix((bw.a > 0.9 && cielo(bw.rgb) < 0.5) ? bw.rgb : bc, bc, smoothstep(5.0, 12.0, dp));`;
 function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zona = 'float zona(vec2 g) { return 0.0; }', modoZona = 0,
   piatta = 'float piatta(vec2 g) { return 0.0; }', spessore = 'float spessore(vec2 g) { return 1.0; }',
   paesaggio = 'float paesaggio(vec2 g) { return 0.0; }', muri = 0, nome = 'vicino' }) {
@@ -1640,45 +1688,8 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
           vec2 oa = abs(o.x) > abs(o.y) ? vec2(sign(o.x), 0.0) : vec2(0.0, sign(o.y));
           float d = g.z - sFronte(g.x);
           ${muri === 3 ? `
-          // pareti a conci dipinti come le pietre di Denis: corsi irregolari (22-38 pixel) lungo lo spigolo, conci lunghi
-          // 34-70 in profondità e sfalsati, fughe scure un po' mosse; ogni concio ha il suo tono (la pietra dipinta lì
-          // vicino, sfocata e senza l'edera, mescolata ai toni delle sue pietre), più chiaro in alto con un filo di luce
-          // sul bordo di sopra, qualche macchia e qualche crepa; muschio sulle facce in su e verso terra. Nei primi pixel
-          // il disegno della faccia continua attorno allo spigolo, così lo spigolo resta quello dipinto.
-          float dp = d * uPxM;
-          float ap = abs(o.x) > abs(o.y) ? g.y : g.x;
-          float apw = ap + 2.5 * (rumore(vec2(dp * 0.05, ap * 0.02)) - 0.5);
-          float c0 = floor(apw / 30.0);
-          float corso = apw < 30.0 * c0 + 8.0 * (hash12(vec2(c0, 2.3)) - 0.5) ? c0 - 1.0 : c0;
-          float bA = 30.0 * corso + 8.0 * (hash12(vec2(corso, 2.3)) - 0.5);
-          float bB = 30.0 * (corso + 1.0) + 8.0 * (hash12(vec2(corso + 1.0, 2.3)) - 0.5);
-          float hc = hash12(vec2(corso, 5.1));
-          float lq = 34.0 + 36.0 * hc;
-          float dpw = dp + 2.5 * (rumore(vec2(ap * 0.05 + 3.0, dp * 0.02)) - 0.5);
-          float q = (dpw + 7.0 + hc * 29.0) / lq;
-          float iq = floor(q);
-          float hb = hash12(vec2(corso, iq) + 1.9);
-          float fq = min(fract(q), 1.0 - fract(q)) * lq;
-          float fa = min(apw - bA, bB - apw);
-          float giunto = 1.0 - smoothstep(0.5, 1.8, min(fq, fa));
-          vec4 e1 = leggi(g.xy - o * 9.0, 2.2);
-          vec3 loc = (e1.a > 0.85 && cielo(e1.rgb) < 0.5) ? e1.rgb : vec3(0.7, 0.68, 0.64);
-          float lum = dot(loc, vec3(0.3, 0.59, 0.11));
-          float veg = max(smoothstep(0.012, 0.05, loc.g - max(loc.r, loc.b)), smoothstep(0.08, 0.24, min(loc.r, loc.g) - loc.b));
-          loc = mix(loc, vec3(lum) * vec3(1.02, 1.0, 0.97), veg);
-          vec3 pal = mix(mix(vec3(0.84, 0.79, 0.71), vec3(0.6, 0.62, 0.67), hb), vec3(0.76, 0.7, 0.6), step(0.72, hash12(vec2(iq, corso) + 4.4)));
-          vec3 bc = mix(pal, loc, 0.4) * (0.78 + 0.3 * hash12(vec2(iq, corso) + 6.6));
-          float tv = clamp((apw - bA) / max(bB - bA, 1.0), 0.0, 1.0);
-          bc *= (1.08 - 0.26 * tv * tv) * (0.86 + 0.28 * rumore(vec2(ap, dp) * 0.08 + hb * 7.0));
-          bc *= 1.0 - 0.2 * smoothstep(0.55, 0.75, rumore(vec2(ap, dp) * 0.03 + 5.0));
-          bc *= 1.0 + 0.14 * (1.0 - smoothstep(0.8, 2.6, apw - bA)) * (1.0 - giunto);
-          bc *= 1.0 - 0.45 * giunto;
-          float cr = abs(rumore(vec2(ap, dp) * 0.07 + 11.0) - 0.5);
-          bc *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.025, cr)) * step(0.7, hash12(vec2(corso, iq) + 8.1));
-          float su = max(smoothstep(0.45, 0.85, nW.y), 0.6 * smoothstep(600.0, 700.0, g.y));
-          if (su > 0.0) bc = mix(bc, vec3(0.2, 0.3, 0.09) * (0.8 + 0.4 * hb), su * smoothstep(0.42, 0.68, rumore(vec2(ap, dp) * 0.045)) * 0.7);
-          vec4 bw = leggi(g.xy - oa * (3.5 + 0.5 * dp), 0.6);
-          bc = mix((bw.a > 0.9 && cielo(bw.rgb) < 0.5) ? bw.rgb : bc, bc, smoothstep(5.0, 12.0, dp));` : muri === 2 ? `
+          vec3 bc;
+          ${GLSL_CONCI}` : muri === 2 ? `
           // il disegno della faccia girato attorno allo spigolo, ma senza andare lontano dallo spigolo: avanti e indietro
           // entro 30 pixel (oltre, il disegno di un'altra cosa farebbe strisce); l'edera e i fiori diventano pietra
           float dp = d * uPxM;
@@ -1714,12 +1725,19 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
           bc *= (0.86 + 0.24 * hb) * (1.0 - 0.4 * max(gq, gro * 0.6));
           float su = smoothstep(0.45, 0.85, nW.y);
           if (su > 0.0) bc = mix(bc, vec3(0.16, 0.25, 0.05) * (0.8 + 0.5 * hb), su * smoothstep(0.42, 0.68, rumore(vec2(ap, dp) * 0.045)) * 0.75);` : `
-          // (i pixel di bordo, mescolati al cielo dipinto, non si usano: farebbero righe celesti; sul taglio del quadro il
-          // disegno girato si legge sfocato in verticale, così le righe non si allungano in strisce)
-          float lodP = 0.3 + 1.6 * taglio;
-          vec4 bw = leggi(g.xy - oa * (3.5 + d * uPxM), lodP);
-          if (bw.a < 0.95) bw = leggi(g.xy - oa * (3.5 + 0.45 * d * uPxM), lodP);
-          vec3 bc = bw.a < 0.95 ? leggi(g.xy - o * 5.0, 2.2).rgb : bw.rgb;`}
+          // (i pixel di bordo, mescolati al cielo dipinto, non si usano: farebbero righe celesti.) Sul taglio del quadro il
+          // disegno girato faceva strisce lunghe (le righe di sole dipinte sul fianco della colonna): lì la parete è a conci
+          // dipinti, come i pilastri delle Rovine visti di lato.
+          vec3 bc;
+          if (taglio > 0.5) {
+            ${GLSL_CONCI}
+            // (la pietra rosata della colonna al sole)
+            bc *= vec3(0.98, 0.85, 0.75);
+          } else {
+            vec4 bw = leggi(g.xy - oa * (3.5 + d * uPxM), 0.3);
+            if (bw.a < 0.95) bw = leggi(g.xy - oa * (3.5 + 0.45 * d * uPxM), 0.3);
+            bc = bw.a < 0.95 ? leggi(g.xy - o * 5.0, 2.2).rgb : bw.rgb;
+          }`}
           float L = dot(nW, uSole);
           vec3 c = bc * mix(vec3(0.6, 0.64, 0.8), vec3(1.04, 1.0, 0.95), smoothstep(-0.3, 0.55, L));
           c *= 1.0 - ${muri === 3 ? '0.25' : '0.15'} * clamp(d / prof(g.xy), 0.0, 1.0);
@@ -2840,6 +2858,9 @@ const PAESAGGIO_ROVINE = /* glsl */`
     // di pixel azzurrini: vista dalla camera di gioco faceva un orlo sfrangiato, e la torre sembrava galleggiare
     float bp = g.y < 300.0 ? 1349.0 : (g.y < 376.0 ? 1361.0 : (g.y < 405.0 ? 1355.0 : 1364.0));
     p = max(p, rettR(g, vec4(1326.0, 250.0, bp, 440.0)));
+    // l'angolo in basso a destra del pezzo di sinistra (cespugli e una lastra della valle, piegati indietro col pezzo):
+    // dalle camere ai lati restava sospeso sul vuoto; lì sotto il fondale ha la stessa valle
+    p = max(p, rettR(g, vec4(432.0, 640.0, 530.0, 726.0)));
     if (p < 0.5 && rettR(g, vec4(1326.0, 250.0, 1378.0, 515.0)) > 0.5) {
       vec3 s = sqrt(textureLod(uMappa, uvAt(g), 0.0).rgb);
       p = step(0.27, s.b - s.r);
