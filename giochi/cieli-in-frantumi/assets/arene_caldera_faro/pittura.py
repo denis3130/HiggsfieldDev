@@ -4,7 +4,8 @@
 # luce di bordo, archi e camera di base, rilievi visti dalla camera e «cotti» su un arco, nuvole dipinte.
 # Tutto è deterministico (semi fissi): rifarlo dà gli stessi file.
 #
-# Uso:  python3 pittura.py [caldera|faro|tutte] [--anteprima DIR] [--veloce]
+# Uso:  python3 pittura.py [caldera|faro|tutte] [nomi delle texture del faro: cielo nubi scud costa molo granito
+#       spruzzo] [--anteprima DIR] [--veloce]
 #   --anteprima DIR: scrive in DIR la vista della camera di base ricostruita in Python (solo fondale).
 #   --veloce: texture a metà risoluzione (per provare la composizione).
 #
@@ -729,7 +730,7 @@ def genera_caldera(dir_ant=None):
 # =============================================================================================
 FA_MARE = -2.4                       # quota del mare (il molo è a 0)
 FA_LUNA = (-10.0, 11.0)              # yaw, elevazione della luna
-FA_NUBI = dict(yaw=(-110.0, 110.0), el=(0.0, 46.0))   # finestra del banco di nuvole nel cielo
+FA_NUBI = dict(yaw=(-100.0, 100.0), el=(0.0, 36.0))   # finestra del banco di nuvole nel cielo
 FA_COSTA = dict(R=260, y0=-10, y1=56)
 FA_MOLO = (-18.0, 18.0, -8.0, 22.0)  # x0, x1, z0 (lontano, riga 0), z1 (vicino) della pianta del molo
 FA_FINE, FA_LATO, FA_ANGOLO = -6.5, 17.0, 3.0         # fine del molo (z), mezza larghezza, raggio degli angoli
@@ -754,10 +755,21 @@ def fa_cielo(W=1024, H=512):
     return np.clip(c, 0, 1)
 
 
+def _tessera(T, celle, seme):
+    """rumore liscio (una sola ottava) che si ripete nei due versi: T×T pixel, 'celle' celle per lato."""
+    rng = np.random.default_rng(seme)
+    g = np.tile(rng.random((celle, celle)).astype(F), (3, 3))
+    t = cv2.resize(g, (3 * T, 3 * T), interpolation=cv2.INTER_CUBIC)[T:2 * T, T:2 * T]
+    return np.clip(0.5 + (t - t.mean()) / (t.std() + 1e-6) * 0.2, 0, 1).astype(np.float32)
+
+
 def fa_nubi(W=2048, H=512):
-    """il banco di nuvole della tempesta (finestra yaw -110…110, elevazione 0…46), visto da sotto: file di rotoli
-    (lontani e sottili vicino all'orizzonte, grandi e vicini in alto) col bordo di sotto netto e acceso, il corpo
-    scuro che sale nel rotolo dopo; lo squarcio attorno alla luna, coi bordi d'argento e due filacce davanti."""
+    """il banco della tempesta visto da sotto, in prospettiva vera: il ventre delle nuvole è una superficie a quota HC
+    sopra il mare, gonfia di bozzi; per ogni pixel (yaw, elevazione) si trova il punto del ventre e lo si dipinge.
+    Vicino, in alto, i bozzi sono grandi; verso l'orizzonte si stringono, si schiacciano e sfumano nella foschia (le
+    ottave più piccole del pixel si spengono: niente rumore che frigge). Lo squarcio della luna è un buco nel banco:
+    i bordi sottili si accendono d'argento in controluce, i ventri attorno prendono la luce che entra dal buco.
+    Sotto i banchi più scuri, lontano, pendono le cortine della pioggia."""
     y0, y1 = FA_NUBI['yaw']
     e0, e1 = FA_NUBI['el']
     pxx, pxy = W / (y1 - y0), H / (e1 - e0)
@@ -765,101 +777,81 @@ def fa_nubi(W=2048, H=512):
     el = (e1 - (np.arange(H) + 0.5) / pxy).astype(F)
     Y, E = np.meshgrid(yaw, el)
     ym, em = FA_LUNA
-    T = 768
-    bil = rumore(T, T, 48, 1611, 3)                              # cavolfiori dentro i rotoli (letti con remap)
-    rag = rumore(T, T, 60, 1612, 4)
+    HC = 650.0
+    er = np.radians(np.maximum(E, 0.3)).astype(np.float64)
+    Dd = HC / np.tan(er)
+    yr = np.radians(Y).astype(np.float64)
+    PX, PZ = Dd * np.sin(yr), -Dd * np.cos(yr)
+    impr = np.maximum(HC / np.sin(er) ** 2 * math.radians(1 / pxy), Dd * math.radians(1 / pxx))
+    T = 512
+    ott = [(5200.0, 1.0), (2600.0, 0.62), (1300.0, 0.42), (650.0, 0.28), (325.0, 0.18), (160.0, 0.12)]
+    tess = [_tessera(T, 16, 1700 + i) for i in range(len(ott))]
 
-    def campiona(t, u, v):
-        return cv2.remap(t, u.astype(F), v.astype(F), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    def fbm(dx=0.0, dz=0.0, seme=0, da=0):
+        s_ = np.zeros(Y.shape, np.float64)
+        tot = 0.0
+        for i in range(da, len(ott)):
+            c_, a_ = ott[i]
+            Tm = 16 * c_
+            u = (np.mod((PX + dx) / Tm + i * 0.37 + seme * 0.19, 1.0) * T).astype(np.float32)
+            v = (np.mod((PZ + dz) / Tm + i * 0.61 + seme * 0.43, 1.0) * T).astype(np.float32)
+            n = cv2.remap(tess[(i + seme) % len(tess)], u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+            w = 1 - ss(0.25 * c_, 0.8 * c_, impr)
+            s_ += a_ * (0.5 + (n - 0.5) * w)
+            tot += a_
+        return (s_ / tot).astype(F)
 
-    prox = np.exp(-((Y - ym) ** 2 + ((E - em) * 1.6) ** 2) / 26.0 ** 2)          # vicino alla luna
-    # direzione verso la luna (in gradi, per pixel): i cavolfiori si accendono dalla sua parte
-    vx, vy = ym - Y, (em - E) * 1.0
-    lv = np.sqrt(vx * vx + vy * vy) + 1e-3
-    dmx, dmy = vx / lv, vy / lv
-    fondo = rampa(E, [(0, '#151c28'), (10, '#121822'), (30, '#0d121a'), (46, '#0b0f16')])
-    rgb = fondo * (0.9 + 0.2 * rumore(H, W, 120, 1613, 3, cella_y=40))[..., None]
-    A = np.zeros((H, W), F)
-    corpo, scuro = colore('#171e2b'), colore('#0c1018')
-    orlo_l, orlo_v = colore('#2b354b'), colore('#8494b4')
-    rng = np.random.default_rng(1614)
-    righe = []
-    e_ = 4.3
-    while e_ < 47:
-        righe.append(e_)
-        e_ *= 1.12 if e_ < 8 else 1.16
-    for e_r in righe:
-        th = 0.45 * (e_r - 2.5) + 0.35                           # spessore del rotolo (gradi)
-        Lm = 7 + 2.0 * e_r                                       # mezza lunghezza media
-        c_ = y0 - 20 + rng.uniform(0, Lm)
-        rotoli = []
-        while c_ < y1 + 20:
-            L_ = Lm * rng.uniform(0.7, 1.3)
-            rotoli.append((c_ + L_, L_, e_r + rng.uniform(-0.18, 0.18) * th, th * rng.uniform(0.85, 1.2)))
-            c_ += L_ * rng.uniform(1.35, 1.75)
-        rng.shuffle(rotoli)
-        for (cc, L_, eb, tk) in rotoli:
-            xa = int(max(0, (cc - L_ - y0) * pxx - 2)); xb = int(min(W, (cc + L_ - y0) * pxx + 2))
-            ra = int(max(0, (e1 - (eb + tk * 3.2)) * pxy - 2)); rb = int(min(H, (e1 - (eb - tk * 0.9)) * pxy + 2))
-            if xb <= xa or rb <= ra:
-                continue
-            Yb, Eb = Y[ra:rb, xa:xb], E[ra:rb, xa:xb]
-            dyn = (Yb - cc) / L_
-            n1 = rumore(1, xb - xa, max(2.0, tk * 2.4 * pxx), int(rng.integers(1e9)), 3)[0][None, :]
-            n2 = rumore(1, xb - xa, max(2.0, tk * 0.7 * pxx), int(rng.integers(1e9)), 2)[0][None, :]
-            b = eb + tk * 1.9 * np.abs(dyn) ** 3 - (n1 - 0.5) * tk * 1.0 - (n2 - 0.5) * tk * 0.45
-            u = (Eb - b) / tk
-            dentro = np.clip((Eb - b) * pxy + 0.5, 0, 1) * (np.abs(dyn) < 1)
-            alto = ss(eb + tk * 3.2, eb + tk * 1.8, Eb)
-            a_r = dentro * alto
-            if a_r.max() <= 0:
-                continue
-            ox, oy = rng.uniform(250, 520), rng.uniform(250, 520)
-            sc = 48.0 / (tk * 0.9)
-            bu, bv = (Yb - cc) * sc + ox, (Eb - b) * sc * 1.3 + oy
-            n_b = campiona(bil, bu, bv)
-            n_l = campiona(bil, bu + dmx[ra:rb, xa:xb] * 9, bv - dmy[ra:rb, xa:xb] * 9)
-            luce_b = ss(0.0, 0.5, (n_b - n_l) * 4)                # lato del cavolfiore verso la luna
-            pr = prox[ra:rb, xa:xb]
-            col = mix(tinta(u, corpo), tinta(u, scuro), ss(0.1, 1.4, u))
-            col = col * (0.78 + 0.5 * (n_b - 0.5))[..., None]
-            sotto = ss(em - 7, em + 1, Eb) * 0.75 + 0.25            # sopra la luna i bordi di sotto prendono luce
-            frangia = np.exp(-np.maximum(u, 0) / 0.16) * (0.3 + 1.3 * pr) * sotto
-            accendi = np.clip(frangia * 0.8 + luce_b * (0.12 + 0.9 * pr) * ss(1.6, 0.2, u), 0, 1)
-            col = mix(col, mix(tinta(u, orlo_l), tinta(u, orlo_v), np.clip(pr * 1.4, 0, 1)), accendi)
-            rgb[ra:rb, xa:xb] = mix(rgb[ra:rb, xa:xb], col, a_r)
-            A[ra:rb, xa:xb] = np.maximum(A[ra:rb, xa:xb], dentro)
-            A[:ra, xa:xb] = np.maximum(A[:ra, xa:xb], (np.abs((Y[:ra, xa:xb] - cc) / L_) < 0.85).astype(F))
-    # tutto il cielo sopra il ventre è banco (dove i rotoli lasciano un buco si vede il fondo scuro del banco)
-    basso = np.full(W, 99.0, F)
-    for j in range(W):
-        col_a = np.nonzero(A[:, j] > 0.5)[0]
-        if len(col_a):
-            basso[j] = el[col_a.max()]
-    basso = cv2.GaussianBlur(basso[None, :], (0, 0), 1.5)[0]
-    A = np.maximum(A, (E > basso[None, :] + 0.6).astype(F))
-    # lo squarcio della luna: ovale sfrangiato; il bordo prende l'argento
-    dy, de = Y - ym, E - em
-    rr = campiona(rag, Y * 7 + 300, E * 7 + 300)
-    r = np.sqrt((dy / 9.0) ** 2 + (de / 4.4) ** 2) + (rr - 0.5) * 0.8
-    buco = ss(0.8, 1.06, r)
-    bordo = ss(0.78, 1.0, r) * ss(1.45, 1.02, r) * ss(0.25, 0.75, campiona(rag, Y * 5 + 120, E * 9 + 380))
-    rgb = mix(rgb, tinta(r, colore('#c8d4ea')), np.clip(bordo, 0, 1) * 0.85)
-    rgb = mix(rgb, tinta(r, colore('#f2f6fc')), np.clip(bordo - 0.55, 0, 1) * 1.2)
-    A = A * buco
-    # due filacce sottili che passano davanti alla luna
-    fil = np.zeros_like(A)
-    for k, (ec, inc, sp, ln) in enumerate([(em - 1.1, 0.05, 0.55, 12), (em + 2.4, -0.03, 0.4, 9)]):
-        dyy = Y - (ym + 1.5 * (k - 0.5))
-        uu = np.clip(dyy / ln, -1, 1)
-        e_c = ec + inc * dyy
-        spes = sp * 1.6 * np.clip(1 - uu * uu, 0, 1) ** 0.7 * (0.5 + 0.9 * campiona(rag, Y * 6 + 100 + k * 90, E * 14 + 40))
-        fil = np.maximum(fil, np.exp(-((E - e_c) / (spes + 1e-3)) ** 2 * 1.8) * (np.abs(dyy) < ln))
-    fil = fil * (1 - buco) * 0.42 * ss(0.3, 0.6, campiona(rag, Y * 4 + 500, E * 8 + 90))
-    rgb = mix(rgb, tinta(fil, colore('#aebbd4')), np.clip(fil / np.maximum(fil + A * (1 - fil), 1e-4), 0, 1))
-    A = np.maximum(A, fil)
-    rgb = rgb * grana(H, W, 1617, 0.035)[..., None]
-    return np.clip(rgb, 0, 1), np.clip(A, 0, 1)
+    n0 = fbm()
+    grande = fbm(seme=3, da=0) * 0.5 + fbm(seme=5, da=1) * 0.5        # masse grandi chiare e scure
+    # lo squarcio: ellisse sul ventre (lungo la vista è più profonda), sfrangiata
+    Dg = HC / math.tan(math.radians(10.2))
+    ux, uz = math.sin(math.radians(ym)), -math.cos(math.radians(ym))
+    gx, gz = Dg * ux, Dg * uz
+    qa = (PX - gx) * ux + (PZ - gz) * uz
+    qb = -(PX - gx) * uz + (PZ - gz) * ux
+    rag = fbm(dx=7777.0, dz=3333.0, seme=2, da=2)
+    r = np.sqrt((qb / 640.0) ** 2 + (qa / 1000.0) ** 2) + (rag - 0.5) * 1.1
+    buco = ss(1.02, 0.74, r)
+    dens = n0 + 0.2 + (grande - 0.5) * 0.25 - buco * 0.8
+    cop = ss(0.43, 0.6, dens)                                       # copertura (dove è sottile si vede il fondo)
+    spesso = ss(0.55, 0.95, dens)
+    # normale del ventre (punta in giù): i bozzi pendono dove la nuvola è più spessa
+    dlt = np.maximum(90.0, impr * 1.5)
+    nx_ = (fbm(dx=dlt) - n0) / dlt * (-480.0)
+    nz_ = (fbm(dz=dlt) - n0) / dlt * (-480.0)
+    ln = np.sqrt(nx_ ** 2 + 1 + nz_ ** 2)
+    nx_, ny_, nz_ = nx_ / ln, -1 / ln, nz_ / ln
+    # luce che sale dal mare acceso sotto il buco: i fianchi dei bozzi rivolti al buco si schiariscono
+    lx, ly, lz = gx - PX, -HC * 1.2 * np.ones_like(PX), gz - PZ
+    ll = np.sqrt(lx ** 2 + ly ** 2 + lz ** 2)
+    lam = np.clip((nx_ * lx + ny_ * ly + nz_ * lz) / ll, 0, 1).astype(F)
+    dg = np.sqrt((PX - gx) ** 2 + (PZ - gz) ** 2)
+    vic = np.exp(-dg / 2300.0).astype(F)
+    # vicinanza angolare alla luna (gradi)
+    dang = np.sqrt(((Y - ym) * np.cos(np.radians(E))) ** 2 + (E - em) ** 2)
+    pm = np.exp(-(dang / 13.0) ** 2).astype(F)
+    rgb = mix(tinta(E, colore('#161d29')), tinta(E, colore('#0b0f16')), spesso * 0.85)
+    rgb = mix(rgb, tinta(E, colore('#121822')), ss(0.45, 0.25, grande) * 0.6)          # masse più cupe
+    rgb = mix(rgb, tinta(E, colore('#242e3e')), ss(0.2, 0.9, lam) * (0.35 + 0.4 * ss(0.5, 0.75, grande)))
+    rgb = mix(rgb, tinta(E, colore('#4c5b75')), np.clip(ss(0.25, 1.0, lam) * vic * 1.3, 0, 1))
+    # argento: la nuvola sottile attorno al buco si accende in controluce, il filo del bordo di più vicino alla luna
+    sottile = ss(0.72, 0.47, dens) * cop
+    filo = np.clip(cop * (1 - cop) * 4, 0, 1)
+    rgb = mix(rgb, tinta(E, colore('#8d9dba')), np.clip(sottile * (0.25 + 1.1 * pm) * (0.4 + 0.6 * vic), 0, 1) * 0.8)
+    rgb = mix(rgb, tinta(E, colore('#e9f0fa')), np.clip(filo * (pm * 1.6 + vic * 0.25) - 0.15, 0, 1))
+    # foschia: il banco lontano sfuma nel colore dell'orizzonte
+    hz = (1 - np.exp(-Dd / 15000.0)).astype(F)
+    orizz = fa_orizzonte(Y) * 0.92
+    rgb = mix(rgb, orizz, hz * 0.88)
+    # cortine di pioggia lontane: veli a strisce che pendono dal banco fino all'orizzonte
+    righe = rumore(H, W, 6, 1721, 3, cella_y=90)
+    for yc, larg, forza in [(-62.0, 12.0, 0.5), (-41.0, 7.0, 0.4), (3.0, 9.0, 0.32), (31.0, 6.0, 0.35), (56.0, 14.0, 0.5), (84.0, 10.0, 0.45)]:
+        dy = (Y - yc) / larg
+        vel = np.exp(-dy * dy * 2.2) * ss(5.5, 1.5, E) * ss(0.0, 0.6, E) * (0.55 + 0.6 * ss(0.35, 0.7, righe))
+        rgb = mix(rgb, mix(orizz, tinta(E, colore('#1b2330')), 0.55), np.clip(vel * forza, 0, 1))
+    rgb = rgb * grana(H, W, 1617, 0.03)[..., None]
+    alfa = cop * ss(0.0, 1.2, E)
+    return np.clip(rgb, 0, 1), np.clip(alfa, 0, 1)
 
 
 def fa_scud(W=2048, H=512):
@@ -917,11 +909,15 @@ def fa_costa(W=LARGO):
     promontorio(80.0, 125.0, 380.0, 44.0, 1652, ripido=24)               # il terzo, quasi nella foschia
     promontorio(-112.0, -40.0, 400.0, 16.0, 1657, ripido=30, sporge=60)  # costa bassa a sinistra
     # faraglioni davanti al primo promontorio
-    for k, (th_, d_, H_, r_) in enumerate([(8.6, 212.0, 13.0, 6.0), (11.4, 218.0, 19.0, 8.5), (14.0, 213.0, 8.0, 4.5)]):
+    for k, (th_, d_, H_, r_) in enumerate([(8.6, 212.0, 13.0, 4.6), (11.4, 218.0, 19.0, 6.2), (14.0, 213.0, 8.0, 3.6)]):
         x_, z_ = d_ * math.sin(math.radians(th_)), CAM[2] - d_ * math.cos(math.radians(th_))
-        dist = np.hypot(X - x_, Z - z_) * (1 + (c.rumore(6, 1660 + k, 3) - 0.5) * 0.5)
-        cima_ = H_ + (c.rumore(5, 1670 + k, 2) - 0.5) * 3
-        c.h = np.maximum(c.h, (FA_MARE - 3 + (cima_ - FA_MARE + 3) * ss(r_, r_ * 0.45, dist) ** 0.7).astype(F))
+        ang = np.arctan2(Z - z_, X - x_)
+        rr = r_ * (1 + 0.22 * np.sin(ang * 3 + k * 1.7) + 0.12 * np.sin(ang * 7 + k)) * (1 + (c.rumore(3, 1660 + k, 3) - 0.5) * 0.7)
+        dist = np.hypot(X - x_, Z - z_)
+        cima_ = H_ * (1 + (c.rumore(2.5, 1670 + k, 3) - 0.5) * 0.5) + 1.5 * np.round(c.rumore(4, 1675 + k, 2) * 3)
+        col_ = FA_MARE - 3 + (cima_ - FA_MARE + 3) * ss(rr, rr * 0.86, dist)
+        piede = FA_MARE - 1 + 4.0 * ss(rr * 1.7, rr * 0.95, dist) * c.rumore(1.5, 1680 + k, 2)
+        c.h = np.maximum(c.h, np.maximum(col_, piede).astype(F))
     k = np.clip((c.h - FA_MARE) / 14, 0, 1)
     c.h = (c.h + (creste(c.rumore(10, 1663, 4)) * 2.6 - 1.3) * k).astype(F)
     m = rilievo_su_arco(arco, c, 120, 560, K=900, vuoto=FA_MARE - 0.6, sfuma=1.0)
@@ -935,8 +931,7 @@ def fa_costa(W=LARGO):
     col = mix(tinta(dd, colore('#121821')), tinta(dd, colore('#1d2633')), ss(-0.25, 0.55, nl))
     col = col * (0.85 + 0.3 * strati)[..., None] * (1 - 0.25 * frat)[..., None]
     col = mix(col, tinta(dd, colore('#28323f')), ss(0.6, 0.95, n[..., 1]) * 0.5)
-    radente = (1 - np.clip(np.sum(n * v, -1), 0, 1)) ** 2.5
-    col = mix(col, tinta(dd, colore('#8d9cba')), np.clip(radente * ss(-0.05, 0.5, nl) * 1.8, 0, 1) * 0.6)
+    col = mix(col, tinta(dd, colore('#323d4d')), ss(0.45, 0.85, n[..., 1]) * ss(-0.2, 0.4, nl) * 0.45)
     # filo d'argento sul bordo di sopra della sagoma (la luna è dietro)
     a_ = m['alfa']
     cima_bordo = np.clip(a_ - np.roll(a_, 3, axis=0), 0, 1)
@@ -985,17 +980,17 @@ def fa_costa(W=LARGO):
         y_t = CAM[1] + R * (base + hcasa - CAM[1]) / d_
         y_c = CAM[1] + R * (base + hcasa + lx * 0.35 - CAM[1]) / d_
         tono = rng.uniform(0.85, 1.15)
-        fac = colore('#18202b') * tono
-        tet = colore('#222b38') * tono
+        fac = colore('#10151d') * tono
+        tet = colore('#171e29') * tono
         (xa, ya), (xb, yb) = px(th_ - dth, y_b), px(th_ + dth, y_t)
         xc, ycm = px(th_, y_c)
         poli([(xa, ya), (xb, ya), (xb, yb), (xa, yb)], fac)
         if rng.random() < 0.75:
             poli([(xa - 2, yb), (xb + 2, yb), (xc, ycm)], tet)          # tetto a capanna
-            cv2.line(can, (int(xa - 2), int(yb)), (int(xc), int(ycm)), [0.62, 0.68, 0.8], 2, cv2.LINE_8)   # filo di luna
+            cv2.line(can, (int(xa - 2), int(yb)), (int(xc), int(ycm)), [0.36, 0.41, 0.52], 2, cv2.LINE_8)   # filo di luna
         else:
             poli([(xa - 2, yb), (xb + 2, yb), (xb + 2, yb - 5), (xa - 2, yb - 5)], tet)
-            cv2.line(can, (int(xa - 2), int(yb - 5)), (int(xb + 2), int(yb - 5)), [0.5, 0.56, 0.68], 2, cv2.LINE_8)
+            cv2.line(can, (int(xa - 2), int(yb - 5)), (int(xb + 2), int(yb - 5)), [0.3, 0.35, 0.45], 2, cv2.LINE_8)
         if rng.random() < 0.5:                                         # comignolo
             cx_ = xa + (xb - xa) * rng.uniform(0.2, 0.8)
             poli([(cx_ - 3, yb - 4), (cx_ + 3, yb - 4), (cx_ + 3, yb - 22), (cx_ - 3, yb - 22)], tet * 0.9)
@@ -1012,15 +1007,15 @@ def fa_costa(W=LARGO):
     yb_, yt_, yp_ = [CAM[1] + R * (q - CAM[1]) / d_ for q in (base, base + 19, base + 25)]
     (xa, ya), (xb, yb) = px(th_ - w2, yb_), px(th_ + w2, yt_)
     xc, ycm = px(th_, yp_)
-    poli([(xa, ya), (xb, ya), (xb, yb), (xa, yb)], colore('#1a222d'))
-    poli([(xa - 3, yb), (xb + 3, yb), (xc, ycm)], colore('#202834'))
-    cv2.line(can, (int(xa - 3), int(yb)), (int(xc), int(ycm)), [0.66, 0.72, 0.84], 2, cv2.LINE_8)
+    poli([(xa, ya), (xb, ya), (xb, yb), (xa, yb)], colore('#11161e'))
+    poli([(xa - 3, yb), (xb + 3, yb), (xc, ycm)], colore('#171e28'))
+    cv2.line(can, (int(xa - 3), int(yb)), (int(xc), int(ycm)), [0.4, 0.45, 0.56], 2, cv2.LINE_8)
     cv2.rectangle(fin, (int((xa + xb) / 2 - 4), int(yb + 10)), (int((xa + xb) / 2 + 4), int(yb + 34)), 0.55, -1)
     giu = lambda A_: cv2.resize(A_, (Wh, Hh), interpolation=cv2.INTER_AREA)
     pa = giu(can_a)
     prgb = giu(can) / np.maximum(pa, 1e-4)[..., None]
     pf = giu(fin)
-    prgb = mix(prgb, orizz, 0.35)                                   # sono lontane: un poco di foschia
+    prgb = mix(prgb, orizz, 0.12)                                   # sono lontane: un poco di foschia
     prgb = mix(prgb, colore('#ffc878'), np.clip(pf * 1.4, 0, 1))
     # roccia sopra le case (il ciglio le copre), case sopra il cielo
     alfa_tot = a_ + pa * (1 - a_)
@@ -1147,77 +1142,69 @@ def fa_granito(N=512):
 
 
 def fa_spruzzo(N=512):
-    """due getti d'acqua (atlante 1×2, ognuno 256×512) per quando l'onda sbatte sul muro: una colonna piena in basso
-    che si apre a ventaglio in dita d'acqua, ognuna con la sua goccia grossa in cima, e spruzzi attorno. Bianco dove
-    è sottile (la luna ci passa dietro), grigio-azzurro dove è densa. Unità: x -1…1, y 0…4 (la base in basso)."""
-    Wc, Hc = N // 2, N
-    out_rgb = np.zeros((Hc, N, 3), F)
-    out_a = np.zeros((Hc, N), F)
-    xs = ((np.arange(Wc) + 0.5) / Wc * 2 - 1).astype(F)
-    ys = (4 - (np.arange(Hc) + 0.5) / Hc * 4).astype(F)
-    X, Y = np.meshgrid(xs, ys)
-    for k in range(2):
-        rng = np.random.default_rng(1731 + k)
-        n1 = rumore(Hc, Wc, 30, 1732 + k * 7, 4)
-        n2 = rumore(Hc, Wc, 9, 1733 + k * 7, 3)
-        # colonna piena in basso
-        mezza = 0.42 - 0.12 * ss(0.0, 1.6, Y) + (n1 - 0.5) * 0.18
-        forma = ss(mezza + 0.05, mezza - 0.05, np.abs(X)) * ss(1.9 + (n1 - 0.5) * 0.8, 0.9, Y)
-        # dita a ventaglio: tratti che partono dalla colonna e piegano giù per il peso
-        for _ in range(11):
-            a = rng.normal(0, 0.42)
-            a = float(np.clip(a, -1.0, 1.0))
-            L = rng.uniform(2.3, 3.6) * math.cos(a) ** 0.6
-            w0 = rng.uniform(0.09, 0.17)
-            s_ = np.linspace(0, 1, 26)
-            px_ = np.sin(a) * L * s_ * 0.75 + np.sin(a) * 0.1
-            py_ = 0.6 + np.cos(a) * L * s_ - 0.35 * (s_ ** 2) * L * abs(math.sin(a))
-            dmin = np.full(X.shape, 9.0, F)
-            wmin = np.zeros(X.shape, F)
-            for i in range(26):
-                d = np.hypot(X - px_[i], (Y - py_[i]) * 0.9)
-                w = w0 * (1 - 0.6 * s_[i]) + (0.06 if i == 25 else 0)
-                sost = d - w < dmin - wmin
-                dmin = np.where(sost, d, dmin)
-                wmin = np.where(sost, w, wmin)
-            forma = np.maximum(forma, ss(wmin + 0.03, wmin - 0.03, dmin + (n2 - 0.5) * 0.08))
-            # goccioloni attorno alla punta
-            for _ in range(5):
-                gx_, gy_ = px_[-1] + rng.normal(0, 0.12), py_[-1] + rng.normal(0.05, 0.14)
-                rr = rng.uniform(0.025, 0.06)
-                forma = np.maximum(forma, ss(rr, rr * 0.5, np.hypot(X - gx_, (Y - gy_) * 0.9)))
-        # spruzzi fini
-        for _ in range(90):
-            gx_, gy_ = rng.normal(0, 0.5), rng.uniform(1.2, 3.9)
+    """atlante 2×2 di sbuffi d'acqua nebulizzata (256×256 l'uno) per gli spruzzi: un cavolfiore di bolle morbide coi
+    bordi rotti dal rumore e qualche goccia attorno. Nell'alfa la densità (non tagliata: lo shader la erode mentre lo
+    sbuffo si sfa); il colore è acceso dalla parte della luce (in alto a sinistra) e più grigio dentro."""
+    C = N // 2
+    out_rgb = np.zeros((N, N, 3), F)
+    out_a = np.zeros((N, N), F)
+    xs = ((np.arange(C) + 0.5) / C * 2 - 1).astype(F)
+    X, Yy = np.meshgrid(xs, xs)
+    for k in range(4):
+        rng = np.random.default_rng(1741 + k)
+        n1 = rumore(C, C, 26, 1742 + k * 7, 4)
+        n2 = rumore(C, C, 8, 1743 + k * 7, 3)
+        d = np.zeros((C, C), F)
+        for _ in range(int(rng.integers(7, 11))):
+            a_ = rng.uniform(0, 2 * math.pi)
+            rc = rng.uniform(0.0, 0.42) ** 0.8
+            cx_, cy_ = math.cos(a_) * rc, math.sin(a_) * rc * 0.85
+            rb = rng.uniform(0.2, 0.36) * (1.15 - rc * 0.6)
+            d = np.maximum(d, 1 - np.hypot(X - cx_, Yy - cy_) / rb)
+        d = d + (n1 - 0.5) * 0.55 + (n2 - 0.5) * 0.22
+        d = d * ss(0.98, 0.7, np.hypot(X, Yy))
+        dens = np.clip(d * 1.7, 0, 1)
+        # gocce attorno
+        for _ in range(40):
+            a_ = rng.uniform(0, 2 * math.pi)
+            rc = rng.uniform(0.45, 0.9)
+            gx_, gy_ = math.cos(a_) * rc, math.sin(a_) * rc
             rr = rng.uniform(0.012, 0.03)
-            forma = np.maximum(forma, ss(rr, rr * 0.4, np.hypot(X - gx_, (Y - gy_) * 0.9)) * 0.9)
-        forma = forma * ss(0.0, 0.12, Y)
-        # bordi rotti dal rumore, non lisci
-        forma = forma * ss(0.25, 0.5, n2 + 0.35 * forma)
-        a_ = np.clip(forma, 0, 1)
-        dens = sfoca(a_, 5)
-        rgb = mix(tinta(a_, colore('#f1f6fa')), tinta(a_, colore('#93a6b8')), ss(0.35, 0.9, dens) * ss(2.6, 0.4, Y))
-        rgb = mix(rgb, tinta(a_, colore('#6f8294')), ss(0.7, 1.0, dens) * ss(1.2, 0.0, Y) * 0.6)
-        out_rgb[:, k * Wc:(k + 1) * Wc] = rgb
-        out_a[:, k * Wc:(k + 1) * Wc] = a_
+            dens = np.maximum(dens, ss(rr, rr * 0.3, np.hypot(X - gx_, Yy - gy_)) * rng.uniform(0.5, 0.9))
+        sp = sfoca(dens, 6)
+        sp2 = cv2.warpAffine(sfoca(dens, 3), np.float32([[1, 0, 7], [0, 1, 7]]), (C, C), borderMode=cv2.BORDER_CONSTANT)
+        acceso = ss(0.0, 0.35, dens - sp2 * 0.9)
+        rgb = mix(tinta(dens, colore('#a9b9c8')), tinta(dens, colore('#6c7e90')), ss(0.4, 0.95, sp) * 0.75)
+        rgb = mix(rgb, tinta(dens, colore('#f1f6fa')), np.clip(acceso * 0.9 + ss(0.35, 0.0, dens) * 0.4, 0, 1))
+        r0, c0 = (k // 2) * C, (k % 2) * C
+        out_rgb[r0:r0 + C, c0:c0 + C] = rgb
+        out_a[r0:r0 + C, c0:c0 + C] = dens
     return out_rgb, out_a
 
 
-def genera_faro():
+def genera_faro(solo=()):
     print('faro')
-    salva('faro_cielo.webp', fa_cielo(), qualita=92)
-    nr, na = fa_nubi()
-    salva('faro_nubi.webp', nr, na, qualita=90)
-    sr, sa = cuci_x(*fa_scud())
-    salva('faro_scud.webp', sr, sa, qualita=88)
-    arco, c, a, _ = fa_costa()
-    salva('faro_costa.webp', c, a, qualita=92)
-    print(f'    R={arco.R} y {arco.y0}…{arco.y1}  {arco.W}x{arco.H}')
-    mc, ma = fa_molo()
-    salva_dati('faro_molo.webp', mc, ma, qualita=92)
-    salva('faro_granito.webp', fa_granito(), qualita=90)
-    pr, pa = fa_spruzzo()
-    salva('faro_spruzzo.webp', pr, pa, qualita=90)
+    vuoi = lambda nome: not solo or nome in solo
+    if vuoi('cielo'):
+        salva('faro_cielo.webp', fa_cielo(), qualita=92)
+    if vuoi('nubi'):
+        nr, na = fa_nubi()
+        salva('faro_nubi.webp', nr, na, qualita=90)
+    if vuoi('scud'):
+        sr, sa = cuci_x(*fa_scud())
+        salva('faro_scud.webp', sr, sa, qualita=88)
+    if vuoi('costa'):
+        arco, c, a, _ = fa_costa()
+        salva('faro_costa.webp', c, a, qualita=92)
+        print(f'    R={arco.R} y {arco.y0}…{arco.y1}  {arco.W}x{arco.H}')
+    if vuoi('molo'):
+        mc, ma = fa_molo()
+        salva_dati('faro_molo.webp', mc, ma, qualita=92)
+    if vuoi('granito'):
+        salva('faro_granito.webp', fa_granito(), qualita=90)
+    if vuoi('spruzzo'):
+        pr, pa = fa_spruzzo()
+        salva_dati('faro_spruzzo.webp', pr, pa, qualita=90)
 
 
 if __name__ == '__main__':
@@ -1231,4 +1218,4 @@ if __name__ == '__main__':
     if 'caldera' in quali or 'tutte' in quali:
         genera_caldera(dir_ant)
     if 'faro' in quali or 'tutte' in quali:
-        genera_faro()
+        genera_faro(tuple(q for q in quali if q not in ('faro', 'tutte', 'caldera')))

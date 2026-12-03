@@ -618,10 +618,16 @@ def giardino_nuvole(W=2048, H=1024):
     return rgb, alfa
 
 
-def gi_luce_monti(m, ombra, chiaro, caldo, nebbia_d, base_nebbia, yaw_px, seme):
+def gi_foschia(yaw_px):
+    """colore della foschia: azzurro lavanda lontano dal sole, crema dorata verso il sole."""
+    vic = np.exp(-((np.asarray(yaw_px, F) - GI_SOLE[0]) / 30) ** 2)
+    return mix(tinta(vic, colore('#c4c8e2')), tinta(vic, colore('#f8e2c6')), vic), vic
+
+
+def gi_luce_monti(m, ombra, chiaro, caldo, neb0, neb_base, base_nebbia, yaw_px, seme, neve=None):
     """tono di un rilievo visto in controluce morbido: lato in luce (verso il sole a sinistra, un po' di traverso) più
-    chiaro e caldo, lato in ombra azzurro; filo di luce radente sulle creste; foschia calda verso l'orizzonte con la
-    distanza e in basso."""
+    chiaro e caldo, lato in ombra azzurro; filo di luce radente sulle creste; foschia (azzurra, dorata verso il sole)
+    che cresce in basso. neb0: foschia di fondo, neb_base: quanta in più ai piedi (sotto base_nebbia)."""
     n, v, d, h = m['n'], m['v'], m['d'], m['h']
     S = D.dir_mondo(GI_SOLE[0], GI_SOLE[1] + 14)
     perp = S[None, None] - np.sum(S * v, -1, keepdims=True) * v
@@ -631,19 +637,25 @@ def gi_luce_monti(m, ombra, chiaro, caldo, nebbia_d, base_nebbia, yaw_px, seme):
     hh, ww = d.shape
     pa, pb = tratti(hh, ww, 60, 30, 2.5, seme), tratti(hh, ww, -60, 30, 2.5, seme + 1)
     pen = np.where(n[..., 0] > 0, pa, pb)
-    nl = np.sum(n * L, -1) + pen * 0.2
-    lato = ss(0.05, 0.38, nl)
+    nl = np.sum(n * L, -1) + pen * 0.25
+    lato = ss(0.0, 0.4, nl)
     c = mix(tinta(d, ombra), tinta(d, chiaro), lato)
-    vic = np.exp(-((yaw_px - GI_SOLE[0]) / 32) ** 2)
-    c = mix(c, tinta(d, caldo), lato * (0.2 + 0.45 * vic))
+    fo, vic = gi_foschia(yaw_px)
+    c = mix(c, tinta(d, caldo), lato * (0.15 + 0.5 * vic))
+    if neve is not None:
+        q, sotto = neve
+        ripido = n[..., 1]
+        canali = ss(0.6, 0.68, rumore(hh, ww, 9, seme + 4, 3, cella_y=16))
+        sopra = ss(q - 6, q + 6, h + (rumore(hh, ww, 26, seme + 5, 3) - 0.5) * 16)
+        nv = sopra * np.maximum(ss(0.74, 0.88, ripido) * 0.8, canali * ss(0.35, 0.55, ripido) * 0.55)
+        nv = sfoca(nv, 1.2)
+        c = mix(c, mix(tinta(d, sotto), tinta(d, colore('#f6e8ea')), lato), nv * 0.75)
     radente = (1 - np.clip(np.sum(n * v, -1), 0, 1)) ** 2.5
     bordo = np.clip(radente ** 1.5 * ss(0.4, 0.7, nl) * 2.0, 0, 1)
-    c = mix(c, tinta(d, colore('#ffe6c8')), bordo * 0.3)
-    c = c * (1 + pen[..., None] * 0.06)
-    orizz = gi_orizzonte(yaw_px)
-    neb = 1 - np.exp(-np.clip(d - 80, 0, None) / nebbia_d * 1.4)
-    neb = np.clip(neb + ss(base_nebbia[1], base_nebbia[0], h) * 0.9 + vic * 0.22, 0, 1)
-    return mix(c, orizz * 0.98, neb * 0.85)
+    c = mix(c, tinta(d, colore('#ffe8cc')), bordo * (0.2 + 0.3 * vic))
+    c = c * (1 + pen[..., None] * 0.07)
+    neb = np.clip(neb0 + ss(base_nebbia[1], base_nebbia[0], h) * neb_base + vic * 0.18, 0, 0.92)
+    return mix(c, fo, neb)
 
 
 def gi_monte(c, yaw, el, d, larg, seme, pend=0.9, denti=0.08):
@@ -674,25 +686,416 @@ def giardino_lontano(W=2048):
     verdazzurre; tutto velato di foschia calda, più forte dalla parte del sole."""
     o = GI_LONTANO
     arco = Arco(o['R'], o['y0'], o['y1'], W, altezza_arco(o['R'], o['y0'], o['y1'], W))
-    c = Campo(-950, 950, -1000, 250, 2300, 1500, base=-30)
-    monti = [(-78, 4.6, 520, 2.1), (-60, 6.2, 540, 2.0), (-46, 4.4, 500, 1.8), (-33, 5.4, 560, 2.2), (-18, 3.6, 520, 2.0),
-             (-6, 4.2, 560, 2.4), (8, 3.3, 520, 2.0), (21, 5.6, 540, 2.0), (33, 6.8, 560, 1.9), (47, 5.0, 520, 2.1),
-             (62, 6.0, 540, 2.0), (80, 4.4, 520, 2.2), (98, 5.0, 520, 2.2), (-96, 5.2, 520, 2.2)]
-    for i, (yaw, el, d, lg) in enumerate(monti):
-        gi_monte(c, yaw, el, d, lg, 1600 + i, pend=0.85, denti=0.07)
+    c = Campo(-1000, 1000, -1050, 250, 2400, 1560, base=-30)
+    # la catena di fondo (più chiara) e davanti una catena più bassa e più azzurra; le cime più alte ai lati e una al
+    # centro, che si vede nella sella tra le colline
+    fondo = [(-92, 7.0, 640, 1.9), (-74, 8.6, 620, 1.7), (-58, 6.4, 640, 1.9), (-40, 7.6, 620, 1.8), (-24, 6.2, 640, 2.0),
+             (-9, 7.4, 620, 1.7), (5, 6.0, 640, 1.9), (19, 8.2, 620, 1.8), (34, 9.6, 640, 1.7), (50, 7.4, 620, 1.9),
+             (66, 8.8, 640, 1.8), (84, 7.2, 620, 2.0), (102, 7.8, 640, 2.0)]
+    for i, (yaw, el, d, lg) in enumerate(fondo):
+        gi_monte(c, yaw, el, d, lg, 1600 + i, pend=1.05, denti=0.13)
+    davanti = [(-84, 4.2, 470, 2.0), (-63, 4.8, 450, 1.9), (-47, 3.6, 470, 2.1), (-31, 4.4, 450, 2.0), (-16, 3.4, 470, 2.2),
+               (-2, 4.6, 450, 1.8), (12, 3.6, 470, 2.0), (27, 5.0, 450, 1.9), (44, 4.2, 470, 2.0), (60, 5.2, 450, 1.9),
+               (78, 4.0, 470, 2.1), (96, 4.6, 450, 2.0)]
+    for i, (yaw, el, d, lg) in enumerate(davanti):
+        gi_monte(c, yaw, el, d, lg, 1660 + i, pend=1.0, denti=0.12)
     k = np.clip((c.h + 20) / 60, 0, 1)
-    c.h = (c.h + (creste(c.rumore(70, 1620, 4)) * 6 - 3) * k).astype(F)
-    # colline tonde davanti (a 230-320 m)
-    for i, (yaw, el, d, rx, rz) in enumerate([(-70, 1.4, 260, 70, 40), (-44, 1.9, 300, 80, 45), (-14, 1.2, 280, 90, 40),
-                                              (12, 1.6, 300, 70, 40), (40, 2.0, 270, 75, 45), (70, 1.5, 290, 80, 40)]):
+    c.h = (c.h + (creste(c.rumore(60, 1620, 4)) * 7 + creste(c.rumore(18, 1621, 3)) * 2.5 - 4.5) * k).astype(F)
+    # colline tonde davanti (a 230-320 m), coperte di bosco (bozzi piccoli)
+    for i, (yaw, el, d, rx, rz) in enumerate([(-70, 1.6, 260, 70, 40), (-44, 2.2, 300, 80, 45), (-14, 1.3, 280, 90, 40),
+                                              (12, 1.7, 300, 70, 40), (40, 2.3, 270, 75, 45), (70, 1.7, 290, 80, 40)]):
         gi_dosso(c, yaw, el, d, rx, rz)
-    m = rilievo_su_arco(arco, c, 150, 900, K=800, vuoto=-24, sfuma=8)
-    vicine = ss(380, 330, m['d'])                       # le colline davanti: verdi e più scure
-    col_m = gi_luce_monti(m, colore('#8496bd'), colore('#b2b7d4'), colore('#e2c0c4'), 520, (-20, 14), arco.TH, 1641)
-    col_c = gi_luce_monti(m, colore('#73919f'), colore('#9fb5a9'), colore('#d6c6a8'), 900, (-24, 4), arco.TH, 1643)
-    col = mix(col_m, col_c, vicine)
-    col = col * grana(arco.H, W, 1645, 0.03)[..., None]
+    bosco = np.clip((360 - np.hypot(c.X, c.Z - CAMV[2])) / 40, 0, 1) * np.clip((c.h + 4) / 6, 0, 1)
+    c.h = (c.h + (c.rumore(7, 1622, 3) - 0.5) * 2.2 * bosco).astype(F)
+    m = rilievo_su_arco(arco, c, 150, 900, K=900, vuoto=-24, sfuma=8)
+    dist = m['d']
+    vicine = ss(390, 340, dist)                         # le colline davanti: verdazzurre e più scure
+    davanti_ = ss(560, 520, dist) * (1 - vicine)         # la catena davanti
+    col_f = gi_luce_monti(m, colore('#8090c0'), colore('#b4bddf'), colore('#ead0cc'), 0.42, 0.45, (-10, 30), arco.TH, 1641,
+                          neve=(60.0, colore('#c2c8e6')))
+    col_d = gi_luce_monti(m, colore('#6a7fb2'), colore('#9aa9d4'), colore('#dcc2c8'), 0.32, 0.5, (-14, 22), arco.TH, 1643)
+    col_c = gi_luce_monti(m, colore('#5f7f96'), colore('#89a6a4'), colore('#d4c8a8'), 0.22, 0.55, (-18, 6), arco.TH, 1645)
+    col = mix(mix(col_f, col_d, davanti_), col_c, vicine)
+    col = col * grana(arco.H, W, 1647, 0.03)[..., None]
     return arco, col, m['alfa']
+
+
+# ---- Strumenti per dipingere sulla tela di un arco (angolo uniforme): rilievo, proiezione, bolle con la luce ----
+def rilievo_tela(tela, quota, d0, d1, K=700, ss_=2, e=0.5):
+    """come dipingi.rilievo_su_arco, ma sulla tela uniforme nell'angolo (così alberi e padiglione si disegnano sopra
+    con le stesse coordinate): per ogni colonna si cammina lungo il raggio dalla camera e si tiene il primo campione
+    che copre ogni riga."""
+    a = tela.a
+    W2, H2 = tela.W * ss_, tela.H * ss_
+    th = np.radians((np.arange(W2) + 0.5) / (ss_ * tela.K) - TH_MAX)
+    yr = a.y1 - (np.arange(H2) + 0.5) / (ss_ * tela.Ky)
+    dk = d0 * (d1 / d0) ** (np.arange(K) / (K - 1))
+    X = (CAMV[0] + np.sin(th)[None] * dk[:, None]).astype(F)
+    Z = (CAMV[2] - np.cos(th)[None] * dk[:, None]).astype(F)
+    Hh = quota(X, Z)
+    ya = CAMV[1] + a.R * (Hh - CAMV[1]) / dk[:, None]
+    Ym = np.maximum.accumulate(ya, axis=0)
+    idx = np.empty((H2, W2), np.int32)
+    for j in range(W2):
+        idx[:, j] = np.searchsorted(Ym[:, j], yr, side='left')
+    dy = 1 / (ss_ * tela.Ky)
+    alfa = np.clip((Ym[-1][None, :] - yr[:, None]) / dy + 0.5, 0, 1).astype(F)
+    k = np.minimum(idx, K - 1)
+    prendi = lambda A: np.take_along_axis(A, k, axis=0)
+    hx = (quota(X + e, Z) - quota(X - e, Z)) / (2 * e)
+    hz = (quota(X, Z + e) - quota(X, Z - e)) / (2 * e)
+    n = np.stack([-prendi(hx), np.ones((H2, W2), F), -prendi(hz)], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    mappe = dict(alfa=alfa, x=prendi(X), z=prendi(Z), h=prendi(Hh), d=dk[k].astype(F))
+    giu = lambda A: cv2.resize(A.astype(F), (tela.W, tela.H), interpolation=cv2.INTER_AREA)
+    out = {kk: giu(v) for kk, v in mappe.items()}
+    nn = giu(n)
+    out['n'] = nn / np.linalg.norm(nn, axis=-1, keepdims=True)
+    v = np.stack([CAMV[0] - out['x'], CAMV[1] - out['h'], CAMV[2] - out['z']], -1)
+    out['v'] = v / np.linalg.norm(v, axis=-1, keepdims=True)
+    return out
+
+
+def gi_proietta(tela, P):
+    """punto del mondo → (colonna, riga) sulla tela dell'arco, distanza dalla camera di base e pixel per metro."""
+    P = np.asarray(P, F)
+    d = P - CAMV
+    dist = float(np.linalg.norm(d))
+    th, y = D.su_arco(CAMV, (d / dist)[None], tela.a.R)
+    cx, cy = tela.px(th[0], y[0])
+    return float(cx), float(cy), dist, tela.K * 57.29578 / dist
+
+
+def gi_bolle(X, Y, bolle):
+    """unione di cerchi (cx, cy, r) in pixel: m = 1 - d² del cerchio più dentro, rilievo a cupola."""
+    m = np.full(X.shape, -4.0, F)
+    ril = np.zeros(X.shape, F)
+    for (bx, by, br) in bolle:
+        dd = 1 - ((X - bx) ** 2 + (Y - by) ** 2) / (br * br)
+        m = np.maximum(m, dd)
+        ril = np.maximum(ril, np.sqrt(np.clip(dd, 0, 1)) * br)
+    return m, ril
+
+
+GI_TONI_ALBERI = {
+    # ombra, medio, luce, bordo (controluce)
+    'ciliegio': ('#c58aa8', '#eab0c8', '#ffd9e6', '#fff1e6'),
+    'ciliegio_chiaro': ('#cf9db6', '#f2c4d4', '#fff0f2', '#fff6ea'),
+    'verde': ('#58784f', '#7e9e62', '#b4cc84', '#f2e6b4'),
+    'scuro': ('#3a5848', '#4f6f5a', '#76926e', '#e2d8ae'),
+    'acero': ('#7a3f52', '#a65468', '#d88a8c', '#ffd8bc'),
+}
+
+
+def gi_chioma(tela, rgb, alfa, dd, P, r, tipo, rng, foschia, tronco=0.0, schiaccia=0.8, fiori=True):
+    """un albero dipinto sulla tela: chioma fatta di bolle (luce dal sole a sinistra, controluce sul bordo verso il
+    sole, fiorellini), tronco corto sotto; disegnato solo dove il terreno è dietro di lui (dd = distanza già dipinta)."""
+    cx, cy, dist, s = gi_proietta(tela, P)
+    R = r * s
+    if R < 1.2:
+        return
+    H_, W_ = alfa.shape
+    x0, x1 = max(0, int(cx - R * 1.7) - 2), min(W_, int(cx + R * 1.7) + 3)
+    y0, y1 = max(0, int(cy - R * 1.6) - 2), min(H_, int(cy + R * 1.4 + tronco * s) + 3)
+    if x1 <= x0 or y1 <= y0:
+        return
+    Y, X = np.mgrid[y0:y1, x0:x1].astype(F) + 0.5
+    bolle = [(cx, cy + R * 0.1, R * 0.72)]
+    nb = int(rng.integers(7, 11))
+    for k in range(nb):
+        a = (k / nb) * 2 * math.pi + rng.uniform(-0.3, 0.3)
+        dk = R * rng.uniform(0.35, 0.6)
+        bolle.append((cx + math.cos(a) * dk * 1.05, cy + math.sin(a) * dk * schiaccia - R * 0.08, R * rng.uniform(0.32, 0.5)))
+    m, ril = gi_bolle(X, Y, bolle)
+    hh, ww = X.shape
+    n1 = rumore(hh, ww, max(2.0, R * 0.35), int(rng.integers(1e6)), 3) - 0.5
+    maschera = ss(-0.04, 0.1, m + n1 * 0.35)
+    # tronco
+    if tronco > 0:
+        tw = max(0.8, 0.09 * r * s)
+        tr = (np.abs(X - cx - (Y - cy) * 0.06) < tw) & (Y > cy + R * 0.3) & (Y < cy + R * 0.55 + tronco * s)
+        maschera_t = tr.astype(F) * (1 - maschera)
+    else:
+        maschera_t = np.zeros_like(maschera)
+    N = normali(sfoca(ril, 0.8) + n1 * R * 0.25, 1.0)
+    dif = luce(N, (-0.75, 0.55, 0.45))
+    o, me, lu, bo = (colore(h) for h in GI_TONI_ALBERI[tipo])
+    c = mix(tinta(dif, o), tinta(dif, me), ss(-0.25, 0.25, dif))
+    c = mix(c, tinta(dif, lu), ss(0.3, 0.75, dif))
+    if fiori and tipo.startswith('ciliegio'):
+        sp = rumore(hh, ww, max(1.5, R * 0.12), int(rng.integers(1e6)), 2)
+        c = mix(c, tinta(dif, colore('#fff4f6')), ss(0.62, 0.8, sp) * 0.6)
+    rim = bordi_luce(maschera, (-1.0, -0.4), 1.5 + R * 0.05, 1.0)
+    c = mix(c, tinta(dif, bo), rim * 0.8)
+    c = mix(c, tinta(dif, colore('#4a3a3a')), maschera_t[..., None].clip(0, 1)[..., 0] if False else maschera_t)
+    tot = np.clip(maschera + maschera_t, 0, 1)
+    # foschia della distanza
+    fo, k_neb = foschia(dist, P[1])
+    c = mix(c, tinta(dif, fo), k_neb)
+    vis = ((alfa[y0:y1, x0:x1] < 0.5) | (dd[y0:y1, x0:x1] > dist - 1.0)).astype(F)
+    a = tot * vis
+    rgb[y0:y1, x0:x1] = mix(rgb[y0:y1, x0:x1], c, a)
+    alfa[y0:y1, x0:x1] = np.maximum(alfa[y0:y1, x0:x1], a)
+    dd[y0:y1, x0:x1] = np.where(a > 0.5, dist, dd[y0:y1, x0:x1])
+
+
+def gi_padiglione(tela, rgb, alfa, dd, P, foschia):
+    """il padiglione sul poggio, visto di fronte: zoccolo di pietra a gradini, colonne di legno scuro, balaustra,
+    architrave con un filo d'oro, tetto di ardesia con la gronda che si alza agli angoli e il pinnacolo d'oro. Luce
+    dal sole a sinistra e dietro: davanti in ombra morbida, il fianco sinistro del tetto e i bordi accesi."""
+    cx, cy, dist, s = gi_proietta(tela, P)
+    S = 4                                                     # sovracampionamento
+    Wm, Hm = 10.6, 7.4                                        # metri coperti dal disegno (largo, alto)
+    w, h = int(Wm * s * S), int(Hm * s * S)
+    k = s * S                                                 # pixel per metro nel disegno
+    img = np.zeros((h, w, 3), np.float32)
+    a = np.zeros((h, w), np.float32)
+    ox, oy = w / 2, h - 0.2 * k                               # origine: centro della base
+    P_ = lambda x, y: (int(round(ox + x * k)), int(round(oy - y * k)))
+    def poli(punti, col, alfa_=1.0):
+        pts = np.array([P_(x, y) for x, y in punti], np.int32)
+        cv2.fillPoly(img, [pts], col.tolist(), cv2.LINE_AA)
+        cv2.fillPoly(a, [pts], alfa_, cv2.LINE_AA)
+    pietra, pietra_o = colore('#cdbfae'), colore('#a3958c')
+    legno, legno_l = colore('#5a332e'), colore('#84503f')
+    oro = colore('#d9a645')
+    # zoccolo a gradini
+    for i, (lx, y0, y1) in enumerate([(4.1, 0.0, 0.36), (3.75, 0.36, 0.7), (3.4, 0.7, 1.02)]):
+        poli([(-lx, y0), (lx, y0), (lx, y1), (-lx, y1)], pietra_o)
+        poli([(-lx, y1 - 0.07), (lx, y1 - 0.07), (lx, y1), (-lx, y1)], pietra)
+    poli([(-0.7, 0.0), (0.7, 0.0), (0.6, 1.02), (-0.6, 1.02)], pietra * 0.95)          # la scala davanti
+    for yy in (0.18, 0.4, 0.62, 0.84):
+        poli([(-0.66, yy), (0.66, yy), (0.66, yy + 0.04), (-0.66, yy + 0.04)], pietra_o * 0.9)
+    # pavimento e colonne
+    poli([(-3.25, 1.02), (3.25, 1.02), (3.25, 1.22), (-3.25, 1.22)], legno * 0.8)
+    for xc in (-2.95, -1.05, 1.05, 2.95):
+        poli([(xc - 0.15, 1.22), (xc + 0.15, 1.22), (xc + 0.14, 3.85), (xc - 0.14, 3.85)], legno)
+        poli([(xc - 0.15, 1.22), (xc - 0.07, 1.22), (xc - 0.07, 3.85), (xc - 0.14, 3.85)], legno_l)   # luce a sinistra
+    # balaustra tra le colonne (non davanti alla scala)
+    for (xa, xb) in ((-2.8, -1.2), (1.2, 2.8)):
+        poli([(xa, 1.86), (xb, 1.86), (xb, 1.96), (xa, 1.96)], legno * 0.9)
+        poli([(xa, 1.3), (xb, 1.3), (xb, 1.36), (xa, 1.36)], legno * 0.9)
+        for xx in np.linspace(xa + 0.15, xb - 0.15, 5):
+            poli([(xx - 0.03, 1.36), (xx + 0.03, 1.36), (xx + 0.03, 1.86), (xx - 0.03, 1.86)], legno * 0.85)
+    # architrave, fregio d'oro, ombra sotto la gronda
+    poli([(-3.3, 3.62), (3.3, 3.62), (3.3, 4.02), (-3.3, 4.02)], legno * 0.75)
+    poli([(-3.3, 3.74), (3.3, 3.74), (3.3, 3.8), (-3.3, 3.8)], oro * 0.85)
+    poli([(-4.6, 3.95), (4.6, 3.95), (4.4, 4.2), (-4.4, 4.2)], colore('#2e2a33'))
+    # tetto: gronda che si alza agli angoli, falde concave fino al colmo, pinnacolo
+    ard, ard_l, ard_o = colore('#4b5068'), colore('#8a8496'), colore('#3a3d52')
+    gr = [(x, 4.18 + 0.55 * (abs(x) / 4.9) ** 3.2) for x in np.linspace(-4.9, 4.9, 41)]
+    falda = [(x, 6.0 - 1.82 * (1 - (1 - (abs(x) - 1.5) / 3.4) ** 1.6) if abs(x) > 1.5 else 6.0) for x in np.linspace(4.9, -4.9, 41)]
+    poli(gr + falda, ard)
+    # la falda di sinistra presa dal sole, le righe delle tegole, il bordo della gronda chiaro
+    poli([(x, y) for x, y in gr if x <= 0] + [(x, y) for x, y in falda if x <= 0][::-1][::-1], ard_l * 0.85, 1.0)
+    for xx in np.linspace(-4.4, 4.4, 23):
+        y_b = 4.18 + 0.55 * (abs(xx) / 4.9) ** 3.2
+        y_t = 6.0 - 1.82 * (1 - (1 - (abs(xx) - 1.5) / 3.4) ** 1.6) if abs(xx) > 1.5 else 6.0
+        cv2.line(img, P_(xx, y_b + 0.05), P_(xx * 0.62, y_t - 0.05), (ard_o * (0.9 if xx > 0 else 1.15)).tolist(), max(1, int(0.05 * k)), cv2.LINE_AA)
+    for i in range(len(gr) - 1):
+        cv2.line(img, P_(*gr[i]), P_(*gr[i + 1]), colore('#d8cfd6').tolist(), max(1, int(0.08 * k)), cv2.LINE_AA)
+    poli([(-1.6, 5.95), (1.6, 5.95), (1.6, 6.12), (-1.6, 6.12)], ard_o)
+    for sx in (-1, 1):
+        poli([(sx * 1.6, 5.95), (sx * 1.95, 6.25), (sx * 1.75, 6.3), (sx * 1.5, 6.12)], oro)                 # riccioli d'oro sul colmo
+    poli([(-0.12, 6.12), (0.12, 6.12), (0.05, 6.75), (-0.05, 6.75)], oro)
+    cv2.circle(img, P_(0, 6.5), max(1, int(0.16 * k)), oro.tolist(), -1, cv2.LINE_AA)
+    cv2.circle(a, P_(0, 6.5), max(1, int(0.16 * k)), 1.0, -1, cv2.LINE_AA)
+    # bordo acceso verso il sole (sinistra) su tutta la sagoma
+    piccola = (cv2.resize(img, (w // S, h // S), interpolation=cv2.INTER_AREA), cv2.resize(a, (w // S, h // S), interpolation=cv2.INTER_AREA))
+    pc, pa = piccola
+    rim = bordi_luce(pa, (-1.0, -0.3), 1.2, 0.7)
+    pc = mix(pc, tinta(pa, colore('#ffe8c8')), rim * 0.55)
+    fo, k_neb = foschia(dist, P[1] + 3)
+    pc = mix(pc, tinta(pa, fo), k_neb)
+    # sulla tela
+    hh, ww = pa.shape
+    X0, Y0 = int(round(cx - ww / 2)), int(round(cy - hh + 0.2 * s))
+    H_, W_ = alfa.shape
+    xs0, ys0 = max(0, X0), max(0, Y0)
+    xs1, ys1 = min(W_, X0 + ww), min(H_, Y0 + hh)
+    sub_c = pc[ys0 - Y0:ys1 - Y0, xs0 - X0:xs1 - X0]
+    sub_a = pa[ys0 - Y0:ys1 - Y0, xs0 - X0:xs1 - X0]
+    vis = ((alfa[ys0:ys1, xs0:xs1] < 0.5) | (dd[ys0:ys1, xs0:xs1] > dist - 4.0)).astype(F)
+    aa = sub_a * vis
+    rgb[ys0:ys1, xs0:xs1] = mix(rgb[ys0:ys1, xs0:xs1], sub_c, aa)
+    alfa[ys0:ys1, xs0:xs1] = np.maximum(alfa[ys0:ys1, xs0:xs1], aa)
+    dd[ys0:ys1, xs0:xs1] = np.where(aa > 0.5, dist, dd[ys0:ys1, xs0:xs1])
+
+
+# ---- Colline a terrazze (arco a R = 72) ----
+GI_POGGIO = (14.0, 6.0, 82.0)   # yaw, elevazione della cima e distanza del poggio col padiglione
+
+
+def gi_punto(yaw, d):
+    return d * math.sin(math.radians(yaw)), CAMV[2] - d * math.cos(math.radians(yaw))
+
+
+def gi_quota_colline():
+    """il terreno delle colline: a sinistra una collina boscosa (dietro il grande ciliegio, in controluce), al centro
+    una sella bassa (si vedono i monti), a destra il poggio col padiglione e dietro una collina più alta, tutte e due
+    a terrazze con le siepi; ai lati altre colline."""
+    c = Campo(-180, 180, -220, -28, 1800, 960, base=0.4)
+    terr = np.zeros_like(c.h)
+    bosco = np.zeros_like(c.h)
+    def poggio(yaw, el, d, rx, rz, terrazze=0.0, boschi=0.0, piatto=0.0, p=1.0):
+        x, z = gi_punto(yaw, d)
+        H = CAMV[1] + d * math.tan(math.radians(el))
+        q = ((c.X - x) / rx) ** 2 + ((c.Z - z) / rz) ** 2
+        g = np.exp(-np.power(q, p) * 1.3)
+        h = 0.4 + (H - 0.4) * g
+        if piatto > 0:
+            h = np.minimum(h, H - piatto)
+        c.h = np.maximum(c.h, h.astype(F))
+        w = np.exp(-q * 0.6)
+        terr[:] = np.maximum(terr, w * terrazze)
+        bosco[:] = np.maximum(bosco, w * boschi)
+        return x, z, H - piatto
+    poggio(-27, 8.6, 96, 34, 28, boschi=1.0, p=0.9)
+    poggio(-47, 7.0, 92, 30, 26, boschi=1.0)
+    poggio(-10, 4.0, 116, 30, 26, terrazze=1.0, p=1.1)
+    poggio(2, 2.4, 150, 40, 30, boschi=0.6)
+    xp, zp, hp = poggio(GI_POGGIO[0], GI_POGGIO[1], GI_POGGIO[2], 17, 15, terrazze=1.0, piatto=0.6, p=1.2)
+    poggio(28, 8.2, 122, 36, 30, terrazze=1.0, p=1.0)
+    poggio(46, 7.0, 100, 30, 26, boschi=1.0)
+    poggio(66, 6.0, 96, 30, 26, boschi=1.0)
+    # terrazze: gradini di 1,4 m (alzata un terzo del passo) dove c'è la maschera; il ripiano in cima resta piano
+    passo = 1.4
+    kq = np.floor(c.h / passo)
+    f = c.h / passo - kq
+    ht = passo * (kq + ss(0.68, 1.0, f))
+    tm = np.clip(terr * 1.4, 0, 1) * ss(1.0, 2.0, c.h)
+    c.h = (c.h * (1 - tm) + ht * tm).astype(F)
+    # bosco: bozzi piccoli
+    bm = np.clip(bosco * 1.3, 0, 1) * ss(0.8, 2.5, c.h)
+    c.h = (c.h + (c.rumore(3.0, 1701, 3) - 0.5) * 1.6 * bm).astype(F)
+    c.terr, c.bosco = terr, bosco
+    return c, (xp, hp, zp)
+
+
+def gi_maschera(c, A, X, Z):
+    """legge una mappa del campo (stessa griglia della quota) nei punti (X, Z)."""
+    mx = ((X - c.x0) / (c.x1 - c.x0) * (c.nx - 1)).astype(F)
+    mz = ((Z - c.z0) / (c.z1 - c.z0) * (c.nz - 1)).astype(F)
+    return cv2.remap(A.astype(F), mx, mz, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+def gi_foschia_colline(yaw):
+    def f(dist, y):
+        fo, vic = gi_foschia(yaw)
+        k = np.clip(0.06 + (dist - 50) / 330 + vic * 0.12 + float(ss(3.0, -1.0, y)) * 0.2, 0, 0.6)
+        return fo, k
+    return f
+
+
+def giardino_colline(W=2048):
+    o = GI_COLLINE
+    arco = Arco(o['R'], o['y0'], o['y1'], W, altezza_arco(o['R'], o['y0'], o['y1'], W))
+    tela = TelaArco(arco)
+    c, (xp, hp, zp) = gi_quota_colline()
+    m = rilievo_tela(tela, c, 30, 300, K=720, ss_=2)
+    n, v, d, h, X, Z = m['n'], m['v'], m['d'], m['h'], m['x'], m['z']
+    TH = tela.TH
+    hh, ww = d.shape
+    terr = gi_maschera(c, np.clip(c.terr * 1.4, 0, 1), X, Z) * ss(1.0, 2.0, h)
+    bosco = gi_maschera(c, np.clip(c.bosco * 1.3, 0, 1), X, Z) * ss(0.8, 2.5, h)
+    # luce: come per i monti (il sole a sinistra, un po' dietro)
+    S = D.dir_mondo(GI_SOLE[0], GI_SOLE[1] + 16)
+    perp = S[None, None] - np.sum(S * v, -1, keepdims=True) * v
+    perp /= np.linalg.norm(perp, axis=-1, keepdims=True) + 1e-6
+    L = perp * 0.75 + np.array([0, 0.65, 0], F) + v * 0.15
+    L /= np.linalg.norm(L, axis=-1, keepdims=True)
+    pen = np.where(n[..., 0] > 0, tratti(hh, ww, 55, 26, 2.5, 1711), tratti(hh, ww, -55, 26, 2.5, 1712))
+    nl = np.sum(n * L, -1) + pen * 0.22
+    lato = ss(-0.05, 0.45, nl)
+    r1 = rumore(hh, ww, 40, 1713, 4)
+    r2 = rumore(hh, ww, 9, 1714, 3)
+    # prato: verde giallo al sole, verde freddo in ombra, a chiazze
+    c_o = mix(tinta(d, colore('#5f8261')), tinta(d, colore('#6f8a5a')), r1)
+    c_l = mix(tinta(d, colore('#a6c178')), tinta(d, colore('#c2c98a')), r1)
+    col = mix(c_o, c_l, lato)
+    # terrazze: alzate (ripide) con la siepe scura e il filo chiaro in cima; sui ripiani file di cespugli e qualche
+    # aiuola fiorita (rosa e lilla)
+    passo = 1.4
+    fr = (h / passo) % 1.0
+    alzata = ss(0.04, 0.12, fr) * ss(0.98, 0.9, fr) * terr
+    siepe = mix(tinta(d, colore('#3f5f43')), tinta(d, colore('#5d7f4f')), lato)
+    col = mix(col, siepe, alzata * 0.9)
+    cima_siepe = ss(0.72, 0.86, fr) * ss(0.98, 0.92, fr) * terr
+    col = mix(col, mix(tinta(d, colore('#7a9a60')), tinta(d, colore('#cfdc98')), lato), cima_siepe * 0.8)
+    ripiano = (1 - ss(0.02, 0.1, fr)) * terr
+    righe = 0.5 + 0.5 * np.sin(X * 2.1 + Z * 0.7 + r2 * 3)
+    col = mix(col, col * 0.86, ripiano * ss(0.35, 0.8, righe) * 0.6)
+    aiuole = ss(0.66, 0.74, rumore(hh, ww, 14, 1715, 3)) * ripiano
+    col = mix(col, mix(tinta(d, colore('#d99ab8')), tinta(d, colore('#b9a0d8')), r2), aiuole * 0.75)
+    # bosco: chiome scure a ciuffi, qua e là rosa (ciliegi fioriti) e verde tenero
+    ciuffi = ss(0.35, 0.65, rumore(hh, ww, 5, 1716, 3))
+    b_col = mix(tinta(d, colore('#3e5b45')), tinta(d, colore('#6f8f5c')), lato * 0.7 + ciuffi * 0.3)
+    rosa = ss(0.6, 0.7, rumore(hh, ww, 16, 1717, 3))
+    b_col = mix(b_col, mix(tinta(d, colore('#c88fac')), tinta(d, colore('#f2c3d5')), lato), rosa * 0.85)
+    tenero = ss(0.62, 0.72, rumore(hh, ww, 12, 1718, 3)) * (1 - rosa)
+    b_col = mix(b_col, mix(tinta(d, colore('#7d9a5e')), tinta(d, colore('#b9cf86')), lato), tenero * 0.7)
+    col = mix(col, b_col, bosco)
+    # bordo acceso dal sole sulle creste
+    radente = (1 - np.clip(np.sum(n * v, -1), 0, 1)) ** 2.5
+    bordo = np.clip(radente ** 1.5 * ss(0.4, 0.7, nl) * 2.0, 0, 1)
+    col = mix(col, tinta(d, colore('#ffe8c4')), bordo * 0.35)
+    col = col * (1 + pen[..., None] * 0.07)
+    # foschia: con la distanza, in basso (il fondo della valle) e verso il sole
+    fo, vic = gi_foschia(TH)
+    neb = np.clip(0.06 + (d - 50) / 330 + vic * 0.12 + ss(3.0, -1.0, h) * 0.2, 0, 0.6)
+    col = mix(col, fo, neb)
+    alfa = m['alfa'].copy()
+    dd = np.where(alfa > 0.5, d, 1e9).astype(F)
+    rgb = col.astype(F)
+    # il sentiero di pietra che sale a zig-zag al padiglione
+    rng = np.random.default_rng(1720)
+    pts = []
+    for i in range(9):
+        t = i / 8
+        xx = xp + (1.2 if i % 2 else -1.6) * (1 - t) * 3.0
+        zz = zp + 14 - t * 11.5
+        yy = float(c(np.array([[xx]], F), np.array([[zz]], F))[0, 0]) + 0.15
+        cx_, cy_, dist_, s_ = gi_proietta(tela, (xx, yy, zz))
+        pts.append((cx_, cy_, dist_, s_))
+    for (ax, ay, ad, as_), (bx, by, bd, bs) in zip(pts[:-1], pts[1:]):
+        lw = max(1, int(round(0.9 * as_)))
+        tmp = np.zeros((hh, ww), np.float32)
+        cv2.line(tmp, (int(ax), int(ay)), (int(bx), int(by)), 1.0, lw, cv2.LINE_AA)
+        vis = tmp * (dd > min(ad, bd) - 3)
+        rgb = mix(rgb, mix(tinta(d, colore('#b8ab9a')), tinta(d, colore('#e8dcc4')), lato) * (1 - neb[..., None] * 0.3), vis * 0.85)
+    # alberi: ciliegi fioriti sui fianchi, qualche sempreverde scuro accanto al padiglione, verdi teneri
+    foschia = lambda dist, y: (gi_foschia(0.0)[0], min(0.55, 0.06 + (dist - 50) / 330))
+    alberi = []
+    for _ in range(70):
+        yaw = rng.uniform(-62, 62)
+        dist_ = rng.uniform(62, 150)
+        xx, zz = gi_punto(yaw, dist_)
+        if math.hypot(xx - xp, zz - zp) < 7:
+            continue
+        hb = float(c(np.array([[xx]], F), np.array([[zz]], F))[0, 0])
+        if hb < 1.2:
+            continue
+        tipo = rng.choice(['ciliegio', 'ciliegio', 'ciliegio_chiaro', 'verde', 'scuro'], p=[0.3, 0.2, 0.15, 0.2, 0.15])
+        r = rng.uniform(1.6, 2.8) if tipo != 'scuro' else rng.uniform(1.2, 2.0)
+        alberi.append((dist_, (xx, hb + r * 0.9 + 0.8, zz), r, str(tipo)))
+    for (dx_, dz_, r, tipo) in [(-4.5, -1.5, 1.9, 'scuro'), (4.8, -2.5, 1.7, 'scuro'), (-6.5, 3.5, 2.4, 'ciliegio'), (6.8, 2.0, 2.2, 'ciliegio_chiaro')]:
+        xx, zz = xp + dx_, zp + dz_
+        hb = float(c(np.array([[xx]], F), np.array([[zz]], F))[0, 0])
+        alberi.append((math.hypot(xx, zz - CAMV[2]), (xx, hb + r * 1.1 + 0.6, zz), r, tipo))
+    alberi.sort(key=lambda a_: -a_[0])
+    # il padiglione va disegnato dopo gli alberi che gli stanno dietro e prima di quelli davanti
+    dist_p = math.hypot(xp, zp - CAMV[2])
+    fatto = False
+    for (dist_, P, r, tipo) in alberi:
+        if not fatto and dist_ < dist_p:
+            gi_padiglione(tela, rgb, alfa, dd, (xp, hp, zp), lambda dist, y: (gi_foschia(GI_POGGIO[0])[0], min(0.5, 0.04 + (dist - 50) / 360)))
+            fatto = True
+        gi_chioma(tela, rgb, alfa, dd, P, r, tipo, rng, lambda dist, y, _t=P: (gi_foschia(math.degrees(math.atan2(_t[0], CAMV[2] - _t[2])))[0], min(0.55, 0.05 + (dist - 50) / 330)), tronco=r * 0.5)
+    if not fatto:
+        gi_padiglione(tela, rgb, alfa, dd, (xp, hp, zp), lambda dist, y: (gi_foschia(GI_POGGIO[0])[0], 0.1))
+    rgb = rgb * grana(hh, ww, 1725, 0.03)[..., None]
+    out = tela.al_livello(np.concatenate([np.clip(rgb, 0, 1), alfa[..., None]], -1))
+    return arco, out[..., :3], np.clip(out[..., 3], 0, 1)
 
 
 def gi_cielo_rgb(d):

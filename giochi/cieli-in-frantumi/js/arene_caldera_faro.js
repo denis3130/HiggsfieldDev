@@ -924,7 +924,7 @@ const FA = {
   luna: [-10, 11],                                   // yaw, elevazione (gradi): la stessa di pittura.py (FA_LUNA)
   faro: [-34, -62],                                  // x, z dell'asse del faro
   lanterna: 18.2,                                    // quota del centro della lanterna
-  nubi: { yaw: [-110, 110], el: [0, 46] },
+  nubi: { yaw: [-100, 100], el: [0, 36] },          // finestra del banco di nuvole (FA_NUBI in pittura.py)
   costa: { r: 260, y0: -10, y1: 56 },
   molo: [-18, 18, -8, 22],                           // regione dipinta della pianta del molo
   fine: -6.5, lato: 17, angolo: 3,                   // fine del molo, mezza larghezza, raggio degli angoli lontani
@@ -960,7 +960,7 @@ const GLSL_MOLO = /* glsl */`
 // direzione → coordinate del cielo dipinto e della finestra delle nuvole
 const GLSL_CIELO_FARO = /* glsl */`
   vec2 uvCielo(float yaw, float el) { return vec2(yaw / 6.2831853 + 0.5, (el + 12.0) / 90.0); }
-  vec2 uvNubi(float yd, float el) { return vec2((yd + 110.0) / 220.0, el / 46.0); }`;
+  vec2 uvNubi(float yd, float el) { return vec2((yd - (${FA.nubi.yaw[0].toFixed(1)})) / ${(FA.nubi.yaw[1] - FA.nubi.yaw[0]).toFixed(1)}, el / ${FA.nubi.el[1].toFixed(1)}); }`;
 
 // Unisce geometrie non indicizzate (posizioni, normali) aggiungendo un numero per parte.
 function unisci(R, parti) {
@@ -1041,7 +1041,7 @@ function cieloFaro(R, L, st) {
         if (un.x > 0.0 && un.x < 1.0 && un.y > 0.0 && un.y < 1.0) {
           vec2 wp = vec2(yd, el * 1.7) * 0.07;
           vec2 w = vec2(fbmT(wp + uBolle), fbmT2(wp - uBolle.yx)) - 0.5;
-          vec4 n = texture2D(tNubi, un + w * vec2(0.0035, 0.009));
+          vec4 n = texture2D(tNubi, un + w * vec2(0.0028, 0.007) * smoothstep(1.0, 12.0, el));
           float lum = dot(n.rgb, vec3(0.3, 0.5, 0.2));
           float dl = length(vec2(yd - uLampo.x, (el - uLampo.y) * 1.3)) / uLampo.w;
           n.rgb += lin(vec3(0.72, 0.76, 1.0)) * uLampo.z * exp(-dl * dl) * clamp(0.4 + lum * 14.0, 0.0, 2.2);
@@ -1205,8 +1205,8 @@ function mareFaro(R, L, st, cielo) {
         float ry = atan(r.x, -r.z), re = degrees(asin(clamp(r.y, 0.0, 1.0)));
         vec3 cielo = texture2D(tCielo, uvCielo(ry, re)).rgb;
         vec2 un = uvNubi(degrees(ry), re);
-        if (un.x > 0.0 && un.x < 1.0 && un.y < 1.0) { vec4 n = texture2D(tNubi, un, 1.5); cielo = mix(cielo, n.rgb, n.a); }
-        cielo *= 1.0 + uFlash * 3.0;
+        if (un.x > 0.0 && un.x < 1.0 && un.y < 1.0) { vec4 n = texture2D(tNubi, un, 1.0); cielo = mix(cielo, n.rgb, n.a); }
+        cielo *= 0.7 * (1.0 + uFlash * 3.0);
         // acqua scura; creste più chiare e verdi in controluce (la luna è dietro le onde)
         vec3 acqua = lin(vec3(0.05, 0.1, 0.12));
         float cresta = smoothstep(-0.2, 0.9, vAlt);
@@ -1215,7 +1215,9 @@ function mareFaro(R, L, st, cielo) {
         vec3 c = mix(acqua, cielo, F);
         // luccichio della luna (tante faccette piccole) e della lanterna del faro
         vec3 Hm = normalize(uLuna + v);
-        float gl = pow(max(dot(N, Hm), 0.0), 900.0) * 14.0 + pow(max(dot(N, Hm), 0.0), 90.0) * 0.5;
+        float ndh = max(dot(N, Hm), 0.0);
+        float mg = mix(900.0, 70.0, smoothstep(15.0, 170.0, dist));
+        float gl = pow(ndh, mg) * (mg + 8.0) / 64.0 * 0.85 + pow(ndh, 40.0) * 0.12;
         c += lin(vec3(0.85, 0.9, 1.0)) * gl;
         vec3 dl = normalize(uLanterna - vW);
         float gL = pow(max(dot(N, normalize(dl + v)), 0.0), 500.0) * 5.0 * exp(-length(uLanterna.xz - vW.xz) / 70.0);
@@ -1224,9 +1226,17 @@ function mareFaro(R, L, st, cielo) {
         float nf = fbmT(vW.xz * 0.45 + uScorri * 0.3);
         float nf2 = fbmT2(vW.xz * 1.3 - uScorri * 0.2);
         float sch = smoothstep(0.62, 0.3, J) * (0.45 + 0.75 * nf);
-        vec2 wd = normalize(vec2(0.27, 1.0));
-        float str = smoothstep(0.6, 0.85, fbmT(vec2(dot(vW.xz, vec2(wd.y, -wd.x)) * 0.32, dot(vW.xz, wd) * 0.035) + uScorri * 0.05));
-        sch += str * 0.35 * (1.0 - smoothstep(60.0, 180.0, dist));
+        // la spuma che resta dietro la cresta (si spegne man mano che la cresta va avanti), a chiazze e merletti
+        vec2 wd = uOnde[0].xy;
+        vec2 wp = vec2(wd.y, -wd.x);
+        float th0 = uOnde[0].z * dot(wd, vP0) - uFasi[0];
+        float th1 = uOnde[1].z * dot(uOnde[1].xy, vP0) - uFasi[1];
+        float dopo0 = mod(1.5707963 - th0, 6.2831853), dopo1 = mod(1.5707963 - th1, 6.2831853);
+        float scia = exp(-dopo0 / 1.3) * smoothstep(0.0, 0.2, dopo0) + 0.6 * exp(-dopo1 / 0.9) * smoothstep(0.0, 0.2, dopo1);
+        float chiazze = fbmT(vec2(dot(vW.xz, wp) * 0.07, dot(vW.xz, wd) * 0.11) + uScorri * 0.08);
+        float merletto = fbmT2(vec2(dot(vW.xz, wp) * 0.55, dot(vW.xz, wd) * 0.3) - uScorri * 0.4);
+        sch += scia * smoothstep(0.42, 0.68, chiazze + 0.12 * scia) * (0.55 + 0.6 * smoothstep(0.35, 0.65, merletto));
+        sch += smoothstep(0.7, 0.8, merletto) * 0.3 * (1.0 - smoothstep(30.0, 90.0, dist));
         float dm = sdfMolo(vW.xz);
         float urto = exp(-max(dm, 0.0) / 3.0) * (0.45 + 0.55 * smoothstep(0.2, 1.0, s1));
         for (int i = 0; i < ${SCOGLI_SCHIUMA.length}; i++) {
@@ -1597,7 +1607,7 @@ function scogliFaro(R) {
 // pioggia (strisce che scendono), e spariscono quando puntano verso di noi: lì c'è il bagliore ----
 const FASCIO_P = 16;
 function fascioFaro(R, st) {
-  const LEN = 175, RAD = 15, seg = 28, nl = 12;
+  const LEN = 170, RAD = 8.5, seg = 28, nl = 12;
   const pos = [], s = [], idx = [];
   for (const verso of [1, -1]) {
     const b = pos.length / 3;
@@ -1642,11 +1652,11 @@ function fascioFaro(R, st) {
       void main() {
         vec3 v = normalize(cameraPosition - vW);
         float edge = abs(dot(normalize(vN), v));
-        float a = pow(edge, 2.2) * pow(1.0 - vS, 1.5) * smoothstep(0.0, 0.05, vS);
+        float a = pow(edge, 2.6) * pow(1.0 - vS, 2.2) * smoothstep(0.0, 0.04, vS);
         float pi = fbmT(vec2(vL.x * 0.05 + vL.z * 0.3, vW.y * 0.09 + uCade));
         float nebbia = fbmT2(vec2(vL.x * 0.012, vL.y * 0.05 + vL.z * 0.05) + uCade * 0.02);
         a *= (0.55 + 0.45 * smoothstep(0.35, 0.75, pi)) * (0.6 + 0.6 * nebbia);
-        gl_FragColor = vec4(lin(vec3(1.0, 0.9, 0.68)) * a * 0.3 * (1.0 + uFlash * 0.3), 1.0);
+        gl_FragColor = vec4(lin(vec3(1.0, 0.9, 0.68)) * a * 0.075 * (1.0 + uFlash * 0.3), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

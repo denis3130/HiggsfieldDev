@@ -1,6 +1,6 @@
 // Due arene originali di «Cieli in frantumi»: «Viale dei Neon» e «Abisso di Corallo».
 //
-// Viale dei Neon: notte in una metropoli del futuro, appena dopo la pioggia. Si combatte all'incrocio di un viale
+// Viale dei Neon: notte di pioggerella in una metropoli del futuro. Si combatte all'incrocio di un viale
 // che corre verso -z tra due file di palazzi pieni di insegne (parole e segni inventati); a metà strada passa un
 // viadotto col treno sopraelevato, dietro i grattacieli e una grande carpa di luce. Asfalto bagnato con le pozzanghere
 // che riflettono le insegne, vapore dai tombini, pioggerella, droni e auto volanti.
@@ -2100,7 +2100,7 @@ function costruisciNeon(R) {
 registraArena({
   id: 'neon',
   nome: 'Viale dei Neon',
-  descrizione: 'Notte dopo la pioggia in mezzo a un viale di una metropoli del futuro: insegne al neon che si specchiano sull’asfalto bagnato, il treno sopraelevato che passa e una grande carpa di luce sopra i grattacieli.',
+  descrizione: 'Notte di pioggia in mezzo a un viale di una metropoli del futuro: insegne al neon che si specchiano sull’asfalto bagnato, il treno sopraelevato che passa e una grande carpa di luce sopra i grattacieli.',
   coloreTema: '#ff3fd2',
 }, costruisciNeon);
 
