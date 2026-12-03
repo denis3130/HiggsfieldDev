@@ -102,6 +102,7 @@ const CA = {
 function caBordoZ(x) {
   return -9.4 + 0.8 * Math.sin(0.29 * x + 1.1) + 0.45 * Math.sin(0.83 * x + 0.4) + 0.2 * Math.sin(2.3 * x + 2.0) - 9.0 * ss(11, 26, Math.abs(x));
 }
+const CA_CALO = 0.8;                                 // oltre la zona di lotta la terrazza scende verso il lago
 function caQuota(x, z) {
   const ax = Math.abs(x);
   const zb = caBordoZ(x);
@@ -110,8 +111,15 @@ function caQuota(x, z) {
   const dietro = ss(16, 34, ax) * ss(-2, -16, z) * 1.5;
   const ond = 0.12 * Math.sin(x * 0.5 + 0.7) * Math.sin(z * 0.43 + 1.9) * ss(9, 16, ax);
   const labbro = 0.16 * Math.exp(-(((z - zb - 0.45) / 0.5) ** 2));
-  return (lati + dietro) * lontano + ond + labbro;
+  return (lati + dietro) * lontano + ond + labbro - CA_CALO * ss(-3.5, zb, z);
 }
+// righe e colonne della texture della terrazza (pittura.py, ca_x_da_s e ca_z_da_t): x = 7·sinh(b·s),
+// z = 4 + 1,6·sinh(t0 + (t1 - t0)·t): più pixel al centro e davanti, dove la camera guarda il suolo da vicino
+const CA_AX = 7, CA_AZ = 1.6, CA_ZC = 4;
+const CA_BX = Math.asinh(CA.terrazza[1] / CA_AX);
+const CA_T0 = Math.asinh((CA.terrazza[2] - CA_ZC) / CA_AZ), CA_T1 = Math.asinh((CA.terrazza[3] - CA_ZC) / CA_AZ);
+function caSDaX(x) { return Math.asinh(x / CA_AX) / CA_BX; }
+function caTDaZ(z) { return (Math.asinh((z - CA_ZC) / CA_AZ) - CA_T0) / (CA_T1 - CA_T0); }
 
 // ---- Cielo: tinta dipinta, stelle tra i fumi, fascia dei fumi che scorre, nube di cenere (che ribolle piano e si
 // accende da dentro coi fulmini), bagliore dell'eruzione che pulsa ----
@@ -378,8 +386,8 @@ function bolla(k, t) {
   const [P, sf] = BOLLE[k];
   const g = Math.floor(t / P + sf), f = t / P + sf - g;
   const h = (i) => hash(g * 3.17 + k * 51.3 + i * 0.731);
-  const z = -34 - h(1) * 56;
-  const x = (h(2) - 0.5) * (14 - z * 0.9);
+  const z = -20 - h(1) * 48;                                          // da poco oltre il bordo in giù: si vedono
+  const x = (h(2) - 0.5) * (12 - z * 0.8);
   const raggio = 0.7 + h(3) * 0.9;
   return { g, f, x, z, raggio, h };
 }
@@ -486,81 +494,111 @@ function bolleLago(R, L, st) {
   return gruppo;
 }
 
-// ---- Lago di lava: placche di crosta (tessera di Voronoi senza perdita, deformata) che scorrono piano, crepe
-// accese che si aprono e si chiudono, alone caldo; vicino alle cascate e alle bolle è più fuso; foschia rossa ----
+// ---- Lago di lava viva: arancio-giallo incandescente con le placche di crosta scura che galleggiano e scorrono
+// piano; tra una placca e l'altra crepe e canali accesi (gialli dove la lava è più calda, con la pelle che si
+// increspa); più fuso a chiazze larghe, vicino alle cascate, alle bolle e alla fontana; foschia calda e chiara.
+// Griglia ad anelli attorno alla camera di base: le cose larghe (zone fuse, calore delle cascate, foschia) si
+// calcolano nei vertici, nei pixel restano due letture di texture ----
 function lagoLava(R, L, st) {
-  const geo = R(new THREE.CircleGeometry(320, 96));
-  geo.rotateX(-PI / 2);
-  geo.translate(0, CA.lago, ZC);
+  const NA = 144, raggi = [];
+  for (let r = 15; r < 330; r *= 1.11) raggi.push(r);
+  raggi.push(330);
+  const pos = [], idx = [];
+  for (const r of raggi) for (let i = 0; i <= NA; i++) {
+    const a = (i / NA) * PI * 2;
+    pos.push(Math.sin(a) * r, CA.lago, ZC - Math.cos(a) * r);
+  }
+  for (let j = 0; j < raggi.length - 1; j++) for (let i = 0; i < NA; i++) {
+    const a = j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  const geo = R(new THREE.BufferGeometry());
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
   const casc = CA.cascate.map(([th]) => new THREE.Vector4(Math.sin(th * GR) * 146, ZC - Math.cos(th * GR) * 146, 0, 0));
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
-      tLava: { value: L.tex('caldera_lava.webp', { ripeti: true, lineare: true, anisotropia: 8 }) },
+      tLava: { value: L.tex('caldera_lava.webp', { ripeti: true, lineare: true, anisotropia: 4 }) },
       tRumore: { value: texturaRumore() }, uPronto: L.pronto,
       uDeriva: st.deriva, uRespiro: st.respiro, uFase: st.fase,
-      uCasc: { value: casc }, uBolle: { value: st.bolle4 },
-      uNebbia: { value: new THREE.Vector3(0.36, 0.12, 0.09) }, uNebbiaLontana: { value: new THREE.Vector3(0.5, 0.17, 0.13) },   // sRGB
+      uCasc: { value: casc }, uBolle: { value: st.bolle4 }, uFont: st.fontana,
     },
     vertexShader: /* glsl */`
-      varying vec3 vW;
-      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      uniform vec2 uRespiro;
+      uniform vec4 uCasc[2];
+      varying vec3 vW, vNeb;
+      varying vec3 vZ;                       // zone fuse, calore delle cascate, foschia
+      ${GLSL_FBM_T}
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vW = w.xyz;
+        float dist = length(w.xyz - cameraPosition);
+        float zona = smoothstep(0.36, 0.66, fbmT2(w.xz * 0.012 + uRespiro.yx));
+        // sotto la terrazza il lago è più vivo: la crosta si rompe e affonda contro il bordo
+        float x = w.x, ax = abs(x);
+        float zb = -9.4 + 0.8 * sin(0.29 * x + 1.1) + 0.45 * sin(0.83 * x + 0.4) + 0.2 * sin(2.3 * x + 2.0) - 9.0 * smoothstep(11.0, 26.0, ax);
+        zona = clamp(zona + 0.55 * smoothstep(18.0, 3.0, zb - w.z), 0.0, 1.0);
+        float caldo = 0.0;
+        for (int i = 0; i < 2; i++) { vec2 dd = w.xz - uCasc[i].xy; caldo += exp(-dot(dd, dd) / 600.0); }
+        vZ = vec3(zona, caldo, smoothstep(45.0, 330.0, dist));
+        // foschia calda sopra la lava: arancio chiaro vicino, rosso più cupo in fondo
+        vNeb = mix(vec3(0.98, 0.52, 0.22), vec3(0.66, 0.26, 0.17), smoothstep(110.0, 300.0, dist));
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
     fragmentShader: /* glsl */`
       uniform sampler2D tLava;
       uniform float uPronto, uFase;
-      uniform vec2 uDeriva, uRespiro;
-      uniform vec4 uCasc[2];
+      uniform vec2 uDeriva;
       uniform vec4 uBolle[4];
-      uniform vec3 uNebbia, uNebbiaLontana;
-      varying vec3 vW;
+      uniform vec4 uFont;
+      varying vec3 vW, vNeb;
+      varying vec3 vZ;
       ${GLSL_FBM_T}
       ${GLSL_DITHER}
       ${GLSL_LIN}
       void main() {
         vec2 w = vW.xz;
-        float dist = length(vW - cameraPosition);
-        // coordinate della crosta (tessera di 64 m) che scorre; deformazione legata alla crosta (periodo 2 tessere)
-        vec2 q = w / 64.0 - uDeriva;
-        vec2 wp = q * 4.0;
-        vec2 qw = q + (vec2(fbmT(wp), fbmT2(wp + 3.7)) - 0.5) * 0.11;
-        vec3 Lv = texture2D(tLava, qw).rgb;
-        float eG = Lv.r * 4.0, eP = Lv.b * 1.333, id = Lv.g;
-        // respiro: per placca (fase propria) e a chiazze lente; zone grandi dove la crosta è rotta
-        float chiazza = smoothstep(0.3, 0.7, fbmT(w * 0.018 + uRespiro));
-        float resp = (0.5 + 0.5 * sin(uFase + id * 18.85)) * 0.6 + chiazza * 0.4;
-        // zone fuse (crepe aperte) solo nel mezzo e in fondo: dietro i lottatori il lago resta crosta scura
-        float zona = smoothstep(0.47, 0.76, fbmT2(w * 0.011 + uRespiro.yx)) * smoothstep(30.0, 75.0, dist);
-        // calore in più: vicino alle cascate e alle bolle
-        float caldo = 0.0;
-        for (int i = 0; i < 2; i++) { vec2 dd = w - uCasc[i].xy; caldo += exp(-dot(dd, dd) / 500.0); }
+        // placche (tessera di 128 m: grandi e piccole, coi bordi frastagliati) che scorrono piano
+        vec2 q = w / 128.0 - uDeriva;
+        vec4 nr = texture2D(tRumore, q * 0.5);
+        vec2 qw = q + (nr.rg - 0.5) * 0.06;
+        vec4 Lv = texture2D(tLava, qw);
+        float eG = Lv.r * 8.0, eP = Lv.b * 1.333, id = Lv.g;
+        float resp = 0.5 + 0.5 * sin(uFase + id * 18.85);
+        // calore in più: bolle e fontana
+        float caldo = vZ.y;
         for (int i = 0; i < 4; i++) { vec2 dd = w - uBolle[i].xy; float r = uBolle[i].z * 3.0; caldo += uBolle[i].w * exp(-dot(dd, dd) / (r * r)); }
-        float apri = clamp(caldo + zona * 0.45, 0.0, 1.0);
-        // crepe grandi: sottili, a tratti accese e a tratti richiuse dalla crosta
-        float tratto = smoothstep(0.36, 0.62, fbmT(qw * 16.0 + 1.3));
-        float wG = (0.04 + 0.13 * resp) * (0.3 + 0.7 * tratto) + 0.6 * apri;
-        float aaG = fwidth(eG) * 0.8 + 0.01;
-        float kG = 1.0 - smoothstep(wG - aaG, wG + aaG, eG);
-        float orlo = exp(-eG / (0.22 + 0.3 * resp + 1.2 * apri)) * (0.25 + 0.75 * tratto);
-        // crepe piccole: solo in metà delle placche
-        float wP = (0.015 + 0.035 * resp + 0.12 * apri) * step(0.5, fract(id * 7.31));
-        float aaP = fwidth(eP) * 0.8 + 0.004;
-        float kP = 1.0 - smoothstep(wP - aaP, wP + aaP, eP);
-        // crosta quasi nera (qualche placca più rossa, sottile e calda), lucida di viola a sguardo radente
-        vec3 crosta = mix(vec3(0.075, 0.05, 0.055), vec3(0.14, 0.085, 0.085), fract(id * 13.1));
-        crosta = mix(crosta, vec3(0.32, 0.1, 0.06), smoothstep(0.84, 1.0, fract(id * 5.7)) * 0.8);
-        vec3 v = normalize(cameraPosition - vW);
-        crosta += vec3(0.2, 0.15, 0.3) * pow(1.0 - clamp(v.y * 3.0, 0.0, 1.0), 4.0) * 0.45;
-        vec3 c = mix(crosta, vec3(0.72, 0.19, 0.05), orlo * (0.25 + 0.5 * resp));
-        c = mix(c, vec3(0.95, 0.42, 0.1), kP * (0.45 + 0.4 * resp));
-        vec3 fuso = mix(vec3(1.0, 0.44, 0.08), vec3(1.0, 0.86, 0.5), smoothstep(0.4, 1.0, kG) * (0.45 + 0.55 * resp));
-        c = mix(c, fuso, kG);
-        // lontano le crepe diventano più piccole di un pixel: si va verso il colore medio
-        float lont = smoothstep(0.4, 1.6, aaG / max(wG, 0.04));
-        vec3 media = mix(crosta, vec3(0.8, 0.25, 0.06), 0.1 + 0.18 * resp + 0.5 * apri);
-        c = mix(c, media, lont);
-        // foschia rossa sopra il lago
-        float f = smoothstep(25.0, 300.0, dist);
-        c = mix(c, mix(uNebbia, uNebbiaLontana, smoothstep(90.0, 300.0, dist)), f * 0.85);
-        c = mix(vec3(0.3, 0.1, 0.05), c, uPronto);
+        vec2 df = w - uFont.xy;
+        caldo += uFont.z * 1.6 * exp(-dot(df, df) / 40.0);
+        // (alfa della tessera: dove le placche sono piccole la crosta è rotta e la lava più aperta)
+        float apri = clamp(vZ.x + caldo + Lv.a * 0.75, 0.0, 1.0);
+        // le placche si stringono dove la lava è più calda: canali larghi e accesi tra l'una e l'altra
+        float wG = mix(0.7, 3.0, apri) * (0.8 + 0.3 * resp) * (0.7 + 0.6 * nr.b);
+        float aaG = fwidth(eG) * 0.8 + 0.02;
+        float fuso = 1.0 - smoothstep(wG - aaG, wG + aaG, eG);
+        // crosta quasi nera, lucida di viola a sguardo radente; sottile e ancora rossa vicino al bordo della placca
+        vec3 crosta = mix(vec3(0.07, 0.045, 0.05), vec3(0.15, 0.085, 0.08), fract(id * 13.1));
+        vec3 vv = normalize(cameraPosition - vW);
+        crosta *= 0.75 + 0.45 * smoothstep(0.0, 0.5, eP);                   // la crosta è screpolata a sua volta
+        crosta += vec3(0.2, 0.15, 0.3) * pow(1.0 - clamp(vv.y * 3.0, 0.0, 1.0), 4.0) * 0.4;
+        float orlo = exp(-max(eG - wG, 0.0) / (0.28 + 0.35 * apri));
+        vec3 c = mix(crosta, vec3(0.88, 0.25, 0.05), orlo * (0.5 + 0.35 * resp));
+        // crepette accese dentro metà delle placche
+        float wP = (0.02 + 0.05 * resp + 0.1 * apri) * step(0.45, fract(id * 7.31));
+        float aaP = fwidth(eP) * 0.8 + 0.006;
+        c = mix(c, vec3(1.0, 0.52, 0.12), (1.0 - smoothstep(wP - aaP, wP + aaP, eP)) * (0.55 + 0.35 * resp));
+        // la lava fusa: arancio vivo, gialla in mezzo ai canali (più calda), la pelle più rossa che s'increspa
+        float cuore = clamp(1.0 - eG / max(wG, 0.1), 0.0, 1.0);
+        vec3 fusa = mix(vec3(1.0, 0.47, 0.09), vec3(1.0, 0.84, 0.44), smoothstep(0.3, 1.0, cuore) * (0.55 + 0.45 * resp));
+        fusa = mix(fusa, vec3(0.86, 0.27, 0.06), (1.0 - smoothstep(0.03, 0.16 + aaP, eP)) * 0.55 * (1.0 - 0.6 * cuore));
+        c = mix(c, fusa, fuso);
+        // lontano canali e placche sono più piccoli di un pixel: il colore medio (quanta lava è fusa)
+        float lont = smoothstep(0.35, 1.4, aaG / max(wG, 0.05));
+        float frac = 1.0 - pow(1.0 - min(wG / 3.6, 1.0), 2.0);
+        c = mix(c, mix(crosta * 0.7 + vec3(0.22, 0.06, 0.02), vec3(1.0, 0.56, 0.16), frac), lont);
+        // foschia calda
+        c = mix(c, vNeb, vZ.z * 0.8);
+        c = mix(vec3(0.6, 0.22, 0.06), c, uPronto);
         gl_FragColor = vec4(lin(c), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -573,6 +611,110 @@ function lagoLava(R, L, st) {
   return m;
 }
 
+// ---- Fontana di lava: ogni tanto, poco oltre il bordo, il lago si gonfia e spara in alto un getto di gocce di
+// fuoco (strisce mosse) che ricadono ad arco raffreddandosi; si vede dalla camera di gioco, sopra il bordo.
+// Funzione pura del tempo (fontana()); le gocce volano nello shader ----
+const FONT_P = 8.5, FONT_D = 3.6;
+const FONT_POSTI = [[-7.5, -22], [8.5, -24], [-15, -27], [2.5, -29], [15, -31], [-3, -25]];
+const FONT_N = 97;                                                  // 14 grumi, 82 gocce, 1 bagliore
+function fontana(t) {
+  const k = Math.floor(t / FONT_P), f = t - k * FONT_P;
+  const h = (i) => hash(k * 5.71 + i * 1.93 + 0.37);
+  if (h(1) > 0.88) return null;                                   // ogni tanto salta un giro
+  const t0 = 0.3 + h(2) * (FONT_P - FONT_D - 0.6);
+  const eta = f - t0;
+  if (eta < 0 || eta > FONT_D) return null;
+  const p = FONT_POSTI[Math.floor(h(3) * FONT_POSTI.length)];
+  return { x: p[0] + (h(4) - 0.5) * 3, z: p[1] + (h(5) - 0.5) * 3, eta, forza: 0.8 + 0.2 * h(6), giro: h(7) * PI * 2, alto: 0.85 + 0.3 * h(8) };
+}
+function fontanaLava(R, st) {
+  const rnd = casuale(5303);
+  const vel = new Float32Array(FONT_N * 4), dati = new Float32Array(FONT_N * 4);
+  for (let i = 0; i < FONT_N - 1; i++) {
+    const grossa = i < 14;                                         // le prime: il cumulo che ribolle alla base
+    const a = rnd() * PI * 2, oriz = grossa ? 0.3 + rnd() * 0.8 : 0.25 + 1.5 * rnd() ** 1.6;
+    const su = grossa ? 2.0 + rnd() * 2.0 : 6.0 + 5.5 * rnd();
+    vel.set([Math.cos(a) * oriz, su, Math.sin(a) * oriz, grossa ? rnd() * 1.1 : 0.05 + 0.95 * rnd() ** 1.3], i * 4);
+    dati.set([grossa ? 0.5 + rnd() * 0.35 : 0.16 + rnd() * 0.26, rnd(), rnd(), 0], i * 4);
+  }
+  dati.set([5.5, 0, 0, 1], (FONT_N - 1) * 4);                     // l'ultimo: il bagliore sopra la bocca
+  const geo = geometriaQuadratini(R, FONT_N, [['aVel', 4, vel], ['aDati', 4, dati]]);
+  const uni = { uFont: st.fontana, uGiro: { value: new THREE.Vector2(0, 1) } };
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: uni,
+    vertexShader: /* glsl */`
+      uniform vec4 uFont;                    // x, z, forza, tempo dall'inizio
+      uniform vec2 uGiro;                    // giro delle direzioni, altezza
+      attribute vec4 aVel, aDati;
+      varying vec2 vUv; varying float vT, vA, vB;
+      void main() {
+        vUv = uv;
+        vB = aDati.w;
+        if (aDati.w > 0.5) {                 // bagliore: un alone grande e morbido sopra la bocca
+          vec4 mb = modelViewMatrix * vec4(uFont.x, ${(CA.lago + 1.4).toFixed(2)}, uFont.y, 1.0);
+          mb.xy += position.xy * aDati.x;
+          vA = uFont.z; vT = 0.0;
+          gl_Position = uFont.w < 0.0 ? vec4(0.0, 0.0, -2.0, 1.0) : projectionMatrix * mb;
+          return;
+        }
+        float te = uFont.w - aVel.w;
+        float c = cos(uGiro.x), s = sin(uGiro.x);
+        vec3 v = vec3(aVel.x * c - aVel.z * s, aVel.y * uGiro.y, aVel.x * s + aVel.z * c);
+        vec3 p = vec3(uFont.x, ${CA.lago.toFixed(2)}, uFont.y) + v * te - vec3(0.0, 4.9 * te * te, 0.0);
+        vA = step(0.0, te) * step(${(CA.lago - 0.15).toFixed(2)}, p.y) * step(0.0, uFont.w);
+        vT = clamp(te / 2.2 + aDati.y * 0.25, 0.0, 1.0);
+        // striscia mossa: dal punto di adesso a dove era 70 ms fa
+        vec3 vel = v - vec3(0.0, 9.8 * te, 0.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vec4 mv2 = modelViewMatrix * vec4(p - vel * 0.085, 1.0);
+        vec2 d = mv.xy - mv2.xy;
+        float l = length(d);
+        vec2 dir = l > 1e-4 ? d / l : vec2(0.0, 1.0);
+        float g = aDati.x * (1.0 - 0.35 * vT);
+        mv.xy += vec2(dir.y, -dir.x) * position.x * g + dir * (position.y * (g + l) - 0.5 * l);   // base diretta: niente facce girate
+        gl_Position = projectionMatrix * mv;
+        if (vA < 0.5) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv; varying float vT, vA, vB;
+      ${GLSL_LIN}
+      void main() {
+        vec2 q = (vUv - 0.5) * 2.0;
+        float d = length(q);
+        if (vB > 0.5) {
+          float b = pow(max(0.0, 1.0 - d), 2.2) * vA * 0.5;
+          if (b < 0.004) discard;
+          gl_FragColor = vec4(lin(vec3(1.0, 0.5, 0.16)) * b, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          return;
+        }
+        float a = (1.0 - smoothstep(0.35, 1.0, d)) * vA;
+        if (a < 0.01) discard;
+        // goccia di fuoco: bianca-gialla appena lanciata, poi arancio e rossa mentre si raffredda
+        vec3 c = mix(vec3(1.0, 0.86, 0.5), vec3(1.0, 0.46, 0.1), smoothstep(0.0, 0.5, vT));
+        c = mix(c, vec3(0.55, 0.1, 0.03), smoothstep(0.55, 1.0, vT));
+        c *= 0.75 + 0.6 * (1.0 - smoothstep(0.0, 0.6, d));
+        gl_FragColor = vec4(lin(c) * a, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'fontana'; m.frustumCulled = false; m.renderOrder = 3;
+  m.userData.aggiorna = (t) => {
+    const f = fontana(t);
+    if (!f) { st.fontana.value.set(0, -999, 0, -1); m.visible = false; return; }
+    m.visible = true;
+    // forza per la luce sul lago e sul bordo: sale di colpo, cala piano
+    const luce = f.forza * Math.min(1, f.eta / 0.25) * (1 - ss(1.2, FONT_D, f.eta));
+    st.fontana.value.set(f.x, f.z, luce, f.eta);
+    uni.uGiro.value.set(f.giro, f.alto);
+  };
+  return m;
+}
+
 // ---- Terrazza: griglia che segue la quota (piana dove si combatte, dossi ai lati) fino al bordo, poi lo scalino
 // di roccia che scende nel lago. Colore dipinto (luce già dentro) × tessera della crosta; le crepe (alfa della
 // texture) respirano: si accendono e si spengono piano, a chiazze ----
@@ -580,10 +722,11 @@ function terrazza(R, L, st) {
   // colonne: fitte al centro, rade ai lati
   const xs = [];
   for (let x = -46; x <= 46.001;) { xs.push(x); x += Math.abs(x) < 17 ? 0.45 : 1.4; }
-  const nz = 70;
-  const pos = [], bordo = [], idx = [];
+  const nz = 90;
+  const pos = [], bordo = [], uv = [], idx = [];
   const nx = xs.length;
   const righe = nz + 1 + 3;
+  const us = xs.map((x) => (caSDaX(x) + 1) / 2);                     // colonne non uniformi della texture
   for (let j = 0; j < righe; j++) {
     for (let i = 0; i < nx; i++) {
       const x = xs[i];
@@ -596,12 +739,14 @@ function terrazza(R, L, st) {
         db = z - zb;
       } else {
         const k = j - nz;                                              // lo scalino: giù fino sotto il lago
+        const q = caQuota(x, zb);
         z = zb - [0.18, 0.45, 0.75][k - 1];
-        y = [caQuota(x, zb) - 0.45, -1.1, CA.lago - 1.6][k - 1];
+        y = [q - 0.4, (q + CA.lago) / 2 - 0.15, CA.lago - 1.6][k - 1];
         db = -k * 0.4;
       }
       pos.push(x, y, z);
       bordo.push(db);
+      uv.push(us[i], 1 - clamp(caTDaZ(z), 0, 1));                   // righe non uniformi
     }
   }
   for (let j = 0; j < righe - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -611,55 +756,61 @@ function terrazza(R, L, st) {
   const geo = R(new THREE.BufferGeometry());
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('aBordo', new THREE.Float32BufferAttribute(bordo, 1));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
-  geo.computeVertexNormals();
-  const reg = CA.terrazza;
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
-      tColore: { value: L.tex('caldera_terrazza.webp', { anisotropia: 8 }) },
-      tCrosta: { value: L.tex('caldera_crosta.webp', { ripeti: true, lineare: true, anisotropia: 8 }) },
+      tColore: { value: L.tex('caldera_terrazza.webp', { anisotropia: 4 }) },
+      tCrosta: { value: L.tex('caldera_crosta.webp', { ripeti: true, lineare: true, anisotropia: 2 }) },
       tRumore: { value: texturaRumore() }, uPronto: L.pronto,
-      uReg: { value: new THREE.Vector4(...reg) }, uRespiro: st.respiroT, uGuizzo: st.guizzo,
+      uRespiro: st.respiroT, uGuizzo: st.guizzo, uFont: st.fontana,
     },
     vertexShader: /* glsl */`
+      uniform vec2 uRespiro;
+      uniform vec4 uFont;
       attribute float aBordo;
-      varying vec3 vW, vN; varying float vBordo;
+      varying vec3 vW; varying vec2 vUv; varying float vBordo, vResp, vFont;
+      ${GLSL_FBM_T}
       void main() {
         vec4 w = modelMatrix * vec4(position, 1.0);
-        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vBordo = aBordo;
+        vW = w.xyz; vUv = uv; vBordo = aBordo;
+        // respiro delle crepe: chiazze lente e larghe (bastano i vertici)
+        vec2 p = w.xz * 0.12;
+        float b = fbmT(p + vec2(uRespiro.x, 0.0)) * 0.6 + fbmT2(p * 1.7 + vec2(0.0, uRespiro.y)) * 0.4;
+        vResp = smoothstep(0.32, 0.68, b);
+        // la fontana di lava accende il bordo lì vicino
+        vec2 df = w.xz - uFont.xy;
+        vFont = uFont.z * exp(-dot(df, df) / 110.0);
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D tColore, tCrosta;
       uniform float uPronto, uGuizzo;
-      uniform vec4 uReg;
-      uniform vec2 uRespiro;
-      varying vec3 vW, vN; varying float vBordo;
+      varying vec3 vW; varying vec2 vUv; varying float vBordo, vResp, vFont;
       ${GLSL_FBM_T}
       ${GLSL_DITHER}
       ${GLSL_LIN}
       void main() {
-        vec2 uvc = vec2((vW.x - uReg.x) / (uReg.y - uReg.x), 1.0 - (vW.z - uReg.z) / (uReg.w - uReg.z));
-        vec4 t = texture2D(tColore, uvc);
+        vec4 t = texture2D(tColore, vUv);
         vec3 c = t.rgb;
         float dist = length(vW - cameraPosition);
-        vec3 det = texture2D(tCrosta, vW.xz / 3.0).rgb * 2.0;
+        // da vicino il basalto: crepette, bollicine, granelli (tessera di 4 m)
+        vec3 det = texture2D(tCrosta, vW.xz * 0.25).rgb * 2.0;
         c *= mix(vec3(1.0), det, 1.0 - smoothstep(12.0, 45.0, dist));
-        // respiro delle crepe: chiazze lente che si accendono e si spengono
-        vec2 p = vW.xz * 0.12;
-        float b = fbmT(p + vec2(uRespiro.x, 0.0)) * 0.6 + fbmT2(p * 1.7 + vec2(0.0, uRespiro.y)) * 0.4;
-        float resp = smoothstep(0.32, 0.68, b);
-        float cr = t.a;
+        // la brace nelle crepe respira: chiazze lente che si accendono e si spengono
+        float resp = vResp, cr = t.a;
         vec3 brace = lin(mix(vec3(1.0, 0.42, 0.1), vec3(1.0, 0.8, 0.45), smoothstep(0.45, 1.0, cr * resp)));
-        c += brace * cr * (0.06 + 1.1 * resp);
+        c += brace * cr * (0.2 + 1.0 * resp);
         c += lin(vec3(0.55, 0.16, 0.05)) * smoothstep(0.0, 0.5, cr) * resp * 0.3;
-        // il riflesso del lago che guizza vicino al bordo
-        c += lin(vec3(0.55, 0.22, 0.08)) * uGuizzo * exp(-max(vBordo, 0.0) / 1.4) * 0.4;
-        // lo scalino di roccia sopra il lago: scuro, acceso da sotto
+        // il lago (e la fontana) accendono da sotto il bordo
+        float bordo = exp(-max(vBordo, 0.0) / 1.1);
+        c += lin(vec3(0.62, 0.26, 0.08)) * (0.3 + uGuizzo * 0.35 + vFont * 1.6) * bordo;
+        // lo scalino di roccia sopra il lago: scuro in alto, acceso d'arancio da sotto
         if (vBordo < 0.0) {
-          float giu = smoothstep(-0.2, -1.8, vW.y);
+          float giu = smoothstep(-0.7, -1.9, vW.y);
           float vena = fbmT(vec2((vW.x + vW.z) * 0.9, vW.y * 0.35));        // colate verticali sulla parete
-          c = lin(mix(vec3(0.12, 0.08, 0.1), vec3(0.9, 0.38, 0.12), giu * 0.8 + 0.15) * (0.7 + 0.6 * vena));
+          c = lin(mix(vec3(0.16, 0.08, 0.09), vec3(1.0, 0.46, 0.14), giu * 0.85 + 0.15) * (0.7 + 0.6 * vena));
+          c *= 0.85 + 0.3 * uGuizzo + vFont * 1.5;
         }
         c = mix(lin(vec3(0.2, 0.17, 0.22)), c, uPronto);
         gl_FragColor = vec4(c, 1.0);
@@ -833,6 +984,7 @@ function costruisciCaldera(R) {
     deriva: { value: new THREE.Vector2() }, respiro: { value: new THREE.Vector2() }, fase: { value: 0 },
     bolle4: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 1, 0)),
     respiroT: { value: new THREE.Vector2() }, guizzo: { value: 0 }, vapore: { value: 0 }, vento: { value: 0 },
+    fontana: { value: new THREE.Vector4(0, -999, 0, -1) },
   };
   aggiornamenti.push((dt, t) => {
     tempo.value = t;
@@ -842,7 +994,7 @@ function costruisciCaldera(R) {
     st.bagliore.value = 0.55 + 0.25 * Math.sin(giro(t * 0.9, PI * 2)) + 0.2 * Math.sin(giro(t * 2.3, PI * 2) + 1.0);
     st.sale.value.set(giro(t * 0.07, 8), giro(t * 0.16, 8));
     st.scorri.value.set(giro(t * 0.55, 8), giro(t * 1.2, 8));
-    st.deriva.value.set(giro(t * 0.0026, 2), giro(-t * 0.0011, 2));
+    st.deriva.value.set(giro(t * 0.0014, 2), giro(-t * 0.0006, 2));
     st.respiro.value.set(giro(t * 0.031, 8), giro(t * 0.017, 8));
     st.fase.value = giro(t * 0.6, PI * 2);
     st.respiroT.value.set(giro(t * 0.045, 8), giro(t * 0.03, 8));
@@ -877,6 +1029,9 @@ function costruisciCaldera(R) {
   const bolle = bolleLago(R, L, st);
   gruppo.add(bolle);
   aggiornamenti.push((dt, t) => bolle.userData.aggiorna(t));
+  const font = fontanaLava(R, st);
+  gruppo.add(font);
+  aggiornamenti.push((dt, t) => font.userData.aggiorna(t));
 
   // foschia calda che scorre bassa sul lago
   gruppo.add(creaVeli(R, [

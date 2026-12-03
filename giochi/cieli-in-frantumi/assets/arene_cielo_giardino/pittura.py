@@ -9,9 +9,9 @@
 #   - cielo: u = yaw su 360°, v = elevazione tra -12° e 78°; nuvole: fascia che si ripete ogni 120° (-2°…46°);
 #   - livelli su archi di cilindro col centro in (x 0, z 14): colonna u con l'angolo θ (più pixel al centro), riga v con
 #     la quota tra y0 e y1;
-#   - crepe del cielo: mappa a parte (yaw -100°…100°, elevazione -4°…76°): R = distanza con segno dal bordo delle crepe
-#     (0.5 = sul bordo, sotto = dentro la crepa; ±2°), G = distanza lungo la crepa dall'epicentro (0…120°), B = numero
-#     del frammento di cielo spostato (0 = nessuno).
+#   - crepe del cielo: mappa a parte (yaw -80°…80°, elevazione -2°…46°): R = distanza con segno dal bordo delle crepe
+#     (0.5 = sul bordo, sotto = dentro la crepa; ±1.6°), G = distanza lungo la crepa (0…120°), B = numero della lastra
+#     di cielo spostata (0 = nessuna).
 import math
 import os
 import sys
@@ -43,10 +43,6 @@ def salva_lossless(nome, rgb8):
 # IL CIELO SPEZZATO — tramonto dorato sopra un mare di nuvole; il sole basso appena a sinistra del centro.
 # =============================================================================================
 CI_SOLE = (-6.0, 3.5)          # yaw, elevazione del sole (gradi): gli stessi numeri sono nel modulo JS
-CR_YAW = (-100.0, 100.0)       # mappa delle crepe: yaw ed elevazione coperti
-CR_EL = (-4.0, 76.0)
-CR_RANGE = 2.0                 # gradi di distanza codificati (±)
-CR_LUNGO = 120.0               # gradi di distanza lungo la crepa codificati
 
 
 def ci_orizzonte(yaw):
@@ -192,10 +188,19 @@ def cielo_torri(W=2048, H=1024):
                              (54, 12.5, 6.0), (-81, 9.5, 5.0), (80, 10.5, 5.0), (-102, 7.5, 4.6), (102, 7.0, 4.6),
                              (-67, 5.5, 3.3), (67, 6.0, 3.3), (12.5, 3.6, 2.5), (-17.5, 3.0, 2.3)]:
         bolle_g += cumulo(rng, th, -2.4, el_top, lg)
-    # cuscini bassi lungo tutto l'orizzonte: il bordo lontano del mare di nuvole
-    for th in np.arange(-112, 113, 1.9):
-        r = rng.uniform(1.0, 2.4)
-        bolle_g.append((th + rng.uniform(-0.8, 0.8), -1.4 + rng.uniform(-0.3, 0.7), r, r * rng.uniform(0.4, 0.7)))
+    # il bordo lontano del mare di nuvole: gruppi di bolle di misure diverse che si fondono (una grande in mezzo, più
+    # piccole ai lati), bassi e velati, con qualche tratto vuoto tra un gruppo e l'altro
+    th = -113.0
+    while th < 113:
+        ng = int(rng.integers(3, 9))
+        grande = rng.uniform(0.9, 2.3)
+        larg = 0.0
+        for k in range(ng):
+            f = 1 - abs(k - (ng - 1) / 2) / ((ng + 1) / 2)
+            r = grande * (0.4 + 0.6 * f) * rng.uniform(0.8, 1.15)
+            bolle_g.append((th + larg, -1.7 + r * 0.3 + rng.uniform(-0.15, 0.15), r, r * rng.uniform(0.38, 0.58)))
+            larg += r * rng.uniform(0.6, 0.95)
+        th += larg + (rng.uniform(1.5, 4.0) if rng.random() < 0.35 else rng.uniform(-0.3, 0.6))
     K = tela.K
     bolle = []
     for (t, e, rt, re) in bolle_g:
@@ -233,289 +238,338 @@ def cielo_torri(W=2048, H=1024):
     return arco, out[..., :3], out[..., 3]
 
 
-# ---- Rete delle crepe del cielo ----
-CR_EPI = [(-16.0, 11.5, 1.0), (14.0, 10.0, 0.72), (-41.0, 14.0, 0.55), (48.0, 12.5, 0.55), (-74.0, 9.0, 0.4), (82.0, 15.0, 0.35)]
-CR_W_MIN = 0.045               # mezza larghezza minima di una crepa (gradi)
-CR_W = (2048, 768)             # pixel della mappa delle crepe
+# ---- Lo squarcio nel cielo ----
+# Una grande spaccatura frastagliata (come il ghiaccio che si spacca o un fulmine fermo) attraversa il cielo in
+# diagonale sopra il sole, da in alto a sinistra fino a dietro le torri di nuvole a destra; un ramo scende a sinistra
+# dietro la torre di sinistra, una crepa più piccola in alto a destra passa dietro l'isola alta. Le crepe sono aperture
+# larghe in mezzo e sottili in punta; due pezzi mancano (finestre di notte più ampie), due lastre di cielo sono spostate.
+# Coordinate: (yaw, el) in gradi. Gli stessi numeri (finestre, lastre) sono nel modulo JS (CI.crepe).
+CR_YAW = (-80.0, 80.0)         # mappa delle crepe: yaw ed elevazione coperti
+CR_EL = (-2.0, 46.0)
+CR_W = (2048, 640)             # pixel della mappa
+CR_RANGE = 1.6                 # gradi di distanza codificati (±) nel canale R
+CR_LUNGO = 120.0               # gradi di distanza lungo la crepa codificati nel canale G
+CR_PRINCIPALE = [(-76, 32.0), (-60, 25.5), (-46, 20.2), (-33, 16.4), (-21, 14.4), (-9, 12.9), (3, 11.4), (13, 9.8),
+                 (22, 7.9), (30, 5.6), (37, 3.0), (42, 1.0)]
+CR_FINESTRE = [(-19.5, 14.2, 2.6), (9.0, 10.4, 2.0)]            # (yaw, el, raggio): i pezzi che mancano
+CR_LASTRE = [(-12.0, -1.0, 3.0), (13.0, 22.0, 2.4)]             # (yaw da, yaw a, rigonfiamento): lastre spostate
+
+
+def cr_frastaglia(rng, punti, passo=(0.9, 2.2), zig=0.5):
+    """polilinea di controllo → tratti dritti con pieghe secche (zig-zag attorno alla linea): il ghiaccio che si spacca."""
+    P = np.array(punti, float)
+    seg = np.hypot(*np.diff(P, axis=0).T)
+    cum = np.concatenate([[0], np.cumsum(seg)])
+    L = cum[-1]
+    out = [P[0].copy()]
+    s, segno = 0.0, 1.0
+    while True:
+        s += rng.uniform(*passo)
+        if s >= L - passo[0] * 0.6:
+            break
+        i = min(len(seg) - 1, int(np.searchsorted(cum, s, side='right')) - 1)
+        t = (s - cum[i]) / seg[i]
+        d = (P[i + 1] - P[i]) / seg[i]
+        if rng.random() < 0.72:
+            segno = -segno
+        out.append(P[i] + (P[i + 1] - P[i]) * t + np.array([-d[1], d[0]]) * segno * zig * rng.uniform(0.25, 1.0))
+    out.append(P[-1].copy())
+    return np.array(out)
+
+
+def cr_lunghezze(P):
+    seg = np.hypot(*np.diff(P, axis=0).T)
+    return np.concatenate([[0], np.cumsum(seg)])
+
+
+def cr_apertura(rng, P, larghezza, denti=0.3):
+    """poligono della fessura attorno alla polilinea P: mezza larghezza larghezza(t) (t = frazione della lunghezza),
+    diversa sui due lati, con denti piccoli sui bordi (la rottura non è mai liscia)."""
+    n = len(P)
+    cum = cr_lunghezze(P)
+    L = cum[-1]
+    sx, dx, ws = [], [], []
+    for i in range(n):
+        if i == 0:
+            d = P[1] - P[0]
+        elif i == n - 1:
+            d = P[-1] - P[-2]
+        else:
+            d = (P[i + 1] - P[i]) / (np.linalg.norm(P[i + 1] - P[i]) + 1e-9) + (P[i] - P[i - 1]) / (np.linalg.norm(P[i] - P[i - 1]) + 1e-9)
+        d = d / (np.linalg.norm(d) + 1e-9)
+        nn = np.array([-d[1], d[0]])
+        w = larghezza(cum[i] / L)
+        sx.append(P[i] + nn * w * rng.uniform(0.55, 1.45))
+        dx.append(P[i] - nn * w * rng.uniform(0.55, 1.45))
+        ws.append(w)
+
+    def dentella(lato, segno):
+        out = [lato[0]]
+        for k in range(len(lato) - 1):
+            a, b = lato[k], lato[k + 1]
+            v = b - a
+            l = np.linalg.norm(v) + 1e-9
+            nv = np.array([-v[1], v[0]]) / l * segno
+            m = min(ws[k], ws[k + 1])
+            for f in (0.33, 0.67):
+                out.append(a + v * (f + rng.uniform(-0.08, 0.08)) + nv * rng.uniform(-0.6, 0.8) * m * denti)
+            out.append(b)
+        return out
+    return dentella(sx, 1) + dentella(dx, -1)[::-1]
 
 
 def rete_crepe():
-    """crepe come in un vetro colpito: da ogni epicentro crepe radiali lunghe e dritte con qualche piega secca, pochi
-    anelli spezzati (corde dritte tra due radiali vicine) solo vicino al centro, qualche scheggia mancante attorno al
-    buco; poche lunghe crepe che attraversano la volta da un epicentro all'altro. Il primo epicentro è il più grande.
-    Torna (crepe, buchi): crepe = [(punti [(yaw, el)], mezze larghezze, distanza lungo all'inizio)], buchi = poligoni."""
-    rng = np.random.default_rng(779)
-    crepe, buchi = [], []
+    """la spaccatura principale, i rami, la crepa piccola, le finestre e le lastre. Torna (poligoni pieni, linee
+    centrali con la distanza lungo all'inizio [(P, a0)], semi delle lastre [(yaw, el)])."""
+    rng = np.random.default_rng(1013)
+    poli, linee, semi = [], [], []
+    # la spaccatura principale: larga in mezzo (fino a 1.8° in tutto), sottile in punta
+    M = cr_frastaglia(rng, CR_PRINCIPALE, passo=(1.0, 2.4), zig=0.55)
+    cumM = cr_lunghezze(M)
+    LM = cumM[-1]
+    fm = rng.uniform(0, 1, 2)
+    larg_m = lambda t: (0.03 + 0.85 * max(0.0, math.sin(math.pi * min(1.0, t * 1.08))) ** 0.6
+                        * (1 + 0.22 * math.sin(2 * math.pi * (t * 3.3 + fm[0])) + 0.12 * math.sin(2 * math.pi * (t * 7.1 + fm[1]))))
+    poli.append(cr_apertura(rng, M, larg_m))
+    linee.append((M, 0.0))
 
-    def ce(el):
-        return max(0.35, math.cos(math.radians(el)))
+    def su_main(yaw):
+        i = int(np.argmin(np.abs(M[:, 0] - yaw)))
+        return i, M[i], cumM[i]
 
-    def a_cielo(ey, ee, x, y):                      # coordinate locali (gradi «veri») → yaw, el
-        return (ey + x / ce(ee + y), ee + y)
+    def ramo(yaw0, verso, lung, w0, zig=0.35, seme_rami=0, ramifica=True):
+        i, A, L0 = su_main(yaw0) if isinstance(yaw0, (int, float)) else yaw0
+        ang = math.radians(verso)
+        ctrl = [A]
+        n = max(2, int(lung / 2.5))
+        for k in range(1, n + 1):
+            ang += rng.normal(0, 0.18)
+            ctrl.append(ctrl[-1] + np.array([math.cos(ang), math.sin(ang)]) * lung / n)
+        P = cr_frastaglia(rng, ctrl, passo=(0.7, 1.6), zig=zig)
+        poli.append(cr_apertura(rng, P, lambda t: 0.02 + w0 * (1 - t) ** 0.85, denti=0.25))
+        linee.append((P, L0))
+        if ramifica and lung > 5:
+            cum = cr_lunghezze(P)
+            k = int(len(P) * rng.uniform(0.35, 0.6))
+            ang2 = verso + rng.choice([-1, 1]) * rng.uniform(28, 48)
+            ramo((k, P[k], L0 + cum[k]), ang2, lung * rng.uniform(0.3, 0.45), w0 * 0.45, zig=0.25, ramifica=False)
+        return P
 
-    rami = []                                       # biforcazioni: (ey, ee, x, y, angolo, lunghezza, larghezza, distanza)
-
-    def radiale(ey, ee, a, r0, lung, w0, x0=None, y0=None, L0=None, rami_ok=True):
-        x, y = (math.cos(math.radians(a)) * r0, math.sin(math.radians(a)) * r0) if x0 is None else (x0, y0)
-        ang = a
-        L = r0 if L0 is None else L0
-        Lfin = L + lung if L0 is not None else lung
-        loc, ws = [(x, y)], [max(CR_W_MIN, w0)]
-        while L < Lfin:
-            st = rng.uniform(0.9, 1.7)
-            ang += rng.normal(0, 0.7)
-            if rng.random() < 0.09:
-                ang += rng.choice([-1, 1]) * rng.uniform(5, 12)        # piega secca
-            ang += (a - ang) * 0.06                                    # resta radiale
-            x += math.cos(math.radians(ang)) * st
-            y += math.sin(math.radians(ang)) * st
-            L += st
-            if ee + y < -1.2 or ee + y > CR_EL[1] - 2:
-                break
-            loc.append((x, y))
-            w = max(CR_W_MIN, w0 * max(0.0, 1 - (L - (L0 or 0)) / max(1e-3, Lfin - (L0 or 0))) ** 0.75)
-            ws.append(w)
-            if rami_ok and L > r0 + 3 and Lfin - L > 6 and rng.random() < 0.035:
-                rami.append((ey, ee, x, y, ang + rng.choice([-1, 1]) * rng.uniform(16, 32), (Lfin - L) * rng.uniform(0.3, 0.6), w * 0.7, L))
-        return loc, ws
-
-    def incrocio(loc, rr):
-        """punto (locale) dove la radiale attraversa il raggio rr."""
-        for i in range(len(loc) - 1):
-            r1, r2 = math.hypot(*loc[i]), math.hypot(*loc[i + 1])
-            if (r1 - rr) * (r2 - rr) <= 0 and r1 != r2:
-                t = (rr - r1) / (r2 - r1)
-                return (loc[i][0] + (loc[i + 1][0] - loc[i][0]) * t, loc[i][1] + (loc[i + 1][1] - loc[i][1]) * t)
-        return None
-
-    for k, (ey, ee, f) in enumerate(CR_EPI):
-        n = int(round(5 + 6 * f)) + (3 if k == 0 else 0)
-        passo_a = 360 / n
-        a0 = rng.uniform(0, 360)
-        angoli = [(a0 + i * passo_a + rng.uniform(-0.3, 0.3) * passo_a) % 360 for i in range(n)]
-        r_buco = 0.45 + 1.3 * f + (0.8 if k == 0 else 0.0)        # il buco grande: quasi 5° di apertura
-        anelli = [r_buco * 1.8, r_buco * 3.0] if k == 0 else ([r_buco * 1.9] if f > 0.6 else [])
-        prob = [0.8, 0.5] if k == 0 else [0.5]
-        w0 = 0.06 + 0.17 * f
-        locali = []
-        for i, a in enumerate(angoli):
-            lung = (8 + 22 * f) * rng.uniform(0.6, 1.2) * (1.5 if i % 2 == 0 else 0.8)
-            if 200 < a < 340:                                     # verso il basso: fino all'orizzonte
-                lung = max(lung, (ee + 2) * 1.35)
-            if 60 < a < 120:                                      # verso l'alto: lunghe, per le inquadrature alte
-                lung = max(lung, 22 + 30 * f)
-            loc, ws = radiale(ey, ee, a, r_buco * 0.7, lung, w0)
-            locali.append(loc)
-            crepe.append(([a_cielo(ey, ee, *p) for p in loc], ws, r_buco * 0.7))
-        for ka, rr in enumerate(anelli):
-            for i in range(n):
-                if rng.random() > prob[ka]:
-                    continue
-                p, q = incrocio(locali[i], rr), incrocio(locali[(i + 1) % n], rr)
-                if p is None or q is None:
-                    continue
-                m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-                m = (m[0] * (1 + rng.uniform(0.0, 0.1)), m[1] * (1 + rng.uniform(0.0, 0.1)))
-                w = max(CR_W_MIN, w0 * 0.4)
-                crepe.append(([a_cielo(ey, ee, *p), a_cielo(ey, ee, *m), a_cielo(ey, ee, *q)], [w, w, w], rr))
-        # il buco: poligono a stella con le punte lungo le radiali
-        poli = []
-        for i, a in enumerate(angoli):
-            r = r_buco * rng.uniform(1.0, 1.3)
-            poli.append(a_cielo(ey, ee, math.cos(math.radians(a)) * r, math.sin(math.radians(a)) * r))
-            a2 = a + ((angoli[(i + 1) % n] - a) % 360) / 2
-            r = r_buco * rng.uniform(0.5, 0.8)
-            poli.append(a_cielo(ey, ee, math.cos(math.radians(a2)) * r, math.sin(math.radians(a2)) * r))
-        buchi.append(poli)
-        # schegge mancanti: celle del primo anello
-        if f >= 0.7 and anelli:
-            for i in rng.choice(n, 3 if f > 0.9 else 1, replace=False):
-                A, B = locali[i], locali[(i + 1) % n]
-                p, q = incrocio(A, anelli[0]), incrocio(B, anelli[0])
-                if p is None or q is None:
-                    continue
-                buchi.append([a_cielo(ey, ee, *A[0]), a_cielo(ey, ee, *p), a_cielo(ey, ee, *q), a_cielo(ey, ee, *B[0])])
-
-    for (ey, ee, x, y, ang, lung, w, L) in rami:
-        loc, ws = radiale(ey, ee, ang, 0, lung, w, x0=x, y0=y, L0=L, rami_ok=False)
-        if len(loc) > 1:
-            crepe.append(([a_cielo(ey, ee, *p) for p in loc], ws, L))
-
-    def traversa(P, Q, w, a0):
-        pts, ws = [P], [w]
-        n = int(math.hypot(Q[0] - P[0], Q[1] - P[1]) / 2.5) + 2
-        arco_ = rng.uniform(0.8, 2.2)
-        for i in range(1, n):
-            t = i / n
-            x = P[0] + (Q[0] - P[0]) * t + rng.normal(0, 0.06)
-            y = P[1] + (Q[1] - P[1]) * t + math.sin(t * math.pi) * arco_ + rng.normal(0, 0.05)
-            pts.append((x, y))
-            ws.append(max(CR_W_MIN, w * (1 - 0.6 * math.sin(t * math.pi))))
-        pts.append(Q)
-        ws.append(w)
-        crepe.append((pts, ws, a0))
-    E = CR_EPI
-    for (i, j, w) in [(0, 1, 0.08), (0, 2, 0.06)]:
-        (ay, ae, fa), (by, be, fb) = E[i], E[j]
-        s = 1 if by > ay else -1
-        P = (ay + s * (0.45 + 1.3 * fa) * 1.2, ae + rng.uniform(0.3, 1.2))
-        Q = (by - s * (0.45 + 1.3 * fb) * 1.2, be + rng.uniform(0.3, 1.0))
-        traversa(P, Q, w, 2.0)
-    return crepe, buchi
+    # un ramo che scende a sinistra del sole e uno più corto a destra (lo incorniciano), uno che sale a sinistra fuori
+    # dall'inquadratura di gioco
+    ramo(-24.0, 262.0, 9.0, 0.4)
+    ramo(-50.0, 112.0, 8.0, 0.3)
+    ramo(17.0, 288.0, 5.5, 0.22, ramifica=False)
+    # la crepa piccola in alto a destra: passa dietro l'isola alta e finisce dietro la torre
+    C = [(13.0, 19.5), (19.0, 17.6), (25.0, 15.0), (30.0, 13.2), (35.0, 11.6), (40.0, 10.8)]
+    P = cr_frastaglia(rng, C, passo=(0.8, 1.8), zig=0.4)
+    poli.append(cr_apertura(rng, P, lambda t: 0.02 + 0.36 * max(0.0, math.sin(math.pi * t)) ** 0.7))
+    linee.append((P, 60.0))
+    cumP = cr_lunghezze(P)
+    k = len(P) // 2
+    ramo((k, P[k], 60.0 + cumP[k]), 118.0, 3.5, 0.14, ramifica=False)
+    # le lastre spostate: un'altra crepa sottile esce dalla spaccatura e ci rientra; dentro c'è la lastra
+    for (y0, y1, gonfia) in CR_LASTRE:
+        i0, A, L0 = su_main(y0)
+        i1, B, _ = su_main(y1)
+        AB = B - A
+        nn = np.array([-AB[1], AB[0]]) / (np.linalg.norm(AB) + 1e-9)
+        ctrl = [A, A + AB * 0.2 + nn * gonfia * 0.75, A + AB * 0.5 + nn * gonfia, A + AB * 0.8 + nn * gonfia * 0.7, B]
+        P = cr_frastaglia(rng, ctrl, passo=(0.7, 1.4), zig=0.22)
+        poli.append(cr_apertura(rng, P, lambda t: 0.06 + 0.07 * math.sin(math.pi * t), denti=0.2))
+        linee.append((P, L0))
+        semi.append(tuple(A + AB * 0.5 + nn * gonfia * 0.45))
+    # le finestre: pezzi che mancano, a schegge (4-6 vertici irregolari) appoggiati sulla spaccatura
+    for (yaw, el, r) in CR_FINESTRE:
+        i, A, _ = su_main(yaw)
+        nv = int(rng.integers(5, 7))
+        a0 = rng.uniform(0, 2 * math.pi)
+        vert = []
+        for k in range(nv):
+            a = a0 + 2 * math.pi * (k + rng.uniform(-0.2, 0.2)) / nv
+            rr = r * rng.uniform(0.75, 1.15)
+            vert.append(np.array([yaw, el]) + np.array([math.cos(a) * rr * 1.25, math.sin(a) * rr]))
+        # i lati della finestra sono rotti come le crepe: ogni lato in tre tratti con le punte spostate
+        frast = []
+        for k in range(nv):
+            a, b = vert[k], vert[(k + 1) % nv]
+            v = b - a
+            nn = np.array([-v[1], v[0]]) / (np.linalg.norm(v) + 1e-9)
+            frast.append(a)
+            for f in (0.3, 0.55, 0.8):
+                frast.append(a + v * (f + rng.uniform(-0.06, 0.06)) + nn * rng.uniform(-0.28, 0.28) * r * 0.35)
+        poli.append(frast)
+    return poli, linee, semi
 
 
 def cielo_crepe(S=4):
-    """mappa delle crepe (RGB, senza perdite): R = distanza con segno dal bordo (0.5 sul bordo, meno dentro; ±1.2°),
-    G = distanza lungo la crepa dall'epicentro (/120°), B = numero del frammento di cielo spostato (0 = nessuno)."""
+    """mappa delle crepe (RGB, senza perdite): R = distanza con segno dal bordo (0.5 sul bordo, meno dentro; ±1.6°),
+    G = distanza lungo la crepa (/120°), B = numero della lastra spostata (0 = nessuna)."""
     W, H = CR_W
-    crepe, buchi = rete_crepe()
+    poli, linee, semi = rete_crepe()
     Ws, Hs = W * S, H * S
     kx = Ws / (CR_YAW[1] - CR_YAW[0])
     ky = Hs / (CR_EL[1] - CR_EL[0])
     px = lambda p: ((p[0] - CR_YAW[0]) * kx, (CR_EL[1] - p[1]) * ky)
     mask = np.zeros((Hs, Ws), np.uint8)
-    for pts, ws, a0 in crepe:
-        for i in range(len(pts) - 1):
-            a, b = px(pts[i]), px(pts[i + 1])
-            sp = max(1, int(round((ws[i] + ws[i + 1]) * ky)))
-            cv2.line(mask, (int(a[0] * 4), int(a[1] * 4)), (int(b[0] * 4), int(b[1] * 4)), 255, sp, cv2.LINE_AA, 2)
-    for poli in buchi:
-        P = np.array([px(p) for p in poli]) * 16
-        cv2.fillPoly(mask, [np.round(P).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    for P in poli:
+        Q = np.array([px(p) for p in P]) * 16
+        cv2.fillPoly(mask, [np.round(Q).astype(np.int32)], 255, cv2.LINE_AA, 4)
     dentro = (mask > 127).astype(np.uint8)
     d_fuori = cv2.distanceTransform(1 - dentro, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
     d_dentro = cv2.distanceTransform(dentro, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
     sdf = cv2.resize((d_fuori - d_dentro) / ky, (W, H), interpolation=cv2.INTER_AREA)
     cop = cv2.resize(mask.astype(F) / 255, (W, H), interpolation=cv2.INTER_AREA)
     del mask, dentro, d_fuori, d_dentro
-    # distanza lungo la crepa: tratti disegnati a pezzetti di 0.25° col loro valore, poi il valore della sorgente più
-    # vicina a ogni pixel
+    # distanza lungo la crepa: le linee centrali a pezzetti col loro valore, poi il valore della sorgente più vicina
     kxc, kyc = W / (CR_YAW[1] - CR_YAW[0]), H / (CR_EL[1] - CR_EL[0])
     pxc = lambda p: ((p[0] - CR_YAW[0]) * kxc, (CR_EL[1] - p[1]) * kyc)
     lungo = np.zeros((H, W), F)
-    for pts, ws, a0 in crepe:
-        L = a0
-        for i in range(len(pts) - 1):
-            seg = math.hypot((pts[i + 1][0] - pts[i][0]) * max(0.35, math.cos(math.radians(pts[i][1]))), pts[i + 1][1] - pts[i][1])
-            m = max(1, int(seg / 0.25))
-            for s in range(m):
-                t0, t1 = s / m, (s + 1) / m
-                pa = (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t0, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t0)
-                pb = (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t1, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t1)
-                a, b = pxc(pa), pxc(pb)
-                cv2.line(lungo, (int(round(a[0])), int(round(a[1]))), (int(round(b[0])), int(round(b[1]))), float(L + seg * t0) + 1e-3, 1, cv2.LINE_8)
-            L += seg
-    for poli in buchi:
-        P = np.array([pxc(p) for p in poli])
-        cv2.fillPoly(lungo, [np.round(P).astype(np.int32)], 0.0)
+    for P, a0 in linee:
+        cum = cr_lunghezze(np.asarray(P))
+        for i in range(len(P) - 1):
+            m = max(1, int((cum[i + 1] - cum[i]) / 0.25))
+            for s_ in range(m):
+                t0, t1 = s_ / m, (s_ + 1) / m
+                a, b = pxc(P[i] + (P[i + 1] - P[i]) * t0), pxc(P[i] + (P[i + 1] - P[i]) * t1)
+                cv2.line(lungo, (int(round(a[0])), int(round(a[1]))), (int(round(b[0])), int(round(b[1]))),
+                         float(a0 + cum[i] + (cum[i + 1] - cum[i]) * t0) + 1e-3, 1, cv2.LINE_8)
     sorg = lungo > 0
     _, lab = cv2.distanceTransformWithLabels((~sorg).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
     ys, xs = np.nonzero(sorg)
     val = np.zeros(lab.max() + 1, F)
     val[lab[ys, xs]] = lungo[ys, xs]
     lungo_tutto = val[lab]
-    # frammenti spostati: le celle chiuse dalle crepe vicino agli epicentri; il pixel nella crepa prende il numero
-    # della cella più vicina (così il confine cade in mezzo alla crepa, dove si vede l'altro cielo)
-    libero = (cop < 0.15).astype(np.uint8)
-    n, comp, stat, cen = cv2.connectedComponentsWithStats(libero, connectivity=4)
-    yaw_px = CR_YAW[0] + (np.arange(W) + 0.5) / kxc
-    el_px = CR_EL[1] - (np.arange(H) + 0.5) / kyc
+    # le lastre spostate: la regione chiusa tra la spaccatura e la crepa sottile che ne esce e ci rientra; i pixel
+    # nelle crepe prendono il numero della regione più vicina (il confine cade in mezzo alla crepa, dove c'è la notte)
+    libero = (cop < 0.5).astype(np.uint8)
+    n, comp = cv2.connectedComponents(libero, connectivity=4)
     num = np.zeros(n, np.int32)
-    k = 0
-    for c in range(1, n):
-        area = stat[c, cv2.CC_STAT_AREA]
-        if area < 25 or area > 12000:
-            continue
-        cx, cy = cen[c]
-        y0, e0 = yaw_px[min(W - 1, int(cx))], el_px[min(H - 1, int(cy))]
-        vic = min(math.hypot((y0 - ey) * math.cos(math.radians(e0)), e0 - ee) / (5 + 13 * f) for ey, ee, f in CR_EPI)
-        if vic > 1.0:
-            continue
-        k += 1
-        num[c] = 1 + (k - 1) % 250
+    for k, (yaw, el) in enumerate(semi):
+        cx, cy = pxc((yaw, el))
+        c = comp[min(H - 1, max(0, int(cy))), min(W - 1, max(0, int(cx)))]
+        area = int((comp == c).sum())
+        if c > 0 and area < W * H * 0.02:
+            num[c] = k + 1
+        else:
+            print(f'  attenzione: lastra {k} non chiusa (componente {c}, area {area})')
     fram_lib = num[comp] * libero
     _, lab2 = cv2.distanceTransformWithLabels(1 - libero, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
     ys, xs = np.nonzero(libero)
     val2 = np.zeros(lab2.max() + 1, np.int32)
     val2[lab2[ys, xs]] = fram_lib[ys, xs]
     fram = val2[lab2].astype(np.uint8)
-    print(f'  crepe: {len(crepe)} tratti, {len(buchi)} buchi, {k} frammenti spostati')
-    R = np.clip(0.5 + sdf / (2 * 1.2), 0, 1)
+    print(f'  crepe: {len(poli)} poligoni, {len(linee)} linee, lastre {[int((fram == k + 1).sum()) for k in range(len(semi))]} px')
+    R = np.clip(0.5 + sdf / (2 * CR_RANGE), 0, 1)
     G = np.clip(lungo_tutto / CR_LUNGO, 0, 1)
     return np.stack([np.round(R * 255), np.round(G * 255), fram], -1).astype(np.uint8)
 
 
 def anteprima_crepe(dir_out, rgb8):
-    """il cielo con le crepe (come le disegna lo shader, semplificato) tra yaw -60…60 ed el -5…30."""
-    W, H = 1600, 640
+    """il cielo con le crepe (come le disegna lo shader, semplificato) tra yaw -60…60 ed el -5…30, e la stessa vista
+    rimpicciolita a 360 px (come su un telefono)."""
+    W, H = 1600, 467
     yaw = np.linspace(-60, 60, W).astype(F)
     el = np.linspace(30, -5, H).astype(F)
     Y, E = np.meshgrid(yaw, el)
-    c = ci_cielo(Y, E)
     Wc, Hc = CR_W
     u = (Y - CR_YAW[0]) / (CR_YAW[1] - CR_YAW[0]) * Wc - 0.5
     v = (CR_EL[1] - E) / (CR_EL[1] - CR_EL[0]) * Hc - 0.5
-    m = cv2.remap(rgb8.astype(F) / 255, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR)
-    sdf = (m[..., 0] - 0.5) * 2 * 1.2
+    m = cv2.remap(rgb8.astype(F) / 255, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR,
+                  borderMode=cv2.BORDER_CONSTANT, borderValue=(1.0, 0.0, 0.0))
+    fr = cv2.remap(rgb8[..., 2].astype(F), u.astype(np.float32), v.astype(np.float32), cv2.INTER_NEAREST,
+                   borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    off_y = np.select([fr == 1, fr == 2], [-1.9, 1.5], 0.0)
+    off_e = np.select([fr == 1, fr == 2], [1.3, -1.0], 0.0)
+    c = ci_cielo(Y + off_y, E + off_e)
+    c = c * np.select([fr == 1, fr == 2], [1.07, 0.94], 1.0)[..., None]
+    sdf = (m[..., 0] - 0.5) * 2 * CR_RANGE
     dentro = ss(0.02, -0.02, sdf)
-    alone = np.exp(-np.maximum(sdf, 0) / 0.18)
-    c = mix(c, c * colore('#d8c8ff'), alone * 0.35)
-    c = c * (1 - 0.18 * np.exp(-((sdf - 0.1) / 0.05) ** 2))[..., None]
-    c = mix(c, tinta(sdf, colore('#120c34')), dentro)
-    c = mix(c, tinta(sdf, colore('#eefcff')), np.exp(-(sdf / 0.04) ** 2) * 0.95)
-    Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(os.path.join(dir_out, 'crepe_anteprima.png'))
-    fr = cv2.remap(rgb8[..., 2].astype(F), u.astype(np.float32), v.astype(np.float32), cv2.INTER_NEAREST)
-    pal = (np.random.default_rng(1).random((256, 3)) * 0.7 + 0.3)
-    pal[0] = 0
-    Image.fromarray((pal[fr.astype(int)] * 255).astype(np.uint8)).save(os.path.join(dir_out, 'crepe_frammenti.png'))
+    c = c + colore('#ffb860') * (np.exp(-np.maximum(sdf, 0) / 0.25) * 0.18 * (1 - dentro))[..., None]
+    notte = mix(tinta(sdf, colore('#0a0a2a')), tinta(sdf, colore('#3a1c5c')), ss(0, 25, E))
+    notte = mix(notte, tinta(sdf, colore('#ffcf8a')), np.exp(-np.maximum(-sdf, 0) / 0.06) * 0.5)
+    c = mix(c, notte, dentro)
+    c = mix(c, tinta(sdf, colore('#fff0c8')), np.exp(-(sdf / 0.035) ** 2) * 0.95)
+    img = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8))
+    img.save(os.path.join(dir_out, 'crepe_anteprima.png'))
+    img.resize((360, int(360 * H / W)), Image.LANCZOS).save(os.path.join(dir_out, 'crepe_360.png'))
 
 
 # ---- Il mare di nuvole: due fasce di cuscini che scorrono (controluce: corpo lilla e rosa, cime orlate d'oro) ----
-def fascia_cuscini(W, H, seme, n, alt, colori):
-    """fila di cuscini di nuvola che si ripete in orizzontale: un muro di nuvola con la cima ondulata (n gobbe grandi di
-    altezza molto diversa, qualche tratto basso) orlata di bolle piccole e fitte che si sovrappongono (il cavolfiore);
-    sotto la cima la nuvola è piena e sfuma nella foschia."""
+def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9):
+    """fila del mare di nuvole che si ripete in orizzontale: masse di misure molto diverse che si fondono una
+    nell'altra (cumuli larghi e bassi, qualcuno alto), orlate di bolle piccole e grandi (il cavolfiore); tra una massa e
+    l'altra qualche varco profondo da cui sale la luce d'oro. La fascia nel cielo è stirata in larghezza: le misure sono
+    in pixel «a vista» e in orizzontale si dividono per asp (così le bolle restano tonde sullo schermo).
+    larghe: (min, max) mezza larghezza delle masse (frazione di H); alte: (min, max) altezza (frazione di H*alt);
+    bolla: raggio tipico delle bolle (pixel); varchi: quanti varchi profondi."""
     rng = np.random.default_rng(seme)
+    Wv = W * asp
     Y, X = np.mgrid[0:H, 0:W].astype(F)
     v = 1 - Y / H                                   # 0 in basso, 1 in alto
-    # profilo della cima (pixel dal basso), periodico: gobbe larghe + ondine
+    xv = (np.arange(W, dtype=F) + 0.5) * asp        # x «a vista» di ogni colonna
+    # i varchi: posti lontani l'uno dall'altro; le masse non ci entrano
+    centri_v = (rng.uniform(0, 1) + np.arange(varchi) / max(1, varchi) + rng.uniform(-0.08, 0.08, varchi)) % 1.0 * Wv
+    larg_v = rng.uniform(0.9, 1.4, varchi) * H * 0.55
+    def dist_varco(x):
+        if varchi == 0:
+            return np.full_like(np.asarray(x, F), 1e9)
+        d = np.abs(((np.asarray(x, F)[..., None] - centri_v + Wv / 2) % Wv) - Wv / 2) - larg_v
+        return d.min(-1)
+    # le masse, in fila con passi irregolari: ognuna si sovrappone alla vicina (si fondono)
+    masse = []
+    x = rng.uniform(0, H)
+    while x < Wv:
+        hw = rng.uniform(*larghe) * H
+        hh = rng.uniform(*alte) * (rng.uniform(1.0, 1.35) if rng.random() < 0.18 else 1.0)
+        c = x + hw * 0.7
+        if dist_varco(c) > hw * 0.25:
+            masse.append((c, hw, min(1.0, hh)))
+        x += hw * rng.uniform(0.75, 1.35)
+    prof = np.full(W, 0.0, F)
+    for (c, hw, hh) in masse:
+        for cc in (c - Wv, c, c + Wv):
+            t = (xv - cc) / hw
+            dome = np.clip(1 - t * t, 0, 1) ** 0.55
+            prof = np.maximum(prof, hh * dome)
+    # ondine sopra le masse e un fondo basso; nei varchi la fila scende quasi a niente
     u = (np.arange(W) + 0.5) / W
-    prof = np.zeros(W, F)
-    for k, amp in [(n, 0.5), (n * 2 + 1, 0.22), (n * 3 + 2, 0.12)]:
-        for _ in range(2):
-            prof += amp * np.sin(2 * math.pi * (k * u + rng.uniform(0, 1))) * rng.uniform(0.5, 1.0)
-    prof = (prof - prof.min()) / (prof.max() - prof.min())
-    prof = H * alt * (0.32 + 0.68 * prof ** 1.3)
+    ond = np.zeros(W, F)
+    for k, amp in [(int(Wv / (H * 0.6)), 0.06), (int(Wv / (H * 0.25)), 0.03)]:
+        ond += amp * np.sin(2 * math.pi * (k * u + rng.uniform(0, 1)))
+    fondo = 0.16 * ss(0.0, H * 0.4, dist_varco(xv))
+    prof = np.maximum(prof + ond * (prof > 0.1), fondo)
+    prof_px = H * alt * np.clip(prof, 0.04, 1.0)
+    # le bolle lungo la cima: grandi sulle masse alte, piccole in basso e verso i varchi
     bolle = []
     x = 0.0
-    while x < W:
-        i = int(x) % W
-        r = (10 + 26 * rng.random() ** 1.5) * (0.6 + 0.6 * prof[i] / (H * alt))
-        cy = H - prof[i] + r * rng.uniform(0.75, 0.95)
-        bolle.append((x, cy, r * rng.uniform(1.0, 1.35), r))
-        # sotto la cima il corpo è fatto di gobbe sovrapposte fino al piede (si vede quando lo si guarda dall'alto)
+    while x < Wv:
+        i = int(x / asp) % W
+        rel = prof_px[i] / (H * alt)
+        r = bolla * rng.uniform(0.55, 1.4) * (0.45 + 0.75 * rel)
+        cy = H - prof_px[i] + r * rng.uniform(0.7, 0.95)
+        bolle.append((x / asp, cy, r * rng.uniform(1.0, 1.3) / asp, r))
+        # sotto la cima qualche gobba del corpo
         yy, rr = cy, r
-        while yy < H + rr:
-            r2 = min(40.0, rr * rng.uniform(0.9, 1.25))
-            yy += rr * rng.uniform(0.75, 1.15)
-            bolle.append((x + rng.uniform(-0.7, 0.7) * rr, yy, r2 * rng.uniform(1.1, 1.45), r2))
+        while yy < H + rr and rng.random() < 0.8:
+            r2 = min(bolla * 1.6, rr * rng.uniform(0.9, 1.3))
+            yy += rr * rng.uniform(0.8, 1.25)
+            bolle.append(((x + rng.uniform(-0.7, 0.7) * rr) / asp, yy, r2 * rng.uniform(1.1, 1.45) / asp, r2))
             rr = r2
-        x += r * rng.uniform(0.55, 0.85)
+        x += r * rng.uniform(0.5, 0.85)
     m, ril = bolle_px(H, W, bolle, periodico=True)
-    # sotto la cima la nuvola è piena
-    cima = (H - prof)[None, :]
-    pieno = np.clip((Y - cima - 14) / 12, -4, 1)
+    cima = (H - prof_px)[None, :]
+    pieno = np.clip((Y - cima - 10) / 10, -4, 1)
     m = np.maximum(m, pieno)
     ril = np.maximum(ril, np.clip((Y - cima) * 0.25, 0, 5))
     n1 = rumore(H, W, W / 64, seme + 1, 4, ripeti=True) - 0.5
     n2 = rumore(H, W, W / 200, seme + 3, 3, ripeti=True) - 0.5
-    dens = ss(-0.03, 0.06, m + n1 * 0.1 + n2 * 0.05)                 # piena fino in fondo: il piede è sotto il mare
+    dens = ss(-0.03, 0.06, m + n1 * 0.1 + n2 * 0.05)
     N = normali(sfoca(ril, 1.2) + n1 * 4 + n2 * 2, 1.0)
     dif = luce(N, (0.0, 0.75, -0.3))
-    va = v / alt + n1 * 0.15                                    # quota relativa: in basso ombra, in alto luce
+    va = v / alt + n1 * 0.15
     c = mix(tinta(v, colori[0]), tinta(v, colori[1]), ss(0.1, 0.6, va))
     c = mix(c, tinta(v, colori[2]), ss(0.2, 0.75, dif) * ss(0.3, 0.75, va) * 0.95)
-    # le gobbe del corpo: la cima di ognuna prende un po' di luce, il sotto e le pieghe tra l'una e l'altra in ombra
     c = mix(c, mix(tinta(v, colori[1]), tinta(v, colori[2]), 0.4), ss(0.3, 0.85, dif) * (1 - ss(0.3, 0.75, va)) * 0.55)
     c = c * (0.88 + 0.18 * ss(0.1, 0.8, dif))[..., None]
     dog = sfoca(ril, 1.0) - sfoca(ril, 4.0)
@@ -523,14 +577,33 @@ def fascia_cuscini(W, H, seme, n, alt, colori):
     c = mix(c, tinta(v, colori[0]) * 0.9, piega * 0.45)
     rim = bordi_luce(dens, (0.0, -1.0), 2.5, 1.0)
     c = mix(c, tinta(v, colori[3]), rim * 0.9)
+    # i varchi: dal fondo sale la luce d'oro (una nube di luce morbida, forte in basso), che accende anche i fianchi bassi
+    # delle masse vicine
+    dv = dist_varco(xv)[None, :]
+    if varchi:
+        dc = np.abs(((xv[:, None] - centri_v + Wv / 2) % Wv) - Wv / 2)
+        k = np.argmin(dc - larg_v, -1)
+        g = np.exp(-(dc[np.arange(W), k] / (larg_v[k] * 0.9)) ** 2)[None, :]
+    else:
+        g = np.zeros((1, W), F)
+    sale = ss(0.14, 0.36, v) * np.exp(-np.maximum(v - 0.36, 0) / 0.22)   # sopra il piede che affonda nel mare
+    oro = tinta(v, colore('#ffcf86'))
+    vicino = np.exp(-np.maximum(dv, 0) / (H * 0.45)) * (dv < H * 1.2)
+    c = mix(c, mix(oro, tinta(v, colori[3]), 0.3), (vicino * sale * 0.6).astype(F))
+    luce_varco = (g * sale * 0.85).astype(F)
+    c = mix(c, oro, luce_varco * (1 - dens))
+    dens = np.maximum(dens, luce_varco)
     c = c * grana(H, W, seme + 2, 0.025, ripeti=True)[..., None]
     return c, dens
 
 
 def cielo_mare():
-    a = fascia_cuscini(2048, 256, 401, 9, 0.9, [colore('#a48fb8'), colore('#dea6b0'), colore('#fbc7a2'), colore('#ffe8b8')])
-    b = fascia_cuscini(2048, 256, 402, 13, 0.85, [colore('#b29bc0'), colore('#e8b4b4'), colore('#fdd0aa'), colore('#fff0c8')])
-    return a, b
+    # vicina (r 95 e 55): masse grandi, bolle grandi, due varchi; media (r 170): masse medie, due varchi; lontana (r 300):
+    # bolle piccole, rilievo basso, un varco (la foschia la mette lo shader)
+    a = fascia_masse(2048, 256, 411, 1.5, (0.5, 1.6), (0.45, 1.0), 30, 2, [colore('#a48fb8'), colore('#dea6b0'), colore('#fbc7a2'), colore('#ffe8b8')])
+    b = fascia_masse(2048, 256, 412, 2.0, (0.4, 1.2), (0.4, 0.95), 22, 2, [colore('#b29bc0'), colore('#e8b4b4'), colore('#fdd0aa'), colore('#fff0c8')], 0.85)
+    c = fascia_masse(2048, 256, 413, 2.15, (0.35, 0.9), (0.35, 0.8), 15, 1, [colore('#bfa6c6'), colore('#ebbcb8'), colore('#fcd4b0'), colore('#fff2d0')], 0.8)
+    return a, b, c
 
 
 def genera_cielo(dir_ant=None):
@@ -544,9 +617,10 @@ def genera_cielo(dir_ant=None):
     salva_lossless('cielo_crepe.webp', cr)
     if dir_ant:
         anteprima_crepe(dir_ant, cr)
-    (ar, aa), (br, ba) = cielo_mare()
+    (ar, aa), (br, ba), (cr_, ca) = cielo_mare()
     salva('cielo_mare1.webp', *cuci_x(ar, aa), qualita=92)
     salva('cielo_mare2.webp', *cuci_x(br, ba), qualita=92)
+    salva('cielo_mare3.webp', *cuci_x(cr_, ca), qualita=92)
 
 
 # =============================================================================================
@@ -1561,9 +1635,10 @@ if __name__ == '__main__':
     if 'cielo' in quali or 'tutte' in quali:
         genera_cielo(dir_ant)
     if 'mare' in quali:
-        (ar, aa), (br, ba) = cielo_mare()
+        (ar, aa), (br, ba), (cr_, ca) = cielo_mare()
         salva('cielo_mare1.webp', *cuci_x(ar, aa), qualita=92)
         salva('cielo_mare2.webp', *cuci_x(br, ba), qualita=92)
+        salva('cielo_mare3.webp', *cuci_x(cr_, ca), qualita=92)
     if 'crepe' in quali:
         cr = cielo_crepe()
         salva_lossless('cielo_crepe.webp', cr)

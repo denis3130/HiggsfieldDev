@@ -2107,17 +2107,28 @@ registraArena({
 // =============================================================================================
 // ARENA 2 — «Abisso di Corallo»
 // =============================================================================================
-// Dalla camera di base: la sabbia chiara del ripiano con le caustiche sotto i lottatori; al centro, in fondo (z ≈ -21),
-// l'arco di pietra antico coperto di coralli e, oltre il ciglio della barriera (z ≈ -26), il blu profondo con le guglie
-// lontane e i raggi di luce; ai lati i giardini di coralli sui massi e, più indietro, le foreste di kelp che salgono fino
-// alla superficie. Sopra, la superficie che luccica; in mezzo, banchi di pesci, meduse, bolle e neve marina.
-const AB = { bordo: -26, arcoZ: -21, superficie: 30, nebbia: 0.0165 };
+// Dalla camera di base: la sabbia chiara del ripiano con le caustiche sotto i lottatori; negli angoli in basso cenge di
+// roccia scura con colonie piccole; ai lati, appena dietro la linea della lotta (|x| > 12), due masse di barriera scure
+// e sature che entrano dal bordo dell'inquadratura; più indietro (z -6…-18) le due pareti di barriera, alte 3-6 m, fatte
+// di colonie calde posate sulla roccia (cupole a cervello e a lobi, tavole a piani, ramificati, ventagli, spugne a vaso,
+// mensole); al centro, in fondo (z ≈ -21), l'arco antico a conci di pietra con le rovine attorno (il gradino, i
+// basamenti, la colonna caduta); oltre il ciglio frastagliato i pinnacoli che salgono dal blu e tre strati di sagome
+// dipinte (guglie, colonnato, muro con la finestra, acquedotto), sempre più chiari e velati, disegnati dall'acqua stessa.
+// Sopra, la superficie che luccica; in mezzo il grande banco, i pesci di barriera attorno ai coralli, meduse, bolle e
+// neve marina.
+const AB = { bordo: -26.2, arcoZ: -21, superficie: 30, nebbia: 0.0165 };
 const LUCI_ABISSO = {
   a: { dir: [-0.3, 1.0, -0.62], col: '#d2f4ff', i: 2.3 },      // il sole filtrato dall'acqua: dall'alto e da dietro
   b: { dir: [0.85, 0.32, -0.42], col: '#55f0e2', i: 1.5 },     // ciano di taglio da destra
   c: { dir: [-0.25, 0.3, 1.0], col: '#ffd2a6', i: 1.15 },      // caldo da davanti: il rimbalzo della sabbia chiara
   cielo: '#5ab9dc', terra: '#dcb27e', emisfero: 1.1,
 };
+const { geometriaMasso, ZC, TH_S, TH_MAX } = KIT_DIPINTI;
+// Gli strati dipinti oltre il ciglio: archi di cilindro (centro x 0, z ZC) che l'acqua disegna pixel per pixel.
+// [raggio, y0, y1, u0, u1, v0, v1 nell'atlante]
+const STRATI_ABISSO = [[62, -14, 22, 0, 1, 0.375, 1], [112, -24, 44, 0, 0.5, 0, 0.375], [185, -36, 74, 0.5, 1, 0, 0.375]];
+// u(θ) degli archi in forma chiusa (è l'integrale della densità 1 / (1 + (θ/TH_S)^4) che il KIT tiene in tabella)
+const G_ARCO = (x) => { const r = Math.SQRT2 * x; return Math.log((x * x + r + 1) / (x * x - r + 1)) + 2 * Math.atan(r + 1) + 2 * Math.atan(r - 1); };
 
 // Il colore dell'acqua guardando nella direzione d (blu profondo in basso, verde acqua in alto, più chiaro verso il
 // sole) e la foschia: quello che è lontano sfuma nel colore dell'acqua dietro di lui, e più è in basso più è buio.
@@ -2194,15 +2205,27 @@ const vNorm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]
 const vCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const mixC = (a, b, t) => a.clone().lerp(b, t);
 
-// Il ciglio della barriera (z in funzione di x) e la quota del fondo: sabbia quasi piana dove si lotta, collinette dove
-// crescono i giardini, il dosso del ciglio ai lati dell'arco e oltre il ciglio la parete che precipita nel blu.
-const zBordo = (x) => AB.bordo + 1.6 * Math.sin(x * 0.11 + 0.7) + 0.9 * Math.sin(x * 0.27 + 2.1);
+// Il ciglio della barriera (z in funzione di x): frastagliato (quattro onde di lunghezze diverse), più vicino al centro,
+// dove sotto l'arco si vede il salto, e con due promontori ai lati. Gli stessi termini li usa lo shader del fondo.
+const CIGLIO = [[1.3, 0.11, 0.7], [0.8, 0.27, 2.1], [0.55, 0.63, 1.1], [0.32, 1.41, 0.3]];
+const zBordo = (x) => {
+  const ax = Math.abs(x);
+  return AB.bordo - 3.0 * ss(9, 17, ax) * (1 - ss(26, 36, ax)) + CIGLIO.reduce((s, [a, f, p]) => s + a * Math.sin(x * f + p), 0);
+};
+const GLSL_BORDO = /* glsl */`
+  float zBordo(float x) {
+    float ax = abs(x);
+    return ${AB.bordo.toFixed(2)} - 3.0 * smoothstep(9.0, 17.0, ax) * (1.0 - smoothstep(26.0, 36.0, ax))${CIGLIO.map(([a, f, p]) => ` + ${a.toFixed(3)} * sin(x * ${f.toFixed(3)} + ${p.toFixed(3)})`).join('')};
+  }`;
+// La quota del fondo: sabbia piana dove si lotta (i piedi stanno a y = 0), che sale piano ai lati sotto le masse e le
+// pareti di barriera, il dosso del ciglio e oltre il ciglio la parete che precipita nel blu.
 function quotaFondo(x, z) {
   const ax = Math.abs(x), zb = zBordo(x);
-  let h = 0.22 * (fbm3(x * 0.09, 0.5, z * 0.09, 2) - 0.5);
-  h += ss(9, 22, ax) * (0.25 + 1.1 * fbm3(x * 0.05 + 7, 1.5, z * 0.05 + 3, 2));
-  h += 0.55 * ss(zb + 9, zb + 1.5, z) * ss(5, 14, ax);
-  h *= 1 - 0.85 * (1 - ss(10, 14, ax)) * ss(-14, -8, z);
+  let h = 0.18 * (fbm3(x * 0.09, 0.5, z * 0.09, 2) - 0.5);
+  h += ss(8.5, 16, ax) * ss(4, -4, z) * (0.3 + 0.9 * fbm3(x * 0.06 + 7, 1.5, z * 0.06 + 3, 2));
+  h += 0.45 * ss(zb + 8, zb + 1.5, z) * ss(4, 12, ax);
+  h *= 1 - 0.8 * (1 - ss(8.5, 12, ax)) * ss(-12, -6, z);
+  h *= 1 - (1 - ss(11.5, 14.5, ax)) * (1 - ss(1.0, 4.0, Math.abs(z)));
   if (z < zb) { const d = zb - z; h -= d * 1.3 + d * d * 0.07; }
   return Math.max(h, -60);
 }
@@ -2276,15 +2299,19 @@ function puntaM(M, b, ax, r, k, lati, e = []) {
 }
 
 // Blocco di pietra consumato: scatola di semimisure h con gli spigoli tondi (raggio r), suddivisa più fitta sugli
-// spigoli, portata nel mondo da 'mappa' (che la può piegare: i conci dell'arco) e bozzata dal rumore lungo la normale,
-// con le scheggiature sugli spigoli. Le coordinate locali restano nell'attributo aLoc (per i fregi).
-function bloccoPietra(h, r, mappa, seme, bozza = 0.05, passo = 0.8) {
-  const assi = h.map((hh) => {
+// spigoli, tagliata dai piani 'tagli' (le schegge grandi portate via: [nx, ny, nz, d] in coordinate locali), portata nel
+// mondo da 'mappa' (che la può piegare: i conci dell'arco) e bozzata dal rumore lungo la normale, con le scheggiature
+// piccole sugli spigoli e la frattura più ruvida sui tagli. aLoc = coordinate locali e quanto il punto sta sullo smusso
+// (lo shader scurisce smussi e giunti: i blocchi si leggono come pietre squadrate). 'passo' (uno o tre, per asse) è la
+// misura massima dei riquadri sulle facce; 'fine' smussa gli spigoli in tre tratti invece che in due.
+function bloccoPietra(h, r, mappa, seme, bozza = 0.05, passo = 0.8, tagli = [], fine = false) {
+  const passi = Array.isArray(passo) ? passo : [passo, passo, passo];
+  const assi = h.map((hh, k) => {
     const rr = Math.min(r, hh * 0.45);
-    const c = [-hh, -hh + rr * 0.35, -hh + rr];
-    const n = Math.max(1, Math.round((2 * (hh - rr)) / passo));
+    const c = fine ? [-hh, -hh + rr * 0.35, -hh + rr] : [-hh, -hh + rr];
+    const n = Math.max(1, Math.round((2 * (hh - rr)) / passi[k]));
     for (let i = 1; i < n; i++) c.push(-hh + rr + (2 * (hh - rr) * i) / n);
-    c.push(hh - rr, hh - rr * 0.35, hh);
+    if (fine) c.push(hh - rr, hh - rr * 0.35, hh); else c.push(hh - rr, hh);
     return { c, rr };
   });
   const pos = [], idx = [], chiavi = new Map();
@@ -2308,7 +2335,7 @@ function bloccoPietra(h, r, mappa, seme, bozza = 0.05, passo = 0.8) {
       }
     }
   }
-  const n = pos.length / 3, loc = new Float32Array(pos), P = new Float32Array(n * 3), spigolo = new Float32Array(n);
+  const n = pos.length / 3, loc = new Float32Array(n * 4), P = new Float32Array(n * 3), spigolo = new Float32Array(n), rotto = new Float32Array(n);
   const q = [0, 0, 0], e = [0, 0, 0];
   for (let i = 0; i < n; i++) {
     const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
@@ -2322,13 +2349,19 @@ function bloccoPietra(h, r, mappa, seme, bozza = 0.05, passo = 0.8) {
     }
     L = Math.sqrt(L);
     spigolo[i] = quanti >= 2 ? 1 : 0;
+    let smusso = quanti >= 2 ? Math.min(1, L) : 0;
     if (L > 1e-6) for (let k = 0; k < 3; k++) p[k] = q[k] + (e[k] / L) * assi[k].rr;
+    for (const [nx, ny, nz, d] of tagli) {
+      const s = p[0] * nx + p[1] * ny + p[2] * nz - d;
+      if (s > 0) { p[0] -= nx * s; p[1] -= ny * s; p[2] -= nz * s; rotto[i] = 1; smusso = 0; }
+    }
+    loc[i * 4] = p[0]; loc[i * 4 + 1] = p[1]; loc[i * 4 + 2] = p[2]; loc[i * 4 + 3] = smusso;
     const w = mappa(p);
     P[i * 3] = w[0]; P[i * 3 + 1] = w[1]; P[i * 3 + 2] = w[2];
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-  g.setAttribute('aLoc', new THREE.BufferAttribute(loc, 3));
+  g.setAttribute('aLoc', new THREE.BufferAttribute(loc, 4));
   g.setIndex(idx);
   g.computeVertexNormals();
   const N = g.attributes.normal;
@@ -2336,12 +2369,28 @@ function bloccoPietra(h, r, mappa, seme, bozza = 0.05, passo = 0.8) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
     const f = (fbm3(x * 0.9 + seme, y * 0.9, z * 0.9, 3) - 0.5) * 2;
     const sc = spigolo[i] * Math.max(0, fbm3(x * 2.3, y * 2.3 + seme, z * 2.3, 2) - 0.45) * 2.4;
-    const d = bozza * f - sc * bozza * 2.4;
+    const fr = rotto[i] * (fbm3(x * 3.1 + seme, y * 3.1, z * 3.1, 2) - 0.5) * 2;
+    const d = bozza * f - sc * bozza * 2.4 + fr * bozza * 1.6;
     P[i * 3] += N.getX(i) * d; P[i * 3 + 1] += N.getY(i) * d; P[i * 3 + 2] += N.getZ(i) * d;
   }
   g.computeVertexNormals();
   return g;
 }
+// qualche scheggia grande portata via dagli spigoli di un blocco di semimisure h (piani nelle coordinate locali)
+function schegge(h, quante, rnd) {
+  const out = [];
+  for (let k = 0; k < quante; k++) {
+    const s = [rnd() < 0.5 ? -1 : 1, rnd() < 0.5 ? -1 : 1, rnd() < 0.5 ? -1 : 1];
+    const libero = Math.floor(rnd() * 3);      // lo spigolo è lungo questo asse
+    const n = s.map((v, i) => (i === libero ? (rnd() - 0.5) * 0.3 : v * (0.6 + rnd() * 0.5)));
+    const l = Math.hypot(...n);
+    const nn = n.map((v) => v / l);
+    const lontano = nn.reduce((a, v, i) => a + Math.abs(v) * h[i], 0);
+    out.push([...nn, lontano - (0.12 + rnd() * 0.16)]);
+  }
+  return out;
+}
+
 // trasformazioni per i blocchi: spostamento + rotazione (Euler XYZ)
 function mappaRuota(cx, cy, cz, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(cx, cy, cz);
@@ -2371,20 +2420,6 @@ function salda(geo) {
   return g;
 }
 
-// Masso della barriera: grumo di detriti di corallo cementati (sfera bozzata forte dal rumore). kGrumo dà il raggio
-// in una direzione: serve anche a posare i coralli proprio sulla superficie.
-const kGrumo = (x, y, z, seme) => 1 + 0.42 * (fbm3(x * 1.4 + seme, y * 1.4, z * 1.4, 3) - 0.5) * 2 + 0.12 * (rumore3(x * 4 + seme, y * 4, z * 4) - 0.5);
-function grumo(seme, dett = 2) {
-  const g = salda(new THREE.IcosahedronGeometry(1, dett));
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    _p.fromBufferAttribute(p, i);
-    _p.multiplyScalar(kGrumo(_p.x, _p.y, _p.z, seme));
-    p.setXYZ(i, _p.x, _p.y, _p.z);
-  }
-  g.computeVertexNormals();
-  return g;
-}
 // Guglia di roccia lontana: alta, storta, a ripiani, che sale dal blu profondo (base in y = 0).
 function guglia(seme, alta, r) {
   const g = salda(new THREE.CylinderGeometry(r * 0.3, r, alta, 10, 16));
@@ -2476,9 +2511,10 @@ function coralloCervello(M, x, y, z, s, rnd, c) {
   const scuro = c.clone().multiplyScalar(0.5);
   M.geo(g, (X, Y) => _c.copy(scuro).lerp(c, ss(y - 0.05, y + 0.22 * s, Y)), (X, Y, Z) => [1, ((X - x) / s) * 2.4 + seme, ((Y - y) / s) * 2.4, ((Z - z) / s) * 2.4]);
 }
-// Tavola: un piatto largo dal bordo ondulato su un gambo corto, coi raggi e gli anelli di crescita (nello shader).
+// Tavola: un piatto largo dal bordo ondulato su un gambo corto, coi raggi e gli anelli di crescita (nello shader);
+// 'piani' > 1 aggiunge piatti più piccoli attorno.
 function piattoCorallo(M, cx, cy, cz, R, rnd, c1, c2) {
-  const NA = 20, NR = 4, f = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3];
+  const NA = R > 0.75 ? 16 : R > 0.42 ? 12 : 9, NR = R > 0.75 ? 3 : 2, f = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3];
   const incl = [(rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3];
   const raggio = (a) => R * (1 + 0.13 * Math.sin(3 * a + f[0]) + 0.07 * Math.sin(7 * a + f[1]) + 0.035 * Math.sin(15 * a + f[2]));
   const pos = [], idx = [];
@@ -2512,38 +2548,193 @@ function piattoCorallo(M, cx, cy, cz, R, rnd, c1, c2) {
     return _c.copy(c2).lerp(c1, ss(0.1, 0.95, t)).multiplyScalar(ny < -0.3 ? 0.55 : 1);
   }, (X, Y, Z) => [2, (X - cx) / R, (Y - cy) / R, (Z - cz) / R]);
 }
-function coralloTavola(M, x, y, z, s, rnd, c1, c2) {
-  const hG = s * (0.3 + rnd() * 0.2);
+function coralloTavola(M, x, y, z, s, rnd, c1, c2, piani = 1) {
+  const hG = s * (0.13 + rnd() * 0.09);
   const cima = [x + (rnd() - 0.5) * 0.12 * s, y + hG, z + (rnd() - 0.5) * 0.12 * s];
   tuboM(M, [x, y - 0.1, z], cima, s * 0.09, s * 0.06, c2.clone().multiplyScalar(0.6), c2, 6, [2, 0, 0, 0]);
   piattoCorallo(M, cima[0], cima[1], cima[2], s, rnd, c1, c2);
-  if (rnd() < 0.5) {
-    const a = rnd() * PI * 2;
-    piattoCorallo(M, cima[0] + Math.cos(a) * s * 0.45, cima[1] + s * 0.1, cima[2] + Math.sin(a) * s * 0.45, s * 0.55, rnd, c1, c2);
+  // i piani in più: piatti più piccoli su gambi corti, uno più su e uno più giù (a pagoda)
+  for (let k = 1; k < piani; k++) {
+    const a = rnd() * PI * 2, d = s * (0.35 + rnd() * 0.25), s2 = s * (0.45 + rnd() * 0.25);
+    const q = [cima[0] + Math.cos(a) * d, cima[1] + s * (k % 2 ? 0.22 : -0.16) * (0.8 + rnd() * 0.4), cima[2] + Math.sin(a) * d];
+    tuboM(M, [cima[0], cima[1] - 0.05 * s, cima[2]], q, s * 0.05, s * 0.04, c2.clone().multiplyScalar(0.6), c2, 5, [2, 0, 0, 0]);
+    piattoCorallo(M, q[0], q[1], q[2], s2, rnd, c1, c2);
   }
 }
-// Spugne a tubo: un ciuffo di canne aperte in cima, scure dentro (i pori li disegna lo shader).
-function coralloTubi(M, x, y, z, s, rnd, c1) {
-  const n = 2 + Math.floor(rnd() * 3);
-  const dentro = c1.clone().multiplyScalar(0.22), piede = c1.clone().multiplyScalar(0.55);
-  for (let k = 0; k < n; k++) {
-    const h = s * (0.55 + rnd() * 0.75), r = s * (0.08 + rnd() * 0.05);
-    const prof = [[r * 0.85, -0.12 * s], [r, h * 0.3], [r * 1.1, h * 0.8], [r * 1.22, h], [r * 0.86, h * 0.95], [r * 0.66, h * 0.55]];
-    const np = prof.length;
-    const g = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 8);
-    const cols = [];
-    for (let i = 0; i < g.attributes.position.count; i++) {
-      const j = i % np;
-      const cc = j >= 5 ? dentro : j === 4 ? mixC(c1, dentro, 0.35) : mixC(piede, c1, j / 3);
+// Spugne a vaso: uno, due o tre vasi (profilo girato) col labbro che ondeggia, scuri dentro; i pori li disegna lo shader.
+function spugnaVaso(M, x, y, z, s, rnd, c1, quanti = 1 + Math.floor(rnd() * 3)) {
+  const dentro = c1.clone().multiplyScalar(0.18), piede = c1.clone().multiplyScalar(0.5), orlo = mixC(c1, col('#fff2dc'), 0.22);
+  for (let k = 0; k < quanti; k++) {
+    const h = s * (k === 0 ? 1 : 0.5 + rnd() * 0.4), r = h * (0.27 + rnd() * 0.1);
+    // piede stretto, pancia, bocca larga, labbro, poi giù dentro
+    const prof = [[r * 0.42, -0.12 * h], [r * 0.58, 0.18 * h], [r * 0.86, 0.58 * h], [r, h], [r * 0.9, h * 0.99], [r * 0.76, h * 0.86], [r * 0.46, h * 0.28]];
+    const np = prof.length, S = 9;
+    const g = new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), S);
+    const p = g.attributes.position, fase = rnd() * 6.3, cols = [];
+    for (let i = 0; i < p.count; i++) {
+      const j = i % np, a = (Math.floor(i / np) / S) * PI * 2;
+      if (j >= 3) p.setY(i, p.getY(i) + 0.07 * h * Math.sin(3 * a + fase) * (j === 6 ? 0.4 : 1));
+      const cc = j >= 5 ? dentro : j >= 3 ? orlo : mixC(piede, c1, j / 2);
       cols.push(cc.r, cc.g, cc.b);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    const a = rnd() * PI * 2, d = k === 0 ? 0 : s * (0.1 + rnd() * 0.16);
-    g.rotateZ(-Math.cos(a) * (k === 0 ? 0.05 : 0.18 + rnd() * 0.15));
-    g.rotateX(Math.sin(a) * (k === 0 ? 0.05 : 0.18 + rnd() * 0.15));
+    const a = rnd() * PI * 2, d = k === 0 ? 0 : s * (0.18 + rnd() * 0.2), inc = k === 0 ? 0.06 : 0.16 + rnd() * 0.16;
+    g.rotateZ(-Math.cos(a) * inc);
+    g.rotateX(Math.sin(a) * inc);
     g.translate(x + Math.cos(a) * d, y, z + Math.sin(a) * d);
     M.geo(g, 'attributo', (X, Y, Z) => [3, ((X - x) / s) * 3, ((Y - y) / s) * 3, ((Z - z) / s) * 3]);
   }
+}
+// Corallo a colonne: canne dritte e tozze che salgono vicine, coi polipi a ciuffi (li disegna lo shader).
+function coralloColonne(M, x, y, z, s, rnd, c1) {
+  const n = 3 + Math.floor(rnd() * 4), piede = c1.clone().multiplyScalar(0.55), E = [4, 0, 0, 0];
+  for (let k = 0; k < n; k++) {
+    const a = rnd() * PI * 2, d = k === 0 ? 0 : s * (0.14 + rnd() * 0.22);
+    const h = s * (k === 0 ? 1 : 0.4 + rnd() * 0.55), r = s * (0.075 + rnd() * 0.035);
+    const b = [x + Math.cos(a) * d, y - 0.08 * s, z + Math.sin(a) * d];
+    const cima = [b[0] + (rnd() - 0.5) * 0.12 * h, b[1] + h, b[2] + (rnd() - 0.5) * 0.12 * h];
+    const ax = tuboM(M, b, cima, r * 1.12, r * 0.92, piede, c1, 6, E);
+    puntaM(M, cima, ax, r * 0.92, c1, 6, E);
+  }
+}
+// Mensola: corallo a lastra che cresce di fianco a una parete (mezzo disco dal bordo a lobi, un poco rialzato), nella
+// direzione orizzontale 'dir'; raggi e anelli di crescita come le tavole.
+function coralloMensola(M, x, y, z, dir, s, rnd, c1, c2) {
+  const NA = 8, NR = 3, f = [rnd() * 6.3, rnd() * 6.3];
+  const d = vNorm([dir[0], 0, dir[2]]), perp = [-d[2], 0, d[0]], spess = 0.07 * s;
+  const raggio = (ph) => s * (1 + 0.14 * Math.sin(3 * ph + f[0]) + 0.07 * Math.sin(7 * ph + f[1]));
+  const punto = (r, j, sotto) => {
+    const ph = -PI / 2 + (PI * j) / NA, t = 0.18 + 0.82 * (r / NR), rr = raggio(ph) * t;
+    const a = Math.cos(ph) * rr, b = Math.sin(ph) * rr;
+    let py = 0.12 * s * t * t + 0.04 * s * Math.sin(5 * ph + f[1]) * t * t;
+    if (sotto) py -= spess * (1.15 - 0.6 * t);
+    return [x + d[0] * a + perp[0] * b, y + py, z + d[2] * a + perp[2] * b];
+  };
+  const pos = [], idx = [];
+  const id = (sotto, r, j) => (sotto ? (NR + 1) * (NA + 1) : 0) + r * (NA + 1) + j;
+  for (const sotto of [false, true]) for (let r = 0; r <= NR; r++) for (let j = 0; j <= NA; j++) pos.push(...punto(r, j, sotto));
+  for (let r = 0; r < NR; r++) for (let j = 0; j < NA; j++) {
+    idx.push(id(false, r, j), id(false, r, j + 1), id(false, r + 1, j), id(false, r, j + 1), id(false, r + 1, j + 1), id(false, r + 1, j));
+    idx.push(id(true, r, j), id(true, r + 1, j), id(true, r, j + 1), id(true, r, j + 1), id(true, r + 1, j), id(true, r + 1, j + 1));
+  }
+  for (let j = 0; j < NA; j++) {
+    const tj = id(false, NR, j), tj1 = id(false, NR, j + 1), bj = id(true, NR, j), bj1 = id(true, NR, j + 1);
+    idx.push(tj, tj1, bj1, tj, bj1, bj);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  M.geo(g, (X, Y, Z, nx, ny) => _c.copy(c2).lerp(c1, ss(0.15, 0.95, Math.hypot(X - x, Z - z) / s)).multiplyScalar(ny < -0.3 ? 0.5 : 1),
+    (X, Y, Z) => [2, (X - x) / s, (Y - y) / s, (Z - z) / s]);
+}
+// Alghe che pendono (dal sotto dell'arco): nastri sottili che scendono e ondeggiano con la risacca.
+function alghePendenti(M, x, y, z, s, rnd, cB, cP) {
+  const n = 4 + Math.floor(rnd() * 4);
+  for (let k = 0; k < n; k++) {
+    const bx = x + (rnd() - 0.5) * 0.5 * s, bz = z + (rnd() - 0.5) * 0.5 * s;
+    const h = s * (0.5 + rnd() * 0.7), w = 0.04 + rnd() * 0.03, fa = rnd() * PI, fx = Math.cos(fa), fz = Math.sin(fa), nrm = [fz, 0, -fx];
+    const fase = rnd() * 0.8;
+    let prima = null;
+    for (let j = 0; j <= 3; j++) {
+      const t = j / 3;
+      const c = [bx + Math.sin(t * 2 + fase * 5) * 0.06 * h, y - h * t, bz + Math.cos(t * 2.3 + fase * 4) * 0.05 * h];
+      const hw = (w * (1 - 0.6 * t)) / 2;
+      const Lp = [c[0] - fx * hw, c[1], c[2] - fz * hw], Rp = [c[0] + fx * hw, c[1], c[2] + fz * hw];
+      const k2 = mixC(cB, cP, t);
+      if (prima) {
+        const e0 = [prima.t, fase, 0, 0.25 * h], e1 = [t, fase, 0, 0.25 * h];
+        M.v(...prima.L, ...nrm, prima.k, e0); M.v(...prima.R, ...nrm, prima.k, e0); M.v(...Rp, ...nrm, k2, e1);
+        M.v(...prima.L, ...nrm, prima.k, e0); M.v(...Rp, ...nrm, k2, e1); M.v(...Lp, ...nrm, k2, e1);
+      }
+      prima = { L: Lp, R: Rp, k: k2, t };
+    }
+  }
+}
+
+// Colonia massiccia che cresce dalla roccia lungo la normale n (girata un poco verso l'alto) e incassata per un quarto,
+// così sembra nata lì: 'cervello' (cupola liscia, i meandri li disegna lo shader), 'lobi' (gonfia di lobi grossi, con le
+// valli più scure e i polipi) o 'cuscino' (bassa, larga e bozzata). s = raggio.
+const _su = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0);
+function coralloCupola(M, p, n, s, rnd, c, tipo = 'cervello') {
+  const fitta = s > 0.5;
+  const g = salda(new THREE.SphereGeometry(1, fitta ? 15 : 10, fitta ? 6 : 4, 0, PI * 2, 0, PI * 0.56));
+  const P = g.attributes.position, seme = rnd() * 40, cols = [];
+  const lobi = tipo === 'lobi' ? Array.from({ length: 5 + Math.floor(rnd() * 3) }, () => [vNorm([rnd() - 0.5, 0.2 + rnd() * 0.8, rnd() - 0.5]), 0.17 + rnd() * 0.15]) : [];
+  const alto = tipo === 'cuscino' ? 0.5 : tipo === 'lobi' ? 0.88 : 0.72, bozza = tipo === 'cuscino' ? 0.24 : 0.13;
+  const scuro = c.clone().multiplyScalar(0.42);
+  for (let i = 0; i < P.count; i++) {
+    _p.fromBufferAttribute(P, i);
+    let l = 0;
+    for (const [d, a] of lobi) l += a * Math.max(0, _p.x * d[0] + _p.y * d[1] + _p.z * d[2]) ** 7;
+    const k = 1 + l + bozza * (fbm3(_p.x * 1.7 + seme, _p.y * 1.7, _p.z * 1.7, 2) - 0.5) * 2;
+    const y = (_p.y * k + 0.24) * alto;
+    P.setXYZ(i, _p.x * k, y, _p.z * k);
+    // più scura al piede e nelle valli tra i lobi
+    _c.copy(scuro).lerp(c, ss(0.0, 0.55 * alto, y) * (tipo === 'lobi' ? 0.55 + 0.45 * ss(0.92, 1.22, k) : 1));
+    cols.push(_c.r, _c.g, _c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.computeVertexNormals();
+  _su.set(n[0], n[1] + 0.55, n[2]).normalize();
+  g.rotateY(rnd() * PI * 2);
+  g.scale(s, s, s);
+  g.applyQuaternion(_q.setFromUnitVectors(_y, _su));
+  const b = [p[0] - _su.x * 0.26 * s, p[1] - _su.y * 0.26 * s, p[2] - _su.z * 0.26 * s];
+  g.translate(b[0], b[1], b[2]);
+  const T = tipo === 'cervello' ? 1 : tipo === 'lobi' ? 4 : 0;
+  M.geo(g, 'attributo', T === 1 ? (X, Y, Z) => [1, ((X - b[0]) / s) * 2.4 + seme, ((Y - b[1]) / s) * 2.4, ((Z - b[2]) / s) * 2.4] : [T, 0, 0, 0]);
+  return [b[0] + _su.x * 0.7 * s, b[1] + _su.y * 0.7 * s, b[2] + _su.z * 0.7 * s];
+}
+
+// Masso della barriera: il masso scolpito del KIT (palla bozzata tagliata da piani: facce larghe e spigoli vivi, mai una
+// pagnotta), scalato, inclinato, girato e reso ruvido dal rumore lungo la normale (le incrostazioni). Già nel mondo.
+function massoBarriera(seme, dett, sc, pos, ry = 0, schiaccia = 1, incl = 0, ruvido = 0.06) {
+  const g = geometriaMasso(seme, dett, schiaccia);
+  g.scale(sc[0], sc[1], sc[2]);
+  if (incl) g.rotateZ(incl);
+  g.rotateY(ry);
+  g.translate(pos[0], pos[1], pos[2]);
+  g.computeVertexNormals();
+  if (ruvido > 0) {
+    const p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const d = ruvido * ((fbm3(x * 0.7 + seme, y * 0.7, z * 0.7, 3) - 0.5) * 2 + 0.6 * (rumore3(x * 2.4, y * 2.4 + seme, z * 2.4) - 0.5));
+      p.setXYZ(i, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d);
+    }
+    g.computeVertexNormals();
+  }
+  g.computeBoundingSphere();
+  return g;
+}
+// La quota più alta della geometria vicino a (x, z) (entro r in orizzontale): serve a posare un masso sull'altro.
+function cimaDi(g, x, z, r) {
+  const p = g.attributes.position;
+  let y = -Infinity;
+  for (let i = 0; i < p.count; i++) {
+    const dx = p.getX(i) - x, dz = p.getZ(i) - z;
+    if (dx * dx + dz * dz < r * r) y = Math.max(y, p.getY(i));
+  }
+  return y;
+}
+// Il punto più alto di una geometria.
+function piuAlto(g) {
+  const p = g.attributes.position;
+  let k = 0;
+  for (let i = 1; i < p.count; i++) if (p.getY(i) > p.getY(k)) k = i;
+  return [p.getX(k), p.getY(k), p.getZ(k)];
+}
+// Punti d'appoggio veri sulla superficie (vertici con la loro normale): 'sopra' dove la faccia guarda in su, 'lati' sui
+// fianchi. Servono a posare i coralli proprio sulla roccia.
+function appoggi(g) {
+  const p = g.attributes.position, n = g.attributes.normal, sopra = [], lati = [];
+  for (let i = 0; i < p.count; i++) {
+    const ny = n.getY(i);
+    const v = { p: [p.getX(i), p.getY(i), p.getZ(i)], n: [n.getX(i), ny, n.getZ(i)] };
+    if (ny > 0.72) sopra.push(v); else if (ny > -0.25 && ny < 0.5) lati.push(v);
+  }
+  return { sopra, lati };
 }
 
 // ---- cose che ondeggiano (aS = peso dell'ondeggiare, fase, bagliore, ampiezza in metri) ----
@@ -2557,7 +2748,7 @@ function anemone(M, x, y, z, s, rnd, cCorpo, cTent, cPunta, luce) {
     M.v(x + Math.cos(a1) * r, yy, z + Math.sin(a1) * r, 0, 1, 0, cCorpo, [0, fase, 0, 0]);
     M.v(x + Math.cos(a0) * r, yy, z + Math.sin(a0) * r, 0, 1, 0, cCorpo, [0, fase, 0, 0]);
   }
-  const nT = 16;
+  const nT = 12;
   for (let k = 0; k < nT; k++) {
     const a = (k / nT) * PI * 2 + rnd() * 0.15, interno = k % 2 === 1;
     const r0 = (interno ? 0.09 : 0.16) * s;
@@ -2575,12 +2766,12 @@ function anemone(M, x, y, z, s, rnd, cCorpo, cTent, cPunta, luce) {
     puntaM(M, p, dir, r * 0.45, cPunta, 3, [1, ft, luce, 0.16 * s]);
   }
 }
-// Ciuffo d'alghe: nastri sottili che salgono dalla sabbia e si piegano.
-function ciuffoAlghe(M, x, z, s, rnd, cB, cP) {
+// Ciuffo d'alghe: nastri sottili che salgono dalla sabbia (o dalla quota y0) e si piegano.
+function ciuffoAlghe(M, x, z, s, rnd, cB, cP, y0 = null) {
   const n = 6 + Math.floor(rnd() * 4);
   for (let k = 0; k < n; k++) {
     const a = rnd() * PI * 2, d = rnd() * 0.3 * s;
-    const bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d, by = quotaFondo(bx, bz) - 0.03;
+    const bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d, by = (y0 ?? quotaFondo(bx, bz)) - 0.03;
     const h = s * (0.45 + rnd() * 0.6), w = 0.03 + rnd() * 0.025;
     const lx = Math.cos(a) * 0.3 + (rnd() - 0.5) * 0.3, lz = Math.sin(a) * 0.3 + (rnd() - 0.5) * 0.3;
     const fa = rnd() * PI, fx = Math.cos(fa), fz = Math.sin(fa), nrm = [fz, 0, -fx];
@@ -2616,47 +2807,6 @@ function frustate(M, x, y, z, s, rnd, c, cP) {
       tuboM(M, p, q, 0.02 * s * (1 - t0 * 0.5), 0.02 * s * (1 - t1 * 0.5), mixC(c, cP, t0), mixC(c, cP, t1), 3, [t0, fase, 0, 0.3 * h], [t1, fase, 0, 0.3 * h]);
       p = q;
     }
-  }
-}
-// Kelp gigante: il fusto sale fino alla superficie e porta le lamine a spirale (aK = altezza relativa, fase, posizione
-// lungo la lamina, altezza della pianta; aUV = coordinate sulla lamina).
-function kelp(M, x, z, rnd) {
-  const y0 = quotaFondo(x, z) - 0.3;
-  const H = AB.superficie - y0 - 0.5 - rnd() * 4;
-  const fase = rnd() * 6.3, cur = rnd() * 6.3, lx = (rnd() - 0.5) * 0.08, lz = (rnd() - 0.5) * 0.08;
-  const punto = (t) => [x + lx * H * t + 0.7 * Math.sin(t * 3.1 + cur) * t, y0 + H * t, z + lz * H * t + 0.7 * Math.cos(t * 2.3 + cur) * t];
-  const cS = col('#4e3d16'), cS2 = col('#7a6528');
-  const SEG = 10;
-  for (let j = 0; j < SEG; j++) {
-    const t0 = j / SEG, t1 = (j + 1) / SEG;
-    tuboM(M, punto(t0), punto(t1), 0.045, 0.04, mixC(cS, cS2, t0), mixC(cS, cS2, t1), 3, [t0, fase, 0, H, 0, -1], [t1, fase, 0, H, 0, -1]);
-  }
-  let hb = 1.0 + rnd() * 0.6, giro = rnd() * 6.3;
-  const cL = col('#6e5a1e'), cL2 = col('#a8923c');
-  while (hb < H - 0.6) {
-    const t = hb / H, a = punto(t);
-    giro += 2.2 + (rnd() - 0.5) * 1.2;
-    const len = 1.2 + rnd() * 0.9 + 0.4 * (1 - t), wid = 0.22 + rnd() * 0.14;
-    const dir = vNorm([Math.cos(giro), 0.9 + rnd() * 0.5, Math.sin(giro)]);
-    const lato = vNorm(vCross(dir, [0, 1, 0])), nrm = vNorm(vCross(lato, dir));
-    let prima = null;
-    for (let j = 0; j <= 2; j++) {
-      const tb = j / 2;
-      const c = vAdd(a, vAdd(vMul(dir, len * tb), [0, -0.25 * len * tb * tb, 0]));
-      const hw = wid * 0.5 * Math.sin(PI * (0.12 + 0.82 * tb));
-      const L = vAdd(c, vMul(lato, -hw)), Rr = vAdd(c, vMul(lato, hw));
-      const k2 = mixC(cL, cL2, tb);
-      if (prima) {
-        M.v(...prima.L, ...nrm, prima.k, [t, fase, prima.tb, H, -1, prima.tb]);
-        M.v(...prima.R, ...nrm, prima.k, [t, fase, prima.tb, H, 1, prima.tb]);
-        M.v(...Rr, ...nrm, k2, [t, fase, tb, H, 1, tb]);
-        M.v(...prima.L, ...nrm, prima.k, [t, fase, prima.tb, H, -1, prima.tb]);
-        M.v(...Rr, ...nrm, k2, [t, fase, tb, H, 1, tb]);
-        M.v(...L, ...nrm, k2, [t, fase, tb, H, -1, tb]);
-      }
-      prima = { L, R: Rr, k: k2, tb };
-    }
-    hb += 0.9 + rnd() * 0.45;
   }
 }
 
@@ -2771,8 +2921,13 @@ function costruisciAbisso(R) {
   aggiornamenti.push((dt, t) => { tempo.value = t % PER; });
   const L = caricatore(R, CARTELLA);
   const tRumore = { value: texturaRumore() };
-  const tCaust = { value: L.tex('abisso_caustiche.webp', { ripeti: true, lineare: true, anisotropia: 4 }) };
-  const tVentagli = { value: L.tex('abisso_ventagli.webp', { anisotropia: 4 }) };
+  // la stessa immagine due volte: le caustiche che scorrono (grandi, basta il filtro semplice) e la grana della sabbia
+  // (fine, vista di sbieco: col filtro anisotropo)
+  const tCaust = { value: L.tex('abisso_caustiche.webp', { ripeti: true, lineare: true, anisotropia: 1 }) };
+  const tGrana = { value: L.tex('abisso_caustiche.webp', { ripeti: true, lineare: true, anisotropia: 4 }) };
+  const tVentagli = { value: L.tex('abisso_ventagli.webp', { anisotropia: 2 }) };
+  const tPietra = { value: L.tex('abisso_pietra.webp', { ripeti: true, lineare: true, anisotropia: 2 }) };
+  const tLontano = { value: L.tex('abisso_lontano.webp', { lineare: true, anisotropia: 1 }) };
   const luciU = uniformiLuci(LUCI_ABISSO);
   const uSole = { value: new THREE.Vector3(...LUCI_ABISSO.a.dir).normalize() };
   const uni = (extra = {}) => ({ ...luciU, uTempo: tempo, tRumore, tCaust, uSole, uPronto: L.pronto, ...extra });
@@ -2798,24 +2953,53 @@ function costruisciAbisso(R) {
   const nebbia = new THREE.Fog('#1a6a92', 18, 160);
 
   // =============================================================================================
-  // L'acqua: blu profondo in basso, verde acqua in alto e la superficie che luccica, vista da sotto.
+  // L'acqua: blu profondo in basso, verde acqua in alto e la superficie che luccica, vista da sotto. Oltre il ciglio
+  // l'acqua disegna anche i tre strati di sagome dipinte (guglie, colonnato, muro con la finestra, acquedotto): per ogni
+  // pixel il raggio incontra i tre archi di cilindro, dal più lontano al più vicino; il colore lo dà l'acqua nella
+  // direzione di vista (la luce dipinta la schiarisce o la scurisce, i coralli la scaldano, in basso sparisce nel blu).
+  // Così sono una passata sola e si colorano solo i pixel dove si vede l'acqua.
   // =============================================================================================
   {
+    const f = (v) => v.toFixed(3);
+    const strati = STRATI_ABISSO.map(([r, y0, y1, u0, u1, v0, v1], s) => /* glsl */`
+            t = strato(d, ${f(r)}, ${f(y0)}, ${f(y1)}, vec4(${f(u0)}, ${f(u1)}, ${f(v0)}, ${f(v1)}), yh);
+            c = mix(c, tinta(t, ${f(s / 2)}, aq, yh), t.a);`).reverse().join('');
     const mat = R(new THREE.ShaderMaterial({
-      uniforms: { uTempo: tempo, tRumore, tCaust, uSole },
+      uniforms: { uTempo: tempo, tRumore, tCaust, tLontano, uSole, uPronto: L.pronto },
       vertexShader: /* glsl */`
         varying vec3 vDir;
         void main() { vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = vec4(p.xy, p.w * 0.99999, p.w); }`,
       fragmentShader: /* glsl */`
-        uniform float uTempo;
-        uniform sampler2D tCaust;
+        uniform float uTempo, uPronto;
+        uniform sampler2D tCaust, tLontano;
         varying vec3 vDir;
         ${GLSL_FBM_T}
         ${GLSL_DITHER}
         ${GLSL_ACQUA}
+        float gArco(float x) { float r = 1.41421356 * x; return log((x * x + r + 1.0) / (x * x - r + 1.0)) + 2.0 * atan(r + 1.0) + 2.0 * atan(r - 1.0); }
+        // uno strato: dove il raggio d incontra l'arco di raggio R (y del punto in yh) e il colore dipinto lì
+        vec4 strato(vec3 d, float R, float y0, float y1, vec4 at, out float yh) {
+          vec2 o = vec2(cameraPosition.x, cameraPosition.z - ${f(ZC)});
+          float a = dot(d.xz, d.xz), b = dot(o, d.xz), q = dot(o, o) - R * R;
+          float t = (sqrt(max(b * b - a * q, 0.0)) - b) / max(a, 1e-6);
+          vec3 h = cameraPosition + d * t;
+          yh = h.y;
+          float th = degrees(atan(h.x, ${f(ZC)} - h.z));
+          float u = 0.5 + gArco(th / ${f(TH_S)}) * ${(0.5 / G_ARCO(TH_MAX / TH_S)).toFixed(6)};
+          float v = (h.y - y0) / (y1 - y0);
+          vec4 tx = texture2D(tLontano, vec2(mix(at.x, at.y, u), mix(at.z, at.w, clamp(v, 0.0, 1.0))));
+          tx.a *= step(0.0, v) * step(v, 1.0) * uPronto;
+          return tx;
+        }
+        vec3 tinta(vec4 t, float s, vec3 aq, float yh) {
+          vec3 c = mix(aq * mix(0.36, 0.78, s), aq * mix(1.3, 1.08, s), t.r);
+          c = mix(c, aq * vec3(1.55, 0.8, 0.74), t.g * mix(0.65, 0.0, s));
+          return mix(c, aq, smoothstep(-2.0, -12.0, yh) * 0.6);
+        }
         void main() {
           vec3 d = normalize(vDir);
-          vec3 c = acquaDir(d);
+          vec3 aq = acquaDir(d);
+          vec3 c = aq;
           if (d.y > 0.09) {
             // la superficie a 30 m: un reticolo di luce che trema, che svanisce lontano
             float t = (${AB.superficie.toFixed(1)} - cameraPosition.y) / d.y;
@@ -2827,6 +3011,10 @@ function costruisciAbisso(R) {
             float vicino = exp(-t * 0.011) * smoothstep(0.09, 0.3, d.y);
             c += ${lin('#c9fff0')} * luce * vicino * 0.7;
             c += ${lin('#7fe8de')} * smoothstep(0.55, 0.85, d.y) * 0.25;
+          }
+          // gli strati dipinti (sopra i 25° di elevazione non c'è più niente di dipinto)
+          if (d.y < 0.42) {
+            vec4 t; float yh;${strati}
           }
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -2842,239 +3030,571 @@ function costruisciAbisso(R) {
   }
 
   // =============================================================================================
-  // Le cose sul ripiano, raccolte per materiale: pietre (arco, rovine, massi, guglie), coralli rigidi, cose che
-  // ondeggiano (alghe, anemoni, gorgonie a frusta), kelp e gorgonie a ventaglio.
+  // Le cose sul ripiano, raccolte per materiale: pietre (arco, rovine, massi della barriera e del ciglio), coralli rigidi,
+  // cose che ondeggiano (alghe, anemoni, gorgonie a frusta) e gorgonie a ventaglio.
+  // aP = (0 pietra lavorata / 1 roccia, fregio o quanto è «scura», seme), aL = coordinate locali e smusso.
   // =============================================================================================
-  const MP = new Mucchio([['aP', 2], ['aL', 3]]);
+  const MP = new Mucchio([['aP', 3], ['aL', 4]]);
   const MC = new Mucchio([['aT', 4]]);
   const MS = new Mucchio([['aS', 4]]);
-  const MK = new Mucchio([['aK', 4], ['aUV', 2]]);
   const ventagli = [];
   const ombre = [];          // [x, z, raggio, forza]: ombre di contatto sul fondo
-  const ingombri = [];       // [x, z, raggio]: posti già presi
-  const pietra = col('#bcb19b'), roccia = col('#9a8f84');
+  const ingombri = [];       // [x, z, raggio]: posti già presi sulla sabbia
+  const occupati = [];       // [x, y, z, raggio]: posti già presi dai coralli
+  const teste = [];          // [x, y, z, raggio]: colonie attorno a cui girano i pesci di barriera
+  const fessure = [];        // [x, y, z, quanto conta]: da dove escono le bolle
+  const PIETRA = col('#b9ac95'), CHIAVE = col('#cdbf9c');
+  // la roccia della barriera è fredda e più scura dei coralli (così le colonie calde si staccano); la cornice ancora di più
+  const ROCCIA = col('#6a6482'), SCURA = col('#38304c'), GRIGIA = col('#7c7888');
   const tinta = (base) => (x, y, z) => _c.copy(base).multiplyScalar(0.6 + 0.4 * ss(-0.15, 0.9, y - quotaFondo(x, z)));
-  const blocco = (h, r, mappa, seme, fregio = 0, bozza = 0.05, base = pietra) => {
-    const g = bloccoPietra(h, r, mappa, seme, bozza);
-    MP.geo(g, tinta(base), (x, y, z, i, ng) => { const a = ng.attributes.aLoc; return [0, fregio, a.getX(i), a.getY(i), a.getZ(i)]; });
+  let nPietre = 0;
+  const semePietra = () => (nPietre++ * 0.618034) % 1;
+  const blocco = (h, r, mappa, seme, fregio = 0, o = {}) => {
+    const g = bloccoPietra(h, r, mappa, seme, o.bozza ?? 0.05, o.passo ?? 1.0, o.tagli ?? [], o.fine ?? false);
+    const sp = o.spostaL ?? [0, 0, 0], sb = semePietra();
+    MP.geo(g, tinta(o.base ?? PIETRA), (x, y, z, i, ng) => {
+      const a = ng.attributes.aLoc;
+      return [0, fregio, sb, a.getX(i) + sp[0], a.getY(i) + sp[1], a.getZ(i) + sp[2], a.getW(i)];
+    });
   };
-  const TINTE = [
-    [col('#ff5f86'), col('#ffc4d2')], [col('#ff7a3a'), col('#ffd09a')], [col('#8f4ff0'), col('#dcc0ff')],
-    [col('#ffc72e'), col('#fff3a8')], [col('#e63c48'), col('#ff9a8a')], [col('#c46ae0'), col('#f5c8ff')],
-  ];
-  const CERVELLI = [col('#c9a14a'), col('#a3b55c'), col('#de8f5c'), col('#b47ad2'), col('#73bfa4')];
-  const SPUGNE = [col('#8b48d0'), col('#ff7a2a'), col('#f2c23a'), col('#d8487a')];
+  // rocchi di colonna (già nel mondo): le coordinate locali sono quelle rispetto al loro centro
+  const pietraTonda = (g, cx, cy, cz) => { const sb = semePietra(); MP.geo(g, tinta(PIETRA), (X, Y, Z) => [0, 4, sb, X - cx, Y - cy, Z - cz, 0]); };
+  const roccia = (g, base, scura = 0) => { const sb = semePietra(); MP.geo(g, tinta(base), [1, scura, sb, 0, 0, 0, 0]); };
+
+  // ---- tavolozze ----
+  // coralli caldi delle pareti (tavole e mensole: [bordo chiaro, centro]; rami: [piede, punte])
+  const TAVOLE = [[col('#ff9a6a'), col('#c2502e')], [col('#ffc24a'), col('#c47a1a')], [col('#ff7aa8'), col('#b8356e')], [col('#ffd86a'), col('#b8902a')], [col('#c79aff'), col('#7a46b8')]];
+  const RAMI = [[col('#d2486a'), col('#ffc6d4')], [col('#e8642a'), col('#ffd6a8')], [col('#e0a020'), col('#fff2b8')], [col('#e23a3a'), col('#ffa898')], [col('#b04cd8'), col('#ecccff')]];
+  const CERVELLI = [col('#e0a040'), col('#c9cc58'), col('#ff8a4a'), col('#d474b8'), col('#f2c64a'), col('#8fc4a0')];
+  const SPUGNE = [col('#9a4ae0'), col('#ff7a2a'), col('#f6c23a'), col('#e0407a'), col('#ff5a5a')];
+  const COLONNE = [col('#e8c690'), col('#f2a8b4'), col('#d8d088')];
+  const VENTAGLI = [col('#b03ad8'), col('#ff5a3a'), col('#ffb02a'), col('#ff4f8f'), col('#d84ad0'), col('#ffd040')];
   const ANEMONI = [
     [col('#c2304a'), col('#ff7ac0'), col('#ffe0f4'), 0.45], [col('#2a6a7a'), col('#4fe8d8'), col('#d8fff8'), 1.0],
     [col('#d0502a'), col('#ffb060'), col('#fff0c0'), 0.3], [col('#5a2a8a'), col('#b88aff'), col('#f0e0ff'), 0.7],
   ];
-  const VENTAGLI = [col('#b03ad8'), col('#ff5a3a'), col('#ffb02a'), col('#ff4f8f'), col('#d84ad0')];
-  const ALGHE = [[col('#4f6a2a'), col('#b6c95a')], [col('#3f6a4a'), col('#8fd08a')], [col('#6a5a2a'), col('#d2b85a')]];
+  // scuri e saturi: le masse in primo piano
+  const VENT_SCURI = [col('#8a1c6e'), col('#a8182c'), col('#5c1c96'), col('#b4381a')];
+  const RAMI_SCURI = [[col('#5a1640'), col('#d8407e')], [col('#401860'), col('#a85ee8')], [col('#6a2010'), col('#f0703a')]];
+  const TAV_SCURE = [[col('#c04a78'), col('#5a1a40')], [col('#a05ad8'), col('#3a1a68')], [col('#e0702a'), col('#6a2410')]];
+  const ANEM_SCURI = [[col('#5a1020'), col('#ff4a7a'), col('#ffd0e0'), 0.9], [col('#20304a'), col('#3fd8e8'), col('#d8fff8'), 1.2], [col('#4a1060'), col('#c070ff'), col('#f0d8ff'), 1.0]];
+  const ALGHE = [[col('#4f6a2a'), col('#b6c95a')], [col('#3f6a4a'), col('#8fd08a')], [col('#6a5a2a'), col('#d2b85a')], [col('#6a2a3a'), col('#d86a7a')]];
+  // le colonie massicce: a lobi (rosa corallo, lilla, senape, pesca, magenta, verde mare) e a cuscino; quelle scure
+  const LOBI = [col('#ff8a78'), col('#c49ae8'), col('#e8b040'), col('#ffa070'), col('#e0509a'), col('#7fc8a8')];
+  const CUSCINI = [col('#5fb89a'), col('#d0bc5a'), col('#e88a9a'), col('#a07ad8'), col('#f09a4a')];
+  const CUP_SCURE = [col('#8a1c4e'), col('#4e1c74'), col('#93361a'), col('#1c5a6a'), col('#6a1c2a')];
+  const CUPOLE = { cervello: CERVELLI, lobi: LOBI, cuscino: CUSCINI };
   const scegli = (a) => a[Math.floor(rnd() * a.length)];
   const ventaglio = (x, y, z, h, colore, yaw = (rnd() - 0.5) * 1.1) => {
     ventagli.push([x, y - 0.04 * h, z, yaw, h * (0.9 + rnd() * 0.25), h, Math.floor(rnd() * 4), colore.r, colore.g, colore.b, rnd() * 6.3]);
   };
-  const ramificato = (x, y, z, s, fitto = false) => { const [a, b] = scegli(TINTE); coralloRamificato(MC, x, y, z, s, rnd, a.clone().multiplyScalar(0.55), b, fitto); };
-  const tavola = (x, y, z, s) => { const [a, b] = scegli(TINTE); coralloTavola(MC, x, y, z, s, rnd, b.clone().lerp(a, 0.3), a.clone().multiplyScalar(0.7)); };
-  const cervello = (x, y, z, s) => coralloCervello(MC, x, y, z, s, rnd, scegli(CERVELLI));
-  const tubi = (x, y, z, s) => coralloTubi(MC, x, y, z, s, rnd, scegli(SPUGNE));
-  const anem = (x, y, z, s, quale = Math.floor(rnd() * ANEMONI.length)) => { const [a, b, c, l] = ANEMONI[quale]; anemone(MS, x, y, z, s, rnd, a, b, c, l); };
-  const alghe = (x, z, s) => { const [a, b] = scegli(ALGHE); ciuffoAlghe(MS, x, z, s, rnd, a, b); };
+  // un ventaglio si gira (non del tutto) verso la camera di base
+  const versoCamera = (x, z) => Math.atan2(-x, 14 - z) * 0.7 + (rnd() - 0.5) * 0.5;
+  const ramificato = (x, y, z, s, fitto = false, tav = RAMI) => { const [a, b] = scegli(tav); coralloRamificato(MC, x, y, z, s, rnd, a.clone().multiplyScalar(0.6), b, fitto); };
+  const tavola = (x, y, z, s, piani = 1, tav = TAVOLE) => { const [a, b] = scegli(tav); coralloTavola(MC, x, y, z, s, rnd, a, b, piani); };
+  const cervello = (x, y, z, s, tav = CERVELLI) => coralloCervello(MC, x, y, z, s, rnd, scegli(tav));
+  const vasi = (x, y, z, s, quanti) => spugnaVaso(MC, x, y, z, s, rnd, scegli(SPUGNE), quanti);
+  const colonne = (x, y, z, s) => coralloColonne(MC, x, y, z, s, rnd, scegli(COLONNE));
+  const mensola = (x, y, z, dir, s, tav = TAVOLE) => { const [a, b] = scegli(tav); coralloMensola(MC, x, y, z, dir, s, rnd, a, b); };
+  // mensole a gradini: la seconda più su, un poco di lato e più piccola (come i funghi sugli alberi)
+  const mensole = (x, y, z, dir, s, quante = 1, tav = TAVOLE) => {
+    const d = vNorm([dir[0], 0, dir[2]]), lat = [-d[2], 0, d[0]], [a, b] = scegli(tav);
+    for (let k = 0; k < quante; k++) {
+      const sp = k ? (rnd() < 0.5 ? -1 : 1) * 0.3 * s : 0;
+      coralloMensola(MC, x + lat[0] * sp - d[0] * 0.07 * k, y + k * 0.36 * s, z + lat[2] * sp - d[2] * 0.07 * k, d, s * (k ? 0.72 : 1), rnd, a, b);
+    }
+  };
+  const colonia = (p, n, s, tipo = 'cervello', tav = CUPOLE[tipo]) => coralloCupola(MC, p, n, s, rnd, scegli(tav), tipo);
+  const anem = (x, y, z, s, quale = Math.floor(rnd() * 4), tav = ANEMONI) => { const [a, b, c, l] = tav[quale % tav.length]; anemone(MS, x, y, z, s, rnd, a, b, c, l); };
+  const alghe = (x, z, s, y0 = null) => { const [a, b] = scegli(ALGHE); ciuffoAlghe(MS, x, z, s, rnd, a, b, y0); };
   const fruste = (x, y, z, s) => frustate(MS, x, y, z, s, rnd, col('#c8322a'), col('#ff9a5a'));
+  const pendono = (x, y, z, s) => { const [a, b] = scegli(ALGHE); alghePendenti(MS, x, y, z, s, rnd, a, b); };
 
-  // ---- l'arco antico (z = -21): pilastri di rocchi squadrati su zoccoli, capitelli con una fila di anelli scolpiti,
-  // quindici conci con la modanatura e la chiave che sporge, scolpita con una spirale ----
-  const AZ = AB.arcoZ, PX = 7, Y_IMP = 4.32, R_IN = 6.15, R_OUT = 7.55;
+  // =============================================================================================
+  // L'arco antico (z = -21). Pilastri: zoccolo a due gradini, tre rocchi squadrati di altezze diverse (a destra quello di
+  // mezzo è scivolato in avanti), echino con gli anelli scolpiti e abaco. L'anello: tredici conci di misure diverse,
+  // smussati e scheggiati, la chiave più grande e sporgente con la spirale, il nono scivolato giù e in avanti; sopra, la
+  // ghiera di conci sottili, dove ne manca uno (è caduto davanti al pilastro sinistro).
+  // =============================================================================================
+  const AZ = AB.arcoZ, PX = 7, R_IN = 6.15, R_EST = 7.85;
+  let Y_IMP = 0;
   for (const s of [-1, 1]) {
     const x = s * PX;
-    blocco([1.3, 0.32, 1.2], 0.12, mappaRuota(x, 0.2, AZ, 0, s * 0.02, 0), 11 + s);
-    for (let k = 0; k < 3; k++) blocco([0.85, 0.55, 0.8], 0.1, mappaRuota(x + (rnd() - 0.5) * 0.06, 1.07 + k * 1.1, AZ + (rnd() - 0.5) * 0.06, 0, (rnd() - 0.5) * 0.07, 0), 20 + k + s * 5);
-    blocco([1.15, 0.25, 1.02], 0.1, mappaRuota(x, 4.07, AZ), 30 + s, 1);
+    const z1 = [1.32, 0.17, 1.22], z2 = [1.12, 0.14, 1.02];
+    blocco(z1, 0.1, mappaRuota(x, 0.12, AZ, 0, s * 0.03, 0), 11 + s, 0, { tagli: schegge(z1, 2, rnd) });
+    blocco(z2, 0.09, mappaRuota(x + s * 0.03, 0.43, AZ + 0.02, 0, -s * 0.02, 0), 13 + s, 0, { tagli: schegge(z2, 2, rnd) });
+    let y = 0.57;
+    (s < 0 ? [0.62, 0.46, 0.55] : [0.5, 0.6, 0.53]).forEach((hh, k) => {
+      const scivola = s > 0 && k === 1 ? 0.1 : 0;
+      const h = [0.84 - k * 0.02, hh, 0.8 - k * 0.02];
+      blocco(h, 0.1, mappaRuota(x + scivola * 0.6, y + hh, AZ + scivola, 0, (rnd() - 0.5) * 0.09, 0), 20 + k + s * 5, 0, { tagli: schegge(h, 1 + Math.floor(rnd() * 2), rnd), passo: 0.9 });
+      y += hh * 2;
+    });
+    blocco([0.98, 0.24, 0.93], 0.12, mappaRuota(x, y + 0.24, AZ), 30 + s, 1, { fine: true, passo: 0.6 });
+    const ab = [1.1, 0.18, 1.02];
+    blocco(ab, 0.07, mappaRuota(x, y + 0.66, AZ, 0, s * 0.015, 0), 32 + s, 0, { tagli: schegge(ab, 2, rnd) });
+    Y_IMP = y + 0.84;
     ombre.push([x, AZ, 1.9, 0.6]);
     ingombri.push([x, AZ, 1.8]);
   }
-  const NC = 15, RM = (R_IN + R_OUT) / 2;
-  for (let k = 0; k < NC; k++) {
-    const phi = PI - ((k + 0.5) * PI) / NC, mezzo = PI / NC / 2 - 0.006, chiave = k === (NC - 1) / 2;
-    const sposta = chiave ? 0.12 : 0;
-    const mappa = (p) => { const a = phi - p[0] / RM, rho = RM + p[1] + sposta; return [Math.cos(a) * rho, Y_IMP + Math.sin(a) * rho, AZ + p[2]]; };
-    blocco([RM * mezzo, chiave ? 0.82 : 0.7, chiave ? 0.86 : 0.75], 0.09, mappa, 40 + k, chiave ? 2 : 3, 0.045);
-  }
-  // i coralli cresciuti sull'arco
-  const sullArco = (gradi, sopra = 0) => { const a = gradi * GR; return [Math.cos(a) * (R_OUT + sopra), Y_IMP + Math.sin(a) * (R_OUT + sopra), AZ]; };
-  { const p = sullArco(132, -0.1); ventaglio(p[0], p[1], p[2] + 0.1, 2.0, VENTAGLI[0], 0.25); }
-  { const p = sullArco(48, -0.15); ramificato(p[0], p[1], p[2], 0.95); }
-  { const p = sullArco(90, 0.12); cervello(p[0], p[1] - 0.06, p[2], 0.42); }
-  { const p = sullArco(70, -0.12); tubi(p[0], p[1], p[2] + 0.2, 0.5); }
-  { const p = sullArco(110, -0.12); ventaglio(p[0], p[1], p[2] - 0.15, 1.8, VENTAGLI[3], -0.1); }
-  { const p = sullArco(64, -0.14); ventaglio(p[0], p[1], p[2] + 0.12, 1.5, VENTAGLI[2], 0.15); }
-  { const p = sullArco(80, -0.1); ramificato(p[0], p[1], p[2] + 0.2, 0.7); }
-  { const p = sullArco(121, -0.1); cervello(p[0], p[1] - 0.05, p[2] + 0.25, 0.34); }
-  { const p = sullArco(28, -0.2); cervello(p[0], p[1] - 0.05, p[2] + 0.15, 0.36); }
-  { const p = sullArco(157, -0.25); anem(p[0], p[1], p[2] + 0.2, 0.7, 3); }
-  { const p = sullArco(100, -0.02); fruste(p[0], p[1], p[2] - 0.25, 1.1); }
-  { const p = sullArco(162, -0.3); tubi(p[0] + 0.1, p[1], p[2] - 0.3, 0.45); }
-  cervello(-PX - 0.55, Y_IMP - 0.02, AZ + 0.35, 0.5);
-  ramificato(-PX + 0.35, Y_IMP, AZ - 0.25, 0.6, true);
-  tubi(PX + 0.45, Y_IMP - 0.02, AZ - 0.2, 0.62);
-  anem(PX - 0.3, Y_IMP, AZ + 0.3, 0.55, 2);
-  tavola(-PX + 1.5, 0.05, AZ + 1.1, 0.7);
-  fruste(PX - 1.4, 0.05, AZ + 1.2, 1.0);
-  anem(-PX - 0.7, 0.5, AZ + 0.85, 0.75, 1);
-  anem(PX + 0.85, 0.5, AZ + 0.7, 0.6, 0);
-  for (const s of [-1, 1]) { alghe(s * PX + s * 1.6, AZ + 1.4, 0.9); alghe(s * PX - s * 1.3, AZ - 1.2, 0.8); }
-
-  // ---- le rovine: una colonna scanalata spezzata a sinistra, due rocchi caduti a destra, blocchi sparsi ----
+  // l'anello dei conci (gli angoli da sinistra, 180°, a destra, 0°)
+  const conci = [];
   {
-    const [x, z] = [-11.6, -16.8], y0 = quotaFondo(x, z);
-    blocco([0.95, 0.3, 0.95], 0.1, mappaRuota(x, y0 + 0.12, z, 0, 0.3, 0), 61);
-    const add = (g) => MP.geo(g, tinta(pietra), (X, Y, Z) => [0, 4, X - x, Y, Z - z]);
-    const g1 = rocchio(62, 0.62, 1.3, 0.05); g1.translate(x, y0 + 0.42 + 0.65, z); add(g1);
-    const g2 = rocchio(63, 0.6, 1.1, 0.4); g2.rotateY(0.4); g2.translate(x + 0.02, y0 + 0.42 + 1.85, z); add(g2);
-    ventaglio(x + 0.1, y0 + 2.8, z, 1.7, VENTAGLI[1], -0.3);
-    ombre.push([x, z, 1.3, 0.55]); ingombri.push([x, z, 1.2]);
-    alghe(x + 1.2, z + 0.6, 0.8);
-    for (const [cx, cz, ry, lung, seme] of [[12.3, -13.2, 0.4, 1.3, 71], [13.9, -15.7, 1.25, 1.05, 72]]) {
-      const g = rocchio(seme, 0.6, lung, 0.3);
-      g.rotateZ(PI / 2); g.rotateY(ry); g.translate(cx, quotaFondo(cx, cz) + 0.36, cz);
-      MP.geo(g, tinta(pietra), (X, Y, Z) => [0, 4, X - cx, Y, Z - cz]);
-      ombre.push([cx, cz, 1.2, 0.5]); ingombri.push([cx, cz, 1.1]);
+    const PESI = [1.06, 0.92, 1.12, 0.86, 1.0, 0.94, 1.3, 0.9, 1.08, 1.0, 0.84, 1.14, 0.96];
+    const SOMMA = PESI.reduce((a, b) => a + b, 0);
+    let ang = PI;
+    PESI.forEach((w, k) => {
+      const da = (w / SOMMA) * PI, phi = ang - da / 2;
+      ang -= da;
+      const chiave = k === 6, scivolato = k === 9;
+      const rIn = R_IN - (chiave ? 0.12 : 0);
+      const rOut = R_IN + 1.22 + (chiave ? 0.35 : (rnd() - 0.5) * 0.22);
+      const RM = (rIn + rOut) / 2, hr = (rOut - rIn) / 2;
+      const hx = RM * (da / 2) - 0.0015 + (scivolato ? 0.05 : 0);
+      const hz = chiave ? 0.92 : 0.74 + (rnd() - 0.5) * 0.08;
+      const cala = scivolato ? 0.2 : 0, avanti = (chiave ? 0.12 : 0) + (scivolato ? 0.14 : 0), gira = scivolato ? 4 * GR : 0;
+      const cg = Math.cos(gira), sg = Math.sin(gira);
+      const mappa = (p) => {
+        const px = p[0] * cg - p[1] * sg, py = p[0] * sg + p[1] * cg;
+        const a = phi - px / RM, rho = RM + py - cala;
+        return [Math.cos(a) * rho, Y_IMP + Math.sin(a) * rho, AZ + avanti + p[2]];
+      };
+      const h = [hx, hr, hz];
+      blocco(h, 0.09, mappa, 40 + k, chiave ? 2 : 3, {
+        bozza: 0.04, passo: [0.32, 1.2, 1.2], fine: chiave, base: chiave ? CHIAVE : PIETRA,
+        tagli: chiave ? [] : schegge(h, 1 + Math.floor(rnd() * 2), rnd), spostaL: chiave ? [0, 0, 0] : [0, hr, 0],
+      });
+      conci.push([phi, rIn - cala, rOut - cala, da]);
+    });
+  }
+  // la ghiera: diciassette conci sottili un poco arretrati; il quinto manca
+  {
+    const N = 17, R0 = 7.32;
+    for (let k = 0; k < N; k++) {
+      if (k === 4) continue;
+      const da = PI / N, phi = PI - (k + 0.5) * da;
+      const r0 = R0 + (rnd() - 0.5) * 0.04, r1 = R_EST + (rnd() - 0.5) * 0.1;
+      const RM = (r0 + r1) / 2, hr = (r1 - r0) / 2;
+      const mappa = (p) => { const a = phi - p[0] / RM, rho = RM + p[1]; return [Math.cos(a) * rho, Y_IMP + Math.sin(a) * rho, AZ - 0.12 + p[2]]; };
+      const h = [RM * (da / 2) - 0.0015, hr, 0.55];
+      blocco(h, 0.06, mappa, 70 + k, 0, { bozza: 0.03, passo: [0.35, 1, 1.2], tagli: schegge(h, rnd() < 0.5 ? 1 : 0, rnd) });
     }
-    cervello(12.1, quotaFondo(12.3, -13.2) + 0.9, -13.1, 0.32);
-    tubi(14.2, quotaFondo(13.9, -15.7) + 0.85, -15.8, 0.45);
-    for (const [cx, cz, h, ry, rx] of [[-4.6, -19.4, [0.42, 0.28, 0.34], 0.5, 0.15], [3.9, -23.6, [0.5, 0.25, 0.4], 1.1, -0.1], [9.4, -18.8, [0.55, 0.3, 0.45], 0.3, 0.2],
-      [-8.9, -23.2, [0.4, 0.3, 0.36], 0.9, -0.2], [-13.4, -13.9, [0.35, 0.22, 0.3], 0.2, 0.25]]) {
-      blocco(h, 0.08, mappaRuota(cx, quotaFondo(cx, cz) + h[1] * 0.45, cz, rx, ry, rx * 0.6), cx * 3.1);
-      ombre.push([cx, cz, Math.max(h[0], h[2]) * 1.6, 0.45]);
-      ingombri.push([cx, cz, Math.max(h[0], h[2]) + 0.3]);
+    // il concio caduto: per terra davanti al pilastro sinistro, un poco interrato e storto
+    const h = [0.7, 0.26, 0.55];
+    blocco(h, 0.06, mappaRuota(-5.3, 0.22, -18.9, 0.08, 0.6, -0.12), 77, 0, { tagli: schegge(h, 2, rnd) });
+    ombre.push([-5.3, -18.9, 0.9, 0.5]);
+    ingombri.push([-5.3, -18.9, 0.9]);
+  }
+  // il gradino davanti all'arco: due file di lastre consumate e un poco storte (in quella alta ne manca una)
+  for (const [z0, x0, x1, hy, hz, yc, manca] of [[-19.05, -6.3, 6.3, 0.15, 0.6, 0.11, -1], [-20.45, -5.7, 5.7, 0.14, 0.55, 0.38, 2]]) {
+    let x = x0, k = 0;
+    while (x < x1 - 0.3) {
+      const w = Math.min(x1 - x, 1.25 + rnd() * 0.75);
+      if (k !== manca) {
+        const h = [w / 2 - 0.015, hy, hz - rnd() * 0.06];
+        blocco(h, 0.07, mappaRuota(x + w / 2, yc, z0 + (rnd() - 0.5) * 0.08, (rnd() - 0.5) * 0.04, (rnd() - 0.5) * 0.05, (rnd() - 0.5) * 0.03),
+          90 + k * 3 + z0, 0, { tagli: schegge(h, Math.floor(rnd() * 3), rnd), passo: 1.2 });
+      }
+      x += w; k++;
     }
   }
+  ombre.push([0, -19.6, 3.2, 0.25]);
+  ingombri.push([-3, -19.6, 1.5], [0, -19.6, 1.5], [3, -19.6, 1.5]);
+  // i basamenti: a sinistra col moncone della sua colonna, a destra vuoto (la colonna è caduta in avanti)
+  for (const [bx, bz, ry, moncone] of [[-10.6, -20.6, 0.25, true], [10.9, -22.4, -0.3, false]]) {
+    const y0 = quotaFondo(bx, bz), b1 = [1.05, 0.22, 1.05], b2 = [0.86, 0.16, 0.86];
+    blocco(b1, 0.09, mappaRuota(bx, y0 + 0.14, bz, 0, ry, 0), bx * 3.7, 0, { tagli: schegge(b1, 2, rnd) });
+    blocco(b2, 0.07, mappaRuota(bx, y0 + 0.5, bz, 0, ry + 0.05, 0), bx * 4.1, 0, { tagli: schegge(b2, 2, rnd) });
+    if (moncone) {
+      const g = rocchio(bx * 10, 0.6, 1.5, 0.45);
+      g.rotateY(ry); g.translate(bx, y0 + 0.66 + 0.75, bz);
+      pietraTonda(g, bx, y0 + 1.41, bz);
+    }
+    ombre.push([bx, bz, 1.6, 0.55]);
+    ingombri.push([bx, bz, 1.5]);
+  }
+  // la colonna caduta (dal basamento destro, in avanti e verso il centro): tre rocchi in fila, un poco scomposti, e il
+  // capitello rotolato in fondo
+  {
+    const da = [10.0, -20.6], a = [7.0, -17.4];
+    const dir = vNorm([a[0] - da[0], 0, a[1] - da[1]]), ry = Math.atan2(-dir[2], dir[0]);
+    let t = 0.1;
+    for (const [lung, seme] of [[1.15, 81], [0.95, 82], [1.25, 83]]) {
+      const c = [da[0] + dir[0] * (t + lung / 2) + (rnd() - 0.5) * 0.12, da[1] + dir[2] * (t + lung / 2) + (rnd() - 0.5) * 0.12];
+      const g = rocchio(seme, 0.56, lung, 0.25);
+      g.rotateZ(PI / 2); g.rotateY(ry + (rnd() - 0.5) * 0.25);
+      const y = quotaFondo(c[0], c[1]) + 0.45;
+      g.translate(c[0], y, c[1]);
+      pietraTonda(g, c[0], y, c[1]);
+      ombre.push([c[0], c[1], 1.0, 0.5]);
+      ingombri.push([c[0], c[1], 0.9]);
+      t += lung + 0.08 + rnd() * 0.22;
+    }
+    const c = [da[0] + dir[0] * (t + 0.6), da[1] + dir[2] * (t + 0.6)];
+    blocco([0.95, 0.22, 0.9], 0.1, mappaRuota(c[0], quotaFondo(c[0], c[1]) + 0.3, c[1], 0.22, 0.8, 0.12), 85, 1, { fine: true, passo: 0.6 });
+    ombre.push([c[0], c[1], 1.1, 0.5]);
+    ingombri.push([c[0], c[1], 1.0]);
+    cervello(da[0] + dir[0] * 1.6, quotaFondo(da[0], da[1]) + 0.95, da[1] + dir[2] * 1.6 + 0.1, 0.3);
+    anem(da[0] + dir[0] * 3.1, quotaFondo(da[0], da[1]) + 0.95, da[1] + dir[2] * 3.1, 0.55, 2);
+    alghe(da[0] - 0.3, da[1] + 0.9, 0.7);
+  }
+  // blocchi sparsi attorno all'arco
+  for (const [cx, cz, h, ry, rx] of [[-3.9, -23.5, [0.42, 0.28, 0.34], 0.5, 0.15], [4.4, -23.1, [0.5, 0.25, 0.4], 1.1, -0.1], [8.2, -23.8, [0.55, 0.3, 0.45], 0.3, 0.2],
+    [-8.2, -23.2, [0.4, 0.3, 0.36], 0.9, -0.2], [-2.6, -17.6, [0.3, 0.18, 0.26], 0.4, 0.1], [3.9, -16.4, [0.36, 0.2, 0.3], 1.9, -0.12]]) {
+    blocco(h, 0.08, mappaRuota(cx, quotaFondo(cx, cz) + h[1] * 0.45, cz, rx, ry, rx * 0.6), cx * 3.1, 0, { tagli: schegge(h, 2, rnd) });
+    ombre.push([cx, cz, Math.max(h[0], h[2]) * 1.6, 0.45]);
+    ingombri.push([cx, cz, Math.max(h[0], h[2]) + 0.3]);
+  }
+  // i coralli cresciuti sull'arco, le alghe che pendono dal sotto, le mensole sui pilastri
+  const sullArco = (gradi, sopra = 0, dz = 0) => { const a = gradi * GR; return [Math.cos(a) * (R_EST + sopra), Y_IMP + Math.sin(a) * (R_EST + sopra), AZ - 0.12 + dz]; };
+  { const p = sullArco(90, -0.12, 0.62); cervello(p[0], p[1] - 0.06, p[2], 0.46); }
+  { const p = sullArco(122, -0.06); ventaglio(p[0], p[1], p[2], 2.2, VENTAGLI[0], 0.2); }
+  { const p = sullArco(104, -0.05, -0.2); ventaglio(p[0], p[1], p[2], 1.5, VENTAGLI[3], -0.15); }
+  { const p = sullArco(52, -0.08); ramificato(p[0], p[1], p[2], 0.95); }
+  { const p = sullArco(70, -0.06, 0.15); vasi(p[0], p[1], p[2], 0.72, 3); }
+  { const p = sullArco(30, -0.1); tavola(p[0], p[1], p[2], 0.85, 2); }
+  { const p = sullArco(142, -0.1, 0.2); cervello(p[0], p[1] - 0.05, p[2], 0.34); }
+  { const p = sullArco(158, -0.15, 0.15); anem(p[0], p[1], p[2], 0.75, 3); }
+  { const p = sullArco(15, -0.2, 0.3); colonne(p[0], p[1], p[2], 0.8); }
+  { const p = sullArco(80, -0.08, -0.35); fruste(p[0], p[1], p[2], 1.0); }
+  for (const g of [63, 76, 97, 113, 131]) {
+    const k = conci.findIndex(([phi, , , da]) => Math.abs(phi - g * GR) <= da / 2 + 1e-6);
+    const rIn = k >= 0 ? conci[k][1] : R_IN;
+    const a = g * GR;
+    pendono(Math.cos(a) * (rIn - 0.03), Y_IMP + Math.sin(a) * (rIn - 0.03), AZ + (rnd() - 0.5) * 1.0, 0.9 + rnd() * 0.5);
+  }
+  for (const s of [-1, 1]) {
+    mensola(s * PX - s * 0.25, 2.3 + rnd() * 0.5, AZ + 0.78, [0.15 * -s, 0, 1], 0.42);
+    cervello(s * PX + s * 0.55, Y_IMP - 0.02, AZ + 0.4, 0.38);
+    anem(s * PX - s * 1.0, 0.62, AZ + 0.75, 0.6, s < 0 ? 1 : 0);
+    alghe(s * PX + s * 1.6, AZ + 1.4, 0.9);
+    alghe(s * PX - s * 1.3, AZ - 1.3, 0.8);
+    fessure.push([s * PX + s * 0.9, 0.4, AZ + 0.9, 1]);
+  }
+  fessure.push([0.4, Y_IMP + R_IN + 1.3, AZ + 0.2, 0.6]);
 
-  // ---- i massi della barriera, ognuno col suo giardino ----
-  const massi = [
-    [-15.5, -9.5, 1.5], [-19.5, -14.5, 2.3], [-25, -9, 1.9], [-14.2, -20.5, 1.8], [-27.5, -19.5, 2.6], [-21, -25, 2.0],
-    [-33.5, -12.5, 2.4], [-17.5, -2.5, 1.1], [-22.5, 2.5, 1.4], [-30.5, -2.5, 2.0],
-    [15.2, -8, 1.3], [19.5, -15.5, 2.2], [25.5, -10, 2.0], [15.6, -21.5, 1.8], [28.5, -19, 2.5], [22, -25.5, 1.7],
-    [34.5, -12, 2.6], [17, -1.5, 1.0], [23, 3.5, 1.4], [31.5, -3, 2.0],
-    [-10.8, -25.6, 1.2], [11.2, -25.4, 1.3], [-38, -26.5, 2.2], [40, -26, 2.0],
+  // =============================================================================================
+  // La barriera ai lati del ripiano. Ogni gruppo ha un cuore di roccia (uno o due massi scolpiti, il secondo posato sul
+  // primo) quasi tutto coperto di colonie posate proprio sulla roccia: in cima una colonia grande e tre medie, sui
+  // fianchi verso la camera le cupole (cervelli, colonie a lobi, cuscini), le mensole a gradini, vasi, anemoni e
+  // ventagli. 'c' = cornice (davanti, scura e satura: entra dal bordo dell'inquadratura), 'p' = le pareti del piano medio
+  // (coralli caldi), 't' = passaggio basso verso la sabbia. Qui il lato destro; il sinistro è lo specchio, un poco
+  // spostato in fuori e indietro, con altre misure e altri coralli.
+  // Lungo il volo del K.O. (z tra -7,3 e -1) solo cose alte oltre |x| 13,8 o basse oltre |x| 12,5; le fronti delle
+  // pareti stanno dietro z = -7,6.
+  // [x, z, tipo, pezzi: [sx, sy, sz, dx, dz, schiaccia, inclinazione]]
+  // =============================================================================================
+  const BARRIERA = [
+    [13.0, -9.3, 'c', [[2.5, 3.8, 2.0], [1.7, 2.8, 1.4, 0.45, -0.25, 1, -0.12]]],
+    [15.6, -8.0, 'c', [[1.7, 4.8, 1.6, 0, 0, 1.12]]],
+    [19.4, -7.6, 'c', [[3.2, 3.6, 2.6], [2.2, 2.8, 1.8, 0.5, -0.4]]],
+    [14.3, -3.0, 'c', [[1.9, 2.4, 1.6, 0, 0, 0.95]]],
+    [22.6, -3.4, 'c', [[3.0, 3.4, 2.6]]],
+    [11.2, -12.2, 'p', [[2.2, 3.0, 1.8], [1.5, 2.4, 1.3, 0.3, -0.2]]],
+    [11.8, -15.3, 'p', [[2.4, 3.6, 1.9], [1.7, 2.8, 1.4, 0.2, 0.1, 1, 0.1]]],
+    [13.6, -17.9, 'p', [[2.1, 2.7, 1.7], [1.4, 2.1, 1.2, -0.2, 0]]],
+    [15.8, -13.4, 'p', [[2.8, 4.0, 2.3], [2.0, 3.2, 1.7, 0.3, -0.2]]],
+    [17.0, -10.4, 'p', [[2.9, 4.2, 2.3], [2.0, 3.0, 1.6, 0.4, 0.1]]],
+    [20.8, -12.8, 'p', [[3.2, 4.4, 2.5], [2.2, 3.2, 1.8]]],
+    [23.0, -8.8, 'p', [[3.0, 3.8, 2.4]]],
+    [17.9, -17.6, 'p', [[2.6, 3.0, 2.2]]],
+    [24.6, -16.4, 'p', [[3.2, 4.0, 2.6]]],
+    [9.6, -9.7, 't', [[1.4, 1.6, 1.1, 0, 0, 0.95]]],
+    [13.4, -0.9, 't', [[1.1, 1.3, 0.9, 0, 0, 0.9]]],
   ];
-  massi.forEach(([x, z, s], i) => {
-    const y0 = quotaFondo(x, z), seme = 50 + i * 7.31, ry = rnd() * PI * 2;
-    const sc = [s, 0.62 * s, 0.88 * s], centro = [x, y0 + 0.08 * s, z];
-    const cr = Math.cos(ry), sr = Math.sin(ry);
-    const mondo = (p) => [centro[0] + p[0] * sc[0] * cr + p[2] * sc[2] * sr, centro[1] + p[1] * sc[1], centro[2] - p[0] * sc[0] * sr + p[2] * sc[2] * cr];
-    const g = grumo(seme, s > 2.3 ? 3 : 2);
-    g.scale(...sc); g.rotateY(ry); g.translate(...centro);
-    MP.geo(g, tinta(roccia), [1, 0, 0, 0, 0]);
-    const a2 = rnd() * PI * 2, s2 = s * (0.45 + rnd() * 0.2);
-    const x2 = x + Math.cos(a2) * s * 0.75, z2 = z + Math.sin(a2) * s * 0.65;
-    const g2 = grumo(seme + 3.3, 1);
-    g2.scale(s2, s2 * 0.7, s2); g2.rotateY(rnd() * 6.3); g2.translate(x2, quotaFondo(x2, z2) + 0.05 * s2, z2);
-    MP.geo(g2, tinta(roccia), [1, 0, 0, 0, 0]);
-    ombre.push([x, z, s * 1.1, 0.55], [x2, z2, s2 * 1.1, 0.4]);
-    ingombri.push([x, z, s * 1.05], [x2, z2, s2]);
-    // un punto proprio sulla superficie del masso (elevazione e azimut in radianti)
-    const sopra = (el, az) => {
-      const d = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)];
-      const k = kGrumo(d[0], d[1], d[2], seme) * 0.95;
-      return mondo([d[0] * k, d[1] * k, d[2] * k]);
-    };
-    const davanti = z > -6;
-    const cima = sopra(1.3 + rnd() * 0.2, rnd() * 6.3);
-    const r0 = rnd();
-    if (!davanti && s > 1.7 && r0 < 0.45) ventaglio(cima[0], cima[1], cima[2], s * (0.95 + rnd() * 0.35), scegli(VENTAGLI));
-    else if (r0 < 0.62) tavola(cima[0], cima[1] - 0.05, cima[2], s * (davanti ? 0.4 : 0.5 + rnd() * 0.15));
-    else if (r0 < 0.85) ramificato(cima[0], cima[1], cima[2], s * (davanti ? 0.6 : 0.75));
-    else cervello(cima[0], cima[1] - 0.08, cima[2], s * 0.45);
-    const nf = 2 + Math.floor(rnd() * 3);
-    for (let k = 0; k < nf; k++) {
-      const p = sopra(0.6 + rnd() * 0.55, rnd() * 6.3);
-      const r1 = rnd();
-      if (r1 < 0.3) cervello(p[0], p[1] - 0.05, p[2], s * (0.2 + rnd() * 0.12));
-      else if (r1 < 0.52) tubi(p[0], p[1] - 0.05, p[2], s * (0.3 + rnd() * 0.2));
-      else if (r1 < 0.74) anem(p[0], p[1] - 0.04, p[2], 0.6 + rnd() * 0.45);
-      else if (r1 < 0.9) ramificato(p[0], p[1], p[2], s * 0.38, true);
-      else fruste(p[0], p[1], p[2], 0.9 + rnd() * 0.5);
-    }
-    for (let k = 0; k < 2; k++) { const a = rnd() * 6.3, d = s * (1.05 + rnd() * 0.5); alghe(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.8 + rnd() * 0.6); }
-  });
-  // ---- sul ciglio della barriera: sassi, tavole che sporgono sul blu e gorgonie in controluce ----
-  for (const [x, tipo, s] of [[-13.6, 't', 1.2], [-17.8, 'v', 2.3], [-24.5, 't', 1.5], [-30.5, 'v', 2.7], [-44, 't', 1.8],
-    [13.4, 'v', 2.1], [17.8, 't', 1.4], [24.2, 'v', 2.5], [30.5, 't', 1.4], [45, 'v', 2.8], [-4.8, 'r', 0.9], [4.4, 'c', 0.55], [-1.2, 'a', 0.6],
-    [-6.6, 'u', 0.5], [-3.0, 'c', 0.42], [1.8, 'r', 0.65], [6.6, 'u', 0.45], [9.6, 'c', 0.5], [-9.8, 'r', 0.8], [0.4, 'c', 0.3]]) {
-    const z = zBordo(x) + 0.9, y = quotaFondo(x, z);
-    if (tipo === 't') tavola(x, y, z, s);
-    else if (tipo === 'v') ventaglio(x, y - 0.1, z, s, scegli(VENTAGLI), (rnd() - 0.5) * 0.6);
-    else if (tipo === 'r') ramificato(x, y, z, s);
-    else if (tipo === 'c') cervello(x, y - 0.05, z, s);
-    else if (tipo === 'u') tubi(x, y, z, s);
-    else anem(x, y, z, s, 3);
-    ingombri.push([x, z, s * 0.6]);
-  }
-  for (let k = 0; k < 18; k++) {
-    const x = (k % 2 ? 1 : -1) * (5 + rnd() * 42), z = zBordo(x) + 0.2 + rnd() * 1.2, s = 0.5 + rnd() * 0.8;
-    const g = grumo(300 + k, 1);
-    g.scale(s, s * 0.6, s); g.rotateY(rnd() * 6.3); g.translate(x, quotaFondo(x, z) + 0.05, z);
-    MP.geo(g, tinta(roccia), [1, 0, 0, 0, 0]);
-    ombre.push([x, z, s * 1.1, 0.4]);
-  }
-  // ---- coralli e alghe sparsi sulla sabbia dei giardini (davanti solo ai lati e bassi) ----
-  const libero = (x, z, r) => !ingombri.some(([a, b, q]) => (x - a) ** 2 + (z - b) ** 2 < (q + r) ** 2);
-  for (let k = 0, fatti = 0; k < 120 && fatti < 30; k++) {
-    const lato = rnd() < 0.5 ? -1 : 1, x = lato * (12 + rnd() * 24), z = -26 + rnd() * 32;
-    if ((z > -6 && Math.abs(x) < 14) || z < zBordo(x) + 1.5 || !libero(x, z, 0.8)) continue;
-    const y = quotaFondo(x, z), r1 = rnd();
-    if (r1 < 0.28) ramificato(x, y, z, 0.7 + rnd() * 0.5, rnd() < 0.5);
-    else if (r1 < 0.46) cervello(x, y - 0.03, z, 0.35 + rnd() * 0.3);
-    else if (r1 < 0.62) tubi(x, y, z, 0.5 + rnd() * 0.35);
-    else if (r1 < 0.76) anem(x, y, z, 0.6 + rnd() * 0.4);
-    else if (r1 < 0.84) fruste(x, y, z, 1.0 + rnd() * 0.4);
-    else alghe(x, z, 0.9 + rnd() * 0.5);
-    ingombri.push([x, z, 0.7]); ombre.push([x, z, 0.7, 0.35]);
-    fatti++;
-  }
-  for (let k = 0, fatti = 0; k < 80 && fatti < 22; k++) {
-    const lato = rnd() < 0.5 ? -1 : 1, x = lato * (9.5 + rnd() * 18), z = -24 + rnd() * 34;
-    if ((z > -6 && Math.abs(x) < 13.5) || z < zBordo(x) + 1 || !libero(x, z, 0.3)) continue;
-    alghe(x, z, 0.7 + rnd() * 0.7);
-    fatti++;
-  }
-
-  // ---- le foreste di kelp: una fila sul ripiano ai lati e una dietro, che sale dalla parete oltre il ciglio ----
+  // quanto un punto d'appoggio guarda verso la camera di base (1 = dritto verso di lei, in orizzontale)
+  const verso = (a) => {
+    const hl = Math.hypot(a.n[0], a.n[2]) || 1, cx = -a.p[0], cz = 14 - a.p[2], cl = Math.hypot(cx, cz);
+    return (a.n[0] * cx + a.n[2] * cz) / (hl * cl);
+  };
+  const lontanoDa = (p, usati, d) => usati.every(([q, r]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) >= Math.max(d, r));
+  const pesca = (lista) => { for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lista[i], lista[j]] = [lista[j], lista[i]]; } return lista; };
+  // un ventaglio che esce da un fianco: il piede appena fuori dalla roccia, girato verso la camera
+  const ventaglioFianco = (p, n, h, tav) => ventaglio(p[0] + n[0] * 0.12, p[1] - 0.1, p[2] + n[2] * 0.12, h, scegli(tav), versoCamera(p[0], p[2]));
+  // le colonie: in cima (una grande e le medie) e sui fianchi, per ogni tipo di gruppo; ognuna dice quanto spazio prende
+  const COLONIE = {
+    p: {
+      grande: ({ p: [x, y, z], n }) => {
+        const r = rnd();
+        if (r < 0.22) { tavola(x, y - 0.05, z, 1.1 + rnd() * 0.4, 2 + (rnd() < 0.5 ? 1 : 0)); return 1.7; }
+        if (r < 0.44) { ventaglio(x, y - 0.05, z, 2.5 + rnd() * 0.9, scegli(VENTAGLI), versoCamera(x, z)); return 1.3; }
+        if (r < 0.6) { ramificato(x, y, z, 1.3 + rnd() * 0.4, true); return 1.4; }
+        if (r < 0.8) { colonia([x, y, z], n, 0.95 + rnd() * 0.35, 'cervello'); return 1.2; }
+        vasi(x, y - 0.05, z, 1.1 + rnd() * 0.35, 3 + (rnd() < 0.5 ? 1 : 0)); return 1.1;
+      },
+      medio: ({ p: [x, y, z], n }) => {
+        const r = rnd();
+        if (r < 0.18) tavola(x, y - 0.04, z, 0.6 + rnd() * 0.3, rnd() < 0.5 ? 2 : 1);
+        else if (r < 0.42) ventaglio(x, y - 0.04, z, 1.4 + rnd() * 0.7, scegli(VENTAGLI), versoCamera(x, z));
+        else if (r < 0.54) ramificato(x, y, z, 0.75 + rnd() * 0.3, rnd() < 0.5);
+        else if (r < 0.72) colonia([x, y, z], n, 0.55 + rnd() * 0.3, rnd() < 0.5 ? 'lobi' : 'cervello');
+        else if (r < 0.84) vasi(x, y - 0.04, z, 0.6 + rnd() * 0.3, 2 + (rnd() < 0.4 ? 1 : 0));
+        else if (r < 0.92) colonne(x, y, z, 0.65 + rnd() * 0.3);
+        else anem(x, y, z, 0.65 + rnd() * 0.2);
+        return 1.3;
+      },
+      lato: ({ p, n }) => {
+        const r = rnd(), [x, y, z] = p;
+        if (r < 0.42) { colonia(p, n, 0.42 + rnd() * 0.36, r < 0.16 ? 'cervello' : r < 0.32 ? 'lobi' : 'cuscino'); return 1.0; }
+        if (r < 0.66) { mensole(x - n[0] * 0.05, y, z - n[2] * 0.05, [n[0], 0, n[2]], 0.38 + rnd() * 0.24, 1 + (rnd() < 0.6 ? 1 : 0)); return 0.9; }
+        if (r < 0.78) { ventaglioFianco(p, n, 1.0 + rnd() * 0.5, VENTAGLI); return 0.9; }
+        if (r < 0.88 || n[1] < 0.15) { vasi(x + n[0] * 0.05, y - 0.05, z + n[2] * 0.05, 0.42 + rnd() * 0.2, 1 + Math.floor(rnd() * 2)); return 0.8; }
+        anem(x + n[0] * 0.06, y, z + n[2] * 0.06, 0.55 + rnd() * 0.2); return 0.8;
+      },
+      medi: 3, lati: 6,
+    },
+    c: {
+      grande: ({ p: [x, y, z] }) => {
+        const r = rnd();
+        if (r < 0.5) ventaglio(x, y - 0.05, z, 2.6 + rnd() * 0.9, scegli(VENT_SCURI), versoCamera(x, z));
+        else if (r < 0.78) ramificato(x, y, z, 1.3 + rnd() * 0.4, true, RAMI_SCURI);
+        else tavola(x, y - 0.05, z, 1.1 + rnd() * 0.3, 2, TAV_SCURE);
+        return 0;
+      },
+      medio: ({ p: [x, y, z], n }) => {
+        const r = rnd();
+        if (r < 0.55) ventaglio(x, y - 0.04, z, 1.5 + rnd() * 0.7, scegli(VENT_SCURI), versoCamera(x, z));
+        else if (r < 0.78) anem(x, y, z, 0.7 + rnd() * 0.25, Math.floor(rnd() * 3), ANEM_SCURI);
+        else colonia([x, y, z], n, 0.5 + rnd() * 0.25, 'lobi', CUP_SCURE);
+        return 1.3;
+      },
+      lato: ({ p, n }) => {
+        const r = rnd(), [x, y, z] = p;
+        if (r < 0.42) { colonia(p, n, 0.4 + rnd() * 0.3, rnd() < 0.5 ? 'lobi' : 'cuscino', CUP_SCURE); return 0.9; }
+        if (r < 0.7) { mensole(x - n[0] * 0.05, y, z - n[2] * 0.05, [n[0], 0, n[2]], 0.4 + rnd() * 0.2, 1 + (rnd() < 0.5 ? 1 : 0), TAV_SCURE); return 0.9; }
+        if (r < 0.84 || n[1] < 0.2) { ventaglioFianco(p, n, 1.0 + rnd() * 0.5, VENT_SCURI); return 0.9; }
+        anem(x + n[0] * 0.06, y, z + n[2] * 0.06, 0.6 + rnd() * 0.25, Math.floor(rnd() * 3), ANEM_SCURI); return 0.9;
+      },
+      medi: 2, lati: 4,
+    },
+    t: {
+      grande: ({ p: [x, y, z], n }) => {
+        const r = rnd();
+        if (r < 0.4) anem(x, y, z, 0.55 + rnd() * 0.2);
+        else if (r < 0.7) colonia([x, y, z], n, 0.32 + rnd() * 0.1, 'cervello');
+        else fruste(x, y, z, 0.8 + rnd() * 0.3);
+        return 0;
+      },
+      medio: ({ p, n }) => { colonia(p, n, 0.24 + rnd() * 0.08, rnd() < 0.5 ? 'lobi' : 'cuscino'); return 0.8; },
+      lato: ({ p, n }) => { if (rnd() < 0.5) colonia(p, n, 0.26 + rnd() * 0.1, 'cuscino'); else mensola(p[0] - n[0] * 0.05, p[1], p[2] - n[2] * 0.05, [n[0], 0, n[2]], 0.28 + rnd() * 0.12); return 0.7; },
+      medi: 1, lati: 2,
+    },
+  };
   {
-    const piante = [];
-    const prova = (x, z) => libero(x, z, 0.6) && !piante.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 2.3 * 2.3);
-    for (let k = 0; k < 600 && piante.length < 44; k++) {
-      const lato = rnd() < 0.5 ? -1 : 1, x = lato * (16.5 + rnd() * 30), z = -9 - rnd() * 17;
-      if (z > zBordo(x) + 1 && prova(x, z)) piante.push([x, z]);
+    const gruppi = [];
+    let nPezzi = 0;
+    for (const [x, z, tipo, pezzi] of BARRIERA) {
+      gruppi.push([x, z, tipo, pezzi, 1]);
+      gruppi.push([-(x + rnd() * 0.6), z - rnd() * 0.5, tipo, pezzi, 0.9 + rnd() * 0.14]);
     }
-    for (let k = 0; k < 400 && piante.length < 62; k++) {
-      const lato = rnd() < 0.5 ? -1 : 1, x = lato * (12 + rnd() * 40), z = zBordo(x) - 3 - rnd() * 14;
-      if (prova(x, z)) piante.push([x, z]);
+    for (const [x, z, tipo, pezzi, scala] of gruppi) {
+      const lato = Math.sign(x), geos = [];
+      pezzi.forEach(([sx, sy, sz, dx = 0, dz = 0, sch = 1, incl = 0], k) => {
+        const px = x + dx * lato, pz = z + dz, S = [sx * scala, sy * scala, sz * scala];
+        let py;
+        if (k === 0) py = quotaFondo(px, pz) - 0.1 * S[1];
+        else {
+          py = -Infinity;
+          for (const g of geos) py = Math.max(py, cimaDi(g, px, pz, 0.35 * Math.min(S[0], S[2])));
+          if (!Number.isFinite(py)) py = quotaFondo(px, pz);
+          py -= 0.06 * S[1];
+        }
+        const dett = Math.max(S[0], S[1]) > 3.6 ? 3 : 2;
+        geos.push(massoBarriera(1000 + nPezzi++ * 37, dett, S, [px, py, pz], rnd() * PI * 2, sch, incl * lato, Math.min(0.16, 0.035 * Math.max(S[0], S[1]))));
+      });
+      // dove i coralli si possono posare: sulla roccia vera, non dentro un altro masso né sotto
+      const centri = geos.map((g) => { g.computeBoundingBox(); return g.boundingBox.getCenter(new THREE.Vector3()); });
+      const dentroAltro = (p, k) => geos.some((g, j) => {
+        if (j === k) return false;
+        const c = centri[j], d = [p[0] - c.x, p[1] - c.y, p[2] - c.z], Ld = Math.hypot(d[0], d[1], d[2]);
+        if (Ld < 1e-3) return true;
+        const P = g.attributes.position;
+        let meglio = -2, rr = 0;
+        for (let i = 0; i < P.count; i++) {
+          const vx = P.getX(i) - c.x, vy = P.getY(i) - c.y, vz = P.getZ(i) - c.z, vl = Math.hypot(vx, vy, vz);
+          const cs = (vx * d[0] + vy * d[1] + vz * d[2]) / (vl * Ld);
+          if (cs > meglio) { meglio = cs; rr = vl; }
+        }
+        return Ld < rr + 0.15;
+      });
+      const coperto = (p, k) => geos.some((g, j) => {
+        if (j === k) return false;
+        const P = g.attributes.position;
+        for (let i = 0; i < P.count; i++) if (P.getY(i) > p[1] + 0.05 && Math.hypot(P.getX(i) - p[0], P.getZ(i) - p[2]) < 0.5) return true;
+        return false;
+      });
+      const sopra = [], fianchi = [];
+      geos.forEach((g, k) => {
+        const a = appoggi(g);
+        for (const s of a.sopra) sopra.push({ ...s, k });
+        for (const s of a.lati) fianchi.push({ ...s, k });
+      });
+      sopra.sort((a, b) => b.p[1] - a.p[1]);
+      const C = COLONIE[tipo], usati = [];
+      // la colonia grande sulla cima più alta, poi le medie
+      for (const a of sopra) {
+        if (usati.length >= 1 + C.medi) break;
+        if (!lontanoDa(a.p, usati, usati.length ? 1.4 : 0) || dentroAltro(a.p, a.k) || coperto(a.p, a.k)) continue;
+        if (!usati.length) {
+          const r = C.grande(a);
+          if (r > 0) teste.push([a.p[0], a.p[1] + r * 0.5, a.p[2], r + 0.6]);
+          usati.push([a.p, 1.6]);
+        } else usati.push([a.p, C.medio(a)]);
+      }
+      // i fianchi verso la camera
+      let messi = 0, bolla = tipo !== 'p';
+      for (const a of pesca(fianchi)) {
+        if (messi >= C.lati) break;
+        const suolo = quotaFondo(a.p[0], a.p[2]);
+        if (a.p[1] < suolo + 0.45 || verso(a) < 0.35 || !lontanoDa(a.p, usati, 0.85) || dentroAltro(a.p, a.k)) continue;
+        usati.push([a.p, C.lato(a)]);
+        messi++;
+        if (!bolla && a.p[1] < suolo + 1.4) { fessure.push([a.p[0] + a.n[0] * 0.2, a.p[1], a.p[2] + a.n[2] * 0.2, 1]); bolla = true; }
+      }
+      const base = tipo === 'c' ? SCURA : tipo === 't' ? GRIGIA : ROCCIA;
+      let r0 = 0;
+      for (const g of geos) {
+        g.computeBoundingSphere();
+        r0 = Math.max(r0, Math.hypot(g.boundingSphere.center.x - x, g.boundingSphere.center.z - z) + g.boundingSphere.radius * 0.7);
+        roccia(g, base, tipo === 'c' ? 1 : 0);
+      }
+      ombre.push([x, z, r0 * 0.85, 0.5]);
+      ingombri.push([x, z, r0]);
+      // le alghe ai piedi
+      if (tipo !== 't') for (let k = 0; k < 2; k++) {
+        const a = rnd() * PI * 2, d = r0 * (1.0 + rnd() * 0.25), ax = x + Math.cos(a) * d, az = z + Math.sin(a) * d;
+        if (az > -7.4 && Math.abs(ax) < 12.5) continue;
+        alghe(ax, az, 0.7 + rnd() * 0.5);
+      }
     }
-    for (const [x, z] of piante) kelp(MK, x, z, rnd);
-  }
-
-  // ---- le guglie lontane, che salgono dal blu oltre il ciglio ----
-  for (const [x, z, alta, r] of [[6, -96, 92, 9], [-28, -84, 82, 8], [36, -112, 96, 11], [-62, -122, 90, 12], [72, -92, 78, 9],
-    [-98, -150, 102, 14], [112, -162, 92, 13], [-16, -165, 98, 12], [26, -205, 90, 16], [-140, -105, 85, 12], [150, -120, 88, 12],
-    [-46, -200, 96, 15], [62, -150, 80, 10], [-80, -88, 70, 9]]) {
-    const g = guglia(x * 0.37 + z * 0.11, alta, r);
-    g.translate(x, -78, z);
-    MP.geo(g, col('#5d6873'), [2, 0, 0, 0, 0]);
   }
 
   // =============================================================================================
-  // Il fondo: sabbia chiara a increspature con conchiglie e sassolini, detriti di roccia attorno ai massi e sul ciglio;
-  // le caustiche che danzano; oltre il ciglio la parete che sparisce nel blu.
+  // Il ciglio frastagliato: massi e sassi lungo il bordo, coi coralli in cima; proprio sul bordo le tavole che sporgono
+  // sul blu e le gorgonie in controluce. Al centro (sotto l'arco si vedono le rovine dipinte) tutto più basso e rado.
+  // =============================================================================================
+  {
+    let x = -34, k = 0;
+    while (x < 34) {
+      const ax = Math.abs(x);
+      if (ax > 1.0) {
+        const s = 0.5 + rnd() * (0.4 + 1.5 * ss(4, 15, ax));
+        const z = zBordo(x) + 0.5 + rnd() * 0.9, y0 = quotaFondo(x, z);
+        const g = massoBarriera(3000 + k * 7, s > 1.5 ? 3 : 2, [s, s * (0.5 + rnd() * 0.35), s * (0.75 + rnd() * 0.3)], [x, y0 - 0.12 * s, z], rnd() * PI * 2, 1, (rnd() - 0.5) * 0.3, 0.035 * s);
+        const cima = piuAlto(g);
+        roccia(g, GRIGIA, 0.25);
+        ombre.push([x, z, s * 0.9, 0.4]);
+        ingombri.push([x, z, s * 0.9]);
+        const r = rnd(), piccolo = ax < 6 ? 0.55 : 1;
+        if (r < 0.26) tavola(cima[0], cima[1] - 0.05, cima[2], (0.45 + s * 0.35) * piccolo, rnd() < 0.3 ? 2 : 1);
+        else if (r < 0.52) ventaglio(cima[0], cima[1] - 0.05, cima[2], (0.9 + s * 0.7) * piccolo, scegli(VENTAGLI), versoCamera(cima[0], cima[2]));
+        else if (r < 0.66) ramificato(cima[0], cima[1], cima[2], (0.5 + s * 0.3) * piccolo);
+        else if (r < 0.86) colonia(cima, [0, 1, 0], (0.26 + s * 0.18) * piccolo, rnd() < 0.5 ? 'cervello' : 'lobi');
+        k++;
+      }
+      x += 1.5 + rnd() * 1.7;
+    }
+    for (const x of [-21.5, -16.8, -12.6, -8.9, -5.3, -2.4, 1.1, 3.9, 7.2, 10.6, 14.4, 18.8, 23.2]) {
+      const z = zBordo(x) + 0.12, y = quotaFondo(x, z + 0.3), ax = Math.abs(x), r = rnd();
+      if (ax < 6) { if (r < 0.5) tavola(x, y, z, 0.45 + rnd() * 0.15); else cervello(x, y - 0.04, z + 0.2, 0.22); }
+      else if (r < 0.5) tavola(x, y, z, 0.8 + rnd() * 0.5, rnd() < 0.4 ? 2 : 1);
+      else ventaglio(x, y - 0.1, z, 1.4 + rnd() * 1.0, scegli(VENTAGLI), (rnd() - 0.5) * 0.6);
+    }
+  }
+  // oltre il ciglio, giù nel blu: pinnacoli di massi impilati che salgono dalla parete (si perdono nell'acqua scura),
+  // con una gorgonia o un ramificato in cima
+  for (const [x, dz, cima, s] of [[-19.5, 3.6, 1.6, 1.7], [-12.6, 3.0, 0.4, 1.3], [6.8, 4.2, 0.8, 1.4], [13.4, 3.2, 2.2, 1.8], [-27.5, 3.4, 3.2, 2.1], [28.5, 3.6, 2.6, 2.0]]) {
+    const z = zBordo(x) - dz;
+    let y = quotaFondo(x, z) - 0.5, g = null, k = 0;
+    while (y < cima - 0.4 * s && k < 6) {
+      const sk = s * (1 - k * 0.12), h = sk * (1.1 + rnd() * 0.4);
+      const px = x + (rnd() - 0.5) * 0.4 * s, pz = z + (rnd() - 0.5) * 0.4 * s;
+      g = massoBarriera(6000 + Math.round(x * 31) + k * 13, 2, [sk, h, sk * 0.9], [px, y + h * 0.3, pz], rnd() * PI * 2, 1, (rnd() - 0.5) * 0.25, 0.05 * sk);
+      y = piuAlto(g)[1] - 0.12 * h;
+      roccia(g, ROCCIA, 0.55);
+      k++;
+    }
+    if (!g) continue;
+    const p = [x, y, z];
+    if (rnd() < 0.6) ventaglio(p[0], p[1] - 0.15, p[2], 1.4 + rnd() * 0.8, scegli(VENTAGLI), (rnd() - 0.5) * 0.5);
+    else ramificato(p[0], p[1], p[2], 0.8 + rnd() * 0.3);
+  }
+
+  // =============================================================================================
+  // Davanti, negli angoli in basso dell'inquadratura di base (z 3,6-6, fuori dalla zona di lotta): cenge di roccia scura
+  // quasi sepolte nella sabbia, con qualche colonia piccola e scura (niente più alto di 60 cm: non coprono i piedi dei
+  // lottatori da nessuna camera di gioco).
+  // =============================================================================================
+  for (const [x, z, s, ry] of [[6.5, 4.9, 1.6, 0.4], [8.6, 4.0, 1.3, 1.2], [10.8, 4.7, 1.4, 2.0], [-6.7, 4.6, 1.5, 2.6], [-8.8, 5.2, 1.6, 0.9], [-11.0, 3.9, 1.2, 1.7]]) {
+    const y0 = quotaFondo(x, z);
+    const g = massoBarriera(4000 + Math.round(x * 10), 2, [s, 0.5, s * 0.72], [x, y0 - 0.06, z], ry, 0.6, 0, 0.03);
+    const p = piuAlto(g);
+    roccia(g, SCURA, 1);
+    ombre.push([x, z, s * 0.8, 0.35]);
+    ingombri.push([x, z, s * 0.8]);
+    const a = appoggi(g).sopra.filter((v) => Math.hypot(v.p[0] - p[0], v.p[2] - p[2]) > 0.45);
+    colonia(p, [0, 1, 0], 0.24 + rnd() * 0.05, rnd() < 0.5 ? 'lobi' : 'cervello', CUP_SCURE);
+    if (a.length) {
+      const q = a[Math.floor(rnd() * a.length)];
+      if (rnd() < 0.5) anem(q.p[0], q.p[1] - 0.02, q.p[2], 0.36 + rnd() * 0.06, Math.floor(rnd() * 3), ANEM_SCURI);
+      else ventaglio(q.p[0], q.p[1] - 0.04, q.p[2], 0.42, scegli(VENT_SCURI), versoCamera(q.p[0], q.p[2]));
+    }
+    alghe(x + (rnd() - 0.5) * s, z + s * 0.55, 0.32);
+  }
+
+  // =============================================================================================
+  // Sulla sabbia: ai lati ciuffi d'alghe bassi, sassi, conchiglie grandi e coralli piccoli (il centro, dove si lotta,
+  // resta tranquillo); più indietro, davanti all'arco e ai piedi delle pareti, sassi e coralli un poco più grandi.
+  // =============================================================================================
+  {
+    const libero = (x, z, r) => !ingombri.some(([a, b, q]) => (x - a) ** 2 + (z - b) ** 2 < (q + r) ** 2);
+    const sasso = (x, z, s) => {
+      const g = massoBarriera(5000 + Math.round(x * 13 + z * 7), 1, [s, s * (0.45 + rnd() * 0.3), s * (0.7 + rnd() * 0.3)], [x, quotaFondo(x, z) - 0.08 * s, z], rnd() * PI * 2, 1, 0, 0.02);
+      roccia(g, rnd() < 0.5 ? GRIGIA : ROCCIA, 0.2);
+      ombre.push([x, z, s * 0.8, 0.3]);
+    };
+    // davanti e lungo il volo del K.O.: solo cose basse (fino a 35-45 cm), mai dove si lotta
+    for (let k = 0, fatti = 0; k < 400 && fatti < 28; k++) {
+      const lato = rnd() < 0.5 ? -1 : 1, x = lato * (8 + rnd() * 9), z = -7.3 + rnd() * 13.5;
+      if ((Math.abs(z) < 1.8 && Math.abs(x) < 12) || !libero(x, z, 0.45)) continue;
+      const y = quotaFondo(x, z), r = rnd();
+      if (r < 0.46) alghe(x, z, 0.3 + rnd() * 0.15);
+      else if (r < 0.72) sasso(x, z, 0.18 + rnd() * 0.22);
+      else if (r < 0.84) colonia([x, y, z], [0, 1, 0], 0.13 + rnd() * 0.06, rnd() < 0.5 ? 'cervello' : 'cuscino');
+      else if (r < 0.93) anem(x, y, z, 0.35 + rnd() * 0.1);
+      else colonne(x, y, z, 0.3 + rnd() * 0.08);
+      ingombri.push([x, z, 0.4]);
+      fatti++;
+    }
+    // dietro (davanti all'arco e ai piedi delle pareti)
+    for (let k = 0, fatti = 0; k < 400 && fatti < 24; k++) {
+      const lato = rnd() < 0.5 ? -1 : 1, x = lato * (2.5 + rnd() * 9), z = -18.5 + rnd() * 11;
+      if ((Math.abs(x) < 6.8 && z < -17.8) || !libero(x, z, 0.6)) continue;
+      const y = quotaFondo(x, z), r = rnd();
+      if (r < 0.3) alghe(x, z, 0.5 + rnd() * 0.4);
+      else if (r < 0.48) sasso(x, z, 0.25 + rnd() * 0.35);
+      else if (r < 0.62) colonia([x, y, z], [0, 1, 0], 0.22 + rnd() * 0.12, rnd() < 0.5 ? 'cervello' : 'lobi');
+      else if (r < 0.74) anem(x, y, z, 0.45 + rnd() * 0.25);
+      else if (r < 0.84) vasi(x, y, z, 0.4 + rnd() * 0.2, 1 + Math.floor(rnd() * 2));
+      else if (r < 0.92) fruste(x, y, z, 0.7 + rnd() * 0.3);
+      else colonne(x, y, z, 0.4 + rnd() * 0.15);
+      ingombri.push([x, z, 0.6]); ombre.push([x, z, 0.45, 0.25]);
+      fatti++;
+    }
+  }
+
+  // =============================================================================================
+  // Il fondo: sabbia chiara a increspature con conchiglie e sassolini; ai lati e davanti all'arco chiazze d'alghe basse
+  // (verdi, qualcuna rossa); detriti di roccia attorno ai massi e sul ciglio; le caustiche che danzano; oltre il ciglio
+  // la parete che sparisce nel blu.
   // =============================================================================================
   {
     const xs = [];
-    for (let x = 0; x < 160; x += x < 16 ? 1 : x < 40 ? 1.5 : x < 100 ? 4 : 15) xs.push(x);
+    for (let x = 0; x < 160; x += x < 16 ? 1 : x < 32 ? 1.5 : x < 60 ? 4 : 20) xs.push(x);
     xs.push(160);
     const X = [...xs.slice(1).map((v) => -v).reverse(), ...xs];
     const zs = [];
-    for (let z = 42; z > -72; z -= z > 16 ? 4 : z > -33 ? 1 : 2.5) zs.push(z);
+    for (let z = 42; z > -72; z -= z > 16 ? 4 : z > -34 ? 1 : 2.5) zs.push(z);
     zs.push(-72);
     const nx = X.length, nz = zs.length;
     const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), omb = new Float32Array(nx * nz), roc = new Float32Array(nx * nz);
@@ -3106,7 +3626,7 @@ function costruisciAbisso(R) {
     g.setIndex(idx);
     g.computeBoundingSphere();
     const mat = R(new THREE.ShaderMaterial({
-      uniforms: uni(),
+      uniforms: uni({ tGrana }),
       vertexShader: /* glsl */`
         attribute float aOmbra, aRoccia;
         varying vec3 vMondo, vN; varying float vOmbra, vRoccia;
@@ -3117,35 +3637,48 @@ function costruisciAbisso(R) {
         }`,
       fragmentShader: /* glsl */`
         ${TESTA}
+        ${GLSL_BORDO}
+        uniform sampler2D tGrana;
         varying vec3 vMondo, vN; varying float vOmbra, vRoccia;
         void main() {
           vec2 xz = vMondo.xz;
           float dist = length(vMondo - cameraPosition);
           vec3 n = normalize(vN);
-          float pend = 1.0 - n.y;
+          float pend = 1.0 - n.y, ax = abs(xz.x);
           // increspature della sabbia: più deboli dove si lotta, sfumate da lontano
-          float fuori = clamp(smoothstep(6.0, 13.0, abs(xz.x)) + smoothstep(-8.0, -16.0, xz.y), 0.0, 1.0);
+          float fuori = clamp(smoothstep(6.0, 13.0, ax) + smoothstep(-8.0, -16.0, xz.y), 0.0, 1.0);
           float amp = mix(0.75, 1.0, fuori) * (1.0 - smoothstep(14.0, 32.0, dist)) * (1.0 - vRoccia);
-          // rumore grande (chiazze della sabbia, curva delle creste) e piccolo (creste spezzate), una lettura ciascuno
           vec3 nG = texture2D(tRumore, xz * 0.009).rgb;
           vec3 nP = texture2D(tRumore, xz * 0.056 + 0.31).rgb;
-          // le creste: salita lunga e discesa ripida (sin + mezza armonica), che si piegano e si spezzano
           vec2 dirR = vec2(0.42, 0.91);
           float fase = dot(xz, dirR) * 7.0 + (nG.b - 0.5) * 16.0 + (nP.r - 0.5) * 3.0;
           float cr = sin(fase) + 0.35 * sin(2.0 * fase);
           float pendR = cos(fase) + 0.7 * cos(2.0 * fase);
           n = normalize(n + vec3(-dirR.x, 0.0, -dirR.y) * pendR * 0.42 * amp);
-          // sabbia chiara, a chiazze, coi granelli
-          float gr = mix(0.5, texture2D(tCaust, xz * 0.85).b, uPronto);
+          float gr = mix(0.5, texture2D(tGrana, xz * 0.85).b, uPronto);
           vec3 sab = mix(${lin('#d9ae88')}, ${lin('#efcfac')}, smoothstep(0.3, 0.75, nG.r));
           sab = mix(sab, ${lin('#c79c78')}, smoothstep(0.55, 0.8, nG.g) * 0.55);
           sab *= (0.86 + 0.26 * gr) * (0.9 + 0.15 * cr * amp);
-          // conchiglie, sassolini e pezzetti di corallo bianco (rari, piccoli)
+          float zb = zBordo(xz.x);
+          // chiazze d'alghe basse ai lati, negli angoli davanti e davanti all'arco (dove si lotta niente): piccole, dal
+          // bordo sfrangiato, a ciuffetti (la grana della sabbia fa i fili), verdi, qualcuna rossiccia
+          float zolle = max(max(smoothstep(7.5, 11.0, ax), smoothstep(2.6, 4.6, xz.y) * smoothstep(4.0, 6.5, ax)), smoothstep(-9.0, -14.0, xz.y) * 0.8)
+            * (1.0 - smoothstep(zb + 3.0, zb + 0.8, xz.y));
+          if (zolle > 0.01 && dist < 60.0) {
+            float q = nP.b * 0.62 + nP.g * 0.38 + (gr - 0.5) * 0.22;
+            float m = smoothstep(0.56, 0.6, q + zolle * 0.05 - 0.04) * zolle;
+            float fil = smoothstep(0.25, 0.85, gr);
+            vec3 alga = mix(${lin('#4c5e24')}, ${lin('#98ac48')}, fil);
+            alga = mix(alga, ${lin('#7a3c2c')} * (0.8 + 0.4 * fil), smoothstep(0.58, 0.64, nG.b) * 0.8);
+            alga *= 0.85 + 0.3 * smoothstep(0.6, 0.66, q);
+            sab = mix(sab, alga, m * (0.55 + 0.4 * fil));
+          }
+          // conchiglie, sassolini e pezzetti di corallo bianco (rari al centro, più fitti ai lati)
           if (dist < 30.0) {
             vec2 g = xz / 0.85;
             vec2 cel = floor(g);
             float h = h21(cel);
-            if (h > mix(0.9, 0.8, fuori)) {
+            if (h > mix(0.92, 0.72, fuori)) {
               vec2 o = vec2(h21(cel + 1.7), h21(cel + 5.3)) - 0.5;
               vec2 q = (fract(g) - 0.5 - o * 0.6) * 0.85;
               float an = h21(cel + 9.1) * 6.2832;
@@ -3167,21 +3700,18 @@ function costruisciAbisso(R) {
               }
             }
           }
-          // roccia e detriti di corallo attorno ai massi, sul ciglio e sulla parete (solo dove ce n'è)
+          // detriti di corallo e roccia attorno ai massi, sul ciglio e sulla parete che scende
           vec3 base = sab;
-          // sul ciglio la sabbia lascia il posto a detriti di corallo e roccia (il bordo della barriera)
-          float zb = ${AB.bordo.toFixed(1)} + 1.6 * sin(xz.x * 0.11 + 0.7) + 0.9 * sin(xz.x * 0.27 + 2.1);
           float ciglio = smoothstep(zb + 3.2, zb + 0.2, xz.y) * (0.6 + 0.4 * nP.g);
           float quantaMax = max(max(vRoccia, ciglio), smoothstep(0.12, 0.35, pend));
           if (quantaMax > 0.004) {
-            vec3 nR = texture2D(tRumore, xz * 0.07 + 0.53).rgb;
+            vec3 nR = nP.brg;
             vec3 roc = mix(${lin('#8a7e78')}, ${lin('#9c6c86')}, smoothstep(0.4, 0.7, nR.g));
             roc = mix(roc, ${lin('#6d7a50')}, smoothstep(0.55, 0.75, nR.r) * 0.6);
             roc *= 0.7 + 0.5 * nP.b;
             float quanta = clamp(max(max(vRoccia, ciglio) * smoothstep(0.3, 0.7, nR.b + max(vRoccia, ciglio) * 0.5), smoothstep(0.12, 0.35, pend)), 0.0, 1.0);
             base = mix(sab, roc, quanta);
           }
-          // luce: emisfero e sole (con l'ombra di contatto) e le caustiche
           float caust = caustiche(xz) * smoothstep(0.2, 0.85, n.y) * mix(1.0, 0.4, smoothstep(14.0, 45.0, dist));
           vec3 luce = luceScena(n) * vOmbra + uColA * caust * 1.1 * mix(0.25, 1.0, vOmbra);
           gl_FragColor = vec4(nellAcqua(base * luce, vMondo), 1.0);
@@ -3189,20 +3719,24 @@ function costruisciAbisso(R) {
         }`,
     }));
     const m = new THREE.Mesh(g, mat);
-    m.name = 'fondo';
+    // dopo la barriera, l'arco e i lottatori: la sabbia nascosta dietro di loro non si colora
+    m.name = 'fondo'; m.renderOrder = 0.3;
     gruppo.add(m);
   }
 
   // =============================================================================================
-  // Pietre (arco, rovine, massi, guglie): pietra lavorata coi fregi, alghe coralline rosa e viola sui fianchi,
-  // alghe verdi sopra, spugne arancio qua e là, caustiche sulle facce in alto.
+  // Pietre. La pietra lavorata (arco e rovine): la sua texture proiettata sulle facce del blocco, i fregi scolpiti, gli
+  // spigoli smussati più scuri, le croste rosa e le alghe sopra. La roccia della barriera: dipinta come i massi del KIT,
+  // fredda e morbida (le macchie e le crepe della texture in tre direzioni, le croste rosate appena accennate, il tappeto
+  // d'alghe sulle facce in alto), così il colore lo danno le colonie posate sopra; la cornice davanti più scura e
+  // satura. Caustiche sulle facce in alto.
   // =============================================================================================
   {
     const mat = R(new THREE.ShaderMaterial({
-      uniforms: uni(),
+      uniforms: uni({ tPietra }),
       vertexShader: /* glsl */`
-        attribute vec2 aP; attribute vec3 aL;
-        varying vec3 vMondo, vN, vCol, vL; varying vec2 vP;
+        attribute vec3 aP; attribute vec4 aL;
+        varying vec3 vMondo, vN, vCol, vP; varying vec4 vL;
         void main() {
           vP = aP; vL = aL; vCol = color; vN = normalize(mat3(modelMatrix) * normal);
           vec4 w = modelMatrix * vec4(position, 1.0); vMondo = w.xyz;
@@ -3210,7 +3744,8 @@ function costruisciAbisso(R) {
         }`,
       fragmentShader: /* glsl */`
         ${TESTA}
-        varying vec3 vMondo, vN, vCol, vL; varying vec2 vP;
+        uniform sampler2D tPietra;
+        varying vec3 vMondo, vN, vCol, vP; varying vec4 vL;
         void main() {
           vec3 n = normalize(vN);
           vec3 p = vMondo;
@@ -3218,51 +3753,57 @@ function costruisciAbisso(R) {
           float dist = length(dv);
           vec3 v = dv / dist;
           vec3 aq = acquaDir(v);
+          // la faccia del blocco nelle sue coordinate (costante su ogni triangolo: niente salti nelle derivate)
+          vec3 nl = abs(cross(dFdx(vL.xyz), dFdy(vL.xyz)));
+          float lav = step(vP.x, 0.5), scura = (1.0 - lav) * vP.y;
+          float caust = (dist < 50.0 && n.y > 0.05) ? caustiche(p.xz + p.y * vec2(0.3, 0.62)) * smoothstep(0.05, 0.9, n.y) : 0.0;
+          vec3 luce = luceScena(n);
           vec3 c;
-          if (vP.x > 1.5) {
-            // le guglie lontane: sagome appena più scure dell'acqua (niente dettagli: sono quasi tutte nebbia)
-            c = vCol * (luceScena(n) * 0.8 + 0.05);
-            c = mix(nellAcquaA(c, p, aq, dist), aq, 0.55);
-          } else {
-            vec2 pp = abs(n.y) > 0.6 ? p.xz : (abs(n.x) > abs(n.z) ? p.zy : p.xy);
-            vec3 nA = texture2D(tRumore, pp * 0.1).rgb;
-            vec3 nB = texture2D(tRumore, pp * 0.33 + 0.37).rgb;
-            float r1 = nA.r, r2 = nB.g, r3 = nB.b;
-            c = vCol * (0.8 + 0.3 * r1) * (0.88 + 0.24 * r3);
-            // i fregi scolpiti: anelli sui capitelli, la spirale sulla chiave, la modanatura dei conci
+          if (lav > 0.5) {
+            vec2 uv = nl.x > max(nl.y, nl.z) ? vL.zy : (nl.y > nl.z ? vL.xz : vL.xy);
+            vec3 t = mix(vec3(0.5, 1.0, 0.0), texture2D(tPietra, uv * 0.42 + vP.z * 7.31).rgb, uPronto);
+            c = vCol * (0.72 + 0.56 * t.r) * mix(0.32, 1.0, t.g);
+            // i fregi: anelli sull'echino dei capitelli, la rosetta a spirale sulla chiave, la modanatura dei conci
             float solco = 0.0;
-            if (vP.x < 0.5 && abs(n.y) < 0.6) {
-              vec3 L = vL;
-              if (vP.y > 0.5 && vP.y < 1.5) {
-                float u = abs(n.z) > abs(n.x) ? L.x : L.z;
-                vec2 q = vec2(fract(u * 2.0) - 0.5, L.y * 2.0);
-                solco = max(1.0 - smoothstep(0.035, 0.07, abs(length(q) - 0.3)), 1.0 - smoothstep(0.02, 0.045, abs(abs(L.y) - 0.21)));
-              } else if (vP.y > 1.5 && vP.y < 2.5) {
-                float r = length(L.xy) / 0.5, a = atan(L.y, L.x);
-                float sp = fract(a / 6.2832 + r * 2.2);
-                solco = max((1.0 - smoothstep(0.05, 0.11, abs(sp - 0.5))) * (1.0 - smoothstep(0.9, 1.0, r)), 1.0 - smoothstep(0.03, 0.07, abs(r - 1.08)));
-              } else if (vP.y > 2.5 && vP.y < 3.5) {
-                solco = max(1.0 - smoothstep(0.02, 0.05, abs(L.y + 0.38)), 1.0 - smoothstep(0.02, 0.05, abs(L.y - 0.45)));
-              }
+            vec3 Lc = vL.xyz;
+            if (vP.y > 0.5 && vP.y < 1.5 && abs(n.y) < 0.6) {
+              float u = abs(n.z) > abs(n.x) ? Lc.x : Lc.z;
+              vec2 q = vec2(fract(u * 2.0) - 0.5, Lc.y * 2.0);
+              solco = max(1.0 - smoothstep(0.035, 0.07, abs(length(q) - 0.3)), 1.0 - smoothstep(0.02, 0.045, abs(abs(Lc.y) - 0.21)));
+            } else if (vP.y > 1.5 && vP.y < 2.5 && abs(n.z) > 0.5) {
+              float r = length(Lc.xy) / 0.5, a = atan(Lc.y, Lc.x);
+              float sp = fract(a / 6.2832 + r * 2.2);
+              solco = max((1.0 - smoothstep(0.05, 0.11, abs(sp - 0.5))) * (1.0 - smoothstep(0.9, 1.0, r)), 1.0 - smoothstep(0.03, 0.07, abs(r - 1.08)));
+            } else if (vP.y > 2.5 && vP.y < 3.5 && abs(n.z) > 0.5) {
+              solco = max(1.0 - smoothstep(0.02, 0.05, abs(Lc.y - 0.24)), 1.0 - smoothstep(0.02, 0.05, abs(Lc.y - 0.5)));
             }
-            c *= 1.0 - 0.45 * solco;
-            // alghe coralline rosa e viola sui fianchi (meno sulla pietra lavorata), alghe verdi sopra, spugne arancio
-            float lav = step(vP.x, 0.5);
-            float cor = smoothstep(mix(0.5, 0.57, lav), mix(0.64, 0.7, lav), nA.g + (1.0 - n.y) * 0.08) * (1.0 - smoothstep(0.55, 0.95, n.y));
-            c = mix(c, mix(${lin('#d77aa6')}, ${lin('#9a63cf')}, r2), cor * mix(0.8, 0.55, lav));
-            float alga = smoothstep(0.45, 0.85, n.y) * smoothstep(0.35, 0.6, r1 + r3 * 0.3);
-            c = mix(c, mix(${lin('#5d7a33')}, ${lin('#9cb34c')}, r2), alga * 0.7);
-            float inc = smoothstep(mix(0.78, 0.84, lav), mix(0.84, 0.88, lav), nB.r);
-            c = mix(c, mix(${lin('#ff8a3c')}, ${lin('#ffd04a')}, r1), inc * 0.85);
-            // sui massi: tappeti di polipi verde acqua
-            float zoa = smoothstep(0.68, 0.74, nA.b) * smoothstep(0.0, 0.5, n.y + 0.3) * (1.0 - lav);
-            c = mix(c, ${lin('#3fcfb4')} * (0.75 + 0.5 * r3), zoa * 0.55);
-            float caust = dist < 60.0 ? caustiche(p.xz + p.y * vec2(0.3, 0.62)) * smoothstep(0.0, 0.9, n.y) : 0.0;
-            c *= luceScena(n) + uColA * caust * 1.5;
-            c += aq * pow(1.0 - abs(dot(n, v)), 3.0) * 0.25 * (1.0 - smoothstep(0.25, 0.7, n.y));
-            c = nellAcquaA(c, p, aq, dist);
+            c *= (1.0 - 0.45 * solco) * (1.0 - 0.38 * vL.w);
+            // le incrostazioni: croste rosa e viola (di più sugli spigoli), alghe verdi sopra
+            vec3 nW = texture2D(tRumore, (p.xz * 0.9 + p.y * vec2(0.37, 0.61)) * 0.07).rgb;
+            float cr = smoothstep(0.6, 0.74, t.b * 0.5 + nW.r * 0.55 + (1.0 - n.y) * 0.05 + vL.w * 0.12);
+            c = mix(c, mix(${lin('#d97aa8')}, ${lin('#8f5ad0')}, nW.g) * (0.75 + 0.5 * t.r), cr * 0.5);
+            float alga = smoothstep(0.4, 0.8, n.y) * smoothstep(0.44, 0.64, nW.b * 0.7 + t.r * 0.4);
+            c = mix(c, mix(${lin('#5d7a33')}, ${lin('#a0b54e')}, t.r), alga * 0.75);
+            c *= luce + uColA * caust * 1.5;
+          } else {
+            vec3 w = pow(abs(n), vec3(4.0));
+            w /= w.x + w.y + w.z;
+            vec3 q = p * 0.3 + vP.z * 7.31;
+            vec3 t = texture2D(tPietra, q.zy).rgb * w.x + texture2D(tPietra, q.xz).rgb * w.y + texture2D(tPietra, q.xy).rgb * w.z;
+            t = mix(vec3(0.5, 1.0, 0.3), t, uPronto);
+            c = vCol * (0.74 + 0.52 * t.r) * mix(0.42, 1.0, t.g);
+            // croste di alghe coralline: la roccia si fa appena più rosa e viola, morbida
+            c = mix(c, c * vec3(1.32, 0.94, 1.2), smoothstep(0.25, 0.75, t.b) * 0.55);
+            // il tappeto d'alghe sulle facce in alto
+            float sopra = smoothstep(0.5, 0.92, n.y + (t.r - 0.5) * 0.5) * (1.0 - scura * 0.6);
+            c = mix(c, mix(${lin('#4a5a2a')}, ${lin('#7d8c3c')}, t.r) * (0.7 + 0.3 * t.g), sopra * 0.55);
+            c *= mix(luce + uColA * caust * 1.3, (luce + uColA * caust * 0.5) * 0.7, scura);
+            float gg = dot(c, vec3(0.3, 0.55, 0.15));
+            c = max(mix(vec3(gg), c, 1.0 + 0.4 * scura), 0.0);
+            // controluce solo sui fianchi dalla parte del sole
+            c += aq * pow(1.0 - abs(dot(n, v)), 3.0) * 0.14 * smoothstep(-0.2, 0.5, dot(n, uSole)) * (1.0 - smoothstep(0.5, 0.9, n.y));
           }
-          gl_FragColor = vec4(c, 1.0);
+          gl_FragColor = vec4(nellAcquaA(c, p, aq, dist), 1.0);
           ${CODA}
         }`,
       vertexColors: true,
@@ -3273,7 +3814,7 @@ function costruisciAbisso(R) {
   }
 
   // =============================================================================================
-  // Coralli rigidi: rami coi polipi, cervelli coi meandri, tavole coi raggi, spugne coi pori.
+  // Coralli rigidi: rami coi polipi, cervelli coi meandri, tavole e mensole coi raggi, spugne coi pori, colonne coi ciuffi.
   // =============================================================================================
   {
     const mat = R(new THREE.ShaderMaterial({
@@ -3301,16 +3842,18 @@ function costruisciAbisso(R) {
           } else if (vT.x < 2.5) {
             float a = atan(L.z, L.x), r = length(L.xz);
             c *= (0.84 + 0.2 * (0.5 + 0.5 * sin(a * 70.0 + r * 4.0))) * (0.9 + 0.12 * sin(r * 40.0));
-          } else {
+          } else if (vT.x < 3.5) {
             vec2 q = vec2(atan(L.z, L.x) * 1.6, L.y * 2.2);
             c *= 1.0 - 0.4 * (1.0 - smoothstep(0.12, 0.24, length(fract(q) - 0.5)));
+          } else {
+            c *= 0.8 + 0.38 * smoothstep(0.4, 0.72, rumT(vMondo.xy * 14.0 + vMondo.z * 9.0));
           }
           vec3 dv = vMondo - cameraPosition;
           float dist = length(dv);
           vec3 v = dv / dist, aq = acquaDir(v);
           float caust = dist < 50.0 ? caustiche(vMondo.xz + vMondo.y * vec2(0.3, 0.62)) * smoothstep(0.1, 0.9, n.y) : 0.0;
           c *= luceScena(n) + uColA * caust * 1.3 + 0.1;
-          c += aq * pow(1.0 - abs(dot(n, v)), 3.0) * 0.22 * (1.0 - smoothstep(0.25, 0.7, n.y));
+          c += aq * pow(1.0 - abs(dot(n, v)), 3.0) * 0.12 * (1.0 - smoothstep(0.25, 0.7, n.y));
           gl_FragColor = vec4(nellAcquaA(c, vMondo, aq, dist), 1.0);
           ${CODA}
         }`,
@@ -3322,7 +3865,8 @@ function costruisciAbisso(R) {
   }
 
   // =============================================================================================
-  // Cose che ondeggiano con la risacca: alghe, tentacoli degli anemoni (con le punte che si accendono), gorgonie a frusta.
+  // Cose che ondeggiano con la risacca: alghe (anche quelle che pendono dall'arco), tentacoli degli anemoni (con le punte
+  // che si accendono), gorgonie a frusta.
   // =============================================================================================
   {
     const mat = R(new THREE.ShaderMaterial({
@@ -3361,51 +3905,8 @@ function costruisciAbisso(R) {
   }
 
   // =============================================================================================
-  // Kelp: fusti che salgono alla superficie e lamine che si accendono di giallo-verde in controluce.
-  // =============================================================================================
-  {
-    const mat = R(new THREE.ShaderMaterial({
-      uniforms: uni(),
-      vertexShader: /* glsl */`
-        uniform float uTempo;
-        attribute vec4 aK; attribute vec2 aUV;
-        varying vec3 vMondo, vN, vCol; varying vec2 vUV;
-        ${GLSL_CORRENTE}
-        void main() {
-          vec3 p = position;
-          float t = aK.x;
-          p += corrente(vec3(p.x, 0.0, p.z), aK.y) * pow(t, 1.3) * (1.0 + aK.w * 0.06);
-          p.x += sin(uTempo * ${W(0.09)} - t * 4.0 + aK.y * 3.0) * 0.8 * t;
-          p.z += cos(uTempo * ${W(0.07)} - t * 3.0 + aK.y * 2.0) * 0.6 * t;
-          p += vec3(sin(uTempo * ${W(0.7)} + aK.y * 9.0 + t * 25.0), 0.5 * cos(uTempo * ${W(0.5)} + t * 13.0), cos(uTempo * ${W(0.6)} + aK.y * 5.0 + t * 21.0)) * 0.13 * aK.z;
-          vN = normalize(mat3(modelMatrix) * normal); vCol = color; vUV = aUV;
-          vec4 w = modelMatrix * vec4(p, 1.0); vMondo = w.xyz;
-          gl_Position = projectionMatrix * viewMatrix * w;
-        }`,
-      fragmentShader: /* glsl */`
-        ${TESTA}
-        varying vec3 vMondo, vN, vCol; varying vec2 vUV;
-        void main() {
-          vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
-          vec3 v = normalize(vMondo - cameraPosition);
-          float lamina = step(-0.5, vUV.y);
-          float costola = (1.0 - smoothstep(0.0, 0.16, abs(vUV.x))) * lamina;
-          float rug = fbmT2(vec2(vUV.x * 2.0 + vMondo.x, vUV.y * 9.0 + vMondo.y * 0.5));
-          vec3 c = vCol * (0.78 + 0.4 * rug * lamina) * (1.0 - costola * 0.25);
-          float contro = pow(max(dot(v, uSole), 0.0), 2.0);
-          c = c * (luceScena(n) * 0.9 + 0.08) + ${lin('#d4cc58')} * contro * (0.25 + 0.45 * lamina) * (0.7 + 0.3 * rug);
-          gl_FragColor = vec4(nellAcqua(c, vMondo), 1.0);
-          ${CODA}
-        }`,
-      vertexColors: true, side: THREE.DoubleSide,
-    }));
-    const m = new THREE.Mesh(R(MK.geometria()), mat);
-    m.name = 'kelp'; m.frustumCulled = false;
-    gruppo.add(m);
-  }
-
-  // =============================================================================================
-  // Gorgonie a ventaglio: il merletto dipinto (4 forme), colorato nello shader, che si piega con la risacca.
+  // Gorgonie a ventaglio: il merletto dipinto (4 forme), colorato nello shader, che si piega con la risacca. Opache con
+  // l'alfa che diventa copertura (bordi morbidi senza ordinare le trasparenze).
   // =============================================================================================
   {
     const n = ventagli.length;
@@ -3438,8 +3939,8 @@ function costruisciAbisso(R) {
         void main() {
           vec2 uvC = vec2(mod(vCella, 2.0) * 0.5, 0.5 - floor(vCella / 2.0) * 0.5) + vUv * 0.5;
           vec4 t = texture2D(tVentagli, uvC);
-          float a = smoothstep(0.08, 0.55, t.a);
-          if (a < 0.02) discard;
+          float a = smoothstep(0.08, 0.55, t.a) * uPronto;
+          if (a < 0.3) discard;
           vec3 v = normalize(vMondo - cameraPosition);
           vec3 n = vNw * (gl_FrontFacing ? 1.0 : -1.0);
           vec3 c = vC * t.r;
@@ -3448,11 +3949,11 @@ function costruisciAbisso(R) {
           gl_FragColor = vec4(nellAcqua(c, vMondo), a);
           ${CODA}
         }`,
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      side: THREE.DoubleSide, alphaToCoverage: true,
     }));
     base.dispose();
     const m = new THREE.Mesh(g, mat);
-    m.name = 'ventagli'; m.frustumCulled = false; m.renderOrder = 1;
+    m.name = 'ventagli'; m.frustumCulled = false;
     gruppo.add(m);
   }
 
@@ -3506,7 +4007,7 @@ function costruisciAbisso(R) {
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true,
     }));
     const m = new THREE.Mesh(g, mat);
     m.name = 'raggi'; m.frustumCulled = false; m.renderOrder = 4;
@@ -3514,43 +4015,65 @@ function costruisciAbisso(R) {
   }
 
   // =============================================================================================
-  // Banchi di pesci: ogni pesce segue il percorso del suo banco con un ritardo (quelli dietro girano dopo: il banco
-  // gira tutto insieme come un'onda), coda che batte e lampi d'argento quando si girano verso il sole.
+  // Pesci. Il grande banco d'argento passa nel piano medio, davanti all'arco e alle pareti (ogni pesce segue il percorso
+  // del banco con un ritardo: il banco gira tutto insieme come un'onda); un banco di pesci gialli davanti alla parete
+  // sinistra; pochi pesci grandi oltre il ciglio; e attorno alle colonie più grandi i pesci di barriera colorati, che
+  // girano a gruppetti. Coda che batte e lampi quando si girano verso il sole.
   // =============================================================================================
   {
     const banchi = [
-      { n: 100, lag: 3.5, lat: 2.0, ver: 1.1, taglia: [0.27, 0.36], dorso: '#2f6fd8', ventre: '#e6f4ff', pinne: '#ffd23a' },
-      { n: 70, lag: 2.2, lat: 1.1, ver: 0.5, taglia: [0.14, 0.19], dorso: '#ff6a3a', ventre: '#ffc0a0', pinne: '#ff4fa0' },
-      { n: 60, lag: 2.8, lat: 1.3, ver: 0.75, taglia: [0.2, 0.27], dorso: '#ffd23a', ventre: '#fff4c8', pinne: '#2f7cff' },
+      { n: 150, lag: 4.5, lat: 2.6, ver: 1.3, taglia: [0.26, 0.36], dorso: '#2f6fd8', ventre: '#e6f4ff', pinne: '#ffd23a' },
+      { n: 46, lag: 2.8, lat: 1.3, ver: 0.75, taglia: [0.2, 0.27], dorso: '#ffd23a', ventre: '#fff4c8', pinne: '#2f7cff' },
       { n: 6, lag: 0, lat: 2.5, ver: 1.2, taglia: [0.7, 1.0], dorso: '#22c6a8', ventre: '#a6f2dc', pinne: '#ff7ab8' },
     ];
+    // i pesci di barriera: sei gruppetti attorno alle colonie più in vista (le più vicine al centro dell'inquadratura)
+    const BARRIERA_PESCI = [
+      ['#ff7a2a', '#fff2e0', '#2a2a40'], ['#3a6aff', '#ffe25a', '#ffe25a'], ['#9a4ae0', '#ffd23a', '#ffd23a'],
+      ['#e8344a', '#ffd0d0', '#fff2f2'], ['#2ad0c8', '#e8fff8', '#1a3a5a'], ['#ffcf3a', '#fff6c8', '#1a1a2a'],
+    ];
+    const giri = teste.map((t) => [...t, Math.abs(t[0]) / (14 - t[2])]).sort((a, b) => a[4] - b[4]).slice(0, 6);
+    giri.forEach(([x, y, z, r], k) => banchi.push({ n: 9, giro: [x, y, z, r], k, taglia: [0.13, 0.2], dorso: BARRIERA_PESCI[k][0], ventre: BARRIERA_PESCI[k][1], pinne: BARRIERA_PESCI[k][2] }));
     const n = banchi.reduce((a, b) => a + b.n, 0);
-    const F = new Float32Array(n * 4), G = new Float32Array(n * 4), C1 = new Float32Array(n * 3), C2 = new Float32Array(n * 3), C3 = new Float32Array(n * 3);
+    const F = new Float32Array(n * 4), G = new Float32Array(n * 4), O = new Float32Array(n * 4);
+    const C1 = new Float32Array(n * 3), C2 = new Float32Array(n * 3), C3 = new Float32Array(n * 3);
     let i = 0;
     banchi.forEach((b, k) => {
       const cd = col(b.dorso), cv = col(b.ventre), cp = col(b.pinne);
       for (let j = 0; j < b.n; j++, i++) {
-        const r = Math.sqrt(rnd()), a = rnd() * PI * 2;
-        const ritardo = k === 3 ? (j / b.n) * 100 + rnd() * 6 : rnd() * b.lag;
-        F.set([ritardo, Math.sin(a) * r * b.ver, Math.cos(a) * r * b.lat, b.taglia[0] + rnd() * (b.taglia[1] - b.taglia[0])], i * 4);
-        G.set([k, rnd(), 0, 0], i * 4);
         const v = 0.85 + rnd() * 0.3;
+        if (b.giro) {
+          // ognuno col suo giro attorno alla colonia (a 30 giri ogni 600 s circa, metà in un verso metà nell'altro)
+          const giriPer = (18 + Math.floor(rnd() * 18)) * (j % 2 ? 1 : -1), rr = b.giro[3] * (0.75 + rnd() * 0.5);
+          F.set([0, (rnd() - 0.5) * 0.5, 0, b.taglia[0] + rnd() * (b.taglia[1] - b.taglia[0])], i * 4);
+          G.set([3 + b.k, rnd(), (giriPer * PI * 2) / PER, rnd() * PI * 2], i * 4);
+          O.set([b.giro[0], b.giro[1] + (rnd() - 0.3) * 0.6, b.giro[2], rr], i * 4);
+        } else {
+          const r = Math.sqrt(rnd()), a = rnd() * PI * 2;
+          const ritardo = k === 2 ? (j / b.n) * 100 + rnd() * 6 : rnd() * b.lag;
+          F.set([ritardo, Math.sin(a) * r * b.ver, Math.cos(a) * r * b.lat, b.taglia[0] + rnd() * (b.taglia[1] - b.taglia[0])], i * 4);
+          G.set([k, rnd(), 0, 0], i * 4);
+        }
         C1.set([cd.r * v, cd.g * v, cd.b * v], i * 3); C2.set([cv.r, cv.g, cv.b], i * 3); C3.set([cp.r * v, cp.g * v, cp.b * v], i * 3);
       }
     });
     const base = geometriaPesce();
-    const g = istanze(R, base, n, [['aF', 4, F], ['aG', 4, G], ['aDorso', 3, C1], ['aVentre', 3, C2], ['aPinne', 3, C3]]);
+    const g = istanze(R, base, n, [['aF', 4, F], ['aG', 4, G], ['aO', 4, O], ['aDorso', 3, C1], ['aVentre', 3, C2], ['aPinne', 3, C3]]);
     const mat = R(new THREE.ShaderMaterial({
       uniforms: uni(),
       vertexShader: /* glsl */`
         uniform float uTempo;
-        attribute vec2 aDati; attribute vec4 aF, aG; attribute vec3 aDorso, aVentre, aPinne;
+        attribute vec2 aDati; attribute vec4 aF, aG, aO; attribute vec3 aDorso, aVentre, aPinne;
         varying vec3 vMondo, vN, vLoc, vDorso, vVentre, vPinne; varying float vParte, vBanco;
         vec3 percorso(float b, float t) {
-          if (b < 0.5) return vec3(16.0 * sin(t * ${W(1 / 50)}), 7.5 + 1.8 * sin(t * ${W(1 / 30)}), -30.0 + 5.0 * sin(t * ${W(1 / 25)} + 0.6));
-          if (b < 1.5) return vec3(14.5 + 3.0 * sin(t * ${W(1 / 20)}), 3.2 + 0.6 * sin(t * ${W(1 / 12)}), -15.0 + 2.6 * sin(t * ${W(1 / 10)}));
-          if (b < 2.5) return vec3(-14.5 + 4.0 * sin(t * ${W(1 / 30)} + 1.0), 5.4 + 1.2 * sin(t * ${W(1 / 20)}), -19.0 + 3.0 * sin(t * ${W(1 / 15)}));
-          return vec3(28.0 * sin(t * ${W(1 / 100)}), 5.5 + 1.2 * sin(t * ${W(1 / 50)}), -22.0 + 6.0 * cos(t * ${W(1 / 100)}));
+          if (b < 0.5) {
+            float a = t * ${W(1 / 70)};
+            float s = sin(a);
+            return vec3(9.0 * s, 5.0 + 2.2 * s * s + 0.7 * sin(2.0 * a + 0.4), -12.0 + 5.0 * cos(a));
+          }
+          if (b < 1.5) return vec3(-11.0 + 3.0 * sin(t * ${W(1 / 20)} + 1.0), 3.6 + 0.8 * sin(t * ${W(1 / 12)}), -14.0 + 2.4 * sin(t * ${W(1 / 15)}));
+          if (b < 2.5) { float a = t * ${W(1 / 100)}; return vec3(30.0 * sin(a), 3.0 + 1.5 * sin(2.0 * a), -32.0 + 5.0 * cos(a)); }
+          float a = t * aG.z + aG.w;
+          return aO.xyz + vec3(cos(a) * aO.w, 0.25 * sin(a * 2.0 + aG.w * 3.0), sin(a) * aO.w);
         }
         void main() {
           float tt = uTempo - aF.x;
@@ -3559,7 +4082,7 @@ function costruisciAbisso(R) {
           vec3 S = normalize(cross(vec3(0.0, 1.0, 0.0), T));
           vec3 U = cross(T, S);
           float s = aG.y * 6.2831;
-          vec2 dondola = vec2(sin(uTempo * ${W(0.21)} + s), sin(uTempo * ${W(0.17)} + s * 1.7)) * vec2(0.3, 0.18);
+          vec2 dondola = vec2(sin(uTempo * ${W(0.21)} + s), sin(uTempo * ${W(0.17)} + s * 1.7)) * vec2(0.3, 0.18) * (aG.x > 2.5 ? 0.4 : 1.0);
           vec3 centro = P + S * (aF.z + dondola.x) + U * (aF.y + dondola.y);
           vec3 loc = position;
           loc.x += sin(uTempo * ${W(2.3)} + s * 3.0 - loc.z * 7.0) * 0.075 * aDati.x;
@@ -3576,15 +4099,18 @@ function costruisciAbisso(R) {
         void main() {
           vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
           vec3 c = mix(vVentre, vDorso, smoothstep(-0.03, 0.07, vLoc.y));
-          // la striscia dei fucilieri e quella blu dei pesci gialli
+          // la striscia gialla dei fucilieri, quella blu dei pesci gialli, le bande dei pesci di barriera
           if (vBanco < 0.5) c = mix(c, vPinne, smoothstep(0.03, 0.045, vLoc.y) * (1.0 - smoothstep(0.075, 0.09, vLoc.y)) * step(vLoc.z, 0.3));
-          else if (vBanco > 1.5 && vBanco < 2.5) c = mix(c, vPinne, (1.0 - smoothstep(0.012, 0.022, abs(vLoc.y - 0.005))) * step(vLoc.z, 0.36));
+          else if (vBanco > 0.5 && vBanco < 1.5) c = mix(c, vPinne, (1.0 - smoothstep(0.012, 0.022, abs(vLoc.y - 0.005))) * step(vLoc.z, 0.36));
+          else if (vBanco > 2.5) {
+            float banda = (1.0 - smoothstep(0.025, 0.045, abs(vLoc.z - 0.2))) + (1.0 - smoothstep(0.025, 0.045, abs(vLoc.z + 0.08)));
+            c = mix(vDorso, vVentre, min(banda, 1.0) * (1.0 - vParte));
+          }
           c = mix(c, vPinne, vParte);
-          // occhio
           float occhio = (1.0 - smoothstep(0.016, 0.026, length(vec2(vLoc.z - 0.37, vLoc.y - 0.03)))) * (1.0 - vParte);
           c = mix(c, vec3(0.02), occhio);
           vec3 v = normalize(vMondo - cameraPosition);
-          float lampo = pow(max(dot(reflect(-uSole, n), -v), 0.0), 10.0) * (1.0 - vParte);
+          float lampo = pow(max(dot(reflect(-uSole, n), -v), 0.0), 10.0) * (1.0 - vParte) * (vBanco > 2.5 ? 0.4 : 1.0);
           c = c * (luceScena(n) + 0.12) + vec3(0.85, 1.0, 1.0) * lampo * 0.9;
           gl_FragColor = vec4(nellAcqua(c, vMondo), 1.0);
           ${CODA}
@@ -3602,7 +4128,7 @@ function costruisciAbisso(R) {
   {
     const meduse = [
       [-7, 1.5, -16, 0.9, 20, '#5ff7ff'], [9, 3, -28, 1.2, 22, '#ff6fe0'], [-15, 2, -32, 1.4, 22, '#a98bff'], [4, 4, -40, 1.6, 20, '#5ff7ff'],
-      [17, 4, -18, 0.8, 18, '#ff8fd8'], [-14, 6, -8.5, 0.7, 16, '#7ffff0'], [-2, 0, -62, 2.3, 26, '#a98bff'], [-3, 6, -22.5, 1.0, 18, '#ff6fe0'],
+      [11.5, 5, -19.5, 0.8, 18, '#ff8fd8'], [-9, 7, -9, 0.7, 16, '#7ffff0'], [-2, -2, -44, 2.3, 26, '#a98bff'], [-3, 6, -22.5, 1.0, 18, '#ff6fe0'],
     ];
     const n = meduse.length;
     const P = new Float32Array(n * 4), J = new Float32Array(n * 4), C = new Float32Array(n * 3);
@@ -3667,7 +4193,7 @@ function costruisciAbisso(R) {
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true,
     }));
     const m = new THREE.Mesh(g, mat);
     m.name = 'meduse'; m.frustumCulled = false; m.renderOrder = 5;
@@ -3675,11 +4201,11 @@ function costruisciAbisso(R) {
   }
 
   // =============================================================================================
-  // Bolle a grappoli dalle fessure (tra le pietre dell'arco, nei massi, sul ciglio) e neve marina che cade piano,
-  // con qualche puntino di plancton che si accende.
+  // Bolle a grappoli dalle fessure (tra le pietre dell'arco, nelle pareti di barriera, sul ciglio) e neve marina che
+  // cade piano, con qualche puntino di plancton che si accende.
   // =============================================================================================
   {
-    const sorgenti = [[-6.2, 0.45, -19.6], [-17.2, 1.4, -11.2], [16.4, 1.0, -15.6], [-3.5, -0.2, -25.2], [21.5, 1.5, -20.2], [-26, 1.4, -18], [9.8, 0.3, -17.4]];
+    const sorgenti = [...fessure.slice(0, 8).map(([x, y, z]) => [x, y, z]), [-3.5, -0.2, zBordo(-3.5) + 0.6], [21.5, 1.5, -20.2]];
     const H = 24, n = sorgenti.length * 36;
     const A = new Float32Array(n * 4), S = new Float32Array(n * 4);
     let i = 0;
@@ -3840,6 +4366,6 @@ function costruisciAbisso(R) {
 registraArena({
   id: 'abisso',
   nome: 'Abisso di Corallo',
-  descrizione: 'Trenta metri sott’acqua, su un ripiano di sabbia chiara al bordo della barriera: coralli e kelp che ondeggiano, un arco di pietra antico, banchi di pesci, meduse che si accendono e il blu profondo oltre il ciglio.',
+  descrizione: 'Trenta metri sott’acqua, su un ripiano di sabbia chiara al bordo della barriera: pareti di coralli caldi ai lati, un arco di pietra antico con le rovine attorno, banchi di pesci, meduse che si accendono e, oltre il ciglio, le guglie e la città sommersa che si perdono nel blu.',
   coloreTema: '#2fe0c8',
 }, costruisciAbisso);

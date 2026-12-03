@@ -4,8 +4,9 @@
 # luce di bordo, archi e camera di base, rilievi visti dalla camera e «cotti» su un arco, nuvole dipinte.
 # Tutto è deterministico (semi fissi): rifarlo dà gli stessi file.
 #
-# Uso:  python3 pittura.py [caldera|faro|tutte] [nomi delle texture del faro: cielo nubi scud costa molo granito
-#       spruzzo] [--anteprima DIR] [--veloce]
+# Uso:  python3 pittura.py [caldera|faro|tutte] [nomi delle texture di quell'arena; caldera: cielo fumi nube vulcano
+#       lontane vicine terrazza crosta lava fulmini; faro: cielo nubi scud costa molo granito spruzzo casa]
+#       [--anteprima DIR] [--veloce]
 #   --anteprima DIR: scrive in DIR la vista della camera di base ricostruita in Python (solo fondale).
 #   --veloce: texture a metà risoluzione (per provare la composizione).
 #
@@ -457,8 +458,12 @@ def ca_bordo_z(x):
             - 9.0 * ss(11, 26, ax)).astype(F)
 
 
+CA_CALO = 0.8                       # quanto scende la terrazza dalla zona di lotta al bordo (il lago si vede di più)
+
+
 def ca_quota(x, z):
-    """quota della terrazza: piatta dove si combatte; ai lati sale in dossi di lava (dove stanno i cristalli)."""
+    """quota della terrazza: piatta dove si combatte, poi scende piano verso il lago; ai lati sale in dossi di lava
+    (dove stanno i cristalli)."""
     x, z = np.asarray(x, F), np.asarray(z, F)
     ax = np.abs(x)
     zb = ca_bordo_z(x)
@@ -467,128 +472,319 @@ def ca_quota(x, z):
     dietro = ss(16, 34, ax) * ss(-2, -16, z) * 1.5
     ond = 0.12 * np.sin(x * 0.5 + 0.7) * np.sin(z * 0.43 + 1.9) * ss(9, 16, ax)
     labbro = 0.16 * np.exp(-((z - zb - 0.45) / 0.5) ** 2)
-    return ((lati + dietro) * lontano + ond + labbro).astype(F)
+    calo = CA_CALO * ss(-3.5, zb, z)
+    return ((lati + dietro) * lontano + ond + labbro - calo).astype(F)
+
+
+# righe e colonne della texture della terrazza non uniformi (seno iperbolico): più pixel dove la camera guarda da
+# vicino (al centro, e davanti dove il suolo scorcia meno), meno ai lati e in fondo. Le stesse formule nel JS.
+CA_AX, CA_AZ, CA_ZC = 7.0, 1.6, 4.0
+CA_BX = math.asinh(CA_TERRAZZA[1] / CA_AX)
+CA_T0 = math.asinh((CA_TERRAZZA[2] - CA_ZC) / CA_AZ)
+CA_T1 = math.asinh((CA_TERRAZZA[3] - CA_ZC) / CA_AZ)
+
+
+def ca_x_da_s(s):
+    """x (m) della colonna s ∈ [-1, 1] della texture della terrazza: x = 7·sinh(b·s)."""
+    return (CA_AX * np.sinh(CA_BX * np.asarray(s, F))).astype(F)
+
+
+def ca_z_da_t(t):
+    """z (m) della riga t ∈ [0, 1] (0 = in alto, il fondo): z = 4 + 1,6·sinh(t0 + (t1 - t0)·t)."""
+    return (CA_ZC + CA_AZ * np.sinh(CA_T0 + (CA_T1 - CA_T0) * np.asarray(t, F))).astype(F)
+
+
+def ca_s_da_x(x):
+    return (np.arcsinh(np.asarray(x, F) / CA_AX) / CA_BX).astype(F)
+
+
+def ca_t_da_z(z):
+    return ((np.arcsinh((np.asarray(z, F) - CA_ZC) / CA_AZ) - CA_T0) / (CA_T1 - CA_T0)).astype(F)
 
 
 CA_FUMAROLE = [(-12.6, -8.0), (-21.5, -1.5), (18.6, -4.2), (13.4, -9.6)]
 
 
+def _finestra(xs, zs, x, z, r):
+    """righe e colonne dei pixel entro r metri da (x, z) (le colonne non sono uniformi)."""
+    i0, i1 = np.searchsorted(xs, x - r), np.searchsorted(xs, x + r)
+    j0, j1 = np.searchsorted(zs, z - r), np.searchsorted(zs, z + r)
+    return slice(max(j0 - 1, 0), min(j1 + 1, len(zs))), slice(max(i0 - 1, 0), min(i1 + 1, len(xs)))
+
+
+CA_CRISTALLI = [(-14.6, -9.4), (-19, -6), (-23.5, 0.5), (-13.9, -4.4), (-29, -8), (14.8, -9.9), (20.5, -3), (25, 3),
+                (14.3, -5.4), (30, -9)]                     # i gruppi di ossidiana 3D (cristalli() nel JS)
+
+
 def ca_terrazza(W=LARGO, H=None):
-    """colore della crosta (luce già dentro) e, nell'alfa, le crepe accese (0…1): lastre e corde di lava, crepe
-    sottili; al centro della zona di lotta poche e spente, verso i bordi e il lago più fitte e vive."""
+    """colore del basalto della terrazza (luce già dentro) e, nell'alfa, la brace nelle crepe (0…1). Righe e colonne
+    non uniformi (ca_x_da_s, ca_z_da_t). Basalto raffreddato: celle di raffreddamento a poligoni come il fango secco
+    (crepe grandi col labbro e, in alcune lastre, una rete più fine), lobi di lava a corda lucidi, chiazze di cenere
+    grigio chiaro dai bordi netti, sassi e scorie a facce, schegge di ossidiana; bruno, grigio, viola scuro e ruggine,
+    lastra per lastra. Sotto i piedi dei lottatori meno contrasto (niente cenere chiara né corde, sassi piccoli); la
+    brace sta solo in alcune crepe: accesa verso il lago, spenta verso la camera."""
     H = H or W // 2
-    x0, x1, z0, z1 = CA_TERRAZZA
-    X, Z = np.meshgrid(np.linspace(x0, x1, W).astype(F), np.linspace(z0, z1, H).astype(F))
-    px = (x1 - x0) / (W - 1)
+    xs = ca_x_da_s((np.arange(W) + 0.5) / W * 2 - 1)
+    zs = ca_z_da_t((np.arange(H) + 0.5) / H)
+    X, Z = np.meshgrid(xs, zs)
+    pmx = np.broadcast_to(np.gradient(xs).astype(F)[None, :], X.shape)    # metri per pixel (righe e colonne cambiano)
+    pmz = np.broadcast_to(np.gradient(zs).astype(F)[:, None], X.shape)
+    pm = np.maximum(pmx, pmz)
     ax = np.abs(X)
     zb = ca_bordo_z(X)
-    dal_bordo = Z - zb                                         # metri dal bordo (positivo verso la camera)
-    centro = ss(13, 7, ax) * ss(-6.5, -3.5, Z) * ss(9, 5, Z)  # 1 al centro della zona di lotta
-    # lobi e lastre: Voronoi deformato (bordi curvi e irregolari): lobi grandi e, a chiazze, lastre piccole dentro
-    wx = (rumore_loc(X, Z, 4.0, 1409) - 0.5) * 2.4 + (rumore_loc(X, Z, 1.1, 1411) - 0.5) * 0.55
-    wz = (rumore_loc(X, Z, 4.0, 1412) - 0.5) * 2.4 + (rumore_loc(X, Z, 1.1, 1413) - 0.5) * 0.55
+    dal_bordo = Z - zb                                              # metri dal bordo (positivo verso la camera)
+    piedi = ss(11.5, 7.5, ax) * ss(-3.2, -1.4, Z) * ss(2.4, 1.1, Z)  # dove stanno i piedi dei lottatori
+    lago = ss(7.0, 0.0, dal_bordo)
+    lati = ss(11, 18, ax)
+
+    def sfuma(e):
+        """quanto cambia e (metri) da un pixel all'altro: la sfumatura dei bordi sottili."""
+        gz_, gx_ = np.gradient(e)
+        return (np.maximum(np.hypot(gx_, gz_), 0.25 * np.minimum(pmx, pmz)) * 0.75).astype(F)
+
+    def per_lastra(v, k):
+        """un numero 0…1 diverso per ogni lastra (v è il suo numero)."""
+        return np.mod(v * k + 0.37 * k, 1.0).astype(F)
+
+    # ---- celle di raffreddamento: Voronoi appena deformato (lati quasi dritti, incroci a T e a Y) ----
+    wx = (rumore_loc(X, Z, 3.0, 1409) - 0.5) * 0.8 + (rumore_loc(X, Z, 0.8, 1411) - 0.5) * 0.18
+    wz = (rumore_loc(X, Z, 3.0, 1412) - 0.5) * 0.8 + (rumore_loc(X, Z, 0.8, 1413) - 0.5) * 0.18
     Xw, Zw = X + wx, Z + wz
-    f1, f2, idv, cx, cz = voronoi(Xw, Zw, 4.3, 1401, jit=0.95)
-    e = (f2 - f1) * 0.5                                         # distanza approssimata dal bordo del lobo
-    g1, g2, idv2, _, _ = voronoi(Xw + 0.4 * wz, Zw - 0.4 * wx, 1.55, 1414, jit=0.95)
+    f1, f2, id1, cx1, cz1 = voronoi(Xw, Zw, 1.9, 1401, jit=0.95)
+    e1 = (f2 - f1) * 0.5                                            # metri dal bordo della lastra
+    g1, g2, _, _, _ = voronoi(Xw + 0.35 * wz, Zw - 0.35 * wx, 0.62, 1414, jit=0.95)
     e2 = (g2 - g1) * 0.5
-    piccole = ss(0.48, 0.62, rumore_loc(X, Z, 9, 1415)) * ss(0.12, 0.35, e)
-    ang = idv * 2 * math.pi
-    # ogni lobo è una lastra appena inclinata (ognuna a modo suo: prende la luce in modo diverso), col labbro
-    # rialzato sul bordo
-    inc = (0.045 - 0.025 * centro) * ((Xw - cx) * np.cos(ang) + (Zw - cz) * np.sin(ang))
-    Hq = inc + 0.1 * ss(0.0, 0.9, e) + (idv - 0.5) * 0.05 - 0.04 * piccole * np.exp(-e2 / 0.08)
-    # corde (pahoehoe) nella maggior parte dei lobi: archi che girano attorno al verso della colata
-    flu = ang * 0.35 + 0.6
-    dx, dz = np.cos(flu), np.sin(flu)
-    u = (Xw - cx) * dx + (Zw - cz) * dz
-    w_ = -(Xw - cx) * dz + (Zw - cz) * dx
-    passo = 0.36 + 0.16 * np.sin(idv * 31)
-    fase = (u + 0.12 * w_ * w_ + (rumore_loc(X, Z, 1.6, 1416) - 0.5) * 0.5) / passo
-    corda = (0.5 + 0.5 * np.cos(fase * 2 * math.pi)) ** 2
-    ha_corde = ss(0.12, 0.3, np.sin(idv * 77) * 0.5 + 0.5)
-    Hq = Hq + corda * 0.05 * ha_corde * ss(0.1, 0.6, e) * (1 - 0.4 * centro)
-    # gobbe larghe e grana
-    Hq = Hq + (rumore_loc(X, Z, 5, 1402) - 0.5) * 0.22 + (rumore_loc(X, Z, 0.9, 1403) - 0.5) * 0.05
-    Hq = Hq + ca_quota(X, Z) * 0.6
-    gz, gx = np.gradient(Hq, (z1 - z0) / (H - 1), px)
-    n = np.stack([-gx, np.ones_like(Hq), -gz], -1)
-    n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    # albedo: basalto scuro, caldo (bruno-viola), lastre un poco diverse, chiazze ossidate (ruggine) e vetrose
-    alb = mix(tinta(X, colore('#2c2329')), tinta(X, colore('#3a2e34')), idv)
-    alb = mix(alb, tinta(X, colore('#5c3226')), ss(0.6, 0.78, rumore_loc(X, Z, 6, 1404)) * 0.45)
-    alb = mix(alb, tinta(X, colore('#1c171f')), ss(0.55, 0.75, rumore_loc(X, Z, 2.2, 1417)) * 0.5)
-    lucido = ss(0.45, 0.72, rumore_loc(X, Z, 2.5, 1405)) * (0.35 + 0.65 * ha_corde)
-    # zolfo attorno alle fumarole
+    # alcune lastre sono spaccate in pezzi; a chiazze le celle sono tutte fitte; altrove qualche crepa che muore dentro
+    fitte = ss(0.56, 0.68, rumore_loc(X, Z, 5.0, 1439)) * (1 - 0.6 * piedi)
+    rotta = np.maximum((per_lastra(id1, 7.31) > 0.62).astype(F), fitte)
+    pezzi = np.maximum(rotta, ss(0.5, 0.58, rumore_loc(X, Z, 0.9, 1415)) * 0.85) * ss(0.03, 0.14, e1)
+    w1 = (0.028 + 0.034 * rumore_loc(X, Z, 1.4, 1416)) * (1 + 0.8 * lago) * (1 - 0.3 * piedi)
+    a1 = sfuma(e1)
+    k1 = 1 - ss(w1 - a1, w1 + a1, e1)
+    w2 = (0.01 + 0.009 * rumore_loc(X, Z, 1.1, 1417)) * (1 + 0.6 * fitte)
+    a2 = sfuma(e2)
+    k2 = (1 - ss(w2 - a2, w2 + a2, e2)) * pezzi
+    # quota: lastre bombate col labbro appena rialzato prima della crepa, ognuna inclinata e alta a modo suo
+    ang = id1 * 2 * math.pi
+    incl = (Xw - cx1) * np.cos(ang) + (Zw - cz1) * np.sin(ang)
+    Hq = 0.05 * ss(0.0, 0.3, e1) + 0.02 * incl + (per_lastra(id1, 3.71) - 0.5) * 0.03
+    Hq = Hq + 0.012 * ss(0.02, 0.07, e1) * ss(0.2, 0.07, e1)
+    Hq = Hq - 0.07 * k1 - 0.03 * k2 - 0.015 * ss(0.08, 0.0, e2) * pezzi
+    Hq = Hq + (rumore_loc(X, Z, 5, 1402) - 0.5) * 0.2 + (rumore_loc(X, Z, 1.2, 1403) - 0.5) * 0.03
+    rug = rumore(H, W, 3.0, 1450, 3) - 0.5                         # ruvido (nei pixel: fine dove la texture è fitta)
+    Hq = Hq + rug * 0.012 * (1 - 0.5 * piedi)
+
+    # ---- lava a corda: alcuni lobi della vecchia colata, con le pieghe ad arco girate verso il lago ----
+    l1, l2, lid, lcx, lcz = voronoi(X + wx * 2.5, Z + wz * 2.5, 4.6, 1419, jit=0.9)
+    lobo = ss(0.6, 0.64, rumore_loc(lcx, lcz, 10.0, 1418)) * (1 - ss(0.2, 0.6, piedi))
+    el = (l2 - l1) * 0.5                                            # metri dal bordo del lobo
+    flu = -0.5 * math.pi + (lid - 0.5) * 1.8
+    du, dv = np.cos(flu), np.sin(flu)
+    u_ = (X - lcx) * du + (Z - lcz) * dv
+    v_ = -(X - lcx) * dv + (Z - lcz) * du
+    passo = 0.3 + 0.1 * per_lastra(lid, 5.3)
+    fase = (u_ + (0.16 + 0.1 * per_lastra(lid, 9.1)) * v_ * v_ + (rumore_loc(X, Z, 1.0, 1420) - 0.5) * 0.35) / passo
+    corda = np.sin(math.pi * np.mod(fase, 1.0)) ** 0.7
+    corda = corda * (0.85 + 0.15 * (0.5 + 0.5 * np.sin(2 * math.pi * (v_ / 0.11 + fase * 1.3))))   # attorcigliate
+    corde = lobo * ss(0.05, 0.35, el) * ss(2.0, 4.0, passo / pm)  # dove i pixel non bastano, spariscono
+    Hq = mix(Hq, Hq * 0.3 + 0.05 * corda, corde)
+    Hq = Hq - 0.03 * ss(0.06, 0.0, el) * lobo                       # il lobo finisce con un solco
+    k1v = k1 * (1 - 0.8 * corde)
+    k2v = k2 * (1 - corde)
+
+    # ---- cenere: chiazze grigio chiaro dai bordi netti e frastagliati, un velo sottile attorno ----
+    cz_ = rumore_loc(X, Z, 3.6, 1421) * 0.68 + rumore_loc(X, Z, 0.9, 1422) * 0.22 + rumore(H, W, 4, 1453, 2) * 0.1
+    zona_c = (1 - 0.9 * piedi) * (1 - 0.75 * lago) * (1 - 0.7 * lobo)
+    cenere = ss(0.585, 0.605, cz_) * zona_c
+    velo = ss(0.53, 0.6, cz_) * zona_c * 0.45
+    Hq = mix(Hq, sfoca(Hq, 2.0), cenere * 0.75)
+    k1v = k1v * (1 - 0.7 * cenere)
+    k2v = k2v * (1 - 0.9 * cenere)
+    cr_cen = ss(0.5, 0.6, cz_) * zona_c                              # attorno alla cenere le crepe ne sono piene
+
+    # ---- brace: solo in alcune crepe grandi, accesa verso il lago e ai lati in fondo, spenta verso la camera ----
+    brace_on = ss(0.4, 0.58, rumore_loc(X, Z, 2.4, 1424))
+    vivo = np.maximum(ss(9.0, 0.5, dal_bordo) ** 1.3, 0.5 * lati * ss(1.0, -8.0, Z)) * ss(2.5, -1.0, Z)
+    brace = np.clip(k1 * brace_on * vivo * (1 - cenere) * (1 - 0.9 * piedi), 0, 1).astype(F)
+
+    # ---- sassi e scorie a facce (timbri nel mondo: righe e colonne non uniformi non contano) ----
+    Hs = np.zeros_like(Hq)
+    ms = np.zeros_like(Hq)
+    cs_ = np.zeros(X.shape + (3,), F)                                # colore premoltiplicato
+    omb = np.zeros_like(Hq)
+    pori = rumore(H, W, 2.2, 1431, 2)
+    rng = np.random.default_rng(1430)
+    n = 7000
+    sx = rng.uniform(-34, 34, n).astype(F)
+    sz = rng.uniform(-21, 12, n).astype(F)
+    sdb = sz - ca_bordo_z(sx)
+    spi = ss(11.5, 7.5, np.abs(sx)) * ss(-3.2, -1.4, sz) * ss(2.4, 1.1, sz)
+    sdav = ss(1.5, 4.5, sz)
+    mucchi = ss(0.35, 0.7, rumore_loc(sx, sz, 2.5, 1462))           # i sassi stanno a gruppi
+    dens = (0.08 + 0.55 * np.maximum(np.maximum(ss(4.0, 0.0, sdb), ss(11, 20, np.abs(sx))), sdav))
+    dens = dens * (0.25 + 1.5 * mucchi) * (1 - 0.75 * spi) * (sdb > 0.25)
+    tieni = rng.random(n) < dens
+    par = rng.random((n, 6))
+    for k in np.nonzero(tieni)[0]:
+        x_, z_ = float(sx[k]), float(sz[k])
+        u, asp, rot, tipo, luce_, nfac = par[k]
+        r = (0.035 + 0.1 * u ** 1.6 + 0.18 * u ** 6) * (1 - 0.5 * float(spi[k]))
+        asp = 0.65 + 0.35 * asp
+        rot *= math.pi
+        rs, cs = _finestra(xs, zs, x_, z_, r * 1.5)
+        if rs.stop <= rs.start or cs.stop <= cs.start:
+            continue
+        dx = X[rs, cs] - x_
+        dz = Z[rs, cs] - z_
+        c_, s_ = math.cos(rot), math.sin(rot)
+        uu = (dx * c_ + dz * s_) / (r * asp)
+        vv = (-dx * s_ + dz * c_) / r
+        # sasso a facce: il minimo di qualche piano inclinato e un tetto piatto (spigoli netti, niente pagnotte)
+        rf = np.random.default_rng(14630 + int(k))
+        nf = 5 + int(nfac * 3)
+        hh = np.full(uu.shape, 0.42 + 0.06 * rf.random(), F)
+        for i in range(nf):
+            ph = (i + (rf.random() - 0.5) * 0.55) / nf * 2 * math.pi
+            sl = 0.85 + 0.4 * rf.random()
+            hh = np.minimum(hh, 0.62 - sl * 0.62 * (uu * math.cos(ph) + vv * math.sin(ph)))
+        aa = pm[rs, cs] / (r * asp) * 0.75
+        m = ss(-aa, aa, hh)
+        Hs[rs, cs] = np.maximum(Hs[rs, cs], r * 0.8 * np.clip(hh, 0, None))
+        if tipo < 0.38:                                              # scoria rosso-bruna, porosa
+            col = tinta(m, colore('#5f3528') * (0.8 + 0.4 * luce_)) * (1 - 0.5 * ss(0.58, 0.66, pori[rs, cs]))[..., None]
+        elif tipo < 0.84:                                            # basalto scuro
+            col = tinta(m, colore('#3b3334') * (0.8 + 0.45 * luce_))
+        else:                                                        # sasso coperto di cenere
+            col = tinta(m, colore('#6e6866') * (0.85 + 0.3 * luce_))
+        cs_[rs, cs] = cs_[rs, cs] * (1 - m)[..., None] + col * m[..., None]
+        ms[rs, cs] = ms[rs, cs] + m * (1 - ms[rs, cs])
+        uo = np.hypot(dx - 0.4 * r, dz + 0.3 * r) / (r * 1.3)       # ombra dietro a destra (luce davanti a sinistra)
+        omb[rs, cs] = np.maximum(omb[rs, cs], ss(1.3, 0.55, uo) * (1 - m))
+    # schegge di ossidiana: poligoni neri e lucidi, un lato acceso (arancio dal lago dietro, viola dal cielo)
+    no = 900
+    ox = rng.uniform(-32, 32, no).astype(F)
+    oz = rng.uniform(-20, 11, no).astype(F)
+    odb = oz - ca_bordo_z(ox)
+    opi = ss(11.5, 7.5, np.abs(ox)) * ss(-3.2, -1.4, oz) * ss(2.4, 1.1, oz)
+    vicino_cr = np.zeros(no, F)
+    for cx_, cz_c in CA_CRISTALLI:
+        vicino_cr = np.maximum(vicino_cr, ss(3.5, 1.0, np.hypot(ox - cx_, oz - cz_c)))
+    od = (0.06 + 0.25 * ss(4, 0, odb) + 0.12 * ss(1.5, 4.5, oz) + 0.9 * vicino_cr) * (1 - 0.9 * opi) * (odb > 0.3)
+    tieni = rng.random(no) < od
+    par = rng.random((no, 6))
+    for k in np.nonzero(tieni)[0]:
+        x_, z_ = float(ox[k]), float(oz[k])
+        r = 0.05 + 0.15 * par[k, 0] ** 1.5
+        nv = 3 + int(par[k, 1] * 3)
+        a0 = par[k, 2] * 2 * math.pi
+        angs = (np.arange(nv) + (rng.random(nv) - 0.5) * 0.6) / nv * 2 * math.pi
+        rad = r * (0.7 + 0.3 * rng.random(nv))
+        al = 1.0 + 0.7 * par[k, 3]                                   # schegge allungate
+        ca, sa = math.cos(a0), math.sin(a0)
+        lx, lz = np.cos(angs) * rad * al, np.sin(angs) * rad
+        vx, vz = lx * ca - lz * sa, lx * sa + lz * ca
+        rs, cs = _finestra(xs, zs, x_, z_, r * al * 1.3)
+        if rs.stop <= rs.start or cs.stop <= cs.start:
+            continue
+        dx = X[rs, cs] - x_
+        dz = Z[rs, cs] - z_
+        d = np.full(dx.shape, 1e9, F)
+        for i in range(nv):
+            j = (i + 1) % nv
+            ex, ez = vx[j] - vx[i], vz[j] - vz[i]
+            ln = math.hypot(ex, ez) + 1e-9
+            d = np.minimum(d, ((dx - vx[i]) * -ez + (dz - vz[i]) * ex) / ln)   # positivo dentro (giro antiorario)
+        sm = pm[rs, cs] * 0.6
+        m = ss(-sm, sm, d)
+        gdir = par[k, 4] * 2 * math.pi
+        g = ss(-0.2, 0.9, (dx * math.cos(gdir) + dz * math.sin(gdir)) / r)
+        lampo = colore('#ffa060') if math.sin(gdir) < -0.2 else colore('#b8a8f0')
+        col = tinta(m, colore('#0d0b12')) + lampo * (g * 0.8 * (0.6 + 0.4 * par[k, 5]))[..., None]
+        col = col + colore('#fff0e0') * (ss(0.6, 0.05, np.abs(d - 0.004) / sm) * g * 0.55)[..., None]   # filo sul bordo
+        cs_[rs, cs] = cs_[rs, cs] * (1 - m)[..., None] + col * m[..., None]
+        ms[rs, cs] = ms[rs, cs] + m * (1 - ms[rs, cs])
+        Hs[rs, cs] = np.maximum(Hs[rs, cs], 0.012 * m)
+        uo = np.hypot(dx - 0.3 * r, dz + 0.25 * r) / (r * 1.4)
+        omb[rs, cs] = np.maximum(omb[rs, cs], ss(1.3, 0.6, uo) * (1 - m) * 0.8)
+    Hq = Hq + Hs
+
+    # ---- colore: zone nette lastra per lastra (ognuna prende il tono della sua zona) più macchie e granelli ----
+    zA = rumore_loc(cx1, cz1, 7.0, 1404) * 0.6 + rumore_loc(X, Z, 6.5, 1407) * 0.4
+    zB = rumore_loc(cx1, cz1, 4.2, 1405)
+    zC = rumore_loc(cx1, cz1, 5.5, 1406)
+    alb = mix(tinta(X, colore('#2d2535')), tinta(X, colore('#4e3b31')), ss(0.32, 0.68, zA))
+    alb = mix(alb, tinta(X, colore('#4a474f')), ss(0.56, 0.74, zB) * 0.75)
+    alb = mix(alb, tinta(X, colore('#5c3528')), np.clip(ss(0.62, 0.8, zC) * 0.65 + lago * 0.3, 0, 0.8))
+    alb = alb * (1 + (per_lastra(id1, 5.17) - 0.5) * (0.36 - 0.2 * piedi))[..., None]
+    alb = alb * (1 + (rumore_loc(X, Z, 0.7, 1452) - 0.5) * 0.3)[..., None]       # macchie dentro la lastra
+    sp = rumore(H, W, 1.6, 1460, 1)
+    alb = alb * (1 + 0.18 * ss(0.68, 0.8, sp) - 0.16 * ss(0.32, 0.2, sp))[..., None]   # granelli chiari e scuri
     zolfo = np.zeros_like(X)
     for fx, fz in CA_FUMAROLE:
         dd = np.hypot(X - fx, Z - fz)
         zolfo = np.maximum(zolfo, ss(3.2, 0.6, dd + (rumore_loc(X, Z, 0.8, 1406) - 0.5) * 1.8))
     alb = mix(alb, tinta(X, colore('#8a7838')), zolfo * 0.65)
     alb = mix(alb, tinta(X, colore('#c8b050')), ss(0.6, 0.95, zolfo) * 0.45)
-    # luce: cielo viola dall'alto, lago arancio radente da dietro (forte vicino al bordo)
-    Lc = np.array([0.15, 0.95, 0.25], F)
-    Lc /= np.linalg.norm(Lc)
-    Ll = np.array([0.0, 0.32, -1.0], F)
-    Ll /= np.linalg.norm(Ll)
-    nc = np.sum(n * Lc, -1)
-    nl = np.sum(n * Ll, -1)
-    k_lago = 0.2 + 0.8 * np.exp(-np.maximum(dal_bordo, 0) / 7.0)
-    luce_c = colore('#948cba') * (0.5 + 0.5 * ss(0.8, 1.0, nc))[..., None]
-    luce_l = colore('#ff7a38') * (np.clip(nl * 2.2 + 0.3, 0, 1.6) * k_lago)[..., None]
-    c = alb * (luce_c * 1.05 + luce_l * 0.9)
-    # lucido: i dorsi delle corde e le chiazze vetrose prendono il cielo viola (e il lago verso il bordo)
-    c = mix(c, c * colore('#d8d0ff') * 2.3, lucido * ss(0.9, 1.0, nc) * 0.55)
-    c = c + colore('#241e3a') * (lucido * ss(0.96, 1.0, nc) * 0.5)[..., None]
-    c = mix(c, c * colore('#ffb07a') * 1.9, lucido * ss(0.1, 0.5, nl) * k_lago * 0.55)
-    # filo arancio sul bordo verso il lago (controluce)
-    c = mix(c, colore('#ff8a3a'), ss(0.9, 0.0, dal_bordo) * 0.55)
-    c = mix(c, colore('#ffc070'), ss(0.25, 0.0, dal_bordo) * 0.45)
-    # al centro della zona di lotta più calma: meno contrasto
-    media = sfoca(c, 6)
-    c = mix(c, media, centro * 0.4)
-    # crepe: bordi dei lobi (sottili, a tratti), lastre piccole a chiazze; più aperte verso il lago e ai lati
-    larg = 0.03 + 0.05 * ss(6, 0, dal_bordo) + 0.025 * ss(10, 18, ax)
-    crepa = ss(larg, larg * 0.3, e)
-    rnd_c = ss(0.28, 0.6, rumore_loc(X, Z, 5, 1407))
-    crepa = crepa * (0.3 + 0.7 * rnd_c)
-    crepa = np.maximum(crepa, ss(larg * 0.7, larg * 0.2, e2) * piccole * 0.8 * rnd_c)
-    fess = np.zeros_like(X)
-    for k, (zz0, amp) in enumerate([(1.6, 0.6), (3.4, 0.8), (5.5, 1.0)]):
-        zc = zb + zz0 + amp * np.sin(X * (0.37 + 0.11 * k) + k * 1.7) + 0.3 * np.sin(X * 1.7 + k) + wz * 0.3
-        on = ss(0.35, 0.55, rumore_xy(X, Z, 9, 1410 + k))
-        fess = np.maximum(fess, ss(0.07, 0.015, np.abs(Z - zc)) * on)
-    crepa = np.maximum(crepa, fess * 0.9)
-    vivo = 0.2 + 0.8 * np.maximum(ss(7, 0.5, dal_bordo), ss(11, 18, ax))
-    crepa = crepa * vivo * (1 - 0.8 * centro)
-    crepa = np.clip(crepa, 0, 1)
-    # i bordi dei lobi scendono nelle crepe: ombra sottile scura (anche dove la crepa è spenta); appena dentro,
-    # il labbro rialzato prende un filo di cielo
-    c = c * (1 - 0.5 * ss(0.07, 0.0, e) * (1 - 0.4 * centro))[..., None]
-    labbro = ss(0.03, 0.08, e) * ss(0.24, 0.1, e) * (1 - 0.5 * centro)
-    c = mix(c, c * colore('#c8c0f0') * 1.6, labbro * 0.3)
-    # alone caldo dipinto attorno alle crepe (statico; lo shader aggiunge il respiro)
-    alone = sfoca(crepa, 3.0)
-    c = mix(c, c * colore('#ff9a6a') * 1.8 + colore('#2a0804'), np.clip(alone * 1.4, 0, 1) * 0.6)
-    c = c * grana(H, W, 1408, 0.035)[..., None]
-    return np.clip(c, 0, 1), crepa
+    alb = mix(alb, tinta(X, colore('#2a2432')), corde * 0.75)                       # corde: basalto fresco, vetroso
+    alb = alb * (1 + (corda - 0.5) * 0.3 * corde)[..., None]
+    gc = rumore(H, W, 2.0, 1454, 2)
+    cen_col = tinta(X, colore('#88837f')) * (0.82 + 0.36 * gc)[..., None]
+    alb = mix(alb, cen_col, np.clip(cenere * 0.92 + velo, 0, 1))
+    alb = alb * (1 - ms)[..., None] + cs_
+
+    # ---- luce: cielo viola dall'alto, chiave calda davanti a sinistra (come i lottatori), lago arancio da dietro ----
+    gz, gx = np.gradient(Hq, zs, xs)
+    nrm = np.stack([-gx, np.ones_like(Hq), -gz], -1)
+    nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+
+    def versore(v):
+        v = np.array(v, F)
+        return v / np.linalg.norm(v)
+    nc = np.clip(np.sum(nrm * versore([0.1, 1.0, -0.2]), -1), 0, 1)
+    nk = np.clip(np.sum(nrm * versore([-0.45, 0.62, 0.64]), -1), 0, 1)
+    nl = np.sum(nrm * versore([0.0, 0.3, -1.0]), -1)
+    ao = np.clip(1 - (0.66 * k1v + 0.4 * k2v) * (1 - 0.25 * piedi) - 0.45 * omb, 0, 1)
+    k_lago = 0.12 + 0.88 * np.exp(-np.maximum(dal_bordo, 0) / 4.5)
+    luce = (colore('#9088ba') * (0.5 + 0.5 * nc)[..., None] + colore('#b08a78') * (nk * 0.6)[..., None]
+            + colore('#ff7a38') * (np.clip(nl * 2.0 + 0.25, 0, 1.6) * k_lago)[..., None])
+    c = alb * luce * ao[..., None]
+    # crepe attorno alla cenere: piene di cenere, fili grigi invece che neri
+    c = mix(c, tinta(X, colore('#625c5a')) * (0.7 + 0.3 * nc)[..., None], k1 * cr_cen * (1 - brace_on * ss(0.0, 0.3, vivo)) * 0.75)
+    # lucido: le corde e l'ossidiana riflettono il lago (le facce girate verso il fondo) e il cielo (quelle davanti)
+    verso_lago = ss(0.12, 0.45, -nrm[..., 2])
+    verso_cielo = ss(0.1, 0.4, nrm[..., 2])
+    c = c + (colore('#ff8a48') * (verso_lago * (0.25 + 0.75 * k_lago) * 0.45)[..., None]
+             + colore('#7a6aa8') * (verso_cielo * 0.22)[..., None]) * corde[..., None]
+    c = c + colore('#2a2440') * (cenere * 0.12)[..., None] * nc[..., None]
+    # il bordo verso il lago: acceso d'arancio da sotto
+    c = mix(c, colore('#ff8a3a'), ss(0.8, 0.0, dal_bordo) * 0.5)
+    c = mix(c, colore('#ffc070'), ss(0.22, 0.0, dal_bordo) * 0.4)
+    # alone caldo dipinto attorno alla brace (lo shader aggiunge il respiro)
+    alone = sfoca(brace, 2.5)
+    c = mix(c, c * colore('#ff9a6a') * 1.8 + colore('#2a0804'), np.clip(alone * 1.3, 0, 1) * 0.55)
+    c = c * (1 + (rumore(H, W, 2, 1408, 2) - 0.5) * 0.06)[..., None]
+    return np.clip(c, 0, 1), brace
 
 
-def ca_crosta(N=512):
-    """tessera (3 m) della crosta: corde fini, bollicine, grana. Moltiplicatore lineare attorno a 0.5."""
-    Y, X = np.mgrid[0:N, 0:N].astype(F)
-    w = rumore(N, N, N / 3, 1421, 3, ripeti=True)
-    fase = Y / N * 2 * math.pi * 7 + np.sin(X / N * 2 * math.pi * 2 + w * 5) * 1.4 + w * 3.0
-    corda = np.sin(fase)
-    m = np.ones((N, N, 3), F)
-    m = m * (1 + 0.16 * corda[..., None] * ss(0.25, 0.65, rumore(N, N, N / 4, 1422, 3, ripeti=True))[..., None])
-    bolle = ss(0.86, 0.9, rumore(N, N, 3, 1423, 2, ripeti=True))
-    m = mix(m, m * 0.55, bolle * 0.6)
-    g = rumore(N, N, 2, 1424, 2, ripeti=True) - 0.5
-    m = m * (1 + g[..., None] * 0.12)
-    cr = creste(rumore(N, N, N / 5, 1425, 4, ripeti=True))
-    m = mix(m, m * 0.7, ss(0.93, 0.99, cr) * 0.5)
-    return np.clip(m * 0.5, 0, 1)
+def ca_crosta(N=1024):
+    """tessera (4 m) del basalto visto da vicino: crepe sottili di raffreddamento a tratti (celle di ~27 cm),
+    bollicine col labbro, granelli, grana. Moltiplicatore attorno a 0.5 (lo shader lo raddoppia); in media 0.5 e
+    senza disegni larghi: ripetuta ogni 4 m non fa righe né quadri."""
+    PM = 4.0 / N
+    e, idv = voronoi_periodico(N, 15, 1426, 0.95)
+    em = e * (4.0 / 15)                                              # metri dal bordo della cella
+    larg = 0.003 + 0.004 * rumore(N, N, N / 9, 1427, 3, ripeti=True)
+    on = ss(0.36, 0.56, rumore(N, N, N / 6, 1428, 3, ripeti=True))
+    crepa = (1 - ss(larg - PM * 0.8, larg + PM * 0.8, em)) * on
+    labbro = (1 - ss(larg + PM, larg + 4 * PM, em)) * (1 - crepa) * on
+    m = (1.0 - 0.42 * crepa + 0.08 * labbro) * (0.94 + 0.12 * idv)
+    b = ss(0.78, 0.84, rumore(N, N, 7, 1429, 2, ripeti=True))       # bollicine, col labbro chiaro dal lato lontano
+    m = m * (1 - 0.38 * b) + 0.1 * np.roll(b, 2, axis=0) * (1 - b)
+    gr = ss(0.8, 0.85, rumore(N, N, 4, 1432, 2, ripeti=True))       # granelli chiari con l'ombra dietro
+    m = m * (1 + 0.3 * gr) * (1 - 0.18 * np.roll(gr, 2, axis=0) * (1 - gr))
+    m = m * (1 + 0.1 * (rumore(N, N, 2, 1433, 2, ripeti=True) - 0.5))
+    m = m / m.mean() * 0.5
+    return np.clip(np.repeat(m[..., None], 3, -1), 0, 1).astype(F)
 
 
 def voronoi_periodico(N, celle, seme, jit=0.8):
@@ -616,15 +812,66 @@ def voronoi_periodico(N, celle, seme, jit=0.8):
     return (f2 - f1) * 0.5, idv
 
 
-def ca_lava(N=512):
-    """tessera del lago di lava (dati, senza perdita): R = distanza dal bordo delle placche grandi (8×8 per tessera,
-    0…0,5 cella → 0…1), G = numero della placca, B = distanza dal bordo delle crepe piccole (24×24)."""
-    e1, id1 = voronoi_periodico(N, 8, 1431, 0.85)
-    e2, _ = voronoi_periodico(N, 24, 1432, 0.9)
-    rgb = np.stack([np.clip(e1 / 0.5, 0, 1), id1, np.clip(e2 / 0.5, 0, 1)], -1)
-    im = Image.fromarray((rgb * 255 + 0.5).astype(np.uint8), 'RGB')
+def _celle_periodiche(N, punti, wx, wy):
+    """Voronoi periodico (N×N) dei punti (pixel), col dominio deformato da (wx, wy) (pixel): indice del punto più
+    vicino e distanza (pixel) dal bordo della cella, esatta (trasformata di distanza sui bordi, in 3×3 copie)."""
+    semi = np.ones((3 * N, 3 * N), np.uint8)
+    chi = np.zeros((3 * N, 3 * N), np.int32)
+    for k, (px_, py_) in enumerate(punti):
+        for oy in (0, N, 2 * N):
+            for ox in (0, N, 2 * N):
+                semi[int(py_) % N + oy, int(px_) % N + ox] = 0
+                chi[int(py_) % N + oy, int(px_) % N + ox] = k
+    _, lab = cv2.distanceTransformWithLabels(semi, cv2.DIST_L2, cv2.DIST_MASK_PRECISE, labelType=cv2.DIST_LABEL_PIXEL)
+    ys, xs_ = np.nonzero(semi == 0)
+    mappa = np.zeros(lab.max() + 1, np.int32)
+    mappa[lab[ys, xs_]] = chi[ys, xs_]
+    idx = mappa[lab][N:2 * N, N:2 * N]
+    # dominio deformato: bordi curvi e frastagliati
+    Y, X = np.mgrid[0:N, 0:N].astype(F)
+    idx = cv2.remap(idx.astype(F), (X + wx).astype(F), (Y + wy).astype(F), cv2.INTER_NEAREST, borderMode=cv2.BORDER_WRAP)
+    idx = idx.astype(np.int32)
+    bordo = (idx != np.roll(idx, 1, 0)) | (idx != np.roll(idx, 1, 1)) | (idx != np.roll(idx, -1, 0)) | (idx != np.roll(idx, -1, 1))
+    tre = np.tile((~bordo).astype(np.uint8), (3, 3))
+    d = cv2.distanceTransform(tre, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)[N:2 * N, N:2 * N]
+    return idx, d
+
+
+def ca_lava(N=1024):
+    """tessera (128 m) del lago di lava, dati senza perdita: R = distanza dal bordo della placca (0…8 m → 0…1),
+    G = numero della placca, B = distanza dal bordo delle crepe fini (celle di ~2,7 m; 0…1,33 m → 0…1),
+    A = crosta rotta (dove le placche sono piccole la lava è più calda e più aperta).
+    Placche di grandezze diverse (piccole a chiazze, grandi altrove), coi bordi curvi e frastagliati."""
+    T = 128.0
+    pm = T / N                                                       # metri per pixel
+    rng = np.random.default_rng(1431)
+    # semi su una griglia di 5 m, tenuti più o meno fitti a chiazze: placche da ~5 a ~16 m
+    g = 26
+    fitto = rumore(N, N, N / 2.5, 1434, 2, ripeti=True)
+    punti = []
+    for j in range(g):
+        for i in range(g):
+            px_, py_ = (i + 0.15 + 0.7 * rng.random()) * N / g, (j + 0.15 + 0.7 * rng.random()) * N / g
+            p = 0.12 + 0.85 * ss(0.42, 0.62, fitto[int(py_), int(px_)])
+            if rng.random() < p:
+                punti.append((px_, py_))
+    amp = 2.4 / pm
+    wx = (rumore(N, N, N / 6, 1435, 3, ripeti=True) - 0.5) * 2 * amp + (rumore(N, N, N / 30, 1436, 2, ripeti=True) - 0.5) * 0.5 / pm
+    wy = (rumore(N, N, N / 6, 1437, 3, ripeti=True) - 0.5) * 2 * amp + (rumore(N, N, N / 30, 1438, 2, ripeti=True) - 0.5) * 0.5 / pm
+    idx, d = _celle_periodiche(N, punti, wx, wy)
+    ids = rng.random(len(punti))
+    # crepe fini (celle di ~2,7 m), appena deformate
+    g2 = 48
+    punti2 = [((i + 0.1 + 0.8 * rng.random()) * N / g2, (j + 0.1 + 0.8 * rng.random()) * N / g2) for j in range(g2) for i in range(g2)]
+    _, d2 = _celle_periodiche(N, punti2, wx * 0.25, wy * 0.25)
+    rotta = ss(0.4, 0.66, cv2.remap(fitto, (np.mgrid[0:N, 0:N][1] + wx).astype(F), (np.mgrid[0:N, 0:N][0] + wy).astype(F),
+                                     cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP))
+    # (alfa mai a zero: così nessun decodificatore butta via l'RGB sotto)
+    rgb = np.stack([np.clip(d * pm / 8.0, 0, 1), ids[idx], np.clip(d2 * pm / 1.333, 0, 1), 0.02 + 0.98 * rotta], -1)
+    print(f'    placche: {len(punti)} per tessera')
+    im = Image.fromarray((rgb * 255 + 0.5).astype(np.uint8), 'RGBA')
     pth = os.path.join(QUI, 'caldera_lava.webp')
-    im.save(pth, 'WEBP', lossless=True, method=6)
+    im.save(pth, 'WEBP', lossless=True, method=6, exact=True)
     print(f'  caldera_lava.webp: {N}x{N} {os.path.getsize(pth) / 1024:.0f} KB')
 
 
@@ -684,13 +931,12 @@ def anteprima_caldera(dir_out, liv, cielo, fumi, nube, ter):
         a = cc[..., 3:4]
         return out * (1 - a) + cc[..., :3] * a
 
-    x0, x1, z0, z1 = CA_TERRAZZA
     trgb = ter[..., :3] * (1 - ter[..., 3:4] * 0.6) + colore('#ff7a2a') * ter[..., 3:4] * 0.9   # crepe a metà respiro
 
     def suolo_fn(x, z, t, d):
         zb = ca_bordo_z(x)
-        mx = ((x - x0) / (x1 - x0) * (trgb.shape[1] - 1)).astype(F)
-        mz = ((z - z0) / (z1 - z0) * (trgb.shape[0] - 1)).astype(F)
+        mx = ((ca_s_da_x(x) + 1) / 2 * trgb.shape[1] - 0.5).astype(F)           # righe e colonne non uniformi
+        mz = (ca_t_da_z(z) * trgb.shape[0] - 0.5).astype(F)
         base = cv2.remap(trgb.astype(F), mx, mz, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         lago = tinta(x, colore('#e0602a')) * (0.6 + 0.4 * rumore_xy(x, z, 6, 9)[..., None])
         return np.where((z < zb)[..., None], lago, base)
@@ -698,27 +944,38 @@ def anteprima_caldera(dir_out, liv, cielo, fumi, nube, ter):
     componi_anteprima('caldera', liv, cielo_fn, suolo_fn, dir_out)
 
 
-def genera_caldera(dir_ant=None):
+def genera_caldera(dir_ant=None, solo=()):
+    """tutte le texture della Caldera, o solo quelle nominate (cielo fumi nube vulcano lontane vicine terrazza crosta
+    lava fulmini); l'anteprima solo quando si rifà tutto."""
     print('caldera')
-    cielo = ca_cielo()
-    salva('caldera_cielo.webp', cielo, qualita=92)
-    fr, fa = cuci_x(*ca_fumi())
-    salva('caldera_fumi.webp', fr, fa, qualita=90)
-    nr, na = ca_nube()
-    salva('caldera_nube.webp', nr, na, qualita=90)
+    vuoi = lambda nome: not solo or nome in solo
+    if vuoi('cielo'):
+        cielo = ca_cielo()
+        salva('caldera_cielo.webp', cielo, qualita=92)
+    if vuoi('fumi'):
+        fr, fa = cuci_x(*ca_fumi())
+        salva('caldera_fumi.webp', fr, fa, qualita=90)
+    if vuoi('nube'):
+        nr, na = ca_nube()
+        salva('caldera_nube.webp', nr, na, qualita=90)
     liv = []
-    for nome, f in (('caldera_vulcano.webp', ca_vulcano), ('caldera_lontane.webp', ca_lontane), ('caldera_vicine.webp', ca_vicine)):
-        arco, c, a, _ = f()
-        salva(nome, c, a, qualita=92)
-        print(f'    R={arco.R} y {arco.y0}…{arco.y1}  {arco.W}x{arco.H}')
-        liv.append((arco, np.concatenate([c, a[..., None]], -1)))
-    tc, ta = ca_terrazza()
-    salva_dati('caldera_terrazza.webp', tc, ta, qualita=92)
-    salva('caldera_crosta.webp', ca_crosta(), qualita=90)
-    ca_lava()
-    fr_, fa_ = fulmini()
-    salva('fulmini.webp', fr_, fa_, qualita=92)
-    if dir_ant:
+    for nome, f in (('vulcano', ca_vulcano), ('lontane', ca_lontane), ('vicine', ca_vicine)):
+        if vuoi(nome):
+            arco, c, a, _ = f()
+            salva(f'caldera_{nome}.webp', c, a, qualita=92)
+            print(f'    R={arco.R} y {arco.y0}…{arco.y1}  {arco.W}x{arco.H}')
+            liv.append((arco, np.concatenate([c, a[..., None]], -1)))
+    if vuoi('terrazza'):
+        tc, ta = ca_terrazza()
+        salva_dati('caldera_terrazza.webp', tc, ta, qualita=92)
+    if vuoi('crosta'):
+        salva('caldera_crosta.webp', ca_crosta(), qualita=90)
+    if vuoi('lava'):
+        ca_lava()
+    if vuoi('fulmini'):
+        fr_, fa_ = fulmini()
+        salva('fulmini.webp', fr_, fa_, qualita=92)
+    if dir_ant and not solo:
         anteprima_caldera(dir_ant, liv, cielo, np.concatenate([fr, fa[..., None]], -1).astype(F),
                           np.concatenate([nr, na[..., None]], -1).astype(F), np.concatenate([tc, ta[..., None]], -1))
 
@@ -1257,7 +1514,8 @@ if __name__ == '__main__':
         dir_ant = args[i + 1]
         del args[i:i + 2]
     quali = args or ['tutte']
+    nomi = tuple(q for q in quali if q not in ('faro', 'tutte', 'caldera'))
     if 'caldera' in quali or 'tutte' in quali:
-        genera_caldera(dir_ant)
+        genera_caldera(dir_ant, nomi if 'faro' not in quali else ())
     if 'faro' in quali or 'tutte' in quali:
-        genera_faro(tuple(q for q in quali if q not in ('faro', 'tutte', 'caldera')))
+        genera_faro(nomi if 'caldera' not in quali else ())

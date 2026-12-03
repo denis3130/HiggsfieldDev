@@ -412,11 +412,20 @@ function geometriaColonna(h, r, rotta = 0, seme = 1, lati = 40) {
   // base: plinto e tori
   for (const [rr, y] of [[1.5, 0], [1.52, 0.16], [1.38, 0.2], [1.36, 0.27], [1.22, 0.35], [1.1, 0.42], [1.0, 0.5], [0.98, fusto0]]) prof.push([r * rr, y]);
   const nF = 10;
-  for (let k = 1; k <= nF; k++) {
-    const y = fusto0 + ((fusto1 - fusto0) * k) / nF;
+  const rFusto = (y) => { const t = (y - fusto0) / (fusto1 - fusto0); return r * (0.98 - 0.12 * t + 0.05 * Math.sin(t * PI)); };
+  const fusto = [];
+  for (let k = 1; k <= nF; k++) fusto.push([rFusto(fusto0 + ((fusto1 - fusto0) * k) / nF), fusto0 + ((fusto1 - fusto0) * k) / nF]);
+  // le colonne grandi (lati ≥ 60) hanno i giunti tra i rocchi: un solco sottile ogni sesto del fusto
+  if (lati >= 60) {
+    for (let j = 1; j < 6; j++) {
+      const y = fusto0 + ((fusto1 - fusto0) * j) / 6 + (rnd() - 0.5) * 0.12;
+      fusto.push([rFusto(y - 0.03), y - 0.03], [rFusto(y) * 0.955, y], [rFusto(y + 0.03), y + 0.03]);
+    }
+    fusto.sort((a, b) => a[1] - b[1]);
+  }
+  for (const [rr, y] of fusto) {
     if (y > hh) break;
-    const t = (y - fusto0) / (fusto1 - fusto0);
-    prof.push([r * (0.98 - 0.12 * t + 0.05 * Math.sin(t * PI)), y]);
+    prof.push([rr, y]);
   }
   if (!rotta) {
     for (const [rr, y] of [[0.9, fusto1 + 0.08], [0.98, fusto1 + 0.16], [0.88, fusto1 + 0.24], [1.05, fusto1 + 0.4], [1.32, fusto1 + 0.6], [1.45, fusto1 + 0.68], [1.45, h]]) prof.push([r * rr, y]);
@@ -933,37 +942,46 @@ function creaStormo(R, rnd, n, colore, o) {
 // =============================================================================================
 // ARENA 1 — «Il Cielo Spezzato»
 // Tramonto dorato sopra un mare di nuvole: si combatte in cima a un'isola volante di lastre di marmo bianco con gli
-// intarsi d'oro consumati. Il cielo è rotto come un vetro: dalle crepe si vede un altro cielo (notte stellata con
-// l'aurora) che pulsa di luce; frammenti di cielo volano e girano piano. Altre isole dondolano a distanze diverse.
+// intarsi d'oro consumati. Il cielo si è squarciato, lontano: dalle fessure si vede un altro cielo (notte stellata con
+// l'aurora) che pulsa di luce; pezzi di cielo volano e girano piano. Altre isole dondolano a distanze diverse.
 // =============================================================================================
 const CI = {
   sole: [-6, 3.5],                          // yaw, elevazione (come in pittura.py)
-  crepe: { yaw: [-100, 100], el: [-4, 76], px: [2048, 768] },
-  epicentri: [[-16, 11.5, 1.0], [14, 10, 0.72], [-41, 14, 0.55], [48, 12.5, 0.55], [-74, 9, 0.4], [82, 15, 0.35]],
+  // la mappa dello squarcio (come in pittura.py): yaw ed elevazione coperti, pixel, gradi codificati nel rosso
+  crepe: { yaw: [-80, 80], el: [-2, 46], px: [2048, 640], range: 1.6 },
+  // le due lastre di cielo spostate (1 e 2 nel blu della mappa): spostamento in yaw ed elevazione (gradi), luce in più
+  lastre: [[-1.9, 1.3, 0.07], [1.5, -1.0, -0.06]],
+  // dove lo squarcio si apre di più (i pezzi che mancano): yaw, elevazione, raggio. Le schegge grandi stanno lì vicino.
+  finestre: [[-19.5, 14.2, 2.6], [9.0, 10.4, 2.0]],
   torri: { r: 380, y0: -70, y1: 175 },
   mare: -16,                                // quota del mare di nuvole
   bordo: -7,
 };
 
 // Contorno dell'isola su cui si combatte (vista dall'alto, x e z), dal fondo a destra al fondo a sinistra: il bordo
-// dietro i lottatori sta a z ≈ -7, ai lati due promontori più profondi che reggono l'arco e il colonnato.
+// dietro i lottatori sta a z ≈ -7 (con due morsi dove il cordolo è rotto), ai lati due promontori più profondi che
+// reggono l'arco e il colonnato.
 const CI_CONTORNO = [
-  [36, -15.5], [30, -16.2], [24, -16.8], [19, -16.2], [15.5, -14.8], [12.6, -14.0], [10.6, -12.6], [9.6, -10.2], [8.7, -8.4], [7.6, -7.55],
-  [6.2, -7.25], [5.3, -7.7], [4.4, -7.45], [3.1, -7.1], [2.0, -6.95], [0.6, -7.2], [-0.8, -7.05], [-1.7, -7.5], [-2.6, -7.3], [-3.9, -7.1],
-  [-5.2, -7.25], [-6.4, -7.0], [-7.6, -7.5], [-8.8, -8.6], [-9.8, -10.6], [-11.0, -12.9], [-13.6, -14.5], [-17.0, -15.6], [-22.0, -16.6],
-  [-28, -16.4], [-36, -15.2],
+  [36, -15.5], [30, -16.2], [24, -16.8], [19, -16.2], [15.5, -14.8], [12.6, -14.0], [10.6, -12.6], [9.6, -10.2], [8.7, -8.4], [7.7, -7.55],
+  [6.5, -7.3], [6.0, -7.32], [5.7, -7.8], [5.35, -7.95], [5.0, -7.62], [4.75, -7.3], [3.0, -7.18], [1.0, -7.12], [-1.0, -7.12], [-3.0, -7.16],
+  [-3.65, -7.2], [-3.95, -7.6], [-4.35, -7.78], [-4.75, -7.55], [-4.95, -7.24], [-6.4, -7.28], [-7.6, -7.6], [-8.8, -8.6], [-9.8, -10.6],
+  [-11.0, -12.9], [-13.6, -14.5], [-17.0, -15.6], [-22.0, -16.6], [-28, -16.4], [-36, -15.2],
 ];
+// il cordolo di marmo col filo d'oro lungo il bordo in fondo: tre pezzi (indici del contorno, da destra a sinistra);
+// tra un pezzo e l'altro è rotto e manca un morso del pavimento
+const CI_CORDOLO = [[7, 11], [15, 20], [24, 28]];
 
 // Livelli dipinti su cilindri attorno all'arena (asse x 0, z ZC), calcolati nello shader del cielo e in quello del
 // mare invece che come strisce trasparenti: il raggio dalla camera esce dal cilindro e lì si legge la texture.
 // Le torri usano la u dell'arco del kit (∫ 1/(1+(θ/50)⁴), in forma chiusa); le fasce di cuscini una u lineare che
 // scorre. Il colore si mescola in sRGB, come farebbe la fusione della scheda video.
 const CI_FASCE = [
-  // texture, raggio, y0, y1, periodo (gradi), giri in 1200 s, spostamento u
-  ['tMare2', 300, -21, -1, 55, 3, 0.0],
-  ['tMare2', 170, -18.5, -3.5, 43, 4, 0.47],
-  ['tMare1', 95, -17.5, -5.5, 70, 5, 0.0],
-  ['tMare1', 55, -17.5, -9, 71, 6, 0.31],
+  // texture, raggio, y0, y1, periodo (gradi), giri in 1200 s, spostamento u, foschia. Masse di misure diverse con
+  // qualche varco da cui sale la luce; le file lontane hanno bolle più piccole e sono più velate.
+  ['tMare3', 300, -21, -1.5, 64, 2, 0.0, 0.45],
+  ['tMare2', 170, -18.5, -3.5, 80, 3, 0.47, 0.22],
+  ['tMare1', 95, -17.5, -5.0, 88, 4, 0.0, 0.06],
+  ['tMare1', 55, -17.5, -9, 90, 5, 0.55, 0.0],
 ];
 const GLSL_CILINDRI = /* glsl */`
   vec3 suCilindro(vec3 ro, vec3 rd, float r) {
@@ -988,8 +1006,8 @@ const GLSL_CILINDRI = /* glsl */`
     float u = 0.5 + intQ(h.x / 50.0) / (2.0 * intQ(${(TH_MAX / 50).toFixed(4)}));
     return texture2D(tT, vec2(u, v));
   }
-  // una fascia di cuscini di nuvola che scorre: f = (raggio, y0, y1, periodo), g = (giri, spostamento u)
-  vec4 fasciaCuscini(sampler2D tM, vec3 ro, vec3 rd, vec4 f, vec2 g, float tempo, float scia, out float dist) {
+  // una fila di nuvole che scorre: f = (raggio, y0, y1, periodo), g = (giri, spostamento u, foschia verso orizz)
+  vec4 fasciaCuscini(sampler2D tM, vec3 ro, vec3 rd, vec4 f, vec3 g, float tempo, float scia, vec3 orizz, out float dist) {
     vec3 h = suCilindro(ro, rd, f.x);
     dist = h.z;
     float v0 = (h.y - f.y) / (f.z - f.y);
@@ -1000,6 +1018,7 @@ const GLSL_CILINDRI = /* glsl */`
     vec4 t = texture2D(tM, uv);
     t.a *= smoothstep(${CI.mare.toFixed(1)}, ${(CI.mare + 2.5).toFixed(1)}, h.y);                    // il piede sfuma nel mare
     t.rgb += vec3(0.35, 0.22, 0.08) * scia * smoothstep(0.4, 1.0, v0);      // il sole dietro: le cime si accendono
+    t.rgb = mix(t.rgb, orizz, g.z);
     return t;
   }`;
 
@@ -1032,6 +1051,7 @@ function costruisciCielo(R) {
   const tTorri = L.tex('cielo_torri.webp');
   const tMare1 = L.tex('cielo_mare1.webp', { ripetiX: true });
   const tMare2 = L.tex('cielo_mare2.webp', { ripetiX: true });
+  const tMare3 = L.tex('cielo_mare3.webp', { ripetiX: true });
   const tCiuffi = L.tex('comune_ciuffi.webp', { lineare: true });
   const tRumore = texturaRumore();
 
@@ -1042,7 +1062,7 @@ function costruisciCielo(R) {
       uniforms: {
         tCielo: { value: tCielo }, tNuvole: { value: tNuvole }, tCrepe: { value: tCrepe }, tRumore: { value: tRumore },
         tTorri: { value: tTorri }, uTempo: tempo, uPronto: pronto,
-        uEpi: { value: CI.epicentri.map(([y, e, f]) => new THREE.Vector3(y, e, f)) },
+        uLastre: { value: CI.lastre.map(([a, b, c]) => new THREE.Vector3(a, b, c)) },
       },
       vertexShader: /* glsl */`
         varying vec3 vDir;
@@ -1054,7 +1074,7 @@ function costruisciCielo(R) {
       fragmentShader: /* glsl */`
         uniform sampler2D tCielo, tNuvole, tCrepe, tTorri;
         uniform float uTempo, uPronto;
-        uniform vec3 uEpi[6];
+        uniform vec3 uLastre[2];
         varying vec3 vDir;
         ${GLSL_TEMPO}
         ${GLSL_FBM_T}
@@ -1062,14 +1082,15 @@ function costruisciCielo(R) {
         ${GLSL_CILINDRI}
         float h12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
         const vec2 SOLE = vec2(${CI.sole[0].toFixed(1)}, ${CI.sole[1].toFixed(1)});
-        // l'altro cielo: notte indaco con l'aurora che ondeggia e le stelle che brillano
-        vec3 altroCielo(float yawD, float el) {
+        // l'altro cielo: notte indaco con l'aurora che ondeggia e pulsa (puls 0…1) e le stelle che brillano
+        vec3 altroCielo(float yawD, float el, float puls) {
           vec3 c = mix(vec3(0.03, 0.03, 0.13), vec3(0.2, 0.07, 0.36), smoothstep(-6.0, 40.0, el + 7.0 * sin(radians(yawD) * 3.0)));
           float cort = fbmT(vec2(yawD * 0.06 + uTempo * S(8.0), el * 0.02));
           float banda = exp(-pow((el - 12.0 - 16.0 * (cort - 0.5)) / 5.0, 2.0));
-          float raggi = fbmT2(vec2(yawD * 2.0 + uTempo * S(48.0), el * 0.05));
+          float raggi = fbmT2(vec2(yawD * 0.6 + uTempo * S(24.0), el * 0.04));
           vec3 aur = mix(vec3(0.2, 1.0, 0.72), vec3(0.78, 0.4, 1.0), smoothstep(0.35, 0.68, cort));
-          c += aur * banda * (0.12 + 0.45 * smoothstep(0.45, 0.85, raggi));
+          float tratti = 0.3 + 0.7 * smoothstep(0.4, 0.65, fbmT(vec2(yawD * 0.025 + uTempo * S(3.0), 1.7)));
+          c += aur * banda * tratti * (0.12 + 0.16 * smoothstep(0.35, 0.8, raggi)) * (0.35 + 1.0 * puls);
           vec2 g = vec2(yawD, el) / 0.42;
           vec2 cel = floor(g);
           float h = h12(cel);
@@ -1082,22 +1103,19 @@ function costruisciCielo(R) {
           vec3 d = normalize(vDir);
           float yawD = degrees(atan(d.x, -d.z));
           float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
-          // la mappa delle crepe
+          // la mappa dello squarcio: distanza dal bordo (gradi, meno dentro), distanza lungo, numero della lastra
           vec2 uvC = vec2((yawD - (${CI.crepe.yaw[0].toFixed(1)})) / ${(CI.crepe.yaw[1] - CI.crepe.yaw[0]).toFixed(1)}, (el - (${CI.crepe.el[0].toFixed(1)})) / ${(CI.crepe.el[1] - CI.crepe.el[0]).toFixed(1)});
           float inMappa = step(0.001, uvC.x) * step(uvC.x, 0.999) * step(0.001, uvC.y) * step(uvC.y, 0.999) * uPronto;
           vec3 cm = texture2D(tCrepe, uvC).rgb;
-          float sdf = mix(1.2, (cm.r - 0.5) * 2.4, inMappa);
+          float sdf = mix(${CI.crepe.range.toFixed(2)}, (cm.r - 0.5) * ${(2 * CI.crepe.range).toFixed(2)}, inMappa);
           float lungo = cm.g * 120.0;
           float fram = 0.0;
           if (inMappa > 0.5) fram = floor(texelFetch(tCrepe, ivec2(uvC * vec2(${CI.crepe.px[0]}.0, ${CI.crepe.px[1]}.0)), 0).b * 255.0 + 0.5);
-          // i frammenti chiusi dalle crepe sono un poco spostati (lo specchio rotto)
-          vec2 off = vec2(0.0);
-          float tintaF = 1.0;
-          if (fram > 0.5) {
-            off = (h21(fram) - 0.5) * vec2(2.6, 1.7);
-            tintaF = 0.93 + 0.14 * h11(fram + 3.1);
-          }
-          float ys = yawD + off.x, es = el + off.y;
+          // le lastre spostate: il dipinto, il sole e le nuvole alte dentro la lastra sono presi un po' più in là (i due
+          // lati della crepa non combaciano) e la lastra, inclinata, prende un'altra luce
+          vec3 lastra = vec3(0.0);
+          if (fram > 0.5) lastra = fram < 1.5 ? uLastre[0] : uLastre[1];
+          float ys = yawD + lastra.x, es = el + lastra.y;
           vec3 c = texture2D(tCielo, vec2(ys / 360.0 + 0.5, (es + 12.0) / 90.0)).rgb;
           // il sole basso: disco, alone e raggi che girano piano
           vec2 ds = vec2((ys - SOLE.x) * cos(radians(es)), es - SOLE.y);
@@ -1108,47 +1126,33 @@ function costruisciCielo(R) {
           c += vec3(1.0, 0.86, 0.6) * exp(-r / 4.0) * 0.25;
           float aaS = fwidth(r) + 1e-3;
           c = mix(c, vec3(1.0, 0.97, 0.88), smoothstep(1.55 + aaS, 1.55 - aaS, r));
-          // nuvole alte (passano davanti al dipinto e si spostano coi frammenti)
+          // nuvole alte (sono dipinte sul cielo: si spostano con le lastre)
           float vn = (es + 2.0) / 48.0;
           if (vn > 0.0 && vn < 1.0) {
             vec4 nv = texture2D(tNuvole, vec2(ys / 120.0 + uTempo * S(2.0), vn));
             c = mix(c, nv.rgb, nv.a);
           }
-          c *= tintaF;
           if (fram > 0.5) {
-            vec2 dd = normalize(h21(fram + 7.7) - 0.5);
-            c += vec3(1.0, 0.95, 0.9) * 0.06 * (0.5 + 0.5 * sin(dot(vec2(yawD, el), dd) * 0.35 + fram)) * (0.6 + 0.4 * sin(uTempo * W(90.0) + fram));
+            c *= 1.0 + lastra.z;
+            c += vec3(1.0, 0.82, 0.55) * 0.1 * exp(-max(sdf, 0.0) / 0.12);          // lo spigolo della lastra preso dalla luce
           }
-          // le crepe: nelle fessure larghe e nei buchi si vede l'altro cielo, sul bordo un filo di luce (la luce
-          // dell'aurora che passa), appena fuori un filo d'ombra (lo spessore del vetro) e un alone stretto; impulsi
-          // che corrono lungo le crepe dagli epicentri verso fuori
-          float aa = max(fwidth(sdf), 0.004);
+          // lo squarcio: dentro la notte con le stelle e l'aurora che pulsa; appena dentro il bordo la luce calda che
+          // filtra, sul bordo un filo d'oro e bianco caldo, fuori un alone caldo stretto; un'onda di luce corre piano
+          // lungo la fessura
+          float aa = max(fwidth(sdf), 0.003);
           float dentro = smoothstep(aa, -aa, sdf) * inMappa;
-          float onda = pow(0.5 + 0.5 * cos(TAU * lungo / 9.0 - uTempo * W(400.0)), 6.0);
-          float respiro = 0.8 + 0.2 * sin(uTempo * W(150.0) + lungo * 0.2);
-          // le crepe sottili sono fili di luce; dove la fessura si apre (vicino agli epicentri) e nei buchi si vede
-          // l'altro cielo; lontano dagli epicentri i fili si spengono un poco
-          float profondo = smoothstep(0.03, 0.09, -sdf) * (1.0 - smoothstep(8.0, 20.0, lungo));
-          float vivo = mix(1.0, 0.55, smoothstep(10.0, 40.0, lungo));
-          vec3 cFilo = mix(vec3(0.9, 0.93, 1.0), vec3(0.62, 0.96, 1.0), 0.3 + 0.7 * onda) * (1.0 + 0.35 * onda) * respiro;
-          if (dentro > 0.0) {
-            vec3 cd = profondo > 0.0 ? mix(cFilo, altroCielo(yawD, el) * (1.0 + 0.7 * onda), profondo) : cFilo;
-            c = mix(c, cd, dentro * mix(vivo, 1.0, profondo));
-          }
+          float onda = pow(0.5 + 0.5 * cos(TAU * lungo / 16.0 - uTempo * W(320.0)), 4.0);
+          float puls = 0.5 + 0.5 * sin(uTempo * W(110.0) + lungo * 0.12);
           float fuori = max(sdf, 0.0);
-          float alone = exp(-fuori / 0.16) * (1.0 - dentro) * inMappa * vivo;
-          c *= 1.0 - 0.1 * exp(-pow((sdf - 0.1) / 0.05, 2.0)) * inMappa * (1.0 - dentro);
-          c = mix(c, c * vec3(0.9, 0.86, 1.08) + vec3(0.32, 0.3, 0.66) * 0.14, alone * 0.6);
-          c += vec3(0.5, 0.85, 1.0) * alone * onda * 0.22;
-          float filo = exp(-pow(sdf / max(0.04, aa * 1.2), 2.0)) * inMappa * profondo;
-          c = mix(c, cFilo, filo);
-          // bagliore attorno agli epicentri
-          for (int i = 0; i < 6; i++) {
-            vec3 e = uEpi[i];
-            vec2 de = vec2((yawD - e.x) * cos(radians(el)), el - e.y);
-            float re = length(de);
-            c += vec3(0.6, 0.5, 1.0) * e.z * exp(-re / (0.9 + 1.4 * e.z)) * (0.2 + 0.1 * sin(uTempo * W(240.0) + float(i) * 1.7)) * uPronto;
+          c += vec3(1.0, 0.7, 0.38) * exp(-fuori / 0.22) * (0.1 + 0.1 * onda) * inMappa * (1.0 - dentro);
+          if (dentro > 0.0) {
+            float fondo = max(-sdf, 0.0);
+            vec3 notte = altroCielo(yawD, el, puls);
+            notte = mix(notte, vec3(1.0, 0.68, 0.34), exp(-fondo / 0.07) * (0.5 + 0.2 * onda));
+            c = mix(c, notte, dentro);
           }
+          float filo = exp(-pow(sdf / max(0.035, aa * 1.2), 2.0)) * inMappa;
+          c = mix(c, mix(vec3(1.0, 0.76, 0.4), vec3(1.0, 0.95, 0.82), 0.3 + 0.7 * onda), filo * 0.92);
           // le torri di cumulonembi davanti al cielo (e alle sue crepe)
           float dT;
           vec4 tt = torri(tTorri, cameraPosition, d, dT);
@@ -1182,24 +1186,24 @@ function costruisciCielo(R) {
     geo.rotateX(-PI / 2);
     geo.translate(0, CI.mare, -1500);
     const fasce = CI_FASCE.map(([t], i) => `
-          { float df; vec4 k = fasciaCuscini(${t}, cameraPosition, dv, uF[${i}], uG[${i}], uTempo, scia, df);
+          { float df; vec4 k = fasciaCuscini(${t}, cameraPosition, dv, uF[${i}], uG[${i}], uTempo, scia, orizz, df);
             if (df < dist && k.a > 0.003) c = daS(mix(aS(c), aS(k.rgb), k.a * uPronto)); }`).join('');
     const mat = R(new THREE.ShaderMaterial({
       uniforms: {
-        tRumore: { value: tRumore }, tCielo: { value: tCielo }, tTorri: { value: tTorri }, tMare1: { value: tMare1 }, tMare2: { value: tMare2 },
+        tRumore: { value: tRumore }, tCielo: { value: tCielo }, tTorri: { value: tTorri }, tMare1: { value: tMare1 }, tMare2: { value: tMare2 }, tMare3: { value: tMare3 },
         uTempo: tempo, uPronto: pronto, uSole: { value: SOLE },
         uF: { value: CI_FASCE.map(([, r, y0, y1, per]) => new THREE.Vector4(r, y0, y1, per)) },
-        uG: { value: CI_FASCE.map(([, , , , , giri, du]) => new THREE.Vector2(giri, du)) },
+        uG: { value: CI_FASCE.map(([, , , , , giri, du, velo]) => new THREE.Vector3(giri, du, velo)) },
       },
       vertexShader: /* glsl */`
         varying vec3 vMondo;
         void main() { vec4 w = modelMatrix * vec4(position, 1.0); vMondo = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: /* glsl */`
-        uniform sampler2D tCielo, tTorri, tMare1, tMare2;
+        uniform sampler2D tCielo, tTorri, tMare1, tMare2, tMare3;
         uniform float uTempo, uPronto;
         uniform vec3 uSole;
         uniform vec4 uF[${CI_FASCE.length}];
-        uniform vec2 uG[${CI_FASCE.length}];
+        uniform vec3 uG[${CI_FASCE.length}];
         varying vec3 vMondo;
         ${GLSL_FBM_T}
         ${GLSL_TEMPO}
@@ -1374,10 +1378,10 @@ function costruisciCielo(R) {
   anello(-12.6, 8.1, -11.6, 1.65, 0.35, -0.3, -5, [0.18, 30, 0.3, 0], 0.06, 0.024);
   // -- Promontorio a destra: un colonnato in rovina (una colonna intera con un anello d'oro sopra il capitello, due
   //    spezzate e un moncone) e l'architrave caduto, di sbieco tra il pavimento e la colonna spezzata --
-  colonna(9.9, 0, -11.4, 7.4, 0.42, 0, null, 11);
-  colonna(13.7, 0, -12.6, 7.4, 0.42, 4.9, null, 12);
-  colonna(17.5, 0, -13.6, 7.4, 0.42, 2.5, null, 13);
-  colonna(21.2, 0, -14.4, 7.4, 0.42, 1.0, null, 14);
+  colonna(9.9, 0, -11.4, 7.4, 0.42, 0, null, 11, 60);
+  colonna(13.7, 0, -12.6, 7.4, 0.42, 4.9, null, 12, 60);
+  colonna(17.5, 0, -13.6, 7.4, 0.42, 2.5, null, 13, 60);
+  colonna(21.2, 0, -14.4, 7.4, 0.42, 1.0, null, 14, 60);
   {
     const prof = [[-0.62, 0], [0.62, 0], [0.62, 0.42], [0.7, 0.48], [0.7, 0.62], [0.56, 0.66], [0.56, 0.86], [0.78, 0.92], [0.78, 1.08], [-0.78, 1.08], [-0.78, 0.92], [-0.56, 0.86], [-0.56, 0.66], [-0.7, 0.62], [-0.7, 0.48], [-0.62, 0.42]];
     const tr = estrusione(prof, -0.9, 4.95, (u) => (u > 0.5 ? -0.35 - 0.25 * Math.sin(u * 20) : 0));
@@ -1417,6 +1421,80 @@ function costruisciCielo(R) {
     solidi.aggiungi(cap, { m: new THREE.Matrix4().compose(_p.set(15.0, 0.58, 0.6), _q.setFromEuler(new THREE.Euler(0.15, 0.6, 1.5)), _s.set(1, 1, 1)), tipo: 0, colore: COL.marmo });
   }
 
+  // -- Il cordolo di marmo lungo il bordo in fondo, col filo d'oro sul fianco verso di noi: segue il contorno (curva
+//    lisciata), è rotto in due punti (capi spezzati e sbrecciati) e un pezzo caduto sta a terra accanto al varco --
+  {
+    const W = 0.42;
+    const marmo = [[0.0, -0.06], [0.0, 0.2], [0.025, 0.255], [0.08, 0.285], [W - 0.08, 0.285], [W - 0.025, 0.255], [W, 0.2], [W, -0.06]];
+    const filo = [[W - 0.01, 0.12], [W + 0.022, 0.127], [W + 0.03, 0.15], [W + 0.022, 0.173], [W - 0.01, 0.18]];
+    // spazza un profilo [[s, y]] (s verso l'interno dal filo esterno) lungo una linea di punti [[x, z]]; i capi rotti
+    // sono spostati a caso lungo la linea e sbrecciati in cima
+    const spazza = (linea, prof, rotto0, rotto1) => {
+      const n = linea.length, np = prof.length;
+      const pos = [], idx = [];
+      for (let i = 0; i < n; i++) {
+        const a = linea[Math.max(0, i - 1)], b = linea[Math.min(n - 1, i + 1)];
+        let tx = b[0] - a[0], tz = b[1] - a[1];
+        const l = Math.hypot(tx, tz); tx /= l; tz /= l;
+        const nx = tz, nz = -tx;                                      // verso l'interno
+        const capo = (i === 0 && rotto0) || (i === n - 1 && rotto1);
+        const verso = i === 0 ? 1 : -1;
+        for (let j = 0; j < np; j++) {
+          const [sv, y] = prof[j];
+          const sposta = capo ? verso * (rnd() * 0.16 - 0.03) : 0;
+          const giu = capo && y > 0.1 ? rnd() * 0.07 : 0;
+          pos.push(linea[i][0] + nx * sv + tx * sposta, y - giu, linea[i][1] + nz * sv + tz * sposta);
+        }
+      }
+      for (let i = 0; i < n - 1; i++) for (let j = 0; j < np; j++) {
+        const a = i * np + j, b = i * np + ((j + 1) % np), c = a + np, d = b + np;
+        idx.push(a, c, b, b, c, d);
+      }
+      for (const [i, inv] of [[0, true], [n - 1, false]]) {             // tappi
+        const c = pos.length / 3;
+        let cx = 0, cy = 0, cz = 0;
+        for (let j = 0; j < np; j++) { cx += pos[(i * np + j) * 3]; cy += pos[(i * np + j) * 3 + 1]; cz += pos[(i * np + j) * 3 + 2]; }
+        pos.push(cx / np, cy / np, cz / np);
+        for (let j = 0; j < np; j++) {
+          const a = i * np + j, b = i * np + ((j + 1) % np);
+          if (inv) idx.push(c, a, b); else idx.push(c, b, a);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return g;
+    };
+    // la linea del cordolo: il contorno lisciato (Catmull-Rom) e campionato ogni 0.25 m, il filo esterno 3 cm dentro
+    const lineaDi = (i0, i1) => {
+      const pts = CI_CONTORNO.slice(i0, i1 + 1).map(([x, z]) => new THREE.Vector3(x, 0, z));
+      const cu = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const nS = Math.max(4, Math.round(cu.getLength() / 0.25));
+      const out = cu.getSpacedPoints(nS).map((v) => [v.x, v.z]);
+      return out.map((q, i) => {
+        const a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)];
+        const tx = b[0] - a[0], tz = b[1] - a[1], l = Math.hypot(tx, tz);
+        return [q[0] + (tz / l) * 0.03, q[1] - (tx / l) * 0.03];
+      });
+    };
+    CI_CORDOLO.forEach(([i0, i1], k) => {
+      const linea = lineaDi(i0, i1);
+      const r0 = k > 0, r1 = k < CI_CORDOLO.length - 1;
+      solidi.aggiungi(spazza(linea, marmo, r0, r1), { colore: '#efe1cf', tipo: 0 });
+      solidi.aggiungi(spazza(linea.slice(r0 ? 1 : 0, r1 ? -1 : undefined), filo, false, false), { colore: COL.oro, tipo: 3 });
+    });
+    // i pezzi caduti: uno lungo sul pavimento davanti al varco di sinistra, uno corto davanti a quello di destra
+    for (const [x, z, l, ry, rz] of [[-4.2, -6.45, 0.62, 0.55, 0.12], [5.45, -6.8, 0.34, -0.8, -0.18]]) {
+      const linea = [];
+      for (let i = 0; i <= 3; i++) linea.push([-l / 2 + (l * i) / 3, 0]);
+      const g = spazza(linea, marmo, true, true);
+      g.translate(0, 0, -W / 2);
+      g.applyMatrix4(new THREE.Matrix4().compose(_p.set(x, -0.02, z), _q.setFromEuler(new THREE.Euler(0, ry, rz, 'YXZ')), _s.set(1, 1, 1)));
+      solidi.aggiungi(g, { colore: '#efe1cf', tipo: 0 });
+    }
+  }
+
   // -- Erba e fiori lungo il bordo e attorno alle rovine --
   {
     const cE = new THREE.Color('#8db054'), cE2 = new THREE.Color('#b9c86a');
@@ -1428,8 +1506,7 @@ function costruisciCielo(R) {
         else solidi.aggiungi(pz.geo, { m, tipo: 2, coloreDi: (p) => _c.copy(cE).lerp(cE2, clamp(p.y / 0.35, 0, 1)), ondeggiaDi: (p) => clamp(p.y / 0.4, 0, 1) * 0.04 });
       }
     };
-    // a cespi lungo il bordo: gruppi di 2-7 ciuffi a distanze irregolari, più radi al centro, qualche ciuffo sparso
-    // più dentro
+    // a cespi lungo il bordo dei promontori (in fondo c'è il cordolo): gruppi di 2-7 ciuffi a distanze irregolari
     let resto = 0;
     for (let i = 0; i < CI_CONTORNO.length - 1; i++) {
       const [x0, z0] = CI_CONTORNO[i], [x1, z1] = CI_CONTORNO[i + 1];
@@ -1438,6 +1515,7 @@ function costruisciCielo(R) {
       let d = resto;
       while (d < l) {
         const t = d / l, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+        if (Math.abs(x) < 10.2 && z > -11) { d += 1.0; continue; }       // in fondo c'è il cordolo
         const centro = Math.abs(x) < 7.5;
         const nc = centro ? 1 + Math.floor(rnd() * 3) : 2 + Math.floor(rnd() * 6);
         for (let k = 0; k < nc; k++) {
@@ -1574,114 +1652,129 @@ function costruisciCielo(R) {
   }
   gruppo.add(creaNuvolette(R, sbuffi, tempo, 'sbuffi', 1));
 
-  // ---- Frammenti di cielo: schegge di vetro sottili (triangoli allungati) che dentro mostrano l'altro cielo (la notte
-  //      con le stelle e l'aurora, vista attraverso con la parallasse), riflettono il tramonto quando girano di taglio,
-  //      hanno il filo di luce delle crepe e lampeggiano quando riflettono il sole ----
+  // ---- Pezzi di cielo: schegge di misure diverse col tramonto dipinto da un lato e la notte stellata dall'altro, il
+  //      bordo e i fianchi d'oro. Le grandi stanno lontano, vicino allo squarcio (come cadute dalle finestre), le medie
+  //      a mezza distanza, poche piccole vicino ai lati e in alto; qualcuna è caduta sul pavimento e resta lì ----
   {
-    const n = 18;
-    const pos = [], bari = [], lato = [];
-    const tri = [[0.05, 1.0], [-0.62, -0.6], [0.7, -0.38]];
-    const sp = 0.03;
-    for (const [zz, ord] of [[sp, [0, 1, 2]], [-sp, [0, 2, 1]]]) for (const i of ord) { pos.push(tri[i][0], tri[i][1], zz); bari.push(i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0); lato.push(0); }
-    for (let i = 0; i < 3; i++) {
-      const a = tri[i], b = tri[(i + 1) % 3];
-      for (const [x, y, z] of [[a[0], a[1], sp], [b[0], b[1], sp], [b[0], b[1], -sp], [a[0], a[1], sp], [b[0], b[1], -sp], [a[0], a[1], -sp]]) { pos.push(x, y, z); bari.push(0.3, 0.3, 0.3); lato.push(1); }
+    const NV = 5, sp = 0.022;
+    const pos = [], kf = [];
+    for (const f of [1, -1]) for (let k = 0; k < NV; k++) {
+      const k2 = (k + 1) % NV;
+      for (const kk of f > 0 ? [-1, k, k2] : [-1, k2, k]) { pos.push(0, 0, f * sp); kf.push(kk, f); }
     }
-    const base = new THREE.BufferGeometry();
-    base.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    base.computeVertexNormals();
-    const geo = R(new THREE.InstancedBufferGeometry());
-    geo.setAttribute('position', base.attributes.position);
-    geo.setAttribute('normal', base.attributes.normal);
-    geo.setAttribute('aBari', new THREE.Float32BufferAttribute(bari, 3));
-    geo.setAttribute('aLato', new THREE.Float32BufferAttribute(lato, 1));
-    const aC = new Float32Array(n * 4), aA = new Float32Array(n * 4), aF = new Float32Array(n * 4), aS = new Float32Array(n * 2);
-    // pochi vicini, ai lati e in alto; altri a mezza distanza; i grandi lontani. Mai nella zona della lotta né davanti
-    // ai due buchi del cielo.
-    for (let i = 0; i < n; i++) {
-      let x, y, z, d;
-      if (i < 5) { x = (i % 2 ? -1 : 1) * (13 + rnd() * 8); y = 6.5 + rnd() * 6; z = -5 - rnd() * 12; d = 0.35 + rnd() * 0.35; }
-      else if (i < 13) { x = (rnd() - 0.5) * 80; y = 5 + rnd() * 18; z = -20 - rnd() * 40; d = 0.8 + rnd() * 0.8; }
-      else { x = (rnd() - 0.5) * 180; y = 8 + rnd() * 30; z = -80 - rnd() * 80; d = 2.2 + rnd() * 1.8; }
-      if (Math.abs(x) < 12 && z > -10) z = -10 - rnd() * 6;
-      const yaw = Math.atan2(x, 14 - z) / GR, el = Math.atan2(y - 3.5, Math.hypot(x, 14 - z)) / GR;
-      for (const [ey, ee, ff] of CI.epicentri) if (Math.hypot(yaw - ey, el - ee) < 4 + 4 * ff) x += (x < 0 ? -1 : 1) * (6 + 6 * ff) * (-z / 40);
+    for (let k = 0; k < NV; k++) {
+      const k2 = (k + 1) % NV;
+      for (const [kk, zz] of [[k, sp], [k2, -sp], [k2, sp], [k, sp], [k, -sp], [k2, -sp]]) { pos.push(0, 0, zz); kf.push(kk, 0); }
+    }
+    const pezzi = [];
+    const daBase = new THREE.Vector3(0, 3.5, 14);
+    // [posizione, grandezza, giri in 1200 s, dondolio (m)]
+    for (const [yaw, el, dist, d] of [[-24.5, 9.6, 175, 7.0], [-15.5, 19.0, 215, 9.0], [-11.0, 8.6, 150, 4.2], [12.5, 14.6, 195, 7.5], [16.0, 5.6, 165, 4.6], [27.0, 17.5, 230, 6.0]]) {
+      pezzi.push([_v.copy(daBase).addScaledVector(dirDa(yaw, el), dist).toArray(), d, 2 + Math.floor(rnd() * 3), d * 0.3]);
+    }
+    for (const [x, y, z] of [[-31, 15, -42], [27, 11, -36], [-47, 23, -62], [42, 27, -58], [-19, 27, -70], [9, 31, -64]]) pezzi.push([[x, y, z], 0.9 + rnd() * 1.3, 4 + Math.floor(rnd() * 6), 0.6]);
+    for (const [x, y, z] of [[-14.5, 7.2, -8.5], [15.5, 8.6, -10.5], [-18.5, 11.2, -14.5], [19.5, 6.6, -6.5]]) pezzi.push([[x, y, z], 0.32 + rnd() * 0.32, 8 + Math.floor(rnd() * 9), 0.3]);
+    const nVola = pezzi.length;
+    // cadute sul pavimento, accanto alle crepe del pavimento e ai lati: ferme, inclinate, mezze infilate nel marmo
+    const cadute = [[-6.9, -5.3, 0.3, 0.5, 1], [-5.1, -2.9, 0.22, 2.2, 0], [-8.3, -3.6, 0.17, 4.0, 1], [6.9, 2.6, 0.28, 1.1, 1], [5.6, 4.4, 0.2, 5.1, 0], [-13.0, 1.8, 0.34, 3.0, 1], [12.6, -3.6, 0.3, 0.4, 0]];
+    const n = nVola + cadute.length;
+    const aC = new Float32Array(n * 4), aA = new Float32Array(n * 4), aF = new Float32Array(n * 4), aT = new Float32Array(n * 4);
+    // il lato del tramonto mostra un pezzo di cielo vicino al sole (oro e pesca, con le nuvole alte), più caldo del cielo
+    // lilla in cui galleggiano; x = proporzioni della scheggia
+    const tramonto = () => [-30 + rnd() * 48, -0.5 + rnd() * 9, 3.5 + rnd() * 4.5, 0.55 + rnd() * 0.8];
+    pezzi.forEach(([p, d, giri, dond], i) => {
       _v.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize();
-      aC.set([x, y, z, d], i * 4);
-      aA.set([_v.x, _v.y, _v.z, (rnd() < 0.5 ? -1 : 1) * (6 + Math.floor(rnd() * 16))], i * 4);
-      aF.set([rnd() * 6.3, rnd() < 0.7 ? 0 : 1, 0.25 + rnd() * 0.5, 18 + Math.floor(rnd() * 20)], i * 4);
-      aS.set([0.55 + rnd() * 0.5, 0.9 + rnd() * 0.9], i * 2);
-    }
+      aC.set([p[0], p[1], p[2], d], i * 4);
+      aA.set([_v.x, _v.y, _v.z, (rnd() < 0.5 ? -1 : 1) * giri], i * 4);
+      aF.set([rnd() * 6.3, rnd() * 100, dond, 14 + Math.floor(rnd() * 22)], i * 4);
+      aT.set(tramonto(), i * 4);
+    });
+    cadute.forEach(([x, z, d, ry, notte], j) => {
+      const i = nVola + j;
+      const incl = 0.5 + rnd() * 0.4;
+      _q.setFromAxisAngle(_v.set(0, 1, 0), ry).multiply(new THREE.Quaternion().setFromAxisAngle(_v.set(1, 0, 0), -PI / 2 + incl + (notte ? PI : 0)));
+      const ang = 2 * Math.acos(clamp(_q.w, -1, 1)), sa = Math.sqrt(Math.max(1e-9, 1 - _q.w * _q.w));
+      aC.set([x, 0.02 + d * 0.25 * Math.sin(incl), z, d], i * 4);
+      aA.set([_q.x / sa, _q.y / sa, _q.z / sa, 0], i * 4);
+      aF.set([ang, rnd() * 100, 0, 0], i * 4);
+      aT.set(tramonto(), i * 4);
+    });
+    const geo = R(new THREE.InstancedBufferGeometry());
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('aKF', new THREE.Float32BufferAttribute(kf, 2));
     geo.setAttribute('aC', new THREE.InstancedBufferAttribute(aC, 4));
     geo.setAttribute('aA', new THREE.InstancedBufferAttribute(aA, 4));
     geo.setAttribute('aF', new THREE.InstancedBufferAttribute(aF, 4));
-    geo.setAttribute('aS', new THREE.InstancedBufferAttribute(aS, 2));
+    geo.setAttribute('aT', new THREE.InstancedBufferAttribute(aT, 4));
     geo.instanceCount = n;
     const mat = R(new THREE.ShaderMaterial({
-      uniforms: { uTempo: tempo, tRumore: { value: tRumore }, tCielo: { value: tCielo }, uSole: { value: SOLE }, uPronto: pronto },
+      uniforms: { uTempo: tempo, tRumore: { value: tRumore }, tCielo: { value: tCielo }, tNuvole: { value: tNuvole }, uSole: { value: SOLE }, uPronto: pronto },
       vertexShader: /* glsl */`
-        attribute vec3 aBari; attribute float aLato;
-        attribute vec4 aC, aA, aF; attribute vec2 aS;
+        attribute vec2 aKF;
+        attribute vec4 aC, aA, aF, aT;
         uniform float uTempo;
-        varying vec3 vBari, vN, vMondo; varying float vLato, vVar, vFase;
+        varying vec3 vN, vMondo; varying vec2 vLoc; varying float vFaccia, vBordo; varying vec4 vT;
         ${GLSL_TEMPO}
         vec3 ruota(vec3 v, vec3 k, float a) { return v * cos(a) + cross(k, v) * sin(a) + k * dot(k, v) * (1.0 - cos(a)); }
         void main() {
-          vBari = aBari; vLato = aLato; vVar = aF.y; vFase = aF.x;
+          // la sagoma: un ventaglio di ${NV} punte con angoli e raggi diversi per ogni pezzo (schegge storte)
+          float k = aKF.x;
+          vec2 xy;
+          if (k < -0.5) { xy = (vec2(h11(aF.y * 2.3), h11(aF.y * 4.1)) - 0.5) * 0.3; vBordo = 0.0; }
+          else {
+            float a = (k + (h11(aF.y * 17.3 + k * 3.7) - 0.5) * 0.7) * TAU / ${NV}.0;
+            xy = vec2(cos(a), sin(a)) * (0.3 + 0.95 * pow(h11(aF.y * 5.9 + k * 1.3), 1.4));
+            vBordo = 1.0;
+          }
+          xy.x *= aT.w;
+          vLoc = xy; vFaccia = aKF.y; vT = aT;
+          vec3 nl = abs(aKF.y) > 0.5 ? vec3(0.0, 0.0, aKF.y) : normalize(vec3(xy, 0.0));
           float a = aF.x + uTempo * W(aA.w);
-          vec3 q = position * vec3(aS, 1.0) * aC.w;
-          vec3 p = ruota(q, aA.xyz, a);
-          vN = ruota(normalize(normal / vec3(aS, 1.0)), aA.xyz, a);
-          p += aC.xyz;
-          p.y += aF.z * sin(uTempo * W(aF.w) + aF.x);
+          vec3 p = ruota(vec3(xy, position.z) * aC.w, aA.xyz, a) + aC.xyz;
+          vN = ruota(nl, aA.xyz, a);
+          p.y += aF.z * sin(uTempo * W(aF.w) + aF.y);
           vMondo = p;
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
         }`,
       fragmentShader: /* glsl */`
         uniform float uTempo, uPronto;
         uniform vec3 uSole;
-        uniform sampler2D tCielo;
-        varying vec3 vBari, vN, vMondo; varying float vLato, vVar, vFase;
+        uniform sampler2D tCielo, tNuvole;
+        varying vec3 vN, vMondo; varying vec2 vLoc; varying float vFaccia, vBordo; varying vec4 vT;
         ${GLSL_FBM_T}
         ${GLSL_TEMPO}
         float h12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
         void main() {
           vec3 dv = normalize(vMondo - cameraPosition);
           vec3 n = normalize(vN);
-          if (dot(n, dv) > 0.0) n = -n;
-          float cosv = abs(dot(n, dv));
-          float yawD = degrees(atan(dv.x, -dv.z)), el = degrees(asin(dv.y));
           vec3 c;
-          if (gl_FrontFacing) {
-            // il davanti è un pezzo della volta caduto giù: mostra il cielo di più in alto (azzurro e lilla sopra il
-            // tramonto), con una velatura che scorre sul vetro
-            vec2 off = vec2(sin(vFase * 3.1) * 12.0, 9.0 + 7.0 * cos(vFase * 2.3));
-            c = texture2D(tCielo, vec2((yawD + off.x) / 360.0 + 0.5, (clamp(el + off.y, -12.0, 78.0) + 12.0) / 90.0)).rgb;
-            c *= 1.04 + 0.1 * sin(dot(vBari, vec3(5.0, -3.0, 2.0)) + vFase);
-            c = mix(vec3(0.95, 0.8, 0.72), c, uPronto);
-            c += vec3(1.0, 0.9, 0.75) * 0.3 * pow(1.0 - cosv, 2.0);
-          } else {
-            // il dietro è la notte dell'altro cielo, con le stelle e, in alcuni, l'aurora
-            float yy = yawD + vFase * 50.0, ee = el + 8.0;
-            c = mix(vec3(0.03, 0.03, 0.13), vec3(0.2, 0.08, 0.38), smoothstep(-10.0, 35.0, ee + (fbmT(vec2(yy * 0.05 + uTempo * S(8.0), ee * 0.04)) - 0.5) * 30.0));
-            if (vVar > 0.5) {
-              float cort = fbmT(vec2(yy * 0.06 + uTempo * S(8.0), ee * 0.03));
-              c += mix(vec3(0.2, 1.0, 0.72), vec3(0.78, 0.4, 1.0), cort) * exp(-pow((ee - 12.0 - 20.0 * (cort - 0.5)) / 6.0, 2.0)) * 0.7;
-            }
-            vec2 g = vec2(yy, ee) / 0.5;
+          if (vFaccia > 0.5) {
+            // il tramonto dipinto: un pezzo del cielo attorno al sole (oro, pesca, rosa)
+            vec2 st = vT.xy + vLoc * vT.z;
+            c = texture2D(tCielo, vec2(st.x / 360.0 + 0.5, (clamp(st.y, -12.0, 78.0) + 12.0) / 90.0)).rgb;
+            c += vec3(1.0, 0.86, 0.6) * exp(-length(st - vec2(${CI.sole[0].toFixed(1)}, ${CI.sole[1].toFixed(1)})) / 5.0) * 0.3;
+            vec4 nv = texture2D(tNuvole, vec2(st.x / 120.0, clamp((st.y + 2.0) / 48.0, 0.01, 0.99)));
+            c = mix(c, nv.rgb, nv.a);
+            c *= 1.02 + 0.12 * max(dot(n, uSole), 0.0);
+          } else if (vFaccia < -0.5) {
+            // la notte dell'altro cielo, con l'aurora e le stelle
+            c = mix(vec3(0.03, 0.03, 0.13), vec3(0.2, 0.08, 0.38), smoothstep(-0.9, 0.9, vLoc.y + (fbmT(vLoc * 0.7 + vT.xy * 0.03) - 0.5) * 0.9));
+            float cort = fbmT(vec2(vLoc.x * 0.6 + vT.x * 0.07 + uTempo * S(8.0), vLoc.y * 0.4 + vT.y));
+            c += mix(vec3(0.2, 1.0, 0.72), vec3(0.78, 0.4, 1.0), cort) * exp(-pow((vLoc.y - (cort - 0.5) * 1.4) / 0.3, 2.0)) * 0.4;
+            vec2 g = vLoc * 9.0 + vT.xy;
             float h = h12(floor(g));
-            c += vec3(1.0, 0.96, 1.0) * smoothstep(0.94, 1.0, h) * smoothstep(0.24, 0.0, length(fract(g) - 0.5)) * 1.3;
+            c += vec3(1.0, 0.96, 1.0) * smoothstep(0.88, 1.0, h) * smoothstep(0.28, 0.0, length(fract(g) - 0.5)) * 1.5;
+          } else {
+            c = vec3(1.0, 0.7, 0.3) * (0.7 + 0.4 * max(dot(n, uSole), 0.0));           // i fianchi d'oro
           }
-          vec3 r = reflect(dv, n);
-          // il filo di luce sul bordo (come le crepe) e i fianchi accesi
-          float e = min(min(vBari.x, vBari.y), vBari.z);
-          float aa = fwidth(e) + 1e-4;
-          float bordo = 1.0 - smoothstep(0.035 - aa, 0.035 + aa, e);
-          vec3 cb = vec3(1.0, 0.96, 0.88);
-          c = mix(c, cb, max(bordo, vLato) * 0.9);
-          c += vec3(0.6, 0.85, 1.0) * 0.18 * (1.0 - smoothstep(0.0, 0.2, e));
-          // lampo quando riflette il sole verso di noi
-          c += vec3(1.0, 0.92, 0.75) * pow(max(dot(r, uSole), 0.0), 40.0) * 2.0;
+          // il filo d'oro sul bordo delle due facce
+          float aa = fwidth(vBordo) + 1e-4;
+          c = mix(c, vec3(1.0, 0.8, 0.42), smoothstep(0.87 - aa, 0.87 + aa, vBordo) * step(0.5, abs(vFaccia)) * 0.9);
+          // lampo quando riflette il sole verso di noi; le lontane velate dalla foschia
+          c += vec3(1.0, 0.9, 0.7) * pow(max(dot(reflect(dv, n), uSole), 0.0), 40.0) * 1.4;
+          float dist = length(vMondo - cameraPosition);
+          vec3 orizz = texture2D(tCielo, vec2(degrees(atan(dv.x, -dv.z)) / 360.0 + 0.5, (clamp(degrees(asin(dv.y)), -12.0, 78.0) + 12.0) / 90.0)).rgb;
+          c = mix(c, orizz, smoothstep(60.0, 320.0, dist) * 0.42 * uPronto);
           c = mix(vec3(0.9, 0.85, 1.0), c, uPronto);
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -1689,13 +1782,15 @@ function costruisciCielo(R) {
         }`,
       side: THREE.DoubleSide, fog: false,
     }));
-    base.dispose();
     const m = new THREE.Mesh(geo, mat);
-    m.name = 'frammenti-di-cielo'; m.frustumCulled = false;
+    m.name = 'pezzi-di-cielo'; m.frustumCulled = false;
     gruppo.add(m);
   }
 
-  // ---- Il pavimento: lastre di marmo con gli intarsi d'oro consumati, erba e fiorellini nei giunti ----
+  // ---- Il pavimento: marmo vero al tramonto. Lastre di misure diverse con venature grigio caldo e oro, spigoli
+  //      consumati e qualche angolo rotto; al centro un grande sole d'oro intarsiato, sbiadito; le ombre lunghe delle
+  //      colonne, dell'arco e dei rocchi; il riflesso morbido del sole dietro ai lottatori; verso l'orizzonte una tinta
+  //      pesca e rosa; due crepe con la notte stellata dentro ----
   {
     const forma = new THREE.Shape();
     forma.moveTo(-36, -30);
@@ -1722,10 +1817,54 @@ function costruisciCielo(R) {
     const tBordo = R(new THREE.DataTexture(dati, NX, NZ, THREE.RGBAFormat));
     tBordo.magFilter = tBordo.minFilter = THREE.LinearFilter;
     tBordo.needsUpdate = true;
+    // chi fa ombra col sole basso: colonne e gambe dell'arco (x, z, raggio, altezza), rocchi a terra (da, a)
+    const ombreC = [[9.9, -11.4, 0.44, 7.4], [13.7, -12.6, 0.44, 4.9], [17.5, -13.6, 0.44, 2.5], [21.2, -14.4, 0.44, 1.0], [-11.1, -12.15, 0.32, 8], [-14.1, -11.05, 0.32, 8]];
+    const ombreM = [[-15.2, -3.2, 1.1, 0.4], [-16.4, -1.2, 0.9, -0.3], [16.0, -2.6, 1.2, -0.7], [18.5, -8.5, 1.0, 0.2]].map(([x, z, l, ry]) => {
+      const dx = Math.cos(ry) * l / 2, dz = -Math.sin(ry) * l / 2;
+      return new THREE.Vector4(x - dx, z - dz, x + dx, z + dz);
+    });
+    // due crepe nel pavimento, lontano dai lottatori (dietro a sinistra, davanti a destra): linee spezzate a zig-zag,
+    // larghe in mezzo e a punta ai capi, con un ramo ciascuna → segmenti (a, b) e mezze larghezze
+    const segA = [], segB = [], scatole = [];
+    const rc = casuale(4417);
+    for (const [ctrl, wMax, ramo] of [
+      [[[-9.0, -6.4], [-8.1, -5.1], [-7.5, -4.2], [-6.5, -3.3], [-5.7, -2.2]], 0.15, [0.45, 1.1, 2.6]],
+      [[[5.0, 1.4], [5.9, 2.4], [6.4, 3.4], [7.5, 4.3], [8.1, 5.4]], 0.12, [0.5, 1.0, 0.1]],
+    ]) {
+      const P = [ctrl[0]];
+      for (let i = 0; i < ctrl.length - 1; i++) {
+        const [ax, az] = ctrl[i], [bx, bz] = ctrl[i + 1];
+        const l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l;
+        const m = Math.max(2, Math.round(l / 0.32));
+        for (let k = 1; k <= m; k++) {
+          const t = k / m, j = k < m ? (rc() - 0.5) * 0.16 : 0;
+          P.push([ax + (bx - ax) * t + nx * j, az + (bz - az) * t + nz * j]);
+        }
+      }
+      const w = P.map((_, i) => 0.004 + wMax * Math.pow(Math.sin(PI * i / (P.length - 1)), 0.8) * (0.7 + rc() * 0.6));
+      for (let i = 0; i < P.length - 1; i++) { segA.push(new THREE.Vector4(P[i][0], P[i][1], P[i + 1][0], P[i + 1][1])); segB.push(new THREE.Vector4(w[i], w[i + 1], 0, 0)); }
+      // il ramo: parte da un punto della crepa e va di sbieco
+      const [fr, lr, ar] = ramo;
+      const i0 = Math.round(fr * (P.length - 1));
+      let q = P[i0], wr = w[i0] * 0.55;
+      const passi = 4;
+      for (let k = 1; k <= passi; k++) {
+        const a = ar + (rc() - 0.5) * 0.7;
+        const q2 = [q[0] + Math.cos(a) * lr / passi, q[1] + Math.sin(a) * lr / passi];
+        const w2 = wr * (1 - k / passi);
+        segA.push(new THREE.Vector4(q[0], q[1], q2[0], q2[1])); segB.push(new THREE.Vector4(w[i0] * 0.55 * (1 - (k - 1) / passi), w2, 0, 0));
+        q = q2;
+      }
+      const xs = segA.slice(-(P.length - 1 + passi)).flatMap((v) => [v.x, v.z]), zs = segA.slice(-(P.length - 1 + passi)).flatMap((v) => [v.y, v.w]);
+      scatole.push(new THREE.Vector4(Math.min(...xs) - 0.4, Math.min(...zs) - 0.4, Math.max(...xs) + 0.4, Math.max(...zs) + 0.4));
+    }
+    const NS = segA.length;
     const mat = R(new THREE.ShaderMaterial({
       uniforms: {
         tRumore: { value: tRumore }, tCielo: { value: tCielo }, tBordo: { value: tBordo }, uSole: { value: SOLE }, uChiave: { value: CHIAVE },
         uPronto: pronto, uTempo: tempo, uReg: { value: new THREE.Vector4(X0, X1, Z0, Z1) },
+        uOmbreC: { value: ombreC.map((v) => new THREE.Vector4(...v)) }, uOmbreM: { value: ombreM },
+        uSegA: { value: segA }, uSegB: { value: segB }, uScatole: { value: scatole },
       },
       vertexShader: /* glsl */`
         varying vec3 vMondo;
@@ -1735,67 +1874,202 @@ function costruisciCielo(R) {
         uniform vec3 uSole, uChiave;
         uniform vec4 uReg;
         uniform float uPronto, uTempo;
+        uniform vec4 uOmbreC[6], uOmbreM[4], uSegA[${NS}], uSegB[${NS}], uScatole[2];
         varying vec3 vMondo;
         ${GLSL_FBM_T}
         ${GLSL_TEMPO}
         ${GLSL_DITHER}
         float h12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+        float linea(float d, float w) { float fw = fwidth(d) + 1e-4; return 1.0 - smoothstep(w - fw, w + fw, abs(d)); }
+        // ombre col sole basso dietro: una colonna (cilindro dritto) e un rocchio a terra (un muretto basso)
+        float ombraColonna(vec2 p, vec4 o, vec2 u, float su) {
+          vec2 cp = o.xy - p;
+          float t = dot(cp, u);
+          float d = abs(cp.x * u.y - cp.y * u.x);
+          float w = 0.04 + 0.0047 * t;
+          return step(0.0, t) * smoothstep(o.z + w, o.z - w, d) * smoothstep(o.w, o.w * 0.8, t * su);
+        }
+        float ombraMuro(vec2 p, vec4 m, float h, vec2 u, float su) {
+          vec2 e = m.zw - m.xy, ap = m.xy - p;
+          float den = u.x * e.y - u.y * e.x;
+          float t = (ap.x * e.y - ap.y * e.x) / den, k = (ap.x * u.y - ap.y * u.x) / den;
+          float w = (0.04 + 0.0047 * t) / length(e);
+          return step(0.0, t) * smoothstep(-w, w, k) * smoothstep(1.0 + w, 1.0 - w, k) * smoothstep(h, h * 0.8, t * su);
+        }
         void main() {
           vec2 p = vMondo.xz;
-          // lastre grandi: file da 2,2 m, larghezze diverse per fila, giunti sfalsati
-          float fila = floor(p.y / 2.2);
-          float larg = 2.4 + 1.3 * h12(vec2(fila, 3.7));
-          float sx = p.x + h12(vec2(fila, 9.1)) * larg;
-          float col = floor(sx / larg);
-          vec2 f = vec2(fract(sx / larg) * larg, fract(p.y / 2.2) * 2.2);
-          vec2 dd = min(f, vec2(larg, 2.2) - f);
-          float dj = min(dd.x, dd.y);
-          float id = h12(vec2(col, fila));
+          // ---- le lastre: file di altezze diverse (si ripetono ogni 12 m), larghezze diverse in ogni fila ----
+          float r12 = mod(p.y, 12.0);
+          float fi = r12 < 2.4 ? 0.0 : r12 < 4.0 ? 1.0 : r12 < 7.2 ? 2.0 : r12 < 9.2 ? 3.0 : 4.0;
+          vec2 fr = fi < 0.5 ? vec2(0.0, 2.4) : fi < 1.5 ? vec2(2.4, 1.6) : fi < 2.5 ? vec2(4.0, 3.2) : fi < 3.5 ? vec2(7.2, 2.0) : vec2(9.2, 2.8);
+          float fila = floor(p.y / 12.0) * 5.0 + fi;
+          float wl = 1.9 + 1.5 * h12(vec2(fila, 3.7));
+          float sx = p.x + h12(vec2(fila, 9.1)) * wl;
+          float k0 = floor(sx / wl);
+          float b0 = (k0 + 0.6 * (h12(vec2(k0, fila) + 0.3) - 0.5)) * wl;
+          float b1 = (k0 + 1.0 + 0.6 * (h12(vec2(k0 + 1.0, fila) + 0.3) - 0.5)) * wl;
+          float kk = k0;
+          if (sx < b0) { kk = k0 - 1.0; b1 = b0; b0 = (k0 - 1.0 + 0.6 * (h12(vec2(k0 - 1.0, fila) + 0.3) - 0.5)) * wl; }
+          else if (sx >= b1) { kk = k0 + 1.0; b0 = b1; b1 = (k0 + 2.0 + 0.6 * (h12(vec2(k0 + 2.0, fila) + 0.3) - 0.5)) * wl; }
+          vec2 f = vec2(sx - b0, r12 - fr.x), dim = vec2(b1 - b0, fr.y);
+          vec2 id2 = vec2(kk, fila);
+          // ---- il medaglione al centro dell'area di lotta: un disco e una corona di 16 settori ----
+          vec2 q = p - vec2(0.0, -0.5);
+          float rq = length(q), angq = atan(q.y, q.x);
+          float med = step(rq, 4.6);
+          float dj;
+          if (med > 0.5) {
+            if (rq < 1.3) { dj = 1.3 - rq; id2 = vec2(-50.0, 7.0); }
+            else {
+              float st = (angq + 3.14159265) / (TAU / 16.0);
+              float a = fract(st) * (TAU / 16.0);
+              dj = min(min(rq - 1.3, 4.6 - rq), rq * min(a, TAU / 16.0 - a));
+              id2 = vec2(-40.0 - floor(st), 9.0);
+            }
+          } else {
+            dj = min(min(min(f.x, dim.x - f.x), min(f.y, dim.y - f.y)), rq - 4.6);
+          }
+          // tre letture del rumore per tutto il marmo (ogni canale è un rumore diverso): grande, medio, fine
+          float id = h12(id2 + 0.17);
+          vec3 N1 = texture2D(tRumore, (p * 0.3 + id * 5.0) * 0.125).rgb;
+          vec3 N2 = texture2D(tRumore, (p * 0.6 + id * 2.0) * 0.125).rgb;
+          vec3 N3 = texture2D(tRumore, (p * 1.2 + id * 3.0) * 0.125).rgb;
+          dj += (N3.r - 0.5) * 0.012;
           float fw = fwidth(dj) + 1e-4;
-          float giunto = 1.0 - smoothstep(0.016 - fw, 0.016 + fw, dj);
-          float spigolo = 1.0 - smoothstep(0.0, 0.1, dj);                      // spigoli consumati, appena più scuri
-          // intarsio d'oro: un filo parallelo ai giunti su qualche lastra, consumato a tratti
-          float oro = (1.0 - smoothstep(0.011 - fw, 0.011 + fw, abs(dj - 0.17))) * step(0.5, h12(vec2(col, fila) + 4.4));
-          oro *= smoothstep(0.38, 0.62, fbmT(p * 0.8 + id * 13.0));
-          vec3 marmo = mix(vec3(0.85, 0.78, 0.7), vec3(0.92, 0.86, 0.78), fract(id * 7.3));
-          marmo = mix(marmo, vec3(0.84, 0.79, 0.81), step(0.82, fract(id * 3.1)) * 0.6);
-          float ven = fbmT(p * 0.28 + id * 5.0);
-          marmo = mix(marmo, vec3(0.76, 0.68, 0.7), (1.0 - smoothstep(0.0, 0.022 + fw * 0.3, abs(ven - 0.5))) * 0.22);
-          marmo *= 0.95 + 0.07 * fbmT2(p * 0.45 + id);
-          vec3 c = marmo * (1.0 - 0.06 * spigolo);
-          c = mix(c, vec3(0.8, 0.6, 0.27), oro * 0.7);
-          c = mix(c, vec3(0.56, 0.48, 0.45), giunto * 0.75);
-          // muschio ed erba nei giunti e sulle lastre vicino al bordo, qualche fiorellino
+          float lg = mix(0.013, 0.007, med);                                // nel medaglione le lastre combaciano meglio
+          float giunto = (1.0 - smoothstep(lg - fw, lg + fw, dj)) * mix(1.0, 0.45, med);
+          float usura = 1.0 - smoothstep(0.0, 0.09, dj);
+          // ---- il marmo: crema, sabbia, rosato, grigio caldo; nuvole morbide e venature ruotate per lastra ----
+          vec3 marmo = mix(vec3(0.74, 0.64, 0.55), vec3(0.65, 0.56, 0.47), fract(id * 7.3));
+          marmo = mix(marmo, vec3(0.71, 0.56, 0.52), step(0.78, fract(id * 3.1)) * 0.8);
+          marmo = mix(marmo, vec3(0.58, 0.54, 0.5), step(0.88, fract(id * 5.7)) * 0.8);
+          marmo *= 0.9 + 0.16 * (N1.b * 0.5 + N2.g * 0.5);
+          float av = id * TAU;
+          vec2 rv = vec2(cos(av) * p.x + sin(av) * p.y, -sin(av) * p.x + cos(av) * p.y);
+          float tv = rv.x * 0.3 + (N1.r - 0.5) * 3.6 + (N3.g - 0.5) * 0.5;
+          float forza = smoothstep(0.3, 0.75, N2.g);                                  // la vena va e viene
+          float wv = 0.008 + 0.022 * forza;
+          float ven = (1.0 - smoothstep(wv, wv + fwidth(tv) * 1.3 + 0.004, abs(fract(tv) - 0.5))) * (0.35 + 0.65 * forza);
+          float tf = rv.y * 0.9 + (N2.r - 0.5) * 3.0;
+          float fini = (1.0 - smoothstep(0.006, 0.012 + fwidth(tf) * 1.3, abs(fract(tf) - 0.5))) * smoothstep(0.45, 0.8, N2.b);
+          float tv2 = rv.y * 0.22 + (N1.g - 0.5) * 3.0;
+          float venOro = (1.0 - smoothstep(0.008, 0.016 + fwidth(tv2) * 1.3, abs(fract(tv2) - 0.5))) * step(0.55, h12(id2 + 7.1)) * smoothstep(0.35, 0.7, N1.b);
+          marmo = mix(marmo, vec3(0.44, 0.38, 0.34), ven * 0.42 + fini * 0.16);
+          marmo = mix(marmo, vec3(0.8, 0.54, 0.22), venOro * 0.6);
+          // spigoli rotti: qualche angolo di lastra manca (un triangolo frastagliato più in basso, in ombra)
+          float scheggia = 0.0;
+          if (med < 0.5) {
+            vec2 cq = min(f, dim - f), cid = step(dim * 0.5, f);
+            if (h12(id2 * 1.37 + cid * 5.1 + 0.7) < 0.3) {
+              float s1 = 0.12 + 0.3 * h12(id2 + cid * 3.3 + 1.1), s2 = 0.1 + 0.24 * h12(id2 + cid * 2.1 + 2.3);
+              float dch = cq.x / s1 + cq.y / s2 - 1.0 + (fbmT2(p * 6.0) - 0.5) * 0.4;
+              scheggia = 1.0 - smoothstep(-0.04, 0.04, dch);
+            }
+          }
+          vec3 c = marmo * (1.0 - 0.12 * usura);
+          // ---- il sole d'oro intarsiato, grande e sbiadito: due anelli, sedici raggi a punta (lunghi e corti), un
+          //      anello interno, una stella a otto punte e il centro ----
+          float oro = 0.0;
+          if (rq < 4.7) {
+            oro = max(linea(rq - 4.33, 0.026), linea(rq - 4.45, 0.016));
+            float st = (angq + 3.14159265) / (TAU / 16.0);
+            float psi = (fract(st) - 0.5) * (TAU / 16.0);
+            float lungo = mod(floor(st), 2.0) < 0.5 ? 4.1 : 3.05;
+            float semi = 0.27 * (1.0 - clamp((rq - 1.45) / (lungo - 1.45), 0.0, 1.0));
+            float dR = abs(psi) * rq - semi;
+            float nelR = step(1.45, rq) * step(rq, lungo);
+            oro = max(oro, (1.0 - smoothstep(-0.012, 0.012, dR)) * nelR * 0.5);
+            oro = max(oro, linea(dR, 0.02) * nelR);
+            oro = max(oro, linea(rq - 1.45, 0.022));
+            float t8 = 1.0 - abs(fract(angq / (TAU / 8.0) + 0.5) - 0.5) * 2.0;
+            oro = max(oro, linea(rq - (0.42 + 0.62 * pow(t8, 1.6)), 0.02) * step(rq, 1.1));
+            oro = max(oro, (1.0 - smoothstep(0.2, 0.22, rq)) * 0.7);
+            oro = max(oro, linea(rq - 1.12, 0.014));
+            vec2 nO = texture2D(tRumore, (p * 0.6 + 3.3) * 0.125).rg;
+            oro *= (0.45 + 0.55 * smoothstep(0.25, 0.6, nO.r)) * (0.8 + 0.2 * nO.g) * 0.8;
+          }
+          c = mix(c, vec3(0.76, 0.52, 0.2), oro);
+          c = mix(c, vec3(0.4, 0.34, 0.31), scheggia * 0.85);
+          c = mix(c, vec3(0.3, 0.25, 0.23), giunto * 0.8);
+          // muschio ed erba solo ai lati, sui promontori delle rovine (in fondo c'è il cordolo)
           vec2 ub = vec2((p.x - uReg.x) / (uReg.y - uReg.x), (p.y - uReg.z) / (uReg.w - uReg.z));
           float db = texture2D(tBordo, clamp(ub, 0.0, 1.0)).r * 6.0;
-          float invade = 1.0 - smoothstep(0.15, 1.2, db + (fbmT(p * 1.6) - 0.5) * 1.3);
-          float nelGiunto = giunto * (1.0 - smoothstep(1.0, 3.2, db + (fbmT2(p * 0.7) - 0.5) * 3.0));
-          vec3 erba = mix(vec3(0.4, 0.5, 0.25), vec3(0.62, 0.66, 0.32), rumT(p * 2.6));
-          float verde = max(nelGiunto * 0.9, invade * 0.85);
-          c = mix(c, erba, verde);
-          vec2 gf = p / 0.22;
-          vec2 cf = floor(gf);
-          float fiore = (1.0 - smoothstep(0.1, 0.22, length(fract(gf) - 0.5 - (vec2(h12(cf + 1.3), h12(cf + 2.9)) - 0.5) * 0.4))) * step(0.86, h12(cf + 0.5)) * invade;
-          c = mix(c, mix(vec3(1.0, 0.95, 0.8), vec3(1.0, 0.76, 0.84), step(0.5, h12(cf + 5.5))), fiore);
-          // il bordo della lastra sul vuoto: un filo più scuro
-          c *= 0.84 + 0.16 * smoothstep(0.0, 0.12, db);
-          // riflesso morbido del cielo sul marmo levigato e la lucentezza calda verso il sole basso
+          float lati = smoothstep(9.8, 11.5, abs(p.x));
+          float verde = 0.0;
+          if (lati > 0.0) {
+            float invade = (1.0 - smoothstep(0.15, 1.2, db + (fbmT(p * 1.6) - 0.5) * 1.3)) * lati;
+            float nelGiunto = giunto * (1.0 - smoothstep(1.0, 3.2, db + (fbmT2(p * 0.7) - 0.5) * 3.0)) * lati;
+            vec3 erba = mix(vec3(0.4, 0.5, 0.25), vec3(0.62, 0.66, 0.32), rumT(p * 2.6));
+            verde = max(nelGiunto * 0.9, invade * 0.85);
+            c = mix(c, erba, verde);
+          }
+          c *= 0.86 + 0.14 * smoothstep(0.0, 0.12, db);
+          // ---- le crepe del pavimento (calcolate solo nei loro riquadri) ----
+          float dc = 10.0;
+          for (int b = 0; b < 2; b++) {
+            vec4 B = uScatole[b];
+            if (p.x > B.x && p.x < B.z && p.y > B.y && p.y < B.w) {
+              for (int i = 0; i < ${NS}; i++) {
+                vec4 sA = uSegA[i];
+                vec2 pa = p - sA.xy, ba = sA.zw - sA.xy;
+                float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+                dc = min(dc, length(pa - ba * h) - mix(uSegB[i].x, uSegB[i].y, h));
+              }
+            }
+          }
+          float fess = 0.0;
+          if (dc < 0.5) {
+            dc += (fbmT2(p * 5.0) - 0.5) * 0.008;
+            float aaC = fwidth(dc) + 1e-4;
+            fess = smoothstep(aaC, -aaC, dc);
+          }
+          // ---- luce: le ombre lunghe col sole basso dietro, calde dove batte il sole e fredde nell'ombra ----
+          vec2 u = normalize(uSole.xz);
+          float su = uSole.y / length(uSole.xz);
+          float om = 0.0;
+          if (p.x < -8.4 || p.x > 9.2) {                                     // le ombre cadono solo ai lati
+            for (int i = 0; i < 6; i++) om = max(om, ombraColonna(p, uOmbreC[i], u, su));
+            for (int i = 0; i < 4; i++) om = max(om, ombraMuro(p, uOmbreM[i], 0.84, u, su));
+          }
+          c *= mix(vec3(1.05, 0.98, 0.9), vec3(0.64, 0.62, 0.8), om * 0.9);
+          // il riflesso del cielo sul marmo levigato e quello morbido del sole, dietro ai lottatori
           vec3 v = normalize(cameraPosition - vMondo);
           vec3 r = reflect(-v, vec3(0.0, 1.0, 0.0));
           float fres = pow(1.0 - max(v.y, 0.0), 4.0);
           vec3 rifl = texture2D(tCielo, vec2(atan(r.x, -r.z) / 6.2831853 + 0.5, (degrees(asin(r.y)) + 12.0) / 90.0)).rgb;
-          float lucido = (1.0 - giunto) * (1.0 - verde) * (1.0 - fiore);
-          c = mix(c, rifl, fres * 0.38 * lucido * uPronto);
-          c += vec3(1.0, 0.76, 0.46) * pow(max(dot(r, uSole), 0.0), 10.0) * 0.22 * lucido;
-          // ombre di nuvole che passano piano, e il pavimento più scuro verso chi guarda
+          float lucido = (1.0 - giunto) * (1.0 - verde) * (1.0 - scheggia) * (1.0 - fess);
+          c = mix(c, rifl, fres * 0.34 * lucido * uPronto);
+          float ry = degrees(atan(r.x, -r.z)), re = degrees(asin(clamp(r.y, -1.0, 1.0)));
+          float lobo = exp(-pow((ry - (${CI.sole[0].toFixed(1)})) / 6.0, 2.0) - pow((re - ${CI.sole[1].toFixed(1)}) / 9.0, 2.0));
+          c += vec3(1.0, 0.7, 0.4) * lobo * 0.42 * lucido * (1.0 - om * 0.9);
+          // la tinta pesca e rosa che cresce verso l'orizzonte
+          float lont = smoothstep(1.0, -11.0, p.y);
+          c = mix(c, c * vec3(1.1, 0.88, 0.86) + vec3(0.05, 0.014, 0.02), lont * 0.75);
+          // ombre di nuvole che passano piano, e il pavimento appena più scuro verso chi guarda
           float nub = fbmT(p * 0.028 + vec2(uTempo * S(16.0), uTempo * S(8.0)));
-          c *= mix(vec3(1.0), vec3(0.78, 0.75, 0.9), smoothstep(0.44, 0.66, nub) * 0.7);
-          c *= 0.78 + 0.22 * smoothstep(8.0, -2.0, p.y);
-          c *= vec3(0.93, 0.88, 0.9);
+          c *= mix(vec3(1.0), vec3(0.82, 0.79, 0.92), smoothstep(0.46, 0.66, nub) * 0.6);
+          c *= 0.8 + 0.2 * smoothstep(8.0, -2.0, p.y);
+          // dentro le crepe la notte stellata dell'altro cielo, il bordo d'oro, attorno un alone viola che pulsa
+          if (dc < 0.5) {
+            float puls = 0.5 + 0.5 * sin(uTempo * W(110.0) + p.x * 0.4);
+            vec3 dvv = -v;
+            vec2 an = vec2(degrees(atan(dvv.x, -dvv.z)), degrees(asin(dvv.y)));
+            vec3 notte = mix(vec3(0.02, 0.02, 0.1), vec3(0.17, 0.06, 0.32), 0.5 + 0.5 * sin(an.x * 0.21 + an.y * 0.33));
+            vec2 g = an / 0.3;
+            float hs = h12(floor(g));
+            notte += vec3(1.0, 0.95, 1.0) * smoothstep(0.86, 1.0, hs) * smoothstep(0.32, 0.0, length(fract(g) - 0.5)) * (0.6 + 0.4 * sin(uTempo * W(300.0 + floor(hs * 200.0)) + hs * 40.0)) * 1.7;
+            notte += vec3(0.25, 0.85, 0.7) * 0.1 * puls;
+            c = mix(c, notte, fess);
+            float aaC = fwidth(dc) + 1e-4;
+            c = mix(c, vec3(1.0, 0.76, 0.4), exp(-pow(dc / max(0.008, aaC * 0.9), 2.0)) * 0.8);
+            c += vec3(0.55, 0.4, 1.0) * exp(-max(dc, 0.0) / 0.1) * 0.1 * (1.0 - fess) * (0.5 + 0.5 * puls);
+          }
           vec3 dv = -v;
           float dist = length(vMondo - cameraPosition);
-          vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, 14.0 / 90.0)).rgb;
-          c = mix(c, orizz, smoothstep(30.0, 140.0, dist) * 0.8 * uPronto);
+          if (dist > 30.0) {
+            vec3 orizz = texture2D(tCielo, vec2(atan(dv.x, -dv.z) / 6.2831853 + 0.5, 14.0 / 90.0)).rgb;
+            c = mix(c, orizz, smoothstep(30.0, 140.0, dist) * 0.8 * uPronto);
+          }
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -3178,7 +3452,7 @@ function costruisciGiardino(R) {
 registraArena({
   id: 'cielo',
   nome: 'Il Cielo Spezzato',
-  descrizione: 'Un’isola di marmo bianco sospesa sopra un mare di nuvole al tramonto: il cielo è crepato come un vetro e dalle fessure si vede una notte stellata che pulsa di luce.',
+  descrizione: 'Un’isola di marmo sospesa sopra un mare di nuvole al tramonto: il cielo si è squarciato e dalle fessure si vede una notte stellata che pulsa di luce.',
   coloreTema: '#ffd36b',
 }, costruisciCielo);
 
