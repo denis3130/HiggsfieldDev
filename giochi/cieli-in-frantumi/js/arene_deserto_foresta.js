@@ -727,13 +727,13 @@ function normaliLisce(pos, idx) {
 function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
   const rnd = casuale(seme);
   const fino = z > -36, grande = fino && cima > 3;
-  const n = grande ? 44 : fino ? 30 : 18, B = -1.5;
+  const n = grande ? 40 : fino ? 30 : 16, B = -1.5;
   const P = poligono(rnd, 6 + Math.floor(rnd() * 3), sx, sz, ry, 0, 0);
   const lati = P.map((a, i) => {
     const b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
     return [dz / l, -dx / l, (dz / l) * a[0] + (-dx / l) * a[1]];
   });
-  const kk = 0.07 * Math.min(sx, sz);
+  const kk = 0.035 * Math.min(sx, sz);
   const pianta = (th) => {
     const ux = Math.cos(th), uz = Math.sin(th);
     let s = 0;
@@ -760,7 +760,9 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
   const inclX = (rnd() - 0.5) * 0.1 * sx, inclZ = (rnd() - 0.5) * 0.1 * sz;
   const ph = rnd() * 30;
   // le fessure verticali: rientranze strette del contorno, più aperte in alto
-  const fess = Array.from({ length: tipo === 'cumulo' ? 1 : 1 + Math.floor(rnd() * 2.5) }, () => [rnd() * PI * 2, 0.07 + rnd() * 0.08, 0.14 + rnd() * 0.16]);
+  const fess = Array.from({ length: tipo === 'cumulo' ? 1 : 1 + Math.floor(rnd() * 2.5) }, () => [rnd() * PI * 2, 0.09 + rnd() * 0.05, 0.05 + rnd() * 0.06]);
+  const nfl = Math.max(5, Math.round(Rm * 2.4));
+  const solco = (th, y) => tipo === 'cumulo' ? 0 : Math.pow(0.5 + 0.5 * Math.cos(th * nfl + 2.2 * fbm3(Math.cos(th) * 1.3 + ph, Math.sin(th) * 1.3, y * 0.08, 1)), 4);
   const fessura = (th, h) => {
     let k = 1;
     for (const [c, w, d] of fess) { const a = Math.abs((((th - c) % (2 * PI)) + 3 * PI) % (2 * PI) - PI); k -= d * (0.35 + 0.65 * h) * Math.exp(-((a / w) ** 2)); }
@@ -774,14 +776,14 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     const h = clamp(y / cima, 0, 1);
     let k = 1 - rastr * h;
     if (y < yt) k *= 1 + falda * Math.pow((yt - y) / (yt - B), 1.6);
-    if (tipo === 'pinnacolo') k *= 1 - 0.3 * Math.exp(-(((h - 0.56) / 0.15) ** 2)) + 0.1 * ss(0.74, 0.88, h);
+    if (tipo === 'pinnacolo') k *= 1 - 0.36 * Math.exp(-(((h - 0.6) / 0.14) ** 2)) + 0.22 * ss(0.76, 0.86, h);
     return k;
   };
   // la base scavata dal vento: una gola larga poco sopra la sabbia (sopra la falda, se c'è)
   const yv = Math.max(yt, 0) + 0.22 + 0.1 * cima, wv = 0.16 + 0.09 * cima;
   const kv = { mesa: 0.05, torre: 0.14, pinnacolo: 0.12, cumulo: 0.3 }[tipo];
   // le teste: settori di vertici con la loro altezza; sul primo vertice di ogni testa il giunto
-  const nt = tipo === 'pinnacolo' ? (rnd() < 0.4 ? 2 : 1) : tipo === 'mesa' ? 1 + (rnd() < 0.5 ? 1 : 0) : cima > 3 ? 3 : 2;
+  const nt = 1; rnd();
   const alta = Math.floor(rnd() * nt);
   const quote = Array.from({ length: nt }, (_, k) => (k === alta ? cima : cima * (tipo === 'mesa' ? 0.88 + rnd() * 0.08 : tipo === 'pinnacolo' ? 0.76 + rnd() * 0.1 : 0.55 + rnd() * 0.25)));
   const pesiT = Array.from({ length: nt }, () => 0.7 + rnd());
@@ -803,7 +805,7 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     giunto[ib] = 1;
     for (const d of [-1, 1]) { const j = (ib + d + n) % n; giunto[j] = Math.max(giunto[j], 0.35); }
   }
-  const rc = Math.min(tipo === 'mesa' || tipo === 'torre' ? 0.24 : 0.32, (cima - B) * 0.08, Math.min(sx, sz) * 0.18);
+  const rc = Math.min(tipo === 'mesa' || tipo === 'torre' ? 0.13 : 0.2, (cima - B) * 0.08, Math.min(sx, sz) * 0.18);
   const hs = Math.min(0.8, cima * 0.4);                              // fin dove sale la sabbia al piede
   const hBassa = Math.max(0.4 * cima + 0.15, hs + rc + 0.12);       // nessuna testa scende sotto (né nello scivolo)
   const storta = Math.min((cima > 3 ? 0.05 : 0.12) * (0.4 + rnd() * 0.6) * Rm, Math.max(0, (cima - hBassa) * 0.8)), thS = rnd() * PI * 2;
@@ -836,10 +838,11 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     const ru = 1 + va * Math.cos(vk * th + vf) + 0.16 * (Math.sqrt(fl * fl + 0.012) - 0.24);
     const vento = kv * Math.exp(-(((y - yv) / wv) ** 2)) * (0.6 + 0.8 * er[i * ns]);
     const jn = giunto[i] * 0.15 * ss(B + (H[i] - B) * 0.4, H[i] - rc, y);
-    const r = pl[i] * fessura(th, h) * profilo(y) * (1 - g) * (1 - vento) * gradino[s] * ru * (1 - jn)
+    const so = solco(th, y) * sopra;
+    const r = pl[i] * fessura(th, h) * profilo(y) * (1 - g) * (1 - vento) * gradino[s] * ru * (1 - jn) * (1 - 0.075 * so)
       + sab[i] * Math.pow(clamp((hs - y) / (hs + 0.7), 0, 1), 1.4);
     const fald = y < yt ? clamp((yt - y) / (yt - B), 0, 1) : 0;
-    return [r, clamp(1 - Math.max(g, 0) * 2.4 - vento * 1.6, 0.45, 1) * (1 - 3 * jn), kb + s + t, fald];
+    return [r, clamp(1 - Math.max(g, 0) * 2.4 - vento * 1.6, 0.45, 1) * (1 - 3 * jn) * (1 - 0.3 * so), kb + s + t, fald];
   };
 
   // le righe dei fianchi per la torre alta cima: quelle dei banchi più quelle dello scivolo di sabbia; sopra il perno
@@ -939,7 +942,7 @@ function ciottolo(T, rnd, x, z, r, alto = 0.6, sepolto = 0.3) {
 // Un blocco crollato: un superellissoide (facce quasi piatte, spigoli consumati) con uno o due angoli spaccati di netto,
 // girato e inclinato a caso, mezzo sepolto; gli strati lo attraversano inclinati con lui. o: { e, nb, parte, tagli, incl }
 function blocco(T, rnd, x, z, a, b, c, sepolto = 0.3, y0 = 0, kb = 20 + Math.floor(rnd() * 10), o = {}) {
-  const { V, F } = ICO[Math.max(a, c) > 0.2 ? 1 : 0];
+  const { V, F } = ICO[Math.max(a, c) > 0.3 ? 1 : 0];
   const e = o.e ?? 0.42 + rnd() * 0.22, nb = o.nb ?? 1 + Math.floor(rnd() * 2), parte = o.parte ?? 2, incl = o.incl ?? 0.7;
   const tagli = Array.from({ length: o.tagli ?? 1 + Math.floor(rnd() * 2) }, () => {
     const t = rnd() * PI * 2, f = (rnd() - 0.25) * 1.3;
@@ -966,8 +969,9 @@ function blocco(T, rnd, x, z, a, b, c, sepolto = 0.3, y0 = 0, kb = 20 + Math.flo
 const centroide = (Q) => [Q.reduce((s, p) => s + p[0], 0) / Q.length, Q.reduce((s, p) => s + p[1], 0) / Q.length];
 // Un pezzo di lastra: un prisma sul contorno Q (convesso, nel verso degli anelli), il fianco dritto, lo smusso consumato,
 // il piano di sopra inclinato; ogni faccia ha i suoi vertici, così gli spigoli restano vivi.
-function prisma(T, Q, alto, tilt, kb, sm = 0.07, parte = 2) {
+function prisma(T, Q, alto, tilt, kb, sm = 0.07, parte = 2, svasa = 0) {
   const [cx, cz] = centroide(Q);
+  const giu = Q.map(([px, pz]) => [cx + (px - cx) * (1 + svasa), cz + (pz - cz) * (1 + svasa)]);
   const yTop = (px, pz) => alto + tilt[0] * (px - cx) + tilt[1] * (pz - cz);
   const dentro = Q.map(([px, pz]) => { const d = Math.hypot(px - cx, pz - cz) || 1; return [px - ((px - cx) / d) * sm, pz - ((pz - cz) / d) * sm]; });
   const v = (X, Y, Z, bc) => { T.pos.push(X, Y, Z); T.dat.push(parte, Y, bc, 1); T.anc.push(T.ancora); return T.pos.length / 3 - 1; };
@@ -975,7 +979,7 @@ function prisma(T, Q, alto, tilt, kb, sm = 0.07, parte = 2) {
   for (let i = 0; i < m; i++) {
     const j = (i + 1) % m, [ax, az] = Q[i], [bx, bz] = Q[j], [ix, iz] = dentro[i], [jx, jz] = dentro[j];
     const yA = yTop(ax, az) - sm, yB = yTop(bx, bz) - sm;
-    const a0 = v(ax, -0.45, az, kb + 0.12), a1 = v(bx, -0.45, bz, kb + 0.12), b0 = v(ax, yA, az, kb + 0.8), b1 = v(bx, yB, bz, kb + 0.8);
+    const a0 = v(giu[i][0], -0.45, giu[i][1], kb + 0.12), a1 = v(giu[j][0], -0.45, giu[j][1], kb + 0.12), b0 = v(ax, yA, az, kb + 0.8), b1 = v(bx, yB, bz, kb + 0.8);
     T.idx.push(a0, b1, a1, a0, b0, b1);
     const c0 = v(ax, yA, az, kb + 0.8), c1 = v(bx, yB, bz, kb + 0.8), d0 = v(ix, yTop(ix, iz), iz, kb + 0.85), d1 = v(jx, yTop(jx, jz), jz, kb + 0.85);
     T.idx.push(c0, d1, c1, c0, d0, d1);
@@ -984,45 +988,54 @@ function prisma(T, Q, alto, tilt, kb, sm = 0.07, parte = 2) {
   for (const [ix, iz] of dentro) v(ix, yTop(ix, iz), iz, kb + 0.85);
   for (let i = 0; i < m; i++) T.idx.push(t0 + i, c, t0 + ((i + 1) % m));
 }
-// Una lastra affiorante: un banco duro che esce dalla sabbia, spaccato da crepe dritte in due o tre pezzi appena
-// scostati e inclinati ognuno a suo modo; schegge al piede.
+// Un affioramento: un banco duro che esce dalla sabbia a gradini (due o tre strati, ognuno più piccolo e spostato
+// sottovento), il contorno a lobi morso dall'erosione, i fianchi appena svasati; lo strato di sopra spaccato da una
+// crepa in due pezzi scostati; schegge e lastrine cadute al piede.
 function lastra(T, rnd, [x, z, a, b, sp, rot]) {
-  const cr = Math.cos(rot), sr = Math.sin(rot), nP = 10, tacche = [rnd() * nP, rnd() * nP];
-  const pezzi = [Array.from({ length: nP }, (_, k) => {
-    const t = ((k + (rnd() - 0.5) * 0.6) / nP) * PI * 2;
-    let r = 0.78 + rnd() * 0.3;
-    for (const tq of tacche) if (Math.abs(k - tq) < 0.8) r *= 0.6;
+  const cr = Math.cos(rot), sr = Math.sin(rot), ph = rnd() * 30;
+  const kb = 20 + Math.floor(rnd() * 10), da = rnd() * PI * 2, dip = 0.03 + rnd() * 0.05;
+  const nS = sp > 0.38 ? 3 : 2;
+  const lobato = (sc, nP, cx, cz, sm) => Array.from({ length: nP }, (_, k) => {
+    const t = (k / nP) * PI * 2;
+    const r = sc * (0.62 + 0.62 * fbm3(Math.cos(t) * 1.7 + sm, Math.sin(t) * 1.7, sm * 0.37, 2));
     const lx = Math.cos(t) * a * r, lz = Math.sin(t) * b * r;
-    return [x + lx * cr + lz * sr, z - lx * sr + lz * cr];
-  })];
-  for (let k = 0, nc = 1 + Math.floor(rnd() * 2); k < nc; k++) {
-    pezzi.sort((p, q) => areaPoligono(q) - areaPoligono(p));
-    const Q = pezzi.shift(), [qx, qz] = centroide(Q), t = rnd() * PI, nn = [Math.cos(t), Math.sin(t)];
-    const o = [qx + (rnd() - 0.5) * a * 0.25, qz + (rnd() - 0.5) * b * 0.25];
-    for (const s of [1, -1]) { const R2 = tagliaPoligono(Q, o, [nn[0] * s, nn[1] * s]); if (R2.length >= 3) pezzi.push(R2); }
+    return [cx + lx * cr + lz * sr, cz - lx * sr + lz * cr];
+  });
+  let ox = 0, oz = 0, y = 0;
+  for (let s = 0; s < nS; s++) {
+    const sc = [1, 0.64, 0.36][s];
+    const Q = lobato(sc, s === 0 ? 16 : 12, x + ox, z + oz, ph + s * 7.1);
+    const h = y + sp * (s === 0 ? 0.5 : 0.42) * (0.85 + rnd() * 0.3);
+    let pezzi = [Q];
+    if (s === nS - 1) {
+      const [qx, qz] = centroide(Q), t = rnd() * PI, nn = [Math.cos(t), Math.sin(t)];
+      pezzi = [1, -1].map((sg) => tagliaPoligono(Q, [qx, qz], [nn[0] * sg, nn[1] * sg])).filter((P) => P.length >= 3);
+    }
+    for (const P of pezzi) {
+      const [qx, qz] = centroide(P), Ps = pezzi.length > 1 ? P.map(([px, pz]) => [qx + (px - qx) * 0.93, qz + (pz - qz) * 0.93]) : P;
+      prisma(T, Ps, h - (pezzi.length > 1 ? rnd() * 0.05 : 0), [dip * Math.cos(da) + (rnd() - 0.5) * 0.06, dip * Math.sin(da) + (rnd() - 0.5) * 0.06], kb + s, 0.07, 2, 0.06);
+    }
+    y = h;
+    const k = 0.16 + rnd() * 0.14;
+    ox += Math.cos(da + PI) * a * k; oz += Math.sin(da + PI) * b * k;
   }
-  const kb = 20 + Math.floor(rnd() * 10), da = rnd() * PI * 2, dip = 0.08 + rnd() * 0.12;
-  for (const Q of pezzi) {
-    const [qx, qz] = centroide(Q), Qs = Q.map(([px, pz]) => [qx + (px - qx) * 0.9, qz + (pz - qz) * 0.9]);
-    prisma(T, Qs, sp * (0.6 + rnd() * 0.8), [dip * Math.cos(da) + (rnd() - 0.5) * 0.22, dip * Math.sin(da) + (rnd() - 0.5) * 0.22], kb);
-  }
-  for (let k = 0; k < 6; k++) {
-    const t = rnd() * PI * 2, r = 1.0 + rnd() * 0.35, s = 0.05 + rnd() * 0.12;
-    blocco(T, rnd, x + Math.cos(t) * a * r, z + Math.sin(t) * b * r, s, s * 0.55, s * 0.8, 0.3, 0, kb);
+  for (let k = 0; k < 7; k++) {
+    const t = rnd() * PI * 2, r = 1.0 + rnd() * 0.35, s = 0.05 + rnd() * (k < 2 ? 0.22 : 0.1);
+    blocco(T, rnd, x + Math.cos(t) * a * r, z + Math.sin(t) * b * r, s, s * (k < 2 ? 0.35 : 0.55), s * 0.8, 0.3, 0, kb, k < 2 ? { e: 0.3, tagli: 2, incl: 0.5 } : {});
   }
 }
 // Una colonna spezzata di pietra lavorata: dieci facce (spigoli vivi), il fusto appena rastremato, i rocchi segnati dai
 // giunti, la rottura in cima storta e frastagliata. asse: direzione del fusto; la base è in (x, yb, z), mezzo sepolta.
-function colonna(T, rnd, x, z, r, L, asse, yb, kb) {
+function colonna(T, rnd, x, z, r, L, asse, yb, kb, fondo = false) {
   const nf = 16, nr = Math.max(3, Math.round(L / 0.6)), ph = rnd() * 9, fr = rnd() * PI * 2, rot = L * (0.12 + rnd() * 0.1);
   const a = new THREE.Vector3(...asse).normalize();
   const u = new THREE.Vector3().crossVectors(a, Math.abs(a.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0)).normalize();
   const w = new THREE.Vector3().crossVectors(a, u);
   const cima = (f) => L - rot * (0.5 + 0.5 * Math.cos(f - fr)) - 0.07 * hash(Math.round((f / (2 * PI)) * nf * 2) + ph);
-  const v = (l, f, rr, bc) => {
+  const v = (l, f, rr, bc, ao = 1) => {
     const c = Math.cos(f) * rr, s = Math.sin(f) * rr;
     const X = x + a.x * l + u.x * c + w.x * s, Y = yb + a.y * l + u.y * c + w.y * s, Z = z + a.z * l + u.z * c + w.z * s;
-    T.pos.push(X, Y, Z); T.dat.push(3, Y, bc, 1); T.anc.push(T.ancora);
+    T.pos.push(X, Y, Z); T.dat.push(3, Y, bc, ao); T.anc.push(T.ancora);
     return T.pos.length / 3 - 1;
   };
   const rad = (l, k = 0) => r * (1 - 0.06 * clamp(l / 4, 0, 1)) * (k % 2 ? 0.93 : 1);
@@ -1030,7 +1043,7 @@ function colonna(T, rnd, x, z, r, L, asse, yb, kb) {
     const f0 = (k / nf) * PI * 2, f1 = ((k + 1) / nf) * PI * 2, base = T.pos.length / 3;
     for (let q = 0; q <= nr; q++) {
       const t = q / nr, l0 = -0.6 + (cima(f0) + 0.6) * t, l1 = -0.6 + (cima(f1) + 0.6) * t;
-      v(l0, f0, rad(l0, k), kb + (l0 + 0.6) / 0.95); v(l1, f1, rad(l1, k + 1), kb + (l1 + 0.6) / 0.95);
+      v(l0, f0, rad(l0, k), kb + (l0 + 0.6) / 0.95, k % 2 ? 0.7 : 1); v(l1, f1, rad(l1, k + 1), kb + (l1 + 0.6) / 0.95, (k + 1) % 2 ? 0.7 : 1);
     }
     for (let q = 0; q < nr; q++) { const A = base + q * 2, B2 = A + 2; T.idx.push(A, B2 + 1, A + 1, A, B2, B2 + 1); }
   }
@@ -1038,6 +1051,11 @@ function colonna(T, rnd, x, z, r, L, asse, yb, kb) {
   const lc = L - rot * 1.1, c = v(lc, 0, 0, kb + (lc + 0.6) / 0.95), t0 = T.pos.length / 3;
   for (let k = 0; k < nf; k++) { const f = (k / nf) * PI * 2, l = cima(f); v(l, f, rad(l) * 0.97, kb + (l + 0.6) / 0.95); }
   for (let k = 0; k < nf; k++) T.idx.push(t0 + k, c, t0 + ((k + 1) % nf));
+  if (fondo) {
+    const cb = v(-0.6, 0, 0, kb), b0 = T.pos.length / 3;
+    for (let k = 0; k < nf; k++) v(-0.6, (k / nf) * PI * 2, rad(-0.6, k), kb);
+    for (let k = 0; k < nf; k++) T.idx.push(b0 + ((k + 1) % nf), cb, b0 + k);
+  }
 }
 // I resti di qualcosa di antico, mezzi sepolti in mezzo alla piana (niente di riconoscibile): tre colonne spezzate di
 // altezze diverse, un fusto caduto, un architrave con due solchi, la base di un muro a blocchi squadrati, schegge.
@@ -1050,7 +1068,7 @@ function restiAntichi(T, punti) {
   posa(4.4, -25.4, 0.8); plinto(4.4, -25.4, 0.74, 2); colonna(T, rnd, 4.4, -25.4, 0.5, 2.3, [-0.09, 1, 0.04], 0.3, kb + 2);
   // un capitello caduto, rovesciato a metà nella sabbia
   posa(-5.6, -22.8, 1.0); blocco(T, rnd, -5.6, -22.8, 0.78, 0.36, 0.78, 0.35, 0, kb + 3, { e: 0.3, nb: 2, parte: 3, tagli: 2, incl: 0.5 });
-  posa(1.0, -21.6, 1.5); colonna(T, rnd, 1.0, -21.6, 0.46, 2.7, [Math.cos(0.35), -0.04, Math.sin(0.35)], 0.16, kb + 3);
+  posa(1.0, -21.6, 1.5); colonna(T, rnd, 1.0, -21.6, 0.46, 2.7, [Math.cos(0.35), -0.04, Math.sin(0.35)], 0.16, kb + 3, true);
   posa(-0.8, -27.2, 1.3);
   blocco(T, rnd, -0.8, -27.2, 1.35, 0.46, 0.55, 0.38, 0, kb, { e: 0.24, nb: 3, parte: 3, tagli: 2, incl: 0.16, ry: 0.25 });
   for (let k = 0; k < 5; k++) {
@@ -1072,13 +1090,15 @@ function pilaArenaria(T, p) {
   const falda = torreArenaria(T, p);
   const fino = z > -36, tipo = p[8] ?? 'torre', ry = p[5];
   // i pezzi accanto: [direzione rispetto alla rotazione, distanza (in sx), grandezza, altezza, tipo]
-  const pezzi = { mesa: [[0.4, 0.78, 0.55, 0.62, 'torre'], [3.0, 0.72, 0.42, 0.36, 'cumulo']], torre: [[1.9, 0.68, 0.5, 0.55, 'torre'], [4.3, 0.75, 0.32, 0.3, 'cumulo']],
+  const pezzi = { mesa: [[0.4, 0.78, 0.55, 0.62, 'torre'], [2.4, 0.28, 0.52, 1.24, 'mesa']], torre: [[0.9, 0.62, 0.5, 0.74, 'torre'], [3.6, 0.22, 0.58, 1.26, 'torre'], [4.4, 0.68, 0.45, 0.48, 'torre']],
     pinnacolo: [[1.2, 0.85, 0.75, 0.28, 'cumulo']], cumulo: [[2.4, 0.9, 0.55, 0.6, 'cumulo']] }[tipo];
   const altre = [];
   pezzi.forEach(([da, dd, gg, hh, tt], k) => {
     if (!fino && k > 0) return;
+    if (tt === 'torre' && cima * hh < 1.2) return;
     const a = ry + da + (rnd() - 0.5) * 0.5, ex = x + Math.cos(a) * sx * dd, ez = z + Math.sin(a) * sz * dd;
-    altre.push(torreArenaria(T, [ex, ez, cima * hh * (0.85 + rnd() * 0.3), sx * gg, sz * gg * (0.8 + rnd() * 0.4), ry + rnd() * 2, Math.max(1, Math.round(p[6] * hh)), p[7] * 13 + k, tt]));
+    const alt = cima * hh * (hh > 1 ? 0.97 + rnd() * 0.06 : 0.85 + rnd() * 0.3);
+    altre.push(torreArenaria(T, [ex, ez, alt, sx * gg, sz * gg * (0.8 + rnd() * 0.4), ry + rnd() * 2, Math.max(1, Math.round(p[6] * Math.min(hh, 1))), p[7] * 13 + k, tt]));
   });
   const nb = Math.round((cima > 3 ? 4 : cima > 1.6 ? 3 : 1.5) * (fino ? 1 : 0.5) + rnd());
   for (let k = 0; k < nb; k++) {
@@ -1097,7 +1117,7 @@ function pilaArenaria(T, p) {
 // le pile: [x, z, cima, sx, sz, rotazione, banchi, seme, tipo]
 const DS_PILE = [
   // la cornice a sinistra: una torre a teste spaccate con un pinnacolo accanto, un fungo di roccia più avanti
-  [-17.2, -16.0, 6.4, 3.8, 3.1, 0.4, 4, 7101, 'torre'], [-12.9, -12.4, 3.6, 0.95, 0.85, 1.1, 3, 7103, 'pinnacolo'],
+  [-17.2, -16.0, 6.4, 2.8, 2.4, 0.4, 4, 7101, 'torre'], [-12.9, -12.4, 3.6, 0.95, 0.85, 1.1, 3, 7103, 'pinnacolo'],
   [-14.6, -9.0, 1.25, 1.5, 1.2, 0.2, 2, 7161, 'cumulo'],
   // a destra: un piccolo altipiano con la falda larga, un pinnacolo, un fungo basso
   [17.8, -17.5, 4.6, 3.9, 3.1, 2.2, 3, 7107, 'mesa'], [21.8, -11.2, 2.9, 1.0, 0.9, 1.7, 2, 7111, 'pinnacolo'],
@@ -1119,9 +1139,13 @@ const DS_LASTRE = [
 function rocceDeserto(R, tCielo, tSuolo, pronto) {
   const T = { pos: [], dat: [], anc: [], idx: [], ancora: -1 };
   const punti = [];
-  for (const p of DS_PILE) { T.ancora = punti.length; punti.push({ x: p[0], z: p[1], r: Math.max(p[3], p[4]) * 1.05 }); pilaArenaria(T, p); }
+  const conti = {}, conta = (k, i0) => { conti[k] = (conti[k] ?? 0) + (T.idx.length - i0) / 3; };
+  for (const p of DS_PILE) { const i0 = T.idx.length; T.ancora = punti.length; punti.push({ x: p[0], z: p[1], r: Math.max(p[3], p[4]) * 1.05 }); pilaArenaria(T, p); conta(p[1] > -36 ? 'pile-vicine' : 'pile-lontane', i0); }
+  let i0 = T.idx.length;
   for (const l of DS_LASTRE) { T.ancora = punti.length; punti.push({ x: l[0], z: l[1], r: Math.max(l[2], l[3]) * 0.8 }); lastra(T, casuale(l[6]), l); }
+  conta('lastre', i0); i0 = T.idx.length;
   restiAntichi(T, punti);
+  conta('resti', i0); i0 = T.idx.length;
   // sassi sparsi: pochi da soli, i più a gruppetti (dove la sabbia scopre il fondo), tondi e a scheggia
   const rnd = casuale(9091);
   const libero = liberoDS;
@@ -1149,13 +1173,15 @@ function rocceDeserto(R, tCielo, tSuolo, pronto) {
   for (let n = 0; n < 130; n++) {
     const x = (rnd() - 0.5) * 34, z = 7.5 - rnd() * 15;
     if (Math.abs(z) < 1.1 && Math.abs(x) < 12) continue;
-    const r = 0.03 + rnd() ** 2 * 0.06;
+    const r = 0.035 + rnd() ** 2.5 * 0.11;
     T.ancora = punti.length; punti.push({ x, z, r: 0.05 });
     const i0 = T.dat.length;
     ciottolo(T, rnd, x, z, r, 0.42 + rnd() * 0.2, 0.25);
     for (let i = i0 + 2; i < T.dat.length; i += 4) T.dat[i] = 44.5;          // il banco 44: sasso grigio, non arenaria
   }
+  conta('sassi', i0);
   const A = geometriaArcoDS();
+  conti.arco = A.idx.length / 3;
   const nA = A.pos.length / 3, nR = T.pos.length / 3, n = nA + nR;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), dat = new Float32Array(n * 4), anc = new Int32Array(n);
   pos.set(A.pos); nor.set(A.nor); dat.set(A.dat);
@@ -1174,6 +1200,7 @@ function rocceDeserto(R, tCielo, tSuolo, pronto) {
   for (let i = 0; i < n; i++) y0[i] = pos[i * 3 + 1];
   const m = new THREE.Mesh(geo, materialeArenaria(R, tCielo, tSuolo, pronto));
   m.name = 'arco-e-rocce'; m.renderOrder = -1250; m.frustumCulled = false;
+  m.userData.conti = conti;
   // quando arriva la quota: ogni pila scende sul punto più basso del terreno sotto di lei; l'arco sa quanto è alto
   // sulla sabbia (la sabbia che gli si ammucchia al piede)
   m.userData.applicaQuota = (Q) => {
@@ -1328,7 +1355,6 @@ function materialeArenaria(R, tCielo, tSuolo, pronto) {
         alb = mix(alb, lin(vec3(0.5, 0.27, 0.22)), smoothstep(0.55, 0.95, dur) * 0.5);
         alb *= 0.86 + 0.28 * A.r;
         alb = mix(alb, lin(vec3(0.86, 0.69, 0.56)) * (0.93 + 0.14 * A.r), 0.6 * lav);
-        alb = mix(alb, lin(vec3(0.34, 0.29, 0.27)) * (0.75 + 0.5 * A.r), step(40.0, vDat.z));
         // a filo di vista (labbri, sagome) le righe si stringono sotto il pixel e fanno scalini: lì si sfumano
         float rad = smoothstep(0.1, 0.35, dot(n0, v));
         float bt = min(t, 1.0 - t);
@@ -1336,20 +1362,23 @@ function materialeArenaria(R, tCielo, tSuolo, pronto) {
         float fu = fwidth(u);                                   // righe più fitte di un pixel: sfumate, niente seghettature
         alb *= 1.0 - 0.36 * smoothstep(0.06 + fu, 0.0, bt) * fianco * rad * (0.5 + 0.5 * lontano) * (1.0 - smoothstep(0.05, 0.14, fu));
         float lam = fract(u * 5.0 + (A.g - 0.5) * 1.2);
-        alb *= 1.0 - 0.16 * smoothstep(0.14, 0.0, min(lam, 1.0 - lam)) * fianco * rad * lontano * (1.0 - smoothstep(0.03, 0.08, fu));
+        float pietra = step(1.5, parte) * (1.0 - lav), sasso = step(40.0, vDat.z);
+        alb *= 1.0 - 0.16 * smoothstep(0.14, 0.0, min(lam, 1.0 - lam)) * fianco * rad * lontano * (1.0 - smoothstep(0.03, 0.08, fu)) * (1.0 - 0.85 * pietra);
         float cola = texture2D(tRumore, vec2(vW.x * 0.55 + vW.z * 0.55, vW.y * 0.045) * 0.125).g;
         alb = mix(alb, lin(vec3(0.27, 0.15, 0.15)), smoothstep(0.56, 0.74, cola) * fianco * smoothstep(0.15, 0.95, t) * 0.55);
+        alb = mix(alb, lin(vec3(0.5, 0.44, 0.4)) * (0.75 + 0.5 * A.r), sasso);
         float fy = min(fwidth(n0.y), 0.4);                     // il passaggio roccia-sabbia sul labbro: mai più stretto di un pixel
         float sab = smoothstep(0.5 - fy, 0.85 + fy, n.y + (B.g - 0.5) * 0.35);
         float piede = parte < 0.5 ? smoothstep(2.2, 0.0, vDat.y + (A.r - 0.5) * 1.8) * fianco
                     : parte < 1.5 ? max(smoothstep(0.45, 0.0, vDat.y + (A.r - 0.5) * 0.4) * fianco, smoothstep(0.25, 0.7, sabV + (A.r - 0.5) * 0.5))
                     : smoothstep(0.1, 0.0, vDat.y + (A.r - 0.5) * 0.1) * fianco;
-        sab = max(sab, piede);
+        sab = max(sab, piede) * (1.0 - sasso);
         alb = mix(alb, lin(vec3(0.9, 0.62, 0.46)), sab * 0.85);
         float spig = smoothstep(0.32 - fy, 0.6 + fy, n0.y) * (1.0 - smoothstep(0.82 - fy, 0.95 + fy, n0.y)) * smoothstep(0.3, 0.5, A.b * 0.5 + B.g * 0.5);
         alb = mix(alb, alb * 1.4 + lin(vec3(0.07, 0.045, 0.035)), spig * 0.5);
         float ao = aoV * (parte < 0.5 ? mix(1.0, 0.62, smoothstep(1.6, 0.0, vDat.y)) : mix(1.0, 0.62 + 0.38 * smoothstep(0.0, 0.7, vDat.y), fianco * (1.0 - sabV)));
         vec3 c = luceDS(alb, n, n0, v, vW, ao);
+        c += alb * ${col3('#d99a7e', 0.3)} * lav * (0.65 - 0.45 * n.y) * ao;          // la pietra lavorata, chiara, prende il riflesso della sabbia
         float fondo = parte > 1.5 ? 0.0 : parte < 0.5 ? smoothstep(0.7, 0.0, vDat.y + (A.r - 0.5) * 0.3)
                     : smoothstep(0.45, 0.0, vDat.y + (A.r - 0.5) * 0.3) * smoothstep(0.0, 0.3, sabV);
         c = mix(c, vSuo, fondo);
@@ -1433,7 +1462,7 @@ function cespuglio(ins, rnd, x, z, alto, foglie) {
     const tinta = rnd();
     ins.aggiungi(g, { coloreDi: (p, nn) => _c.copy(fogliaA).lerp(fogliaB, clamp(0.3 + 0.5 * nn.y + 0.3 * tinta, 0, 1)), tipo: 0, ondeggiaDi: ondeggia, fase, ancora: [x, z] });
   };
-  const nf = 11 + Math.floor(rnd() * 5);
+  const nf = Math.round((11 + Math.floor(rnd() * 5)) * (z < -30 ? 0.6 : 1));
   for (let k = 0; k < nf; k++) {
     const a = (k / nf) * PI * 2 + (rnd() - 0.5) * 0.7, incl = 0.4 + rnd() * 0.55, L = alto * (0.6 + rnd() * 0.45);
     const ca = Math.cos(a), sa = Math.sin(a);
@@ -1444,7 +1473,7 @@ function cespuglio(ins, rnd, x, z, alto, foglie) {
     }
     const curva = new THREE.CatmullRomCurve3(pts);
     const r0 = 0.018 + rnd() * 0.014;
-    ins.aggiungi(tubo(curva, 4, 4, (t) => r0 * (1 - 0.8 * t) + 0.004, false), { coloreDi: colLegno, tipo: 1, ondeggiaDi: ondeggia, fase, ancora: [x, z] });
+    ins.aggiungi(tubo(curva, 3, 4, (t) => r0 * (1 - 0.8 * t) + 0.004, false), { coloreDi: colLegno, tipo: 1, ondeggiaDi: ondeggia, fase, ancora: [x, z] });
     for (let r = 0; r < 3; r++) {
       const P0 = curva.getPointAt(0.35 + rnd() * 0.55);
       const b = a + (rnd() - 0.5) * 2.0, lr = L * (0.18 + rnd() * 0.24);
@@ -1567,7 +1596,7 @@ const GLSL_DUNE_DS = /* glsl */`
 // increspature del vento, le ombre lunghe cotte nella mappa, le strisce di sabbia delle folate ----
 // Quello che cambia piano (foschia, luce delle dune, zone delle increspature, folate) si calcola per vertice.
 function suoloDeserto(R, o, tempo, pronto) {
-  const nx = 110, nz = 120, zA = 40, zB = -540;
+  const nx = 96, nz = 104, zA = 40, zB = -540;
   const pos = new Float32Array((nx + 1) * (nz + 1) * 3), nor = new Float32Array((nx + 1) * (nz + 1) * 3), idx = [];
   for (let j = 0; j <= nz; j++) {
     const z = zA + (zB - zA) * Math.pow(j / nz, 1.9);
@@ -1641,13 +1670,13 @@ function suoloDeserto(R, o, tempo, pronto) {
         float s = dot(q, dir);
         if (s < 0.0 || s > 27.0) return vec2(0.0);
         float l = dot(q, nrm) - 0.35 * sin(s * 0.33);
-        if (abs(l) > 0.25) return vec2(0.0);
-        float k = floor(s / 0.34 + 0.5), lato = mod(k, 2.0) * 2.0 - 1.0;
-        vec2 d = vec2(s - k * 0.34, l - lato * 0.055);
-        float r = length(d / vec2(0.05, 0.04));
+        if (abs(l) > 0.4) return vec2(0.0);
+        float k = floor(s / 0.62 + 0.5), lato = mod(k, 2.0) * 2.0 - 1.0;
+        vec2 d = vec2(s - k * 0.62, l - lato * 0.12);
+        float r = length(d / vec2(0.1, 0.085));
         float dz = d.x * dir.y + d.y * nrm.y;
-        return vec2((1.0 - smoothstep(0.75, 1.0, r)) * smoothstep(0.012, -0.03, dz),
-                    smoothstep(0.85, 1.05, r) * (1.0 - smoothstep(1.05, 1.4, r)) * smoothstep(-0.01, 0.035, dz));
+        return vec2((1.0 - smoothstep(0.7, 1.0, r)) * smoothstep(0.03, -0.06, dz),
+                    smoothstep(0.85, 1.05, r) * (1.0 - smoothstep(1.05, 1.45, r)) * smoothstep(-0.02, 0.07, dz));
       }
       void main() {
         vec2 p = vMondo.xz;
@@ -1670,13 +1699,13 @@ function suoloDeserto(R, o, tempo, pronto) {
         float cresta = smoothstep(0.84 - e, 1.0, gi);
         float dorso = smoothstep(0.38, 0.86, gi);
         float forza = mix(0.6, 1.45, 1.0 - smoothstep(5.0, 28.0, dist));
-        float kr = amp * (0.55 + 0.45 * vZona.x) * forza * (1.0 - du.x);
+        float kr = amp * (0.3 + 0.7 * vZona.x) * forza * (1.0 - du.x);
         c *= 1.0 + (dorso * 0.1 + cresta * 0.46 - ombraR * 0.36) * kr;
         c = mix(c, c * ${col3('#9d86b0', 1.6)}, ombraR * kr * 0.34);
         // la pista
         vec2 im = impronta(p) * (1.0 - smoothstep(14.0, 30.0, dist));
-        c = mix(c, c * ${col3('#7d679f', 1.3)}, im.x * 0.7);
-        c *= 1.0 + im.y * 0.3;
+        c = mix(c, c * ${col3('#7d679f', 1.2)}, im.x * 0.8);
+        c *= 1.0 + im.y * 0.45;
         // grana fine da vicino
         vec3 g = texture2D(tRumore, (p * 1.7 + 5.0) * 0.125).rgb;
         c *= 1.0 + (g.b - 0.5) * 0.12 * (1.0 - smoothstep(4.0, 26.0, dist)) + (g.g - 0.5) * 0.1 * (1.0 - smoothstep(10.0, 60.0, dist));
@@ -2229,6 +2258,43 @@ class LegnoFO {
       if (inizio) this.idx.push(c, c + 2 + i, c + 1 + i); else this.idx.push(c, c + 1 + i, c + 2 + i);
     }
   }
+  // la bocca di un tronco caduto e cavo (sull'anello j del tubo): l'orlo di corteccia che rientra appena, un anello di
+  // legno consumato e sfrangiato, poi il buco scuro che entra per quasi un metro; il muschio sull'orlo di sopra.
+  // asse: verso dentro il tronco.
+  bocca(base, nLati, j, centro, asse, seme, inizio = true) {
+    const rnd = casuale(seme), ring = base + j * (nLati + 1);
+    const [cx, cy, cz] = centro, [ax, ay, az] = asse;
+    const orlo = [];
+    for (let i = 0; i <= nLati; i++) { const k = (ring + i) * 3; orlo.push([this.pos[k], this.pos[k + 1], this.pos[k + 2]]); }
+    const rr = Math.hypot(orlo[0][0] - cx, orlo[0][1] - cy, orlo[0][2] - cz);
+    const sfr = Array.from({ length: nLati }, () => rnd() - 0.5);
+    // [scala, quanto entra (in raggi), tipo, ao, sfrangiato]
+    const anelli = [[1, 0, 0, 0.85, 0], [0.88, 0.03, 0, 0.75, 0.02], [0.82, 0.06, 1, 0.75, 0.03], [0.6, 0.1, 1, 0.55, 0.12], [0.52, 0.45, 1, 0.22, 0.05], [0.46, 1.25, 1, 0.06, 0]];
+    const primi = [];
+    for (const [sc, dentro, tipo, ao, sf] of anelli) {
+      primi.push(this.pos.length / 3);
+      for (let i = 0; i <= nLati; i++) {
+        const [px, py, pz] = orlo[i];
+        const k = sc * (1 + sf * sfr[i % nLati] * 2), e = dentro * rr * (1 + sf * sfr[(i + 3) % nLati] * 3);
+        const x = cx + (px - cx) * k + ax * e, y = cy + (py - cy) * k + ay * e, z = cz + (pz - cz) * k + az * e;
+        this.pos.push(x, y, z);
+        this.uv.push(Math.hypot(x - cx, y - cy, z - cz) * 0.6, 0);
+        const su = (py - cy) / rr;
+        this.dat.push(tipo, y - quotaFO(x, z), tipo === 0 || sc > 0.7 ? 0.9 * ss(0.15, 0.65, su) : 0, ao);
+      }
+    }
+    const c = this.pos.length / 3;
+    this.pos.push(cx + ax * rr * 1.35, cy + ay * rr * 1.35, cz + az * rr * 1.35);
+    this.uv.push(0, 0);
+    this.dat.push(1, 0.3, 0, 0.04);
+    const tri = (a, b, q) => { if (inizio) this.idx.push(a, b, q); else this.idx.push(a, q, b); };
+    for (let k = 0; k + 1 < primi.length; k++) {
+      const A = primi[k], B = primi[k + 1];
+      for (let i = 0; i < nLati; i++) { tri(B + i, A + i + 1, A + i); tri(B + i, B + i + 1, A + i + 1); }
+    }
+    const U = primi[primi.length - 1];
+    for (let i = 0; i < nLati; i++) tri(c, U + i + 1, U + i);
+  }
   // un sasso: l'icosaedro diviso, gonfiato col rumore, schiacciato, mezzo sepolto
   sasso(x, z, r, alto, seme, muschio = 0.7) {
     const { V, F } = ICO[1];
@@ -2308,6 +2374,8 @@ function giganteFO(L, ciuffi, [gx, gz, r0, seme], verso, o = {}) {
     return [Math.cos(a), Math.sin(a), (k < 3 ? 0.7 : 0.55) + rnd() * 0.4, a];
   });
   const ph = rnd() * 30;
+  // le scanalature: solchi stretti tra costole larghe, che ondeggiano salendo; più fondi al piede
+  const scan = (fi, h) => Math.pow(0.5 + 0.5 * Math.cos(fi * 11 + 0.8 * Math.sin(h * 0.25 + fi * 3 + ph)), 3) * (0.35 + 0.65 * Math.exp(-Math.max(h, 0) / 7));
   const forma = (P, ex, ez) => {
     const h = P.y - y0;
     let lobo = 0, vicino = 0;
@@ -2319,16 +2387,16 @@ function giganteFO(L, ciuffi, [gx, gz, r0, seme], verso, o = {}) {
     const svasa = Math.exp(-Math.max(h, 0) / 2.3);
     return { h, lobo, vicino, svasa };
   };
-  L.tubo(curva, o.seg ?? 44, o.lati ?? 44, (t, fi, P, ex, ez) => {
+  L.tubo(curva, o.seg ?? 44, o.lati ?? 56, (t, fi, P, ex, ez) => {
     const { h, lobo, svasa } = forma(P, ex, ez);
     const r = r0 * (1 - 0.32 * clamp(h / 34, 0, 1)) * (1 + svasa * (0.12 + 1.15 * lobo) + 0.1 * Math.exp(-Math.max(h, 0) / 6));
-    const ru = 1 + 0.045 * (fbm3(ex * 2.2 + ph, h * 0.22, ez * 2.2, 2) - 0.5) + 0.02 * Math.sin(fi * 11 + h * 0.4);
+    const ru = 1 + 0.045 * (fbm3(ex * 2.2 + ph, h * 0.22, ez * 2.2, 2) - 0.5) - 0.085 * scan(fi, h);
     return r * ru;
   }, {
     rMedio: r0, muschio: (t, h) => ss(2.6, 0.2, h) * 0.85 + 0.1,
     ao: (t, fi, ex, ez, h) => {
       const { lobo, svasa } = forma({ y: h + y0 }, ex, ez);
-      return clamp(0.5 + 0.5 * ss(-0.3, 2.2, h) - svasa * (1 - Math.min(1, lobo * 1.5)) * 0.35, 0.25, 1);
+      return clamp(0.5 + 0.5 * ss(-0.3, 2.2, h) - svasa * (1 - Math.min(1, lobo * 1.5)) * 0.35, 0.25, 1) * (1 - 0.4 * scan(fi, h));
     },
   });
   // le radici: dai lobi in fuori, mezze sepolte, serpeggiano; le più lunghe verso la radura girano attorno al piano
@@ -2361,8 +2429,9 @@ function giganteFO(L, ciuffi, [gx, gz, r0, seme], verso, o = {}) {
       pr.push(new THREE.Vector3(x, y, z));
     }
     const cr = new THREE.CatmullRomCurve3(pr);
-    L.tubo(cr, 24, 12, (t, fi, P, ex, ez) => rT(t) * (1 + 0.75 * Math.max(0, 1 - ex * ex - ez * ez) * (1 - ss(0, 0.55, t))) * (1 + 0.07 * Math.sin(fi * 2 + t * 13 + wob)), {
-      rMedio: rr, muschio: (t, h) => 0.18 + 0.2 * ss(0.6, 0.0, h), ao: (t, fi, ex, ez, h) => clamp(0.4 + 0.6 * ss(-0.15, 0.45, h), 0.3, 1),
+    const solco = (fi, t) => Math.pow(0.5 + 0.5 * Math.cos(fi * 4 + t * 2.5 + wob), 3) * (1 - 0.5 * t);
+    L.tubo(cr, 24, 16, (t, fi, P, ex, ez) => rT(t) * (1 + 0.75 * Math.max(0, 1 - ex * ex - ez * ez) * (1 - ss(0, 0.55, t))) * (1 + 0.07 * Math.sin(fi * 2 + t * 13 + wob)) * (1 - 0.12 * solco(fi, t)), {
+      rMedio: rr, muschio: (t, h) => 0.18 + 0.2 * ss(0.6, 0.0, h), ao: (t, fi, ex, ez, h) => clamp(0.4 + 0.6 * ss(-0.15, 0.45, h), 0.3, 1) * (1 - 0.35 * solco(fi, t)),
     });
   }
   // i rami bassi verso la radura e quelli alti
@@ -2462,15 +2531,16 @@ function materialeLegnoFO(R, tFondo, pronto, tempo) {
           float pv = r1.r + (r2.g - 0.5) * 0.4, pw = fwidth(pv);
           float placca = smoothstep(0.38 - pw, 0.55 + pw, pv);
           h = placca * 0.75 + r2.b * 0.25;
-          alb = mix(lin(vec3(0.09, 0.085, 0.08)), lin(vec3(0.3, 0.27, 0.235)), placca * (0.55 + 0.45 * r2.r));
+          alb = mix(lin(vec3(0.055, 0.054, 0.052)), lin(vec3(0.29, 0.275, 0.25)), placca * (0.55 + 0.45 * r2.r));
           alb = mix(alb, lin(vec3(0.36, 0.37, 0.35)), smoothstep(0.62, 0.8, r1.g) * placca * 0.5);     // licheni grigi
           m = texture2D(tRumore, vec2(vUv.x * 0.45, vUv.y * 0.2) * 0.125 + 0.37).g;
         } else if (vDat.x < 1.5) {
-          // legno tagliato: anelli
+          // legno consumato: grigio-bruno, anelli appena accennati, le venature
           float rr = length(vUv) * 3.0;
-          h = 0.5 + 0.5 * sin(rr * 6.2832);
-          alb = mix(lin(vec3(0.33, 0.25, 0.17)), lin(vec3(0.48, 0.37, 0.25)), h);
-          m = 0.0;
+          vec3 rw = texture2D(tRumore, vW.xz * 0.6 * 0.125 + vW.y * 0.05).rgb;
+          h = 0.5 + 0.5 * sin(rr * 6.2832 + rw.r * 3.0);
+          alb = mix(lin(vec3(0.17, 0.155, 0.14)), lin(vec3(0.3, 0.27, 0.23)), h * 0.45 + rw.g * 0.4);
+          m = rw.b;
         } else {
           vec3 w = pow(abs(n0), vec3(4.0)); w /= (w.x + w.y + w.z);
           vec3 A = tri3(vW, w, 0.55);
@@ -2478,14 +2548,15 @@ function materialeLegnoFO(R, tFondo, pronto, tempo) {
           alb = mix(lin(vec3(0.2, 0.21, 0.2)), lin(vec3(0.4, 0.4, 0.38)), A.g) * (0.85 + 0.3 * A.b);
           m = A.b;
         }
-        vec3 n = rilievo(vW, n0, h * 0.045 * vicino);
+        vec3 n = rilievo(vW, n0, h * (vDat.x < 0.5 ? 0.08 : 0.045) * vicino);
         // muschio: dove i dati lo vogliono (in basso), sulle facce in su, a chiazze
         float su = smoothstep(0.3, 0.85, n0.y + (m - 0.5) * 0.7);
-        float mu = clamp(vDat.z * smoothstep(0.32, 0.6, m + vDat.z * 0.25) + su * (0.45 + 0.5 * vDat.z), 0.0, 1.0);
+        float mu = clamp(vDat.z * smoothstep(0.32, 0.6, m + vDat.z * 0.25) + su * (0.6 + 0.4 * vDat.z) * step(vDat.x, 1.5), 0.0, 1.0);
         vec3 verde = mix(lin(vec3(0.2, 0.27, 0.1)), lin(vec3(0.38, 0.47, 0.18)), smoothstep(0.3, 0.8, m) * (0.5 + 0.5 * h));
         alb = mix(alb, verde, mu);
         float ao = vDat.w * (0.55 + 0.45 * h);
         vec3 c = luceFO(alb, n, n0, v, ao);
+        if (vDat.x > 0.5 && vDat.x < 1.5) c *= 0.12 + 0.88 * smoothstep(0.05, 0.6, vDat.w);      // dentro il tronco cavo: buio
         c = mix(c, vFog.rgb, vFog.a);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -2573,13 +2644,15 @@ function chiomeFO(R, ciuffi, o, tempo, vento) {
         vec3 c = mix(${col3('#090c0d')}, ${col3('#121a1a')}, smoothstep(0.05, 0.5, l));
         c = mix(c, ${col3('#1f2b29')}, smoothstep(0.5, 0.92, l));
         c *= 0.93 + 0.14 * vVar;
-        // controluce: solo i ciuffi davanti al bagliore (pochi gradi attorno al sole) e solo le foglie del bordo
+        // controluce: solo i ciuffi davanti al bagliore (pochi gradi attorno al sole), dal lato del bagliore, e solo dove
+        // la massa si assottiglia (B: una fascia larga e morbida rotta a ciuffi, non una riga attorno): lì le foglie
+        // lasciano passare la luce, calde verso il bordo, e la sagoma si scioglie un poco nella nebbia accesa
         vec3 v = normalize(cameraPosition - vMondo);
         float dietro = smoothstep(0.8, 0.985, -dot(v, uSole));
-        float bordo = smoothstep(0.6, 1.0, t.b) * (1.0 - t.g * 0.8);
-        float falce = mix(smoothstep(0.0, 0.85, dot(normalize(vQ + 1e-4), vGlow)), 1.0, vCentro * 0.6);
-        c += ${col3('#ead2a0', 0.3)} * bordo * falce * dietro * vAcceso;
-        c += ${col3('#5d7356', 0.1)} * t.b * dietro * (0.5 + 0.5 * falce);           // le foglie del bordo lasciano passare la luce
+        float falce = mix(smoothstep(-0.15, 0.9, dot(normalize(vQ + 1e-4), vGlow)), 1.0, vCentro * 0.6);
+        float bordo = t.b * (1.0 - t.g * 0.5) * clamp(1.0 - 1.6 * vScuro, 0.0, 1.0) * falce * dietro * vAcceso;
+        vec3 trasl = mix(${col3('#2e3a2c')}, ${col3('#c2a46e')}, smoothstep(0.3, 1.0, t.b));
+        c = mix(c, trasl, bordo * 0.8);
         c = mix(c, vFog.rgb, vFog.a);
         gl_FragColor = vec4(c, alfa);
         #include <tonemapping_fragment>
@@ -2754,32 +2827,41 @@ function fioreFO(ins, rnd, x, z, alto, tinta) {
   ins.aggiungi(g, { coloreDi: () => { const c = new THREE.Color(col[i0 * 3], col[i0 * 3 + 1], col[i0 * 3 + 2]); i0++; return c; }, tipo: 3, ondeggiaDi: (p) => 0.05 * clamp((p.y - y0) / alto, 0, 1), fase });
 }
 
-// Un gruppo di funghi che brillano: gambi chiari e cappelli a cupola; il cappello e le lamelle azzurri (tipo 4).
-const _b2 = new THREE.Color();
+// Un gruppo di funghi che brillano: gambi torniti chiari (il bulbo alla base, curvi verso la luce), cappelli a cupola
+// che seguono la punta del gambo; il cappello e le lamelle azzurri (tipo 4).
+const _b2 = new THREE.Color(), _ax = new THREE.Vector3(), _mf = new THREE.Matrix4();
 function funghiFO(ins, rnd, x, z, n, grande = 1) {
   const fase = rnd();
+  const gScuro = new THREE.Color('#5d7774'), gChiaro = new THREE.Color('#b9d3cf');
   for (let k = 0; k < n; k++) {
     const a = rnd() * PI * 2, d = rnd() * 0.32 * grande;
-    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d, y0 = quotaFO(fx, fz);
+    const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d, y0 = quotaFO(fx, fz) - 0.02;
     const h = (0.09 + rnd() * 0.16) * grande, rc = (0.05 + rnd() * 0.07) * grande * (0.7 + h * 2);
-    const incl = (rnd() - 0.5) * 0.4;
+    const piega = (rnd() - 0.5) * 0.6 * h, dir = rnd() * PI * 2, cd = Math.cos(dir), sd = Math.sin(dir);
+    // il gambo: profilo tornito (bulbo in basso, si assottiglia, si riallarga appena sotto il cappello), poi piegato
     const prof = [];
-    // gambo
-    const gambo = new THREE.CylinderGeometry(rc * 0.22, rc * 0.3, h, 7, 1, true);
-    gambo.translate(0, h / 2, 0);
-    gambo.rotateZ(incl);
-    gambo.translate(fx, y0 - 0.01, fz);
-    ins.aggiungi(gambo, { colore: '#93aeaa', tipo: 5 });
-    // cappello: profilo che gira (lamelle sotto, cupola sopra)
-    for (let q = 0; q <= 6; q++) { const t = q / 6; prof.push(new THREE.Vector2(Math.sin(t * PI * 0.5) * rc, -0.25 * rc + Math.cos(t * PI * 0.5) * rc * 0.75)); }
-    prof.reverse();
-    prof.unshift(new THREE.Vector2(rc * 0.25, -0.18 * rc));
-    const cap = new THREE.LatheGeometry(prof, 9);
-    cap.translate(0, h, 0);
-    cap.rotateZ(incl);
-    cap.translate(fx, y0 - 0.01, fz);
-    const ys = y0 - 0.01 + h - 0.12 * rc;
-    ins.aggiungi(cap, { coloreDi: (q) => _c.set(q.y < ys ? '#6fe8ff' : '#58c4d8').lerp(_b2.set('#c4f6ff'), clamp((q.y - ys) / (rc * 0.6), 0, 1) * 0.45), tipo: 4, fase: fase * 6.3 });
+    for (let q = 0; q <= 6; q++) {
+      const t = q / 6;
+      prof.push(new THREE.Vector2(rc * (0.16 + 0.2 * Math.exp(-t * 5) + 0.05 * ss(0.7, 1, t)), t * h));
+    }
+    const gambo = new THREE.LatheGeometry(prof, 8);
+    const pp = gambo.attributes.position;
+    for (let i = 0; i < pp.count; i++) { const t = pp.getY(i) / h, o = piega * t * t; pp.setXYZ(i, fx + pp.getX(i) + o * cd, y0 + pp.getY(i), fz + pp.getZ(i) + o * sd); }
+    gambo.computeVertexNormals();
+    ins.aggiungi(gambo, { coloreDi: (q) => _c.copy(gScuro).lerp(gChiaro, clamp((q.y - y0) / h, 0, 1)), tipo: 5 });
+    // cappello: profilo che gira (lamelle sotto, cupola sopra), inclinato come la punta del gambo
+    const cp = [];
+    for (let q = 0; q <= 6; q++) { const t = q / 6; cp.push(new THREE.Vector2(Math.sin(t * PI * 0.5) * rc, -0.25 * rc + Math.cos(t * PI * 0.5) * rc * 0.75)); }
+    cp.reverse();
+    cp.unshift(new THREE.Vector2(rc * 0.25, -0.18 * rc));
+    const cap = new THREE.LatheGeometry(cp, 9);
+    const ys = -0.12 * rc;
+    const sotto = Array.from({ length: cap.attributes.position.count }, (_, i) => cap.attributes.position.getY(i) < ys);
+    _mf.makeRotationAxis(_ax.set(sd, 0, -cd), Math.atan((2 * piega) / h));
+    cap.applyMatrix4(_mf);
+    cap.translate(fx + piega * cd, y0 + h, fz + piega * sd);
+    let iv = 0;
+    ins.aggiungi(cap, { coloreDi: (q) => { const lam = sotto[iv++]; return _c.set(lam ? '#6fe8ff' : '#58c4d8').lerp(_b2.set('#c4f6ff'), lam ? 0 : clamp((q.y - (y0 + h)) / (rc * 0.6), 0, 1) * 0.45); }, tipo: 4, fase: fase * 6.3 });
   }
 }
 
@@ -2799,14 +2881,15 @@ function mappaLuceFO(R, pozze, funghi) {
     for (let i = 0; i < n; i++) {
       const x = x0 + ((i + 0.5) / n) * (x1 - x0);
       let pz = 0, ao = 1, fu = 0;
-      for (const [px, qz, f, ang] of pozze) {
+      for (const [px, qz, f, ang, lu = 3.0, la = 1.0] of pozze) {
         const dx = x - px, dz = z - qz, ax = Math.sin(ang), az = Math.cos(ang);
         const lungo = dx * ax + dz * az, largo = dx * az - dz * ax;
-        pz += f * Math.exp(-((lungo / 3.0) ** 2) - ((largo / 1.0) ** 2));
+        pz += f * Math.exp(-((lungo / lu) ** 2) - ((largo / la) ** 2));
       }
       for (const [gx, gz, r] of FO.giganti) { const d = Math.hypot(x - gx, z - gz) / r; ao *= 1 - 0.55 * Math.exp(-((d / 2.6) ** 2)); }
       for (const [fx, fz, r, f] of funghi) fu += f * Math.exp(-((x - fx) ** 2 + (z - fz) ** 2) / (r * r));
-      const rad = Math.exp(-((x / 14) ** 2) - (((z + 4) / 13) ** 2));
+      // la radura: più stretta in x che in z, così anche dalla camera di gioco il centro è più chiaro dei lati
+      const rad = Math.exp(-((x / 9.5) ** 2) - (((z + 5) / 11) ** 2));
       const k = (j * n + i) * 4;
       dati[k] = Math.round(clamp(pz, 0, 1) * 255);
       dati[k + 1] = Math.round(clamp(ao, 0, 1) * 255);
@@ -2871,18 +2954,23 @@ function suoloFO(R, o, tempo, pronto) {
         vec3 z3 = texture2D(tRumore, (p * 0.05 + 3.3) * 0.125).rgb;
         vec4 m = texture2D(tLuce, (p - vec2(${f1(x0)}, ${f1(z0)})) / vec2(${f1(x1 - x0)}, ${f1(z1 - z0)}));
         vec3 alb = mix(a1, a2, smoothstep(0.38, 0.62, z3.r));
-        // zone grandi: muschio più verde e più chiaro, terra più scura
-        alb *= mix(vec3(0.82, 0.8, 0.78), vec3(1.05, 1.12, 0.92), smoothstep(0.35, 0.7, z3.g));
-        // la penombra fredda del bosco, più chiara nella radura
-        vec3 luce = ${col3('#7f8f9e', 0.9)} * (0.7 + 0.6 * m.a) * (0.8 + 0.2 * vNy);
-        // le chiazze di sole che si muovono piano (ombre delle foglie): nelle pozze dei raggi e sparse nella radura
-        float fo = texture2D(tRumore, (p * 1.5 + vec2(uTempo * S(5.0), uTempo * S(3.0)) * 8.0) * 0.125).b;
-        float gruppi = smoothstep(0.45, 0.7, z3.b);
-        luce += ${col3('#ffd39c', 3.4)} * m.r * (0.3 + 0.7 * smoothstep(0.5, 0.62, fo));
-        luce += ${col3('#ffd39c', 2.2)} * smoothstep(0.64, 0.72, fo) * m.a * gruppi;
+        // zone grandi: muschio più verde (fresco, non oliva) e più chiaro, terra più scura; il tutto un poco spento
+        alb *= mix(vec3(0.8), vec3(0.97, 1.1, 0.98), smoothstep(0.35, 0.7, z3.g));
+        alb = mix(vec3(dot(alb, vec3(0.299, 0.587, 0.114))), alb, 0.78);
+        // la penombra fredda del bosco; la radura molto più chiara dei bordi (la luce che scende dall'apertura della volta)
+        vec3 luce = ${col3('#7f8f9e', 0.9)} * (0.42 + 0.5 * m.a) * (0.8 + 0.2 * vNy) + ${col3('#dfe6e0', 1.6)} * m.a * m.a;
+        // le macchie di sole tra le foglie: due strati che scorrono piano in versi diversi e tremano col vento
+        vec2 tre = vec2(sin(uTempo * W(1500.0)), cos(uTempo * W(1900.0))) * 0.035;
+        float f1 = texture2D(tRumore, (p * 1.3 + tre + vec2(uTempo * S(4.0), uTempo * S(3.0)) * 8.0) * 0.125).b;
+        float f2 = texture2D(tRumore, (p * 0.8 - tre * 1.4 + vec2(-uTempo * S(3.0), uTempo * S(5.0)) * 8.0) * 0.125 + 0.37).g;
+        float macchie = smoothstep(0.55, 0.66, f1) * smoothstep(0.42, 0.58, f2);
+        float gruppi = smoothstep(0.4, 0.66, z3.b);
+        // le pozze dove arrivano i raggi: calde, chiare, i bordi morbidi, e dentro le macchie più accese
+        float pozza = m.r;
+        luce += ${col3('#ffd39c', 5.5)} * pozza * (0.55 + 0.45 * macchie);
+        luce += ${col3('#ffd39c', 3.2)} * macchie * smoothstep(0.25, 0.8, m.a) * gruppi;
         vec3 c = alb * luce * m.g;
-        float sole = m.r * (0.45 + 0.55 * smoothstep(0.5, 0.62, fo)) + smoothstep(0.64, 0.72, fo) * m.a * gruppi * 0.6;
-        c += ${col3('#ffcf96', 0.035)} * sole;
+        c += ${col3('#ffcf96', 0.07)} * (pozza * (0.6 + 0.4 * macchie) + macchie * smoothstep(0.25, 0.8, m.a) * gruppi * 0.5);
         // il bagliore azzurro dei funghi
         c += ${col3('#6fe8ff', 0.5)} * m.b * (0.85 + 0.15 * sin(uTempo * W(97.0)));
         c = mix(c, vFog.rgb, vFog.a);
@@ -3078,7 +3166,7 @@ function bagliFO(R, punti, tempo) {
         vUv = uv;
         vA = 0.8 + 0.2 * sin(uTempo * W(97.0) + aP.x);
         vec4 mv = viewMatrix * vec4(aP.xyz, 1.0);
-        mv.xy += position.xy * aP.w;
+        mv.xy += position.xy * aP.w * vec2(1.0, 0.6);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
@@ -3086,7 +3174,7 @@ function bagliFO(R, punti, tempo) {
       varying float vA;
       void main() {
         float d = length(vUv - 0.5) * 2.0;
-        float a = pow(max(0.0, 1.0 - d), 2.6) * vA * 0.38;
+        float a = exp(-d * d * 4.5) * (1.0 - smoothstep(0.75, 1.0, d)) * vA * 0.3;
         if (a < 0.004) discard;
         gl_FragColor = vec4(${col3('#6fe8ff')} * a, 1.0);
         #include <colorspace_fragment>
@@ -3192,8 +3280,8 @@ function costruisciForesta(R) {
   // rami: [quota di partenza, direzione (gradi, 0 = verso il fondo, + a destra), salita, lunghezza, raggio relativo, ciuffi]
   giganteFO(legno, ciuffi, G1, 1, { rami: [[5.2, 62, 0.42, 11, 0.36, 26], [6.6, 25, 0.62, 9, 0.3, 20], [8.5, 118, 0.5, 7, 0.26, 12], [11, -40, 0.7, 7, 0.26, 10], [13.5, 80, 0.75, 8, 0.24, 12]], chioma: 30 });
   giganteFO(legno, ciuffi, G2, -1, { rami: [[5.6, -68, 0.38, 12, 0.34, 28], [7.0, -28, 0.6, 9, 0.28, 18], [9.5, -115, 0.5, 7, 0.25, 12], [12, 30, 0.7, 7, 0.24, 10], [14, -85, 0.7, 8, 0.22, 12]], chioma: 34 });
-  giganteFO(legno, ciuffi, G3, -1, { rami: [[6.4, -50, 0.5, 8, 0.3, 14], [9, -120, 0.55, 6, 0.26, 8], [11.5, 40, 0.7, 6, 0.24, 8]], chioma: 18, lati: 32, seg: 34 });
-  giganteFO(legno, ciuffi, G4, 1, { rami: [[6.8, 50, 0.5, 8, 0.3, 14], [9.5, -30, 0.6, 6, 0.26, 8]], chioma: 18, lati: 32, seg: 34 });
+  giganteFO(legno, ciuffi, G3, -1, { rami: [[6.4, -50, 0.5, 8, 0.3, 14], [9, -120, 0.55, 6, 0.26, 8], [11.5, 40, 0.7, 6, 0.24, 8]], chioma: 18, lati: 40, seg: 34 });
+  giganteFO(legno, ciuffi, G4, 1, { rami: [[6.8, 50, 0.5, 8, 0.3, 14], [9.5, -30, 0.6, 6, 0.26, 8]], chioma: 18, lati: 40, seg: 34 });
   // il bosco di mezzo: tronchi sempre più lontani (lasciano libero il bagliore al centro)
   const mezzo = [[-6.5, -27, 0.95], [6.8, -31, 0.85], [-14.5, -36, 1.1], [15.5, -38, 1.0], [-2.2, -44, 0.8], [9.5, -49, 0.95], [-24, -44, 1.2],
     [26, -47, 1.15], [-10.5, -56, 1.0], [2.8, -62, 0.9], [18, -64, 1.1], [-33, -58, 1.3], [35, -60, 1.3], [-19, -72, 1.1], [-4.5, -76, 1.0], [10, -79, 1.05],
@@ -3215,7 +3303,8 @@ function costruisciForesta(R) {
     const p = [[-13.8, 0, -0.6], [-17.6, 0, -2.3], [-21.5, 0, -4.6], [-25.5, 0, -6.2]].map(([x, , z], i) => [x, quotaFO(x, z) + 0.55 - i * 0.05, z]);
     const cr = new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q)));
     const b = legno.tubo(cr, 22, 16, (t, fi) => 0.72 * (1 - 0.12 * t) * (1 + 0.04 * Math.sin(fi * 5 + t * 20)), { rMedio: 0.7, muschio: () => 0.75, ao: (t, fi, ex, ez, h) => clamp(0.45 + 0.55 * ss(0, 0.8, h), 0.35, 1) });
-    legno.tappo(b, 16, 0, p[0], true);
+    const ax = p[1][0] - p[0][0], ay = p[1][1] - p[0][1], az = p[1][2] - p[0][2], al = Math.hypot(ax, ay, az);
+    legno.bocca(b, 16, 0, p[0], [ax / al, ay / al, az / al], 733);
   }
   // i sassi col muschio
   [[-16.8, -1.2, 0.75, 0.7], [-11.4, -8.2, 0.55, 0.6], [16.2, -3.4, 1.0, 0.65], [14.6, -9.4, 0.6, 0.6], [22.5, -3.5, 0.8, 0.7], [-19.5, -12.5, 0.9, 0.6],
@@ -3283,7 +3372,9 @@ function costruisciForesta(R) {
       const y = quotaFO(x, z), L = (15 - y) / DR.y;
       return [[x + DR.x * L, 15, z + DR.z * L], [x, y, z], wa, wb, f];
     });
-  const pozze = raggi.map(([A, B, , , f]) => [B[0], B[2], f * 1.1, Math.atan2(B[0] - A[0], B[2] - A[2])]);
+  const angR = Math.atan2(-DR.x, -DR.z);
+  const pozze = [...raggi.map(([A, B, , , f]) => [B[0], B[2], 0.75 + f, Math.atan2(B[0] - A[0], B[2] - A[2]), 3.2, 1.15]),
+    [-2.2, -4.6, 0.55, angR, 2.6, 1.3], [4.2, -6.4, 0.45, angR, 2.2, 1.0], [-7.5, -2.5, 0.3, angR, 1.8, 0.9]];
   const suolo = suoloFO(R, { lettiera: tLettiera, fondo: tFondo, pozze, funghi }, tempo, L.pronto);
   gruppo.add(suolo);
 
@@ -3302,7 +3393,7 @@ function costruisciForesta(R) {
     n: 48, seme: 501, tempo, nome: 'lucciole', min: [-30, 0.25, -30], taglia: [60, 3.6, 36], dim: [0.13, 0.24],
     colore: '#e9ff9a', colore2: '#c9ff8a', opacita: 1, oscilla: [1.3, 0.5, 1.1], lampeggio: 1, forma: 1, additivo: true, ordine: 4,
   });
-  const aloni = bagliFO(R, funghi.map(([x, z, r]) => [x, quotaFO(x, z) + 0.22, z, 1.25 * r]), tempo);
+  const aloni = bagliFO(R, funghi.map(([x, z, r]) => [x, quotaFO(x, z) + 0.12, z, 0.8 * r]), tempo);
   const cadono = foglieFO(R, tempo);
   gruppo.add(lame, veli, polvere, lucciole, aloni, cadono);
 

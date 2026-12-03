@@ -86,7 +86,7 @@ def bolle_px(H, W, bolle, periodico=False):
     return m, ril
 
 
-def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, oro='#ffcf86'):
+def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, oro='#ffcf86', varco_largo=1.0, fondo=0.16):
     """fila del mare di nuvole che si ripete in orizzontale: masse di misure diverse che si fondono una nell'altra,
     orlate di bolle (il cavolfiore); tra una massa e l'altra qualche varco da cui sale la luce. Le misure sono in pixel
     «a vista»: in orizzontale si dividono per asp (così le bolle restano tonde sullo schermo).
@@ -97,7 +97,7 @@ def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, 
     v = 1 - Y / H
     xv = (np.arange(W, dtype=F) + 0.5) * asp
     centri_v = (rng.uniform(0, 1) + np.arange(varchi) / max(1, varchi) + rng.uniform(-0.08, 0.08, varchi)) % 1.0 * Wv
-    larg_v = rng.uniform(0.9, 1.4, varchi) * H * 0.55
+    larg_v = rng.uniform(0.9, 1.4, varchi) * H * 0.55 * varco_largo
 
     def dist_varco(x):
         if varchi == 0:
@@ -123,7 +123,7 @@ def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, 
     ond = np.zeros(W, F)
     for k, amp in [(int(Wv / (H * 0.6)), 0.06), (int(Wv / (H * 0.25)), 0.03)]:
         ond += amp * np.sin(2 * math.pi * (k * u + rng.uniform(0, 1)))
-    fondo = 0.16 * ss(0.0, H * 0.4, dist_varco(xv))
+    fondo = fondo * ss(0.0, H * 0.4, dist_varco(xv))
     prof = np.maximum(prof + ond * (prof > 0.1), fondo)
     prof_px = H * alt * np.clip(prof, 0.04, 1.0)
     bolle = []
@@ -596,10 +596,12 @@ def montagne_cuscini():
         # ombra (le pance viola), corpo, luce (le cime al sole), orlo
         col = [['#41376a', '#6a5b8d', '#d7a0ae', '#ffd3b6'], ['#483e72', '#736594', '#d3a3b2', '#ffd6bc'],
                ['#544a7e', '#7f72a0', '#cfa6b6', '#ffd8c2']][i]
-        larghe = [(0.5, 1.5), (0.45, 1.3), (0.4, 1.1)][i]
+        larghe = [(0.35, 0.95), (0.4, 1.1), (0.4, 1.1)][i]
         alte, alt = [((0.78, 1.0), 0.96), ((0.6, 1.0), 0.9), ((0.45, 1.0), 0.9)][i]
         bolla = [36, 22, 18][i] * H / 256 * (2 if H <= 128 else 1)
-        rgb, a = fascia_masse(W, H, 2600 + i, asp, larghe, alte, bolla, 2 if i < 2 else 1, [colore(h) for h in col], alt)
+        # le file vicine sono alte nella vista rispetto al loro giro: varchi più stretti, se no restano vuote
+        rgb, a = fascia_masse(W, H, 2600 + i, asp, larghe, alte, bolla, [1, 2, 1][i], [colore(h) for h in col], alt,
+                              varco_largo=[0.35, 0.6, 1.0][i], fondo=[0.4, 0.32, 0.16][i])
         out.append((nome, rgb, a))
     return out
 

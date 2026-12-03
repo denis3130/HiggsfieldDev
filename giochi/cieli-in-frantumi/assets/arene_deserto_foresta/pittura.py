@@ -5,9 +5,9 @@
 #                            sole basso dietro il bosco, quattro file di tronchi sempre più persi nella foschia azzurra,
 #                            la volta lontana coi buchi di luce, i raggi tra i tronchi, la nebbia bassa. Sotto y 1,5 è
 #                            solo foschia: gli shader leggono lì (riga di y 0,8) il colore della nebbia di ogni direzione;
-#   - foresta_ciuffi.webp    l'atlante dei ciuffi di foglie (2×2 celle: due ciuffi tondi, uno a foglie piccole, uno che
-#                            pende): R luce della foglia, G ombra (le foglie di dentro), B bordo (le foglie di fuori, che il
-#                            controluce accende), A sagoma;
+#   - foresta_ciuffi.webp    l'atlante delle masse di fogliame (2×2 celle: due masse a cumulo, una dal contorno più
+#                            frastagliato, una tenda che pende): R luce morbida, G ombra, B la fascia del bordo (che il
+#                            controluce accende), A sagoma (lobi fusi, frangia di foglie, qualche buco);
 #   - foresta_lettiera.webp  il sottobosco che si ripete (4 m per lato): terra, muschio, foglie cadute, rametti.
 # Usa gli attrezzi di ../arene_voidrise2/dipingi.py (rumore, archi, tronchi, volta) senza cambiarli. Tutto è
 # deterministico (semi fissi); niente processi paralleli (cv2 a un filo solo).
@@ -226,8 +226,114 @@ def ciuffo(seme, S=2048, appeso=False, foglia_k=1.0, n=230, schiaccia=1.0):
     return [cv2.resize(c, (S // 4, S // 4), interpolation=cv2.INTER_AREA) for c in can]
 
 
+def massa(seme, S=2048, appeso=False, lobi=7, schiaccia=0.85, piccoli=False):
+    """una massa di fogliame vista in controluce: lobi tondi fusi in una sagoma sola (sotto più piatta, sopra a cumulo;
+    o una tenda che pende), il contorno frangiato da foglie rivolte in fuori, qualche buco vicino al bordo. Dentro poco
+    dettaglio: R una luce morbida da sopra (ogni lobo la sua cupola), G l'ombra (in basso e in fondo alla massa),
+    B la fascia del bordo (quella che il controluce accende)."""
+    rng = np.random.default_rng(seme)
+    N = S
+    yy, xx = np.mgrid[0:N, 0:N].astype(F) + 0.5
+    lob = []                                              # (cx, cy, rx, ry)
+    if not appeso:
+        cx, cy, R0 = N * 0.5, N * 0.6, N * 0.25
+        lob.append((cx, cy, R0 * 1.05, R0 * schiaccia))
+        for k in range(lobi):
+            # i lobi sui fianchi e sopra (in alto è y piccola), più piccoli verso il basso
+            a = math.radians(-180 + (k + rng.uniform(0.1, 0.9)) * 180 / lobi) if k < lobi - 2 else math.radians(rng.choice([rng.uniform(150, 175), rng.uniform(5, 30)]))
+            r = R0 * rng.uniform(0.42, 0.62) * (0.55 if piccoli else 1.0) * (0.8 if math.sin(a) > 0.2 else 1.0)
+            d = R0 * rng.uniform(0.78, 1.0)
+            lob.append((cx + math.cos(a) * d * 1.15, cy + math.sin(a) * d * schiaccia, r, r * rng.uniform(0.85, 1.05)))
+        if piccoli:                                       # tanti lobetti in più sul bordo: la sagoma più frastagliata
+            for k in range(9):
+                a = math.radians(rng.uniform(-190, 10))
+                r = R0 * rng.uniform(0.2, 0.3)
+                lob.append((cx + math.cos(a) * R0 * 1.25, cy + math.sin(a) * R0 * schiaccia * 1.15, r, r))
+    else:
+        # una tenda di fogliame che pende: attaccata stretta in alto, si apre scendendo in lingue di lunghezza diversa
+        # (le esterne più corte e piegate in fuori)
+        top = N * 0.1
+        lob.append((N * 0.5, top + N * 0.07, N * 0.12, N * 0.08))
+        nl = 5
+        for k in range(nl):
+            u = k / (nl - 1) - 0.5
+            L = N * rng.uniform(0.36, 0.56) * (1.0 - 0.6 * abs(u))
+            w = N * rng.uniform(0.065, 0.085) * (1.0 - 0.3 * abs(u))
+            for q in range(8):
+                t = q / 7
+                x = N * (0.5 + u * (0.12 + 0.34 * t ** 0.8)) + math.sin(t * 3 + k * 1.7) * N * 0.015
+                lob.append((x, top + N * 0.05 + L * t, w * (0.75 + 0.45 * math.sin(math.pi * min(1.0, t * 1.4))) * (1.0 - 0.35 * t), w * 0.95))
+    m = np.zeros((N, N), F)
+    for (lx, ly, rx, ry) in lob:
+        m = np.maximum(m, (((xx - lx) / rx) ** 2 + ((yy - ly) / ry) ** 2 <= 1.0).astype(F))
+    if not appeso:                                        # il sotto più piatto, ondulato
+        fondo = N * (0.6 + 0.22 * schiaccia) + N * 0.025 * np.sin(xx / N * 9 + seme)
+        m *= (yy < fondo)
+    mu = (m > 0.5).astype(np.uint8)
+    # le foglie del contorno, rivolte in fuori (la normale dal gradiente della sagoma sfocata)
+    gy, gx = np.gradient(cv2.GaussianBlur(mu.astype(F), (0, 0), N * 0.012))
+    cont, _ = cv2.findContours(mu, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    frangia = np.zeros((N, N), np.uint8)
+    luceF = np.zeros((N, N), F)
+    q = lambda P: [np.round(np.asarray(P) * 4).astype(np.int32)]
+    passo = max(4, int(N * 0.012))
+    for c in cont:
+        c = c[:, 0, :]
+        for i in range(0, len(c), passo):
+            px, py = float(c[i][0]), float(c[i][1])
+            ix, iy = min(N - 1, int(px)), min(N - 1, int(py))
+            nx, ny = -gx[iy, ix], -gy[iy, ix]
+            l = math.hypot(nx, ny)
+            if l < 1e-6:
+                continue
+            aa = math.atan2(ny / l, nx / l) + rng.uniform(-0.6, 0.6)
+            if appeso:
+                aa = aa * 0.5 + math.radians(90) * 0.5     # nella tenda le foglie pendono
+            # foglie lunghe a ciuffetti (ogni tanto due o tre insieme, a ventaglio): il contorno frastagliato di foglie,
+            # non la linea liscia di una nuvola
+            for f in range(1 if rng.random() < 0.55 else int(rng.integers(2, 4))):
+                af = aa + (f - 0.5) * rng.uniform(0.35, 0.6)
+                ln = N * rng.uniform(0.04, 0.075) * (0.75 if piccoli else 1.0)
+                bx, by = px - math.cos(af) * ln * 0.5, py - math.sin(af) * ln * 0.5
+                tutta, _m = foglia(bx, by, af, ln, ln * rng.uniform(0.28, 0.4))
+                cv2.fillPoly(frangia, q(tutta), 1, shift=2)
+                cv2.fillPoly(luceF, q(tutta), rng.uniform(0.3, 0.75), shift=2)
+    A = np.maximum(mu, frangia).astype(np.uint8)
+    # la distanza dal contorno di fuori, presa prima dei buchi: la fascia del controluce sta solo sul bordo esterno
+    d_fuori = cv2.distanceTransform(A, cv2.DIST_L2, 5)
+    # qualche buco vicino al bordo (la luce passa tra le foglie)
+    cand = np.argwhere((d_fuori > N * 0.035) & (d_fuori < N * 0.09))
+    if len(cand):
+        for k in range(int(rng.integers(4, 8))):
+            y, x = cand[int(rng.integers(len(cand)))]
+            r = N * rng.uniform(0.01, 0.022)
+            cv2.ellipse(A, (int(x * 4), int(y * 4)), (int(r * 4), int(r * 0.7 * 4)), float(rng.uniform(0, 180)), 0, 360, 0, -1, shift=2)
+    d = cv2.distanceTransform(A, cv2.DIST_L2, 5)
+    Af = A.astype(F)
+    ys = np.where(Af.any(1))[0]
+    y0, y1 = (ys.min(), ys.max()) if len(ys) else (0, N)
+    yn = np.clip((yy - y0) / max(1, y1 - y0), 0, 1)
+    # B: dove la massa si assottiglia e il controluce passa tra le foglie. Una fascia larga e morbida dal contorno di
+    # fuori (non una riga), rotta a ciuffi dal rumore; le foglie della frangia le più accese; attorno ai buchi niente
+    rotta = ss(0.32, 0.68, rumore(N, N, N * 0.035, seme + 11, 3))
+    B = (1 - ss(0, N * 0.085, d_fuori)) ** 1.4 * (0.3 + 0.7 * rotta)
+    B = np.where(frangia > 0, np.maximum(B, 0.5 + 0.5 * rotta), B)
+    # la luce: una cupola morbida per lobo (in alto a ogni lobo), più chiaro in cima; un filo di rumore largo
+    cup = np.zeros((N, N), F)
+    for (lx, ly, rx, ry) in lob:
+        cup = np.maximum(cup, np.exp(-(((xx - lx) / (rx * 0.8)) ** 2 + ((yy - (ly - ry * 0.35)) / (ry * 0.8)) ** 2)))
+    cup = sfoca(cup, N * 0.035)                         # le cupole fuse: niente bolle dentro la massa
+    nz = rumore(N, N, N * 0.08, seme + 7, 3)
+    Rl = np.clip(0.18 + 0.4 * cup + 0.4 * (1 - yn) + (nz - 0.5) * 0.2, 0, 1)
+    Rl = np.where(frangia > 0, np.maximum(Rl * 0.6, luceF), Rl)
+    G = np.clip(0.12 + 0.45 * yn ** 1.3 + 0.35 * ss(N * 0.02, N * 0.2, d) + (nz - 0.5) * 0.15, 0, 1)
+    G = np.where((frangia > 0) & (d < N * 0.02), G * 0.5, G)
+    can = [Rl * Af, G * Af, B * Af, Af]
+    return [cv2.resize(c.astype(F), (S // 4, S // 4), interpolation=cv2.INTER_AREA) for c in can]
+
+
 def foresta_ciuffi():
-    celle = [ciuffo(8101), ciuffo(8102, schiaccia=0.82, n=250), ciuffo(8103, foglia_k=0.68, n=420), ciuffo(8104, appeso=True, n=200)]
+    celle = [massa(8101, lobi=7), massa(8102, lobi=8, schiaccia=0.7), massa(8103, lobi=9, piccoli=True), massa(8104, appeso=True)]
     S = celle[0][0].shape[0]
     out = np.zeros((2 * S, 2 * S, 4), F)
     for i, c in enumerate(celle):

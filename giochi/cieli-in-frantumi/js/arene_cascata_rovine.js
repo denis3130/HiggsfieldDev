@@ -269,12 +269,13 @@ function creaFondale(R, { strati, tempo, extra = '', extraDich = '', alza = 0, b
   const texture = [];
   let dich = '', corpo = '';
   strati.forEach((st, i) => {
-    const t = caricaTexture(R, st.file);
+    // (il fondale si guarda quasi di fronte: il filtro anisotropo qui non si vede e costa, ~7% del fotogramma)
+    const t = caricaTexture(R, st.file, { anisotropia: 1 });
     texture.push(t);
     unif['uT' + i] = { value: t };
     dich += `uniform sampler2D uT${i};\n`;
     if (st.maschera) {
-      const m = caricaTexture(R, st.maschera, { dati: true });
+      const m = caricaTexture(R, st.maschera, { dati: true, anisotropia: 1 });
       texture.push(m);
       unif['uM' + i] = { value: m };
       dich += `uniform sampler2D uM${i};\n`;
