@@ -5,7 +5,9 @@
 # «morte.» all'inizio della città) e la linea del tempo, nascosta nel corridoio, si riaccendeva piano: quei 18 fotogrammi sono rifatti
 # senza sottotitolo e con la linea del tempo già accesa (rr/prova_cam.mjs coi campi nosub e tempoPieno, in out/tesla/aggancio/).
 # Audio: voce e suoni (le tracce separate di mix_tesla.py con STEMS=1) tagliati negli stessi punti, la musica resta continua com'era,
-# poi loudnorm in due passate a -14 LUFS.
+# poi loudnorm in due passate a -14 LUFS e un limitatore finale a -1,5 dBFS: all'inizio, con la voce subito dopo 0,2 s, loudnorm
+# lasciava passare un picco (il resto è uguale, guadagno quasi costante +0,5 dB). L'AAC a 192k gonfiava di 3 dB il «vero» di Luc
+# a 0,72 s (+0,1 dBFS dopo la decodifica, il PCM era a -3 dBFS): a 256k il picco resta a -1,4 dBFS.
 #   python3 sposta_mistero.py   (lavora in /home/user/lavoro3d/out/vite-tesla)
 import json, os, subprocess, sys
 import numpy as np
@@ -56,7 +58,8 @@ fc = (f'[0:v]split=3[x1][x2][x3];'
       f'[x2]trim=start_frame=0:end_frame={A},{fr}[a];'
       f'[2:v]{yuv},{fr}[p2];[x3]trim=start_frame={B + 13},{fr}[b];'
       f'[p1][h][a][p2][b]concat=n=5:v=1:a=0[v]')
-run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', 'video_intero.mp4',
+if not os.path.exists('mistero_video.mp4'):   # già fatto: per rifarlo si cancella
+  run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', 'video_intero.mp4',
      '-framerate', str(FPS), '-start_number', str(A), '-i', f'{AG}/f%d.png',
      '-framerate', str(FPS), '-start_number', str(B), '-i', f'{AG}/f%d.png',
      '-filter_complex', fc, '-map', '[v]', '-r', str(FPS),
@@ -73,6 +76,6 @@ print('misura del mix:', m['input_i'], 'LUFS, picco', m['input_tp'], 'dBTP')
 ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
       f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
 run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', 'mistero_video.mp4'] + ins +
-    ['-filter_complex', f'[1:a][2:a][3:a]amix=inputs=3:normalize=0,atrim=0:{DUR},{ln},aresample=48000[o]',
-     '-map', '0:v', '-map', '[o]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', 'tesla_mistero.mp4'])
+    ['-filter_complex', f'[1:a][2:a][3:a]amix=inputs=3:normalize=0,atrim=0:{DUR},{ln},aresample=48000,alimiter=limit=0.84:attack=1:release=50:level=0:latency=1[o]',
+     '-map', '0:v', '-map', '[o]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', 'tesla_mistero.mp4'])
 print('ok', os.path.join(D, 'tesla_mistero.mp4'))
