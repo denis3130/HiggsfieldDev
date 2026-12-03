@@ -1575,26 +1575,30 @@ function balaustra(C, out) {
       out.luci.push({ p: [x, 1.81, zc], tipo: 'lanterna' });
     }
   }
-  // limoni nei grandi vasi, ai due capi della terrazza (davanti, solo ai lati)
+  // limoni nani nei grandi vasi, ai due capi della terrazza: davanti alla balaustra si sta bassi (in cima a 1,4 m) e
+  // solo ai lati. La chioma è una palla sola che esce dal vaso: ciuffi fitti sul guscio (la luce di ognuno dal centro
+  // della palla) e qualche ciuffo scuro dentro, che chiude i buchi; i limoni lisci sulla superficie, dal lato che si vede
   for (const s of [-1, 1]) {
     const x = s * 15.9, z = -4.55;
-    const v = new THREE.LatheGeometry([[0.001, 0], [0.32, 0], [0.36, 0.06], [0.44, 0.55], [0.5, 0.6], [0.5, 0.68], [0.45, 0.7], [0.001, 0.7]].map(([r, y]) => new THREE.Vector2(r, y)), 14);
+    const v = new THREE.LatheGeometry([[0.001, 0], [0.27, 0], [0.3, 0.05], [0.37, 0.44], [0.42, 0.48], [0.42, 0.55], [0.38, 0.57], [0.001, 0.57]].map(([r, y]) => new THREE.Vector2(r, y)), 14);
     v.translate(x, 0, z);
     C.geo(v, null, '#c86c44', [8, 0.45, 0, 0]);
-    const tr = new THREE.CylinderGeometry(0.035, 0.05, 1.0, 5);
-    tr.translate(x, 1.15, z);
+    const tr = new THREE.CylinderGeometry(0.03, 0.04, 0.45, 5);
+    tr.translate(x, 0.75, z);
     C.geo(tr, null, '#6a5040', [18, 0.45, 0, 0]);
-    const rr = casuale(880 + s);
-    for (let k = 0; k < 9; k++) {
-      const a = rr() * PI * 2, rad = 0.2 + rr() * 0.32, y = 1.55 + rr() * 0.7;
-      out.ciuffi.push({ p: [x + Math.cos(a) * rad, y, z + Math.sin(a) * rad * 0.8], d: 0.75 + rr() * 0.35, n: [Math.cos(a), (y - 1.9) * 2, Math.sin(a) + 0.3], cella: 1 + rr() * 0.25, mov: 0.03 });
+    const rr = casuale(880 + s), cy = 0.86;
+    for (let k = 0; k < 17; k++) {
+      const fuori = k < 13, a = rr() * PI * 2, e = Math.asin(rr() * 1.5 - 0.6);
+      const px = Math.cos(e) * Math.cos(a), py = Math.sin(e), pz = Math.cos(e) * Math.sin(a);
+      const rad = fuori ? 0.26 + rr() * 0.11 : 0.06 + rr() * 0.09;
+      out.ciuffi.push({ p: [x + px * rad, cy + py * rad * 0.9, z + pz * rad * 0.85], d: fuori ? 0.42 + rr() * 0.14 : 0.6, n: [px, py * 1.2 + 0.15, pz + 0.3], cella: 1 + (fuori ? rr() * 0.15 : 0.4), mov: 0.025 });
     }
-    for (let k = 0; k < 11; k++) {
-      const a = rr() * PI * 2, rad = 0.3 + rr() * 0.25, y = 1.45 + rr() * 0.8;
-      const g = new THREE.IcosahedronGeometry(0.055, 0);
-      g.scale(1, 1.25, 1);
-      g.translate(x + Math.cos(a) * rad, y, z + Math.sin(a) * rad * 0.8 + 0.08);
-      C.geo(piatta(g), null, '#f7cf3a', [8, 0.47, 0, 0]);
+    for (let k = 0; k < 10; k++) {
+      const a = PI / 2 + (rr() - 0.5) * 3.6, e = (rr() - 0.35) * 1.3;
+      const g = new THREE.IcosahedronGeometry(0.05, 1);
+      g.scale(1, 1.2, 1);
+      g.translate(x + Math.cos(e) * Math.cos(a) * 0.42, cy + Math.sin(e) * 0.37, z + Math.cos(e) * Math.sin(a) * 0.37 + 0.03);
+      C.geo(g, null, '#ffd43e', [8, 0.47, 0, 0]);
     }
   }
   // buganvillea che scende dal parapetto ai lati, e quella sulle case vicine
@@ -2162,10 +2166,12 @@ function tettiVeli(R, st, strati) {
       ${GLSL_COMUNE}
       ${GLSL_FBM_T}
       void main() {
-        float x = vX * vDati.z + uTempo * S(8.0 * vDati.y) + vDati.w * 17.0;
-        float cima = vDati2.y + 0.3 * (fbmT(vec2(x * 0.55, vDati.w * 3.1 + uTempo * S(16.0))) - 0.5) * 2.0;
+        // lo scorrimento va dentro le coordinate del rumore, in giri interi della texture (8 unità) sul PERIODO:
+        // fuori, moltiplicato per 0.55 o 1.6, al riavvolgimento del tempo farebbe un salto
+        float x = vX * vDati.z + vDati.w * 17.0;
+        float cima = vDati2.y + 0.3 * (fbmT(vec2(x * 0.55 + uTempo * S(8.0 * vDati.y), vDati.w * 3.1 + uTempo * S(16.0))) - 0.5) * 2.0;
         float a = 1.0 - smoothstep(cima - 0.32, cima + 0.04, vUv.y);
-        a *= 0.5 + 0.5 * fbmT2(vec2(x * 1.6, vUv.y * 2.4 - uTempo * S(24.0) + vDati.w));
+        a *= 0.5 + 0.5 * fbmT2(vec2(x * 1.6 + uTempo * S(16.0 * vDati.y), vUv.y * 2.4 - uTempo * S(24.0) + vDati.w));
         a *= smoothstep(0.0, 0.16, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));
         if (vDati2.x > 0.0) a *= smoothstep(0.0, vDati2.x, vUv.y);
         a *= vDati.x;
@@ -2437,10 +2443,10 @@ function fianchi(C, ciuffi, fumo) {
       }
       for (let j = 0; j < 9; j++) {
         const a = -PI / 2 + (rnd() - 0.5) * 2.6, r = 0.65 + rnd() * 0.3, yy = cy - 0.4 + rnd() * 1.0;
-        const lm = new THREE.IcosahedronGeometry(0.075, 0);
-        lm.scale(1, 1.25, 1);
+        const lm = new THREE.IcosahedronGeometry(0.075, 1);
+        lm.scale(1, 1.2, 1);
         lm.translate(x + Math.cos(a) * r * 0.9, yy, z - Math.sin(a) * r * 0.8 + 0.25);
-        C.geo(piatta(lm), null, '#f7cf3a', [8, 0.47, 0, 0]);
+        C.geo(lm, null, '#ffd43e', [8, 0.47, 0, 0]);
       }
     }
     // cipressi in coppia nell'angolo, contro le case che salgono
@@ -2668,19 +2674,96 @@ const DIR_SOLE_SA = dirDa(SA.sole[0], SA.sole[1]);
 const OMBRA_SA = new THREE.Vector2(-DIR_SOLE_SA.x, -DIR_SOLE_SA.z).normalize();       // verso cui cadono le ombre
 const LUNGA_SA = 1 / Math.tan(SA.sole[1] * GR);                                          // ombra per metro d'altezza
 
-// La luce del mezzogiorno (in lineare): sole bianco caldo, cielo azzurro, e il sale bianco che rimbalza la luce da
-// sotto (le facce in basso e di lato non sono mai scure). La foschia prende il colore del cielo dipinto appena sopra
-// l'orizzonte, nella direzione in cui si guarda.
+// La luce del mezzogiorno (in lineare): sole bianco caldo, cielo azzurro (le ombre vengono azzurre-lilla), e il sale
+// bianco che rimbalza la luce da sotto (le facce in basso e di lato non sono mai scure). 'sole' spegne il sole
+// all'ombra delle nuvole. La foschia prende il colore del cielo dipinto appena sopra l'orizzonte, dove si guarda.
 const GLSL_LUCE_SA = /* glsl */`
   const vec3 L_SA = ${v3(DIR_SOLE_SA)};
-  vec3 luceSale(vec3 A, vec3 n, vec3 v, float ao) {
+  const vec3 SOLE_SA = vec3(1.0, 0.904, 0.755);             // lin(1.0, 0.955, 0.88)
+  const vec3 CIELO_SA = vec3(0.456, 0.579, 0.935);          // lin(0.70, 0.78, 0.97)
+  vec3 luceSale(vec3 A, vec3 n, vec3 v, float ao, float sole) {
     float nl = dot(n, L_SA);
-    vec3 c = A * lin(vec3(1.0, 0.96, 0.9)) * 0.86 * clamp(nl * 0.9 + 0.1, 0.0, 1.0);
-    c += A * lin(vec3(0.74, 0.82, 0.98)) * (0.42 + 0.1 * n.y) * ao;
-    c += A * lin(vec3(0.95, 0.95, 1.0)) * (max(-n.y, 0.0) * 0.45 + (1.0 - abs(n.y)) * 0.1) * ao;
+    vec3 c = A * SOLE_SA * 0.9 * clamp(nl * 0.9 + 0.1, 0.0, 1.0) * sole;
+    c += A * CIELO_SA * (0.38 + 0.1 * n.y) * ao;
+    c += A * lin(vec3(0.97, 0.96, 0.98)) * (max(-n.y, 0.0) * 0.45 + (1.0 - abs(n.y)) * 0.1) * ao;
     float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * (1.0 - smoothstep(0.4, 0.9, n.y));
     c += lin(vec3(0.85, 0.9, 1.0)) * rim * 0.22 * ao;
     return c;
+  }
+  // la crosta piatta (la piana e i cumuli dei cristalli): la stessa luce, per farli combaciare
+  vec3 luceCrosta(vec3 Al, vec3 n, float sole) {
+    return Al * (SOLE_SA * 1.1 * max(dot(n, L_SA), 0.0) * sole + CIELO_SA * 0.44);
+  }`;
+// L'ombra delle nuvole che passano sulla piana (0 sole, 1 ombra): macchie larghe e morbide (30-60 m) che scorrono
+// col vento, periodiche sul PERIODO; all'ombra le cose prendono l'azzurro del cielo. Serve tRumore e uTempo.
+const GLSL_NUVOLE_SA = /* glsl */`
+  const vec3 OMBRA_NUV_SA = vec3(0.579, 0.664, 0.893);    // lin(0.78, 0.83, 0.95)
+  float ombraNuvSa(vec2 p) {
+    float n = texture2D(tRumore, p * 0.0042 + vec2(uTempo * S(9.0), uTempo * S(4.0))).r;
+    return smoothstep(0.62, 0.72, n);
+  }
+  vec3 tintaNuvSa(float on) { return mix(vec3(1.0), OMBRA_NUV_SA, on); }`;
+// La crosta di sale (la stessa nella piana e sui cumuli alla base dei cristalli): celle di Voronoi da 1,65 m coi bordi
+// rialzati, bianchi e grumosi (larghi 13-28 cm, alti 3,5-7,5 cm a tratti: la normale viene dal profilo del bordo, un
+// fianco al sole e l'altro in ombra), dentro le celle il sale più grigio e umido; un solco fine sulla cresta, piastre
+// di toni appena diversi; vicino, i grumi fini. Da lontano resta la rete bianca dei bordi sul grigio chiaro delle
+// celle. nA, nB, nC: rumore a p·0.00275, p·0.02, p·0.25; vis: 1 vicino, 0 dove il disegno si spegne; calma: sotto i
+// lottatori il disegno è più tenue. Serve GLSL_COMUNE (h12) e le derivate.
+const GLSL_CROSTA_SA = /* glsl */`
+  vec2 h22(vec2 p) { return vec2(h12(p), h12(p + 17.31)); }
+  vec3 salePiana(vec3 nA, vec3 nB) {
+    // bianco crema al sole, chiazze larghe più fredde, appena rosate o color sabbia
+    vec3 A = mix(vec3(0.97, 0.955, 0.92), vec3(0.945, 0.948, 0.955), smoothstep(0.3, 0.72, nA.r) * 0.6);
+    A = mix(A, vec3(0.975, 0.91, 0.91), smoothstep(0.6, 0.8, nA.g) * 0.6);
+    A = mix(A, vec3(0.94, 0.9, 0.83), smoothstep(0.64, 0.84, nA.b) * 0.4);
+    return A * (0.955 + 0.07 * nB.b);
+  }
+  void crostaSa(vec2 p, vec3 nB, vec3 nC, float vis, float calma, out vec3 n, out float bordo, out float solco, out float tono, out float dentro) {
+    n = vec3(0.0, 1.0, 0.0); bordo = 0.0; solco = 0.0; tono = 0.5; dentro = 0.0;
+    // quanto è grande un pixel sulla piana: di traverso al bordo (aa, per l'orlo) e in media (aaI, per il resto).
+    // Dalle derivate di p, non della distanza dal bordo: quella salta dove cambia la seconda cella più vicina, e
+    // farebbe righe di puntini dentro le celle.
+    vec2 dpx = dFdx(p), dpy = dFdy(p);
+    float aaI = 0.5 * (length(dpx) + length(dpy)) + 1e-4;
+    if (vis <= 0.0) return;
+    vec2 q = p / 1.65 + (nB.rg - 0.5) * 0.8;
+    vec2 cel = floor(q), fq = fract(q);
+    float d1 = 8.0, d2 = 8.0;
+    vec2 r1 = vec2(0.0), r2 = vec2(1.0), id = vec2(0.0);
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 rr = g + h22(cel + g) * 0.8 + 0.1 - fq;
+      float dd = dot(rr, rr);
+      if (dd < d1) { d2 = d1; r2 = r1; d1 = dd; r1 = rr; id = cel + g; }
+      else if (dd < d2) { d2 = dd; r2 = rr; }
+    }
+    vec2 dir = normalize(r2 - r1);
+    float bm = dot(0.5 * (r1 + r2), dir) * 1.65;              // distanza dal bordo della cella (m)
+    float aa = abs(dot(dir, dpx)) + abs(dot(dir, dpy)) + 1e-4;
+    float grumo = smoothstep(0.25, 0.75, nC.r);
+    float w = 0.13 + 0.07 * nB.g + 0.08 * grumo;
+    float hh = 0.035 + 0.04 * grumo;
+    float t = clamp(bm / (w + aa), 0.0, 1.0);
+    float forza = vis * mix(1.0, 0.42, calma) * (1.0 - smoothstep(0.05, 0.14, aa));
+    // profilo h = hh · (1 - smoothstep(t)): la cresta tonda sul confine, il fianco, piatto dentro la cella; più i
+    // grumi fini (vicino)
+    float vicino = 1.0 - smoothstep(0.015, 0.05, aaI);
+    vec2 gr = dir * (6.0 * t * (1.0 - t) / (w + aa) * hh * forza);
+    gr += (nC.gb - 0.5) * 0.28 * forza * vicino;
+    n = normalize(vec3(-gr.x, 1.0, -gr.y));
+    bordo = (1.0 - smoothstep(0.42, 0.9, t)) * forza;
+    solco = (1.0 - smoothstep(0.004, 0.01 + aa, bm)) * forza * (1.0 - smoothstep(0.02, 0.05, aa));
+    // il tono della piastra sfuma verso la media sul confine (niente scalini fra una cella e l'altra)
+    tono = mix(0.5, h12(id + 3.7), smoothstep(0.0, 0.1 + aa * 2.0, bm) * (1.0 - smoothstep(0.08, 0.3, aaI)));
+    dentro = vis * mix(1.0, 0.42, calma) * (1.0 - smoothstep(0.05, 0.2, aaI))
+           * (0.6 + 0.4 * smoothstep(w + 0.05, 0.75, bm)) * (1.0 + 0.6 * vicino * (nC.b - 0.5));
+  }
+  vec3 tonoCrosta(vec3 A, float bordo, float tono, float dentro, float vis) {
+    A *= mix(0.97, 1.03, tono);
+    // dentro le celle il sale è più grigio e appena più freddo (umido), verso il centro un poco di più
+    A *= mix(vec3(1.0), vec3(0.925, 0.925, 0.94), dentro);
+    A = mix(A, A * vec3(0.95, 0.955, 0.97), smoothstep(0.8, 0.88, tono) * 0.6 * vis);
+    return mix(A, vec3(1.0, 0.995, 0.985), bordo);
   }`;
 const GLSL_FOSCHIA_SA = /* glsl */`
   vec3 orizzonteSa(vec3 dv) { return texture2D(tCielo, vec2(atan(dv.x, -dv.z) / TAU + 0.5, 12.6 / 90.0)).rgb; }
@@ -2891,8 +2974,9 @@ function salinePavimento(R, L, st, cielo, contorni) {
       ${GLSL_FBM_T}
       ${GLSL_DITHER}
       ${GLSL_FOSCHIA_SA}
-      const vec3 L_SA = ${v3(DIR_SOLE_SA)};
-      vec2 h22(vec2 p) { return vec2(h12(p), h12(p + 17.31)); }
+      ${GLSL_LUCE_SA}
+      ${GLSL_NUVOLE_SA}
+      ${GLSL_CROSTA_SA}
       void main() {
         vec2 p = vW.xz;
         vec3 dv = vW - cameraPosition;
@@ -2900,48 +2984,18 @@ function salinePavimento(R, L, st, cielo, contorni) {
         vec3 v = -dv / dist;
         vec3 nA = texture2D(tRumore, p * (0.022 * 0.125)).rgb;
         vec3 nB = texture2D(tRumore, p * (0.16 * 0.125)).rgb;
-        // il sale: bianco caldo, chiazze larghe più fredde o appena rosate, grana media
-        vec3 A = mix(vec3(0.94, 0.93, 0.91), vec3(0.9, 0.92, 0.96), smoothstep(0.3, 0.72, nA.r));
-        A = mix(A, vec3(0.96, 0.9, 0.92), smoothstep(0.62, 0.8, nA.g) * 0.55);
-        A *= 0.955 + 0.07 * nB.b;
+        vec3 nC = texture2D(tRumore, p * 0.25).rgb;
         float calma = (1.0 - smoothstep(11.0, 16.0, abs(p.x))) * (1.0 - smoothstep(3.0, 7.5, abs(p.y)));
-        vec3 n = vec3(0.0, 1.0, 0.0);
-        float bordo = 0.0, solco = 0.0, tono = 0.5, vis = 1.0 - smoothstep(32.0, 80.0, dist);
-        if (vis > 0.0) {
-          vec2 q = p / 1.65 + (nB.rg - 0.5) * 0.8;
-          vec2 cel = floor(q), fq = fract(q);
-          float d1 = 8.0, d2 = 8.0;
-          vec2 r1 = vec2(0.0), r2 = vec2(1.0), id = vec2(0.0);
-          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-            vec2 g = vec2(float(i), float(j));
-            vec2 rr = g + h22(cel + g) * 0.8 + 0.1 - fq;
-            float dd = dot(rr, rr);
-            if (dd < d1) { d2 = d1; r2 = r1; d1 = dd; r1 = rr; id = cel + g; }
-            else if (dd < d2) { d2 = dd; r2 = rr; }
-          }
-          vec2 dir = normalize(r2 - r1);
-          float bm = dot(0.5 * (r1 + r2), dir) * 1.65;              // distanza dal bordo della cella (m)
-          float aa = fwidth(bm) + 1e-4;
-          float w = 0.15 + 0.06 * nB.g;                              // il bordo rialzato è largo 15-21 cm
-          float t = clamp(bm / (w + aa), 0.0, 1.0);
-          float forza = vis * mix(1.0, 0.42, calma) * (1.0 - smoothstep(0.05, 0.14, aa));
-          // profilo h = 4 cm · (1 - t)²: in cima sul confine, piatto dentro la cella
-          vec2 gr = dir * (2.0 * (1.0 - t) / (w + aa) * 0.04 * forza);
-          n = normalize(vec3(-gr.x, 1.0, -gr.y));
-          bordo = (1.0 - t) * (1.0 - t) * forza;
-          solco = (1.0 - smoothstep(0.004, 0.011 + aa, bm)) * forza;
-          // il tono della piastra sfuma verso la media sul confine (niente scalini fra una cella e l'altra)
-          tono = mix(0.5, h12(id + 3.7), smoothstep(0.0, 0.1 + aa * 2.0, bm) * (1.0 - smoothstep(0.08, 0.3, aa)));
-        }
-        A *= mix(0.965, 1.03, tono);
-        A = mix(A, A * vec3(0.92, 0.95, 1.0), smoothstep(0.8, 0.88, tono) * 0.7 * vis);
-        A = mix(A, vec3(1.0, 0.995, 0.985), bordo * 0.6);
-        vec3 Al = lin(A);
-        float nl = max(dot(n, L_SA), 0.0);
-        vec3 c = Al * (lin(vec3(1.0, 0.97, 0.92)) * 0.86 * nl + lin(vec3(0.76, 0.83, 0.98)) * 0.42);
-        c = mix(c, c * lin(vec3(0.74, 0.77, 0.9)), solco * 0.55);
-        // granelli che luccicano (vicino): una cella su centocinquanta, ognuno col suo ritmo
-        if (dist < 24.0) {
+        float vis = 1.0 - smoothstep(32.0, 80.0, dist);
+        vec3 n; float bordo, solco, tono, dentro;
+        crostaSa(p, nB, nC, vis, calma, n, bordo, solco, tono, dentro);
+        vec3 A = tonoCrosta(salePiana(nA, nB), bordo, tono, dentro, vis);
+        // l'ombra delle nuvole che passano (sotto i lottatori più leggera)
+        float on = ombraNuvSa(p) * mix(1.0, 0.5, calma);
+        vec3 c = luceCrosta(lin(A), n, 1.0) * tintaNuvSa(on);
+        c = mix(c, c * lin(vec3(0.74, 0.77, 0.9)), solco * 0.3);
+        // granelli che luccicano (vicino, di più sui bordi): una cella su centocinquanta, ognuno col suo ritmo
+        if (dist < 24.0 && on < 0.5) {
           vec2 gq = p * 22.0;
           vec2 gc = floor(gq);
           float hs = h12(gc + 0.5);
@@ -2951,7 +3005,7 @@ function salinePavimento(R, L, st, cielo, contorni) {
             float tw = 0.5 + 0.5 * sin(uTempo * W(floor(200.0 + hs * 2600.0)) + hs * 400.0 + dot(v, vec3(37.0, 19.0, 23.0)));
             tw = tw * tw * tw * tw;
             float sz = 0.14 + fwidth(gq.x) * 0.7;
-            c += lin(vec3(0.96, 0.98, 1.0)) * (1.0 - smoothstep(0.0, sz, dd)) * tw * 1.3 * (1.0 - smoothstep(12.0, 24.0, dist)) * (1.0 - calma * 0.4);
+            c += lin(vec3(0.96, 0.98, 1.0)) * (1.0 - smoothstep(0.0, sz, dd)) * tw * 1.3 * (1.0 - smoothstep(12.0, 24.0, dist)) * (1.0 - calma * 0.4) * (1.0 - on * 2.0) * (0.45 + bordo);
           }
         }
         // radente la crosta specchia un poco il cielo
@@ -3035,6 +3089,7 @@ function salinePozze(R, L, st, cielo, pozze) {
       ${GLSL_COMUNE}
       ${GLSL_FBM_T}
       ${GLSL_FOSCHIA_SA}
+      ${GLSL_NUVOLE_SA}
       void main() {
         float f = vP.x;
         vec3 dv = vW - cameraPosition;
@@ -3042,7 +3097,7 @@ function salinePozze(R, L, st, cielo, pozze) {
         vec3 v = -dv / dist;
         vec2 sc = vec2(uTempo * S(24.0), uTempo * S(-17.0)) * 8.0;
         vec3 nA = texture2D(tRumore, vW.xz * (0.55 * 0.125) + sc).rgb;
-        vec3 nB = texture2D(tRumore, vW.xz * (1.9 * 0.125) - sc * 1.3 + vP.z).rgb;
+        vec3 nB = texture2D(tRumore, vW.xz * (1.9 * 0.125) - sc * 1.25 + vP.z).rgb;   // giri interi sul PERIODO
         vec3 fondo, chiaro;
         float tetto;                               // quanto specchio al massimo: l'acqua colorata si deve leggere
         if (vP.y < 0.5) { fondo = vec3(0.16, 0.66, 0.74); chiaro = vec3(0.56, 0.9, 0.88); tetto = 0.64; }
@@ -3072,6 +3127,8 @@ function salinePozze(R, L, st, cielo, pozze) {
           c = mix(c, lin(vec3(1.0, 0.995, 0.98)), orlo);
           a = max(a, orlo * 0.92);
         }
+        // all'ombra delle nuvole il fondo e la riva si scuriscono (lo specchio del cielo no)
+        c *= tintaNuvSa(ombraNuvSa(vW.xz));
         c = foschiaSa(c, vW, 30.0, 250.0, 0.9);
         a *= mix(1.0, 0.55, smoothstep(150.0, 420.0, dist)) * uPronto;
         if (a < 0.003) discard;
@@ -3153,9 +3210,10 @@ function grappolo(C, CS, g, out) {
     cristallo(C, [bx, -r * 0.5, bz], asse, r, h, col, rnd, [rnd(), 0.6 + 0.4 * rnd()]);
     if (out && (primo || rnd() < 0.3)) out.cime.push({ p: [bx + asse[0] * h * 0.93, asse[1] * h * 0.93 - r * 0.5, bz + asse[2] * h * 0.93], r: h, col: TINTE_CRI[ti] });
   }
-  // il cumulo di sale alla base (più largo dei piedi)
-  mucchio(CS, x, z, rb * 1.25 + 0.3, Math.max(0.12, H * 0.07), seme + 3, 0.45);
-  if (out) out.ombre.push({ x, z, h: H * 0.8, l: rb * 1.25 + 0.3, tinta: TINTE_CRI[ti], cristallo: true });
+  // il cumulo di crosta alla base (più largo dei piedi): l'ombra del grappolo la calcola anche il suo shader
+  const fase = hash(seme * 3.7 + 0.9);
+  mucchio(CS, x, z, rb * 1.25 + 0.3, Math.max(0.12, H * 0.07), seme + 3, 0.45, 0, { cx: x, cz: z, H, fase, tinta: TINTE_CRI[ti] });
+  if (out) out.ombre.push({ x, z, h: H * 0.8, l: rb * 1.25 + 0.3, tinta: TINTE_CRI[ti], cristallo: true, fase });
 }
 
 // Copia specchiata sotto la piana (y → -y) dei vertici [da, a) del Costruttore: normali ribaltate, giro dei
@@ -3179,7 +3237,7 @@ function specchia(C, campo) {
 // spigoli accesi; il cielo riflesso radente (Fresnel); lampi del sole sulle facce; foschia con la distanza.
 function materialeCristalli(R, L, st, cielo) {
   return R(new THREE.ShaderMaterial({
-    uniforms: { tCielo: { value: cielo.tCielo }, uTempo: st.tempo, uPronto: L.pronto },
+    uniforms: { tCielo: { value: cielo.tCielo }, tRumore: { value: texturaRumore() }, uTempo: st.tempo, uPronto: L.pronto },
     vertexShader: /* glsl */`
       attribute vec4 aDati;
       varying vec3 vW, vN, vC; varying vec2 vUv; varying vec4 vD;
@@ -3194,7 +3252,9 @@ function materialeCristalli(R, L, st, cielo) {
       uniform float uTempo, uPronto;
       varying vec3 vW, vN, vC; varying vec2 vUv; varying vec4 vD;
       ${GLSL_COMUNE}
+      ${GLSL_FBM_T}
       ${GLSL_FOSCHIA_SA}
+      ${GLSL_NUVOLE_SA}
       const vec3 L_SA = ${v3(DIR_SOLE_SA)};
       void main() {
         float sp = vD.x;
@@ -3209,7 +3269,9 @@ function materialeCristalli(R, L, st, cielo) {
         vec3 chiaro = mix(tinta, vec3(1.0), 0.32);
         vec3 corpo = mix(cupo, chiaro, smoothstep(0.0, 1.05, h));
         float nl = dot(n, L_SA);
-        float luce = smoothstep(-0.2, 0.75, nl);
+        // all'ombra di una nuvola (proiettata lungo la luce) le facce al sole si spengono
+        float on = ombraNuvSa(P.xz - L_SA.xz / L_SA.y * P.y);
+        float luce = smoothstep(-0.2, 0.75, nl) * (1.0 - 0.7 * on);
         vec3 c = corpo * (0.3 + 0.78 * luce) + tinta * lin(vec3(0.75, 0.82, 1.0)) * 0.1;
         // le striature orizzontali delle facce del prisma, e una vena chiara dentro che sale lungo il cristallo
         float stri = smoothstep(0.55, 1.0, sin(h * 52.0 + vD.y * 30.0 + sin(h * 9.0 + vD.y * 11.0) * 1.5));
@@ -3231,7 +3293,8 @@ function materialeCristalli(R, L, st, cielo) {
         c = mix(c, lin(vec3(0.88, 0.93, 1.0)), fr * 0.35);
         // lampi del sole sulle facce (qualcuna ogni tanto, quando la camera si sposta)
         vec3 Hh = normalize(L_SA + v);
-        c += vec3(1.0) * pow(max(dot(n, Hh), 0.0), 90.0) * 1.1;
+        c += vec3(1.0) * pow(max(dot(n, Hh), 0.0), 90.0) * 1.1 * (1.0 - on);
+        c *= mix(vec3(1.0), OMBRA_NUV_SA, on * 0.4);
         c = foschiaSa(c, P, 40.0, 260.0, 0.85);
         if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
         gl_FragColor = vec4(c, 1.0);
@@ -3318,25 +3381,29 @@ function salineBagliori(R, st, cime) {
 // 7 tela delle pale (girano), 8 coppi.
 // ---------------------------------------------------------------------------------------------
 // Mucchio di sale: profilo y = y0 + H·(1 - (1 - s)^e) dal bordo (s = 0) alla cima (s = 1), bordo irregolare, poche
-// facce, normali lisce (anelli chiusi senza cucitura, una cima sola). e < 1: cumulo basso che sfuma nella crosta.
-function mucchio(C, x, z, R0, H, seme, e = 1.5, y0 = 0) {
+// facce, normali lisce (anelli chiusi senza cucitura, una cima sola). e ≈ 1,1-1,3: cono di sale col piede che si
+// allarga appena. Con 'crosta' ({ cx, cz, H, fase, tinta }) è il cumulo alla base di un grappolo di cristalli: la
+// stessa crosta della piana, la stessa luce e l'ombra del grappolo calcolata nello shader (il bordo poggia appena
+// sopra le decalcomanie delle ombre, che lì sotto non si vedono); uv = centro del grappolo, aDati.w = altezza.
+function mucchio(C, x, z, R0, H, seme, e = 1.5, y0 = 0, crosta = null) {
   const rnd = casuale(seme * 104729 + 7);
   const nk = 16, m = 6;
   const ph = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3];
   const pos = [], uv = [], idx = [];
+  const piede = crosta ? 0.026 : -0.05;
   for (let j = 0; j < m; j++) {
     const s = j / m;
     for (let k = 0; k < nk; k++) {
       const a = (k / nk) * 2 * PI;
       const w = 1 + 0.1 * Math.sin(a * 2 + ph[0]) + 0.06 * Math.sin(a * 3 + ph[1]) + 0.04 * Math.sin(a * 5 + ph[2]);
       const r = R0 * (1 - s) * w;
-      const y = y0 + (j === 0 ? -0.05 : H * (1 - (1 - s) ** e) * (1 + 0.05 * Math.sin(a * 4 + ph[1]) * (1 - s)));
+      const y = y0 + (j === 0 ? piede : Math.max(piede, H * (1 - (1 - s) ** e) * (1 + 0.05 * Math.sin(a * 4 + ph[1]) * (1 - s))));
       pos.push(x + Math.cos(a) * r, y, z + Math.sin(a) * r);
-      uv.push((k / nk) * 2 * PI * R0, y);
+      uv.push(...(crosta ? [crosta.cx, crosta.cz] : [(k / nk) * 2 * PI * R0, y]));
     }
   }
   pos.push(x, y0 + H, z);
-  uv.push(0, y0 + H);
+  uv.push(...(crosta ? [crosta.cx, crosta.cz] : [0, y0 + H]));
   const cima = m * nk;
   for (let j = 0; j < m - 1; j++) for (let k = 0; k < nk; k++) {
     const k1 = (k + 1) % nk;
@@ -3349,7 +3416,8 @@ function mucchio(C, x, z, R0, H, seme, e = 1.5, y0 = 0) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
-  C.geo(g, null, '#f4f1ec', [0, rnd(), 0, 0]);
+  if (crosta) C.geo(g, null, crosta.tinta, [0, crosta.fase, 1, crosta.H]);
+  else C.geo(g, null, '#f1ece4', [0, rnd(), 0, 0]);
 }
 
 // la passerella di assi su paletti, lungo una spezzata [x, z]; qualche asse manca, qualcuna è storta. Sui primi
@@ -3529,8 +3597,39 @@ function mulino(C, out) {
   out.ombre.push({ x, z, h: H + 2, l: r0 * 1.2, forza: 0.75 });
 }
 
-// Il materiale delle cose modellate: la luce del mezzogiorno, il rimbalzo del sale da sotto; venature delle assi,
-// ruggine leggera, macchie al piede dei muri, file di coppi, la trama della tela. Le pale del mulino girano.
+// un palo con la bandiera stinta che sventola verso +x (il vento della piana). Parte 9 = la tela (6 strisce, uv.x da
+// 0 all'asta a 1 in punta); aDati: fase, lunghezza.
+function bandiera(C, x, z, alto, col, seme, lung = 0.9, larg = 0.48) {
+  const rnd = casuale(seme);
+  const tx = x + (rnd() - 0.5) * 0.06, tz = z + (rnd() - 0.5) * 0.06;
+  asta(C, [x, -0.15, z], [tx, alto, tz], 0.035, 1, '#8f7f70', [0.5, 0, 0]);
+  const fase = rnd();
+  const y1 = alto - 0.07, y0 = y1 - larg, ns = 6;
+  for (let k = 0; k < ns; k++) {
+    const u0 = k / ns, u1 = (k + 1) / ns;
+    C.quad([tx + u0 * lung, y0, tz], [tx + u1 * lung, y0, tz], [tx + u1 * lung, y1, tz], [tx + u0 * lung, y1, tz],
+      [u0, 0, u1, 0, u1, 1, u0, 1], col, [9, fase, lung, 0]);
+  }
+}
+
+// Il materiale delle cose modellate: la luce del mezzogiorno, il rimbalzo del sale da sotto, l'ombra delle nuvole;
+// venature delle assi, ruggine leggera, macchie al piede dei muri, file di coppi, la trama della tela. Le pale del
+// mulino girano, le bandiere sventolano (con la luce del sole che passa attraverso la tela). I cumuli di crosta alla
+// base dei cristalli sono fatti come la piana (stessa crosta, stessa luce) con l'ombra del loro grappolo.
+const GLSL_OMBRA_CRI_SA = /* glsl */`
+  // l'ombra di un grappolo in coordinate dell'ombra (s lungo la luce, da -1 a 1; t di traverso): prende il colore dei
+  // cristalli e la luce passata attraverso disegna caustiche che si muovono piano. s0: dove sta il piede.
+  vec3 ombraCri(float s, float t, float s0, float rap, vec3 tinta, float fase, float forza) {
+    float k = clamp((s - s0) / max(1.0 - s0, 0.01), 0.0, 1.0);
+    float r = length(vec2(s, t / mix(1.0, 0.42, k)));
+    float a = 1.0 - smoothstep(0.5, 1.0, r);
+    float piede = exp(-(pow((s - s0) * rap, 2.0) + t * t) * 2.2);
+    a = clamp(a * 0.8 + piede * 0.2, 0.0, 1.0) * forza;
+    vec3 M = mix(vec3(1.0), mix(lin(vec3(0.7, 0.74, 0.92)), tinta * 0.8 + 0.18, 0.5), a);
+    float ca = sin(s * 11.0 + sin(t * 6.0 + uTempo * W(30.0) + fase * 6.0) * 1.6 + uTempo * W(18.0))
+             * sin(t * 9.0 - s * 4.0 + uTempo * W(23.0) + fase * 9.0);
+    return M + tinta * smoothstep(0.35, 0.95, ca) * (1.0 - smoothstep(0.2, 0.8, r)) * 1.1 * forza;
+  }`;
 function materialeSaline(R, L, st, cielo, mulino) {
   return R(new THREE.ShaderMaterial({
     uniforms: {
@@ -3555,6 +3654,18 @@ function materialeSaline(R, L, st, cielo, mulino) {
           p = uMozzo + ruota(p - uMozzo, uAsse, a);
           n = ruota(n, uAsse, a);
           p.y *= sp; n.y *= sp;
+        } else if (parte > 8.5 && parte < 9.5) {
+          // la bandiera: onde che corrono dall'asta alla punta, ampie in punta; la punta cade un poco
+          p.y *= sp; n.y *= sp;
+          float u = uv.x, f = aDati.y, Lb = aDati.z;
+          float ph = uTempo * W(floor(560.0 + f * 220.0)) - u * 5.5 + f * 6.2832;
+          float amp = 0.13 * u;
+          p.z += sin(ph) * amp + sin(ph * 2.0 + 1.3 + f * 4.0) * amp * 0.25;
+          p.y += -u * u * 0.05 + sin(ph + 0.7) * 0.025 * u;
+          p.x -= (1.0 - cos(ph)) * 0.025 * u;
+          float dz = (0.13 * sin(ph) - 5.5 * amp * cos(ph)) / Lb;      // pendenza della tela lungo x
+          n = normalize(vec3(-dz, 0.0, 1.0)) * (n.z < 0.0 ? -1.0 : 1.0);
+          p.y *= sp; n.y *= sp;
         }
         vN = n;
         vec4 w = modelMatrix * vec4(p, 1.0);
@@ -3569,6 +3680,11 @@ function materialeSaline(R, L, st, cielo, mulino) {
       ${GLSL_FBM_T}
       ${GLSL_LUCE_SA}
       ${GLSL_FOSCHIA_SA}
+      ${GLSL_NUVOLE_SA}
+      ${GLSL_CROSTA_SA}
+      ${GLSL_OMBRA_CRI_SA}
+      const vec2 OMBRA_SA = vec2(${OMBRA_SA.x.toFixed(4)}, ${OMBRA_SA.y.toFixed(4)});
+      const float LUNGA_SA = ${LUNGA_SA.toFixed(4)};
       void main() {
         float sp = vD.x < 0.0 ? -1.0 : 1.0;
         if (sp < 0.0 && vW.y > 0.02) discard;
@@ -3578,14 +3694,51 @@ function materialeSaline(R, L, st, cielo, mulino) {
         vec3 P = vec3(vW.x, vW.y * sp, vW.z);
         vec3 dv = vec3(vW.x - cameraPosition.x, (vW.y - cameraPosition.y) * sp, vW.z - cameraPosition.z);
         vec3 v = -normalize(dv);
+        // l'ombra delle nuvole, proiettata a terra lungo la luce
+        float on = ombraNuvSa(P.xz - L_SA.xz / L_SA.y * P.y);
+        if (vD.z > 0.5 && parte < 0.5) {
+          // il cumulo di crosta alla base dei cristalli: la crosta della piana, piegata sul cumulo, e l'ombra del grappolo
+          vec2 p = P.xz;
+          vec3 nA = texture2D(tRumore, p * (0.022 * 0.125)).rgb;
+          vec3 nB = texture2D(tRumore, p * (0.16 * 0.125)).rgb;
+          vec3 nC = texture2D(tRumore, p * 0.25).rgb;
+          float vis = 1.0 - smoothstep(32.0, 80.0, length(dv));
+          float calma = (1.0 - smoothstep(11.0, 16.0, abs(p.x))) * (1.0 - smoothstep(3.0, 7.5, abs(p.y)));
+          on *= mix(1.0, 0.5, calma);
+          vec3 nc; float bordo, solco, tono, dentro;
+          crostaSa(p, nB, nC, vis, calma, nc, bordo, solco, tono, dentro);
+          vec3 c = luceCrosta(lin(tonoCrosta(salePiana(nA, nB), bordo, tono, dentro, vis)), normalize(n + vec3(nc.x, 0.0, nc.z)), 1.0) * tintaNuvSa(on);
+          c = mix(c, c * lin(vec3(0.74, 0.77, 0.9)), solco * 0.3);
+          if (vD.w > 0.01) {
+            float lun = vD.w * 0.8 * LUNGA_SA, l = vD.w * 0.375 + 0.3, a = lun * 0.5 + l;
+            vec2 d = p - vUv - OMBRA_SA * (lun * 0.5);
+            c *= mix(vec3(1.0), ombraCri(dot(d, OMBRA_SA) / a, dot(d, vec2(-OMBRA_SA.y, OMBRA_SA.x)) / l, -(lun * 0.5) / a, a / l, vC, vD.y, 0.7), 1.0 - 0.8 * on);
+          }
+          float fres = pow(1.0 - max(v.y, 0.0), 5.0);
+          float elr = degrees(asin(clamp(v.y, 0.0, 1.0)));
+          vec3 rif = texture2D(tCielo, vec2(atan(-v.x, v.z) / TAU + 0.5, (elr + 12.0) / 90.0)).rgb;
+          c = mix(c, rif * 0.95, fres * 0.32 * uPronto);
+          c = foschiaSa(c, P, 30.0, 250.0, 0.9);
+          if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
+          gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          return;
+        }
         vec3 A = vC;
         float ao = 1.0;
         vec2 pw = P.xz + P.y * 0.7;
-        if (parte < 0.5) {                       // sale: grana, colature, chiazze appena grigie, il piede bagnato
+        if (parte < 0.5) {                       // sale: grana, colature, chiazze grigie e sabbia, il piede bagnato
           A *= 0.94 + 0.1 * fbmT(pw * 1.7) - 0.05 * smoothstep(0.55, 0.75, fbmT2(pw * 0.4));
-          A *= 0.96 + 0.07 * fbmT(vec2(dot(P.xz, vec2(0.8, 0.6)) * 2.6, P.y * 0.35 + vD.y * 7.0));
-          A = mix(A * vec3(0.9, 0.9, 0.94), A, smoothstep(0.0, 0.12, P.y));
+          A *= 0.95 + 0.09 * fbmT(vec2(dot(P.xz, vec2(0.8, 0.6)) * 2.6, P.y * 0.35 + vD.y * 7.0));
+          A = mix(A, A * vec3(0.93, 0.89, 0.83), smoothstep(0.58, 0.8, fbmT2(pw * 0.9 + vD.y * 3.0)) * 0.45);
+          A = mix(A * vec3(0.88, 0.88, 0.92), A, smoothstep(0.0, 0.15, P.y));
           ao = 0.82 + 0.18 * smoothstep(0.0, 0.5, P.y);
+        } else if (parte > 8.5 && parte < 9.5) { // bandiera stinta: trama, macchie chiare, l'orlo sfilacciato in punta
+          float sf = fbmT(vec2(vUv.y * 9.0, vD.y * 7.0));
+          if (vUv.x > 0.86 + 0.12 * sf) discard;
+          A *= 0.88 + 0.16 * fbmT(vUv * vec2(5.0, 2.5) + vD.y * 11.0);
+          A = mix(A, A * 0.55 + 0.35, smoothstep(0.6, 0.85, fbmT2(vUv * vec2(3.0, 2.0) + vD.y * 5.0)) * 0.5);
         } else if (parte < 1.5) {                // legno vecchio: venature lungo l'asse, capi più scuri
           float ven = fbmT(vec2(vUv.x * 2.0, vUv.y * 30.0 + vD.y * 9.0));
           A *= 0.82 + 0.3 * ven;
@@ -3603,14 +3756,17 @@ function materialeSaline(R, L, st, cielo, mulino) {
           A *= 0.85 + 0.15 * smoothstep(0.0, 0.5, abs(fract(vUv.x * 4.0) - 0.5) * 2.0);
           A *= 0.92 + 0.1 * fbmT(pw * 2.0);
         }
-        vec3 c = luceSale(A, n, v, ao);
+        vec3 c = luceSale(A, n, v, ao, 1.0);
+        // la tela delle bandiere: il sole passa attraverso quando la si guarda in controluce
+        if (parte > 8.5 && parte < 9.5) c += A * SOLE_SA * max(-dot(n, L_SA), 0.0) * 0.5;
+        c *= tintaNuvSa(on);
         c = foschiaSa(c, P, 40.0, 260.0, 0.85);
         if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
-    vertexColors: true, fog: false, side: THREE.DoubleSide,
+    vertexColors: true, fog: false, side: THREE.DoubleSide, extensions: { derivatives: true },
   }));
 }
 
@@ -3710,7 +3866,7 @@ function salineFenicotteri(R, L, st, cielo, uccelli) {
   geo.setAttribute('aIst2', new THREE.InstancedBufferAttribute(a2, 4));
   geo.instanceCount = n;
   const mat = R(new THREE.ShaderMaterial({
-    uniforms: { tCielo: { value: cielo.tCielo }, uTempo: st.tempo, uPronto: L.pronto },
+    uniforms: { tCielo: { value: cielo.tCielo }, tRumore: { value: texturaRumore() }, uTempo: st.tempo, uPronto: L.pronto },
     vertexShader: /* glsl */`
       attribute vec4 aIst, aIst2;
       attribute vec2 aParte;
@@ -3762,11 +3918,13 @@ function salineFenicotteri(R, L, st, cielo, uccelli) {
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D tCielo;
-      uniform float uPronto;
+      uniform float uPronto, uTempo;
       varying vec3 vW, vN, vC; varying float vSp;
       ${GLSL_COMUNE}
+      ${GLSL_FBM_T}
       ${GLSL_LUCE_SA}
       ${GLSL_FOSCHIA_SA}
+      ${GLSL_NUVOLE_SA}
       void main() {
         float sp = vSp;
         if (sp < 0.0 && vW.y > 0.0) discard;
@@ -3776,7 +3934,7 @@ function salineFenicotteri(R, L, st, cielo, uccelli) {
         if (!fronte) n = -n;
         vec3 P = vec3(vW.x, vW.y * sp, vW.z);
         vec3 v = -normalize(vec3(vW.x - cameraPosition.x, (vW.y - cameraPosition.y) * sp, vW.z - cameraPosition.z));
-        vec3 c = luceSale(vC, n, v, smoothstep(-0.1, 0.5, P.y) * 0.4 + 0.6);
+        vec3 c = luceSale(vC, n, v, smoothstep(-0.1, 0.5, P.y) * 0.4 + 0.6, 1.0) * tintaNuvSa(ombraNuvSa(P.xz));
         c = foschiaSa(c, P, 40.0, 260.0, 0.85);
         if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
         gl_FragColor = vec4(c, 1.0);
@@ -3787,6 +3945,145 @@ function salineFenicotteri(R, L, st, cielo, uccelli) {
   }));
   const m = new THREE.Mesh(geo, mat);
   m.name = 'fenicotteri'; m.frustumCulled = false; m.renderOrder = -1150;
+  return m;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Uno stormo di fenicotteri in volo, alto sopra la piana: collo teso avanti, zampe dritte dietro, ali rosa coi
+// remiganti neri che battono (la parte di fuori in ritardo). Attraversano il cielo da sinistra a destra in fila larga,
+// un passaggio al minuto (periodico); con la loro copia specchiata per le pozze. Modello locale: x avanti, z le ali.
+// ---------------------------------------------------------------------------------------------
+function geometriaFenicotteroVolo() {
+  const parti = [];
+  const metti = (g, col, ala = 0) => {
+    const ng = g.index ? g.toNonIndexed() : g;
+    const n = ng.attributes.position.count;
+    const c = new Float32Array(n * 3), d = new Float32Array(n * 2);
+    _c.set(col);
+    for (let i = 0; i < n; i++) { c.set([_c.r, _c.g, _c.b], i * 3); d.set([ala, 0], i * 2); }
+    ng.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    ng.setAttribute('aParte', new THREE.BufferAttribute(d, 2));
+    if (ng.attributes.uv) ng.deleteAttribute('uv');
+    parti.push(ng);
+  };
+  const corpo = new THREE.SphereGeometry(1, 10, 6);
+  corpo.scale(0.32, 0.12, 0.12);
+  metti(corpo, '#f6a2b8');
+  const tubo = (A, B, r0, r1, col) => {
+    const d = new THREE.Vector3().subVectors(B, A);
+    const g = new THREE.CylinderGeometry(r1, r0, d.length(), 5, 1, true);
+    g.translate(0, d.length() / 2, 0);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+    g.translate(A.x, A.y, A.z);
+    metti(g, col);
+  };
+  tubo(new THREE.Vector3(0.26, 0.02, 0), new THREE.Vector3(0.86, -0.05, 0), 0.04, 0.026, '#f5a0b6');
+  const testa = new THREE.SphereGeometry(0.05, 7, 5);
+  testa.translate(0.89, -0.05, 0);
+  metti(testa, '#f7a9be');
+  const becco = new THREE.ConeGeometry(0.022, 0.12, 5);
+  becco.rotateZ(-PI / 2 - 0.5);
+  becco.translate(0.96, -0.08, 0);
+  metti(becco, '#2a2228');
+  for (const s of [-1, 1]) tubo(new THREE.Vector3(-0.24, -0.03, s * 0.03), new THREE.Vector3(-0.98, -0.07, s * 0.035), 0.014, 0.011, '#ee8ea6');
+  // le ali: la parte vicino al corpo rosa corallo, la punta coi remiganti neri (aParte: 1 dentro, 2 fuori)
+  for (const s of [-1, 1]) {
+    const q = (a, b, c, d, col, ala) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3));
+      g.computeVertexNormals();
+      metti(g, col, ala);
+    };
+    q([0.18, 0.02, s * 0.08], [-0.14, 0.02, s * 0.08], [-0.16, 0.02, s * 0.5], [0.12, 0.02, s * 0.5], '#f0748f', 1);
+    q([0.12, 0.02, s * 0.5], [-0.16, 0.02, s * 0.5], [-0.32, 0.02, s * 0.9], [-0.06, 0.02, s * 0.88], '#262028', 2);
+  }
+  const g = mergeGeo(parti);
+  for (const p of parti) p.dispose();
+  return g;
+}
+
+function salineStormo(R, L, st, cielo) {
+  const geo = R(geometriaFenicotteroVolo());
+  // posto nella fila (avanti, su, di lato), fase del battito, scala
+  const fila = [[0, 0, 0], [-2.6, -0.5, -2.3], [-2.4, 0.4, 2.5], [-5.3, -0.9, -4.7], [-5.0, 0.6, 4.9], [-8.1, -1.3, -7.2], [-7.7, 0.3, 7.6]];
+  const n = fila.length * 2;
+  const a1 = new Float32Array(n * 4), a2 = new Float32Array(n * 4);
+  fila.forEach(([dx, dy, dz], i) => {
+    for (const [k, sp] of [[0, 1], [1, -1]]) {
+      a1.set([dx, dy, dz, hash(i * 2.3 + 0.7)], (i * 2 + k) * 4);
+      a2.set([sp, 0.95 + 0.1 * hash(i * 5.1 + 0.2), 0, 0], (i * 2 + k) * 4);
+    }
+  });
+  geo.setAttribute('aIst', new THREE.InstancedBufferAttribute(a1, 4));
+  geo.setAttribute('aIst2', new THREE.InstancedBufferAttribute(a2, 4));
+  geo.instanceCount = n;
+  const mat = R(new THREE.ShaderMaterial({
+    uniforms: { tCielo: { value: cielo.tCielo }, uTempo: st.tempo, uPronto: L.pronto },
+    vertexShader: /* glsl */`
+      attribute vec4 aIst, aIst2;
+      attribute vec2 aParte;
+      uniform float uTempo;
+      varying vec3 vW, vN, vC; varying float vSp;
+      ${GLSL_COMUNE}
+      void main() {
+        vec3 p = position, n = normal;
+        float f = aIst.w;
+        // il battito: la parte dentro ruota attorno alla spalla, la punta in ritardo attorno al gomito
+        float ph = uTempo * W(floor(2600.0 + f * 500.0)) + f * 40.0;
+        if (aParte.x > 0.5) {
+          float s = sign(p.z), r = abs(p.z) - 0.08, sy = n.y < 0.0 ? -1.0 : 1.0;
+          float a = sin(ph) * 0.55 + 0.12;
+          float y = r * sin(a), z = 0.08 + r * cos(a);
+          if (aParte.x > 1.5) {
+            float r2 = abs(p.z) - 0.5;
+            float a2 = a + sin(ph - 0.7) * 0.35;
+            y = 0.42 * sin(a) + r2 * sin(a2);
+            z = 0.08 + 0.42 * cos(a) + r2 * cos(a2);
+            n = sy * vec3(0.0, cos(a2), -s * sin(a2));
+          } else {
+            n = sy * vec3(0.0, cos(a), -s * sin(a));
+          }
+          p.y += y; p.z = s * z;
+        }
+        p.y -= sin(ph) * 0.03;                                    // il corpo va su e giù col battito
+        // la rotta: da sinistra a destra a 18-23 m d'altezza, un passaggio al minuto; ondeggia piano
+        float x = -500.0 + 1000.0 * fract(uTempo * S(20.0) + 0.42);
+        vec3 c0 = vec3(x, 21.0 + sin(uTempo * W(37.0)) * 1.5, -104.0 + sin(uTempo * W(23.0)) * 3.0);
+        vec3 w = c0 + aIst.xyz + vec3(0.0, sin(uTempo * W(90.0) + f * 6.0) * 0.25, 0.0) + p * 1.15 * aIst2.y;
+        float sp = aIst2.x;
+        w.y *= sp; n.y *= sp;
+        vW = w; vN = n; vC = color; vSp = sp;
+        gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      uniform sampler2D tCielo;
+      uniform float uPronto;
+      varying vec3 vW, vN, vC; varying float vSp;
+      ${GLSL_COMUNE}
+      ${GLSL_LUCE_SA}
+      ${GLSL_FOSCHIA_SA}
+      void main() {
+        float sp = vSp;
+        if (sp < 0.0 && vW.y > 0.0) discard;
+        vec3 n = normalize(vN); n.y *= sp;
+        bool fronte = gl_FrontFacing;
+        if (sp < 0.0) fronte = !fronte;
+        if (!fronte) n = -n;
+        vec3 P = vec3(vW.x, vW.y * sp, vW.z);
+        vec3 v = -normalize(vec3(vW.x - cameraPosition.x, (vW.y - cameraPosition.y) * sp, vW.z - cameraPosition.z));
+        vec3 c = luceSale(vC, n, v, 1.0, 1.0);
+        // la luce del sole passa attraverso le ali rosa
+        c += vC * SOLE_SA * max(-dot(n, L_SA), 0.0) * 0.4;
+        c = foschiaSa(c, P, 40.0, 260.0, 0.85);
+        if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    vertexColors: true, fog: false, side: THREE.DoubleSide,
+  }));
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'stormo'; m.frustumCulled = false; m.renderOrder = -1140;
   return m;
 }
 
@@ -3820,7 +4117,7 @@ function salineOmbre(R, st, ombre) {
     for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       pos.push(cx + ux * a * p + vx * b * q, 0.02, cz + uz * a * p + vz * b * q);
       uv.push(p, q);
-      o4.push(s0, s.forza ?? 0.7, tipo, hash(i * 1.37 + 0.4));
+      o4.push(s0, s.forza ?? 0.7, tipo, s.fase ?? hash(i * 1.37 + 0.4));
       tin.push(_c.r, _c.g, _c.b);
       rap.push(a / b);
     }
@@ -3834,40 +4131,49 @@ function salineOmbre(R, st, ombre) {
   geo.setAttribute('aRap', new THREE.Float32BufferAttribute(rap, 1));
   geo.setIndex(idx);
   const mat = R(new THREE.ShaderMaterial({
-    uniforms: { uTempo: st.tempo },
+    uniforms: { uTempo: st.tempo, tRumore: { value: texturaRumore() } },
     vertexShader: /* glsl */`
       attribute vec4 aO; attribute vec3 aTinta; attribute float aRap;
-      varying vec2 vL; varying vec4 vO; varying vec3 vT; varying float vRap;
-      void main() { vL = uv; vO = aO; vT = aTinta; vRap = aRap; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      varying vec2 vL, vXZ; varying vec4 vO; varying vec3 vT; varying float vRap;
+      void main() {
+        vL = uv; vO = aO; vT = aTinta; vRap = aRap;
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vXZ = w.xz;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
     fragmentShader: /* glsl */`
       uniform float uTempo;
-      varying vec2 vL; varying vec4 vO; varying vec3 vT; varying float vRap;
+      uniform sampler2D tRumore;
+      varying vec2 vL, vXZ; varying vec4 vO; varying vec3 vT; varying float vRap;
       ${GLSL_COMUNE}
+      ${GLSL_NUVOLE_SA}
+      ${GLSL_OMBRA_CRI_SA}
       void main() {
         float s = vL.x, t = vL.y, tipo = vO.z;
         vec3 ombra = lin(vec3(0.7, 0.74, 0.92));
-        float a, r;
-        if (tipo > 0.5 && tipo < 1.5) {
-          r = pow(pow(abs(s), 6.0) + pow(abs(t), 6.0), 1.0 / 6.0);
-          a = 1.0 - smoothstep(0.72, 1.0, r);
-          float fessura = smoothstep(0.36, 0.44, abs(fract(s * vO.x / 0.2) - 0.5));
-          a *= 1.0 - 0.6 * fessura;
-        } else {
-          float k = clamp((s - vO.x) / max(1.0 - vO.x, 0.01), 0.0, 1.0);
-          r = length(vec2(s, t / mix(1.0, 0.42, k)));
-          a = 1.0 - smoothstep(0.5, 1.0, r);
-          // più scuro al piede (raggio del piede = 1 in t; lungo s si misura col rapporto a / l)
-          float piede = exp(-(pow((s - vO.x) * vRap, 2.0) + t * t) * 2.2);
-          a = clamp(a * 0.8 + piede * (tipo > 1.5 ? 0.2 : 0.4), 0.0, 1.0);
-        }
-        a *= vO.y;
-        vec3 M = mix(vec3(1.0), ombra, a);
+        vec3 M;
         if (tipo > 1.5) {
-          M = mix(vec3(1.0), mix(ombra, vT * 0.8 + 0.18, 0.5), a);
-          float ca = sin(s * 11.0 + sin(t * 6.0 + uTempo * W(30.0) + vO.w * 6.0) * 1.6 + uTempo * W(18.0))
-                   * sin(t * 9.0 - s * 4.0 + uTempo * W(23.0) + vO.w * 9.0);
-          M += vT * smoothstep(0.35, 0.95, ca) * (1.0 - smoothstep(0.2, 0.8, r)) * 1.1 * vO.y;
+          // i cristalli (la stessa ombra che si calcola sui cumuli alla loro base)
+          M = ombraCri(s, t, vO.x, vRap, vT, vO.w, vO.y);
+        } else {
+          float a, r;
+          if (tipo > 0.5) {
+            r = pow(pow(abs(s), 6.0) + pow(abs(t), 6.0), 1.0 / 6.0);
+            a = 1.0 - smoothstep(0.72, 1.0, r);
+            float fessura = smoothstep(0.36, 0.44, abs(fract(s * vO.x / 0.2) - 0.5));
+            a *= 1.0 - 0.6 * fessura;
+          } else {
+            float k = clamp((s - vO.x) / max(1.0 - vO.x, 0.01), 0.0, 1.0);
+            r = length(vec2(s, t / mix(1.0, 0.42, k)));
+            a = 1.0 - smoothstep(0.5, 1.0, r);
+            // più scuro al piede (raggio del piede = 1 in t; lungo s si misura col rapporto a / l)
+            float piede = exp(-(pow((s - vO.x) * vRap, 2.0) + t * t) * 2.2);
+            a = clamp(a * 0.8 + piede * 0.4, 0.0, 1.0);
+          }
+          M = mix(vec3(1.0), ombra, a * vO.y);
         }
+        // all'ombra di una nuvola il sole non c'è: le ombre delle cose quasi spariscono
+        M = mix(vec3(1.0), M, 1.0 - 0.8 * ombraNuvSa(vXZ));
         if (abs(M.r - 1.0) + abs(M.g - 1.0) + abs(M.b - 1.0) < 0.01) discard;
         vec3 m = pow(max(M, vec3(0.0)), vec3(1.0 / 2.2));
         float al = clamp(min(min(m.r, m.g), m.b), 0.0, 1.0);
@@ -3887,14 +4193,21 @@ function salineOmbre(R, st, ombre) {
 // ---------------------------------------------------------------------------------------------
 // Dove stanno le cose
 // ---------------------------------------------------------------------------------------------
-// mucchi di sale: x, z, raggio, altezza
+// mucchi di sale: x, z, raggio, altezza, profilo (coni col piede appena allargato, uno diverso dall'altro)
 const MUCCHI_SA = [
   // la fila a sinistra, dietro la pozza dei fenicotteri
-  [-14, -64, 2.5, 2.2], [-19.5, -65.4, 2.7, 2.5], [-25, -66.6, 2.4, 2.1], [-30.5, -67.6, 2.8, 2.6], [-36, -68.9, 2.5, 2.3],
+  [-13.6, -63.8, 2.4, 1.9, 1.15], [-18.2, -65.0, 3.1, 2.5, 1.1], [-21.8, -65.7, 2.2, 1.6, 1.2], [-26.6, -66.9, 2.8, 2.2, 1.12],
+  [-30.2, -67.7, 2.1, 1.6, 1.2], [-35.0, -68.9, 3.0, 2.4, 1.1],
   // la fila a destra, davanti alle vasche
-  [29, -82.5, 2.6, 2.4], [34.5, -84, 2.4, 2.1], [40, -85.4, 2.8, 2.6], [45.5, -86.7, 2.5, 2.2],
+  [28.6, -82.2, 2.6, 2.0, 1.15], [32.6, -83.5, 2.1, 1.6, 1.2], [37.8, -84.9, 3.1, 2.5, 1.1], [42.0, -86.0, 2.3, 1.8, 1.18],
+  [46.4, -87.1, 2.7, 2.1, 1.12],
   // il mucchio del cantiere vicino, con la pala piantata
-  [16.6, -12.4, 1.15, 0.9],
+  [16.6, -12.4, 1.2, 0.85, 1.2],
+];
+// le bandiere stinte sui pali (x, z, altezza, colore): danno il verso del vento e un poco di colore caldo
+const BANDIERE_SA = [
+  [12.9, -8.4, 2.7, '#d65a40'], [-12.9, -17.4, 2.4, '#e0a23e'], [23.2, -60.4, 3.2, '#d65a40'], [-29.6, -64.6, 2.6, '#e57d3c'],
+  [35.6, -91.2, 2.4, '#e0a23e'], [61.0, -104.2, 2.4, '#d65a40'], [66.2, -104.0, 4.4, '#3fa7a2'],
 ];
 // zolle di sale basse ai lati, davanti
 const ZOLLE_SA = [
@@ -3964,14 +4277,16 @@ function costruisciSaline(R) {
   gruppo.add(cristalli);
 
   // i segni del lavoro
-  for (const [x, z, r, h] of MUCCHI_SA) {
-    mucchio(Cp, x, z, r, h, Math.round(x * 7 - z * 3), 1.5);
+  for (const [x, z, r, h, e] of MUCCHI_SA) {
+    mucchio(Cp, x, z, r, h, Math.round(x * 7 - z * 3), e);
     out.ombre.push({ x, z, h, l: r * 0.85, forza: 0.55 });
   }
-  for (const [x, z, r, h] of ZOLLE_SA) mucchio(Cp, x, z, r, h, Math.round(x * 5 - z * 11), 0.8);
+  BANDIERE_SA.forEach(([x, z, h, col], i) => bandiera(Cp, x, z, h, col, 401 + i));
+  // le zolle sono la crosta stessa sollevata (la stessa crosta della piana, senza ombra di cristalli)
+  for (const [x, z, r, h] of ZOLLE_SA) mucchio(Cp, x, z, r, h, Math.round(x * 5 - z * 11), 0.8, 0, { cx: x, cz: z, H: 0, fase: 0, tinta: '#ffffff' });
   passerella(Cp, PASSERELLA_SA, 71, out, 2);
   carriola(Cp, 15.3, -10.0, PI - 0.155, out);
-  pala(Cp, [16.05, 0.55, -12.05], new THREE.Vector3(-0.45, 0.85, 0.3).normalize().toArray(), 1.15);
+  pala(Cp, [16.05, 0.47, -12.05], new THREE.Vector3(-0.45, 0.85, 0.3).normalize().toArray(), 1.15);
   paletti(Cp, [[-12.5, -60.5], [-18, -61.6], [-23.5, -62.8], [-29, -64]], 83, 1.0, 0.06);
   for (const p of POZZE) if (p.vasca) argini(Cp, p);
   casotto(Cp, 69, -106.5, Math.atan2(-69, 14 + 106.5), out);
@@ -3982,6 +4297,7 @@ function costruisciSaline(R) {
   gruppo.add(cose);
 
   gruppo.add(salineFenicotteri(R, L, st, cielo, FENICOTTERI));
+  gruppo.add(salineStormo(R, L, st, cielo));
   gruppo.add(salineOmbre(R, st, out.ombre));
   gruppo.add(salineBagliori(R, st, out.cime));
 

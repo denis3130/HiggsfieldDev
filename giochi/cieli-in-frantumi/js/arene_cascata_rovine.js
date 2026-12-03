@@ -1,32 +1,34 @@
-// Arene di Voidrise per «Cieli in frantumi»: la Cascata e le Rovine fatte con i DIPINTI VERI di Denis (i fondali del
-// suo gioco Voidrise), come fondali a piani in 2,5D.
+// Arene di Voidrise per «Cieli in frantumi», rifatte: la Cascata e le Rovine con i DIPINTI VERI di Denis (i fondali
+// del suo gioco Voidrise), che restano i protagonisti. Questo modulo registra di nuovo gli id 'cascata' e 'rovine' e
+// sostituisce i costruttori di arene_voidrise.js (nome, posto nel menu e colore restano).
 //
-// Ogni dipinto è tagliato in livelli con la trasparenza (assets/arene_voidrise/*.webp, preparati con Python): cielo,
-// nuvole, montagne lontane, rupi e cascata (o montagna e colonnati), cose vicine ai lati. Tutto è tarato sulla camera
-// di riferimento (quella delle miniature: z 14, y 3.5, fov 40, guarda (0, 2.5, 0)): con quella camera l'arena rifà il
-// dipinto pixel per pixel.
+// I dipinti si leggono così come sono, in sola lettura, dalla loro cartella (assets/arene_voidrise/*.webp: i livelli
+// con la trasparenza preparati per le arene di prima); niente texture nuove. Tutto è tarato sulla camera di
+// riferimento (quella delle miniature: z 14, y 3.5, fov 40, guarda (0, 2.5, 0)): da lì l'arena rifà il dipinto pixel per
+// pixel; spostando la camera il dipinto diventa un luogo vero, con la sua profondità.
 //
-//  - Fondale lontano (una sola draw call): una cupola attorno alla camera; per ogni pixel lo shader prende la
-//    direzione di vista e la porta nelle coordinate del dipinto con la proiezione della camera di riferimento.
-//    Ogni livello ha una sua distanza (una sfera di raggio D centrata sulla camera di riferimento, che segue in parte
-//    la camera vera): spostando la camera i livelli vicini scorrono più dei lontani (parallasse). Fuori dal quadro
-//    (angoli larghi, primi piani dal basso) la proiezione continua in modo lineare con l'angolo, senza stirarsi, e il
-//    dipinto prosegue ripiegando i suoi bordi (a specchio sugli ultimi pixel): non si vede mai un bordo né un buco.
-//  - Cose vicine (colonna, lanterna, archi, stendardi): pezzi d'atlante su piani veri appena dietro il bordo del
-//    pavimento, che si muovono molto con la camera; i colonnati che si allontanano sono carte piegate (la parte lontana
-//    più in fondo) e gli stendardi sono griglie che ondeggiano nello shader.
-//  - Pavimento 3D (y = 0, ci camminano i lottatori): il dipinto proiettato dalla camera di riferimento a piena
-//    risoluzione e, fuori, lo stesso dipinto raddrizzato in una texture del mondo che combacia e continua a specchio;
-//    davanti finisce con un gradino, il bordo davanti del dipinto. Da vicino (zoom, primi piani) le fughe sono
-//    ridisegnate nette da un campo di distanza ricavato dallo stesso dipinto (niente doppioni) e c'è una grana fine
-//    della pietra. Il bordo dietro del pavimento è a z = -0,6 (i lottatori stanno a z = 0): il pavimento del dipinto
-//    è stirato in altezza per arrivarci, e tutto quello che sta sopra (fondale e cose vicine) è schiacciato del 7%
-//    dalla riga 200 in giù, allo stesso modo, così niente resta nascosto e le aperture degli archi combaciano.
+//  - Fondale lontano (una draw call): una cupola attorno alla camera; per ogni pixel lo shader porta la direzione di
+//    vista nelle coordinate del dipinto. Ogni livello ha la sua distanza (parallasse); fuori dal quadro la proiezione
+//    continua senza stirarsi e il dipinto prosegue ripiegando i suoi bordi. Dentro: l'acqua che scorre, schiuma,
+//    goccioline, la nebbia dipinta che respira, le nuvole che scorrono, i raggi del sole da sinistra e (Cascata) un
+//    arcobaleno leggero negli spruzzi.
+//  - Pezzi vicini «spessi» (colonna e lanterna; i due gruppi di archi): il pezzo del dipinto estruso lungo i raggi della
+//    camera di riferimento, cercato nello shader lungo il raggio. Dalla camera di riferimento è identico al dipinto; di
+//    lato e da vicino ha fianchi di pietra veri (nelle Rovine conci dipinti come le sue pietre, col muschio sopra),
+//    i buchi di cielo segnati lasciano vedere il fondale e il quadro finisce a gradini, come un muro crollato.
+//  - Pavimento 3D (y = 0): le lastre del dipinto proiettate e, fuori, lo stesso dipinto raddrizzato che continua;
+//    fughe nette e grana della pietra da vicino; il bordo dietro spezzato con una cornice bassa di blocchi; (Cascata)
+//    le ultime lastre bagnate dagli spruzzi, con pozze che riflettono la nebbia.
+//  - Forme modellate ai lati, oltre la zona di lotta, col tratto e la luce del dipinto (la luce è fatta nello shader:
+//    schegge a tasselli, ombra blu, luce calda, muschio sulle facce in su): rocce bagnate col muschio e lastre sollevate
+//    nella Cascata; pilastri, archi rotti, rocchi di colonna, muretti e blocchi caduti nelle Rovine. Erba, felci, edera
+//    e fiori che si piegano al vento.
+//  - Cose che si muovono: stendardi rossi che ondeggiano, nebbia della gola che sale (veli), sbuffi di spruzzi,
+//    goccioline al sole, foglie (Cascata) o petali e polvere nella luce (Rovine), rondini e uccelli lontani.
 //
-// Animazioni negli shader: acqua che scorre (maschera della cascata di Voidrise), schiuma e spruzzi, nebbia che
-// respira, nuvole che scorrono, stendardi che ondeggiano, erba che si piega, foglie, uccelli, polvere e petali.
-// Niente ombre in tempo reale; 5 draw call per la Cascata e 9 per le Rovine (più i 3-4 del K.O. che aggiunge
-// arene.js), texture in webp (0,94 MB la Cascata e 1,7 MB le Rovine, nessuna oltre 2048 px).
+// Niente ombre in tempo reale né post-processing. Da sola (camera di base) la Cascata fa 15 draw call e ~37k
+// triangoli, le Rovine 17 draw call e ~67k triangoli (più quelli del K.O. che aggiunge arene.js). Il tempo degli shader
+// torna su sé stesso (PERIODO): dopo ore nessun salto.
 //
 // Le texture si caricano senza fermare creaArena: le Texture nascono subito e l'immagine arriva dopo; ogni pezzo
 // resta nascosto finché le sue immagini non sono pronte (prima si vede il colore di sfondo). Il costruttore restituisce
@@ -63,8 +65,7 @@ const GLSL_RUMOREP = /* glsl */`
     return mix(mix(hash12(a), hash12(vec2(b.x, a.y)), u.x), mix(hash12(vec2(a.x, b.y)), hash12(b), u.x), u.y);
   }`;
 
-// Cartella dei dipinti, relativa a questo file (così la trovano anche le pagine di prova in test/). Si può ancora
-// cambiare con cartellaDipinti(url) subito dopo l'import.
+// Cartella dei dipinti, relativa a questo file (così la trovano anche le pagine di prova).
 const CARTELLA = new URL('../assets/arene_voidrise/', import.meta.url).href;    // i dipinti di Denis: sola lettura
 
 // ---------------------------------------------------------------------------------------------
@@ -1385,10 +1386,10 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
       ${zona}
       ${piatta}
       ${spessore}
-      ${paesaggio}
       float lisc(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
       float sFronte(float gx) { return uSV * (1.0 + vPiega.z * lisc(vPiega.x, vPiega.y, gx)); }
       vec2 uvAt(vec2 g) { return vec2((vPezzo.z + g.x - vPezzo.x) / uAtl.x, 1.0 - (vPezzo.w + g.y - vPezzo.y) / uAtl.y); }
+      ${paesaggio}
       bool dentro(vec2 g) { return g.x >= vRett.x && g.x <= vRett.z && g.y >= vRett.y && g.y <= vRett.w; }
       // pixel del dipinto (xy) e profondità lungo la vista di riferimento (z) di un punto del mondo
       vec3 dipinto(vec3 P) {
@@ -1458,14 +1459,14 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
         if (z0 > 0.0) { ${modoZona === 1 ? 'c0 = mix(c0, vec4(pietra(g0.xy), 1.0), z0);' : 'c0.a *= 1.0 - z0;'} }
         vec3 c0z = c0.rgb;
         // (le zone «piatte» restano disegnate sulla faccia)
-        // i pezzetti di cielo dipinti dentro i pezzi: dalla camera di riferimento ci sono, da un'altra si vede il fondale
-        // (nelle Rovine solo i buchi segnati a mano: il paesaggio dipinto fra le colonne è fatto di pezzi azzurri e
-        // pezzi verdi o bianchi, e aprire solo gli azzurri lo farebbe a brandelli; resta dipinto, senza spessore)
-        float buco = faccia ? ${muri === 3 ? 'paesaggio(g0.xy)' : 'max(cielo(c0.rgb), paesaggio(g0.xy))'} : 0.0;
+        // i buchi segnati a mano (il paesaggio dipinto dentro un pezzo): dalla camera di riferimento ci sono, da un'altra
+        // si vede il fondale. Solo quelli: aprire tutti i pixel azzurri farebbe a brandelli le ombre bluastre delle rocce
+        // e il paesaggio fra le colonne (pezzi azzurri, verdi e bianchi), che resta dipinto, senza spessore
+        float buco = faccia ? paesaggio(g0.xy) : 0.0;
         // quanto il raggio di questa camera scorre sul dipinto attraversando il guscio (0 dalla camera di riferimento):
         // serve solo dove la faccia è vuota o ha un buco (la faccia piena, quasi tutto, non lo calcola)
-        // (dove il pezzo è sottile il raggio si ferma prima: con meno strada ogni passo è più corto, e le colonnine
-        // sottili non vengono prese a caso un pixel sì e uno no)
+        // (con i muri a conci, dove il pezzo è sottile il raggio si ferma prima: con meno strada ogni passo è più corto,
+        // e le colonnine sottili non vengono prese a caso un pixel sì e uno no)
         float tMax = 0.0, lung = 0.0;
         if (!faccia || c0.a <= 0.2 || buco > 0.0) {
           tMax = clamp((sf0 + ${muri === 3 ? 'vPiega.w * spessore(g0.xy) + 0.03' : 'vPiega.w'} - g0.z) / max(dot(dir, uF), 0.1), 0.05, 2.0 + vPiega.w);
@@ -1716,7 +1717,8 @@ function puntiFronte(geo, m, k, rnd, sopraY) {
 // Cornice sul bordo dietro del pavimento: blocchi bassi in fila, qualche buco con l'erba, qualcuno storto o scheggiato.
 // tratti: [[x0, x1, hMin, hMax, { L, prof, buchi, storti, muschio, erba }], ...] (h: quanto sporgono dal pavimento;
 // l'oggetto in fondo è facoltativo e cambia i valori di tutta la cornice solo per quel tratto).
-// mondo: i blocchi prendono il colore delle lastre dipinte (materialePietra con o.mondo, aDati.w da 2 in su).
+// mondo: i blocchi prendono il colore delle lastre dipinte (materialePietra con o.mondo, aDati.w da 2 in su);
+// altrimenti tipo dice la pietra: 0 roccia (schegge forti), 1 pietra squadrata (schegge leggere, aDati.w da 1 a 2).
 function cornice(pietra, verde, rnd, bordo, tratti, { colore = [1, 1, 1], prof = [0.34, 0.5], muschio = 0.5, erba, fiore = null, fiori = 0,
   buchi = 0.12, L = [0.55, 1.5], storti = 0.2, conErba = 0.45, mondo = false, tipo = 0 }) {
   let seme = 400;
@@ -2218,7 +2220,7 @@ function costruisciCascata(R) {
       { file: D.nuvole.file, rett: D.nuvole.rett, D: Infinity, bordi: [1672, 1672], scorri: 1.4 },
       { file: D.monti.file, rett: D.monti.rett, D: 260, segui: 0.45, bordi: [220, 0], sfuma: [260, 1e6] },
       { file: D.rupi.file, maschera: D.rupi.maschere, rett: D.rupi.rett, D: 120, segui: 0.2, bordi: [300, 420],
-        acqua: glslAcqua({ dopo: glslArcobaleno() }) },
+        acqua: glslAcqua({ dopo: glslArcobaleno({ largo: 30, forza: 0.55 }) }) },
     ],
     extra: glslRaggi({ sole: [-140, 60], angoli: [0.12, 1.2], forza: 0.075 })
       + glslNebbia({ D: 45, colore: '#dff4ff', fascia: [560, 760, 170, 260], forza: 0.4 }),
@@ -2336,8 +2338,8 @@ function costruisciCascata(R) {
     { x: 6, y: -5.0, z: -19, w: 76, h: 8.0, colore: '#eefaff', alfa: 0.34, vel: 0.11, scala: 0.045, seme: 7.7, cima: 0.6, basso: 0.3 },
   ], tempo, 'nebbia-gola', 1));
   gruppo.add(creaParticelle(R, {
-    nome: 'spruzzi', n: 24, min: [-12, -3.0, -13], dim: [26, 4.0, 8], vel: [0.18, 0.28, 0], oscilla: [0.5, 0.25, 0.3],
-    misura: [1.8, 3.8], alfa: 0.24, colore: '#f4fbff', colore2: '#dcefff', forma: 2, vicino: 4, seme: 31, tempo, ordine: 2,
+    nome: 'spruzzi', n: 24, min: [-12, -3.0, -13], dim: [26, 5.0, 8], vel: [0.18, 0.28, 0], oscilla: [0.5, 0.25, 0.3],
+    misura: [1.8, 3.8], alfa: 0.3, colore: '#f4fbff', colore2: '#dcefff', forma: 2, vicino: 4, seme: 31, tempo, ordine: 2,
   }));
   gruppo.add(creaParticelle(R, {
     nome: 'goccioline', n: 36, min: [-10, -1.5, -10], dim: [20, 3.5, 7], vel: [0.3, 0.55, 0], oscilla: [0.3, 0.2, 0.2],
@@ -2408,10 +2410,19 @@ const PIATTA_ROVINE = /* glsl */`
   }`;
 // I pezzetti di paesaggio dipinti dentro le aperture (nuvole e montagna accanto allo stendardo di sinistra, il cielo
 // nell'arco di destra): dalla camera di riferimento ci sono, da un'altra si vede il fondale; non diventano pareti.
+// Lungo il fianco sinistro del pilastro dell'arco di destra il ritaglio si è portato dietro una frangia di cielo
+// chiaro (5-15 pixel) e il cielo tra i monconi del colonnato: lì è paesaggio solo il celeste (le pietre in ombra sono
+// grigio-azzurre, molto meno celesti), così la parete del pilastro parte dalla pietra e non resta staccata dietro una
+// striscia di cielo dipinto.
 const PAESAGGIO_ROVINE = /* glsl */`
   float rettR(vec2 g, vec4 r) { return step(r.x, g.x) * step(g.x, r.z) * step(r.y, g.y) * step(g.y, r.w); }
   float paesaggio(vec2 g) {
-    return max(max(rettR(g, vec4(228.0, 290.0, 252.0, 340.0)), rettR(g, vec4(216.0, 338.0, 244.0, 470.0))), rettR(g, vec4(1556.0, 342.0, 1604.0, 455.0)));
+    float p = max(max(rettR(g, vec4(228.0, 290.0, 252.0, 340.0)), rettR(g, vec4(216.0, 338.0, 244.0, 470.0))), rettR(g, vec4(1556.0, 342.0, 1604.0, 455.0)));
+    if (p < 0.5 && rettR(g, vec4(1326.0, 250.0, 1378.0, 515.0)) > 0.5) {
+      vec3 s = sqrt(textureLod(uMappa, uvAt(g), 0.0).rgb);
+      p = step(0.27, s.b - s.r);
+    }
+    return p;
   }`;
 // Il colonnato che si allontana (la parte piegata indietro) è sottile: pareti profonde lì sarebbero lunghe lastre.
 const SPESSORE_ROVINE = /* glsl */`
@@ -2725,7 +2736,7 @@ function precaricaDipinti(ids = ['cascata', 'rovine']) {
   const lista = ids.flatMap((id) => (tutte[id] ? fileArena(tutte[id]) : []));
   return Promise.all(lista.map((f) => immagine(CARTELLA + f).promessa)).then(() => undefined);
 }
-// (al giro dopo, così una pagina di prova fa in tempo a cambiare la cartella con cartellaDipinti())
+// (al giro dopo: l'import del modulo resta leggero)
 if (typeof document !== 'undefined') setTimeout(() => precaricaDipinti(), 0);
 
 // =============================================================================================
@@ -2734,12 +2745,12 @@ if (typeof document !== 'undefined') setTimeout(() => precaricaDipinti(), 0);
 registraArena({
   id: 'cascata',
   nome: 'Cascata',
-  descrizione: 'Una terrazza di lastre consumate davanti a una cascata enorme tra due rupi verdi: nebbia bianca alla base, cielo azzurro con grandi nuvole, la colonna spezzata con lo stendardo rosso e la lanterna di pietra.',
+  descrizione: 'Una terrazza di lastre affacciata su una cascata enorme tra due rupi verdi: gli spruzzi salgono dalla gola e fanno l’arcobaleno, le ultime lastre sono bagnate, rocce col muschio e felci ai lati, la colonna spezzata con lo stendardo rosso e il sole che entra da sinistra.',
   coloreTema: '#36b9dc',
 }, costruisciCascata);
 registraArena({
   id: 'rovine',
   nome: 'Rovine',
-  descrizione: 'Una piazza di lastre con l\'erba tra le fughe, grandi archi in rovina con gli stendardi rossi, colonnati che si perdono lontano e una montagna a gradoni piena di cascate, con un tempio in cima.',
+  descrizione: 'Una piazza di lastre antiche tra archi crollati coperti d’edera, con gli stendardi rossi strappati che sventolano, rocchi e blocchi caduti tra l’erba e i fiori, e lontano una montagna a gradoni piena di cascate con un tempio in cima.',
   coloreTema: '#c4372d',
 }, costruisciRovine);
