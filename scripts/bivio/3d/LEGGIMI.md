@@ -402,3 +402,9 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
 - Consegna: con la grana il video esce a 23 Mbit/s (391 MB per 2:13). Per mandarlo si ricodifica con x264 `-preset fast -crf 20
   -maxrate 10M -bufsize 20M` (169 MB, la grana resta, 3 minuti): lo fa `tesla_monta2.sh` alla fine (`tesla_consegna.mp4`).
 - Tempi veri del v2: circa 30 minuti ogni 20 s di film (0,33 fotogrammi al secondo), 3 ore e mezza in tutto.
+- Frase del mistero all'inizio (3/12, «Sì, spostala»): `vite-tesla/sposta_mistero.py` mette davanti l'inquadratura del corridoio
+  (fotogrammi 1076-1179, «Ma il vero mistero arrivò dopo la sua morte.») e la toglie da lì; voce e suoni sono le tracce separate di
+  `mix_tesla.py` (STEMS=1) tagliate negli stessi punti, la musica resta continua. Ai tagli il sottotitolo resta sullo schermo fino
+  alla parola dopo (anche mezzo secondo) e la linea del tempo, dopo un'inquadratura che la nasconde, si riaccende piano: i fotogrammi
+  di bordo si rifanno con `rr/prova_cam.mjs` e i campi `nosub` e `tempoPieno` (nel film `window.__nosub`, `window.__tempoPieno`).
+  Il render fa il fotogramma n al tempo n/30.

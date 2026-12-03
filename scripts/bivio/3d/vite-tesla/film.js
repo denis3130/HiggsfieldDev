@@ -1039,7 +1039,7 @@ function annoA(t) {
   let prima = null; for (let k = i - 1; k >= 0; k--) if (ANNI[k][1] !== null) { prima = ANNI[k][1]; break; }
   const nascosto = i > 0 && ANNI[i - 1][1] === null;
   const anno = prima === null ? a : lerp(prima, a, E.inOutCubic(clamp((t - t0) / 0.9)));
-  return { anno, alfa: nascosto ? sm(t0, t0 + 0.4, t) : 1 };
+  return { anno, alfa: nascosto && !window.__tempoPieno ? sm(t0, t0 + 0.4, t) : 1 };   // __tempoPieno: la linea del tempo già accesa
 }
 
 // ------------------------------------------------------------------ le cose disegnate sopra
@@ -1070,7 +1070,7 @@ function post(ctx, t, q) {
   for (const [a, b, l, an] of DIDA) if (t > a - 0.05 && t < b + 0.05) D.didascalia(ctx, t, l, an, a, b);
   D.titolo(ctx, t, e.nikola - 0.15, e.ny - 0.25);
   if (!q.o.nascondiTempo) { const { anno, alfa } = annoA(t); D.lineaTempo(ctx, anno, alfa * (1 - sm(e.fine - 1.2, e.fine - 0.6, t))); }
-  D.sottotitolo(ctx, t, WORDS, { y: H * 0.66 });
+  if (!window.__nosub) D.sottotitolo(ctx, t, WORDS, { y: H * 0.66 });   // __nosub: il fotogramma senza sottotitolo (per rimontare i tagli)
   if (t > e.fine - 0.6) { ctx.fillStyle = `rgba(0,0,0,${sm(e.fine - 0.6, e.fine, t)})`; ctx.fillRect(0, 0, W, H); }
 }
 
