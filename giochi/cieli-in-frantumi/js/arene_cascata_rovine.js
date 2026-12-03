@@ -859,9 +859,9 @@ class Insieme {
 // Blocco di pietra squadrato (centro nell'origine): spigoli smussati, schegge sugli angoli, facce appena mosse.
 // piatto: le facce a piani (normali di ogni triangolo, come i tasselli delle pietre dipinte) invece che lisce: un blocco
 // piccolo con le normali lisce sembra un cuscino.
-function geoBlocco(w, h, d, seme, { smusso = 0.05, schegge = 2, ruvido = 0.012, passo = 0.2, piatto = false } = {}) {
+function geoBlocco(w, h, d, seme, { smusso = 0.05, schegge = 2, ruvido = 0.012, passo = 0.2, piatto = false, maxSeg = 6 } = {}) {
   const rnd = casuale(seme * 7 + 3);
-  const seg = (L) => Math.max(1, Math.min(6, Math.round(L / passo)));
+  const seg = (L) => Math.max(1, Math.min(maxSeg, Math.round(L / passo)));
   const scatola = new THREE.BoxGeometry(w, h, d, seg(w), seg(h), seg(d)).toNonIndexed();
   const g = piatto ? scatola : unisciVertici(scatola);
   const p = g.attributes.position;
@@ -1057,9 +1057,10 @@ function materialePietra(R, o) {
       uMondo: { value: o.mondo?.tex ?? null },
       uMondoR: { value: new THREE.Vector4(...(o.mondo ? [o.mondo.X, o.mondo.zB, o.mondo.zF, o.mondo.zC] : [10, 0, 1, 0.5])) },
       uCella: { value: o.cella ?? 0.2 },
+      uGrana: { value: o.grana?.tex ?? null }, uGranaP: { value: o.grana?.passo ?? 1.5 },
       uTempo: o.tempo, tRumore: { value: texturaRumore() },
     },
-    defines: o.mondo ? { MONDO: 1 } : {},
+    defines: { ...(o.mondo ? { MONDO: 1 } : {}), ...(o.grana ? { GRANA: 1 } : {}) },
     vertexShader: /* glsl */`
       attribute vec3 aColore;
       attribute vec4 aDati;
@@ -1073,8 +1074,8 @@ function materialePietra(R, o) {
     fragmentShader: /* glsl */`
       uniform vec3 uSole, uLuce, uMedio, uOmbra, uAlta, uCielo, uRimbalzo, uBordo, uCrepa, uMuschioL, uMuschioO, uFoschia, uFoschiaDa, uRiflesso;
       uniform vec4 uMondoR;
-      uniform sampler2D uMondo;
-      uniform float uTempo, uCella;
+      uniform sampler2D uMondo, uGrana;
+      uniform float uTempo, uCella, uGranaP;
       varying vec3 vN, vW, vC;
       varying vec4 vD;
       ${GLSL_FBM_T}
@@ -1136,6 +1137,16 @@ function materialePietra(R, o) {
         }
         c += uCielo * clamp(ns.y, 0.0, 1.0) * (1.0 - l) + uRimbalzo * clamp(-n.y, 0.0, 1.0);
         c *= (0.9 + 0.2 * m2) * (0.95 + 0.1 * hc.x);
+        // sui conci le macchie delle pietre dipinte: chiazze più scure e fredde (licheni, colature), a pennellate larghe
+        if (concio) c *= mix(vec3(1.0), vec3(0.74, 0.79, 0.9), smoothstep(0.48, 0.68, fbmT(vW.xz * 6.5 + vW.y * vec2(4.8, -3.7) + seme * 9.0)));
+        #ifdef GRANA
+        // e la grana delle lastre dipinte (la stessa texture del pavimento, a due scale): pori, scaglie, crepe sottili
+        {
+          float g1 = texture2D(uGrana, pc / uGranaP + seme * 0.61).r - 0.5;
+          float g2 = texture2D(uGrana, pc / (uGranaP * 0.37) + 0.29).r - 0.5;
+          if (concio) c *= 1.0 + (g1 * 1.1 + g2 * 0.6) * 0.55;
+        }
+        #endif
         // tra le schegge un'ombra appena accennata (non un contorno: le rocce dipinte non sono un mosaico)
         c *= 1.0 - 0.12 * forza * (1.0 - smoothstep(0.0, 0.09, sc.z));
         // crepe: linee scure sottili che serpeggiano (la linea di livello 0,5 del rumore)
@@ -1160,7 +1171,8 @@ function materialePietra(R, o) {
         float fr = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
         float fianco = 1.0 - smoothstep(0.35, 0.75, abs(n.y));
         c += uBordo * fr * fianco * smoothstep(-0.2, 0.5, dot(n, sole)) * (grande ? 1.6 : 1.0);
-        c *= mix(0.72, 1.0, smoothstep(0.02, 0.32, dot(n, v)));
+        // il contorno: dove la superficie gira via dallo sguardo si scurisce (sui conci, tondi, è il filo scuro dei giunti)
+        c *= concio ? mix(0.5, 1.0, smoothstep(0.04, 0.42, dot(n, v))) : mix(0.72, 1.0, smoothstep(0.02, 0.32, dot(n, v)));
         c = mix(c, uFoschia, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * uFoschiaDa.z);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
@@ -1612,6 +1624,11 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
           float ay1 = leggi(g.xy + vec2(0.0, 3.0), 1.0).a, ay0 = leggi(g.xy - vec2(0.0, 3.0), 1.0).a;`}
           vec2 gr = vec2(ax1 - ax0, ay1 - ay0);
           vec2 o = length(gr) > 0.02 ? -normalize(gr) : vec2(0.0, -1.0);
+          ${muri === 0 ? `
+          // dove il quadro taglia il pezzo (la colonna al bordo sinistro) la parete è il taglio, dritta: le righe più
+          // chiare dipinte lì vicino (il sole sulla colonna) non diventano gradini con le pareti di traverso
+          float taglio = zona(g.xy - vec2(9.0, 0.0));
+          if (taglio > 0.5) o = vec2(-1.0, 0.0);` : ''}
           ${muri === 3 ? `
           // dove il quadro taglia un pilastro non c'è parete: il dipinto lì finisce come un foglio (una fetta di
           // pilastro, vista dalle camere ai lati, sarebbe una cosa che il dipinto non ha)
@@ -1697,9 +1714,11 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
           bc *= (0.86 + 0.24 * hb) * (1.0 - 0.4 * max(gq, gro * 0.6));
           float su = smoothstep(0.45, 0.85, nW.y);
           if (su > 0.0) bc = mix(bc, vec3(0.16, 0.25, 0.05) * (0.8 + 0.5 * hb), su * smoothstep(0.42, 0.68, rumore(vec2(ap, dp) * 0.045)) * 0.75);` : `
-          // (i pixel di bordo, mescolati al cielo dipinto, non si usano: farebbero righe celesti)
-          vec4 bw = leggi(g.xy - oa * (3.5 + d * uPxM), 0.3);
-          if (bw.a < 0.95) bw = leggi(g.xy - oa * (3.5 + 0.45 * d * uPxM), 0.3);
+          // (i pixel di bordo, mescolati al cielo dipinto, non si usano: farebbero righe celesti; sul taglio del quadro il
+          // disegno girato si legge sfocato in verticale, così le righe non si allungano in strisce)
+          float lodP = 0.3 + 1.6 * taglio;
+          vec4 bw = leggi(g.xy - oa * (3.5 + d * uPxM), lodP);
+          if (bw.a < 0.95) bw = leggi(g.xy - oa * (3.5 + 0.45 * d * uPxM), lodP);
           vec3 bc = bw.a < 0.95 ? leggi(g.xy - o * 5.0, 2.2).rgb : bw.rgb;`}
           float L = dot(nW, uSole);
           vec3 c = bc * mix(vec3(0.6, 0.64, 0.8), vec3(1.04, 1.0, 0.95), smoothstep(-0.3, 0.55, L));
@@ -2067,12 +2086,16 @@ function murettoCrollato(pietra, verde, rnd, bordo, { da, a, prof = [0.26, 0.36]
   secondo = 0.4, monconi = [], rocchi = [], muschio = 0.4, tinta = () => [1, 1, 1], erba, fiore, fiori = 0.35, felce: coloriFelce = null, seme = 3000 }) {
   let s = seme;
   const fiorito = (x, y, z, alto, f = fiori, n = 7) => ciuffo(verde, rnd, x, y, z, { n: n + Math.floor(rnd() * 5), alto, ...erba, fiore, fiori: f });
-  // (a piani, gli spigoli vivi appena smussati; le facce davanti un poco più scure delle cime, come nel dipinto)
+  // (gli spigoli consumati e tondi come i blocchi dipinti, le facce piane nel mezzo: la maglia è fitta abbastanza che
+  // lo smusso stia tutto nella prima fila e la faccia resti un piano; niente scuro sugli spigoli per vertice, che sui
+  // triangoli grandi faceva le macchie a triangolo. Le facce davanti un poco più scure delle cime, come nel dipinto.)
   const blocco = (x, y, z, w, h, d, { rx = 0, ry = 0, rz = 0, schegge = 3, mu = muschio, y0 = 0 } = {}) => {
-    const g = geoBlocco(w, h, d, s++, { smusso: 0.022, schegge, ruvido: 0.004, passo: 0.11, piatto: true });
+    const g = geoBlocco(w, h, d, s++, { smusso: Math.min(0.045, 0.2 * Math.min(w, h, d)), schegge, ruvido: 0.005, passo: 0.07, maxSeg: 9 });
     const t = tinta();
-    pietra.aggiungi(g, matrice(x, y, z, rx, ry, rz), (wp, n) => per(t, n.y > 0.6 ? 1.05 : n.z > 0.45 ? 0.84 : 0.93),
-      datiBlocco(mu * (0.5 + rnd()), 4 + rnd() * 0.9, y0, 0.22, [w / 2, h / 2, d / 2]));
+    pietra.aggiungi(g, matrice(x, y, z, rx, ry, rz), (wp, n) => {
+      const f = n.y > 0.6 ? [1.07, 1.05, 1.0] : n.x > 0.5 ? [0.7, 0.74, 0.88] : n.z > 0.45 ? [0.8, 0.84, 0.95] : n.y < -0.5 ? [0.6, 0.64, 0.78] : [0.95, 0.94, 0.94];
+      return [t[0] * f[0], t[1] * f[1], t[2] * f[2]];
+    }, datiBlocco(mu * (0.5 + rnd()), 4 + rnd() * 0.9, y0, 0.2));
     g.dispose();
   };
   // cocci e blocchetti caduti in un buco (bassi, storti, un poco interrati)
@@ -2150,10 +2173,20 @@ function rocchioCaduto(pietra, rnd, x, z, r, L, ry, { tinta = [1, 1, 1], muschio
   return m;
 }
 // Rocchio di colonna (asse y, base nell'origine): scanalature, bordi scheggiati; rotto: la faccia di sopra spezzata.
+// Tornito da un profilo: gli spigoli delle due facce consumati e tondi, le facce fatte ad anelli (rotte non fanno il
+// ventaglio di triangoli dal centro, che sembrava carta accartocciata).
 function geoRocchio(r, h, seme, { scan = 14, rotto = false } = {}) {
   const rnd = casuale(seme * 31 + 7);
-  const g = new THREE.CylinderGeometry(r, r, h, 56, Math.max(2, Math.round(h / 0.18)), false);
-  g.translate(0, h / 2, 0);
+  const b = Math.min(0.04, r * 0.16, h * 0.2);
+  const anelli = rotto ? [0, 0.38, 0.72] : [0, 0.72];
+  const V = (x, y) => new THREE.Vector2(x, y);
+  const prof = anelli.map((f) => V((r - b) * f, 0));
+  prof.push(V(r - b * 0.72, b * 0.04), V(r - b * 0.18, b * 0.36), V(r, b));
+  const nf = Math.max(1, Math.round((h - 2 * b) / 0.26));
+  for (let k = 1; k < nf; k++) prof.push(V(r, b + ((h - 2 * b) * k) / nf));
+  prof.push(V(r, h - b), V(r - b * 0.18, h - b * 0.36), V(r - b * 0.72, h - b * 0.04));
+  for (const f of [...anelli].reverse()) prof.push(V((r - b) * f, h));
+  const g = unisciVertici(new THREE.LatheGeometry(prof, r > 0.3 ? 48 : 36).toNonIndexed());
   const p = g.attributes.position;
   const f = rnd() * 10, scheggia = Array.from({ length: 3 }, () => [rnd() * 2 * PI, 0.25 + rnd() * 0.5, rnd() < 0.5 ? 0 : h]);
   for (let i = 0; i < p.count; i++) {
@@ -2161,14 +2194,18 @@ function geoRocchio(r, h, seme, { scan = 14, rotto = false } = {}) {
     const rr = Math.hypot(x, z);
     if (rr > r * 0.5) {
       const a = Math.atan2(z, x);
-      let k = 1 - 0.045 * Math.abs(Math.sin((a * scan) / 2)) ** 0.7;
+      let k = 1 - 0.045 * Math.abs(Math.sin((a * scan) / 2)) ** 0.7 * Math.min(1, (rr / r - 0.5) * 3);
       for (const [as, ws, ys] of scheggia) {
         const da = Math.abs(Math.atan2(Math.sin(a - as), Math.cos(a - as)));
         if (da < ws) k -= 0.12 * (1 - da / ws) * Math.max(0, 1 - Math.abs(y - ys) / (0.18 + 0.1 * ws));
       }
       x *= k; z *= k;
     }
-    if (rotto && y > h - 1e-4) y -= (0.15 + 0.35 * (0.5 + 0.5 * Math.sin(x * 6.1 / r + f) * Math.cos(z * 4.3 / r + f))) * r * (0.4 + 0.6 * (rr / r));
+    // la rottura: un taglio irregolare sotto la faccia di sopra (più basso verso il bordo)
+    if (rotto && y > h * 0.5) {
+      const yb = h - (0.15 + 0.35 * (0.5 + 0.5 * Math.sin(x * 6.1 / r + f) * Math.cos(z * 4.3 / r + f))) * r * (0.4 + 0.6 * Math.min(1, rr / r));
+      if (y > yb) y = yb;
+    }
     p.setXYZ(i, x, y, z);
   }
   g.computeVertexNormals();
@@ -3051,7 +3088,7 @@ function costruisciRovine(R) {
   // dietro i lottatori il muretto crollato: un corso di blocchi coi buchi, a tratti il secondo, due monconi, due rocchi
   // caduti lungo il bordo, l'erba e i fiori gialli nei buchi
   const tintaMuro = () => per([1 + (rnd() - 0.5) * 0.06, 1, 1 + (rnd() - 0.5) * 0.08], 0.9 + rnd() * 0.18);
-  murettoCrollato(pietra, verde, rnd, bordo, { da: -5.95, a: 5.1, buchi: 0.2, secondo: 0.42, muschio: 0.4, tinta: tintaMuro,
+  murettoCrollato(pietra, verde, rnd, bordo, { da: -5.95, a: 5.1, buchi: 0.2, secondo: 0.42, muschio: 0.65, tinta: tintaMuro,
     monconi: [[-4.85, 3], [3.55, 3]], rocchi: [[-0.55, 0.6, 0.22, 0.6], [4.45, 0.55, 0.2, -0.65]],
     erba: ERBA, fiore: FIORE, fiori: 0.4, felce: FELCE, seme: 3100 });
   // ai lati del pavimento, davanti ai piedi degli archi (dietro il piano di lotta, fuori dalla zona dei piedi): a
@@ -3115,15 +3152,16 @@ function costruisciRovine(R) {
   }
   // la luce delle forme modellate: il sole del dipinto, da sinistra e dall'alto
   const luce = { sole: [-8, 10, 5], cielo: [0.05, 0.07, 0.11], foschia: '#d3e6f6', foschiaDa: [16, 70, 0.55], tempo };
-  const tMondo = pav.material.uniforms.uMondo.value;
+  const tMondo = pav.material.uniforms.uMondo.value, tGrana = pav.material.uniforms.uDett.value;
   // i toni della pietra dipinta degli archi: ombra grigio-blu, mezzotono blu, luce bianco caldo
   const mPietra = new THREE.Mesh(R(pietra.geometria()), materialePietra(R, {
     ...luce, ombra: '#303a46', medio: '#5d687d', luce: '#d2c8b0', alta: '#f3eadb', rimbalzo: [0.05, 0.045, 0.035], bordo: [0.3, 0.28, 0.22],
     muschio: ['#93b246', '#2f4d26'], crepa: '#232a30', cella: 0.18,
     mondo: { tex: tMondo, X: D.pavimento.mondo.X, zB: D.pavimento.zB, zF: D.pavimento.zF, zC: D.pavimento.zB + 1.4 },
+    grana: { tex: tGrana, passo: 1.1 },
   }));
   mPietra.name = 'pietre'; mPietra.renderOrder = -95;
-  quandoPronte(mPietra, [tMondo]);
+  quandoPronte(mPietra, [tMondo, tGrana]);
   const mVerde = new THREE.Mesh(R(verde.geometria()), materialeVerde(R, {
     ...luce, luce: [1.25, 1.2, 0.82], ombra: [0.36, 0.44, 0.54], trasl: [0.8, 0.75, 0.25], vento: 0.07,
   }));

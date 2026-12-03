@@ -1414,9 +1414,13 @@ const hash1 = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; retur
 // i: indice dello strato, h: il suo caso.
 function recessoGola(y, u, seme) {
   let d = 4.2 * (fbm3(u * 0.02, y * 0.015, seme) - 0.5) * 2 + 1.8 * (fbm3(u * 0.065, y * 0.04, seme + 7.7) - 0.5) * 2;
-  const cf = Math.floor(u / 21 + 0.4 * Math.sin(u * 0.05 + seme));
+  // le faglie: ogni 15-30 m (il bordo un poco storto in altezza) gli strati saltano in su o in giù e si inclinano in un
+  // altro verso; lungo la faglia uno spacco
+  const vf = u / 21 + 0.4 * Math.sin(u * 0.05 + seme) + 0.16 * Math.sin(y * 0.07 + seme * 1.7);
+  const cf = Math.floor(vf), ff = vf - cf;
   const salto = (hash1(cf * 3.7 + seme) - 0.5) * 3.8;
-  let yy = y + salto + 1.7 * Math.sin(u * 0.012 + seme) + 0.9 * Math.sin(u * 0.037 + y * 0.021 + seme * 2);
+  const incl = (hash1(cf * 5.9 + seme * 1.1) - 0.5) * 0.15;
+  let yy = y + salto + incl * (ff - 0.5) * 21 + 1.7 * Math.sin(u * 0.012 + seme) + 0.9 * Math.sin(u * 0.037 + y * 0.021 + seme * 2);
   yy += 1.1 * Math.sin(yy * 0.37 + seme * 1.3);               // strati di spessore diverso
   const L = 4.6;
   const i = Math.floor(yy / L), f = yy / L - i;
@@ -1425,12 +1429,14 @@ function recessoGola(y, u, seme) {
   if (h > 0.8) amp *= 1.9;
   amp *= 0.3 + 0.7 * liscio(0.32, 0.6, rumore3(u * 0.09, i * 2.1, seme + 4.4));
   d += amp * (0.38 * (1 - f) + 0.8 * Math.max(0, 1 - f / 0.24) ** 2);
-  // le costole: larghe 6-12 m, sporgono fino a 2 m, a tratti in altezza; tra l'una e l'altra uno spacco
-  const cb = u / 8.5 + 0.7 * Math.sin(u * 0.031 + seme * 1.3);
+  // le costole: larghe 5-13 m, coi bordi storti che salgono; sporgono fino a 2 m, a tratti; tra l'una e l'altra uno
+  // spacco, anche lui a tratti
+  const cb = u / 9 + 0.7 * Math.sin(u * 0.031 + seme * 1.3) + 0.5 * Math.sin(y * 0.09 + u * 0.013 + seme) + 0.22 * Math.sin(y * 0.23 + seme * 2.1);
   const kb = Math.floor(cb), fb = cb - kb;
   const hb = hash1(kb * 5.3 + seme * 1.9);
-  d -= Math.sin(PI * fb) ** 2 * (0.4 + 1.6 * hb) * liscio(0.25, 0.55, rumore3(kb * 1.7, y * 0.035, seme + 2.2));
-  d += 1.5 * Math.max(0, 1 - Math.min(fb, 1 - fb) / 0.07) ** 2 * liscio(0.3, 0.55, rumore3(kb * 2.3, y * 0.05, seme + 5.1));
+  d -= Math.sin(PI * fb) ** 2 * (0.3 + 1.7 * hb) * liscio(0.3, 0.6, rumore3(kb * 1.7, y * 0.06, seme + 2.2));
+  d += 1.4 * Math.max(0, 1 - Math.min(fb, 1 - fb) / 0.07) ** 2 * liscio(0.35, 0.6, rumore3(kb * 2.3, y * 0.07, seme + 5.1));
+  d += 1.3 * Math.max(0, 1 - (Math.min(ff, 1 - ff) * 21) / 0.8) ** 2;
   d += 0.45 * Math.pow(1 - Math.abs(Math.sin(u * 0.16 + 2.6 * fbm3(u * 0.03, y * 0.025, seme + 3.3))), 5) * (0.4 + rumore3(u * 0.05, y * 0.09, seme + 1.9));
   d -= y * 0.018;
   return { d, i, h, yy };
@@ -1558,7 +1564,7 @@ function geometriaParete(lato, seme, nicchie = []) {
   // (il punto che sporge di più fra yCerca ± 2.4) e scende per L metri, sempre fuori dalla superficie: segue la
   // sporgenza più forte che ha sopra, presa sui vertici della griglia (così non entra mai nella roccia).
   const riga = (c, y) => { let k = 0; while (k < NY - 2 && c.yr[k + 1] <= y) k++; return k; };
-  const appeso = (z, yCerca, L, fuori = 0.1, passo = 0.25) => {
+  const appeso = (z, yCerca, L, fuori = 0.1, cerca = 2.4, passo = 0.25) => {
     let ia = -1;
     for (let i = 0; i < ig - 1; i++) if (cols[i].piede < 0.05 && (cols[i].P.z - z) * (cols[i + 1].P.z - z) <= 0) { ia = i; break; }
     if (ia < 0) return null;
@@ -1570,7 +1576,7 @@ function geometriaParete(lato, seme, nicchie = []) {
       return Math.min(A.dr[ka], A.dr[ka + 1], B.dr[kb], B.dr[kb + 1], A.dr[Math.max(0, ka - 1)], B.dr[Math.max(0, kb - 1)]);
     };
     let y0 = yCerca, d0 = Infinity;
-    for (let y = yCerca - 2.4; y <= yCerca + 2.4; y += 0.1) { const d = dIn(y); if (d < d0) { d0 = d; y0 = y; } }
+    for (let y = yCerca - cerca; y <= yCerca + cerca; y += 0.1) { const d = dIn(y); if (d < d0) { d0 = d; y0 = y; } }
     const pts = [];
     let dm = d0;
     for (let y = y0; y >= y0 - L - 1e-6; y -= passo) {
@@ -1591,18 +1597,18 @@ function geometriaCiuffoAghi(rnd, r, hh, m, chiaro, medio, scuro) {
   tinta(medio, 1.08);
   for (let i = 0; i < m; i++) {
     const a = ((i + 0.5) / m) * PI * 2 + (rnd() - 0.5) * 0.3;
-    const ra = r * 0.5 * (0.8 + 0.35 * rnd());
-    pos.push(Math.cos(a) * ra, hh * (0.55 + 0.2 * rnd()), Math.sin(a) * ra);
+    const ra = r * 0.6 * (0.85 + 0.3 * rnd());
+    pos.push(Math.cos(a) * ra, hh * (0.68 + 0.14 * rnd()), Math.sin(a) * ra);
     tinta(medio, 0.95 + 0.15 * rnd());
   }
   for (let i = 0; i < m; i++) {
     const a = (i / m) * PI * 2 + (rnd() - 0.5) * 0.22;
     const punta = i % 2 === 0;
-    const rb = r * (punta ? 0.92 + 0.3 * rnd() : 0.5 + 0.14 * rnd());
-    pos.push(Math.cos(a) * rb, hh * (punta ? -0.04 - 0.2 * rnd() : 0.14 + 0.12 * rnd()), Math.sin(a) * rb);
+    const rb = r * (punta ? 0.88 + 0.37 * rnd() : 0.6 + 0.12 * rnd());
+    pos.push(Math.cos(a) * rb, hh * (punta ? 0.08 + 0.42 * rnd() : 0.48 + 0.1 * rnd()), Math.sin(a) * rb);
     if (punta) tinta(chiaro, 0.9 + 0.2 * rnd()); else tinta(medio, 0.8);
   }
-  pos.push(0, -hh * 0.14, 0);
+  pos.push(0, 0, 0);
   tinta(scuro);
   const A0 = 1, B0 = 1 + m, bot = 1 + 2 * m, idx = [];
   for (let i = 0; i < m; i++) {
@@ -1649,18 +1655,55 @@ function pinoGola(ins, rnd, base, fuori, h, seme, dritto = 0, dett = 1) {
     cime.push({ p: Q, s: 0.6 + 0.25 * rnd() - 0.12 * (k / nr) });
   }
   const [chiaro, medio, scuro] = TINTE_PINO[Math.floor(rnd() * TINTE_PINO.length)];
+  // ogni nuvola è un mucchio tondo: un giro di ciuffi sotto, più larghi, e uno o due sopra, al centro; i ciuffi un poco
+  // inclinati a caso, così il bordo a punte non fa una riga dritta
   for (const c of cime) {
     const R = h * 0.25 * c.s;
-    const nt = dett ? (c.s > 0.9 ? 5 : 4) : 2;
-    for (let j = 0; j < nt; j++) {
-      const a = (j / Math.max(1, nt - 1)) * PI * 2 + rnd() * 1.2, rr = j ? R * (0.5 + 0.3 * rnd()) : 0;
-      const r = R * (j ? 0.5 + 0.2 * rnd() : 0.7 + 0.12 * rnd());
-      const g = geometriaCiuffoAghi(rnd, r, r * (0.4 + 0.18 * rnd()), dett ? 12 : 8, chiaro, medio, scuro);
-      g.rotateX((rnd() - 0.5) * 0.4); g.rotateZ((rnd() - 0.5) * 0.4); g.rotateY(rnd() * PI);
-      g.translate(c.p.x + Math.cos(a) * rr, c.p.y + (j ? (rnd() - 0.3) * R * 0.5 : R * 0.06), c.p.z + Math.sin(a) * rr);
+    const sotto = dett ? (c.s > 0.9 ? 4 : 3) : 1, sopra = dett ? (c.s > 0.9 ? 2 : 1) : 1;
+    const a0 = rnd() * PI * 2;
+    for (let j = 0; j < sotto + sopra; j++) {
+      const su2 = j >= sotto;
+      const a = su2 ? rnd() * PI * 2 : a0 + (j / sotto) * PI * 2 + (rnd() - 0.5) * 0.8;
+      const rr = su2 ? R * 0.25 * rnd() : dett ? R * (0.42 + 0.2 * rnd()) : 0;
+      const r = R * (su2 ? 0.5 + 0.15 * rnd() : dett ? 0.56 + 0.16 * rnd() : 0.8);
+      const g = geometriaCiuffoAghi(rnd, r, r * (0.75 + 0.25 * rnd()), dett ? 12 : 8, chiaro, medio, scuro);
+      g.rotateX((rnd() - 0.5) * 0.7); g.rotateZ((rnd() - 0.5) * 0.7); g.rotateY(rnd() * PI);
+      g.translate(c.p.x + Math.cos(a) * rr, c.p.y + (su2 ? R * (0.05 + 0.2 * rnd()) : -R * (0.35 + 0.15 * rnd())), c.p.z + Math.sin(a) * rr);
       ins.aggiungi(g, { tipo: 3 });
     }
   }
+}
+
+// Un filo di rampicante: un nastro di foglie lungo i punti (larghe e strette alternate, a zig-zag, così il bordo è
+// frastagliato), girato un poco attorno al filo; più stretto in fondo. aMov: ondeggia piano, più verso la punta.
+function nastroFoglie(pts, N, larg, rr, tinta) {
+  const pos = [], col = [], mov = [], idx = [];
+  const S0 = new THREE.Vector3(-N.z, 0, N.x);
+  const n = pts.length, fase = rr() * 6.28, amp = 0.08 + 0.08 * rr();
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const giro = 0.6 * Math.sin(t * 4 + fase);
+    const S = S0.clone().multiplyScalar(Math.cos(giro)).addScaledVector(N, Math.sin(giro));
+    // foglie alterne e tonde: ogni foglia occupa tre righe (si allarga, piena, si stringe); quelle dei due lati sono
+    // sfalsate di due righe
+    const ga = 1 - 0.45 * t, prof = [0.12, 0.8, 1.0, 0.45];
+    const wl = larg * prof[i % 4] * (0.8 + 0.4 * rr()) * ga, wr = larg * prof[(i + 2) % 4] * (0.8 + 0.4 * rr()) * ga;
+    const k = 0.8 + 0.4 * rr();
+    for (const lato of [-wl, wr]) {
+      const p = pts[i].clone().addScaledVector(S, lato);
+      pos.push(p.x, p.y, p.z);
+      col.push(tinta.r * k, tinta.g * k, tinta.b * k);
+      mov.push(t * 0.5, fase, amp, 2);
+    }
+    if (i < n - 1) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('aMov', new THREE.Float32BufferAttribute(mov, 4));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 // Asse di legno (o trave) da a a b, sezione larga w e alta h; mov: [s, fase, ampiezza] per i ponti che ondeggiano.
@@ -1729,7 +1772,7 @@ const GLSL_SALITA = /* glsl */`
 // lanterne ferme vicine (uLuci). Lontano tutto si perde nella foschia del cielo, in basso nella nebbia della gola.
 function materialeGola(R, o) {
   return R(new THREE.ShaderMaterial({
-    uniforms: { uTempo: o.tempo, tRumore: { value: texturaRumore() }, uLuna: { value: o.luna.clone().normalize() }, uLuci: { value: o.luci } },
+    uniforms: { uTempo: o.tempo, tRumore: { value: texturaRumore() }, uLuna: { value: o.luna.clone().normalize() }, uLuci: { value: o.luci }, uNic: { value: o.nicchie } },
     // Quello che cambia piano (la foschia, la linea d'ombra, le chiazze di caldo) si calcola sui vertici: sul software
     // renderer ogni lettura di texture per pixel costa cara.
     vertexShader: /* glsl */`
@@ -1738,7 +1781,8 @@ function materialeGola(R, o) {
       uniform float uTempo;
       uniform sampler2D tRumore;
       uniform vec4 uLuci[${LA.NL}];
-      varying vec3 vN, vMondo, vCol, vNebbia;
+      uniform vec4 uNic[${o.nicchie.length}];
+      varying vec3 vN, vMondo, vCol, vNebbia, vNic;
       varying vec4 vMov;
       varying vec3 vLento;
       varying float vTipo, vFerme;
@@ -1758,7 +1802,17 @@ function materialeGola(R, o) {
         vN = normalize(mat3(modelMatrix) * normal);
         // le lanterne ferme (tutte vicino alla terrazza): la loro luce si calcola sui vertici, che lì sono fitti (le travi
         // lunghe sono spezzate a ogni palo)
-        vFerme = 0.0;
+        // la nicchia più vicina: dove sta il vertice rispetto alla soglia (lungo la parete, in su, in fuori); la sua lanterna
+        // scalda la roccia attorno
+        vec4 nb = uNic[0];
+        float nd = 1e9;
+        for (int i = 0; i < ${o.nicchie.length}; i++) { vec3 d = w.xyz - uNic[i].xyz; float dd = dot(d, d); if (dd < nd) { nd = dd; nb = uNic[i]; } }
+        vec2 nn = vec2(cos(nb.w), sin(nb.w));
+        vec3 dn = w.xyz - nb.xyz;
+        vNic = vec3(dot(dn.xz, vec2(-nn.y, nn.x)), dn.y, dot(dn.xz, nn));
+        vec3 ln = nb.xyz + vec3(nn.x * 0.2, 0.3, nn.y * 0.2) - w.xyz;
+        float l2 = dot(ln, ln) + 0.05;
+        vFerme = 1.2 / (1.0 + l2 * 0.6) * (0.35 + 0.65 * max(dot(vN, ln) * inversesqrt(l2), 0.0));
         if (w.z > -30.0) {
           for (int i = 0; i < ${LA.NL}; i++) {
             vec3 dl = uLuci[i].xyz - w.xyz;
@@ -1780,7 +1834,7 @@ function materialeGola(R, o) {
       uniform float uTempo;
       uniform vec3 uLuna;
       uniform sampler2D tRumore;
-      varying vec3 vN, vMondo, vCol, vNebbia;
+      varying vec3 vN, vMondo, vCol, vNebbia, vNic;
       varying vec4 vMov;
       varying vec3 vLento;
       varying float vTipo, vFerme;
@@ -1837,6 +1891,8 @@ function materialeGola(R, o) {
           alb *= 0.8 + 0.28 * smoothstep(0.2, 0.8, N1.b) + 0.08 * sin(dot(vMondo, vec3(13.0, 7.0, 11.0)) + N1.r * 9.0);
         } else if (t == 3.0) {
           alb *= 0.7 + 0.55 * smoothstep(0.3, 0.75, N1.g);
+        } else if (t == 2.0) {
+          alb *= 0.8 + 0.35 * smoothstep(-0.4, 0.4, sin(dot(vMondo, vec3(31.0, 23.0, 29.0))));
         }
         // La luna alta dietro a sinistra: sulla roccia luce e ombra quasi nette, come dipinte. In basso la gola è
         // nell'ombra della parete di fronte (una linea mossa), lì restano il cielo e il caldo delle lanterne.
@@ -1848,7 +1904,7 @@ function materialeGola(R, o) {
         // il bagliore delle lanterne che salgono dal fondo: sulle facce che guardano la gola e su quelle che guardano in
         // giù (il sotto delle cenge e degli strapiombi), più forte in basso, a chiazze che salgono. Dove c'è, prende il
         // posto del freddo (arancio, non rosa)
-        float dentro = vMov.w > 2.5 ? max(dot(n.xz, vMov.xy), 0.0) : 0.3 + 0.2 * n.y;
+        float dentro = vMov.w > 2.5 ? max(dot(n.xz, vMov.xy), 0.0) : (t == 3.0 && vMov.w > 1.5) ? 0.8 : 0.3 + 0.2 * n.y;
         float sotto = max(-ng.y, 0.0);
         float basso = smoothstep(52.0, -10.0, vMondo.y);
         float caldo = (dentro * 0.85 + sotto * 1.4) * basso * basso * (0.25 + 1.1 * smoothstep(0.4, 0.78, vLento.z)) * (1.0 - smoothstep(70.0, 300.0, dist));
@@ -1861,7 +1917,18 @@ function materialeGola(R, o) {
         if (t == 3.0) c += alb * ${col3('#ff8a40')} * 0.25 * smoothstep(0.2, -0.6, n.y) * basso;
         // controluce della luna sui fianchi (sulla roccia appena: le pareti viste di taglio non devono accendersi)
         float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * smoothstep(0.0, 0.5, nm) * (1.0 - smoothstep(0.45, 0.9, n.y));
-        c += ${col3('#a6b4ff')} * rim * (t == 0.0 ? 0.08 : 0.5) * (1.0 - smoothstep(60.0, 220.0, dist));
+        c += ${col3('#a6b4ff')} * rim * (t == 0.0 ? 0.08 : (t == 5.0 || (t == 3.0 && vMov.w > 1.5)) ? 0.12 : 0.5) * (1.0 - smoothstep(60.0, 220.0, dist));
+        // la nicchia: il vano scavato, scaldato dalla lanterna sulla soglia (chiaro in basso al centro, buio sotto la volta e
+        // sui fianchi)
+        if (vMov.w > 2.9 && abs(vNic.x) < 0.7 && vNic.y > -0.1 && vNic.y < 1.25 && abs(vNic.z) < 1.6) {
+          vec2 q = vNic.xy;
+          float rr = q.y > 0.62 ? length(vec2(q.x, q.y - 0.62)) : abs(q.x);
+          float fw = fwidth(rr) + 0.004;
+          float vano = (1.0 - smoothstep(0.46 - fw, 0.46 + fw, rr)) * smoothstep(-fw, fw, q.y);
+          vec3 cv = mix(${col3('#ffb46c')}, ${col3('#3c1c14')}, smoothstep(0.05, 0.9, length((q - vec2(0.0, 0.18)) * vec2(1.15, 0.85))));
+          cv *= (1.0 - 0.5 * smoothstep(0.2, 0.46, abs(q.x))) * (1.0 - 0.45 * smoothstep(0.7, 1.08, q.y));
+          c = mix(c, cv * 1.15, vano);
+        }
         c = mix(c, vNebbia, vLento.x);
         c = mix(c, ${col3('#3a4178')}, smoothstep(-4.0, -22.0, vMondo.y) * 0.7 * smoothstep(10.0, 40.0, dist));
         gl_FragColor = vec4(c, 1.0);
@@ -1902,12 +1969,89 @@ function geometriaLanternaVolante() {
   return fondiLanterna([[g, 0]]);
 }
 // Lanterna tonda appesa: cordino, tappo di legno, pancia di carta a costole, tappo sotto. L'attacco è in y = 0.
-function geometriaLanternaTonda() {
+function geometriaLanternaTonda(conCorda = true) {
   const corda = new THREE.CylinderGeometry(0.008, 0.008, 0.26, 3); corda.translate(0, -0.13, 0);
   const sopra = new THREE.LatheGeometry(v2([[0.085, -0.32], [0.1, -0.305], [0.085, -0.26], [0.0, -0.26]]), 7);
   const pancia = new THREE.LatheGeometry(v2([[0.11, -0.765], [0.19, -0.72], [0.236, -0.64], [0.252, -0.54], [0.236, -0.44], [0.19, -0.36], [0.11, -0.315]]), 10);
   const sotto = new THREE.LatheGeometry(v2([[0.0, -0.82], [0.085, -0.82], [0.1, -0.775], [0.085, -0.76]]), 7);
-  return fondiLanterna([[corda, 1], [sopra, 1], [pancia, 0], [sotto, 1]]);
+  if (!conCorda) corda.dispose();
+  return fondiLanterna([...(conCorda ? [[corda, 1]] : []), [sopra, 1], [pancia, 0], [sotto, 1]]);
+}
+// Le lanterne di carta posate sulle tavole (in piedi o cadute su un fianco), spente: carta chiara (o rossa) presa dalla
+// luna e scaldata dalle lanterne accese vicine (sui vertici). aP: posizione e grandezza, aS: inclinazione e giro.
+function materialePosate(R, luci) {
+  return R(new THREE.ShaderMaterial({
+    uniforms: { uLuci: { value: luci } },
+    vertexShader: /* glsl */`
+      attribute vec2 aProf;
+      attribute float aParte;
+      attribute vec4 aP;
+      attribute vec4 aS;
+      attribute vec4 aC;
+      uniform vec4 uLuci[${LA.NL}];
+      varying vec3 vN, vMondo;
+      varying vec2 vProf;
+      varying float vParte, vRosso, vCaldo;
+      void main() {
+        float ct = cos(aS.x), st = sin(aS.x), cy = cos(aS.y), sy = sin(aS.y);
+        vec3 p = position * aP.w, n = normal;
+        p = vec3(p.x * ct - p.y * st, p.x * st + p.y * ct, p.z);
+        n = vec3(n.x * ct - n.y * st, n.x * st + n.y * ct, n.z);
+        p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
+        n = vec3(n.x * cy + n.z * sy, n.y, -n.x * sy + n.z * cy);
+        vec4 w = modelMatrix * vec4(aP.xyz + p, 1.0);
+        vMondo = w.xyz; vN = n; vProf = aProf; vParte = aParte; vRosso = aC.x;
+        vCaldo = 0.0;
+        for (int i = 0; i < ${LA.NT}; i++) {
+          vec3 dl = uLuci[i].xyz - w.xyz;
+          float d2 = dot(dl, dl) + 0.05;
+          vCaldo += uLuci[i].w / (1.0 + d2 * 0.3) * (0.3 + 0.7 * max(dot(n, dl) * inversesqrt(d2), 0.0));
+        }
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: /* glsl */`
+      varying vec3 vN, vMondo;
+      varying vec2 vProf;
+      varying float vParte, vRosso, vCaldo;
+      ${GLSL_GOLA}
+      void main() {
+        vec3 n = normalize(vN);
+        if (!gl_FrontFacing) n = -n;
+        vec3 v = normalize(cameraPosition - vMondo);
+        vec3 alb;
+        if (vParte > 0.5) alb = ${col3('#3a2a20')};
+        else {
+          float costa = 1.0 - smoothstep(0.03, 0.08, abs(fract(vProf.y * 9.0) - 0.5));
+          alb = mix(${col3('#ece2d0')}, ${col3('#d0442e')}, vRosso) * (1.0 - costa * 0.35);
+        }
+        vec3 luce = mix(${col3('#0c1030')}, ${col3('#34417c')}, n.y * 0.5 + 0.5) * 1.3 + ${col3('#ffa458')} * vCaldo * 1.2;
+        luce += ${col3('#8294da')} * pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.25;
+        vec3 c = alb * luce;
+        c = mix(c, foschiaGola(-v), foschiaDa(length(cameraPosition - vMondo)) * 0.45);
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide, fog: false,
+  }));
+}
+// Una corda arrotolata posata sulle tavole: una spirale piatta (gli ultimi giri un poco sopra gli altri) e il capo che se
+// ne va verso 'verso' in una curva morbida. Tipo 2 (corda).
+function rotoloCorda(ins, rnd, cx, cz, r1, giri, verso, colore) {
+  const rc = 0.028, pts = [], N = Math.round(giri * 14), a0 = rnd() * PI * 2;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, a = a0 + t * giri * PI * 2, r = 0.08 + (r1 - 0.08) * t;
+    pts.push(new THREE.Vector3(cx + Math.cos(a) * r, rc + liscio(0.75, 1, t) * rc * 1.5 + 0.004 * Math.sin(a * 3), cz + Math.sin(a) * r));
+  }
+  const fine = pts[pts.length - 1], aE = a0 + giri * PI * 2;
+  const tg = new THREE.Vector3(-Math.sin(aE), 0, Math.cos(aE));
+  const meta = verso.clone().setY(rc);
+  const c1 = fine.clone().addScaledVector(tg, 0.35).setY(rc);
+  for (let k = 1; k <= 6; k++) {
+    const t = k / 6, u = 1 - t;
+    pts.push(new THREE.Vector3().addScaledVector(fine, u * u).addScaledVector(c1, 2 * u * t).addScaledVector(meta, t * t).setY(rc + (1 - t) * rc * 1.2));
+  }
+  ins.aggiungi(tubo(new THREE.CatmullRomCurve3(pts), pts.length + 8, 4, () => rc), { colore, tipo: 2 });
 }
 // Lanterna da terra: base e tappo di legno, quattro pannelli di carta con il telaio, quattro montanti agli spigoli.
 function geometriaLanternaQuadra() {
@@ -2206,8 +2350,9 @@ function costruisciLanterne(R) {
   const tonde = [], quadre = [];
   const ins = new Insieme();
 
-  // ---- Le pareti della gola ----
-  const pareti = [geometriaParete(-1, 11), geometriaParete(1, 23)];
+  // ---- Le pareti della gola (con il posto delle nicchie: z e quota della soglia, accanto alle passerelle) ----
+  const NICCHIE = [[[-13, 2.8], [-24, 6.3], [-43, 15.0]], [[-12, 2.2], [-45, 11.7], [-62, 16.0]]];
+  const pareti = [geometriaParete(-1, 11, NICCHIE[0]), geometriaParete(1, 23, NICCHIE[1])];
   for (const pa of pareti) ins.aggiungi(pa.geo, { tipo: 0 });
   const [sx, dx] = pareti;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -2247,7 +2392,15 @@ function costruisciLanterne(R) {
     }
   }
 
-  // ---- Ponti, fili di lanterne, passerelle: appoggiati davanti alle sporgenze della roccia ----
+  // ---- Ai lati della terrazza (|x| > 13, lontano dal piano di lotta): un rotolo di corda che va al palo della lanterna,
+  //      lanterne di carta posate in attesa di essere appese e una caduta su un fianco ----
+  rotoloCorda(ins, rnd, -14.5, -3.1, 0.38, 5, V(-13.85, 0, -5.2), '#7a6448');
+  rotoloCorda(ins, rnd, 15.3, -2.3, 0.3, 4, V(16.45, 0, 2.35), '#6e5a42');
+  // x, z, inclinazione (0 in piedi, circa π/2 sdraiata), giro, rossa, grandezza
+  const posate = [[-15.6, -3.9, PI / 2 - 0.06, 0.7, 1, 1], [-16.1, -4.75, 0, 0.3, 0, 1], [-15.45, -5.05, 0, 1.4, 0, 0.9],
+    [14.55, -3.85, PI / 2 + 0.08, 2.5, 0, 1], [16.0, -4.6, 0, 0.8, 1, 1], [15.35, -4.95, 0, 2.0, 0, 0.88]];
+
+
   const ancora = (parete, z, y, fuori) => {
     const pt = parete.punto(z, y);
     const dm = parete.sporge(z, y - 0.3, y + 2.2);
@@ -2264,7 +2417,39 @@ function costruisciLanterne(R) {
   passerella(ins, rnd, dx, -38.5, -72, 9.0, 17.5, tonde);
 
   // ---- Pini aggrappati alle cenge e sull'orlo delle pareti ----
-  const pinoSu = (parete, z, y, h, seme) => { const pt = parete.punto(z, y); pinoGola(ins, rnd, pt.p, pt.N, h, seme, 0, z > -70 ? 1 : 0); };
+  // ---- Rampicanti e radici che pendono dalle cenge ----
+  const verdi = ['#4a7048', '#58784a', '#3e6444', '#5e7c46'].map((h) => new THREE.Color(h));
+  const rampicante = (parete, z, y, L, largo, seme) => {
+    const rr = casuale(seme);
+    const n = Math.max(4, Math.round(largo / 0.32));
+    const tinta = verdi[Math.floor(rr() * verdi.length)];
+    for (let i = 0; i < n; i++) {
+      const e = i / (n - 1) - 0.5;
+      const f = parete.appeso(z + e * largo + (rr() - 0.5) * 0.3, y + (rr() - 0.5) * 0.4, L * (0.35 + 0.65 * rr()) * (1 - 0.6 * Math.abs(e)), 0.1 + rr() * 0.08, 2.4, 0.2);
+      if (f && f.pts.length > 2) ins.aggiungi(nastroFoglie(f.pts, f.N, 0.26 + 0.14 * rr(), rr, tinta), { tipo: 3 });
+    }
+  };
+  const radici = (parete, z, y, n, seme, cerca = 0.5) => {
+    const rr = casuale(seme);
+    for (let i = 0; i < n; i++) {
+      const f = parete.appeso(z + (rr() - 0.5) * 1.4, y, 1.6 + rr() * 3.2, 0.08, cerca, 0.3);
+      if (!f || f.pts.length < 3) continue;
+      const S = new THREE.Vector3(-f.N.z, 0, f.N.x), fase = rr() * 6, m = f.pts.length;
+      const pts = f.pts.map((q, j) => q.clone().addScaledVector(S, (0.22 * Math.sin(j * 0.8 + fase) + 0.1 * Math.sin(j * 2.1 + fase * 2)) * (j / m)));
+      const r0 = 0.07 + rr() * 0.05;
+      ins.aggiungi(tubo(new THREE.CatmullRomCurve3(pts), Math.min(12, m), 4, (t) => r0 * (1 - 0.8 * t) + 0.01), { colore: rr() < 0.5 ? '#3c3028' : '#4a3a30', tipo: 5 });
+    }
+  };
+  for (const [z, y, L, w] of [[-10.5, 8, 4.5, 2.2], [-17.5, 12.5, 6, 3], [-29, 16, 5, 2.4], [-37, 11.5, 5.5, 2.8], [-46.5, 19, 6, 3], [-59, 12, 5, 2.4], [-68, 22, 6.5, 3]]) rampicante(sx, z, y, L, w, 300 - z * 7);
+  for (const [z, y, L, w] of [[-11, 9, 4.5, 2.4], [-18, 14, 6, 3], [-25, 6, 4.5, 2.2], [-33, 17, 5.5, 3], [-52, 21, 6, 2.8], [-57, 7.5, 5, 2.4], [-75, 24, 6, 3]]) rampicante(dx, z, y, L, w, 500 - z * 5);
+  for (const [z, y] of [[-33, 13], [-15, 6.5]]) radici(sx, z, y, 4, 70 - z, 2.4);
+  for (const [z, y] of [[-21, 11], [-40, 18]]) radici(dx, z, y, 4, 90 - z, 2.4);
+
+  const pinoSu = (parete, z, y, h, seme) => {
+    const pt = parete.punto(z, y);
+    pinoGola(ins, rnd, pt.p, pt.N, h, seme, 0, z > -70 ? 1 : 0);
+    if (z > -70) radici(parete, z, y, 4, seme * 3 + 11);
+  };
   const pinoInCima = (parete, z, h, seme) => {
     const c = parete.punto(z, 0).c;
     const pt = parete.punto(z, c.ytop - 0.4);
@@ -2283,8 +2468,32 @@ function costruisciLanterne(R) {
   for (const t of altre) if (luci.length < LA.NL) luci.push(new THREE.Vector4(t.p.x, t.p.y - 0.54 * t.s, t.p.z, 1.0));
   while (luci.length < LA.NL) luci.push(new THREE.Vector4(0, -100, 0, 0));
 
+  // ---- Le nicchie: la roccia spianata attorno (la fa la parete), l'arco di pietra in rilievo, la soglia e la lanterna; il
+  //      vano scaldato dalla lanterna lo dipinge lo shader della roccia (uNic: la soglia e la direzione della parete) ----
+  const nicchie = [];
+  NICCHIE.forEach((lista, li) => {
+    for (const [z, y] of lista) {
+      const pt = pareti[li].punto(z, y);
+      const N = pt.N, T = new THREE.Vector3(-N.z, 0, N.x), Su = new THREE.Vector3(0, 1, 0);
+      const B = pt.p.clone();
+      nicchie.push(new THREE.Vector4(B.x, B.y, B.z, Math.atan2(N.z, N.x)));
+      const W = (x, yy, d) => B.clone().addScaledVector(T, x).addScaledVector(Su, yy).addScaledVector(N, d);
+      const arco = [W(-0.53, -0.05, 0.03)];
+      for (let k = 0; k <= 10; k++) { const a = PI - (k / 10) * PI; arco.push(W(Math.cos(a) * 0.53, 0.62 + Math.sin(a) * 0.53, 0.03)); }
+      arco.push(W(0.53, -0.05, 0.03));
+      ins.aggiungi(tubo(new THREE.CatmullRomCurve3(arco), 22, 4, () => 0.065), { colore: '#76707c', tipo: 0 });
+      const sg = geometriaMasso(900 + z * 7 + li, 1, 0.5);
+      sg.computeBoundingBox();
+      sg.translate(0, -sg.boundingBox.max.y, 0);
+      sg.scale(0.7, 0.2, 0.32);
+      sg.applyMatrix4(new THREE.Matrix4().makeBasis(T, Su, N).setPosition(W(0, 0.01, 0.12)));
+      ins.aggiungi(sg, { colore: '#6a6470', tipo: 0 });
+      quadre.push({ p: W(0, 0.0, 0.16), s: 0.8 });
+    }
+  });
+
   {
-    const m = new THREE.Mesh(ins.geometria(R), materialeGola(R, { tempo, luna: CHIARO, luci }));
+    const m = new THREE.Mesh(ins.geometria(R), materialeGola(R, { tempo, luna: CHIARO, luci, nicchie }));
     m.name = 'gola';
     m.frustumCulled = false;
     gruppo.add(m);
@@ -2324,14 +2533,31 @@ function costruisciLanterne(R) {
           float liscia = 1.0 - smoothstep(0.08, 0.4, fwz);
           float fessura = (1.0 - smoothstep(0.03, 0.03 + fwz * 1.5, min(fz, 1.0 - fz))) * (1.0 - smoothstep(0.25, 0.6, fwz));
           float giunto = (1.0 - smoothstep(0.004, 0.004 + fwx * 1.5, min(fx, 1.0 - fx))) * (1.0 - smoothstep(0.06, 0.25, fwx));
-          // il legno: tono per tavola, venatura lungo le tavole
+          // il legno: ogni tavola il suo (brune di toni diversi, qualcuna grigia di sole e pioggia, qualcuna rossiccia, qualcuna
+          // nuova e chiara, qualcuna scura), venatura lungo le tavole
           float ven = texture2D(tRumore, vec2(p.x * 0.045 + rk * 3.0, (j + fz * 0.5) * 0.093)).r;
           float ven2 = texture2D(tRumore, vec2(p.x * 0.16 + rk * 7.0, (j + fz) * 0.37) + 0.5).g;
-          vec3 alb = mix(${col3('#44352b')}, ${col3('#6a5040')}, clamp(rk * 0.75 + (ven - 0.5) * 0.6, 0.0, 1.0));
+          float fam = h12(vec2(k * 2.71 + 1.3, j * 0.913 + 5.1));
+          vec3 alb = mix(${col3('#46362c')}, ${col3('#6c5242')}, clamp(rk * 0.8 + (ven - 0.5) * 0.6, 0.0, 1.0));
+          vec3 fc = fam < 0.17 ? ${col3('#686460')} : fam < 0.31 ? ${col3('#6e4a3e')} : fam < 0.43 ? ${col3('#86705a')} : fam < 0.56 ? alb * 0.6 : alb;
+          alb = mix(alb, fc * (0.88 + 0.24 * rk), 0.5);
           alb *= 1.0 + (smoothstep(0.35, 0.75, ven2) * 0.26 - 0.13) * liscia;
-          // due chiodi scuri ai capi di ogni tavola, solo da vicino
+          // l'usura: dove si cammina il legno è più chiaro e liscio, a chiazze (di più al centro); graffi lungo le tavole;
+          // gli spigoli delle tavole scuri di sporco
+          vec2 U = texture2D(tRumore, p * vec2(0.05, 0.08) + 0.31).rg;
+          float centro = 1.0 - smoothstep(5.0, 13.0, abs(p.x));
+          float usura = smoothstep(0.45, 0.78, U.x * 0.7 + U.y * 0.3 + centro * 0.12) * (0.4 + 0.6 * centro);
+          alb = mix(alb, alb * vec3(1.3, 1.26, 1.2) + ${col3('#0c0b0a')}, usura * 0.5);
+          float graffi = smoothstep(0.62, 0.8, ven2) * smoothstep(0.55, 0.8, U.y) * liscia;
+          alb *= (1.0 + graffi * 0.3) * mix(0.8, 1.0, smoothstep(0.0, 0.14, min(fz, 1.0 - fz)));
+          // i chiodi: in file sulle travi sotto (una ogni 90 cm), due per tavola, con l'alone di ruggine; due ai capi di ogni
+          // tavola
+          float vicC = 1.0 - smoothstep(7.0, 18.0, dist);
+          vec2 dn = vec2((fract(p.x / 0.9) - 0.5) * 0.9, (abs(fz - 0.5) - 0.25) * PW);
           vec2 ch = vec2(min(fx, 1.0 - fx) * L, abs(fz - 0.5) * PW);
-          float chiodo = (1.0 - smoothstep(0.009, 0.017, length(ch - vec2(0.07, 0.09)))) * liscia * (1.0 - smoothstep(5.0, 12.0, dist));
+          float chiodo = (1.0 - smoothstep(0.01, 0.019, min(length(dn), length(ch - vec2(0.07, 0.09))))) * liscia * vicC;
+          float ruggine = (1.0 - smoothstep(0.012, 0.055, length(dn * vec2(0.75, 1.0)))) * (1.0 - smoothstep(12.0, 26.0, dist));
+          alb = mix(alb, alb * vec3(0.66, 0.46, 0.34), ruggine * 0.6);
           // tavole un poco imbarcate e storte
           vec3 n = normalize(vec3((rk - 0.5) * 0.05, 1.0, (rj - 0.5) * 0.05 + (fz - 0.5) * 0.14 * liscia));
           vec3 r = reflect(-v, n);
@@ -2339,7 +2565,7 @@ function costruisciLanterne(R) {
           for (int i = 0; i < ${LA.NT}; i++) {
             vec3 dl = uLuci[i].xyz - vMondo;
             float d2 = dot(dl, dl);
-            caldo += uLuci[i].w / (1.0 + d2 * 0.5);
+            caldo += uLuci[i].w * (0.95 / (1.0 + d2 * 0.18) + 0.9 / (1.0 + d2 * 2.2));
             float sp = max(dot(r, dl) * inversesqrt(d2), 0.0);
             sp *= sp; sp *= sp; sp *= sp; sp *= sp; sp *= sp;
             lucc += uLuci[i].w * sp / (1.0 + d2 * 0.015);
@@ -2347,7 +2573,7 @@ function costruisciLanterne(R) {
           // verso il vuoto un poco del bagliore delle lanterne che salgono dal fondo
           caldo += 0.22 * smoothstep(-1.5, -6.3, p.y);
           // il cielo e la luna da sopra (freddo), le lanterne (caldo): davanti le tavole restano al chiaro di luna
-          vec3 c = alb * (${col3('#34417c')} * 1.15 + ${col3('#ffa458')} * caldo * 1.3);
+          vec3 c = alb * (${col3('#34417c')} * 1.25 + ${col3('#ffa458')} * caldo * 1.25);
           float umido = (0.3 + 0.7 * smoothstep(0.35, 0.7, texture2D(tRumore, p * 0.03 + 0.17).b)) * (0.45 + 0.55 * rk);
           float fres = 0.04 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
           c += ${col3('#ffb066')} * lucc * umido * 0.55 * (0.3 + fres);
@@ -2357,7 +2583,8 @@ function costruisciLanterne(R) {
           c += foschiaGola(r) * fres * umido * 0.3;
           c = mix(c, ${col3('#0c0708')}, fessura * 0.85);
           c = mix(c, ${col3('#120b0a')}, giunto * 0.7);
-          c = mix(c, ${col3('#141012')}, chiodo * 0.55);
+          c = mix(c, ${col3('#141012')}, chiodo * 0.7);
+          c += ${col3('#c8d0ff')} * chiodo * fres * 0.4;
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -2616,6 +2843,26 @@ function costruisciLanterne(R) {
     gruppo.add(m);
     return { P, S, C };
   };
+  {
+    const base = geometriaLanternaTonda(false);
+    const geo = R(new THREE.InstancedBufferGeometry().copy(base));
+    base.dispose();
+    geo.instanceCount = posate.length;
+    const P = new Float32Array(posate.length * 4), Sa = new Float32Array(posate.length * 4), C = new Float32Array(posate.length * 4);
+    posate.forEach(([x, z, inc, giro, rossa, sc], i) => {
+      // in piedi: il fondo (y = -0.82) sulle tavole; sdraiata: la pancia (raggio 0.25) sulle tavole
+      const y = inc < 0.5 ? 0.82 * sc : sc * (0.25 + 0.54 * Math.cos(inc)) - 0.01;
+      P.set([x, y, z, sc], i * 4);
+      Sa.set([inc, giro, 0, 0], i * 4);
+      C.set([rossa, 0, 0, 0], i * 4);
+    });
+    geo.setAttribute('aP', new THREE.InstancedBufferAttribute(P, 4));
+    geo.setAttribute('aS', new THREE.InstancedBufferAttribute(Sa, 4));
+    geo.setAttribute('aC', new THREE.InstancedBufferAttribute(C, 4));
+    const m = new THREE.Mesh(geo, materialePosate(R, luci));
+    m.name = 'lanterne-posate'; m.frustumCulled = false;
+    gruppo.add(m);
+  }
   const dT = mettiFerme(geometriaLanternaTonda(), tonde, false, 'lanterne-appese');
   const dQ = mettiFerme(geometriaLanternaQuadra(), quadre, true, 'lanterne-da-terra');
   {
