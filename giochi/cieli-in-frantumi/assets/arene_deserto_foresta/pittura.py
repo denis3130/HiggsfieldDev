@@ -6,8 +6,9 @@
 #                            la volta lontana coi buchi di luce, i raggi tra i tronchi, la nebbia bassa. Sotto y 1,5 è
 #                            solo foschia: gli shader leggono lì (riga di y 0,8) il colore della nebbia di ogni direzione;
 #   - foresta_ciuffi.webp    l'atlante delle masse di fogliame (2×2 celle: due masse a cumulo, una dal contorno più
-#                            frastagliato, una tenda che pende): R luce morbida, G ombra, B la fascia del bordo (che il
-#                            controluce accende), A sagoma (lobi fusi, frangia di foglie, qualche buco);
+#                            frastagliato, una tenda che pende): R luce morbida, G ombra, B fino a 0,5 la fascia
+#                            morbida dove la massa si assottiglia, da 0,75 le poche foglie della frangia che il
+#                            controluce accende, A sagoma (lobi fusi, contorno a ciuffi di foglie, qualche buco);
 #   - foresta_lettiera.webp  il sottobosco che si ripete (4 m per lato): terra, muschio, foglie cadute, rametti.
 # Usa gli attrezzi di ../arene_voidrise2/dipingi.py (rumore, archi, tronchi, volta) senza cambiarli. Tutto è
 # deterministico (semi fissi); niente processi paralleli (cv2 a un filo solo).
@@ -230,7 +231,7 @@ def massa(seme, S=2048, appeso=False, lobi=7, schiaccia=0.85, piccoli=False):
     """una massa di fogliame vista in controluce: lobi tondi fusi in una sagoma sola (sotto più piatta, sopra a cumulo;
     o una tenda che pende), il contorno frangiato da foglie rivolte in fuori, qualche buco vicino al bordo. Dentro poco
     dettaglio: R una luce morbida da sopra (ogni lobo la sua cupola), G l'ombra (in basso e in fondo alla massa),
-    B la fascia del bordo (quella che il controluce accende)."""
+    B la fascia morbida verso il contorno (fino a 0,5) e le poche foglie della frangia che si accendono (da 0,75)."""
     rng = np.random.default_rng(seme)
     N = S
     yy, xx = np.mgrid[0:N, 0:N].astype(F) + 0.5
@@ -275,11 +276,14 @@ def massa(seme, S=2048, appeso=False, lobi=7, schiaccia=0.85, piccoli=False):
     cont, _ = cv2.findContours(mu, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     frangia = np.zeros((N, N), np.uint8)
     luceF = np.zeros((N, N), F)
+    accF = np.zeros((N, N), F)                            # per foglia: quanto si accende in controluce
     q = lambda P: [np.round(np.asarray(P) * 4).astype(np.int32)]
     passo = max(4, int(N * 0.012))
     for c in cont:
         c = c[:, 0, :]
         for i in range(0, len(c), passo):
+            if rng.random() < 0.22:                       # qua e là niente foglie fuori: il contorno a ciuffi, non a frangia
+                continue
             px, py = float(c[i][0]), float(c[i][1])
             ix, iy = min(N - 1, int(px)), min(N - 1, int(py))
             nx, ny = -gx[iy, ix], -gy[iy, ix]
@@ -293,11 +297,12 @@ def massa(seme, S=2048, appeso=False, lobi=7, schiaccia=0.85, piccoli=False):
             # non la linea liscia di una nuvola
             for f in range(1 if rng.random() < 0.55 else int(rng.integers(2, 4))):
                 af = aa + (f - 0.5) * rng.uniform(0.35, 0.6)
-                ln = N * rng.uniform(0.04, 0.075) * (0.75 if piccoli else 1.0)
+                ln = N * rng.uniform(0.035, 0.085) * (0.75 if piccoli else 1.0)
                 bx, by = px - math.cos(af) * ln * 0.5, py - math.sin(af) * ln * 0.5
                 tutta, _m = foglia(bx, by, af, ln, ln * rng.uniform(0.28, 0.4))
                 cv2.fillPoly(frangia, q(tutta), 1, shift=2)
                 cv2.fillPoly(luceF, q(tutta), rng.uniform(0.3, 0.75), shift=2)
+                cv2.fillPoly(accF, q(tutta), rng.uniform(0, 1), shift=2)
     A = np.maximum(mu, frangia).astype(np.uint8)
     # la distanza dal contorno di fuori, presa prima dei buchi: la fascia del controluce sta solo sul bordo esterno
     d_fuori = cv2.distanceTransform(A, cv2.DIST_L2, 5)
@@ -313,11 +318,11 @@ def massa(seme, S=2048, appeso=False, lobi=7, schiaccia=0.85, piccoli=False):
     ys = np.where(Af.any(1))[0]
     y0, y1 = (ys.min(), ys.max()) if len(ys) else (0, N)
     yn = np.clip((yy - y0) / max(1, y1 - y0), 0, 1)
-    # B: dove la massa si assottiglia e il controluce passa tra le foglie. Una fascia larga e morbida dal contorno di
-    # fuori (non una riga), rotta a ciuffi dal rumore; le foglie della frangia le più accese; attorno ai buchi niente
-    rotta = ss(0.32, 0.68, rumore(N, N, N * 0.035, seme + 11, 3))
-    B = (1 - ss(0, N * 0.085, d_fuori)) ** 1.4 * (0.3 + 0.7 * rotta)
-    B = np.where(frangia > 0, np.maximum(B, 0.5 + 0.5 * rotta), B)
+    # B, due cose in un canale. Fino a 0,5: dove la massa si assottiglia verso il contorno di fuori e il controluce
+    # passa, una fascia larga e morbida (non una riga; presa prima dei buchi, quindi attorno ai buchi niente), uguale
+    # sulle foglie della frangia. Da 0,75 in su: una foglia della frangia su cinque, quelle che si accendono
+    B = 0.5 * (1 - ss(0, N * 0.16, d_fuori))
+    B = np.where((frangia > 0) & (accF > 0.8), 0.75 + 1.25 * (accF - 0.8), B)
     # la luce: una cupola morbida per lobo (in alto a ogni lobo), più chiaro in cima; un filo di rumore largo
     cup = np.zeros((N, N), F)
     for (lx, ly, rx, ry) in lob:

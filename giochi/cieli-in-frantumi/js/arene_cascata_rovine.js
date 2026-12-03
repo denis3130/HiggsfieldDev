@@ -432,6 +432,40 @@ function bordoSpezzato(seme, zB, { da = -40, a = 40, profilo = (x, z) => z } = {
   pts.push([75, profilo(75, zB)]);
   return pts;
 }
+// Bordo rotto (quello che si vede dietro i lottatori): da «da» ad «a» una fila di celle grandi come lastre; ogni cella
+// è una lastra intera (tipo 0), una lastra che manca (1: il bordo rientra, si vede il vuoto) o una che sporge sul vuoto
+// (2). Fuori di lì il bordo spezzato di prima. Restituisce la spezzata (per il pavimento) e le celle [x0, x1, z, tipo]
+// (per le lastre modellate che ci stanno sopra).
+function bordoRotto(seme, zB, { da = -7, a = 7, profilo = (x, z) => z, manca = 0.2, sporge = 0.18, L = [0.55, 1.15], fondo = 0.42 } = {}) {
+  const rnd = casuale(seme);
+  const fuori = bordoSpezzato(seme + 1, zB, { profilo });
+  const celle = [];
+  let x = da, prec = 0;
+  while (x < a - 0.25) {
+    const Lc = Math.min(a - x, L[0] + rnd() * (L[1] - L[0]));
+    const r = rnd();
+    let tipo = r < manca ? 1 : r < manca + sporge ? 2 : 0;
+    if (tipo !== 0 && tipo === prec) tipo = 0;
+    const z = tipo === 1 ? zB + 0.18 + rnd() * (fondo - 0.18) : tipo === 2 ? zB - 0.12 - rnd() * 0.2 : zB + (rnd() - 0.5) * 0.07;
+    celle.push([x, x + Lc, z, tipo]);
+    prec = tipo;
+    x += Lc;
+  }
+  const linea = fuori.filter(([px]) => px < da - 0.05);
+  linea.push([da - 0.02, profilo(da, zB)]);
+  for (const [x0, x1, z, tipo] of celle) {
+    // gli angoli scheggiati: nessun taglio dritto
+    const s = 0.05 + rnd() * 0.07;
+    linea.push([x0 + 0.002, profilo(x0, tipo === 1 ? z - 0.07 : z + 0.05)]);
+    linea.push([x0 + s, profilo(x0 + s, z)]);
+    const xm = x0 + (x1 - x0) * (0.3 + rnd() * 0.4);
+    linea.push([xm, profilo(xm, z + (rnd() - 0.5) * 0.06)]);
+    linea.push([x1 - s, profilo(x1 - s, z + (rnd() - 0.5) * 0.03)]);
+  }
+  linea.push([a + 0.02, profilo(a, zB)]);
+  linea.push(...fuori.filter(([px]) => px > a + 0.05));
+  return { linea, celle };
+}
 // z del bordo alla x data (per mettere le cose sul bordo)
 function zBordo(bordo, x) {
   for (let k = 0; k + 1 < bordo.length; k++) {
@@ -585,14 +619,16 @@ function creaPavimento(R, def) {
   const m = new THREE.Mesh(geo, mat);
   m.name = 'pavimento';
   m.renderOrder = -100;
-  quandoPronte(m, [striscia, mondo, fughe, dett]);
+  quandoPronte(m, [striscia, mondo, fughe, dett, ...(def.texture ?? [])]);
   return m;
 }
 
 // ---------------------------------------------------------------------------------------------
 // Foglie (o petali) che volano: una InstancedMesh, tutto il moto nello shader
 // ---------------------------------------------------------------------------------------------
-function creaVolanti(R, { mappa, uvRett, n, min, dim, vento, caduta, misura, seme = 7, tinte = null, tempo, nome = 'foglie' }) {
+// terra: le foglie stanno sulle lastre e il vento le trascina (a raffiche: scivolano, girano su sé stesse, ogni tanto
+// un saltello); viste di taglio sono schiacciate, quando saltano si raddrizzano.
+function creaVolanti(R, { mappa, uvRett, n, min, dim, vento, caduta, misura, seme = 7, tinte = null, tempo, nome = 'foglie', terra = false }) {
   const geo = R(new THREE.PlaneGeometry(1, 1));
   const [u0, v0, u1, v1] = uvRett;
   const uv = geo.attributes.uv;
@@ -619,6 +655,7 @@ function creaVolanti(R, { mappa, uvRett, n, min, dim, vento, caduta, misura, sem
       uMin: { value: new THREE.Vector3(...min) }, uDim: { value: new THREE.Vector3(...dim) },
       uMoto: { value: new THREE.Vector3(vento, caduta, misura) },
     },
+    defines: terra ? { TERRA: 1 } : {},
     vertexShader: /* glsl */`
       uniform float uTempo;
       uniform vec3 uMin, uDim, uMoto;
@@ -633,6 +670,18 @@ function creaVolanti(R, { mappa, uvRett, n, min, dim, vento, caduta, misura, sem
         float t = uTempo, f = aSeme.w * 6.2832;
         vec3 c = uMin + aSeme.xyz * uDim;
         float vx = qv(uMoto.x * (0.65 + 0.7 * aSeme.w), uDim.x);
+        #ifdef TERRA
+        // a raffiche: la velocità va da un quinto a quasi il doppio, mai all'indietro
+        float wr = qw(0.33 + 0.25 * aSeme.y);
+        float x = mod(c.x - uMin.x + t * vx + sin(t * wr + f) * 0.8 * vx / wr, uDim.x);
+        float salto = pow(max(0.0, sin(t * qw(0.55 + 0.6 * aSeme.z) + f * 3.0)), 8.0);
+        float spinta = 0.6 + 0.8 * cos(t * wr + f);
+        vec3 p = vec3(uMin.x + x, uMin.y + uMoto.z * 0.2 + salto * 0.2 * (0.5 + aSeme.x), c.z + sin(t * ${fw(0.4)} + f) * 0.15);
+        vAlfa = smoothstep(0.0, 0.06, x / uDim.x) * (1.0 - smoothstep(0.94, 1.0, x / uDim.x));
+        float a = x * (0.9 + 1.4 * aSeme.z) / uMoto.z * 0.12 + f;
+        vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * (position.xy * uMoto.z);
+        q.y *= mix(0.3, 1.0, salto) * (0.8 + 0.2 * spinta);
+        #else
         float vy = qv(uMoto.y * (0.6 + 0.8 * aSeme.y), uDim.y);
         float x = mod(c.x - uMin.x + t * vx, uDim.x);
         float y = mod(c.y - uMin.y - t * vy + sin(t * ${fw(0.7)} + f) * 0.8, uDim.y);
@@ -646,6 +695,7 @@ function creaVolanti(R, { mappa, uvRett, n, min, dim, vento, caduta, misura, sem
         vec2 q = position.xy * uMoto.z;
         q.x *= max(0.12, abs(giro));
         q = mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
+        #endif
         vAlfa *= smoothstep(1.4, 3.0, distance(p, cameraPosition));    // niente foglie davanti all'obiettivo
         vec4 mv = viewMatrix * vec4(p, 1.0);
         mv.xy += q;                 // sempre di faccia alla camera
@@ -1032,20 +1082,27 @@ function materialePietra(R, o) {
         vec3 v = normalize(cameraPosition - vW);
         float dist = length(cameraPosition - vW);
         float seme = fract(vD.w);
-        bool lastra = vD.w > 1.99;            // aDati.w: 0..1 roccia, 1..2 pietra squadrata, 2..3 col colore delle lastre
+        // aDati.w: 0..1 roccia, 1..2 pietra squadrata, 2..3 col colore delle lastre, 3..4 roccia grande (piani larghi
+        // come le rupi dipinte vicine, non un mosaico di schegge)
+        float tipo = floor(vD.w + 0.001);
+        bool lastra = tipo > 1.5 && tipo < 2.5;
+        bool grande = tipo > 2.5;
         // le schegge sul piano più di fronte alla normale; ogni scheggia piega la normale a modo suo
         // (sui fianchi le schegge sono schiacciate: strati orizzontali, come le rupi dipinte)
         vec3 an = abs(n);
         vec2 pc = an.y > max(an.x, an.z) ? vW.xz : (an.x > an.z ? vW.zy : vW.xy) * vec2(1.0, 1.8);
-        vec3 sc = schegge(pc / uCella + seme * 17.0);
+        vec3 sc = schegge(pc / (uCella * (grande ? 3.2 : 1.0)) + seme * 17.0);
         vec2 hc = h22(sc.xy + 3.1);
         float hk = h22(sc.xy + 7.7).x;
-        float forza = lastra ? 0.35 : (vD.w > 0.99 ? 0.75 : 1.0);
+        float forza = lastra ? 0.35 : (grande ? 0.7 : (tipo > 0.5 ? 0.75 : 1.0));
         vec3 ns = normalize(n + (vec3(hc, hk) - 0.5) * 0.5 * forza);
         // pennellate: macchie larghe, grana più fine
         float m1 = fbmT(vW.xz * 0.6 + vW.y * vec2(0.45, -0.3) + seme * 3.0);
         float m2 = fbmT2(vW.xy * 1.9 + vW.z * 1.1);
-        float ndl = dot(ns, uSole);
+        // le rocce grandi in controluce, come le rupi dipinte: il sole da sinistra e un poco da dietro, le facce verso la
+        // camera in ombra blu, i piani a sinistra e in cima nella luce calda
+        vec3 sole = grande ? normalize(vec3(uSole.x, uSole.y * 0.9, -0.42)) : uSole;
+        float ndl = dot(ns, sole);
         float l = smoothstep(-0.2, 0.6, ndl + (m1 - 0.5) * 0.24);
         vec3 c;
         #ifdef MONDO
@@ -1077,16 +1134,16 @@ function materialePietra(R, o) {
         // bagnato: più scuro, il cielo riflesso sui fianchi e qualche luccichio del sole che cambia piano
         if (vD.z > 0.01) {
           float b = vD.z * smoothstep(0.3, 0.62, fbmT2(vW.xz * 0.9 + vW.y * vec2(0.3, 0.8)) + vD.z * 0.2);
-          c *= 1.0 - 0.28 * b;
+          c *= 1.0 - (lastra ? 0.4 : 0.28) * b;
           float fr = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.5);
-          c += uRiflesso * fr * b * 0.35 * (1.0 - smoothstep(0.6, 0.95, n.y));
+          c += uRiflesso * fr * b * 0.35 * (1.0 - smoothstep(0.6, 0.95, n.y) * (lastra ? 0.45 : 1.0));
           vec3 r = reflect(-v, n);
           float sc = rumT(vW.xy * 9.0 + vW.z * 4.0 + vec2(uTempo * ${fv(0.05, 8)}, 0.0));
-          c += vec3(1.0, 0.95, 0.85) * pow(max(dot(r, uSole), 0.0), 24.0) * b * (0.5 + 1.5 * smoothstep(0.62, 0.8, sc));
+          c += vec3(1.0, 0.95, 0.85) * pow(max(dot(r, sole), 0.0), 24.0) * b * (0.5 + 1.5 * smoothstep(0.62, 0.8, sc));
         }
         float fr = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
         float fianco = 1.0 - smoothstep(0.35, 0.75, abs(n.y));
-        c += uBordo * fr * fianco * smoothstep(-0.2, 0.5, dot(n, uSole));
+        c += uBordo * fr * fianco * smoothstep(-0.2, 0.5, dot(n, sole)) * (grande ? 1.6 : 1.0);
         c *= mix(0.72, 1.0, smoothstep(0.02, 0.32, dot(n, v)));
         c = mix(c, uFoschia, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * uFoschiaDa.z);
         gl_FragColor = vec4(c, 1.0);
@@ -1230,18 +1287,24 @@ function creaParticelle(R, o) {
 }
 
 // Veli di nebbia: banchi verticali (o inclinati) con la cima mossa dal rumore che scorre; i lati e il fondo sfumano.
-// strati: { x, y, z, w, h, colore, alfa, vel (m/s), scala, seme, ry, cima (0..1), basso (sfumatura in fondo) }.
+// strati: { x, y, z, w, h, colore, alfa, vel (m/s), scala, seme, ry, cima (0..1), basso (sfumatura in fondo),
+//           sale (m/s: la nebbia sale, gli sbuffi vanno su e svaniscono verso la cima), ombra (colore del sotto degli
+//           sbuffi: la nebbia che sale ha volume, chiara in cima e azzurro-grigia sotto, come quella dipinta) }.
 function creaVeli(R, strati, tempo, nome = 'veli', ordine = 1) {
-  const pos = [], uv = [], dati = [], dati2 = [], col = [], idx = [];
+  const pos = [], uv = [], dati = [], dati2 = [], col = [], omb = [], idx = [];
   for (const s of [...strati].sort((a, b) => a.z - b.z)) {
     const b = pos.length / 3, ry = s.ry ?? 0, cx = Math.cos(ry), sx = Math.sin(ry);
+    // la salita in celle del rumore (2,4 celle per altezza del velo), con un numero intero di giri della texture (8
+    // celle) in un periodo
+    const sale = s.sale ? Math.max(1, Math.round(((s.sale * 2.4) / s.h) * PERIODO / 8)) * 8 / PERIODO : 0;
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
       const lx = (u - 0.5) * s.w;
       pos.push(s.x + lx * cx, s.y + v * s.h, s.z - lx * sx);
       uv.push(u, v);
       dati.push(s.alfa, s.vel ?? 0.2, s.scala ?? 0.05, s.seme ?? 0);
-      dati2.push(s.basso ?? 0.2, s.cima ?? 0.6, s.w, 0);
+      dati2.push(s.basso ?? 0.2, s.cima ?? 0.6, s.w, sale);
       col.push(...lin(s.colore));
+      omb.push(...lin(s.ombra ?? s.colore));
     }
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
   }
@@ -1251,34 +1314,45 @@ function creaVeli(R, strati, tempo, nome = 'veli', ordine = 1) {
   geo.setAttribute('aDati', new THREE.Float32BufferAttribute(dati, 4));
   geo.setAttribute('aDati2', new THREE.Float32BufferAttribute(dati2, 4));
   geo.setAttribute('aColore', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('aOmbra', new THREE.Float32BufferAttribute(omb, 3));
   geo.setIndex(idx);
   const mat = R(new THREE.ShaderMaterial({
     uniforms: { uTempo: tempo, tRumore: { value: texturaRumore() } },
     vertexShader: /* glsl */`
-      attribute vec4 aDati, aDati2; attribute vec3 aColore;
-      varying vec2 vUv; varying vec4 vDati, vDati2; varying vec3 vColore;
+      attribute vec4 aDati, aDati2; attribute vec3 aColore, aOmbra;
+      varying vec2 vUv; varying vec4 vDati, vDati2; varying vec3 vColore, vOmbra;
       void main() {
-        vUv = uv; vDati = aDati; vDati2 = aDati2; vColore = aColore;
+        vUv = uv; vDati = aDati; vDati2 = aDati2; vColore = aColore; vOmbra = aOmbra;
         gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */`
       uniform float uTempo;
-      varying vec2 vUv; varying vec4 vDati, vDati2; varying vec3 vColore;
+      varying vec2 vUv; varying vec4 vDati, vDati2; varying vec3 vColore, vOmbra;
       ${GLSL_FBM_T}
       ${GLSL_TEMPO}
       void main() {
         float t = uTempo;
+        vec3 cc = vColore;
         // in un periodo il rumore scorre di un numero intero di celle (la texture si ripete ogni 8)
         float x = vUv.x * vDati2.z * vDati.z + vDati.w * 7.3;
         float v1 = qv(vDati.y * vDati.z * 0.55, 8.0), v2 = qv(vDati.y * vDati.z * 1.6, 8.0);
         float cima = vDati2.y + 0.22 * (fbmT(vec2(x * 0.55 + t * v1, vDati.w * 3.1 + t * ${fv(0.02, 8)})) - 0.5) * 2.0;
         float a = 1.0 - smoothstep(cima - 0.3, cima + 0.04, vUv.y);
+        if (vDati2.w > 0.0) {
+          // nebbia che sale: sbuffi che vanno su (due strati a velocità diverse) e si sfilacciano verso la cima
+          float s1 = fbmT(vec2(x * 0.9 + vDati.w, vUv.y * 2.4 - t * vDati2.w));
+          float s2 = fbmT2(vec2(x * 2.1 - t * v1 + 3.7, vUv.y * 4.8 - t * vDati2.w * 2.0));
+          float sb = smoothstep(0.3, 0.75, s1 * 0.7 + s2 * 0.45 - vUv.y * 0.25);
+          cima += 0.12 * (s1 - 0.5);
+          a = (1.0 - smoothstep(cima - 0.38, cima + 0.06, vUv.y)) * (0.25 + 0.75 * sb);
+          cc = mix(vOmbra, vColore, smoothstep(0.3, 0.85, s1 * 0.6 + s2 * 0.3 + vUv.y * 0.45));
+        } else
         a *= 0.45 + 0.55 * fbmT2(vec2(x * 1.6 + t * v2, vUv.y * 2.4 - t * ${fv(0.03, 8)} + vDati.w));
         a *= smoothstep(0.0, 0.18, vUv.x) * (1.0 - smoothstep(0.82, 1.0, vUv.x));
         a *= smoothstep(0.0, vDati2.x + 0.001, vUv.y);
         a *= vDati.x * (0.8 + 0.2 * sin(t * ${fw(0.21)} + vDati.w * 5.0));
         if (a < 0.004) discard;
-        gl_FragColor = vec4(vColore, a);
+        gl_FragColor = vec4(cc, a);
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false,
@@ -1674,13 +1748,13 @@ function geoRoccia(seme, { dettaglio = 2, pareti = 8, cime = 3 } = {}) {
 }
 // Roccia nel mondo, scalata e girata; più scura in basso (contatto col suolo: dal fondo della roccia, oppure, per i
 // sassi incastrati in un'altra roccia, dal pavimento). Restituisce geometria e matrice.
-function masso(ins, seme, x, y, z, sx, sy, sz, { ry = 0, rx = 0, rz = 0, colore, muschio = 0.5, bagnato = 0, dettaglio = 2, pareti = 8, cime = 3, suolo = false }) {
+function masso(ins, seme, x, y, z, sx, sy, sz, { ry = 0, rx = 0, rz = 0, colore, muschio = 0.5, bagnato = 0, dettaglio = 2, pareti = 8, cime = 3, suolo = false, grande = false }) {
   const g = geoRoccia(seme, { dettaglio, pareti, cime });
   const m = matrice(x, y, z, rx, ry, rz, sx, sy, sz);
   const f = seme * 1.7;
   ins.aggiungi(g, m,
     (w, n, l) => per(colore, 0.9 + 0.1 * Math.sin(l.x * 2.3 + f) * Math.sin(l.z * 1.9 + l.y * 1.3 + f) + 0.06 * Math.sin(l.y * 5.1 + f)),
-    (w, n, l) => [suolo ? 0.28 * (1 - liscio01(-0.05, 0.16, w.y)) : 0.3 * (1 - liscio01(-0.45, 0.05, l.y)), muschio, bagnato, (seme % 97) / 97]);
+    (w, n, l) => [suolo ? 0.28 * (1 - liscio01(-0.05, 0.16, w.y)) : 0.3 * (1 - liscio01(-0.45, 0.05, l.y)), muschio, bagnato, (grande ? 3 : 0) + (seme % 97) / 97]);
   return { g, m };
 }
 // Punti di una geometria (portata nel mondo da m) con la normale rivolta in su: dove crescono erba e felci.
@@ -1753,6 +1827,116 @@ function cornice(pietra, verde, rnd, bordo, tratti, { colore = [1, 1, 1], prof =
       if (rnd() < ce) ciuffo(verde, rnd, xc + (rnd() - 0.5) * Lb * 0.8, 0, zb + d + 0.02 + rnd() * 0.04, { n: 5 + Math.floor(rnd() * 4), alto: 0.1 + rnd() * 0.1 + h * 0.5, ...erba, dir: PI / 2, fiore, fiori });
       x += Lb;
     }
+  }
+}
+
+// Il bordo rotto modellato, sulle celle di bordoRotto: ogni lastra intera o sporgente è una lastra spessa e scheggiata
+// col colore delle lastre dipinte, appena sollevata e storta (qualcuna spaccata in due, qualcuna sollevata da una parte,
+// quelle che sporgono pendono verso il vuoto); dove manca, in fondo al buco restano lo strato di sotto e i cocci, e ci
+// cresce qualcosa; nelle fessure tra le lastre erba e felci, cuscini di muschio, sassi e qualche scheggia rimasta in
+// piedi. Tutto basso: la sagoma del bordo diventa irregolare senza coprire il dipinto.
+function lastreBordo(pietra, verde, rnd, celle, { zB = -0.6, bagnato = 0, muschio = 0.5, tinta = [1, 1, 1], erba, coloriFelce, fiore = null, fiori = 0,
+  felci = 0.3, ciuffi = 0.6, cuscini = 0.35, sassi = 1.5, massi = 0.15, storte = 0.3, schegge = 0.15, seme = 900 } = {}) {
+  let s = seme;
+  const tono = () => per(tinta, 0.8 + rnd() * 0.18);
+  // sasso o masso (r: raggio), un poco interrato; mu: muschio
+  const sasso = (x, z, r, { mu = muschio, y = 0, piatto = 0.6 } = {}) => {
+    const g = masso(pietra, s++, x, y - r * 0.12, z, r * (1 + rnd() * 0.4), r * (piatto + rnd() * 0.25), r * (0.85 + rnd() * 0.35),
+      { ry: rnd() * 2 * PI, colore: tono(), muschio: mu, bagnato, dettaglio: r > 0.12 ? 2 : 1, pareti: 7, cime: 2, suolo: true });
+    return g;
+  };
+  const erbetta = (x, y, z, alto) => ciuffo(verde, rnd, x, y, z, { n: 8 + Math.floor(rnd() * 8), alto, apertura: 0.7, ...erba, fiore, fiori });
+  const felcetta = (x, y, z, lung, dir = null) => felce(verde, rnd, x, y, z, { fronde: 5 + Math.floor(rnd() * 3), lung, scuro: coloriFelce[0], chiaro: coloriFelce[1], dir });
+  for (let i = 0; i < celle.length; i++) {
+    const [x0, x1, z, tipo] = celle[i];
+    const L = x1 - x0;
+    if (tipo === 1) {
+      // il buco: lo strato di sotto (scuro e bagnato) un palmo più giù, i cocci, un ciuffo che ci cresce
+      const d = z - zB + 0.2, sm = 0.3 + rnd() * 0.5;
+      const gb = geoBlocco(L - 0.03, 0.3, d, s++, { smusso: 0.04, schegge: 3, ruvido: 0.02 });
+      pietra.aggiungi(gb, matrice((x0 + x1) / 2, -0.27, z + 0.15 - d / 2, (rnd() - 0.5) * 0.06, 0, (rnd() - 0.5) * 0.06),
+        per(tono(), 0.7), [0.35, muschio * 1.4, bagnato, sm]);
+      gb.dispose();
+      const n = 2 + Math.floor(rnd() * 3);
+      for (let k = 0; k < n; k++) sasso(x0 + L * (0.12 + 0.76 * rnd()), z - 0.06 - rnd() * Math.max(0.05, z - zB - 0.1), 0.06 + rnd() * 0.1, { y: -0.12, mu: muschio * 1.3 });
+      if (rnd() < 0.75) {
+        if (rnd() < 0.5) felcetta(x0 + L * (0.25 + 0.5 * rnd()), -0.12, z - 0.12, 0.32 + rnd() * 0.22);
+        else erbetta(x0 + L * (0.25 + 0.5 * rnd()), -0.12, z - 0.1, 0.25 + rnd() * 0.15);
+      }
+      continue;
+    }
+    // la lastra, o i due pezzi di una lastra spaccata
+    const parti = L > 0.8 && rnd() < 0.35 ? (() => { const xm = x0 + L * (0.38 + rnd() * 0.24); return [[x0, xm], [xm, x1]]; })() : [[x0, x1]];
+    for (const [a, b] of parti) {
+      const w = b - a - 0.035 - rnd() * 0.04;
+      const over = tipo === 2 ? 0.03 : 0.03 + rnd() * 0.06;          // il retro un poco oltre il bordo del pavimento
+      const d = 0.5 + rnd() * 0.32, sp = 0.13 + rnd() * 0.09;
+      const g = geoLastra(w, d, sp, s++);
+      const storta = rnd() < storte;
+      // a filo del pavimento (sono le sue ultime lastre); qualcuna sollevata da una parte (le radici, il gelo) o, se
+      // sporge, piegata verso il vuoto
+      const rx = tipo === 2 ? -(0.06 + rnd() * 0.1) : storta ? (rnd() - 0.65) * 0.26 : (rnd() - 0.5) * 0.04;
+      const rz = storta ? (rnd() < 0.5 ? -1 : 1) * (0.08 + rnd() * 0.16) : (rnd() - 0.5) * 0.04;
+      const y = -sp + 0.008 + (storta ? 0.015 + rnd() * 0.04 + Math.abs(rz) * w * 0.3 : rnd() * 0.012);
+      const m = matrice((a + b) / 2, y, z - over + d / 2, rx, (rnd() - 0.5) * 0.08, rz);
+      const mu = muschio * (0.5 + rnd()), sm = 2 + rnd() * 0.9, bg = bagnato * (0.6 + 0.4 * rnd());
+      pietra.aggiungi(g, m, tono(), (wp) => [0.3 * (1 - liscio01(-0.16, 0.02, wp.y)), mu, bg, sm]);
+      g.dispose();
+    }
+    // sulla fessura con la lastra dopo: un cespo d'erba, felci, muschio, sassi, una scheggia in piedi
+    const xj = x1 + (rnd() - 0.5) * 0.06;
+    if (rnd() < ciuffi) {
+      const nc = 1 + Math.floor(rnd() * 3);
+      for (let k = 0; k < nc; k++) erbetta(xj + (rnd() - 0.5) * 0.22, 0.0, z + 0.04 + rnd() * 0.22, (0.2 + rnd() * 0.24) * (k ? 0.75 : 1));
+    }
+    if (rnd() < felci) felcetta(xj, 0.0, z + 0.05 + rnd() * 0.12, 0.36 + rnd() * 0.3);
+    // e nella fessura col vuoto, dietro la lastra
+    if (rnd() < ciuffi * 0.6) erbetta(x0 + L * (0.2 + 0.6 * rnd()), -0.02, z - 0.02, 0.2 + rnd() * 0.2);
+    if (rnd() < cuscini) sasso(xj + (rnd() - 0.5) * 0.2, z + 0.12 + rnd() * 0.3, 0.07 + rnd() * 0.07, { mu: 1.4, piatto: 0.35, y: 0.02 });
+    if (rnd() < massi) {
+      // un gruppo di massi bagnati col muschio sul bordo (rompe la linea): uno grande, due o tre piccoli, l'erba e una
+      // felce tra l'uno e l'altro
+      const r = 0.18 + rnd() * 0.17, xm = x0 + L * (0.25 + 0.5 * rnd()), zm = z + 0.02 + rnd() * 0.08;
+      const mm = sasso(xm, zm, r, { mu: muschio * 1.3, piatto: 0.8 });
+      for (let k = 0; k < 2 + Math.floor(rnd() * 2); k++) {
+        const a = rnd() * 2 * PI;
+        sasso(xm + Math.cos(a) * r * 1.15, zm + Math.abs(Math.sin(a)) * r * 0.9, r * (0.3 + rnd() * 0.3), { mu: muschio * 1.2, piatto: 0.7 });
+      }
+      for (const [px, py, pz] of puntiSopra(mm.g, mm.m, 1 + Math.floor(rnd() * 2), rnd, 0.75)) erbetta(px, py - 0.02, pz, 0.14 + rnd() * 0.14);
+      if (rnd() < 0.6) felcetta(xm + (rnd() < 0.5 ? -1 : 1) * r * 1.2, 0.0, zm + r * 0.5, 0.34 + rnd() * 0.26);
+      else erbetta(xm + (rnd() < 0.5 ? -1 : 1) * r * 1.2, 0.0, zm + r * 0.4, 0.26 + rnd() * 0.2);
+    }
+    if (rnd() < schegge) {
+      // un pezzo di lastra rimasto in piedi, inclinato
+      const w = 0.2 + rnd() * 0.18, sp = 0.07 + rnd() * 0.04;
+      const g = geoLastra(w, 0.18 + rnd() * 0.12, sp, s++);
+      pietra.aggiungi(g, matrice(xj + 0.1, -0.02, z + 0.12, -(0.55 + rnd() * 0.5), rnd() * PI, (rnd() - 0.5) * 0.5), tono(), [0.12, muschio, bagnato, 2 + rnd() * 0.9]);
+      g.dispose();
+    }
+    const nS = Math.floor(sassi * (0.4 + rnd()));
+    for (let k = 0; k < nS; k++) sasso(x0 + rnd() * L, z + 0.5 + rnd() * 0.45, 0.025 + rnd() * 0.04, { y: 0.0 });
+  }
+}
+// Erba che pende da un bordo: lame che escono di poco (verso dir, nel piano xz) e ricadono, chiare in punta.
+function erbaPendente(ins, rnd, x, y, z, { n = 8, lungo = 0.5, largo = 0.026, dir = PI / 2, sparso = 0.25, base, punta }) {
+  for (let k = 0; k < n; k++) {
+    const a = dir + (rnd() - 0.5) * 1.3;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const L = lungo * (0.45 + 0.75 * rnd());
+    const bx = x + (rnd() - 0.5) * sparso, bz = z + (rnd() - 0.5) * sparso * 0.4;
+    const fase = rnd(), w = largo * (0.7 + 0.6 * rnd());
+    const seg = 5, ids = [];
+    for (let j = 0; j <= seg; j++) {
+      const t = j / seg;
+      const out = L * 0.32 * (1 - (1 - t) ** 2), dy = L * (0.14 * t - 1.05 * t * t);
+      const px = bx + ca * out, py = y + dy, pz = bz + sa * out;
+      const ww = w * 0.5 * (1 - t) ** 0.8 + 0.002;
+      const sx = -sa, sz = ca;
+      const c = misto(base, punta, t ** 0.9);
+      const d = [0.15 + 0.85 * t ** 1.2, fase, L, 0];
+      ids.push(ins.vertice(px - sx * ww, py, pz - sz * ww, ca * 0.6, 0.6, sa * 0.6, c, d), ins.vertice(px + sx * ww, py, pz + sz * ww, ca * 0.6, 0.6, sa * 0.6, c, d));
+    }
+    for (let j = 0; j < seg; j++) { const a0 = ids[2 * j], a1 = ids[2 * j + 1], b0 = ids[2 * j + 2], b1 = ids[2 * j + 3]; ins.tri(a0, a1, b0); ins.tri(a1, b1, b0); }
   }
 }
 
@@ -1954,7 +2138,8 @@ function glslAcqua({ passo = 28, altezza = 1120, vel = 1.55, fili = 0.16, schium
 
 // Arcobaleno leggero negli spruzzi alla base della cascata: un arco (centro e raggio in pixel del dipinto) che si vede
 // solo dove il dipinto ha la nebbia o la schiuma (maschere b e g), a chiazze che scorrono piano.
-function glslArcobaleno({ centro = [1000, 1110], raggio = 520, largo = 26, forza = 0.32 } = {}) {
+// (acqua: quanto si vede anche sull'acqua che cade, cioè negli spruzzi davanti alla cascata)
+function glslArcobaleno({ centro = [1000, 1110], raggio = 520, largo = 26, forza = 0.32, acqua = 0 } = {}) {
   return /* glsl */`
       {
         float xa = (length(p - vec2(${centro[0].toFixed(1)}, ${centro[1].toFixed(1)})) - ${raggio.toFixed(1)}) / ${largo.toFixed(1)};
@@ -1962,7 +2147,7 @@ function glslArcobaleno({ centro = [1000, 1110], raggio = 520, largo = 26, forza
         if (ab > 0.0) {
           float h = clamp(0.5 - 0.5 * xa, 0.0, 1.0) * 0.78;                   // fuori rosso, dentro viola
           vec3 sp = clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
-          float vela = clamp(m.b * 1.7 + m.g * 0.9, 0.0, 1.0);
+          float vela = clamp(m.b * 1.7 + m.g * 0.9 + m.r * ${acqua.toFixed(3)}, 0.0, 1.0);
           float chiazze = smoothstep(0.2, 0.75, rumoreP(vec2(p.x * 0.0065 + t * ${fv(0.02)}, 1.3), vec2(${nv(0.02)}, 4096.0)));
           float a = ab * vela * (0.4 + 0.6 * chiazze) * (0.75 + 0.25 * sin(t * ${fw(0.17)})) * ${forza.toFixed(3)};
           c.rgb = mix(c.rgb, min(c.rgb * (0.45 + 0.9 * sp), vec3(1.0)), a);
@@ -2162,21 +2347,48 @@ const SPESSORE_CASCATA = /* glsl */`
     vec2 pa = g - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
     return mix(0.12, 1.0, smoothstep(14.0, 22.0, length(pa - ba * h)));
   }`;
-// Gli spruzzi bagnano le ultime lastre verso la cascata: più scure, pozze che riflettono la nebbia chiara e qualche
-// luccichio che scorre piano.
+// Gli spruzzi bagnano le lastre verso la cascata: più scure e lucide, con le pozze. Lastre bagnate e pozze riflettono il
+// dipinto: il raggio della camera rimbalza sul pavimento e va a prendere le rupi, la cascata e il cielo dove arriva
+// (sfocati, mossi da increspature lente); qualche luccichio del sole che scorre piano. Le pozze stanno soprattutto sulle
+// ultime lastre e verso i lati, poche sulla riga dei lottatori (loro non si specchiano). rupi e cielo: i rettangoli
+// delle due texture nel dipinto.
+function dichBagnato(alza, base, rupi, cielo, nuvole) {
+  const uv = (r) => `vec2(qx / ${(r[2] - r[0]).toFixed(1)} - ${(r[0] / (r[2] - r[0])).toFixed(4)}, 1.0 - (qy - ${r[1].toFixed(1)}) / ${(r[3] - r[1]).toFixed(1)})`;
+  return /* glsl */`
+  uniform sampler2D uRiflR, uRiflC, uRiflN;
+  uniform mat4 uVP0;
+  ${glslAlzata(alza, base)}
+  vec3 riflesso(vec3 vv, vec2 onda, float lod) {
+    vec3 rd = normalize(vec3(-vv.x + onda.x, vv.y, -vv.z + onda.y));
+    vec4 cq = uVP0 * vec4(vW + rd * 120.0, 1.0);
+    vec2 nq = cq.xy / cq.w;
+    float qx = (nq.x * 0.5 + 0.5) * ${RIF.W.toFixed(1)};
+    float qy = rigaDipinto((0.5 - nq.y * 0.5) * ${RIF.H.toFixed(1)});
+    vec4 r = texture2D(uRiflR, ${uv(rupi)}, lod);
+    vec4 nv = texture2D(uRiflN, ${uv(nuvole)}, lod);
+    vec3 c = mix(texture2D(uRiflC, ${uv(cielo)}).rgb, nv.rgb, nv.a);
+    return mix(c, r.rgb, r.a);
+  }`;
+}
 const BAGNATO_CASCATA = /* glsl */`
   if (vTipo < 0.5) {
-    float bz = (1.0 - smoothstep(0.15, 2.4, vBordo + (fbmT(vW.xz * 0.37 + 2.1) - 0.5) * 1.2)) * (1.0 - smoothstep(5.0, 14.0, abs(vW.x - 1.5)));
-    if (bz > 0.003) {
-      float n = fbmT(vW.xz * vec2(0.5, 1.0) + 7.3) * 0.7 + fbmT2(vW.xz * 2.1) * 0.3;
-      float bag = bz * smoothstep(0.35, 0.6, n + bz * 0.25);
-      float pozza = bz * smoothstep(0.58, 0.7, n + bz * 0.1);
-      vec3 vv = normalize(cameraPosition - vW);
-      float fr = 0.03 + 0.97 * pow(1.0 - clamp(vv.y, 0.0, 1.0), 5.0);
-      col *= 1.0 - 0.26 * bag;
-      col = mix(col, vec3(0.56, 0.8, 0.92), pozza * clamp(fr * 1.6, 0.12, 0.7));
+    vec3 vv = normalize(cameraPosition - vW);
+    float fr = 0.03 + 0.97 * pow(1.0 - clamp(vv.y, 0.0, 1.0), 5.0);
+    // la fascia bagnata dal bordo verso la camera; più avanti qualche pozza verso i lati
+    float bz = (1.0 - smoothstep(0.15, 2.6, vBordo + (fbmT(vW.xz * 0.37 + 2.1) - 0.5) * 1.2)) * (1.0 - smoothstep(6.0, 15.0, abs(vW.x - 1.0)));
+    float lati = smoothstep(2.2, 5.0, abs(vW.x)) * (1.0 - smoothstep(2.4, 4.0, vW.z));
+    float n = fbmT(vW.xz * vec2(0.5, 1.0) + 7.3) * 0.7 + fbmT2(vW.xz * 2.1) * 0.3;
+    float bag = max(bz * smoothstep(0.32, 0.58, n + bz * 0.25), lati * 0.6 * smoothstep(0.5, 0.64, n));
+    float pozza = max(bz * smoothstep(0.55, 0.64, n + bz * 0.12), lati * smoothstep(0.67, 0.74, n));
+    pozza *= 0.35 + 0.65 * smoothstep(0.1, 0.45, abs(vW.z));
+    if (bag + pozza > 0.003) {
+      vec2 onda = (vec2(rumT(vW.xz * 3.1 + vec2(uTempo * ${fv(0.05, 8)}, 0.0)), rumT(vW.xz * 3.7 + vec2(5.0, uTempo * ${fv(0.04, 8)}))) - 0.5) * 0.03;
+      vec3 rif = riflesso(vv, onda, 1.6) * 0.9;
+      col *= 1.0 - 0.3 * max(bag, smoothstep(0.0, 0.4, pozza));
+      col = mix(col, rif, bag * fr * 0.5);
+      col = mix(col, rif, smoothstep(0.3, 0.75, pozza) * clamp(0.12 + fr * 0.95, 0.0, 0.75));
       float sc = rumT(vW.xz * 7.0 + vec2(uTempo * ${fv(0.06, 8)}, 0.0));
-      col += vec3(1.0, 0.96, 0.85) * smoothstep(0.8, 0.9, sc) * bag * 0.3 * (0.3 + fr);
+      col += vec3(1.0, 0.96, 0.85) * smoothstep(0.8, 0.9, sc) * max(bag, pozza) * 0.3 * (0.3 + fr);
     }
   }`;
 
@@ -2193,6 +2405,17 @@ const ROCCE_CASCATA = [
   [14.7, -2.8, -4.4, 1.9, 2.6, 1.6, 1.7, 0.9, 0.55],
   [21.8, -1.2, -7.4, 3.4, 4.4, 3.0, 0.3, 0.6, 0.8],
   [18.8, -0.25, 3.4, 1.2, 0.8, 1.1, 1.9, 0.1, 0.7],
+];
+// Rocce della cornice: ai due lati della camera di gioco, oltre il bordo (salgono dalla gola, la nebbia ne copre i
+// piedi), basse e bagnate, col muschio, le felci e l'erba che pende; a sinistra, dal lato del sole, più calde, a
+// destra più fredde. x, y, z, sx, sy, sz, ry.
+const CORNICE_CASCATA = [
+  [-8.6, -1.05, -4.5, 1.7, 2.4, 1.6, 0.5],
+  [-7.0, -0.55, -2.4, 0.95, 1.5, 0.9, 1.9],
+  [-10.2, -0.75, -2.9, 0.95, 1.5, 0.9, 2.8],
+  [8.9, -1.1, -4.8, 1.8, 2.5, 1.7, 2.3],
+  [7.15, -0.6, -2.5, 1.0, 1.55, 0.95, 0.7],
+  [10.4, -0.8, -3.0, 0.9, 1.45, 0.85, 1.4],
 ];
 
 function costruisciCascata(R) {
@@ -2214,18 +2437,20 @@ function costruisciCascata(R) {
   //    scorre, schiuma, spruzzi, nebbia dipinta che respira, un arcobaleno leggero negli spruzzi), i raggi del sole
   //    da sinistra e un velo di nebbia più vicino che respira alla base.
   const alza = D.pavimento.yBordo - rigaPavimento(D.bordo);          // ~41 px: di tanto sale il bordo dipinto
-  gruppo.add(creaFondale(R, {
+  // (l'arcobaleno sta su, negli spruzzi davanti alla cascata e nella nebbia della base, non all'altezza dei piedi)
+  const fondale = creaFondale(R, {
     tempo, alza, base: D.pavimento.yBordo,
     strati: [
       { file: D.cielo.file, rett: D.cielo.rett, D: Infinity, bordi: [500, 700] },
       { file: D.nuvole.file, rett: D.nuvole.rett, D: Infinity, bordi: [1672, 1672], scorri: 1.4 },
       { file: D.monti.file, rett: D.monti.rett, D: 260, segui: 0.45, bordi: [220, 0], sfuma: [260, 1e6] },
       { file: D.rupi.file, maschera: D.rupi.maschere, rett: D.rupi.rett, D: 120, segui: 0.2, bordi: [300, 420],
-        acqua: glslAcqua({ dopo: glslArcobaleno({ largo: 30, forza: 0.55 }) }) },
+        acqua: glslAcqua({ dopo: glslArcobaleno({ centro: [985, 975], raggio: 545, largo: 38, forza: 0.62, acqua: 0.5 }) }) },
     ],
     extra: glslRaggi({ sole: [-140, 60], angoli: [0.12, 1.2], forza: 0.075 })
       + glslNebbia({ D: 45, colore: '#dff4ff', fascia: [560, 760, 170, 260], forza: 0.4 }),
-  }));
+  });
+  gruppo.add(fondale);
   // rondini sopra la gola e uccelli più lontani sopra le rupi
   gruppo.add(creaUccelli(R, { n: 6, centro: [3, 5.5, -30], largo: 44, alto: 5, misura: 0.42, colore: '#2c3552', tempo, seme: 41 }));
   gruppo.add(creaUccelli(R, { n: 8, centro: [10, 21, -88], largo: 100, alto: 12, misura: 1.15, colore: '#3d4c6e', tempo, seme: 5 }));
@@ -2248,25 +2473,36 @@ function costruisciCascata(R) {
   const alzaV = alzata(alza, D.pavimento.yBordo);
   gruppo.add(creaStendardo(R, { mappa: tAtl, at, pezzo: at.stendardo, s: sV, spost: alzaV, tempo, onda: [9, 16, 2.1, 5.2], attacco: [176, 370] }));
 
-  // 3) Pavimento 3D: le lastre del dipinto, il bordo dietro spezzato, le ultime lastre bagnate dagli spruzzi.
-  const bordo = bordoSpezzato(661, D.bordo);
-  const pav = creaPavimento(R, { ...D.pavimento, bordo, tempo, extra: BAGNATO_CASCATA, muschio: 0.55 });
+  // 3) Pavimento 3D: le lastre del dipinto; dietro i lottatori il bordo è rotto (lastre che mancano, lastre che
+  //    sporgono sul vuoto), le lastre verso la cascata sono bagnate dagli spruzzi, con le pozze che riflettono le rupi,
+  //    la cascata e il cielo.
+  const { linea: bordo, celle } = bordoRotto(661, D.bordo, { da: -7.0, a: 6.2, manca: 0.24, sporge: 0.2 });
+  const uF = fondale.material.uniforms;
+  const pav = creaPavimento(R, {
+    ...D.pavimento, bordo, tempo, extra: BAGNATO_CASCATA, muschio: 0.55,
+    extraDich: dichBagnato(alza, D.pavimento.yBordo, D.rupi.rett, D.cielo.rett, D.nuvole.rett),
+    uniformi: { uRiflR: { value: uF.uT3.value }, uRiflC: { value: uF.uT0.value }, uRiflN: { value: uF.uT1.value } },
+    texture: [uF.uT3.value, uF.uT0.value, uF.uT1.value],
+  });
   gruppo.add(pav);
 
-  // 4) Forme modellate: la cornice di blocchi sul bordo (un cordolo basso e continuo dietro i lottatori, più alta e
-  //    rotta verso i lati) e le lastre rotte hanno i colori delle lastre dipinte; rocce bagnate col muschio ai due lati
-  //    (gruppi di sassi, non palle), erba, felci e fiori.
+  // 4) Forme modellate: dietro i lottatori il bordo rotto della terrazza (lastre spesse e scheggiate col colore delle
+  //    lastre dipinte, bagnate e scure col muschio, storte, spaccate, qualcuna che manca; sassi, felci ed erba nelle
+  //    fessure); ai lati, fuori dalla camera di base, la cornice di blocchi rotti; le rocce della cornice ai lati
+  //    della camera di gioco e quelle bagnate col muschio ai due lati della terrazza (gruppi di sassi, non palle),
+  //    erba, felci e fiori.
   const pietra = new Insieme(), verde = new Insieme();
   const ERBA = { base: lin('#2c5418'), punta: lin('#d2e04c'), largo: 0.03 };
   const FELCE = [lin('#1f4418'), lin('#86b83c')];
   const FIORE = { r: 0.03, colore: lin('#fff6e6'), centro: lin('#ffd23a') };
+  lastreBordo(pietra, verde, rnd, celle, { zB: D.bordo, bagnato: 0.85, muschio: 0.4, tinta: [0.84, 0.88, 0.94], erba: ERBA, coloriFelce: FELCE, fiore: FIORE, fiori: 0.05,
+    felci: 0.4, ciuffi: 0.75, massi: 0.3, cuscini: 0.35, storte: 0.35, schegge: 0.2, seme: 950 });
   cornice(pietra, verde, rnd, bordo, [
     [-16.5, -9.75, 0.1, 0.28, { buchi: 0.16, storti: 0.3, muschio: 0.35 }],
-    [-9.75, -5.2, 0.05, 0.12, { L: [0.8, 1.6], buchi: 0.08 }],
-    [-5.2, 5.2, 0.025, 0.05, { L: [1.1, 2.1], buchi: 0.03, storti: 0.08, prof: [0.22, 0.3], erba: 0.3 }],
-    [5.2, 9.65, 0.05, 0.12, { L: [0.8, 1.6], buchi: 0.08 }],
+    [-9.75, -7.05, 0.05, 0.12, { L: [0.6, 1.2], buchi: 0.1 }],
+    [6.25, 9.65, 0.05, 0.12, { L: [0.6, 1.2], buchi: 0.1 }],
     [9.65, 16.5, 0.1, 0.28, { buchi: 0.16, storti: 0.3, muschio: 0.35 }],
-  ], { prof: [0.26, 0.4], muschio: 0.14, erba: ERBA, fiore: FIORE, fiori: 0.06, mondo: true });
+  ], { prof: [0.26, 0.4], muschio: 0.3, erba: ERBA, fiore: FIORE, fiori: 0.06, mondo: true });
   // lastre spezzate e sollevate ai lati, oltre la zona di lotta
   for (const lato of [-1, 1]) {
     for (let k = 0; k < 3; k++) {
@@ -2315,6 +2551,28 @@ function costruisciCascata(R) {
   }
   // ai piedi della colonna, a sinistra (dove il pezzo del dipinto finisce): erba bassa
   for (let k = 0; k < 6; k++) ciuffo(verde, rnd, -9.4 - rnd() * 1.0, 0, zBordo(bordo, -9.8) + 0.1 + rnd() * 0.35, { n: 8, alto: 0.2 + rnd() * 0.15, ...ERBA, fiore: FIORE, fiori: 0.1 });
+  // le rocce della cornice, ai lati della camera di gioco: bagnate, col muschio in cima, felci ed erba sopra, l'erba che
+  // pende sulle facce verso la camera; a sinistra (al sole) più calde, a destra più fredde
+  CORNICE_CASCATA.forEach(([x, y, z, sx, sy, sz, ry], i) => {
+    const caldo = x < 0;
+    // (scure: incorniciano la luce del centro come le rupi in ombra del dipinto; a sinistra il bordo caldo lo dà il sole)
+    const col = () => per(caldo ? [0.78, 0.7, 0.64] : [0.46, 0.54, 0.66], 0.9 + rnd() * 0.12);
+    const { g, m } = masso(pietra, 300 + i, x, y, z, sx, sy, sz, { ry, colore: col(), muschio: 1.0, bagnato: 0.5, dettaglio: 3, grande: true });
+    for (let k = 0; k < 2; k++) {
+      const a = ry + k * 2.6 + rnd() * 0.8, f = 0.35 + rnd() * 0.2;
+      masso(pietra, 340 + i * 3 + k, x + Math.cos(a) * sx * 0.7, y + sy * (0.05 + rnd() * 0.12), z + Math.abs(Math.sin(a)) * sz * 0.55 + 0.2, sx * f, sy * f * 0.8, sz * f,
+        { ry: rnd() * 2 * PI, rz: (rnd() - 0.5) * 0.3, colore: col(), muschio: 0.9, bagnato: 0.55, dettaglio: 2, grande: true });
+    }
+    for (const [px, py, pz] of puntiSopra(g, m, Math.round(2 + sx * 1.5), rnd, 0.78)) {
+      if (rnd() < 0.45) felce(verde, rnd, px, py - 0.04, pz, { fronde: 6 + Math.floor(rnd() * 3), lung: 0.4 + rnd() * 0.35, scuro: FELCE[0], chiaro: FELCE[1] });
+      else ciuffo(verde, rnd, px, py - 0.03, pz, { n: 8 + Math.floor(rnd() * 6), alto: 0.24 + rnd() * 0.22, ...ERBA, fiore: FIORE, fiori: 0.06 });
+    }
+    // l'erba che pende dal ciglio, sulle facce che guardano la camera
+    const cima = y + 0.62 * sy;
+    for (const [px, py, pz, nx, , nz] of puntiFronte(g, m, Math.round(3 + sx * 2), rnd, cima - 0.32 * sy)) {
+      erbaPendente(verde, rnd, px + nx * 0.03, py + 0.02, pz + nz * 0.03, { n: 7 + Math.floor(rnd() * 5), lungo: 0.4 + rnd() * 0.45, dir: Math.atan2(nz, nx), base: lin('#2f5a1c'), punta: lin('#c8dc58') });
+    }
+  });
   // la luce delle forme modellate: il sole del dipinto, un poco più di lato (le facce verso la camera a mezza luce)
   const luce = { sole: [-10, 7, 2.5], cielo: [0.05, 0.08, 0.13], foschia: '#d6ecf6', foschiaDa: [10, 45, 0.55], tempo };
   const tMondo = pav.material.uniforms.uMondo.value;
@@ -2332,9 +2590,13 @@ function costruisciCascata(R) {
   mVerde.name = 'verde'; mVerde.renderOrder = -94;
   gruppo.add(mPietra, mVerde);
 
-  // 5) Nebbia della gola che sale dietro il bordo, sbuffi di spruzzi e goccioline che brillano al sole.
+  // 5) Nebbia della gola che sale dal basso oltre il bordo (davanti alla base della cascata, ai piedi delle rocce della
+  //    cornice e subito dietro le lastre rotte: la cucitura col dipinto sparisce), sbuffi di spruzzi, goccioline che
+  //    arrivano dalla cascata verso la camera e brillano al sole.
   gruppo.add(creaVeli(R, [
-    { x: -2, y: -2.0, z: -3.6, w: 36, h: 2.8, colore: '#e9f7ff', alfa: 0.34, vel: 0.22, scala: 0.085, seme: 1.3, cima: 0.66, basso: 0.25 },
+    // (le due più vicine solo davanti alla gola: si spengono prima delle rocce della cornice, che restano scure)
+    { x: 0, y: -0.6, z: -1.5, w: 15, h: 2.4, colore: '#f2fbff', ombra: '#a9c6d8', alfa: 0.5, vel: 0.12, scala: 0.075, seme: 2.7, cima: 0.72, basso: 0.3, sale: 0.26 },
+    { x: 0, y: -1.2, z: -3.6, w: 20, h: 3.6, colore: '#f0faff', ombra: '#a3c2d6', alfa: 0.52, vel: 0.2, scala: 0.065, seme: 1.3, cima: 0.74, basso: 0.25, sale: 0.32 },
     { x: 3, y: -3.2, z: -9.5, w: 50, h: 4.8, colore: '#e6f6ff', alfa: 0.4, vel: -0.16, scala: 0.06, seme: 4.1, cima: 0.62, basso: 0.25 },
     { x: 6, y: -5.0, z: -19, w: 76, h: 8.0, colore: '#eefaff', alfa: 0.34, vel: 0.11, scala: 0.045, seme: 7.7, cima: 0.6, basso: 0.3 },
   ], tempo, 'nebbia-gola', 1));
@@ -2342,16 +2604,23 @@ function costruisciCascata(R) {
     nome: 'spruzzi', n: 24, min: [-12, -3.0, -13], dim: [26, 5.0, 8], vel: [0.18, 0.28, 0], oscilla: [0.5, 0.25, 0.3],
     misura: [1.8, 3.8], alfa: 0.3, colore: '#f4fbff', colore2: '#dcefff', forma: 2, vicino: 4, seme: 31, tempo, ordine: 2,
   }));
+  // (le goccioline vengono avanti dalla cascata, si alzano un poco col vento e si spengono prima del piano di lotta)
   gruppo.add(creaParticelle(R, {
-    nome: 'goccioline', n: 36, min: [-10, -1.5, -10], dim: [20, 3.5, 7], vel: [0.3, 0.55, 0], oscilla: [0.3, 0.2, 0.2],
-    misura: [0.07, 0.14], alfa: 0.9, lampeggio: 3.5, colore: '#fff7de', colore2: '#e6fbff', forma: 1, additivo: true, vicino: 3, seme: 37, tempo, ordine: 3,
+    nome: 'goccioline', n: 130, min: [-11, -0.4, -7.5], dim: [22, 3.6, 9.5], vel: [0.22, 0.12, 0.85], oscilla: [0.3, 0.22, 0.2],
+    misura: [0.065, 0.15], alfa: 1.0, lampeggio: 2.6, colore: '#fff3d0', colore2: '#e4faff', forma: 1, additivo: true, vicino: 3, seme: 37, tempo, ordine: 3,
   }));
 
-  // 6) Foglie gialle che volano col vento da sinistra (la foglia è quella dipinta).
+  // 6) Foglie gialle che volano col vento da sinistra (la foglia è quella dipinta) e altre che il vento trascina sulle
+  //    lastre.
   gruppo.add(creaVolanti(R, {
     mappa: tAtl, uvRett: uvPezzo(at, 'foglia'),
     n: 22, min: [-26, 0.6, -0.8], dim: [52, 8.5, 4.0], vento: 1.9, caduta: 0.45, misura: 0.34, seme: 913, tempo,
     tinte: ['#ffffff', '#f2ffd8', '#fff4c4', '#e9f7c0'],
+  }));
+  gruppo.add(creaVolanti(R, {
+    nome: 'foglie-a-terra', mappa: tAtl, uvRett: uvPezzo(at, 'foglia'), terra: true,
+    n: 14, min: [-15, 0, -0.45], dim: [30, 0.2, 3.4], vento: 1.15, caduta: 0, misura: 0.2, seme: 271, tempo,
+    tinte: ['#e8e0b0', '#f6e9a8', '#d9d7a0', '#fff0b8'],
   }));
 
   // pronta: si risolve quando tutti i dipinti sono arrivati e i pezzi sono visibili (per miniatura()).

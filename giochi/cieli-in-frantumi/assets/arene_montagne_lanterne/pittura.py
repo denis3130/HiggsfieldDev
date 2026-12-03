@@ -148,21 +148,24 @@ def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, 
     ril = np.maximum(ril, np.clip((Y - cima) * 0.25, 0, 5))
     n1 = rumore(H, W, W / 64, seme + 1, 4, ripeti=True) - 0.5
     n2 = rumore(H, W, W / 200, seme + 3, 3, ripeti=True) - 0.5
-    # bordi sfumati (non ritagliati) e le bolle che si fondono in masse morbide: dipinte, non batuffoli col contorno
-    dens = ss(-0.16, 0.14, m + n1 * 0.2 + n2 * 0.09)
-    N = normali(sfoca(ril, 2.6) + n1 * 5 + n2 * 2.5, 1.0)
+    # bordi sfumati (non ritagliati) e le bolle che si fondono in masse morbide: dipinte, non batuffoli col contorno;
+    # niente grana fine sull'orlo
+    dens = ss(-0.3, 0.24, m + n1 * 0.06 + n2 * 0.12)
+    N = normali(sfoca(ril, 3.2) + n1 * 1.5 + n2 * 2.5, 1.0)
     dif = luce(N, (0.0, 0.75, -0.3))
-    va = v / alt + n1 * 0.15
-    c = mix(tinta(v, colori[0]), tinta(v, colori[1]), ss(0.1, 0.6, va))
-    c = mix(c, tinta(v, colori[2]), ss(0.2, 0.75, dif) * ss(0.3, 0.75, va) * 0.95)
-    c = mix(c, mix(tinta(v, colori[1]), tinta(v, colori[2]), 0.4), ss(0.3, 0.85, dif) * (1 - ss(0.3, 0.75, va)) * 0.55)
-    c = c * (0.88 + 0.18 * ss(0.1, 0.8, dif))[..., None]
-    dog = sfoca(ril, 1.0) - sfoca(ril, 4.0)
-    piega = np.maximum(ss(6.0, 0.0, sfoca(ril, 2.0)) * ss(0.25, 0.6, va), ss(-0.6, -3.5, dog))
-    c = mix(c, tinta(v, colori[0]) * 0.9, piega * 0.32)
-    # le cime accese dal sole: una luce larga e morbida sul bordo in alto, non un filo
-    rim = bordi_luce(dens, (0.0, -1.0), 6.0, 3.0)
-    c = mix(c, tinta(v, colori[3]), rim * 0.4)
+    va = v / alt + n1 * 0.08
+    # il corpo: viola in basso (nella foschia) e nelle pance; ogni gobba prende la luce dove guarda in su, così dentro la
+    # massa si leggono le gobbe una sopra l'altra
+    c = mix(tinta(v, colori[0]), tinta(v, colori[1]), ss(0.05, 0.55, va))
+    c = mix(c, tinta(v, colori[2]), ss(0.32, 0.86, dif) * ss(0.1, 0.5, va) * 0.92)
+    c = c * (0.9 + 0.14 * ss(0.1, 0.8, dif))[..., None]
+    # le pieghe tra una gobba e l'altra, in ombra viola
+    dog = sfoca(ril, 1.5) - sfoca(ril, 6.0)
+    piega = np.maximum(ss(6.0, 0.0, sfoca(ril, 2.0)) * ss(0.25, 0.6, va), ss(-0.5, -4.0, dog))
+    c = mix(c, tinta(v, colori[0]), piega * 0.45)
+    # le cime accese dal sole: una luce larga e morbida sull'orlo in alto, non un filo
+    rim = bordi_luce(dens, (0.0, -1.0), 11.0, 5.0)
+    c = mix(c, tinta(v, colori[3]), rim * 0.5 * ss(0.3, 0.7, va))
     dv = dist_varco(xv)[None, :]
     if varchi:
         dc = np.abs(((xv[:, None] - centri_v + Wv / 2) % Wv) - Wv / 2)
@@ -177,7 +180,104 @@ def fascia_masse(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, 
     luce_varco = (g * sale * 0.7).astype(F)
     c = mix(c, oro_, luce_varco * (1 - dens))
     dens = np.maximum(dens, luce_varco)
-    c = c * grana(H, W, seme + 2, 0.025, ripeti=True)[..., None]
+    c = c * grana(H, W, seme + 2, 0.012, ripeti=True)[..., None]
+    return c, dens
+
+
+def fascia_cumuli(W, H, seme, asp, larghe, alte, bolla, varchi, colori, alt=0.9, oro='#ffcf86', varco_largo=1.0, fondo=0.16):
+    """fila del mare di nuvole dipinta come fa un pittore: la sagoma dei cumuli (le stesse masse di fascia_masse), poi
+    le gobbe tonde dipinte dal fondo in avanti, file su file (ogni gobba copre il piede di quella dietro): ognuna ha la
+    cima accesa dal sole basso, il corpo lilla e la pancia in ombra viola, l'orlo in alto che si accende; le file più
+    basse sono più in ombra. Bordi sfumati, niente contorno né grana; tra un cumulo e l'altro i varchi da cui sale la
+    luce. Le misure sono in pixel «a vista» (in orizzontale si dividono per asp). colori: ombra, corpo, luce, orlo."""
+    rng = np.random.default_rng(seme)
+    Wv = W * asp
+    Y, X = np.mgrid[0:H, 0:W].astype(F)
+    v = 1 - Y / H
+    xv = (np.arange(W, dtype=F) + 0.5) * asp
+    centri_v = (rng.uniform(0, 1) + np.arange(varchi) / max(1, varchi) + rng.uniform(-0.08, 0.08, varchi)) % 1.0 * Wv
+    larg_v = rng.uniform(0.9, 1.4, varchi) * H * 0.55 * varco_largo
+
+    def dist_varco(x):
+        if varchi == 0:
+            return np.full_like(np.asarray(x, F), 1e9)
+        d = np.abs(((np.asarray(x, F)[..., None] - centri_v + Wv / 2) % Wv) - Wv / 2) - larg_v
+        return d.min(-1)
+    masse = []
+    x = rng.uniform(0, H)
+    while x < Wv:
+        hw = rng.uniform(*larghe) * H
+        hh = rng.uniform(*alte) * (rng.uniform(1.0, 1.35) if rng.random() < 0.18 else 1.0)
+        cc = x + hw * 0.7
+        if dist_varco(cc) > hw * 0.25:
+            masse.append((cc, hw, min(1.0, hh)))
+        x += hw * rng.uniform(0.75, 1.35)
+    prof = np.full(W, 0.0, F)
+    for (cc, hw, hh) in masse:
+        for c3 in (cc - Wv, cc, cc + Wv):
+            t = (xv - c3) / hw
+            prof = np.maximum(prof, hh * np.clip(1 - t * t, 0, 1) ** 0.55)
+    fondo = fondo * ss(0.0, H * 0.4, dist_varco(xv))
+    prof = np.maximum(prof, fondo)
+    prof_px = H * alt * np.clip(prof, 0.04, 1.0)
+    cima = H - prof_px
+    ombra, corpo, luce_, orlo = [np.asarray(k, F) for k in colori]
+    c = np.zeros((H, W, 3), F) + ombra
+    a = np.zeros((H, W), F)
+
+    def gobba(cx, cy, rx, ry, buio, prima):
+        # una gobba: in alto l'orlo sfumato e la luce a spicchio, in basso si scioglie nel corpo (niente contorno sotto
+        # né ai lati, così le gobbe si fondono e non sembrano palle)
+        for x0 in (cx - W, cx, cx + W):
+            i0, i1 = max(0, int(x0 - rx) - 1), min(W, int(x0 + rx) + 2)
+            j0, j1 = max(0, int(cy - ry) - 1), min(H, int(cy + ry * 1.6) + 2)
+            if i1 <= i0 or j1 <= j0:
+                continue
+            xs = ((np.arange(i0, i1, dtype=F) + 0.5 - x0) / rx)[None, :]
+            ys = ((np.arange(j0, j1, dtype=F) + 0.5 - cy) / ry)[:, None]
+            d2 = xs * xs + np.minimum(ys, 0) ** 2
+            m = ss(1.0, 0.78, d2) * ss(1.55, 0.35, ys)
+            if m.max() <= 0:
+                continue
+            # in controluce: il davanti della gobba è in ombra lilla e viola (più scura in basso), la luce del sole basso
+            # sta in uno spicchio lungo l'orlo in alto, che sul bordo si accende di pesca
+            col = mix(tinta(d2, corpo), tinta(d2, ombra), ss(-0.2, 1.25, ys) * 0.85)
+            col = mix(col, tinta(d2, luce_), ss(0.2, 0.75, d2) * ss(0.2, -0.5, ys) * (1 - buio) * 0.92)
+            orl = ss(0.5, 0.88, d2) * ss(0.0, -0.6, ys) * (1.0 if prima else 0.5) * (1 - buio * 0.6)
+            col = mix(col, tinta(d2, orlo), orl * 0.85)
+            c[j0:j1, i0:i1] = mix(c[j0:j1, i0:i1], col, m)
+            a[j0:j1, i0:i1] = np.maximum(a[j0:j1, i0:i1], m)
+    # le file di gobbe, dal fondo (la sagoma in alto) in avanti; la prima segue la cima delle masse ed è fatta di gobbe
+    # di misure molto diverse
+    for k in range(3):
+        x = rng.uniform(0, bolla)
+        while x < Wv:
+            i = int(x / asp) % W
+            rel = prof_px[i] / (H * alt)
+            r = bolla * rng.uniform(0.5, 1.6) * (0.55 + 0.6 * rel) * (1.25 if k == 0 else 1.0 + 0.35 * k)
+            cy = cima[i] + r * (0.95 + 1.2 * k) * rng.uniform(0.85, 1.15)
+            if cy - r < H:
+                gobba(x / asp, cy, r * rng.uniform(1.2, 1.6) / asp, r, min(0.85, k * 0.32), k == 0)
+            x += r * rng.uniform(0.9, 1.5) * (1.3 if k else 0.8)
+    # sotto le gobbe il corpo pieno, che scende nella foschia viola
+    pieno = ss(0.0, 1.0, (Y - cima[None, :] - bolla * 2.4) / (bolla * 1.2))
+    c = mix(c, tinta(v, ombra), pieno * (1 - a) )
+    a = np.maximum(a, pieno)
+    c = mix(c, tinta(v, ombra), ss(0.35, 0.0, v) * 0.55)
+    dens = np.clip(sfoca(a, 1.2), 0, 1)
+    # i varchi: da sotto sale la luce dorata
+    dc = np.abs(((xv[:, None] - centri_v + Wv / 2) % Wv) - Wv / 2) if varchi else None
+    if varchi:
+        k = np.argmin(dc - larg_v, -1)
+        g = np.exp(-(dc[np.arange(W), k] / (larg_v[k] * 0.9)) ** 2)[None, :]
+    else:
+        g = np.zeros((1, W), F)
+    sale = ss(0.14, 0.36, v) * np.exp(-np.maximum(v - 0.36, 0) / 0.22)
+    oro_ = tinta(v, colore(oro))
+    luce_varco = (g * sale * 0.7).astype(F)
+    c = mix(c, oro_, luce_varco * (1 - dens))
+    dens = np.maximum(dens, luce_varco)
+    c = c * grana(H, W, seme + 2, 0.008, ripeti=True)[..., None]
     return c, dens
 
 
@@ -451,9 +551,32 @@ def ml_rilievo(arco, c, campi, d0, d1, K=900, ss_=2, e=0.6, vuoto=-1e9, sfuma=4.
     return out
 
 
+def ml_cresta_piena(m, fascia):
+    """sotto il profilo che si staglia, le prime righe vedono tutte lo stesso punto della cresta (e quella del bordo,
+    mezza trasparente, è mescolata col vuoto dietro): lì il tono veniva diverso dal versante, un filo come il bordo di un
+    ritaglio. Per le prime 'fascia' righe (e per il trasparente sopra) si prendono le mappe delle righe sotto la fascia."""
+    a = m['alfa']
+    hh, ww = a.shape
+    cima = np.argmax(a > 0.01, axis=0)
+    cima = np.where(a.max(0) > 0.01, cima, hh - 1)
+    righe = np.arange(hh)[:, None]
+    rif = (cima + fascia)[None, :]
+    # specchiate sotto la fascia (così la fascia ha le stesse variazioni del versante, non un tono unico)
+    k = np.minimum(np.where(righe < rif, 2 * rif - np.maximum(righe, cima[None, :]), righe), hh - 1)
+    out = dict(m)
+    for nome, A in m.items():
+        if nome in ('alfa', 'filo') or not isinstance(A, np.ndarray) or A.shape[:2] != (hh, ww):
+            continue
+        kk = k if A.ndim == 2 else k[..., None].repeat(A.shape[2], 2)
+        out[nome] = np.take_along_axis(A, kk, axis=0)
+    return out
+
+
 def ml_tono(m, yaw_px, pal, seme):
     """luce del tramonto di traverso (verso il bagliore) sulla roccia e sulla neve, ombre azzurre, fili d'oro sulle
     creste che si stagliano e sui versanti radenti, pennellate lungo la pendenza, foschia dal mare di nuvole."""
+    if pal.get('cresta_piena'):
+        m = ml_cresta_piena(m, pal['cresta_piena'])
     n, v, d, h = m['n'], m['v'], m['d'], m['h']
     neve, cav = m['neve'], m['cav']
     nb = np.stack([-m['sgx'], np.ones_like(d), -m['sgz']], -1)
@@ -486,7 +609,8 @@ def ml_tono(m, yaw_px, pal, seme):
     c = mix(roccia, nevec, neve)
     radente = (1 - np.clip(np.sum(n * v, -1), 0, 1)) ** 2.5
     bordo = np.clip(radente ** 1.5 * ss(0.35, 0.7, nl) * 2.0, 0, 1)
-    c = mix(c, tinta(d, colore(pal['bordo'])), bordo * (pal.get('bordo_base', 0.2) + 0.45 * vic))
+    vb = ml_vicino(yaw_px, pal['bordo_largo']) if pal.get('bordo_largo') else vic
+    c = mix(c, tinta(d, colore(pal['bordo'])), bordo * (pal.get('bordo_base', 0.2) + 0.45 * vb))
     c = c * (1 + pen[..., None] * 0.07)
     # il filo di controluce sugli spigoli che si stagliano: più forte verso il sole, più caldo sulla neve
     # con 'filo_largo' resta solo vicino al sole (dove il controluce ha senso), con 'filo_sfoca' è sfumato
@@ -517,7 +641,8 @@ ML_PAL = {
                     neb_da=150, neb_scala=500, neb_max=0.45, base=(-12, 12), base_forza=0.6, filo=0.55, fine=0.3, nebbia='#a296c0',
                     nebbia_sole=0.4, sole_h=(12, 40, 20)),
     'medio': dict(r_ombra='#1c1b31', r_luce='#463c5e', n_ombra='#465082', n_mezzo='#6a6c9c', n_luce='#d0a4aa', n_oro='#f0b58c', bordo='#ffcc9a',
-                  neb_da=120, neb_scala=2000, neb_max=0.12, base=(-16, -6), base_forza=0.55, filo=0.6, filo_base=0.0, filo_largo=14.0, filo_sfoca=1.2, bordo_base=0.06, vic=24.0, nebbia='#5e557f',
+                  neb_da=120, neb_scala=2000, neb_max=0.12, base=(-16, -6), base_forza=0.55, filo=0.5, filo_base=0.0, filo_largo=6.0, filo_sfoca=1.8, bordo_base=0.06, bordo_largo=8.0, cresta_piena=5,
+                  vic=24.0, nebbia='#5e557f',
                   nebbia_sole=0.3, fine=0.4, sole_h=(0, 16, 10)),
 }
 
@@ -594,14 +719,14 @@ def montagne_cuscini():
         gradi_v = math.degrees((y1 - y0) / R)
         asp = (H / gradi_v) / (W / per)
         # ombra (le pance viola), corpo, luce (le cime al sole), orlo
-        col = [['#41376a', '#6a5b8d', '#d7a0ae', '#ffd3b6'], ['#483e72', '#736594', '#d3a3b2', '#ffd6bc'],
-               ['#544a7e', '#7f72a0', '#cfa6b6', '#ffd8c2']][i]
+        col = [['#382e62', '#5c4e86', '#e8a4b2', '#ffd4ac'], ['#41376c', '#685a90', '#dea4b2', '#ffd4b2'],
+               ['#4e447a', '#7a6c9e', '#cfa6b6', '#ffd8c0']][i]
         larghe = [(0.35, 0.95), (0.4, 1.1), (0.4, 1.1)][i]
         alte, alt = [((0.78, 1.0), 0.96), ((0.6, 1.0), 0.9), ((0.45, 1.0), 0.9)][i]
-        bolla = [36, 22, 18][i] * H / 256 * (2 if H <= 128 else 1)
+        bolla = [46, 27, 20][i] * H / 256 * (2 if H <= 128 else 1)
         # le file vicine sono alte nella vista rispetto al loro giro: varchi più stretti, se no restano vuote
-        rgb, a = fascia_masse(W, H, 2600 + i, asp, larghe, alte, bolla, [1, 2, 1][i], [colore(h) for h in col], alt,
-                              varco_largo=[0.35, 0.6, 1.0][i], fondo=[0.4, 0.32, 0.16][i])
+        rgb, a = fascia_cumuli(W, H, 2600 + i, asp, larghe, alte, bolla, [1, 2, 1][i], [colore(h) for h in col], alt,
+                               varco_largo=[0.35, 0.6, 1.0][i], fondo=[0.4, 0.32, 0.16][i])
         out.append((nome, rgb, a))
     return out
 

@@ -415,17 +415,17 @@ def genera_tetti():
 
 # =============================================================================================
 # SALINE DI CRISTALLO — mezzogiorno su una distesa di sale: cielo azzurro limpido che schiarisce in una foschia
-# lilla sull'orizzonte, cumuli bianchi a cavolfiore con la pancia lilla, cirri alti; monti lontani nella foschia
-# chiara, col miraggio che li stacca dalla piana.
+# lilla sull'orizzonte, cumuli dipinti con la base piatta e la pancia grigio-azzurra, cirri alti; monti lontani
+# nella foschia chiara, col miraggio che li stacca dalla piana.
 # =============================================================================================
-SA_SOLE = (-125.0, 52.0)        # yaw, elevazione del sole (alto, alle spalle a sinistra): come SA.sole nel modulo JS
+SA_SOLE = (-95.0, 36.0)         # yaw, elevazione del sole (a sinistra, di lato): come SA.sole nel modulo JS
 
 
 def sa_cielo(yaw, el):
     yaw, el = np.asarray(yaw, F), np.asarray(el, F)
-    c = rampa(el, [(-12, '#f0eff8'), (-0.5, '#f7f3f5'), (0.6, '#f4f1f7'), (2.0, '#eaedfa'), (4.5, '#dce7fc'),
-                   (8, '#c8dcfa'), (13, '#b0cef8'), (20, '#94bcf4'), (30, '#78a8ee'), (44, '#5f94e7'),
-                   (60, '#5085df'), (78, '#4678d6')])
+    c = rampa(el, [(-12, '#eeedf7'), (-0.5, '#f5f1f3'), (0.6, '#f1eef6'), (2.0, '#e3e8f9'), (4.5, '#cadcfb'),
+                   (8, '#abc9f8'), (13, '#8bb4f3'), (20, '#6d9eee'), (30, '#588de8'), (44, '#4a7fe0'),
+                   (60, '#4173d8'), (78, '#3a6ad0')])
     m = lambda a, b, t: a + (b - a) * np.asarray(t, F)[..., None]
     dyaw = np.abs(((yaw - SA_SOLE[0] + 180) % 360) - 180)
     # foschia lilla-rosa sull'orizzonte, di più dalla parte opposta al sole; proprio sull'orizzonte un velo caldo
@@ -444,134 +444,68 @@ def saline_cielo(W=1024, H=512):
     return np.clip(c, 0, 1)
 
 
-def _bolle_cumulo(rng, yc, eb, larg, alt, densita=0.9):
-    """le bolle (sfere) di un cumulo: una fila larga sulla base piatta, poi bolle più piccole impilate a cupola;
-    (yaw, el, raggio, profondità) in gradi."""
-    rmax = alt * 0.46
-    bolle = []
-    nb = max(3, int(round(larg * 2 / (rmax * 1.25))))
-    for i in range(nb):
-        u = (i + 0.5) / nb * 2 - 1
-        r = rmax * rng.uniform(0.7, 1.0) * (1 - 0.4 * u * u)
-        bolle.append((yc + u * larg * 0.86 + rng.uniform(-0.15, 0.15) * r, eb + r * 0.62, r, rng.uniform(0.0, 0.35) * r))
-    n = int(max(6, larg * alt * densita))
-    for _ in range(n):
-        u = rng.uniform(-1, 1) * rng.uniform(0.55, 1.0)
-        cima = alt * (1 - u * u) ** 0.85
-        t = rng.uniform(0.35, 1.0) ** 0.6
-        r = rmax * rng.uniform(0.25, 0.75) * (1.15 - 0.55 * t)
-        e = eb + max(r * 0.6, cima * t - r * 0.55)
-        bolle.append((yc + u * larg * 0.8, e, r, rng.uniform(0.15, 0.55) * r + t * 0.2 * rmax))
-    return bolle
-
-
-def dipingi_cumuli(Y, E, nuvole, seme, luce=(-0.48, 0.56, 0.68)):
-    """cumuli fatti di bolle fuse insieme (come in un film d'animazione): la superficie è l'unione morbida delle sfere
-    (log-somma-esponenziale delle quote), così fra una bolla e l'altra ci sono valli morbide e non contorni da
-    palline; piccoli bozzi a cavolfiore; luce in alto a sinistra bianca, sotto e a destra lilla, la base piatta più
-    scura; quelli lontani più velati. nuvole: lista di (yaw, el della base, mezza larghezza, altezza, velo 0..1, seme).
-    Restituisce (rgb, alfa) grandi come la fascia."""
-    H, W = Y.shape
-    pxx = W / NUV_PERIODO
-    pxy = H / (NUV_EL[1] - NUV_EL[0])
-    L = np.array(luce, F)
-    L /= np.linalg.norm(L)
-    rgb = np.zeros((H, W, 3), F)
-    alfa = np.zeros((H, W), F)
-    frangia = rumore(H, W, 10, seme, ottave=3, ripeti=True)
-    bozzi = rumore(H, W, 14, seme + 1, ottave=2, ripeti=True)
-    for (yc, eb, larg, alt, vel, sm) in nuvole:
-        rng = np.random.default_rng(sm)
-        bolle = _bolle_cumulo(rng, yc, eb, larg, alt)
-        X0 = int(math.floor(min((b[0] - b[2]) * pxx for b in bolle))) - 5
-        X1 = int(math.ceil(max((b[0] + b[2]) * pxx for b in bolle))) + 6
-        Y0 = max(0, int(math.floor(min((NUV_EL[1] - b[1] - b[2]) * pxy for b in bolle))) - 5)
-        Y1 = min(H, int(math.ceil(max((NUV_EL[1] - b[1] + b[2]) * pxy for b in bolle))) + 6)
-        if Y1 <= Y0:
-            continue
-        h, w = Y1 - Y0, X1 - X0
-        cols = np.arange(X0, X1) % W
-        fr = frangia[Y0:Y1][:, cols]
-        k = max(0.04, alt * 0.022)                                   # quanto si fondono le bolle (gradi)
-        M = np.full((h, w), -1e6, np.float64)
-        S = np.zeros((h, w), np.float64)
-        A = np.zeros((h, w), F)
-        e_col = (NUV_EL[1] - (np.arange(h)[:, None] + Y0 + 0.5) / pxy).astype(F)
-        for (by, be, r, z0) in bolle:
-            cx, cy = by * pxx - X0, (NUV_EL[1] - be) * pxy - Y0
-            rx, ry = r * pxx, r * pxy
-            xa, xb = max(0, int(math.floor(cx - rx - 3))), min(w, int(math.ceil(cx + rx + 3)) + 1)
-            ya, yb = max(0, int(math.floor(cy - ry - 3))), min(h, int(math.ceil(cy + ry + 3)) + 1)
-            if xb <= xa or yb <= ya:
-                continue
-            dx = ((np.arange(xa, xb)[None, :] + 0.5) - cx) / rx
-            dy = (cy - (np.arange(ya, yb)[:, None] + 0.5)) / ry
-            q0 = dx * dx + dy * dy
-            q = q0 + (fr[ya:yb, xa:xb] - 0.5) * 0.16                 # il bordo sfrangiato (solo la sagoma)
-            ab = ss(1.0, 1.0 - 3.0 / max(min(rx, ry), 1.0), q) * ss(eb - 0.12, eb + 0.3, e_col[ya:yb])
-            z = z0 + r * np.sqrt(np.clip(1 - q0, 0, 1))
-            dentro = ab > 1e-4
-            zz = np.where(dentro, z + k * np.log(np.maximum(ab, 1e-4)), -1e6)   # sul bordo il peso sfuma
-            Mw, Sw = M[ya:yb, xa:xb], S[ya:yb, xa:xb]
-            Mn = np.maximum(Mw, zz)
-            S[ya:yb, xa:xb] = Sw * np.exp((Mw - Mn) / k) + np.where(dentro, np.exp((zz - Mn) / k), 0.0)
-            M[ya:yb, xa:xb] = Mn
-            A[ya:yb, xa:xb] = np.maximum(A[ya:yb, xa:xb], ab)
-        dent = A > 1e-3
-        Hs = M + k * np.log(np.maximum(S, 1e-30))
-        Hs = np.where(dent, Hs, np.min(np.where(dent, Hs, 1e9)) - k * 3).astype(F)
-        Hs = Hs + (bozzi[Y0:Y1][:, cols] - 0.5) * alt * 0.0035
-        gx = np.gradient(Hs, axis=1) * pxx
-        gy = np.gradient(Hs, axis=0) * pxy
-        g = np.sqrt(gx * gx + gy * gy)
-        lim = np.minimum(1.0, 4.0 / np.maximum(g, 1e-6))
-        nn = np.stack([-gx * lim, gy * lim, np.ones_like(gx)], -1)
-        nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
-        lam = nn @ L
-        c = mix(tinta(lam, colore('#9ca5dc')), tinta(lam, colore('#d9def6')), ss(-0.25, 0.15, lam))
-        c = mix(c, tinta(lam, colore('#ffffff')), ss(0.32, 0.66, lam))
-        c = c * (1 - 0.06 * ss(0.4, 0.0, nn[..., 2]))[..., None]         # appena più scuro dove gira via
-        base = np.broadcast_to(e_col - eb, lam.shape)
-        c = mix(c, c * colore('#c6cbef'), ss(3.2, 0.3, base) * 0.55)       # la parte bassa nell'ombra della nuvola
-        c = mix(c, tinta(lam, colore('#aeb4e2')), ss(1.2, 0.0, base) * 0.8)  # la pancia piatta
-        cielo = sa_cielo(np.zeros_like(e_col), e_col)
-        c = mix(c, np.broadcast_to(cielo * 1.02, c.shape), vel * 0.55)
-        # «sopra» in premoltiplicato (niente frangia scura sul bordo), poi si toglie l'alfa alla fine
-        rgb[Y0:Y1, cols] = rgb[Y0:Y1][:, cols] * (1 - A)[..., None] + c * A[..., None]
-        alfa[Y0:Y1, cols] = alfa[Y0:Y1][:, cols] * (1 - A) + A
-    rgb = rgb / np.maximum(alfa, 1e-4)[..., None]
-    return rgb, alfa
+def _sfoca_giro(x, s, P=72):
+    """sfocatura con la fascia avvolta in x (niente cucitura dove le nuvole si ripetono)."""
+    xp = np.pad(x, ((0, 0), (P, P)) + ((0, 0),) * (x.ndim - 2), mode='wrap')
+    return sfoca(xp, s)[:, P:-P]
 
 
 def saline_nuvole(W=2048, H=1024):
-    """la fascia che scorre: tre cumuli grandi e qualche piccolo, bassi sull'orizzonte; cirri sottili più in alto;
-    qualche striscia piatta e velata proprio sull'orizzonte (si vede tra i monti)."""
+    """la fascia che scorre, dipinta come nel Giardino e nel Cielo: cumuli con la base piatta, la pancia grigio-azzurra
+    in ombra e la cima accesa dal sole alto alle spalle a sinistra; bordi sfrangiati; banchi bassi e velati
+    sull'orizzonte (i lontani più chiari); cirri alti pettinati dal vento, sopra i cumuli."""
     Y, E = griglia_nuvole(W, H)
-    nuv = [(8, 6.6, 9.5, 8.0, 0.0, 3201), (47, 7.4, 12.0, 9.6, 0.0, 3202), (88, 5.8, 8.0, 6.4, 0.08, 3203),
-           (27, 4.0, 3.6, 2.6, 0.3, 3204), (66, 3.5, 4.6, 3.0, 0.35, 3205), (108, 4.6, 3.2, 2.2, 0.3, 3206),
-           (36, 11.8, 2.4, 1.6, 0.15, 3207), (99, 13.2, 3.0, 1.9, 0.12, 3208), (117, 9.0, 2.2, 1.4, 0.2, 3209),
-           (75, 2.4, 2.6, 1.3, 0.5, 3210), (16, 2.2, 2.0, 1.1, 0.5, 3211)]
-    rgb_c, a_c = dipingi_cumuli(Y, E, nuv, 3220)
-    # cirri: veli larghi e morbidi pettinati in fili (code di cavallo), rotti a tratti; mai una riga sola netta
+    dens = np.zeros((H, W), F)
+    pancia = np.zeros((H, W), F)
+    velo = np.zeros((H, W), F)
+    # yaw, el della base, mezza larghezza, altezza, forza, velo
+    cum = [(6, 6.0, 12.5, 4.2, 0.95, 0.0), (47, 6.8, 15.5, 4.7, 1.0, 0.0), (89, 5.4, 11.0, 3.9, 0.92, 0.0),
+           (27, 3.3, 7.0, 2.2, 0.85, 0.32), (66, 2.9, 8.5, 2.3, 0.85, 0.34), (110, 3.7, 6.5, 2.0, 0.8, 0.3),
+           (34, 10.4, 4.6, 1.5, 0.66, 0.1), (101, 11.2, 5.2, 1.7, 0.62, 0.1), (118, 8.2, 3.8, 1.3, 0.62, 0.12),
+           (76, 9.0, 3.4, 1.2, 0.58, 0.15)]
+    for i, (yc, ec, lg, al, f, vl) in enumerate(cum):
+        d = D.cumulo(Y, E, yc, ec, lg, al, 3201 + i, bolle=12) * f
+        dens = np.maximum(dens, d)
+        m = ss(0.02, 0.25, d)
+        pancia = np.maximum(pancia, m * ss(ec + al * 0.75, ec - al * 0.05, E))
+        velo = np.maximum(velo, m * vl)
+    # banchi bassi e piatti sull'orizzonte (si vedono fra i monti)
+    for i, (yc, ec, lung, sp, f) in enumerate([(18, 1.7, 22, 0.55, 0.6), (58, 2.3, 18, 0.6, 0.55), (98, 1.5, 20, 0.5, 0.55)]):
+        d = pennellata(Y, E, yc, ec, lung, sp, -0.004, 0.0, seme=3260 + i) * f
+        dens = np.maximum(dens, d)
+        velo = np.maximum(velo, ss(0.02, 0.2, d) * 0.55)
+    n1 = rumore(H, W, 64, 3221, 5, cella_y=40, ripeti=True)
+    n2 = rumore(H, W, 16, 3222, 3, ripeti=True)
+    dens = np.clip(dens * (0.55 + 0.7 * n1) * (0.85 + 0.3 * n2) - 0.05, 0, 1)
+    dens = _sfoca_giro(dens, 1.4)
+    P = 72
+    dp = np.pad(dens, ((0, 0), (P, P)), mode='wrap')
+    rgb, alfa, acceso = dipingi_nuvole(dp, (-3, -7), colore('#c3cae6'), colore('#edf0fa'), colore('#ffffff'), colore('#ffffff'),
+                                       forza_luce=1.1, spessore_px=18, morbido=2.0)
+    rgb, acceso = rgb[:, P:-P], acceso[:, P:-P]
+    # la pancia in ombra, grigio-azzurra (la cima accesa resta bianca), e la base piatta appena più scura
+    pa = _sfoca_giro(pancia, 2.0) * (1 - acceso * 0.75)
+    rgb = mix(rgb, tinta(dens, colore('#96a1cf')), pa * 0.85)
+    rgb = mix(rgb, rgb * colore('#d6daf0'), ss(0.25, 0.75, pa) * 0.35)
+    # i bassi e lontani velati dal cielo dell'orizzonte
+    rgb = mix(rgb, sa_cielo(np.zeros_like(E), E) * 1.02, _sfoca_giro(velo, 2.0) * 0.6)
+    a_c = ss(0.03, 0.6, dens) * 0.94
+    # cirri alti: veli pettinati in fili (code di cavallo), rotti a tratti; uno anche in cima alla vista di base
     cir = np.zeros((H, W), F)
-    for i, (yc, ec, lung, sp, inc, cu, f) in enumerate([(18, 29.0, 28, 2.0, -0.06, 0.9, 0.6), (60, 33.0, 24, 1.8, -0.05, -0.7, 0.55),
-                                                       (100, 25.0, 22, 1.6, -0.07, 0.5, 0.55), (40, 20.0, 16, 1.3, -0.04, 0.3, 0.45),
-                                                       (84, 37.0, 20, 1.7, -0.05, 0.6, 0.42)]):
+    for i, (yc, ec, lung, sp, inc, cu, f) in enumerate([(18, 15.2, 26, 0.9, -0.03, 0.5, 0.7), (64, 16.4, 22, 0.8, -0.025, -0.4, 0.65),
+                                                       (104, 14.6, 20, 0.75, -0.03, 0.3, 0.6), (42, 21.0, 24, 1.3, -0.04, 0.6, 0.6),
+                                                       (88, 25.0, 28, 1.5, -0.05, -0.5, 0.55), (8, 30.0, 22, 1.4, -0.05, 0.4, 0.5)]):
         cir = np.maximum(cir, pennellata(Y, E, yc, ec, lung, sp, inc, cu, seme=3240 + i) * f)
-    fib = rumore(H, W, 90, 3250, 4, cella_y=4, ripeti=True)
-    rotti = rumore(H, W, 170, 3251, 3, cella_y=36, ripeti=True)
-    cir = cir * ss(0.4, 0.8, fib) * (0.3 + 0.95 * ss(0.36, 0.66, rotti))
-    # strisce piatte sull'orizzonte
-    st = np.zeros((H, W), F)
-    for i, (yc, ec, lung, sp, f) in enumerate([(30, 1.6, 24, 0.35, 0.6), (78, 2.4, 20, 0.4, 0.55), (112, 1.3, 16, 0.3, 0.5)]):
-        st = np.maximum(st, pennellata(Y, E, yc, ec, lung, sp, -0.004, 0.0, seme=3260 + i) * f)
-    st = st * (0.45 + 0.8 * rumore(H, W, 40, 3270, 3, cella_y=4, ripeti=True))
-    a_f = np.clip(np.maximum(ss(0.05, 0.7, cir) * 0.62, ss(0.06, 0.6, st) * 0.55), 0, 1)
-    rgb_f = mix(tinta(cir, colore('#f4f7ff')), tinta(cir, colore('#e8e4f8')), ss(0.0, 0.5, st))
+    fib = rumore(H, W, 90, 3250, 4, cella_y=3, ripeti=True)
+    rotti = rumore(H, W, 170, 3251, 3, cella_y=30, ripeti=True)
+    cir = cir * ss(0.38, 0.78, fib) * (0.3 + 0.95 * ss(0.36, 0.66, rotti))
+    cir = _sfoca_giro(cir, 0.8)
+    a_f = ss(0.04, 0.7, cir) * 0.7
+    rgb_f = mix(tinta(cir, colore('#dfe5f8')), tinta(cir, colore('#ffffff')), ss(0.15, 0.7, cir))
     # i cumuli davanti ai cirri
-    rgb = mix(rgb_f, rgb_c, a_c)
+    rgb = mix(rgb_f, rgb, a_c)
     alfa = np.maximum(a_c, a_f * (1 - a_c))
-    rgb = rgb * grana(H, W, 3280, 0.012, ripeti=True)[..., None]
+    rgb = rgb * grana(H, W, 3280, 0.02, ripeti=True)[..., None]
     alfa = alfa * ss(NUV_EL[0], NUV_EL[0] + 2.5, E) * ss(NUV_EL[1], NUV_EL[1] - 6, E)
     return np.clip(rgb, 0, 1).astype(F), np.clip(alfa, 0, 1).astype(F)
 

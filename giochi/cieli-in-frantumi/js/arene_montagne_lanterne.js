@@ -8,7 +8,7 @@ import { registraArena, KIT } from './arene.js';
 import { KIT_DIPINTI } from './arene_voidrise2.js';
 
 const { matrice, pezzo, unisci, piatta, texturaCanvas, GLSL_RUMORE, clamp } = KIT;
-const { caricatore, raffica, texturaRumore, GLSL_FBM_T, GLSL_DITHER, geometriaMasso, ZC, TH_MAX } = KIT_DIPINTI;
+const { caricatore, raffica, texturaRumore, GLSL_FBM_T, GLSL_DITHER, geometriaMasso, unisciVertici, ZC, TH_MAX } = KIT_DIPINTI;
 const CARTELLA = new URL('../assets/arene_montagne_lanterne/', import.meta.url).href;
 const PI = Math.PI;
 const GR = PI / 180;
@@ -317,22 +317,24 @@ const MO = {
   // pennacchi di neve sulle cime della catena: θ, y sull'arco, grandezza
   pennacchi: [[16.95, 78.4, 1.0], [11.8, 65.3, 0.7], [-14.5, 48.8, 0.8], [-21.8, 38.9, 0.55]],
   palo: [-8.6, -8.8],                    // a sinistra, dentro la camera di gioco (come nella miniatura)
-  // masse di roccia scolpite (geometriaMassa): posto (x, quota della base, z) e forma. Ai due capi della cengia, dietro
+  // masse di roccia scolpite (geometriaRupe): posto (x, quota della base, z) e forma. Ai due capi della cengia, dietro
   // il ciglio: una massa grande, la sua spalla, uno scoglio basso davanti e in fondo un torrione che sale dal vuoto e
   // chiude la cengia; nel mare di nuvole, scogli larghi che ne escono.
   masse: [
-    { x: -21.5, y: -0.4, z: -15.6, rx: 6.4, rz: 5.0, h: 14.0, sotto: 12, strato: 3.0, rastrema: 0.42, piega: [0.9, 0.6], lati: 6, spacchi: 4, seme: 31, nA: 40 },
-    { x: -26.8, y: 0, z: -10.6, rx: 4.3, rz: 3.6, h: 7.2, sotto: 4.5, strato: 2.2, rastrema: 0.3, piega: [-0.4, 0.3], lati: 5, spacchi: 3, seme: 33, nA: 32 },
-    { x: -16.4, y: 0, z: -12.3, rx: 2.8, rz: 2.3, h: 3.4, sotto: 2.5, strato: 1.4, rastrema: 0.28, piega: [0.3, 0.2], lati: 5, spacchi: 2, seme: 34, nA: 28 },
-    { x: -34, y: -22, z: -28, rx: 9.5, rz: 7.5, h: 40, sotto: 2, strato: 4.4, rastrema: 0.5, piega: [2.0, 0.5], lati: 7, spacchi: 5, seme: 35, nA: 36 },
-    { x: 21.8, y: -0.4, z: -15.2, rx: 6.0, rz: 5.2, h: 15.5, sotto: 12, strato: 3.2, rastrema: 0.45, piega: [-0.8, 0.4], lati: 6, spacchi: 4, seme: 41, nA: 40 },
-    { x: 26.4, y: 0, z: -10.0, rx: 4.0, rz: 3.6, h: 8.0, sotto: 4.5, strato: 2.3, rastrema: 0.32, piega: [0.4, 0.3], lati: 5, spacchi: 3, seme: 43, nA: 32 },
-    { x: 17.2, y: 0, z: -12.6, rx: 2.6, rz: 2.2, h: 4.2, sotto: 2.5, strato: 1.5, rastrema: 0.3, piega: [-0.2, 0.3], lati: 6, spacchi: 2, seme: 44, nA: 28 },
-    { x: 35, y: -22, z: -29, rx: 9.0, rz: 7.5, h: 38, sotto: 2, strato: 4.4, rastrema: 0.5, piega: [-2.0, 0.4], lati: 7, spacchi: 5, seme: 45, nA: 36 },
-    { x: -50, y: -26, z: -56, rx: 10, rz: 8, h: 34, sotto: 0, strato: 5.0, rastrema: 0.55, piega: [2.5, 0], lati: 6, spacchi: 4, seme: 61, nA: 28, fasce: [0, 0.16, 1] },
-    { x: 54, y: -26, z: -70, rx: 11, rz: 8, h: 38, sotto: 0, strato: 5.2, rastrema: 0.55, piega: [-2.5, 0.5], lati: 6, spacchi: 4, seme: 67, nA: 28, fasce: [0, 0.16, 1] },
-    { x: -86, y: -26, z: -108, rx: 15, rz: 11, h: 46, sotto: 0, strato: 6, rastrema: 0.55, piega: [3, -1], lati: 7, spacchi: 4, seme: 71, nA: 24, fasce: [0, 0.16, 1] },
-    { x: 104, y: -26, z: -134, rx: 15, rz: 11, h: 44, sotto: 0, strato: 6, rastrema: 0.55, piega: [-3, 0], lati: 7, spacchi: 4, seme: 73, nA: 24, fasce: [0, 0.16, 1] },
+    { x: -21.5, y: -0.4, z: -15.6, rx: 6.4, rz: 5.0, h: 14.0, sotto: 12, strato: 3.0, rastrema: 0.42, piega: [0.9, 0.6], seme: 31 },
+    { x: -26.8, y: 0, z: -10.6, rx: 4.3, rz: 3.6, h: 7.2, sotto: 4.5, strato: 2.2, rastrema: 0.3, piega: [-0.4, 0.3], seme: 33 },
+    { x: -16.4, y: 0, z: -12.3, rx: 2.8, rz: 2.3, h: 3.4, sotto: 2.5, strato: 1.4, rastrema: 0.28, piega: [0.3, 0.2], seme: 34 },
+    { x: -34, y: -22, z: -28, rx: 9.5, rz: 7.5, h: 40, sotto: 2, rastrema: 0.4, piega: [2.0, 0.5], blocchi: 1.4, seme: 35 },
+    { x: 21.8, y: -0.4, z: -15.2, rx: 6.0, rz: 5.2, h: 15.5, sotto: 12, strato: 3.2, rastrema: 0.45, piega: [-0.8, 0.4], seme: 41 },
+    { x: 26.4, y: 0, z: -10.0, rx: 4.0, rz: 3.6, h: 8.0, sotto: 4.5, strato: 2.3, rastrema: 0.32, piega: [0.4, 0.3], seme: 43 },
+    { x: 17.2, y: 0, z: -12.6, rx: 2.6, rz: 2.2, h: 4.2, sotto: 2.5, strato: 1.5, rastrema: 0.3, piega: [-0.2, 0.3], seme: 44 },
+    { x: 35, y: -22, z: -29, rx: 9.0, rz: 7.5, h: 38, sotto: 2, rastrema: 0.4, piega: [-2.0, 0.4], blocchi: 1.4, seme: 45 },
+    { x: -43.4, y: -26, z: -44.7, rx: 7, rz: 6, h: 35, sotto: 0, rastrema: 0.35, piega: [1.5, 0], blocchi: 1.6, pilastri: 5, largo: 1.2, seme: 63 },
+    { x: -50, y: -26, z: -58, rx: 12, rz: 9, h: 33, sotto: 0, rastrema: 0.35, piega: [2.5, 0], blocchi: 1.8, pilastri: 7, largo: 1.2, seme: 61 },
+    { x: 43.4, y: -26, z: -44.7, rx: 7, rz: 6, h: 35, sotto: 0, rastrema: 0.35, piega: [-1.5, 0], blocchi: 1.6, pilastri: 5, largo: 1.2, seme: 69 },
+    { x: 54, y: -26, z: -70, rx: 12, rz: 9, h: 35, sotto: 0, rastrema: 0.35, piega: [-2.5, 0.5], blocchi: 1.8, pilastri: 7, largo: 1.2, seme: 67 },
+    { x: -86, y: -26, z: -108, rx: 15, rz: 11, h: 46, sotto: 0, rastrema: 0.4, piega: [3, -1], blocchi: 2, pilastri: 7, largo: 1.2, seme: 71 },
+    { x: 104, y: -26, z: -134, rx: 15, rz: 11, h: 44, sotto: 0, rastrema: 0.4, piega: [-3, 0], blocchi: 2, pilastri: 7, largo: 1.2, seme: 73 },
   ],
   // massi ai piedi delle masse e, piccoli col cappuccio di neve, sul ciglio dietro dove si combatte: x, z, rx, rz, h, seme
   massi: [
@@ -352,7 +354,9 @@ const MO = {
   erba: [[-19, -11, 5, 2.5, 8], [19, -11, 5, 2.5, 8], [-13.6, -9.3, 1.6, 0.5, 4], [13.6, -9.3, 1.6, 0.5, 4], [-15.6, 2, 2.2, 7, 7],
     [15.6, 3, 2.2, 7, 7], [-8.6, -8.8, 0.7, 0.4, 3], [-24, -4, 3, 6, 6], [24, -3, 3, 6, 6], [-10.5, -9.2, 1.2, 0.4, 2], [10.2, -9.2, 1.2, 0.4, 2]],
   // lastre di ghiaccio sulla cengia: x, z, raggi
-  ghiaccio: [[-6.8, -7.6, 2.3, 0.9], [7.0, -7.4, 1.8, 0.75], [-15.4, 2.8, 2.0, 1.1], [14.6, 5.4, 1.7, 0.9]],
+  ghiaccio: [[-3.4, -7.7, 1.9, 0.75], [8.6, -7.1, 1.7, 0.7], [-15.4, 2.8, 2.0, 1.1], [14.6, 5.4, 1.7, 0.9]],
+  // chiazze di roccia scoperta messe apposta (oltre a quelle del rumore): x, z, raggi
+  chiazze: [[-10.6, -6.5, 1.5, 0.6], [9.8, -8.5, 1.3, 0.5], [-6.6, 4.4, 2.6, 0.95], [6.4, 4.0, 2.1, 0.8], [13.6, -4.2, 2.0, 1.2], [-14.2, 0.2, 1.7, 1.3]],
   // la traccia di passi: da davanti a sinistra fino al palo
   passi: [-15.6, 11.5, -9.2, -7.9],
 };
@@ -443,140 +447,116 @@ function fbm3(x, y, z, ottave = 3) {
   return s / t;
 }
 
-// Massa di roccia scolpita: una superficie sola e chiusa con le normali lisce, fatta di blocchi a strati come le rocce
-// dipinte: ogni strato è un poligono di pochi lati (le facce grandi, con gli spigoli addolciti), un poco diverso da quello
-// sotto (più largo o più stretto, spostato): tra uno strato e l'altro resta una cengia dove si posa la neve, o uno
-// strapiombo. In fondo a ogni strato la roccia rientra (in ombra), in cima l'orlo è smussato. Spacchi verticali stretti
-// la dividono in blocchi (in cima più profondi: la sagoma si rompe); si stringe salendo, si piega e in cima si chiude con
-// una lastra inclinata. Coordinate locali: y = 0 è il terreno, sotto scende di 'sotto' m.
-// o: rx, rz, h, sotto, strato (spessore medio), lati (del poligono), rastrema, spacchi, cupola, cima (pendenza della
-// lastra in cima), piega [x, z] (spostamento della cima), nA (punti attorno, oltre a spigoli e spacchi), fasce (le righe
-// di ogni strato, da 0 in fondo a 1 in cima).
-// aMov: (chiuso: negli spacchi e sotto gli strapiombi, tinta dello strato, quota locale, 0).
-function geometriaMassa(seme, o) {
+// Blocco di roccia di uno strato: una palla tagliata da piani come geometriaMasso, ma con i fianchi quasi dritti (piani
+// quasi verticali), la cima larga e quasi piana (un poco inclinata: lì si posa la neve), qualche smusso tra la cima e i
+// fianchi e il fondo piano. Le normali restano lisce: gli spigoli sono addolciti, la luce scivola sulle facce larghe.
+// Misure come geometriaMasso (y da -0.3 a circa 0.47, largo circa 1.6).
+const _pb = new THREE.Vector3();
+function geometriaBlocco(seme, dettaglio = 2) {
+  const g = unisciVertici(new THREE.IcosahedronGeometry(1, dettaglio));
+  const p = g.attributes.position;
   const rnd = casuale(seme);
-  const { rx, rz, h } = o;
-  const sotto = o.sotto ?? 1, st = o.strato ?? Math.max(0.3, h * 0.25);
-  const rastrema = o.rastrema ?? 0.4, [pgx, pgz] = o.piega ?? [0, 0];
-  const fasce = o.fasce ?? [0, 0.14, 0.86, 1];
-  // gli spigoli del poligono (angoli e raggi) e gli spacchi
-  const K = o.lati ?? 5 + Math.floor(rnd() * 3);
-  const spig = [];
-  for (let k = 0; k < K; k++) spig.push({ a: ((k + 0.25 + rnd() * 0.5) / K) * PI * 2, r: 0.82 + rnd() * 0.36 });
-  const spacchi = Array.from({ length: o.spacchi ?? 3 }, (_, i) => ({ a: rnd() * PI * 2, w: 0.035 + rnd() * 0.035, p: i < 2 ? 0.3 + rnd() * 0.2 : 0.1 + rnd() * 0.14, da: i < 2 ? 0.35 + rnd() * 0.3 : rnd() * 0.8 - 0.1 }));
-  // gli angoli dei punti attorno: regolari, più tre punti stretti su ogni spigolo e su ogni spacco
-  const ang = [];
-  const nA = o.nA ?? 32;
-  for (let i = 0; i < nA; i++) ang.push((i / nA) * PI * 2);
-  const ds = o.spigolo ?? 0.025;
-  if (ds > 0) for (const s of spig) ang.push(s.a - ds, s.a, s.a + ds);
-  else for (const s of spig) ang.push(s.a);
-  for (const c of spacchi) ang.push(c.a - c.w * 1.6, c.a, c.a + c.w * 1.6);
-  const angoli = ang.map((a) => ((a % (PI * 2)) + PI * 2) % (PI * 2)).sort((a, b) => a - b).filter((a, i, v) => i === 0 || a - v[i - 1] > 0.012);
-  const N = angoli.length;
-  // il raggio del poligono all'angolo a (spigoli con raggi rr): l'intersezione col lato tra i due spigoli vicini
-  const poligono = (a, rr, da) => {
-    let k = 0;
-    while (k < K && spig[k].a + da[k] <= a) k++;
-    const i0 = (k - 1 + K) % K, i1 = k % K;
-    const a0 = spig[i0].a + da[i0], a1 = spig[i1].a + da[i1];
-    const x0 = Math.cos(a0) * rr[i0], z0 = Math.sin(a0) * rr[i0], x1 = Math.cos(a1) * rr[i1], z1 = Math.sin(a1) * rr[i1];
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const ex = x1 - x0, ez = z1 - z0;
-    const den = ca * ez - sa * ex;
-    return Math.abs(den) < 1e-6 ? rr[i0] : (x0 * ez - z0 * ex) / den;
-  };
-  const spacco = (a, yy) => {
-    let s = 0;
-    for (const c of spacchi) {
-      let d = Math.abs(a - c.a) % (PI * 2);
-      if (d > PI) d = PI * 2 - d;
-      s = Math.max(s, Math.exp(-((d / c.w) ** 2)) * liscio(c.da, c.da + 0.25, yy) * c.p * (0.6 + 0.6 * yy));
-    }
-    return s;
-  };
-  // gli strati: spessori molto diversi (blocchi grossi e strati sottili), poi riportati in modo che finiscano a h
-  const quote = [0];
-  while (quote[quote.length - 1] < h + sotto) quote.push(quote[quote.length - 1] + st * (0.35 + rnd() * 1.6));
-  const kq = (h + sotto) / quote[quote.length - 1];
-  for (let i = 0; i < quote.length; i++) quote[i] = quote[i] * kq - sotto;
-  // ogni strato: i raggi dei suoi spigoli e gli spigoli un poco girati (così i blocchi non si impilano allineati),
-  // quanto sporge o rientra rispetto agli altri, quanto si stringe salendo (le facce in pendenza prendono la luce con una
-  // sfumatura), lo spostamento (che cammina)
-  let ox = 0, oz = 0, prec = null;
-  const strati = quote.slice(1).map((_, s) => {
-    const gradino = s === 0 || rnd() < (o.gradini ?? 0.5);
-    if (!gradino) return { ...prec, gradino, tinta: rnd() };
-    ox += (rnd() - 0.5) * 0.14; oz += (rnd() - 0.5) * 0.14;
-    ox *= 0.8; oz *= 0.8;
-    prec = {
-      rr: spig.map((p) => p.r * (0.84 + rnd() * 0.32)), da: spig.map(() => (rnd() - 0.5) * 0.2), sc: 0.9 + rnd() * 0.2, ox, oz,
-      rientra: 0.04 + rnd() * 0.07, scarpa: 0.03 + rnd() * 0.07, gradino, tinta: rnd(),
-    };
-    return prec;
-  });
-  // gli strati sono inclinati (pendenza e verso), come le rocce vere: niente ripiani tutti in bolla
-  const incl = o.inclina ?? 0.05 + rnd() * 0.08, ai = rnd() * PI * 2;
-  const rm0 = (rx + rz) / 2, ix = Math.cos(ai) * incl * rm0, iz = Math.sin(ai) * incl * rm0;
-  const sx = rnd() * 50, sz = rnd() * 50;
-  const pos = [], mov = [], idx = [];
-  for (let s = 0; s < strati.length; s++) {
-    const S = strati[s];
-    for (const t of fasce) {
-      const y = quote[s] + (quote[s + 1] - quote[s]) * t;
-      const yy = clamp(y / h, 0, 1);
-      // in fondo rientra (lo strapiombo), sul fianco sale in pendenza, l'orlo in cima smussato; se lo strato dopo non fa
-      // gradino la parete continua
-      const dopo = strati[s + 1];
-      const prof = t < 0.5 ? (S.gradino ? 1 - S.rientra * (1 - liscio(0, 0.14, t)) : 1.03) : (dopo && !dopo.gradino ? 1.03 - S.scarpa : 1 + 0.03 - 0.05 * liscio(0.86, 1, t) - S.scarpa * t);
-      const k = S.sc * prof * (1 - rastrema * yy ** 1.3);
-      for (let i = 0; i < N; i++) {
-        const a = angoli[i], ca = Math.cos(a), sa = Math.sin(a);
-        const n1 = fbm3(ca * 1.6 + sx, y / (st * 1.1), sa * 1.6 + sz, 3) - 0.5;
-        const sp = spacco(a, yy);
-        const r = poligono(a, S.rr, S.da) * k * (1 + n1 * 0.26) * (1 - sp);
-        const lx = ca * r + S.ox, lz = sa * r + S.oz;
-        pos.push(lx * rx + pgx * yy * yy, y + lx * ix + lz * iz, lz * rz + pgz * yy * yy);
-        mov.push(Math.min(1, sp * 4 + (S.gradino ? (1 - liscio(0, 0.2, t)) * 0.5 : 0)), S.tinta, y, -t * 0.99);
-      }
-    }
+  const piani = [];
+  const nf = 6 + Math.floor(rnd() * 3), a0 = rnd() * PI * 2;
+  for (let i = 0; i < nf; i++) {
+    const a = a0 + ((i + (rnd() - 0.5) * 0.7) / nf) * PI * 2;
+    piani.push([new THREE.Vector3(Math.cos(a), (rnd() - 0.6) * 0.45, Math.sin(a)).normalize(), 0.64 + rnd() * 0.14]);
   }
-  // la cima: una lastra che sale da una parte (spezzata), mossa, che si chiude al centro
-  const b0 = pos.length / 3 - N;
-  let cx = 0, cz = 0;
-  for (let i = 0; i < N; i++) { cx += pos[(b0 + i) * 3]; cz += pos[(b0 + i) * 3 + 2]; }
-  cx /= N; cz /= N;
-  const rm = (rx + rz) / 2;
-  const cup = (o.cupola ?? 0.12) * rm * (1 - rastrema * 0.5), inc = o.cima ?? 0.38, ia = rnd() * PI * 2;
-  const ci = Math.cos(ia), si = Math.sin(ia);
-  const tS = strati[strati.length - 1].tinta;
-  for (const [kk, su] of [[0.86, 0.45], [0.55, 0.8], [0.22, 0.96]]) {
-    for (let i = 0; i < N; i++) {
-      const q = (b0 + i) * 3, a = angoli[i];
-      const dx = (pos[q] - cx) * kk, dz = (pos[q + 2] - cz) * kk;
-      const pend = dx * ci + dz * si;
-      const pende = ((cx + dx - pgx) / rx) * ix + ((cz + dz - pgz) / rz) * iz;
-      const y = h + cup * su + inc * (pend > 0 ? pend : pend * 0.25) + (fbm3(Math.cos(a) * 1.3 + sx, kk * 2.2, Math.sin(a) * 1.3 + sz, 2) - 0.5) * cup * 0.7;
-      pos.push(cx + dx, y + pende, cz + dz);
-      mov.push(0, tS, y, 0);
-    }
+  // gli smussi in cima (dove la neve fa l'orlo, che si vede anche da sotto) e in fondo (niente pancia tonda)
+  for (let i = 0; i < 4; i++) {
+    const a = a0 + ((i + 0.5 + (rnd() - 0.5) * 0.5) / 4) * PI * 2;
+    piani.push([new THREE.Vector3(Math.cos(a), 0.8 + rnd() * 0.6, Math.sin(a)).normalize(), 0.73 + rnd() * 0.07]);
   }
-  const centro = pos.length / 3;
-  pos.push(cx, h + cup + ((cx - pgx) / rx) * ix + ((cz - pgz) / rz) * iz, cz);
-  mov.push(0, tS, h + cup, 0);
-  const anelli = centro / N;
-  for (let j = 0; j < anelli - 1; j++) for (let i = 0; i < N; i++) {
-    const a = j * N + i, b = j * N + ((i + 1) % N), c = a + N, d = b + N;
-    idx.push(a, c, b, b, c, d);
+  for (let i = 0; i < 3; i++) {
+    const a = rnd() * PI * 2;
+    piani.push([new THREE.Vector3(Math.cos(a), -0.8 - rnd() * 0.4, Math.sin(a)).normalize(), 0.66 + rnd() * 0.06]);
   }
-  const ult = (anelli - 1) * N;
-  for (let i = 0; i < N; i++) idx.push(ult + i, centro, ult + ((i + 1) % N));
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('aMov', new THREE.Float32BufferAttribute(mov, 4));
-  g.setIndex(idx);
+  const cima = new THREE.Vector3((rnd() - 0.5) * 0.6, 1, (rnd() - 0.5) * 0.6).normalize();
+  piani.push([cima, 0.5 + rnd() * 0.1]);
+  piani.push([new THREE.Vector3(0, -1, 0), 0.5]);
+  const f1 = rnd() * 9, f2 = rnd() * 9;
+  for (let i = 0; i < p.count; i++) {
+    _pb.fromBufferAttribute(p, i);
+    for (let k = 0; k < 2; k++) for (const [n, d] of piani) { const e = _pb.dot(n) - d; if (e > 0) _pb.addScaledVector(n, -e); }
+    // facce non perfettamente piane: si gonfiano e si scavano un poco in orizzontale (la cima resta quasi piana)
+    const k = 1 + 0.06 * Math.sin(_pb.x * 3.1 + _pb.z * 2.3 + f1) + 0.04 * Math.sin(_pb.y * 5.7 - _pb.x * 2.9 + f2) + 0.025 * Math.sin(_pb.z * 9.1 + _pb.y * 7.3);
+    p.setXYZ(i, _pb.x * k, (_pb.y + 0.5) * 0.7 - 0.3 + 0.012 * Math.sin(_pb.x * 6.3 + _pb.z * 4.1 + f2), _pb.z * k);
+  }
   g.computeVertexNormals();
   return g;
+}
+
+// Rupe: una massa di roccia come le rocce del disegno, fatta di pilastri affiancati di altezze diverse (il più alto in
+// mezzo, gli altri attorno e più bassi verso il bordo): la sagoma in cima è a gradini, spezzata, con fessure verticali tra
+// un pilastro e l'altro. Ogni pilastro è fatto di blocchi (geometriaBlocco) più alti che larghi, uno sopra l'altro,
+// ognuno un poco più stretto e spostato: tra un blocco e l'altro resta una cengia dove si posa la neve (gli strati). Sotto
+// il terreno (y < 0) i blocchi sono più grossi e più semplici. Coordinate locali: y = 0 è il terreno, sotto scende di
+// 'sotto' m.
+// aMov: (chiuso: in fondo a ogni blocco, tinta del blocco, quota, -t con t da 0 in fondo al blocco a 1 in cima).
+function geometriaRupe(seme, o) {
+  const rnd = casuale(seme);
+  const { rx, rz, h } = o;
+  const sotto = o.sotto ?? 1, rastrema = o.rastrema ?? 0.4, [pgx, pgz] = o.piega ?? [0, 0];
+  const ins = new Insieme();
+  let nb = 0;
+  const blocco = (sx, hh, sz, x, y0, z, giu, incl) => {
+    const g = giu ? geometriaMasso(seme * 37 + nb * 7, 1, 0.62, 12) : geometriaBlocco(seme * 37 + nb * 7, o.dett ?? 2);
+    nb++;
+    g.scale(sx, hh / 0.75, sz);
+    g.rotateY(rnd() * PI * 2);
+    g.rotateX(incl[1] + (rnd() - 0.5) * 0.06);
+    g.rotateZ(-incl[0] + (rnd() - 0.5) * 0.06);
+    g.translate(x, y0 + 0.4 * hh, z);
+    const p = g.attributes.position, mv = new Float32Array(p.count * 4), tinta = rnd();
+    for (let i = 0; i < p.count; i++) {
+      const t = clamp((p.getY(i) - y0) / hh, 0, 1);
+      mv[i * 4] = (1 - liscio(0, 0.25, t)) * 0.45;
+      mv[i * 4 + 1] = tinta;
+      mv[i * 4 + 2] = p.getY(i);
+      mv[i * 4 + 3] = -t * 0.99;
+    }
+    g.setAttribute('aMov', new THREE.BufferAttribute(mv, 4));
+    ins.aggiungi(g, { colore: '#ffffff' });
+  };
+  // i pilastri: il primo in mezzo, gli altri in giro (in ordine, così non lasciano buchi), più bassi verso il bordo
+  const np = o.pilastri ?? 4 + Math.floor(rnd() * 3);
+  const a0 = rnd() * PI * 2;
+  const pil = [];
+  for (let i = 0; i < np; i++) {
+    const a = a0 + ((i - 1 + (rnd() - 0.5) * 0.5) / (np - 1)) * PI * 2;
+    const r = i === 0 ? 0 : 0.5 + rnd() * 0.3;
+    const w = (i === 0 ? 0.6 + rnd() * 0.1 : 0.36 + rnd() * 0.18) * (o.largo ?? 1);
+    const alt = i === 0 ? h : h * (0.3 + rnd() * 0.55) * (1.15 - 0.45 * r);
+    pil.push({ x: Math.cos(a) * r * rx * 0.72, z: Math.sin(a) * r * rz * 0.72, w, alt, incl: [Math.cos(a) * r * 0.08, Math.sin(a) * r * 0.08] });
+  }
+  for (const P of pil) {
+    // sotto il terreno: un blocco grosso e semplice (fino a dove si vede, nel vuoto)
+    let y = -sotto;
+    if (sotto > 2.5) {
+      blocco(rx * P.w * 1.15, sotto + 0.6, rz * P.w * 1.15, P.x * 1.05, y, P.z * 1.05, true, [0, 0]);
+      y = -0.6;
+    }
+    let ox = 0, oz = 0;
+    while (y < P.alt - 0.4) {
+      const yy = clamp(y / h, 0, 1);
+      const k = 1 - rastrema * yy;
+      const wx = rx * P.w * k, wz = rz * P.w * k;
+      // blocchi più alti che larghi; l'ultimo arriva in cima (niente fette sottili)
+      let hs = Math.min(P.alt - y, (wx + wz) * (0.75 + rnd() * 0.55) * (o.blocchi ?? 1));
+      if (P.alt - y - hs < (wx + wz) * 0.4) hs = P.alt - y;
+      ox += (rnd() - 0.5) * wx * 0.16; oz += (rnd() - 0.5) * wz * 0.16;
+      const sx = wx * (0.9 + rnd() * 0.16), sz = wz * (0.9 + rnd() * 0.16);
+      blocco(sx, hs * 1.06, sz, P.x + ox + pgx * yy * yy, y, P.z + oz + pgz * yy * yy, false, P.incl);
+      y += hs * 0.94;
+    }
+  }
+  // ai piedi, fuori terra: qualche blocco basso caduto
+  const ncad = o.caduti ?? 0;
+  for (let i = 0; i < ncad; i++) {
+    const a = rnd() * PI * 2, s = (0.22 + rnd() * 0.14) * (rx + rz) * 0.5;
+    blocco(s * 1.2, s * (0.7 + rnd() * 0.4), s, Math.cos(a) * rx * 0.95, -s * 0.25, Math.sin(a) * rz * 0.95, false, [(rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3]);
+  }
+  return ins.geometria((x) => x);
 }
 
 // Ciuffo d'erba secca: steli sottili (nastri) che partono dal piede e si aprono a ventaglio, piegati in punta; scuri al
@@ -648,7 +628,7 @@ const GLSL_TRAMONTO = /* glsl */`
     float nl = dot(n, L);
     float sole = smoothstep(0.02, 0.5, nl) * (1.0 - chiuso * 0.9);
     vec3 ombra = mix(${col3('#2e3168')}, ${col3('#5560b0')}, clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
-    vec3 caldo = mix(vec3(0.98, 0.38, 0.4), vec3(1.22, 0.64, 0.36), smoothstep(0.3, 0.95, nl));
+    vec3 caldo = mix(vec3(0.98, 0.38, 0.42), vec3(1.22, 0.64, 0.36), smoothstep(0.45, 1.0, nl));
     return alb * mix(ombra, caldo, sole) * (1.0 - chiuso * 0.4);
   }
   vec3 tonoNeve(vec3 n, vec3 L, float chiuso) {
@@ -725,6 +705,11 @@ function materialeCengia(R, o, tempo, uRaffica) {
         vec3 alb = vCol;
         vec3 c;
         if (t == 0.0 || t == 3.0) {
+          // le facce larghe dei blocchi tagliati: la normale della faccia vera pesa metà, così ogni piano prende una luce
+          // sola (caldo o blu) e gli spigoli restano morbidi
+          vec3 nf = normalize(cross(dFdx(vMondo), dFdy(vMondo)));
+          if (dot(nf, v) < 0.0) nf = -nf;
+          n = normalize(mix(n, nf, t == 0.0 ? 0.08 : 0.15));
           // la roccia: strati sottili che ondeggiano dentro gli strati grandi, la tinta di ogni strato, macchie
           vec3 N2 = texture2D(tRumore, vec2(vMondo.x * 0.11 + vMondo.z * 0.09, vMondo.y * 0.05) + 0.5).rgb;
           float s = sin(vMondo.y * 4.3 + (N2.g - 0.5) * 6.0 + (N1.b - 0.5) * 2.0);
@@ -745,7 +730,9 @@ function materialeCengia(R, o, tempo, uRaffica) {
           vec3 nn = normalize(n + (N1 - 0.5) * 0.35);
           c = tonoRoccia(alb, nn, L, chiuso);
           // la neve: su tutto quello che guarda in su (le cenge tra gli strati, la cima, i cappucci dei sassi) e ai piedi
-          float neve = smoothstep(0.4, 0.62, nn.y + (N2.r - 0.5) * 0.45);
+          float neve = smoothstep(0.5, 0.72, nn.y + (N2.r - 0.5) * 0.45);
+          // in cima a ogni blocco la neve fa il cappuccio sullo smusso: da sotto si vede come un orlo bianco
+          neve = max(neve, smoothstep(0.84, 0.95, tq + (N2.r - 0.5) * 0.14) * smoothstep(0.12, 0.42, nn.y) * (1.0 - t / 3.0));
           float piede = (1.0 - smoothstep(0.05, 0.75, vMov.z + (N2.b - 0.5) * 0.9)) * smoothstep(-0.4, 0.2, n.y);
           neve = max(neve, piede) * (1.0 - chiuso * 0.5);
           c = mix(c, tonoNeve(nn, L, chiuso), neve);
@@ -859,7 +846,7 @@ function costruisciMontagne(R) {
       if (v0 < 0.0 || v0 > 1.0) return vec4(0.0);
       vec4 t = texture2D(tM, vec2(u0 + uTempo * g.x / 1200.0 + g.y, v0));
       t.a *= smoothstep(${MO.mare.toFixed(1)}, ${(MO.mare + 2.5).toFixed(1)}, h.y);
-      t.rgb += vec3(0.3, 0.19, 0.08) * scia * smoothstep(0.4, 1.0, v0);
+      t.rgb += vec3(0.3, 0.19, 0.08) * scia * smoothstep(0.4, 1.0, v0) * (0.35 + 0.65 * smoothstep(40.0, 200.0, f.x));
       t.rgb = mix(t.rgb, orizz, g.z);
       return t;
     }
@@ -1011,6 +998,7 @@ function costruisciMontagne(R) {
       tRumore: { value: tRumore }, tCielo: { value: tCielo }, uTempo: tempo, uPronto: pronto, uRaffica, uSposta: { value: 0 },
       uSole: { value: SOLE }, uSoleA: { value: SOLE_ALTO }, uOmbre: { value: ombre.map((o) => new THREE.Vector4(...o)) },
       uGhiaccio: { value: MO.ghiaccio.map((o) => new THREE.Vector4(...o)) }, uPassi: { value: new THREE.Vector4(...MO.passi) },
+      uChiazze: { value: MO.chiazze.map((o) => new THREE.Vector4(...o)) },
     };
     agg.push(() => { uni.uSposta.value = vento.sposta; });
     const mat = R(new THREE.ShaderMaterial({
@@ -1030,7 +1018,7 @@ function costruisciMontagne(R) {
         uniform sampler2D tCielo;
         uniform vec3 uSole, uSoleA;
         uniform float uTempo, uPronto, uRaffica, uSposta;
-        uniform vec4 uOmbre[${ombre.length}], uGhiaccio[4], uPassi;
+        uniform vec4 uOmbre[${ombre.length}], uGhiaccio[4], uPassi, uChiazze[6];
         varying vec3 vMondo, vN;
         varying vec2 vB;
         ${GLSL_FBM_T}
@@ -1067,11 +1055,12 @@ function costruisciMontagne(R) {
           // la neve battuta dal vento: creste corte e sfalsate (a scaglie) di traverso al vento, col profilo dei sastrugi
           // (il fianco lungo sale piano verso il bagliore ed è rosa, quello corto cade ripido ed è in ombra blu), la cresta
           // accesa; da lontano sfumano (niente tremolio) e resta la grana
-          vec2 dR = vec2(0.6, 0.8), dT = vec2(-0.8, 0.6);
+          float ra = (G.r - 0.5) * 1.4;
+          vec2 dR = vec2(0.6 * cos(ra) - 0.8 * sin(ra), 0.6 * sin(ra) + 0.8 * cos(ra)), dT = vec2(-dR.y, dR.x);
           float fase = (dot(p, dR) * 0.66 + (M.r - 0.5) * 1.1 + (G.g - 0.5) * 1.6 + (Q.b - 0.5) * 0.6) * (0.85 + 0.4 * M.g);
           float kb = floor(fase), fr = fase - kb;
           float hk = h12(vec2(kb, 5.0));
-          float pezzo = smoothstep(-0.25, 0.55, sin(dot(p, dT) * (0.5 + 0.45 * hk) + hk * 37.0 + (Q.r - 0.5) * 3.0));
+          float pezzo = smoothstep(-0.3, 0.7, sin(dot(p, dT) * (0.9 + 0.6 * hk) + hk * 37.0 + (Q.r - 0.5) * 4.0 + (M.r - 0.5) * 7.0));
           float cr = 0.6 + 0.16 * (hk - 0.5);
           float sr = fr < cr ? fr / cr : (fr - cr) / (1.0 - cr);
           float der = 6.0 * sr * (1.0 - sr) * (fr < cr ? 0.5 / cr : -0.5 / (1.0 - cr));
@@ -1097,43 +1086,43 @@ function costruisciMontagne(R) {
           ql = max(ql, 0.665 + (qe + (Q.g - 0.5) * 0.7 + (M.b - 0.5) * 0.3) * 0.26);
           float chiazza = smoothstep(0.665, 0.685, ql) * sopra;
           if (chiazza > 0.0) {
-            // due o tre gradini per chiazza: l'alzata guarda in fuori, calda se è verso il sole, scura dall'altra parte
+            // gli strati che affiorano: bande quasi parallele e mosse (la roccia è inclinata), ognuna un gradino con
+            // l'alzata verso chi guarda presa dal bagliore (calda) o, dove gira, in ombra; ogni banda la sua tinta
             float lv = (ql - 0.665) * 12.0;
-            float fl = fract(lv), flw = fwidth(lv);
-            vec2 dpx = dFdx(p), dpy = dFdy(p);
-            float dqx = dFdx(ql), dqy = dFdy(ql);
-            float det = dpx.x * dpy.y - dpx.y * dpy.x;
-            vec2 gq = abs(det) > 1e-9 ? vec2(dqx * dpy.y - dqy * dpx.y, dpx.x * dqy - dpy.x * dqx) / det : vec2(0.0, 1.0);
-            vec2 fuori = -normalize(gq + 1e-7);
-            float alzata = (1.0 - smoothstep(0.0, 0.1 + flw, fl)) * (1.0 - smoothstep(0.3, 0.8, flw)) * step(1.0, lv);
-            float versoSole = dot(fuori, u);
-            float tinta = h12(vec2(floor(lv), 7.0));
-            vec3 alb = mix(${col3('#3a3a68')}, ${col3('#5a578c')}, clamp(0.35 + 0.4 * tinta + (G.b - 0.5) * 0.6, 0.0, 1.0));
-            // venature e qualche crepa
+            float sb = dot(p, vec2(0.3, 0.95)) * 1.5 + (Q.g - 0.5) * 3.2 + (M.b - 0.5) * 2.4 + (G.r - 0.5) * 3.0;
+            float fl = fract(sb), flw = fwidth(sb);
+            float alzata = (1.0 - smoothstep(0.0, 0.14 + flw, fl)) * (1.0 - smoothstep(0.3, 0.8, flw));
+            float tinta = h12(vec2(floor(sb), 7.0));
+            // la pietra a strati: lilla e malva chiari (ogni banda una tinta), più scura verso il gradino dopo
+            vec3 alb = mix(${col3('#6a6496')}, ${col3('#a090b2')}, clamp(0.2 + 0.55 * tinta + (G.b - 0.5) * 0.5, 0.0, 1.0));
             float crepa = 1.0 - smoothstep(0.0, 0.012 + fwidth(Q.b) * 1.5, abs(Q.b - 0.5));
-            alb *= (1.0 - crepa * 0.4) * (0.92 + 0.08 * sin(dot(p, vec2(0.8, -0.6)) * 9.0 + Q.g * 6.0));
-            rc = mix(alb, ${col3('#e2a892')}, alzata * smoothstep(-0.1, 0.6, versoSole) * 0.8);
-            rc = mix(rc, ${col3('#232452')}, alzata * (1.0 - smoothstep(-0.4, 0.2, versoSole)) * 0.6);
+            alb *= (1.0 - crepa * 0.4) * (0.96 - 0.14 * smoothstep(0.4, 1.0, fl));
+            float caldo = smoothstep(0.35, 0.65, h12(vec2(floor(sb), 3.0)) * 0.6 + Q.r * 0.4);
+            rc = mix(alb, ${col3('#f2b49c')}, alzata * caldo * 0.85);
+            rc = mix(rc, ${col3('#2a2a5a')}, alzata * (1.0 - caldo) * 0.75);
             rc *= 1.0 - om * 0.35;
-            // il velo di neve: sull'orlo della chiazza e a macchie sui gradini
-            float velo = (1.0 - smoothstep(0.15, 0.7, lv)) * 0.8 + smoothstep(0.55, 0.85, G.b * 0.5 + Q.r * 0.5) * 0.45;
-            rc = mix(rc, mix(c, ${col3('#b4aedc')}, 0.2), clamp(velo, 0.0, 1.0));
+            // il velo di neve: sull'orlo della chiazza, nel piede di ogni gradino e a macchie
+            float velo = (1.0 - smoothstep(0.1, 0.55, lv)) * 0.85 + smoothstep(0.6, 0.85, G.b * 0.5 + Q.r * 0.5) * 0.4 + smoothstep(0.7, 0.95, fl) * smoothstep(0.45, 0.6, Q.b) * 0.6;
+            rc = mix(rc, mix(c, ${col3('#d8cce8')}, 0.25), clamp(velo, 0.0, 1.0));
             roccia = chiazza;
           }
           // i pendii ripidi ai lati e la parete sotto il ciglio: roccia scolpita come le masse (strati sottili, una tinta per
           // strato, la luce del tramonto), neve su quello che guarda in su e nei canali tra i costoloni
           float rp = max(smoothstep(0.93, 0.8, n.y + (G.b - 0.5) * 0.24) * sopra * (1.0 - calmo), parete);
           if (rp > 0.0) {
+            // niente fasce di colore (sembravano una torta): la roccia ha piani larghi che girano verso il bagliore o
+            // nell'ombra blu, righe sottili degli strati e crepe; la neve solo su quello che guarda in su
             vec3 L = luceTramonto(uSoleA, v);
             float yS = vMondo.y + (M.r - 0.5) * 2.4 + (Q.g - 0.5) * 1.2;
-            float tinta = h12(vec2(floor(yS / 1.7), 3.0));
-            vec3 alb = vec3(0.74) * (0.82 + 0.26 * tinta) * (0.92 + 0.08 * sin(yS * 4.6 + Q.r * 5.0));
-            vec3 nr = normalize(n + vec3(Q.g - 0.5, (Q.r - 0.5) * 0.4, Q.b - 0.5) * 0.8);
-            float chiuso = parete * smoothstep(-0.2, -0.8, bd) * 0.65;
+            vec3 alb = vec3(0.7) * (0.86 + 0.22 * Q.g) * (0.95 + 0.05 * sin(yS * 4.6 + Q.r * 5.0));
+            alb *= 1.0 - (1.0 - smoothstep(0.0, 0.05 + fwidth(yS * 0.6), fract(yS * 0.6))) * smoothstep(0.5, 0.7, M.g) * 0.25;
+            vec3 Pf = texture2D(tRumore, vec2(vMondo.x * 0.045 + vMondo.z * 0.03, vMondo.y * 0.06) + 0.41).rgb;
+            vec3 nr = normalize(n + (Pf - 0.5) * 1.3 + vec3(Q.g - 0.5, (Q.r - 0.5) * 0.3, Q.b - 0.5) * 0.35);
+            float chiuso = parete * smoothstep(-0.2, -0.8, bd) * 0.55;
             vec3 pc = tonoRoccia(alb, nr, L, chiuso);
-            float neveR = smoothstep(0.52, 0.76, nr.y + (G.r - 0.5) * 0.4);
-            float canale = smoothstep(-0.3, -0.75, bd) * smoothstep(0.42, 0.62, Q.r) * smoothstep(-0.35, 0.1, n.y) * parete;
-            pc = mix(pc, tonoNeve(nr, L, chiuso), max(neveR, canale * 0.75));
+            float neveR = smoothstep(0.55, 0.8, nr.y + (G.r - 0.5) * 0.4);
+            float canale = smoothstep(-0.3, -0.75, bd) * smoothstep(0.5, 0.66, Q.r) * smoothstep(0.1, 0.45, nr.y) * parete;
+            pc = mix(pc, tonoNeve(nr, L, chiuso), max(neveR, canale * 0.5));
             rc = mix(rc, pc, rp);
             roccia = max(roccia, rp);
           }
@@ -1147,22 +1136,22 @@ function costruisciMontagne(R) {
           for (int i = 0; i < 4; i++) {
             vec2 e = (p - uGhiaccio[i].xy) / uGhiaccio[i].zw;
             float de = length(e) - 1.0 + (M.b - 0.5) * 0.9 + (G.g - 0.5) * 0.3;
-            gh = max(gh, smoothstep(0.06, -0.08, de));
-            orlo = max(orlo, smoothstep(0.16, 0.04, de) * smoothstep(-0.1, 0.02, de));
+            gh = max(gh, smoothstep(0.03, -0.03, de));
+            orlo = max(orlo, smoothstep(0.18, 0.05, de) * smoothstep(-0.06, 0.02, de));
           }
           gh *= sopra * (1.0 - roccia); orlo *= sopra * (1.0 - roccia);
-          c = mix(c, ${col3('#c4bee6')}, orlo * 0.55 * (1.0 - om * 0.5));
+          c = mix(c, ${col3('#ece4f6')}, orlo * 0.6 * (1.0 - om * 0.5));
           if (gh > 0.0) {
             // il ghiaccio: blu profondo che specchia il cielo, il bagliore del sole in una scia, strisce di luce lucide e
             // crepe bianche
             vec3 env = texture2D(tCielo, vec2(atan(r.x, -r.z) / 6.2831853 + 0.5, (clamp(re, -11.0, 77.0) + 12.0) / 90.0)).rgb;
-            float fres = 0.3 + 0.4 * pow(1.0 - max(v.y, 0.0), 2.0);
-            vec3 ice = mix(${col3('#323c7e')}, env, fres * uPronto) + ${col3('#ffc08a')} * lobo * 0.8;
+            float fres = 0.5 + 0.42 * pow(1.0 - max(v.y, 0.0), 2.0);
+            vec3 ice = mix(${col3('#3e4c9a')}, env * vec3(0.92, 1.0, 1.12), fres * uPronto) + ${col3('#ffc08a')} * lobo * 0.8;
             float lu = sin(dot(p, vec2(0.92, 0.38)) * 2.6 + (M.r - 0.5) * 5.0);
-            ice = mix(ice, ${col3('#e6e0ff')}, smoothstep(0.82, 0.98, lu) * 0.3 + smoothstep(0.96, 1.0, lu) * 0.25);
+            ice = mix(ice, ${col3('#f2eeff')}, smoothstep(0.8, 0.98, lu) * 0.3 + smoothstep(0.96, 1.0, lu) * 0.3);
             float fe = abs(fract(p.x * 1.3 + (M.r - 0.5) * 4.0 + p.y * 0.5) - 0.5);
-            ice = mix(ice, ${col3('#f0ecff')}, (1.0 - smoothstep(0.0, 0.02 + fwidth(p.x) * 2.0, fe)) * smoothstep(0.4, 0.6, Q.g) * 0.55);
-            c = mix(c, ice * (1.0 - om * 0.35), gh * 0.94);
+            ice = mix(ice, ${col3('#2c3478')}, (1.0 - smoothstep(0.0, 0.02 + fwidth(p.x) * 2.0, fe)) * smoothstep(0.4, 0.6, Q.g) * 0.5);
+            c = mix(c, ice * (1.0 - om * 0.35), gh * 0.95);
           }
           c += ${col3('#ffb98a')} * lobo * 0.36 * (1.0 - om) * (1.0 - roccia) * (1.0 - 0.5 * calmo) * (sopra + labbro) * (1.0 - gh);
           // il cornicione sul ciglio: un labbro di neve che in controluce si accende di rosa e oro; qua e là rotto, e lì si
@@ -1240,17 +1229,24 @@ function costruisciMontagne(R) {
     for (const o of MO.masse) {
       // le masse sulla cengia partono dalla neve (y è uno scarto); i torrioni e gli scogli dal mare di nuvole (y assoluta)
       const base = o.y <= -10 ? o.y : quotaCengia(o.x, o.z) + o.y;
-      solidi.aggiungi(posa(geometriaMassa(o.seme, o), o.x, base, o.z), { colore: Math.abs(o.z) > 40 ? '#d8d0de' : '#ece6ea', tipo: 0 });
+      solidi.aggiungi(posa(geometriaRupe(o.seme, { ...o, dett: Math.abs(o.z) < 25 ? 3 : 2 }), o.x, base, o.z), { colore: Math.abs(o.z) > 40 ? '#ccc2d4' : '#dcd2dc', tipo: 0 });
     }
-    // i massi: ai piedi delle masse e, piccoli col cappuccio di neve, sul ciglio; tondeggianti, mezzi sepolti
+    // massi e sassi: blocchi tozzi tagliati a piani (le facce larghe, gli spigoli addolciti), mezzi sepolti; la neve si
+    // posa sulle facce in alto. Il piede piatto del masso sta 'giu' metri sotto la neve
+    const masso = (seme, rx, rz, h, dett, giu) => {
+      const g = geometriaMasso(seme, dett, 0.62, 9);
+      g.scale(rx, h / 0.75, rz);
+      g.translate(0, 0.4 * h - giu, 0);
+      g.setAttribute('aMov', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4));
+      return g;
+    };
     for (const [x, z, rx, rz, h, seme] of MO.massi) {
-      const g = geometriaMassa(seme, { rx, rz, h, sotto: h * 0.6, strato: h * 0.75, rastrema: 0.45, cupola: 0.4, cima: 0.22, nA: 16, lati: 6, spacchi: 1, spigolo: 0.05, gradini: 0.3 });
-      solidi.aggiungi(posa(g, x, quotaCengia(x, z), z, seme * 0.77), { colore: '#b4aac0', tipo: 0 });
+      solidi.aggiungi(posa(masso(seme, rx, rz, h, 3, h * 0.3), x, quotaCengia(x, z), z, seme * 0.77), { colore: '#bcb2c6', tipo: 0 });
     }
     // i sassi col cappuccio di neve, mezzi sepolti (di più sui pendii, perché non restino sospesi)
     MO.sassi.forEach(([x, z, s], i) => {
-      const g = geometriaMassa(101 + i * 7, { rx: s * 1.15, rz: s * 0.95, h: s * 0.7, sotto: s * (0.45 + 0.7 * liscio(13, 26, Math.abs(x))), strato: s * 0.9, rastrema: 0.45, cupola: 0.45, cima: 0.2, nA: 12, lati: 6, spacchi: 1, spigolo: 0.06, fasce: [0, 0.18, 0.82, 1] });
-      solidi.aggiungi(posa(g, x, quotaCengia(x, z), z, rnd() * PI * 2), { colore: '#a89eb6', tipo: 3 });
+      const g = masso(101 + i * 7, s * 1.1, s * 0.95, s * 0.8, 2, s * (0.22 + 0.4 * liscio(13, 26, Math.abs(x))));
+      solidi.aggiungi(posa(g, x, quotaCengia(x, z), z, rnd() * PI * 2), { colore: '#b0a6bc', tipo: 3 });
     });
     // il palo: legno vecchio, un poco storto, alto; il nodo di stoffa sotto la cima e tre strisce lunghe che sventolano
     // col vento (verso destra, un poco verso di noi)
@@ -1268,8 +1264,7 @@ function costruisciMontagne(R) {
     }
     // l'ometto di sassi attorno al piede del palo
     for (const [dx, dy, dz, s, seme] of [[-0.34, 0.0, 0.12, 0.34, 3], [0.3, 0.0, 0.08, 0.3, 5], [0.02, 0.0, -0.32, 0.32, 7], [-0.08, 0.24, 0.12, 0.25, 9], [0.18, 0.22, -0.1, 0.21, 11], [-0.1, 0.42, -0.02, 0.17, 13]]) {
-      const g = geometriaMassa(500 + seme, { rx: s, rz: s * 0.85, h: s * 0.75, sotto: s * 0.3, strato: s * 0.5, rastrema: 0.3, cupola: 0.3, nA: 10, lati: 5, spacchi: 0, fasce: [0, 0.2, 0.8, 1] });
-      solidi.aggiungi(posa(g, px + dx, y0 + dy, pz + dz, seme * 1.3), { colore: '#d0c8d8', tipo: 3 });
+      solidi.aggiungi(posa(masso(500 + seme, s, s * 0.85, s * 0.7, 2, s * 0.12), px + dx, y0 + dy, pz + dz, seme * 1.3), { colore: '#b8aec4', tipo: 3 });
     }
     // ciuffi d'erba secca: attorno alle rocce, ai lati, ai capi del ciglio e al palo (mai davanti dove si combatte)
     const rE = casuale(7781);
@@ -1329,9 +1324,9 @@ function costruisciMontagne(R) {
 
   // ---- La nebbia che sale dal vuoto oltre il ciglio ----
   gruppo.add(creaVeli(R, [
-    { x: -4, y: -9, z: -18, w: 70, h: 9, colore: '#dcbccc', alfa: 0.28, vel: 3, scala: 0.045, seme: 1.3, basso: 0.45, cima: 0.75 },
-    { x: 16, y: -9, z: -30, w: 96, h: 10, colore: '#d2b4cc', alfa: 0.3, vel: 2, scala: 0.034, seme: 2.9, basso: 0.4, cima: 0.8 },
-    { x: -26, y: -9, z: -46, w: 140, h: 11, colore: '#c8aac8', alfa: 0.34, vel: 2, scala: 0.026, seme: 4.4, basso: 0.4, cima: 0.7 },
+    { x: -4, y: -9, z: -18, w: 70, h: 9, colore: '#dcbccc', alfa: 0.14, vel: 3, scala: 0.045, seme: 1.3, basso: 0.45, cima: 0.75 },
+    { x: 16, y: -9, z: -30, w: 96, h: 9, colore: '#c8aac8', alfa: 0.14, vel: 2, scala: 0.034, seme: 2.9, basso: 0.4, cima: 0.7 },
+    { x: -26, y: -9, z: -46, w: 140, h: 9, colore: '#b8a0c4', alfa: 0.16, vel: 2, scala: 0.026, seme: 4.4, basso: 0.4, cima: 0.6 },
   ], tempo, 'nebbia-dal-vuoto', 1));
 
   // ---- Neve portata dal vento: fiocchi vicini (strisce nelle folate) e un pulviscolo più fine lontano ----

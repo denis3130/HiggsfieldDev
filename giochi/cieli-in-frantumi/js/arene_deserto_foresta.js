@@ -418,11 +418,13 @@ const GLSL_TRI = /* glsl */`
 // DESERTO — «Dune dell'Arco Rosso»
 // Tramonto viola e pesca, il sole basso dietro la scena un poco a sinistra; a sinistra le montagne e la grande duna,
 // a destra l'immenso arco di arenaria (ora modellato: strati, cenge, giunti, la luce radente sui fianchi). Vicino:
-// cumuli di arenaria a strati che fanno da cornice ai lati, sassi, cespugli secchi che tremano nel vento, lo scheletro
-// di una bestia enorme mezzo sepolto; la sabbia ha le increspature del vento e le ombre lunghe delle rocce.
-// Animazioni: folate che sollevano la sabbia (strisce sul terreno, granelli, sbuffi, veli), creste che fumano, due
-// mulinelli di sabbia lontani, avvoltoi che girano sopra l'arco, nuvole che scorrono, raggi del sole e prime stelle
-// che tremano, aria calda che tremola sulle montagne.
+// torri, pinnacoli e piccoli altipiani di arenaria erosa che fanno da cornice ai lati, coi blocchi crollati al piede,
+// lastre e sassi, cespugli secchi che tremano nel vento, colonne spezzate mezze sepolte in mezzo alla piana, lo
+// scheletro di una bestia enorme; la sabbia ha le increspature del vento, dune basse, una pista di zampe e le ombre
+// lunghe di tutto quello che sta in piedi.
+// Animazioni: folate che sollevano la sabbia (strisce sul terreno, granelli, sbuffi, veli), creste che fumano,
+// avvoltoi che girano sopra l'arco, nuvole che scorrono, raggi del sole e prime stelle che tremano, aria calda che
+// tremola sulle montagne.
 // =============================================================================================
 const DS = {
   lontano: { r: 330, y0: -6, y1: 70 },
@@ -430,7 +432,9 @@ const DS = {
   arcoZ: -80,
   ombra: [-48, -86, 96, 94],          // la mappa delle ombre lunghe: x0, z0, larghezza, profondità (m)
 };
-const DS_TAN_OMBRA = 0.25;            // il sole delle ombre è più basso di quello della luce: ombre lunghe
+const DS_TAN_OMBRA = 0.15;            // il sole delle ombre è più basso di quello della luce (8,5° sull'orizzonte): ombre
+                                      // lunghissime che vengono verso di noi a ventaglio dal sole, come la luce; quelle delle
+                                      // colonne e dei cespugli in mezzo alla piana arrivano fin davanti ai lottatori
 const DS_RAFFICA = 23;                // fase delle folate (negli scatti di prova passa una folata media)
 
 // ---- La luce del tramonto, comune a rocce, cespugli e ossa ----
@@ -453,8 +457,12 @@ const GLSL_LUCE_DS = /* glsl */`
                   + ${col3('#b8705e', 0.45)} * smoothstep(0.2, -0.9, n.y)
                   + ${col3('#8f6478', 0.16)} * max(n.z, 0.0) * ao);
     vec3 Lr = normalize(vec3(L.x * 0.9, 0.12, -0.8));
-    float rim = pow(1.0 - max(dot(n0, v), 0.0), 2.5) * smoothstep(-0.05, 0.55, dot(n0, Lr)) * (1.0 - smoothstep(0.55, 0.95, n0.y));
-    c += (alb * 0.6 + ${col3('#ff9f66', 0.25)}) * ${col3('#ffb07a')} * rim * 1.6;
+    // il controluce sui fianchi verso il sole: largo e morbido; dove il fianco gira sotto il pixel (sagome tonde, a filo
+    // di vista) si spegne, se no resta una riga di un pixel a scalini
+    float nv = max(dot(n0, v), 0.0);
+    float rim = pow(1.0 - nv, 1.8) * smoothstep(-0.05, 0.55, dot(n0, Lr)) * (1.0 - smoothstep(0.55, 0.95, n0.y))
+              * (1.0 - smoothstep(0.05, 0.18, fwidth(nv)));
+    c += (alb * 0.6 + ${col3('#ff9f66', 0.25)}) * ${col3('#ffb07a')} * rim * 1.3;
     return c;
   }`;
 // La foschia, per vertice (nel vertex shader): il colore dell'orizzonte nella direzione di vista, un poco verso il viola
@@ -748,7 +756,8 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
   const tot = pesi.reduce((a, b) => a + b, 0);
   let acc = 0;
   const lim = [B, ...pesi.map((p) => B + ((acc += p) / tot) * (cima - B))];
-  const gola = Array.from({ length: ns }, (_, s) => (DS_DUR(kb + s) > 0.5 ? -0.04 - rnd() * 0.05 : 0.12 + rnd() * 0.13));
+  // i banchi duri restano quasi dritti (niente cuscini), i teneri rientrano
+  const gola = Array.from({ length: ns }, (_, s) => (DS_DUR(kb + s) > 0.5 ? -0.01 - rnd() * 0.02 : 0.12 + rnd() * 0.13));
   const gradino = [1];
   for (let s = 1; s < ns; s++) gradino.push(gradino[s - 1] * (DS_DUR(kb + s) > 0.5 && rnd() < 0.75 ? 0.85 + rnd() * 0.09 : 0.97));
   const varia = Array.from({ length: ns }, () => [rnd() * PI * 2, 0.03 + rnd() * 0.05, 2 + Math.floor(rnd() * 3)]);
@@ -760,7 +769,9 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
   const inclX = (rnd() - 0.5) * 0.1 * sx, inclZ = (rnd() - 0.5) * 0.1 * sz;
   const ph = rnd() * 30;
   // le fessure verticali: rientranze strette del contorno, più aperte in alto
-  const fess = Array.from({ length: tipo === 'cumulo' ? 1 : 1 + Math.floor(rnd() * 2.5) }, () => [rnd() * PI * 2, 0.09 + rnd() * 0.05, 0.05 + rnd() * 0.06]);
+  // (torri e mesa: giunti profondi che spaccano la massa e intaccano il contorno della cima)
+  const fess = Array.from({ length: tipo === 'cumulo' ? 1 : 1 + Math.floor(rnd() * 2.5) },
+    () => [rnd() * PI * 2, 0.09 + rnd() * 0.05, (tipo === 'mesa' || tipo === 'torre' ? 0.1 + rnd() * 0.1 : 0.05 + rnd() * 0.06)]);
   const nfl = Math.max(5, Math.round(Rm * 2.4));
   const solco = (th, y) => tipo === 'cumulo' ? 0 : Math.pow(0.5 + 0.5 * Math.cos(th * nfl + 2.2 * fbm3(Math.cos(th) * 1.3 + ph, Math.sin(th) * 1.3, y * 0.08, 1)), 4);
   const fessura = (th, h) => {
@@ -769,9 +780,9 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     return k;
   };
   // la sagoma del tipo: la falda di detriti (concava, larga al piede), il restringersi salendo, collo e cappello
-  const yt = { mesa: 0.22, torre: 0.16, pinnacolo: 0.16, cumulo: 0 }[tipo] * cima;
-  const falda = { mesa: 0.2, torre: 0.15, pinnacolo: 0.28, cumulo: 0 }[tipo];
-  const rastr = { mesa: 0.05, torre: 0.22, pinnacolo: 0.34, cumulo: 0.12 }[tipo];
+  const yt = { mesa: 0.25, torre: 0.16, pinnacolo: 0.16, cumulo: 0 }[tipo] * cima;
+  const falda = { mesa: 0.27, torre: 0.15, pinnacolo: 0.28, cumulo: 0 }[tipo];
+  const rastr = { mesa: 0.12, torre: 0.3, pinnacolo: 0.34, cumulo: 0.12 }[tipo];
   const profilo = (y) => {
     const h = clamp(y / cima, 0, 1);
     let k = 1 - rastr * h;
@@ -781,7 +792,7 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
   };
   // la base scavata dal vento: una gola larga poco sopra la sabbia (sopra la falda, se c'è)
   const yv = Math.max(yt, 0) + 0.22 + 0.1 * cima, wv = 0.16 + 0.09 * cima;
-  const kv = { mesa: 0.05, torre: 0.14, pinnacolo: 0.12, cumulo: 0.3 }[tipo];
+  const kv = { mesa: 0.05, torre: 0.14, pinnacolo: 0.12, cumulo: 0.4 }[tipo];
   // le teste: settori di vertici con la loro altezza; sul primo vertice di ogni testa il giunto
   const nt = 1; rnd();
   const alta = Math.floor(rnd() * nt);
@@ -805,17 +816,25 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     giunto[ib] = 1;
     for (const d of [-1, 1]) { const j = (ib + d + n) % n; giunto[j] = Math.max(giunto[j], 0.35); }
   }
-  const rc = Math.min(tipo === 'mesa' || tipo === 'torre' ? 0.13 : 0.2, (cima - B) * 0.08, Math.min(sx, sz) * 0.18);
+  // torri, mesa e cumuli hanno in cima lo spigolo vivo (la cima ha i suoi vertici: niente labbro tondo da pagnotta, e lo
+  // spigolo lo liscia l'antialias); i pinnacoli il labbro tondo del cappello
+  const vivo = tipo !== 'pinnacolo';
+  const rc = vivo ? 0.03 : Math.min(0.2, (cima - B) * 0.08, Math.min(sx, sz) * 0.18);
   const hs = Math.min(0.8, cima * 0.4);                              // fin dove sale la sabbia al piede
   const hBassa = Math.max(0.4 * cima + 0.15, hs + rc + 0.12);       // nessuna testa scende sotto (né nello scivolo)
-  const storta = Math.min((cima > 3 ? 0.05 : 0.12) * (0.4 + rnd() * 0.6) * Rm, Math.max(0, (cima - hBassa) * 0.8)), thS = rnd() * PI * 2;
+  // la cima storta (le torri molto: un lato crollato più in basso) e per le torri a sella: due corna e due tacche; mai
+  // più di quanto la larghezza regge (le torri strette finirebbero in un ago)
+  const kS = { torre: 0.09 + rnd() * 0.07, mesa: 0.03 + rnd() * 0.03, cumulo: 0.07 + rnd() * 0.06 }[tipo];
+  const storta = Math.min(vivo ? cima * kS : (cima > 3 ? 0.05 : 0.12) * (0.4 + rnd() * 0.6) * Rm, Rm * 0.42,
+    Math.max(0, (cima - hBassa) * 0.8)), thS = rnd() * PI * 2;
+  const sella = tipo === 'torre' ? Math.min(cima * (0.05 + rnd() * 0.05), Rm * 0.22, Math.max(0, (cima - hBassa) * 0.4)) : 0, thQ = rnd() * PI;
   let hMin = Infinity, hMed = 0;
   for (let i = 0; i < n; i++) {
     const th = (i / n) * PI * 2, k = testa[i];
     let h = quote[k];
     if (giunto[i] >= 1) h = Math.min(quote[k], quote[(k + nt - 1) % nt]) - jd;
     else h -= jd * giunto[i];
-    h += storta * Math.cos(th - thS) + (fbm3(Math.cos(th) * 2 + ph, Math.sin(th) * 2, 3.3, 2) - 0.5) * 0.12 * Rm;
+    h += storta * Math.cos(th - thS) + sella * Math.cos(2 * (th - thQ)) + (fbm3(Math.cos(th) * 2 + ph, Math.sin(th) * 2, 3.3, 2) - 0.5) * 0.12 * Rm;
     H[i] = Math.max(h, hBassa);
     hMin = Math.min(hMin, H[i]); hMed += H[i] / n;
   }
@@ -832,7 +851,7 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     const th = (i / n) * PI * 2, ca = Math.cos(th), sa = Math.sin(th);
     const [s, t] = banco(y), h = clamp(y / cima, 0, 1);
     const sopra = ss(yt - 0.2, yt + 0.4, y);                     // sulla falda niente cenge né gole
-    const g = gola[s] * Math.pow(Math.sin(PI * t), 0.75) * (gola[s] > 0 ? er[i * ns + s] : 1) * sopra;
+    const g = gola[s] * Math.pow(Math.sin(PI * t), 0.45) * (gola[s] > 0 ? er[i * ns + s] : 1) * sopra;
     const [vf, va, vk] = varia[s];
     const fl = 2 * fbm3(ca * Rm * 0.32 + ph, sa * Rm * 0.32, y * 0.04 + 1.7, 2) - 1;
     const ru = 1 + va * Math.cos(vk * th + vf) + 0.16 * (Math.sqrt(fl * fl + 0.012) - 0.24);
@@ -865,8 +884,8 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     const th = (i / n) * PI * 2, h = clamp(y / cima, 0, 1), sabbia = Math.max(ss(hs + 0.05, hs - 0.4, y), 0.42 * fald);
     v(x + inclX * h * h + Math.cos(th) * r, y, z + inclZ * h * h + Math.sin(th) * r, bc, sabbia > 0 ? 1 + sabbia : ao);
   }
-  // il labbro tondo e la cima di ogni testa
-  for (let q = 1; q <= NC + 1; q++) for (let i = 0; i < n; i++) {
+  // il labbro tondo e la cima di ogni testa (pinnacoli e cumuli: il cappello)
+  if (!vivo) for (let q = 1; q <= NC + 1; q++) for (let i = 0; i < n; i++) {
     const yt = H[i] - rc, [rp] = parete(i, yt), bc = kb + ns - 0.5, th = (i / n) * PI * 2, h = clamp(H[i] / cima, 0, 1);
     let y, r;
     if (q <= NC) { const psi = (q / NC) * PI / 2; y = yt + rc * Math.sin(psi); r = rp - rc * (1 - Math.cos(psi)); }
@@ -876,17 +895,34 @@ function torreArenaria(T, [x, z, cima, sx, sz, ry, ns, seme, tipo = 'torre']) {
     }
     v(x + inclX * h * h + Math.cos(th) * r, y, z + inclZ * h * h + Math.sin(th) * r, bc, 1);
   }
-  const nr = righe.length + NC + 1;
+  const nr = righe.length + (vivo ? 0 : NC + 1);
   const hCen = nt > 1 ? hMed : quote[0];
-  const c = T.pos.length / 3, hc = clamp(hCen / cima, 0, 1), [sc, tc] = banco(hCen);
-  v(x + inclX * hc * hc, hCen + 0.02 * Rm, z + inclZ * hc * hc, kb + ns - 0.5, 1);
+  const hc = clamp(hCen / cima, 0, 1), cxT = x + inclX * hc * hc, czT = z + inclZ * hc * hc;
   // fianchi (contorno antiorario visto dall'alto con x a destra e z in su: fuori = destra della tangente)
   for (let a = 0; a < nr - 1; a++) for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, A = base + a * n, Bq = base + (a + 1) * n;
     T.idx.push(A + i, Bq + j, A + j, A + i, Bq + i, Bq + j);
   }
-  const top = base + (nr - 1) * n;
-  for (let i = 0; i < n; i++) T.idx.push(top + i, c, top + ((i + 1) % n));
+  const top = base + (nr - 1) * n, bcT = kb + ns - 0.5;
+  if (!vivo) {
+    const c = T.pos.length / 3;
+    v(cxT, hCen + 0.02 * Rm, czT, bcT, 1);
+    for (let i = 0; i < n; i++) T.idx.push(top + i, c, top + ((i + 1) % n));
+  } else {
+    // la cima con lo spigolo vivo: l'anello del bordo ripetuto coi suoi vertici, un anello dentro e il centro; la
+    // superficie segue la cima storta, appena bombata
+    const e0 = T.pos.length / 3;
+    for (let i = 0; i < n; i++) { const k = (top + i) * 3; v(T.pos[k], T.pos[k + 1], T.pos[k + 2], bcT, 1); }
+    const e1 = T.pos.length / 3;
+    for (let i = 0; i < n; i++) {
+      const k = (top + i) * 3, X = T.pos[k], Y = T.pos[k + 1], Z = T.pos[k + 2];
+      v(cxT + (X - cxT) * 0.6, Y + (hCen - Y) * 0.4 + 0.04 * Rm, czT + (Z - czT) * 0.6, bcT, 1);
+    }
+    const c = T.pos.length / 3;
+    v(cxT, hCen + 0.06 * Rm, czT, bcT, 1);
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; T.idx.push(e0 + i, e1 + j, e0 + j, e0 + i, e1 + i, e1 + j); }
+    for (let i = 0; i < n; i++) T.idx.push(e1 + i, c, e1 + ((i + 1) % n));
+  }
   // per chi ci posa sopra i blocchi: la quota della falda a una certa distanza dal centro
   return (X, Z) => {
     if (yt <= 0) return 0;
@@ -939,32 +975,35 @@ function ciottolo(T, rnd, x, z, r, alto = 0.6, sepolto = 0.3) {
   }
   for (const i of F) T.idx.push(base + i);
 }
-// Un blocco crollato: un superellissoide (facce quasi piatte, spigoli consumati) con uno o due angoli spaccati di netto,
-// girato e inclinato a caso, mezzo sepolto; gli strati lo attraversano inclinati con lui. o: { e, nb, parte, tagli, incl }
+// Un blocco crollato: un superellissoide (facce quasi piatte) con uno o due angoli spaccati di netto, girato e inclinato
+// a caso, mezzo sepolto; gli strati lo attraversano inclinati con lui. Ogni faccia ha i suoi vertici: gli spigoli
+// restano vivi, una scheggia di roccia e non un cuscino. o: { e, nb, parte, tagli, incl }
 function blocco(T, rnd, x, z, a, b, c, sepolto = 0.3, y0 = 0, kb = 20 + Math.floor(rnd() * 10), o = {}) {
   const { V, F } = ICO[Math.max(a, c) > 0.3 ? 1 : 0];
-  const e = o.e ?? 0.42 + rnd() * 0.22, nb = o.nb ?? 1 + Math.floor(rnd() * 2), parte = o.parte ?? 2, incl = o.incl ?? 0.7;
+  const e = o.e ?? 0.3 + rnd() * 0.16, nb = o.nb ?? 1 + Math.floor(rnd() * 2), parte = o.parte ?? 2, incl = o.incl ?? 0.7;
   const tagli = Array.from({ length: o.tagli ?? 1 + Math.floor(rnd() * 2) }, () => {
     const t = rnd() * PI * 2, f = (rnd() - 0.25) * 1.3;
     return [Math.cos(t) * Math.cos(f), Math.sin(f), Math.sin(t) * Math.cos(f), 0.5 + rnd() * 0.3];
   });
   const ry = o.ry ?? rnd() * PI * 2, rx = (rnd() - 0.5) * incl, rz = (rnd() - 0.5) * incl;
   const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), cz = Math.cos(rz), sz = Math.sin(rz);
-  const ph = rnd() * 40, base = T.pos.length / 3;
+  const ph = rnd() * 40, P = [];
   for (const [vx, vy, vz] of V) {
     let px = Math.sign(vx) * Math.abs(vx) ** e, py = Math.sign(vy) * Math.abs(vy) ** e, pz = Math.sign(vz) * Math.abs(vz) ** e;
     for (const [nx, ny, nz, d] of tagli) { const s = px * nx + py * ny + pz * nz - d; if (s > 0) { px -= nx * s; py -= ny * s; pz -= nz * s; } }
-    const k = 1 + (fbm3(vx * 1.7 + ph, vy * 1.7, vz * 1.7) - 0.5) * (parte > 2.5 ? 0.06 : 0.16);
+    const k = 1 + (fbm3(vx * 1.7 + ph, vy * 1.7, vz * 1.7) - 0.5) * (parte > 2.5 ? 0.05 : 0.09);
     const bc = kb + 0.2 + (nb - 0.4) * clamp(py * 0.5 + 0.5, 0, 1);
     px *= a * k; py *= b * k; pz *= c * k;
     const y1 = py * cx - pz * sx, z1 = py * sx + pz * cx;
     const x2 = px * cz - y1 * sz, y2 = px * sz + y1 * cz;
     const Y = y0 + y2 + b * (1 - 2 * sepolto);
-    T.pos.push(x + x2 * cy - z1 * sy, Y, z + x2 * sy + z1 * cy);
-    T.dat.push(parte, Y, bc, 1);
-    T.anc.push(T.ancora);
+    P.push([x + x2 * cy - z1 * sy, Y, z + x2 * sy + z1 * cy, bc]);
   }
-  for (const i of F) T.idx.push(base + i);
+  for (const i of F) {
+    const [X, Y, Z, bc] = P[i];
+    T.pos.push(X, Y, Z); T.dat.push(parte, Y, bc, 1); T.anc.push(T.ancora);
+    T.idx.push(T.pos.length / 3 - 1);
+  }
 }
 const centroide = (Q) => [Q.reduce((s, p) => s + p[0], 0) / Q.length, Q.reduce((s, p) => s + p[1], 0) / Q.length];
 // Un pezzo di lastra: un prisma sul contorno Q (convesso, nel verso degli anelli), il fianco dritto, lo smusso consumato,
@@ -1089,8 +1128,11 @@ function pilaArenaria(T, p) {
   const rnd = casuale(seme + 1);
   const falda = torreArenaria(T, p);
   const fino = z > -36, tipo = p[8] ?? 'torre', ry = p[5];
-  // i pezzi accanto: [direzione rispetto alla rotazione, distanza (in sx), grandezza, altezza, tipo]
-  const pezzi = { mesa: [[0.4, 0.78, 0.55, 0.62, 'torre'], [2.4, 0.28, 0.52, 1.24, 'mesa']], torre: [[0.9, 0.62, 0.5, 0.74, 'torre'], [3.6, 0.22, 0.58, 1.26, 'torre'], [4.4, 0.68, 0.45, 0.48, 'torre']],
+  // i pezzi accanto: [direzione rispetto alla rotazione, distanza (in sx), grandezza, altezza, tipo]. Mai concentrici
+  // (farebbero una torta a piani): il corno più alto sale da un fianco, filo con la parete; la spalla più bassa sta
+  // dall'altra parte, verso la piana
+  const pezzi = { mesa: [[0.4, 0.8, 0.5, 0.6, 'torre'], [2.5, 0.6, 0.4, 1.25, 'torre']],
+    torre: [[3.6, 0.55, 0.42, 1.28, 'torre'], [0.5, 0.74, 0.55, 0.55, 'torre'], [5.3, 0.88, 0.42, 0.3, 'cumulo']],
     pinnacolo: [[1.2, 0.85, 0.75, 0.28, 'cumulo']], cumulo: [[2.4, 0.9, 0.55, 0.6, 'cumulo']] }[tipo];
   const altre = [];
   pezzi.forEach(([da, dd, gg, hh, tt], k) => {
@@ -1280,7 +1322,10 @@ function mappaOmbre(R, sorgenti) {
       }
     }
   }
-  for (let i = 0; i < N * N; i++) m[i] = Math.round(a[i]);
+  // verso i bordi della mappa le ombre sfumano a zero (tre metri): fuori la texture ripete il bordo, e un'ombra che lo
+  // tocca diventerebbe una striscia senza fine
+  const bordo = (i) => ss(0, 16, Math.min(i, N - 1 - i));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) m[j * N + i] = Math.round(a[j * N + i] * bordo(i) * bordo(j));
   const tex = R(new THREE.DataTexture(m, N, N, THREE.RedFormat, THREE.UnsignedByteType));
   tex.magFilter = tex.minFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -1374,7 +1419,9 @@ function materialeArenaria(R, tCielo, tSuolo, pronto) {
                     : smoothstep(0.1, 0.0, vDat.y + (A.r - 0.5) * 0.1) * fianco;
         sab = max(sab, piede) * (1.0 - sasso);
         alb = mix(alb, lin(vec3(0.9, 0.62, 0.46)), sab * 0.85);
-        float spig = smoothstep(0.32 - fy, 0.6 + fy, n0.y) * (1.0 - smoothstep(0.82 - fy, 0.95 + fy, n0.y)) * smoothstep(0.3, 0.5, A.b * 0.5 + B.g * 0.5);
+        // il chiaro dei bordi consumati; dove il bordo è più stretto di un pixel (fwidth grande) si spegne: niente scalini
+        float spig = smoothstep(0.32 - fy, 0.6 + fy, n0.y) * (1.0 - smoothstep(0.82 - fy, 0.95 + fy, n0.y)) * smoothstep(0.3, 0.5, A.b * 0.5 + B.g * 0.5)
+                   * (1.0 - smoothstep(0.1, 0.3, fwidth(n0.y)));
         alb = mix(alb, alb * 1.4 + lin(vec3(0.07, 0.045, 0.035)), spig * 0.5);
         float ao = aoV * (parte < 0.5 ? mix(1.0, 0.62, smoothstep(1.6, 0.0, vDat.y)) : mix(1.0, 0.62 + 0.38 * smoothstep(0.0, 0.7, vDat.y), fianco * (1.0 - sabV)));
         vec3 c = luceDS(alb, n, n0, v, vW, ao);
@@ -1683,10 +1730,16 @@ function suoloDeserto(R, o, tempo, pronto) {
         vec2 uvc = vec2((p.x - uReg.x) / (uReg.y - uReg.x), 1.0 - (p.y - uReg.z) / (uReg.w - uReg.z));
         vec3 c = texture2D(tColore, uvc).rgb * vLuce;
         float dist = length(vMondo - cameraPosition);
+        // le ombre lunghe di rocce, colonne, cespugli e ossa: dentro non arriva il sole, quindi niente creste accese
+        // (l'ombra resta una forma piatta e fredda che si legge da lontano, non una macchia più scura)
+        // la mappa ha texel di 19 cm, sfumati: da vicino il bordo si stringe (penombra di una trentina di centimetri)
+        float om = texture2D(tOmbra, (p - uRegO.xy) / uRegO.zw).r;
+        om = mix(om, smoothstep(0.15, 0.75, om), 1.0 - smoothstep(15.0, 45.0, dist));
+        float sole = 1.0 - om;
         // le dune basse: la faccia ripida verso di noi in ombra viola, la cresta accesa dal controluce
         vec2 du = duneDS(p);
         c = mix(c, c * ${col3('#7d68a3', 1.15)}, du.x * 0.78);
-        c *= 1.0 + du.y * 0.42;
+        c *= 1.0 + du.y * 0.42 * sole;
         // increspature del vento: dalla cresta in giù la faccia sottovento e l'ombra che la cresta getta sulla
         // successiva (il sole è basso, dietro), poi il dorso che si accende salendo verso la cresta. Forti vicino.
         float warp = texture2D(tRumore, p * (0.11 * 0.125)).r * 7.0 + texture2D(tRumore, (p * 0.42 + 3.7) * 0.125).g * 1.3;
@@ -1700,12 +1753,13 @@ function suoloDeserto(R, o, tempo, pronto) {
         float dorso = smoothstep(0.38, 0.86, gi);
         float forza = mix(0.6, 1.45, 1.0 - smoothstep(5.0, 28.0, dist));
         float kr = amp * (0.3 + 0.7 * vZona.x) * forza * (1.0 - du.x);
-        c *= 1.0 + (dorso * 0.1 + cresta * 0.46 - ombraR * 0.36) * kr;
-        c = mix(c, c * ${col3('#9d86b0', 1.6)}, ombraR * kr * 0.34);
+        float kl = 0.35 + 0.65 * sole;
+        c *= 1.0 + ((dorso * 0.1 + cresta * 0.46) * sole - ombraR * 0.36 * kl) * kr;
+        c = mix(c, c * ${col3('#9d86b0', 1.6)}, ombraR * kr * 0.34 * kl);
         // la pista
         vec2 im = impronta(p) * (1.0 - smoothstep(14.0, 30.0, dist));
-        c = mix(c, c * ${col3('#7d679f', 1.2)}, im.x * 0.8);
-        c *= 1.0 + im.y * 0.45;
+        c = mix(c, c * ${col3('#7d679f', 1.2)}, im.x * 0.8 * kl);
+        c *= 1.0 + im.y * 0.45 * sole;
         // grana fine da vicino
         vec3 g = texture2D(tRumore, (p * 1.7 + 5.0) * 0.125).rgb;
         c *= 1.0 + (g.b - 0.5) * 0.12 * (1.0 - smoothstep(4.0, 26.0, dist)) + (g.g - 0.5) * 0.1 * (1.0 - smoothstep(10.0, 60.0, dist));
@@ -1717,8 +1771,7 @@ function suoloDeserto(R, o, tempo, pronto) {
         float wf = 0.02 + dist * 0.0006;
         float striscia = smoothstep(0.62 - wf, 0.62 + wf * 2.0, filo);
         c = mix(c, ${col3('#ffe6cc')}, striscia * (0.35 + 0.65 * vZona.y) * vicino * (0.12 + 0.24 * uRaffica));
-        // le ombre lunghe di rocce, cespugli e ossa
-        float om = texture2D(tOmbra, (p - uRegO.xy) / uRegO.zw).r;
+        // il colore dell'ombra: solo il cielo viola
         c *= mix(vec3(1.0), ${col3('#86709f', 1.8)}, om * 0.8);
         // controluce: la sabbia verso il sole si accende
         c += ${col3('#ffbf8c')} * vSole * 0.14;
@@ -1821,105 +1874,6 @@ function cieloDeserto(R, tCielo, tNuvole, tempo, pronto) {
     m.position.copy(cam.position);
     if (m.parent) m.parent.worldToLocal(m.position);
     m.updateMatrixWorld();
-  };
-  return m;
-}
-
-// ---- Due mulinelli di sabbia lontani: imbuti stretti in basso e larghi in alto, con la nube di sabbia che gira al
-// piede; le fasce a spirale salgono girando, la colonna ondeggia e si piega col vento, vaga, nasce e si spegne ----
-// uno vaga dietro l'arco e si vede nel vano, l'altro davanti alle montagne a sinistra
-const DS_MULINELLI = [
-  { x0: 61, z0: -124, ax: 5, az: 4, vita: 52, sfas: 4, h: 26, larg: 1.4 },
-  { x0: -46, z0: -112, ax: 10, az: 5, vita: 46, sfas: 27, h: 22, larg: 1.25 },
-];
-function mulinelli(R, tempo) {
-  const nl = 20, nr = 22;
-  const pos = [], nor = [], uv = [], idx = [];
-  for (let j = 0; j <= nr; j++) {
-    // raggio in metri: la gonna di sabbia al piede, il collo stretto, l'imbuto che si apre salendo
-    const y = Math.pow(j / nr, 1.35), r = 0.35 + 0.9 * y + 5.6 * Math.pow(y, 2.4) + 2.8 * Math.exp(-y * 15);
-    for (let i = 0; i <= nl; i++) {
-      const fi = (i / nl) * PI * 2;
-      pos.push(Math.cos(fi) * r, y, Math.sin(fi) * r);
-      nor.push(Math.cos(fi), 0, Math.sin(fi));
-      uv.push(i / nl, y);
-    }
-  }
-  for (let j = 0; j < nr; j++) for (let i = 0; i < nl; i++) {
-    const a = j * (nl + 1) + i, b = a + 1, c = a + nl + 1, d = c + 1;
-    idx.push(a, c, b, b, c, d);
-  }
-  const geo = R(new THREE.InstancedBufferGeometry());
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setIndex(idx);
-  const n = DS_MULINELLI.length;
-  const aP = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), aQ = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
-  aP.setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('aP', aP); geo.setAttribute('aQ', aQ);
-  geo.instanceCount = n;
-  DS_MULINELLI.forEach((d, i) => aQ.setXYZW(i, d.h, i * 2.7, 0.08 * (i ? -1 : 1), d.larg * 0.75));
-  const mat = R(new THREE.ShaderMaterial({
-    uniforms: { uTempo: tempo, tRumore: { value: texturaRumore() } },
-    vertexShader: /* glsl */`
-      attribute vec4 aP, aQ;
-      uniform float uTempo;
-      varying vec2 vUv; varying vec3 vN, vW; varying float vAlfa;
-      ${GLSL_TEMPO}
-      void main() {
-        vUv = uv; vAlfa = aP.w;
-        float y = position.y, h = aQ.x;
-        vec3 p = vec3(position.x * aQ.w, y * h, position.z * aQ.w);
-        float s = uTempo * W(97.0) + aQ.y;
-        p.x += (sin(s + y * 2.1) * 0.05 + aQ.z * y * y) * h;
-        p.z += cos(s * 1.3 + y * 1.7) * 0.035 * h;
-        p.xz += vec2(cos(s * 2.0 + y * 4.0), sin(s * 2.0 + y * 4.0)) * 0.7 * y;     // il collo che gira su sé stesso
-        vN = normal;
-        vec4 w = vec4(p + aP.xyz, 1.0);
-        vW = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }`,
-    fragmentShader: /* glsl */`
-      uniform float uTempo;
-      varying vec2 vUv; varying vec3 vN, vW; varying float vAlfa;
-      ${GLSL_FBM_T}
-      ${GLSL_TEMPO}
-      void main() {
-        vec3 v = normalize(cameraPosition - vW);
-        float y = vUv.y;
-        // fasce a spirale che salgono girando: dense e rade alternate, polvere e non fumo
-        float sp = fbmT(vec2(vUv.x * 6.0 + y * 7.0 - uTempo * S(960.0), y * 1.6 - uTempo * S(160.0)));
-        float sp2 = fbmT2(vec2(vUv.x * 3.0 + y * 4.0 - uTempo * S(640.0), y * 2.5 - uTempo * S(240.0)));
-        float bande = smoothstep(0.38, 0.66, sp * 0.65 + sp2 * 0.35);
-        float a = (0.12 + 0.88 * bande) * mix(1.0, 0.55, smoothstep(0.2, 0.9, y));
-        float gonna = smoothstep(0.14, 0.0, y);                             // al piede la nube di sabbia è piena
-        a = mix(a, 0.75 + 0.25 * sp2, gonna * 0.75);
-        a *= smoothstep(0.0, 0.03, y) * (1.0 - smoothstep(0.55, 1.0, y));
-        a *= smoothstep(0.05, 0.6, abs(dot(vN, v)));
-        a *= vAlfa;
-        if (a < 0.004) discard;
-        float lit = smoothstep(-0.3, 0.7, dot(vN, normalize(vec3(-0.6, 0.3, -0.7))));
-        vec3 c = mix(${col3('#6e4a4c')}, ${col3('#c08d78')}, lit);
-        c = mix(c, ${col3('#94685f')}, smoothstep(0.2, 0.0, y) * 0.5);
-        c += ${col3('#ffc08a', 0.25)} * (1.0 - abs(dot(vN, v))) * lit;              // il bordo acceso dal sole dietro
-        gl_FragColor = vec4(c, a);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
-  }));
-  const m = new THREE.Mesh(geo, mat);
-  m.name = 'mulinelli'; m.renderOrder = -850; m.frustumCulled = false;
-  m.userData.aggiorna = (t, Q) => {
-    DS_MULINELLI.forEach((d, i) => {
-      const tt = t + d.sfas, k = Math.floor(tt / d.vita), tau = tt - k * d.vita;
-      const x = d.x0 + (hash(k * 3.1 + i * 17) - 0.5) * 2 * d.ax + (tau / d.vita - 0.5) * 16;
-      const z = d.z0 + (hash(k * 7.7 + i * 5) - 0.5) * 2 * d.az;
-      const al = ss(0, 7, tau) * (1 - ss(d.vita - 9, d.vita, tau)) * 0.85;
-      aP.setXYZW(i, x, quotaIn(Q, DS.suolo, x, z) - 0.4, z, al);
-    });
-    aP.needsUpdate = true;
   };
   return m;
 }
@@ -2580,7 +2534,22 @@ function chiomeFO(R, ciuffi, o, tempo, vento) {
     aN.set([_v.x, _v.y, _v.z, c.cella], i * 4);
     aM.set([c.mov[0], c.mov[1], c.mov[2], c.vento], i * 4);
   });
-  const geo = geometriaQuadratini(R, n, [['aP', 4, aP], ['aN', 4, aN], ['aM', 4, aM]]);
+  // quanto un ciuffo sta sul bordo del suo gruppo (pochi vicini addosso): solo quelli hanno il controluce. Quelli in
+  // mezzo cadono su altre masse e non sulla nebbia: col loro orlo la chioma sembrava un mucchio di nuvole disegnate.
+  // Per rango, così vale qualunque sia la fittezza: il quarto più libero acceso, poi a sfumare, i più fitti appena.
+  const dens = ciuffi.map((a, i) => {
+    let s = 0;
+    for (let j = 0; j < n; j++) {
+      if (j === i) continue;
+      const b = ciuffi[j], r = 0.4 * (a.d + b.d);
+      const q = ((b.p[0] - a.p[0]) ** 2 + (b.p[1] - a.p[1]) ** 2 + (b.p[2] - a.p[2]) ** 2) / (r * r);
+      if (q < 1) s += 1 - q;
+    }
+    return s;
+  });
+  const aE = new Float32Array(n);
+  dens.map((d, i) => [d, i]).sort((p, q) => p[0] - q[0]).forEach(([, i], k) => { aE[i] = 0.15 + 0.85 * ss(0.3, 0.75, 1 - k / Math.max(1, n - 1)); });
+  const geo = geometriaQuadratini(R, n, [['aP', 4, aP], ['aN', 4, aN], ['aM', 4, aM], ['aE', 1, aE]]);
   const mat = R(new THREE.ShaderMaterial({
     uniforms: {
       uTempo: tempo, uVento: vento, tAtlante: { value: o.atlante }, tFondo: { value: o.tFondo }, uPronto: o.pronto,
@@ -2588,17 +2557,19 @@ function chiomeFO(R, ciuffi, o, tempo, vento) {
     },
     vertexShader: /* glsl */`
       attribute vec4 aP, aN, aM;
+      attribute float aE;
       uniform float uTempo, uVento;
       uniform vec3 uSole;
       varying vec2 vUv, vQ, vGlow;
-      varying vec3 vNorm, vMondo;
-      varying float vVar, vScuro, vAcceso, vCentro;
+      varying vec3 vNorm, vMondo, vFuori;
+      varying float vVar, vScuro, vAcceso, vCentro, vEst;
       varying vec4 vFog;
       ${GLSL_TEMPO}
       ${GLSL_NEBBIA_FO}
       void main() {
         float cella = floor(aN.w);
         vScuro = aN.w - cella;
+        vEst = aE;
         vUv = (uv + vec2(mod(cella, 2.0), 1.0 - floor(cella / 2.0))) * 0.5;
         vNorm = aN.xyz;
         vec3 p = aP.xyz;
@@ -2618,6 +2589,12 @@ function chiomeFO(R, ciuffi, o, tempo, vento) {
         float lg = length(g);
         g = lg > 1e-3 ? g / lg : vec2(0.0, 1.0);
         vGlow = vec2(g.x * cos(rot) + g.y * sin(rot), -g.x * sin(rot) + g.y * cos(rot));
+        // da che parte del ciuffo sta il fuori della chioma (la sua direzione dal ramo, sullo schermo): il controluce
+        // va solo su quel lato, così si accende il contorno della chioma e non l'orlo di ogni ciuffo
+        vec2 o2 = (mat3(viewMatrix) * aN.xyz).xy;
+        float lo = length(o2);
+        o2 = lo > 1e-3 ? o2 / lo : vec2(0.0, -1.0);
+        vFuori = vec3(o2.x * cos(rot) + o2.y * sin(rot), -o2.x * sin(rot) + o2.y * cos(rot), smoothstep(0.15, 0.55, lo));
         vCentro = 1.0 - smoothstep(0.06, 0.28, lg);
         vAcceso = step(0.45, fract(f * 3.17 + 0.37)) * 0.8 + 0.2;
         vQ = position.xy * 2.0;
@@ -2630,8 +2607,8 @@ function chiomeFO(R, ciuffi, o, tempo, vento) {
       uniform vec3 uChiave, uSole;
       uniform float uPronto;
       varying vec2 vUv, vQ, vGlow;
-      varying vec3 vNorm, vMondo;
-      varying float vVar, vScuro, vAcceso, vCentro;
+      varying vec3 vNorm, vMondo, vFuori;
+      varying float vVar, vScuro, vAcceso, vCentro, vEst;
       varying vec4 vFog;
       void main() {
         if (uPronto < 0.5) discard;
@@ -2644,15 +2621,17 @@ function chiomeFO(R, ciuffi, o, tempo, vento) {
         vec3 c = mix(${col3('#090c0d')}, ${col3('#121a1a')}, smoothstep(0.05, 0.5, l));
         c = mix(c, ${col3('#1f2b29')}, smoothstep(0.5, 0.92, l));
         c *= 0.93 + 0.14 * vVar;
-        // controluce: solo i ciuffi davanti al bagliore (pochi gradi attorno al sole), dal lato del bagliore, e solo dove
-        // la massa si assottiglia (B: una fascia larga e morbida rotta a ciuffi, non una riga attorno): lì le foglie
-        // lasciano passare la luce, calde verso il bordo, e la sagoma si scioglie un poco nella nebbia accesa
+        // controluce: solo i ciuffi davanti al bagliore (pochi gradi attorno al sole), sul bordo del loro gruppo (vEst) e
+        // dal lato del bagliore. Dove la massa si assottiglia verso il contorno la luce passa e il colore si schiarisce
+        // piano (B fino a 0,5: una fascia larga e morbida, volume e non una riga); poi le poche foglie accese (B da 0,75)
         vec3 v = normalize(cameraPosition - vMondo);
         float dietro = smoothstep(0.8, 0.985, -dot(v, uSole));
-        float falce = mix(smoothstep(-0.15, 0.9, dot(normalize(vQ + 1e-4), vGlow)), 1.0, vCentro * 0.6);
-        float bordo = t.b * (1.0 - t.g * 0.5) * clamp(1.0 - 1.6 * vScuro, 0.0, 1.0) * falce * dietro * vAcceso;
-        vec3 trasl = mix(${col3('#2e3a2c')}, ${col3('#c2a46e')}, smoothstep(0.3, 1.0, t.b));
-        c = mix(c, trasl, bordo * 0.8);
+        vec2 dq = normalize(vQ + 1e-4);
+        float falce = mix(smoothstep(-0.2, 0.9, dot(dq, vGlow)), 1.0, vCentro * 0.6);
+        float fuori = mix(0.35, smoothstep(-0.15, 0.65, dot(dq, vFuori.xy)), vFuori.z);
+        float luogo = dietro * falce * fuori * clamp(1.0 - 1.6 * vScuro, 0.0, 1.0) * vEst;
+        c = mix(c, ${col3('#6b6240')}, smoothstep(0.0, 0.5, t.b) * 0.7 * luogo);
+        c = mix(c, ${col3('#d9b77c')}, smoothstep(0.72, 0.9, t.b) * vAcceso * luogo * 0.85);
         c = mix(c, vFog.rgb, vFog.a);
         gl_FragColor = vec4(c, alfa);
         #include <tonemapping_fragment>
@@ -2969,7 +2948,8 @@ function suoloFO(R, o, tempo, pronto) {
         float pozza = m.r;
         luce += ${col3('#ffd39c', 5.5)} * pozza * (0.55 + 0.45 * macchie);
         luce += ${col3('#ffd39c', 3.2)} * macchie * smoothstep(0.25, 0.8, m.a) * gruppi;
-        vec3 c = alb * luce * m.g;
+        // fuori dalla radura (i lati, gli angoli davanti) più buio: i lottatori stanno nella luce
+        vec3 c = alb * luce * m.g * (0.7 + 0.3 * smoothstep(0.15, 0.65, m.a));
         c += ${col3('#ffcf96', 0.07)} * (pozza * (0.6 + 0.4 * macchie) + macchie * smoothstep(0.25, 0.8, m.a) * gruppi * 0.5);
         // il bagliore azzurro dei funghi
         c += ${col3('#6fe8ff', 0.5)} * m.b * (0.85 + 0.15 * sin(uTempo * W(97.0)));
@@ -3374,7 +3354,7 @@ function costruisciForesta(R) {
     });
   const angR = Math.atan2(-DR.x, -DR.z);
   const pozze = [...raggi.map(([A, B, , , f]) => [B[0], B[2], 0.75 + f, Math.atan2(B[0] - A[0], B[2] - A[2]), 3.2, 1.15]),
-    [-2.2, -4.6, 0.55, angR, 2.6, 1.3], [4.2, -6.4, 0.45, angR, 2.2, 1.0], [-7.5, -2.5, 0.3, angR, 1.8, 0.9]];
+    [-2.2, -4.6, 0.55, angR, 2.6, 1.3], [4.2, -6.4, 0.45, angR, 2.2, 1.0], [0.6, -0.9, 0.3, angR, 4.6, 2.4]];   // l'ultima, larga, dove stanno i lottatori
   const suolo = suoloFO(R, { lettiera: tLettiera, fondo: tFondo, pozze, funghi }, tempo, L.pronto);
   gruppo.add(suolo);
 
@@ -3414,7 +3394,7 @@ function costruisciForesta(R) {
 
 registraArena({
   id: 'deserto', nome: 'Dune dell’Arco Rosso', coloreTema: '#e0794f',
-  descrizione: 'Sabbia increspata dal vento al tramonto, ai piedi di un immenso arco di arenaria rossa: rocce a strati, cespugli secchi, le ossa di una bestia enorme e mulinelli di sabbia all’orizzonte.',
+  descrizione: 'Sabbia increspata dal vento al tramonto, ai piedi di un immenso arco di arenaria rossa: torri di roccia a strati, colonne spezzate mezze sepolte, le ossa di una bestia enorme e le ombre lunghe sulla sabbia.',
 }, costruisciDeserto);
 registraArena({
   id: 'foresta', nome: 'Radura dei Giganti', coloreTema: '#6f9f7e',

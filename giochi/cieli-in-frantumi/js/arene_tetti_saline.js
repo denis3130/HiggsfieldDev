@@ -2666,7 +2666,7 @@ function costruisciTetti(R) {
 // e polvere di sale nel vento, veli di foschia sulla piana.
 // =============================================================================================
 const SA = {
-  sole: [-125, 52],                           // yaw, elevazione del sole (SA_SOLE in pittura.py)
+  sole: [-95, 36],                            // yaw, elevazione del sole (SA_SOLE in pittura.py)
   monti: { r: 420, y0: -6, y1: 66 },          // l'arco dei monti (SA_MONTI in pittura.py)
   mulino: [61, -124],                         // il vecchio mulino delle saline (a destra, lontano)
 };
@@ -2679,46 +2679,55 @@ const LUNGA_SA = 1 / Math.tan(SA.sole[1] * GR);                                 
 // all'ombra delle nuvole. La foschia prende il colore del cielo dipinto appena sopra l'orizzonte, dove si guarda.
 const GLSL_LUCE_SA = /* glsl */`
   const vec3 L_SA = ${v3(DIR_SOLE_SA)};
-  const vec3 SOLE_SA = vec3(1.0, 0.904, 0.755);             // lin(1.0, 0.955, 0.88)
-  const vec3 CIELO_SA = vec3(0.456, 0.579, 0.935);          // lin(0.70, 0.78, 0.97)
+  const vec3 SOLE_SA = vec3(1.0, 0.831, 0.571);             // lin(1.0, 0.92, 0.78): sole caldo
+  const vec3 CIELO_SA = vec3(0.349, 0.485, 0.956);          // lin(0.62, 0.72, 0.98): le ombre vengono azzurre
   vec3 luceSale(vec3 A, vec3 n, vec3 v, float ao, float sole) {
     float nl = dot(n, L_SA);
-    vec3 c = A * SOLE_SA * 0.9 * clamp(nl * 0.9 + 0.1, 0.0, 1.0) * sole;
-    c += A * CIELO_SA * (0.38 + 0.1 * n.y) * ao;
-    c += A * lin(vec3(0.97, 0.96, 0.98)) * (max(-n.y, 0.0) * 0.45 + (1.0 - abs(n.y)) * 0.1) * ao;
+    vec3 c = A * SOLE_SA * 0.84 * clamp(nl * 0.9 + 0.1, 0.0, 1.0) * sole;
+    c += A * CIELO_SA * (0.34 + 0.1 * n.y) * ao;
+    c += A * lin(vec3(0.97, 0.95, 0.94)) * (max(-n.y, 0.0) * 0.4 + (1.0 - abs(n.y)) * 0.08) * ao;
     float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * (1.0 - smoothstep(0.4, 0.9, n.y));
-    c += lin(vec3(0.85, 0.9, 1.0)) * rim * 0.22 * ao;
+    c += lin(vec3(0.85, 0.9, 1.0)) * rim * 0.2 * ao;
     return c;
   }
-  // la crosta piatta (la piana e i cumuli dei cristalli): la stessa luce, per farli combaciare
+  // la crosta piatta (la piana e i cumuli dei cristalli): la stessa luce, per farli combaciare. Il bianco pieno
+  // arriva solo sulle creste girate verso il sole; il piano delle celle resta sotto (niente abbaglio)
   vec3 luceCrosta(vec3 Al, vec3 n, float sole) {
-    return Al * (SOLE_SA * 1.1 * max(dot(n, L_SA), 0.0) * sole + CIELO_SA * 0.44);
+    float nl = dot(n, L_SA);
+    // i fianchi girati via dal sole perdono il sole presto (un'ombra netta, da disegno) e prendono più cielo: azzurri
+    return Al * (SOLE_SA * 1.1 * max(nl, 0.0) * smoothstep(0.08, 0.42, nl) * sole
+               + CIELO_SA * (0.25 + 0.3 * smoothstep(0.62, 0.25, nl)));
   }`;
+// Il colore dello specchio: tutto quello che si vede nelle pozze (il mondo capovolto sotto la crosta) perde un poco di
+// luce e prende appena l'azzurro dell'acqua (uno specchio vero, non una piscina turchese)
+const SPECCHIO_SA = 'vec3(0.448, 0.571, 0.745)';            // lin(0.70, 0.78, 0.88)
 // L'ombra delle nuvole che passano sulla piana (0 sole, 1 ombra): macchie larghe e morbide (30-60 m) che scorrono
 // col vento, periodiche sul PERIODO; all'ombra le cose prendono l'azzurro del cielo. Serve tRumore e uTempo.
 const GLSL_NUVOLE_SA = /* glsl */`
-  const vec3 OMBRA_NUV_SA = vec3(0.579, 0.664, 0.893);    // lin(0.78, 0.83, 0.95)
+  const vec3 OMBRA_NUV_SA = vec3(0.507, 0.604, 0.888);    // lin(0.74, 0.80, 0.95)
   float ombraNuvSa(vec2 p) {
     float n = texture2D(tRumore, p * 0.0042 + vec2(uTempo * S(9.0), uTempo * S(4.0))).r;
     return smoothstep(0.62, 0.72, n);
   }
   vec3 tintaNuvSa(float on) { return mix(vec3(1.0), OMBRA_NUV_SA, on); }`;
-// La crosta di sale (la stessa nella piana e sui cumuli alla base dei cristalli): celle di Voronoi da 1,65 m coi bordi
-// rialzati, bianchi e grumosi (larghi 13-28 cm, alti 3,5-7,5 cm a tratti: la normale viene dal profilo del bordo, un
-// fianco al sole e l'altro in ombra), dentro le celle il sale più grigio e umido; un solco fine sulla cresta, piastre
-// di toni appena diversi; vicino, i grumi fini. Da lontano resta la rete bianca dei bordi sul grigio chiaro delle
-// celle. nA, nB, nC: rumore a p·0.00275, p·0.02, p·0.25; vis: 1 vicino, 0 dove il disegno si spegne; calma: sotto i
-// lottatori il disegno è più tenue. Serve GLSL_COMUNE (h12) e le derivate.
+// La crosta di sale (la stessa nella piana e sui cumuli alla base dei cristalli): celle di Voronoi a 5-6 lati di
+// grandezza diversa (1-2 m: la griglia si deforma piano) coi bordi rialzati in rilievo, bianchi e grumosi (larghi
+// 16-38 cm, alti 4-13 cm, ogni lato della cella col suo: la normale viene dal profilo del bordo, il fianco al sole
+// bianco caldo e quello in ombra azzurrino); dentro le celle il sale crema-rosato, più scuro verso il centro; un solco
+// fine sulla cresta, piastre di toni diversi (più rosa, più grigie, più chiare); vicino, i grumi fini. Da lontano resta
+// la media chiara. nA, nB, nC: rumore a p·0.00275, p·0.02, p·0.25; vis: 1 vicino, 0 dove il disegno si spegne; calma:
+// sotto i lottatori il disegno è più tenue. Serve GLSL_COMUNE (h12) e le derivate.
 const GLSL_CROSTA_SA = /* glsl */`
   vec2 h22(vec2 p) { return vec2(h12(p), h12(p + 17.31)); }
   vec3 salePiana(vec3 nA, vec3 nB) {
-    // bianco crema al sole, chiazze larghe più fredde, appena rosate o color sabbia
-    vec3 A = mix(vec3(0.97, 0.955, 0.92), vec3(0.945, 0.948, 0.955), smoothstep(0.3, 0.72, nA.r) * 0.6);
-    A = mix(A, vec3(0.975, 0.91, 0.91), smoothstep(0.6, 0.8, nA.g) * 0.6);
-    A = mix(A, vec3(0.94, 0.9, 0.83), smoothstep(0.64, 0.84, nA.b) * 0.4);
-    return A * (0.955 + 0.07 * nB.b);
+    // il sale fra i bordi: crema appena rosato; chiazze larghe più rosa, color sabbia, o grigie e fredde
+    vec3 A = vec3(0.94, 0.895, 0.86);
+    A = mix(A, vec3(0.95, 0.85, 0.84), smoothstep(0.55, 0.8, nA.g) * 0.7);
+    A = mix(A, vec3(0.94, 0.885, 0.78), smoothstep(0.6, 0.85, nA.b) * 0.6);
+    A = mix(A, vec3(0.86, 0.87, 0.9), smoothstep(0.35, 0.75, nA.r) * 0.45);
+    return A * (0.94 + 0.08 * nB.b);
   }
-  void crostaSa(vec2 p, vec3 nB, vec3 nC, float vis, float calma, out vec3 n, out float bordo, out float solco, out float tono, out float dentro) {
+  void crostaSa(vec2 p, vec3 nB, vec3 nC, vec3 nD, float vis, float calma, out vec3 n, out float bordo, out float solco, out float tono, out float dentro) {
     n = vec3(0.0, 1.0, 0.0); bordo = 0.0; solco = 0.0; tono = 0.5; dentro = 0.0;
     // quanto è grande un pixel sulla piana: di traverso al bordo (aa, per l'orlo) e in media (aaI, per il resto).
     // Dalle derivate di p, non della distanza dal bordo: quella salta dove cambia la seconda cella più vicina, e
@@ -2726,44 +2735,52 @@ const GLSL_CROSTA_SA = /* glsl */`
     vec2 dpx = dFdx(p), dpy = dFdy(p);
     float aaI = 0.5 * (length(dpx) + length(dpy)) + 1e-4;
     if (vis <= 0.0) return;
-    vec2 q = p / 1.65 + (nB.rg - 0.5) * 0.8;
+    vec2 q = p / 1.5 + (nB.rg - 0.5) * 1.7;
     vec2 cel = floor(q), fq = fract(q);
     float d1 = 8.0, d2 = 8.0;
-    vec2 r1 = vec2(0.0), r2 = vec2(1.0), id = vec2(0.0);
+    vec2 r1 = vec2(0.0), r2 = vec2(1.0), id = vec2(0.0), id2 = vec2(1.0);
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
       vec2 g = vec2(float(i), float(j));
-      vec2 rr = g + h22(cel + g) * 0.8 + 0.1 - fq;
+      vec2 rr = g + h22(cel + g) * 0.86 + 0.07 - fq;
       float dd = dot(rr, rr);
-      if (dd < d1) { d2 = d1; r2 = r1; d1 = dd; r1 = rr; id = cel + g; }
-      else if (dd < d2) { d2 = dd; r2 = rr; }
+      if (dd < d1) { d2 = d1; r2 = r1; id2 = id; d1 = dd; r1 = rr; id = cel + g; }
+      else if (dd < d2) { d2 = dd; r2 = rr; id2 = cel + g; }
     }
     vec2 dir = normalize(r2 - r1);
-    float bm = dot(0.5 * (r1 + r2), dir) * 1.65;              // distanza dal bordo della cella (m)
+    float bm = dot(0.5 * (r1 + r2), dir) * 1.5;               // distanza dal bordo della cella (m)
     float aa = abs(dot(dir, dpx)) + abs(dot(dir, dpy)) + 1e-4;
     float grumo = smoothstep(0.25, 0.75, nC.r);
-    float w = 0.13 + 0.07 * nB.g + 0.08 * grumo;
-    float hh = 0.035 + 0.04 * grumo;
+    float lato = h12(id + id2 + 0.37);                         // ogni lato della cella ha il suo bordo
+    float w = (0.17 + 0.1 * nB.g + 0.08 * grumo) * mix(0.75, 1.3, lato);
+    float hh = (0.07 + 0.07 * grumo) * mix(0.6, 1.4, lato);
     float t = clamp(bm / (w + aa), 0.0, 1.0);
-    float forza = vis * mix(1.0, 0.42, calma) * (1.0 - smoothstep(0.05, 0.14, aa));
+    float forza = vis * mix(1.0, 0.42, calma) * (1.0 - smoothstep(0.07, 0.18, aa));
     // profilo h = hh · (1 - smoothstep(t)): la cresta tonda sul confine, il fianco, piatto dentro la cella; più i
     // grumi fini (vicino)
     float vicino = 1.0 - smoothstep(0.015, 0.05, aaI);
     vec2 gr = dir * (6.0 * t * (1.0 - t) / (w + aa) * hh * forza);
-    gr += (nC.gb - 0.5) * 0.28 * forza * vicino;
+    gr += ((nD.gb - 0.5) * 0.22 + (nC.gb - 0.5) * 0.08) * forza * vicino;
     n = normalize(vec3(-gr.x, 1.0, -gr.y));
-    bordo = (1.0 - smoothstep(0.42, 0.9, t)) * forza;
-    solco = (1.0 - smoothstep(0.004, 0.01 + aa, bm)) * forza * (1.0 - smoothstep(0.02, 0.05, aa));
+    bordo = (1.0 - smoothstep(0.55, 0.95, t)) * forza * mix(0.75, 1.0, lato);
+    solco = (1.0 - smoothstep(0.004, 0.012 + aa, bm)) * forza * (1.0 - smoothstep(0.02, 0.05, aa));
     // il tono della piastra sfuma verso la media sul confine (niente scalini fra una cella e l'altra)
     tono = mix(0.5, h12(id + 3.7), smoothstep(0.0, 0.1 + aa * 2.0, bm) * (1.0 - smoothstep(0.08, 0.3, aaI)));
-    dentro = vis * mix(1.0, 0.42, calma) * (1.0 - smoothstep(0.05, 0.2, aaI))
-           * (0.6 + 0.4 * smoothstep(w + 0.05, 0.75, bm)) * (1.0 + 0.6 * vicino * (nC.b - 0.5));
+    dentro = vis * mix(1.0, 0.5, calma) * (1.0 - smoothstep(0.06, 0.24, aaI))
+           * (0.35 + 0.65 * smoothstep(0.22, 0.8, bm)) * (1.0 + 0.6 * vicino * (nC.b - 0.5));
   }
-  vec3 tonoCrosta(vec3 A, float bordo, float tono, float dentro, float vis) {
-    A *= mix(0.97, 1.03, tono);
-    // dentro le celle il sale è più grigio e appena più freddo (umido), verso il centro un poco di più
-    A *= mix(vec3(1.0), vec3(0.925, 0.925, 0.94), dentro);
-    A = mix(A, A * vec3(0.95, 0.955, 0.97), smoothstep(0.8, 0.88, tono) * 0.6 * vis);
-    return mix(A, vec3(1.0, 0.995, 0.985), bordo);
+  // bagnato: 1 sulla riva delle pozze, 0 lontano (il sale umido è più grigio e scuro dentro le celle; i bordi, più
+  // alti, restano asciutti)
+  vec3 tonoCrosta(vec3 A, float bordo, float tono, float dentro, float vis, float bagnato) {
+    float tt = (tono - 0.5) * vis;
+    A *= 1.0 + tt * 0.1;
+    A = mix(A, A * vec3(1.02, 0.94, 0.95), smoothstep(0.7, 0.95, tono) * vis * 0.35);   // piastre più rosa
+    A = mix(A, A * vec3(0.96, 0.98, 1.01), smoothstep(0.3, 0.05, tono) * vis * 0.35);   // piastre più grigie
+    // verso il centro della cella il sale è più scuro e crema-rosato
+    A *= mix(vec3(1.0), vec3(0.95, 0.885, 0.85), dentro);
+    // lontano (dove il disegno si spegne) resta la media fra i bordi bianchi e le celle: più chiara
+    A = mix(A, mix(A, vec3(1.0), 0.2), 1.0 - vis);
+    A = mix(A, A * vec3(0.6, 0.63, 0.68), bagnato * (1.0 - bordo * 0.75));
+    return mix(A, vec3(1.0, 0.99, 0.975), bordo * (1.0 - bagnato * 0.3));
   }`;
 const GLSL_FOSCHIA_SA = /* glsl */`
   vec3 orizzonteSa(vec3 dv) { return texture2D(tCielo, vec2(atan(dv.x, -dv.z) / TAU + 0.5, 12.6 / 90.0)).rgb; }
@@ -2800,14 +2817,17 @@ function salineCielo(R, L, st) {
         vec3 d = normalize(vDir);
         float yaw = atan(d.x, -d.z), yd = degrees(yaw);
         float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
-        float ea = abs(el);
+        // sotto l'orizzonte (lo specchio delle pozze) il cielo è tirato in alto: le pozze, che da qui guardano a
+        // 3-7 gradi sotto l'orizzonte, specchiano il cielo più blu e i cumuli invece della foschia bianca (un riflesso
+        // finto: i cristalli e i monti specchiati restano al loro posto vero)
+        float ea = el < 0.0 ? -el * 1.7 : el;
         vec3 c = texture2D(tCielo, vec2(yaw / TAU + 0.5, (ea + 12.0) / 90.0)).rgb;
         float vn = (ea + 2.0) / 48.0;
         if (vn < 1.0) {
           vec4 n = texture2D(tNuvole, vec2(yd / 120.0 + uTempo * S(3.0), vn));
           c = mix(c, n.rgb, n.a);
         }
-        c *= mix(vec3(1.0), lin(vec3(0.84, 0.88, 0.96)), smoothstep(-0.2, -1.5, el));
+        c *= mix(vec3(1.0), ${SPECCHIO_SA}, smoothstep(-0.2, -1.5, el));
         c = mix(lin(mix(vec3(0.95, 0.95, 0.99), vec3(0.45, 0.6, 0.9), smoothstep(-2.0, 40.0, ea))), c, uPronto);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -2875,7 +2895,7 @@ function salineArco(R, mappa, st, pronto, o) {
           if (a < 0.003) discard;
           vec3 c = t.rgb;
           #ifdef SPECCHIO
-            c *= lin(vec3(0.84, 0.88, 0.96));
+            c *= ${SPECCHIO_SA};
           #endif
           gl_FragColor = vec4(c, a);
           #include <tonemapping_fragment>
@@ -2898,15 +2918,18 @@ function salineArco(R, mappa, st, pronto, o) {
 // Mai davanti ai lottatori (niente pozze con z > -4 tra x -14 e 14: i lottatori non si specchiano).
 // ---------------------------------------------------------------------------------------------
 const POZZE = [
-  { x: -19.5, z: 2.6, rx: 2.8, rz: 1.6, rot: 0.3, tipo: 0, bagno: 0.55 },
-  { x: 20.2, z: 1.2, rx: 2.4, rz: 1.4, rot: -0.4, tipo: 0, bagno: 0.5 },
-  { x: -9.8, z: -10.8, rx: 3.6, rz: 1.9, rot: 0.12, tipo: 0, bagno: 0.6 },
-  { x: 11.6, z: -17.5, rx: 4.0, rz: 2.0, rot: -0.22, tipo: 0, bagno: 0.6 },
-  { x: -0.8, z: -28.5, rx: 7.6, rz: 2.7, rot: 0.04, tipo: 0, bagno: 0.8 },
-  { x: -24.5, z: -50.5, rx: 8.4, rz: 3.4, rot: 0.18, tipo: 1, bagno: 0.9 },
-  { x: 19.5, z: -41.5, rx: 6.2, rz: 2.6, rot: -0.28, tipo: 0, bagno: 0.8 },
-  { x: 4.5, z: -70, rx: 12, rz: 4.0, rot: 0.08, tipo: 2, bagno: 1.0 },
-  { x: -50, z: -86, rx: 10, rz: 4.0, rot: 0.3, tipo: 0, bagno: 1.0 },
+  // ai lati, davanti (si vedono dalle camere di lato)
+  { x: -19.5, z: 2.6, rx: 2.8, rz: 1.6, rot: 0.3, tipo: 0, bagno: 1.0, umido: 2.6 },
+  { x: 20.2, z: 1.2, rx: 2.4, rz: 1.4, rot: -0.4, tipo: 0, bagno: 0.9, umido: 2.4 },
+  // le due grandi a specchio dietro il piano di lotta: cielo, nuvole e cristalli capovolti
+  { x: 2.0, z: -22.5, rx: 10.0, rz: 5.0, rot: 0.05, tipo: 0, bagno: 1.7, umido: 4.5 },
+  { x: 15.5, z: -38.0, rx: 8.5, rz: 6.5, rot: -0.25, tipo: 0, bagno: 1.7, umido: 4.5 },
+  // la pozza rosa dei fenicotteri, a sinistra
+  { x: -19.0, z: -30.0, rx: 8.5, rz: 5.0, rot: 0.25, tipo: 1, bagno: 1.7, umido: 4.5 },
+  // il lago lilla in mezzo alla piana
+  { x: 5.0, z: -68.0, rx: 14, rz: 8.0, rot: 0.05, tipo: 2, bagno: 2.0 },
+  { x: -24.5, z: -50.5, rx: 8.4, rz: 3.4, rot: 0.18, tipo: 1, bagno: 1.4 },
+  { x: -50, z: -86, rx: 10, rz: 4.0, rot: 0.3, tipo: 0, bagno: 1.4 },
   { x: -21, z: -126, rx: 13, rz: 5.0, rot: 0.1, tipo: 1, bagno: 1.2 },
   { x: -96, z: -114, rx: 14, rz: 5.0, rot: 0.42, tipo: 0, bagno: 1.2 },
   { x: 22, z: -158, rx: 17, rz: 6.0, rot: -0.1, tipo: 0, bagno: 1.4 },
@@ -2956,18 +2979,63 @@ function pianoConBuchi(contorno, buchi) {
   return { pos, idx };
 }
 
-function salinePavimento(R, L, st, cielo, contorni) {
-  const { pos, idx } = pianoConBuchi([[-700, 60], [700, 60], [700, -600], [-700, -600]], contorni);
+// La mappa del bagnato attorno alle pozze (1 sulla riva, 0 lontano): distanza dal contorno di ogni pozza, larga
+// quanto il suo 'bagno' (2-4 m), su una griglia da 0,5 m attorno al piano di lotta e alla piana di mezzo. Fuori
+// dalla griglia (le pozze lontanissime) non serve: lì il disegno della crosta è già spento.
+const UMIDO_SA = { x0: -64, z0: -136, passo: 0.5, nx: 256, nz: 320 };
+function mappaUmido(R, pozze) {
+  const { x0, z0, passo, nx, nz } = UMIDO_SA;
+  const val = new Float32Array(nx * nz);
+  for (const p of pozze) {
+    const Q = p.contorno, n = Q.length, Wd = p.umido ?? 1.7 * p.bagno;
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const [x, z] of Q) { a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, z); b1 = Math.max(b1, z); }
+    const i0 = Math.max(0, Math.floor((a0 - Wd - x0) / passo)), i1 = Math.min(nx - 1, Math.ceil((a1 + Wd - x0) / passo));
+    const j0 = Math.max(0, Math.floor((b0 - Wd - z0) / passo)), j1 = Math.min(nz - 1, Math.ceil((b1 + Wd - z0) / passo));
+    for (let j = j0; j <= j1; j++) {
+      const z = z0 + (j + 0.5) * passo;
+      for (let i = i0; i <= i1; i++) {
+        const x = x0 + (i + 0.5) * passo;
+        let d2 = Infinity;
+        for (let k = 0; k < n; k++) {
+          const [ax, az] = Q[k], [bx, bz] = Q[(k + 1) % n];
+          const vx = bx - ax, vz = bz - az;
+          const t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz + 1e-9), 0, 1);
+          const dx = x - ax - vx * t, dz = z - az - vz * t;
+          d2 = Math.min(d2, dx * dx + dz * dz);
+        }
+        const u = 1 - Math.sqrt(d2) / Wd;
+        if (u > 0) val[j * nx + i] = Math.max(val[j * nx + i], u * u * (3 - 2 * u));
+      }
+    }
+  }
+  const dati = new Uint8Array(nx * nz * 4);
+  for (let i = 0; i < nx * nz; i++) { const b = Math.round(val[i] * 255); dati[i * 4] = b; dati[i * 4 + 1] = b; dati[i * 4 + 2] = b; dati[i * 4 + 3] = 255; }
+  const t = R(new THREE.DataTexture(dati, nx, nz, THREE.RGBAFormat));
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.needsUpdate = true;
+  return t;
+}
+
+function salinePavimento(R, L, st, cielo, pozze) {
+  const { pos, idx } = pianoConBuchi([[-700, 60], [700, 60], [700, -600], [-700, -600]], pozze.map((p) => p.contorno));
   const geo = R(new THREE.BufferGeometry());
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
+  const U = UMIDO_SA;
   const mat = R(new THREE.ShaderMaterial({
-    uniforms: { tRumore: { value: texturaRumore() }, tCielo: { value: cielo.tCielo }, uTempo: st.tempo, uPronto: L.pronto },
+    uniforms: {
+      tRumore: { value: texturaRumore() }, tCielo: { value: cielo.tCielo }, uTempo: st.tempo, uPronto: L.pronto,
+      tUmido: { value: mappaUmido(R, pozze) },
+      uUmido: { value: new THREE.Vector4(U.x0, U.z0, 1 / (U.nx * U.passo), 1 / (U.nz * U.passo)) },
+    },
     vertexShader: /* glsl */`
       varying vec3 vW;
       void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D tCielo;
+      uniform sampler2D tCielo, tUmido;
+      uniform vec4 uUmido;
       uniform float uTempo, uPronto;
       varying vec3 vW;
       ${GLSL_COMUNE}
@@ -2985,34 +3053,43 @@ function salinePavimento(R, L, st, cielo, contorni) {
         vec3 nA = texture2D(tRumore, p * (0.022 * 0.125)).rgb;
         vec3 nB = texture2D(tRumore, p * (0.16 * 0.125)).rgb;
         vec3 nC = texture2D(tRumore, p * 0.25).rgb;
+        vec3 nD = texture2D(tRumore, p * 0.7).rgb;
         float calma = (1.0 - smoothstep(11.0, 16.0, abs(p.x))) * (1.0 - smoothstep(3.0, 7.5, abs(p.y)));
         float vis = 1.0 - smoothstep(32.0, 80.0, dist);
+        // il sale bagnato attorno alle pozze, col bordo irregolare
+        float bag = texture2D(tUmido, (p - uUmido.xy) * uUmido.zw).r;
+        bag = smoothstep(0.08, 0.9, bag * (0.55 + 0.9 * nB.b));
         vec3 n; float bordo, solco, tono, dentro;
-        crostaSa(p, nB, nC, vis, calma, n, bordo, solco, tono, dentro);
-        vec3 A = tonoCrosta(salePiana(nA, nB), bordo, tono, dentro, vis);
+        crostaSa(p, nB, nC, nD, vis, calma, n, bordo, solco, tono, dentro);
+        vec3 A = tonoCrosta(salePiana(nA, nB), bordo, tono, dentro, vis, bag);
+        // vicino, la grana del sale (granelli di pochi centimetri, più chiari e più scuri)
+        A *= 1.0 + (texture2D(tRumore, p * 2.3).r - 0.5) * 0.16 * (1.0 - smoothstep(5.0, 20.0, dist)) * (1.0 - bordo * 0.6);
         // l'ombra delle nuvole che passano (sotto i lottatori più leggera)
         float on = ombraNuvSa(p) * mix(1.0, 0.5, calma);
         vec3 c = luceCrosta(lin(A), n, 1.0) * tintaNuvSa(on);
-        c = mix(c, c * lin(vec3(0.74, 0.77, 0.9)), solco * 0.3);
-        // granelli che luccicano (vicino, di più sui bordi): una cella su centocinquanta, ognuno col suo ritmo
-        if (dist < 24.0 && on < 0.5) {
+        c = mix(c, c * lin(vec3(0.6, 0.64, 0.84)), solco * 0.45);
+        // vicino alla camera la crosta è più scura e più calda (la profondità: lontano si schiarisce nella foschia)
+        c *= mix(vec3(1.0), lin(vec3(0.9, 0.85, 0.84)), 1.0 - smoothstep(5.0, 34.0, dist));
+        // granelli che luccicano (vicino, di più sui bordi e sul bagnato): ognuno col suo ritmo
+        if (dist < 30.0 && on < 0.5) {
           vec2 gq = p * 22.0;
           vec2 gc = floor(gq);
           float hs = h12(gc + 0.5);
-          if (hs > 0.993) {
+          if (hs > 0.987) {
             vec2 o = h22(gc + 3.1) * 0.6 + 0.2;
             float dd = length(fract(gq) - o);
             float tw = 0.5 + 0.5 * sin(uTempo * W(floor(200.0 + hs * 2600.0)) + hs * 400.0 + dot(v, vec3(37.0, 19.0, 23.0)));
-            tw = tw * tw * tw * tw;
-            float sz = 0.14 + fwidth(gq.x) * 0.7;
-            c += lin(vec3(0.96, 0.98, 1.0)) * (1.0 - smoothstep(0.0, sz, dd)) * tw * 1.3 * (1.0 - smoothstep(12.0, 24.0, dist)) * (1.0 - calma * 0.4) * (1.0 - on * 2.0) * (0.45 + bordo);
+            tw = tw * tw * tw;
+            float sz = 0.16 + fwidth(gq.x) * 0.7;
+            vec3 gcol = mix(vec3(1.0, 0.98, 0.94), vec3(0.86, 0.93, 1.0), step(0.9935, hs));
+            c += lin(gcol) * (1.0 - smoothstep(0.0, sz, dd)) * tw * 1.7 * (1.0 - smoothstep(16.0, 30.0, dist)) * (1.0 - calma * 0.4) * (1.0 - on * 2.0) * (0.35 + bordo + bag * 0.6);
           }
         }
-        // radente la crosta specchia un poco il cielo
+        // radente la crosta specchia un poco il cielo; il sale bagnato (fra i bordi) di più
         float fres = pow(1.0 - max(v.y, 0.0), 5.0);
         float elr = degrees(asin(clamp(v.y, 0.0, 1.0)));
         vec3 rif = texture2D(tCielo, vec2(atan(-v.x, v.z) / TAU + 0.5, (elr + 12.0) / 90.0)).rgb;
-        c = mix(c, rif * 0.95, fres * 0.32 * uPronto);
+        c = mix(c, rif * 0.85, fres * (0.24 + 0.12 * bag * (1.0 - bordo)) * uPronto);
         c = foschiaSa(c, vW, 30.0, 250.0, 0.9);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -3026,10 +3103,11 @@ function salinePavimento(R, L, st, cielo, contorni) {
   return m;
 }
 
-// ---- Le pozze: un ventaglio per pozza (anelli dal centro alla riva, poi il bordo bagnato fuori dalla riva).
+// ---- Le pozze: un ventaglio per pozza (anelli dal centro alla riva, poi l'orlo di sale fuori dalla riva).
 // L'acqua è un velo sopra il mondo specchiato: dall'alto si vede il fondo (turchese, rosa o lilla, più chiaro dove è
-// bassa), radente si vede lo specchio (Fresnel); increspature che scorrono, l'orlo di sale bianco sulla riva, il sale
-// bagnato e più scuro attorno ----
+// bassa), radente si vede lo specchio (Fresnel): nelle pozze turchesi quasi tutto specchio (cielo, nuvole, cristalli e
+// fenicotteri capovolti), in quelle rosa di più il colore dell'acqua; increspature che scorrono, l'orlo di sale bianco
+// sulla riva (il sale bagnato attorno lo fa la crosta) ----
 function salinePozze(R, L, st, cielo, pozze) {
   const pos = [], dati = [], idx = [];
   const ANELLI = [0.45, 0.75, 0.9, 0.97, 1.0];
@@ -3047,7 +3125,7 @@ function salinePozze(R, L, st, cielo, pozze) {
     const base = pos.length / 3;
     pos.push(p.x, 0.012, p.z);
     dati.push(0, p.tipo, (i * 0.618) % 1, 0);
-    const anelli = [...ANELLI.map((f) => ({ f, d: 0 })), { f: 1.5, d: p.bagno * 0.45 }, { f: 2, d: p.bagno }];
+    const anelli = [...ANELLI.map((f) => ({ f, d: 0 })), { f: 2, d: 0.35 + p.bagno * 0.1 }];
     for (const a of anelli) {
       for (let j = 0; j < n; j++) {
         const q = Q[j];
@@ -3099,33 +3177,30 @@ function salinePozze(R, L, st, cielo, pozze) {
         vec3 nA = texture2D(tRumore, vW.xz * (0.55 * 0.125) + sc).rgb;
         vec3 nB = texture2D(tRumore, vW.xz * (1.9 * 0.125) - sc * 1.25 + vP.z).rgb;   // giri interi sul PERIODO
         vec3 fondo, chiaro;
-        float tetto;                               // quanto specchio al massimo: l'acqua colorata si deve leggere
-        if (vP.y < 0.5) { fondo = vec3(0.16, 0.66, 0.74); chiaro = vec3(0.56, 0.9, 0.88); tetto = 0.64; }
-        else if (vP.y < 1.5) { fondo = vec3(0.94, 0.46, 0.64); chiaro = vec3(1.0, 0.76, 0.84); tetto = 0.48; }
-        else { fondo = vec3(0.56, 0.52, 0.92); chiaro = vec3(0.8, 0.78, 1.0); tetto = 0.55; }
+        float tetto, base;                         // quanto specchio al massimo, e quanto anche guardando dall'alto
+        if (vP.y < 0.5) { fondo = vec3(0.04, 0.4, 0.54); chiaro = vec3(0.28, 0.74, 0.78); tetto = 0.86; base = 0.32; }
+        else if (vP.y < 1.5) { fondo = vec3(0.93, 0.36, 0.56); chiaro = vec3(1.0, 0.66, 0.78); tetto = 0.46; base = 0.1; }
+        else { fondo = vec3(0.46, 0.4, 0.88); chiaro = vec3(0.76, 0.72, 1.0); tetto = 0.74; base = 0.22; }
         vec3 c; float a;
         if (f < 1.0) {
-          float basso = smoothstep(0.5, 1.0, f);
-          c = lin(mix(fondo, chiaro, basso)) * (0.88 + 0.22 * nB.b);
+          float basso = smoothstep(0.6, 1.0, f);
+          c = lin(mix(fondo, chiaro, basso)) * (0.86 + 0.24 * nB.b);
           float F = 0.02 + 0.98 * pow(1.0 - max(v.y, 0.0), 5.0);
-          float spe = clamp(F * 1.3 + 0.08, 0.0, tetto) * (1.0 - basso * 0.4);
+          float spe = clamp(F * 1.4 + base, 0.0, tetto) * (1.0 - basso * 0.3);
           a = 1.0 - spe;
-          // increspature: righe più chiare che scorrono col vento
-          float inc = smoothstep(0.6, 0.74, nA.r * 0.6 + nB.g * 0.4);
-          c = mix(c, lin(vec3(0.96, 0.98, 1.0)), inc * 0.3);
-          a = max(a, inc * 0.3);
+          // increspature: righe più chiare che scorrono col vento (rompono appena lo specchio)
+          float inc = smoothstep(0.62, 0.76, nA.r * 0.6 + nB.g * 0.4);
+          c = mix(c, lin(vec3(0.96, 0.98, 1.0)), inc * 0.35);
+          a = max(a, inc * 0.28);
           // l'orlo di sale sulla riva
-          float orlo = smoothstep(0.94, 0.995, f + (nB.r - 0.5) * 0.04);
+          float orlo = smoothstep(0.95, 0.997, f + (nB.r - 0.5) * 0.04);
           c = mix(c, lin(vec3(1.0, 0.995, 0.98)), orlo * 0.9);
-          a = max(a, orlo * 0.92);
+          a = max(a, orlo * 0.9);
         } else {
+          // fuori dalla riva: l'orlo di sale bianco che si perde nella crosta bagnata
           float t = f - 1.0;
-          float bag = 1.0 - smoothstep(0.0, 1.0, t + (nB.r - 0.5) * 0.5);
-          c = lin(mix(chiaro, vec3(0.74, 0.79, 0.9), 0.6));
-          a = bag * 0.4;
-          float orlo = 1.0 - smoothstep(0.0, 0.07, t);
-          c = mix(c, lin(vec3(1.0, 0.995, 0.98)), orlo);
-          a = max(a, orlo * 0.92);
+          c = lin(vec3(1.0, 0.995, 0.98));
+          a = (1.0 - smoothstep(0.05, 0.85, t + (nB.r - 0.5) * 0.6)) * 0.85;
         }
         // all'ombra delle nuvole il fondo e la riva si scuriscono (lo specchio del cielo no)
         c *= tintaNuvSa(ombraNuvSa(vW.xz));
@@ -3148,10 +3223,10 @@ function salinePozze(R, L, st, cielo, pozze) {
 // Cristalli: grappoli di prismi a sei facce con la punta a piramide, irregolari (raggi diversi, punta spostata),
 // sfaccettati (normali per faccia). Il più alto quasi dritto, gli altri inclinati verso fuori. Ogni grappolo nasce da
 // un cumulo di sale. Tutto in una geometria, più la copia specchiata sotto la piana (per le pozze).
-// aDati: specchio (1 / -1), fase della luce, punta (0 fianco / 1 punta), luce interna.
+// aDati: specchio (1 / -1), fase della luce, punta (0 fianco / 1 punta), luce interna (+2 nel grappolo della cornice).
 // ---------------------------------------------------------------------------------------------
-const TINTE_CRI = ['#7cc8ff', '#8fa2ff', '#a98bff', '#c6a6ff', '#8de3ff'];
-// x, z, altezza della punta più alta, quanti, tinta, seme
+const TINTE_CRI = ['#5470ff', '#7a5cff', '#a252ff', '#c45cf0', '#4a8cff'];
+// x, z, altezza della punta più alta, quanti, tinta, seme[, cornice]
 const GRAPPOLI = [
   // all'orizzonte
   [-72, -152, 38, 13, 0, 11], [52, -182, 44, 14, 2, 12], [-20, -210, 30, 10, 1, 13], [124, -146, 32, 11, 3, 14],
@@ -3160,8 +3235,10 @@ const GRAPPOLI = [
   // a metà
   [-37, -58, 12, 9, 1, 21], [-60, -98, 18, 10, 0, 22], [74, -76, 16, 9, 3, 23], [-20, -88, 7, 7, 4, 24],
   [31, -60, 6, 6, 2, 25], [-92, -62, 15, 9, 3, 26], [100, -112, 13, 8, 0, 27], [-12, -150, 10, 7, 2, 28],
-  // vicini, ai lati (cornice)
-  [-22.5, -22.5, 5.5, 8, 0, 31], [27, -26, 6.5, 8, 2, 32], [-15.5, -13.5, 4.2, 7, 1, 33], [17.5, -15.5, 3.6, 6, 3, 34],
+  // vicini, ai lati
+  [-28.5, -21.5, 5.0, 8, 0, 31], [27, -26, 6.5, 8, 2, 32], [17.5, -15.5, 3.6, 6, 3, 34],
+  // la cornice: il grappolo grande vicino alla camera, a sinistra (più dettagliato, più cupo e saturo)
+  [-14.6, -9.8, 8.0, 18, 1, 35, 1],
   // davanti, bassi e solo ai lati
   [-14.4, -4.2, 1.2, 5, 0, 41], [14.8, -3.4, 0.9, 4, 2, 42], [-16.8, 0.8, 0.7, 4, 4, 43], [16.4, 2.6, 0.6, 3, 1, 44],
 ];
@@ -3191,29 +3268,78 @@ function cristallo(C, b, asse, r, h, col, rnd, dati) {
   }
 }
 
-// un grappolo: i cristalli nel Costruttore C, il cumulo di sale alla base in CS; out.cime: dove brillano
+// Il cristallo più fine (per il grappolo della cornice, che si vede da vicino): i sei spigoli smussati da una faccetta
+// stretta (che prende la luce), la punta con le sue faccette; uv.x delle faccette vicino a 0 (lo shader le accende).
+function cristalloFine(C, b, asse, r, h, col, rnd, dati) {
+  const nf = 6;
+  const A = _v.set(...asse).normalize().clone();
+  const U = new THREE.Vector3(0, 0, 1).cross(A);
+  if (U.lengthSq() < 1e-4) U.set(1, 0, 0);
+  U.normalize();
+  const V = A.clone().cross(U).normalize();
+  const spalla = h * (0.72 + 0.1 * rnd());
+  const rot = rnd() * PI;
+  const rad = Array.from({ length: nf }, () => r * (0.8 + 0.4 * rnd()));
+  const da = (PI / nf) * (0.14 + 0.1 * rnd());                 // mezza apertura della faccetta sullo spigolo
+  const P = (ang, t, rr) => {
+    const cx = Math.cos(ang), sx = Math.sin(ang);
+    return [b[0] + A.x * t + (U.x * cx + V.x * sx) * rr, b[1] + A.y * t + (U.y * cx + V.y * sx) * rr, b[2] + A.z * t + (U.z * cx + V.z * sx) * rr];
+  };
+  const sp = (rnd() - 0.5) * r * 0.5, sp2 = (rnd() - 0.5) * r * 0.5;
+  const apice = [b[0] + A.x * h + U.x * sp + V.x * sp2, b[1] + A.y * h + U.y * sp + V.y * sp2, b[2] + A.z * h + U.z * sp + V.z * sp2];
+  const vs = spalla / h;
+  const ang = (k) => rot + (k / nf) * 2 * PI;
+  for (let k = 0; k < nf; k++) {
+    const k2 = (k + 1) % nf;
+    const rk = rad[k] * 0.97, rk2 = rad[k2] * 0.97;
+    // la faccia grande, fra le due faccette
+    const p0 = P(ang(k) + da, 0, rk * 0.92), p1 = P(ang(k + 1) - da, 0, rk2 * 0.92);
+    const p2 = P(ang(k + 1) - da, spalla, rk2), p3 = P(ang(k) + da, spalla, rk);
+    C.quad(p0, p1, p2, p3, [0, 0, 1, 0, 1, vs, 0, vs], col, [1, dati[0], 0, dati[1]]);
+    C.tri(p3, p2, apice, [0, vs, 1, vs, 0.5, 1], col, [1, dati[0], 1, dati[1]]);
+    // la faccetta sullo spigolo k2
+    const q0 = P(ang(k + 1) - da, 0, rk2 * 0.92), q1 = P(ang(k + 1) + da, 0, rk2 * 0.92);
+    const q2 = P(ang(k + 1) + da, spalla, rk2), q3 = P(ang(k + 1) - da, spalla, rk2);
+    C.quad(q0, q1, q2, q3, [0, 0, 0.05, 0, 0.05, vs, 0, vs], col, [1, dati[0], 0, dati[1]]);
+    C.tri(q3, q2, apice, [0, vs, 0.05, vs, 0.02, 1], col, [1, dati[0], 1, dati[1]]);
+  }
+}
+
+// un grappolo: i cristalli nel Costruttore C, il cumulo di sale alla base in CS; out.cime: dove brillano. Il grappolo
+// della cornice: cristalli fini, non si piegano verso la camera né verso il centro; ai piedi una druse di cristallini.
 function grappolo(C, CS, g, out) {
-  const [x, z, H, n, ti, seme] = g;
+  const [x, z, H, n, ti, seme, cornice = 0] = g;
   const rnd = casuale(seme * 7919);
   const t0 = new THREE.Color(TINTE_CRI[ti]), t1 = new THREE.Color(TINTE_CRI[(ti + 1) % 5]), t2 = new THREE.Color(TINTE_CRI[(ti + 4) % 5]);
   const rb = H * 0.3;
+  const fai = cornice ? cristalloFine : cristallo;
   for (let i = 0; i < n; i++) {
     const primo = i === 0;
     const h = primo ? H : H * (0.2 + 0.62 * rnd() ** 1.4);
     const r = h * (0.1 + 0.06 * rnd()) * (primo ? 1.1 : 1);
-    const az = rnd() * 2 * PI;
+    const az = cornice ? PI * (0.9 + 1.0 * rnd()) : rnd() * 2 * PI;
     const incl = primo ? 0.04 + 0.1 * rnd() : 0.22 + 0.6 * rnd();
     const off = primo ? 0 : rb * (0.25 + 0.75 * rnd());
     const bx = x + Math.cos(az) * off, bz = z + Math.sin(az) * off;
     const asse = [Math.sin(incl) * Math.cos(az), Math.cos(incl), Math.sin(incl) * Math.sin(az)];
     const col = t0.clone().lerp(rnd() < 0.5 ? t1 : t2, rnd() * 0.55);
-    cristallo(C, [bx, -r * 0.5, bz], asse, r, h, col, rnd, [rnd(), 0.6 + 0.4 * rnd()]);
-    if (out && (primo || rnd() < 0.3)) out.cime.push({ p: [bx + asse[0] * h * 0.93, asse[1] * h * 0.93 - r * 0.5, bz + asse[2] * h * 0.93], r: h, col: TINTE_CRI[ti] });
+    fai(C, [bx, -r * 0.5, bz], asse, r, h, col, rnd, [rnd(), 0.6 + 0.4 * rnd() + (cornice ? 2 : 0)]);
+    if (out && (primo || rnd() < (cornice ? 0.45 : 0.3))) out.cime.push({ p: [bx + asse[0] * h * 0.93, asse[1] * h * 0.93 - r * 0.5, bz + asse[2] * h * 0.93], r: h, col: TINTE_CRI[ti] });
+  }
+  if (cornice) {
+    for (let i = 0; i < 16; i++) {
+      const h = 0.25 + 0.85 * rnd() ** 1.5, r = h * (0.12 + 0.06 * rnd());
+      const az = rnd() * 2 * PI, off = rb * (0.5 + 0.75 * rnd());
+      const incl = 0.3 + 0.7 * rnd();
+      const asse = [Math.sin(incl) * Math.cos(az), Math.cos(incl), Math.sin(incl) * Math.sin(az)];
+      const col = t0.clone().lerp(rnd() < 0.5 ? t1 : t2, rnd() * 0.7);
+      cristallo(C, [x + Math.cos(az) * off, -r * 0.3, z + Math.sin(az) * off], asse, r, h, col, rnd, [rnd(), 2.5 + 0.5 * rnd()]);
+    }
   }
   // il cumulo di crosta alla base (più largo dei piedi): l'ombra del grappolo la calcola anche il suo shader
   const fase = hash(seme * 3.7 + 0.9);
   mucchio(CS, x, z, rb * 1.25 + 0.3, Math.max(0.12, H * 0.07), seme + 3, 0.45, 0, { cx: x, cz: z, H, fase, tinta: TINTE_CRI[ti] });
-  if (out) out.ombre.push({ x, z, h: H * 0.8, l: rb * 1.25 + 0.3, tinta: TINTE_CRI[ti], cristallo: true, fase });
+  if (out) out.ombre.push({ x, z, h: H * 0.8, l: rb * 1.25 + 0.3, tinta: TINTE_CRI[ti], cristallo: true, fase, forza: cornice ? 0.85 : 0.72 });
 }
 
 // Copia specchiata sotto la piana (y → -y) dei vertici [da, a) del Costruttore: normali ribaltate, giro dei
@@ -3232,9 +3358,11 @@ function specchia(C, campo) {
   for (let i = 0; i < ni; i += 3) C.idx.push(C.idx[i] + nv, C.idx[i + 2] + nv, C.idx[i + 1] + nv);
 }
 
-// Il materiale dei cristalli: corpo colorato più cupo e saturo in basso, chiaro e luminoso verso la punta; le facce
-// al sole più chiare, quelle in ombra sature; il cuore che brilla nelle facce rivolte alla camera (respira piano);
-// spigoli accesi; il cielo riflesso radente (Fresnel); lampi del sole sulle facce; foschia con la distanza.
+// Il materiale dei cristalli: il cuore viola e indaco profondo (in basso e in mezzo alla faccia) che va verso gli
+// spigoli chiari e la punta luminosa; le facce al sole più accese, quelle in ombra sature; la luce dentro che brilla
+// nelle facce rivolte alla camera (respira piano); spigoli accesi; il riflesso sulle facce (cielo sopra, sale bianco
+// sotto, Fresnel: le facce di taglio diventano specchi chiari); lampi del sole; foschia con la distanza. Il grappolo
+// della cornice (aDati.w > 1.5) è più cupo e saturo, con la luce dentro più forte.
 function materialeCristalli(R, L, st, cielo) {
   return R(new THREE.ShaderMaterial({
     uniforms: { tCielo: { value: cielo.tCielo }, tRumore: { value: texturaRumore() }, uTempo: st.tempo, uPronto: L.pronto },
@@ -3263,40 +3391,51 @@ function materialeCristalli(R, L, st, cielo) {
         vec3 P = vec3(vW.x, vW.y * sp, vW.z);
         vec3 dv = vec3(vW.x - cameraPosition.x, (vW.y - cameraPosition.y) * sp, vW.z - cameraPosition.z);
         vec3 v = -normalize(dv);
+        float cornice = step(1.5, vD.w);
+        float luceIn = vD.w - 2.0 * cornice;
         vec3 tinta = vC;
         float h = vUv.y;
-        vec3 cupo = tinta * tinta * 0.45;
-        vec3 chiaro = mix(tinta, vec3(1.0), 0.32);
-        vec3 corpo = mix(cupo, chiaro, smoothstep(0.0, 1.05, h));
+        float e = min(vUv.x, 1.0 - vUv.x);                    // 0 sugli spigoli, 0.5 in mezzo alla faccia
+        float ndv = max(dot(n, v), 0.0);
+        // il colore come lo spessore: guardando attraverso il cuore del cristallo (facce di fronte, in basso) viola e
+        // indaco profondo; verso i fianchi (facce di taglio, poco spessore) e verso la punta si schiarisce
+        vec3 profondo = tinta * tinta * mix(0.5, 0.32, cornice);
+        vec3 saturo = tinta * mix(0.85, 0.66, cornice);
+        vec3 chiaro = mix(tinta, vec3(1.0), 0.42);
+        float k = clamp(h * 0.7 + (1.0 - ndv) * 0.35 + vD.z * 0.3 - 0.1, 0.0, 1.0);
+        vec3 corpo = mix(mix(profondo, saturo, smoothstep(0.0, 0.55, k)), chiaro, smoothstep(0.62, 1.0, k));
         float nl = dot(n, L_SA);
         // all'ombra di una nuvola (proiettata lungo la luce) le facce al sole si spengono
         float on = ombraNuvSa(P.xz - L_SA.xz / L_SA.y * P.y);
-        float luce = smoothstep(-0.2, 0.75, nl) * (1.0 - 0.7 * on);
-        vec3 c = corpo * (0.3 + 0.78 * luce) + tinta * lin(vec3(0.75, 0.82, 1.0)) * 0.1;
-        // le striature orizzontali delle facce del prisma, e una vena chiara dentro che sale lungo il cristallo
+        float luce = smoothstep(-0.3, 0.8, nl) * (1.0 - 0.7 * on);
+        // al sole la faccia si accende restando colorata (la luce passa per il cristallo), non sbianca
+        vec3 c = corpo * (0.42 + 0.72 * luce) + tinta * 0.16 * luce;
+        // le striature orizzontali delle facce del prisma (i gradini di crescita), appena accennate
         float stri = smoothstep(0.55, 1.0, sin(h * 52.0 + vD.y * 30.0 + sin(h * 9.0 + vD.y * 11.0) * 1.5));
-        c *= 1.0 - 0.07 * stri * (1.0 - vD.z);
-        float vena = exp(-pow((vUv.x - 0.3 - 0.4 * fract(vD.y * 7.3)) / 0.06, 2.0)) * (1.0 - vD.z);
-        c += mix(tinta, vec3(1.0), 0.5) * vena * 0.16 * smoothstep(0.1, 0.8, h);
-        // il cuore che brilla, colorato e saturo (respira piano, ognuno col suo ritmo)
-        float ndv = max(dot(n, v), 0.0);
+        c *= 1.0 - 0.1 * stri * (1.0 - vD.z);
+        // la luce dentro: il cuore che brilla, colorato e saturo (respira piano, ognuno col suo ritmo)
         float respiro = 0.75 + 0.25 * sin(uTempo * W(floor(24.0 + vD.y * 30.0)) + vD.y * 40.0);
-        float cuore = exp(-pow((vUv.x - 0.5) / 0.22, 2.0)) * ndv;
-        c += tinta * (1.15 - 0.15 * h) * cuore * 0.42 * respiro * vD.w * (0.35 + 0.65 * h);
+        float cuore = exp(-pow((h - 0.4) / 0.34, 2.0)) * pow(ndv, 1.5) * (1.0 - vD.z * 0.6);
+        c += tinta * cuore * mix(0.42, 0.7, cornice) * respiro * luceIn;
         // spigoli accesi
-        float e = min(vUv.x, 1.0 - vUv.x);
         float fw = fwidth(vUv.x) * 1.5;
-        float spig = 1.0 - smoothstep(0.0, 0.07 + fw, e);
-        c = mix(c, chiaro * 1.15, spig * 0.5);
-        // il cielo riflesso radente
-        float fr = pow(1.0 - ndv, 3.0);
-        c = mix(c, lin(vec3(0.88, 0.93, 1.0)), fr * 0.35);
+        float spig = 1.0 - smoothstep(0.0, 0.06 + fw, e);
+        c = mix(c, chiaro * 1.2, spig * (0.4 + 0.3 * luce));
+        // il riflesso sulle facce: il cielo dipinto sopra l'orizzonte, il sale bianco sotto (Fresnel)
+        vec3 rr = reflect(-v, n);
+        float elr = degrees(asin(clamp(rr.y, -1.0, 1.0)));
+        vec3 rif = texture2D(tCielo, vec2(atan(rr.x, -rr.z) / TAU + 0.5, (max(elr, 0.5) + 12.0) / 90.0)).rgb;
+        rif = mix(rif, lin(vec3(0.95, 0.9, 0.86)) * 0.8, smoothstep(0.5, -3.0, elr));
+        // la luce riflessa passa per il colore del cristallo: niente facce bianche di plastica
+        rif *= mix(tinta * 1.5, vec3(1.0), 0.5);
+        float F = 0.04 + 0.96 * pow(1.0 - ndv, 4.0);
+        c = mix(c, rif, F * mix(0.45, 0.38, cornice));
         // lampi del sole sulle facce (qualcuna ogni tanto, quando la camera si sposta)
         vec3 Hh = normalize(L_SA + v);
-        c += vec3(1.0) * pow(max(dot(n, Hh), 0.0), 90.0) * 1.1 * (1.0 - on);
+        c += vec3(1.0) * pow(max(dot(n, Hh), 0.0), 110.0) * 1.6 * (1.0 - on);
         c *= mix(vec3(1.0), OMBRA_NUV_SA, on * 0.4);
-        c = foschiaSa(c, P, 40.0, 260.0, 0.85);
-        if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
+        c = foschiaSa(c, P, 60.0, 320.0, 0.72);
+        if (sp < 0.0) c *= ${SPECCHIO_SA};
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -3622,13 +3761,20 @@ const GLSL_OMBRA_CRI_SA = /* glsl */`
   vec3 ombraCri(float s, float t, float s0, float rap, vec3 tinta, float fase, float forza) {
     float k = clamp((s - s0) / max(1.0 - s0, 0.01), 0.0, 1.0);
     float r = length(vec2(s, t / mix(1.0, 0.42, k)));
-    float a = 1.0 - smoothstep(0.5, 1.0, r);
-    float piede = exp(-(pow((s - s0) * rap, 2.0) + t * t) * 2.2);
-    a = clamp(a * 0.8 + piede * 0.2, 0.0, 1.0) * forza;
-    vec3 M = mix(vec3(1.0), mix(lin(vec3(0.7, 0.74, 0.92)), tinta * 0.8 + 0.18, 0.5), a);
+    float a = 1.0 - smoothstep(0.45, 1.0, r);
+    float d2 = pow((s - s0) * rap, 2.0) + t * t;
+    float piede = exp(-d2 * 2.2);
+    a = clamp(a * 0.85 + piede * 0.25, 0.0, 1.0) * forza;
+    // l'ombra è azzurra e prende il colore dei cristalli
+    vec3 tn = tinta / max(max(tinta.r, tinta.g), max(tinta.b, 1e-3));
+    vec3 M = mix(vec3(1.0), mix(lin(vec3(0.56, 0.64, 0.92)), tn * 0.5 + 0.1, 0.4), a);
+    // la luce passata attraverso i cristalli: caustiche colorate che si muovono piano
     float ca = sin(s * 11.0 + sin(t * 6.0 + uTempo * W(30.0) + fase * 6.0) * 1.6 + uTempo * W(18.0))
              * sin(t * 9.0 - s * 4.0 + uTempo * W(23.0) + fase * 9.0);
-    return M + tinta * smoothstep(0.35, 0.95, ca) * (1.0 - smoothstep(0.2, 0.8, r)) * 1.1 * forza;
+    M += tn * smoothstep(0.35, 0.95, ca) * (1.0 - smoothstep(0.2, 0.8, r)) * 0.9 * forza;
+    // la luce colorata sul sale tutto attorno al piede
+    float alone = exp(-d2 * 0.7) * (1.0 - piede * 0.5);
+    return M * mix(vec3(1.0), 0.78 + tn * 0.5, alone * forza);
   }`;
 function materialeSaline(R, L, st, cielo, mulino) {
   return R(new THREE.ShaderMaterial({
@@ -3702,13 +3848,15 @@ function materialeSaline(R, L, st, cielo, mulino) {
           vec3 nA = texture2D(tRumore, p * (0.022 * 0.125)).rgb;
           vec3 nB = texture2D(tRumore, p * (0.16 * 0.125)).rgb;
           vec3 nC = texture2D(tRumore, p * 0.25).rgb;
+          vec3 nD = texture2D(tRumore, p * 0.7).rgb;
           float vis = 1.0 - smoothstep(32.0, 80.0, length(dv));
           float calma = (1.0 - smoothstep(11.0, 16.0, abs(p.x))) * (1.0 - smoothstep(3.0, 7.5, abs(p.y)));
           on *= mix(1.0, 0.5, calma);
           vec3 nc; float bordo, solco, tono, dentro;
-          crostaSa(p, nB, nC, vis, calma, nc, bordo, solco, tono, dentro);
-          vec3 c = luceCrosta(lin(tonoCrosta(salePiana(nA, nB), bordo, tono, dentro, vis)), normalize(n + vec3(nc.x, 0.0, nc.z)), 1.0) * tintaNuvSa(on);
-          c = mix(c, c * lin(vec3(0.74, 0.77, 0.9)), solco * 0.3);
+          crostaSa(p, nB, nC, nD, vis, calma, nc, bordo, solco, tono, dentro);
+          vec3 c = luceCrosta(lin(tonoCrosta(salePiana(nA, nB), bordo, tono, dentro, vis, 0.0)), normalize(n + vec3(nc.x, 0.0, nc.z)), 1.0) * tintaNuvSa(on);
+          c = mix(c, c * lin(vec3(0.6, 0.64, 0.84)), solco * 0.45);
+          c *= mix(vec3(1.0), lin(vec3(0.93, 0.9, 0.88)), 1.0 - smoothstep(6.0, 30.0, length(dv)));
           if (vD.w > 0.01) {
             float lun = vD.w * 0.8 * LUNGA_SA, l = vD.w * 0.375 + 0.3, a = lun * 0.5 + l;
             vec2 d = p - vUv - OMBRA_SA * (lun * 0.5);
@@ -3717,9 +3865,9 @@ function materialeSaline(R, L, st, cielo, mulino) {
           float fres = pow(1.0 - max(v.y, 0.0), 5.0);
           float elr = degrees(asin(clamp(v.y, 0.0, 1.0)));
           vec3 rif = texture2D(tCielo, vec2(atan(-v.x, v.z) / TAU + 0.5, (elr + 12.0) / 90.0)).rgb;
-          c = mix(c, rif * 0.95, fres * 0.32 * uPronto);
+          c = mix(c, rif * 0.85, fres * 0.24 * uPronto);
           c = foschiaSa(c, P, 30.0, 250.0, 0.9);
-          if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
+          if (sp < 0.0) c *= ${SPECCHIO_SA};
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -3761,7 +3909,7 @@ function materialeSaline(R, L, st, cielo, mulino) {
         if (parte > 8.5 && parte < 9.5) c += A * SOLE_SA * max(-dot(n, L_SA), 0.0) * 0.5;
         c *= tintaNuvSa(on);
         c = foschiaSa(c, P, 40.0, 260.0, 0.85);
-        if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
+        if (sp < 0.0) c *= ${SPECCHIO_SA};
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -3936,7 +4084,7 @@ function salineFenicotteri(R, L, st, cielo, uccelli) {
         vec3 v = -normalize(vec3(vW.x - cameraPosition.x, (vW.y - cameraPosition.y) * sp, vW.z - cameraPosition.z));
         vec3 c = luceSale(vC, n, v, smoothstep(-0.1, 0.5, P.y) * 0.4 + 0.6, 1.0) * tintaNuvSa(ombraNuvSa(P.xz));
         c = foschiaSa(c, P, 40.0, 260.0, 0.85);
-        if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
+        if (sp < 0.0) c *= ${SPECCHIO_SA};
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -4075,7 +4223,7 @@ function salineStormo(R, L, st, cielo) {
         // la luce del sole passa attraverso le ali rosa
         c += vC * SOLE_SA * max(-dot(n, L_SA), 0.0) * 0.4;
         c = foschiaSa(c, P, 40.0, 260.0, 0.85);
-        if (sp < 0.0) c *= lin(vec3(0.86, 0.9, 0.97));
+        if (sp < 0.0) c *= ${SPECCHIO_SA};
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -4150,7 +4298,7 @@ function salineOmbre(R, st, ombre) {
       ${GLSL_OMBRA_CRI_SA}
       void main() {
         float s = vL.x, t = vL.y, tipo = vO.z;
-        vec3 ombra = lin(vec3(0.7, 0.74, 0.92));
+        vec3 ombra = lin(vec3(0.58, 0.65, 0.9));
         vec3 M;
         if (tipo > 1.5) {
           // i cristalli (la stessa ombra che si calcola sui cumuli alla loro base)
@@ -4218,15 +4366,19 @@ const ZOLLE_SA = [
 const PASSERELLA_SA = [[13.4, -6.3], [14.6, -14], [16.2, -22.5], [17.8, -31.5], [19.4, -41], [21.2, -51], [22.6, -60]];
 // i fenicotteri: x, z, verso, fase, scala; chi sta su una zampa, chi cammina (raggio del giro)
 const FENICOTTERI = [
-  { x: -29.5, z: -50.4, yaw: 0.2, fase: 0.11, scala: 0.95 },
-  { x: -27.0, z: -51.8, yaw: 2.9, fase: 0.47, scala: 0.9, unaZampa: true },
-  { x: -24.6, z: -49.6, yaw: -0.4, fase: 0.73, scala: 1.0, cammina: 1.4 },
-  { x: -22.4, z: -51.6, yaw: 3.4, fase: 0.29, scala: 0.92 },
-  { x: -20.0, z: -50.2, yaw: 0.6, fase: 0.86, scala: 0.97 },
-  { x: -18.6, z: -50.6, yaw: 2.4, fase: 0.62, scala: 0.88, unaZampa: true },
-  { x: -26.2, z: -53.0, yaw: 1.2, fase: 0.05, scala: 0.93 },
-  { x: -31.0, z: -51.9, yaw: -2.6, fase: 0.38, scala: 0.9 },
-  // nella pozza rosa lontana e nella vasca rosa vicino al mulino
+  // nella pozza rosa a sinistra, in piedi nell'acqua (col loro riflesso)
+  { x: -19.25, z: -29.0, yaw: 0.2, fase: 0.11, scala: 0.95 },
+  { x: -17.1, z: -30.96, yaw: 2.9, fase: 0.47, scala: 0.9, unaZampa: true },
+  { x: -16.9, z: -27.8, yaw: -0.4, fase: 0.73, scala: 1.0, cammina: 1.1 },
+  { x: -15.27, z: -29.25, yaw: 3.4, fase: 0.29, scala: 0.92 },
+  { x: -14.63, z: -26.9, yaw: 0.6, fase: 0.86, scala: 0.97 },
+  { x: -13.28, z: -29.8, yaw: 2.4, fase: 0.62, scala: 0.88, unaZampa: true },
+  { x: -13.19, z: -27.7, yaw: 1.2, fase: 0.05, scala: 0.93 },
+  { x: -20.26, z: -30.7, yaw: -2.6, fase: 0.38, scala: 0.9 },
+  // nella pozza rosa dietro, in quella lontana e nella vasca rosa vicino al mulino
+  { x: -27.5, z: -50.2, yaw: 0.9, fase: 0.52, scala: 0.95 },
+  { x: -22.0, z: -51.2, yaw: 2.2, fase: 0.17, scala: 0.9, unaZampa: true },
+  { x: -19.6, z: -49.8, yaw: -0.8, fase: 0.79, scala: 0.97 },
   { x: -26, z: -125.5, yaw: 0.3, fase: 0.21, scala: 1.0, cammina: 2.0 },
   { x: -19, z: -127, yaw: 2.8, fase: 0.57, scala: 0.95 },
   { x: -15, z: -124.5, yaw: -0.5, fase: 0.91, scala: 1.0 },
@@ -4264,7 +4416,7 @@ function costruisciSaline(R) {
 
   // la crosta di sale coi buchi delle pozze, e le pozze
   const pozze = POZZE.map((p, i) => ({ ...p, contorno: contornoPozza(p, i, p.rx > 9 ? 64 : 48) }));
-  gruppo.add(salinePavimento(R, L, st, cielo, pozze.map((p) => p.contorno)));
+  gruppo.add(salinePavimento(R, L, st, cielo, pozze));
   gruppo.add(salinePozze(R, L, st, cielo, pozze));
 
   // i cristalli (coi cumuli di sale alla base, che vanno con le altre cose di sale)
