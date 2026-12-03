@@ -13,7 +13,7 @@ import { UI } from './ui.js';
 import { ARENE, creaArena, miniatura, aspettaArena } from './arene.js';
 // Le arene: l'ordine di questi import è l'ordine del menu.
 import './arene_tetti_saline.js';      // Tetti di Porto Vela, Saline di Cristallo
-import './arene_voidrise.js';          // Cascata e Rovine (da Voidrise)
+import './arene_cascata_rovine.js';    // Cascata e Rovine (dai dipinti di Voidrise)
 import './arene_deserto_foresta.js';   // Dune dell'Arco Rosso, Radura dei Giganti (da Voidrise)
 import './arene_montagne_lanterne.js'; // Cengia delle Nebbie (da Voidrise), Gola delle Lanterne
 import './arene_caldera_faro.js';   // Caldera di Brace, Faro della Tempesta

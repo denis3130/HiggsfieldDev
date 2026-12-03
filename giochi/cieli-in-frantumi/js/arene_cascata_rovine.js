@@ -1,6 +1,6 @@
 // Arene di Voidrise per «Cieli in frantumi», rifatte: la Cascata e le Rovine con i DIPINTI VERI di Denis (i fondali
-// del suo gioco Voidrise), che restano i protagonisti. Questo modulo registra di nuovo gli id 'cascata' e 'rovine' e
-// sostituisce i costruttori di arene_voidrise.js (nome, posto nel menu e colore restano).
+// del suo gioco Voidrise), che restano i protagonisti. Registra gli id 'cascata' e 'rovine' (nomi, colori e posto nel
+// menu come le arene di prima).
 //
 // I dipinti si leggono così come sono, in sola lettura, dalla loro cartella (assets/arene_voidrise/*.webp: i livelli
 // con la trasparenza preparati per le arene di prima); niente texture nuove. Tutto è tarato sulla camera di
@@ -21,14 +21,16 @@
 //    fughe nette e grana della pietra da vicino; il bordo dietro spezzato con una cornice bassa di blocchi; (Cascata)
 //    le ultime lastre bagnate dagli spruzzi, con pozze che riflettono la nebbia.
 //  - Forme modellate ai lati, oltre la zona di lotta, col tratto e la luce del dipinto (la luce è fatta nello shader:
-//    schegge a tasselli, ombra blu, luce calda, muschio sulle facce in su): rocce bagnate col muschio e lastre sollevate
-//    nella Cascata; pilastri, archi rotti, rocchi di colonna, muretti e blocchi caduti nelle Rovine. Erba, felci, edera
-//    e fiori che si piegano al vento.
+//    ombra blu-viola, luce calda, muschio a chiazze sulle facce in su): rocce bagnate col muschio e lastre sollevate
+//    nella Cascata (sulle rocce la pennellata delle rupi dipinte, letta dalla texture del fondale); pilastri, archi
+//    rotti, rocchi di colonna, muretti e blocchi caduti nelle Rovine (il muretto della giunzione, il rocchio caduto e i
+//    capitelli: pietre squadrate e scheggiate con sulle facce le pietre dipinte dei suoi archi). Erba, felci, edera e
+//    fiori che si piegano al vento.
 //  - Cose che si muovono: stendardi rossi che ondeggiano, nebbia della gola che sale (veli), sbuffi di spruzzi,
 //    goccioline al sole, foglie (Cascata) o petali e polvere nella luce (Rovine), rondini e uccelli lontani.
 //
 // Niente ombre in tempo reale né post-processing. Da sola (camera di base) la Cascata fa 16 draw call e ~60k
-// triangoli, le Rovine 18 draw call e ~93k triangoli (più quelli del K.O. che aggiunge arene.js). Il tempo degli shader
+// triangoli, le Rovine 18 draw call e ~94k triangoli (più quelli del K.O. che aggiunge arene.js). Il tempo degli shader
 // torna su sé stesso (PERIODO): dopo ore nessun salto.
 //
 // Le texture si caricano senza fermare creaArena: le Texture nascono subito e l'immagine arriva dopo; ogni pezzo
@@ -37,7 +39,7 @@
 // pezzi sono visibili (per miniatura()). I dipinti cominciano a scaricarsi appena il modulo è importato.
 import { THREE, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
-import { KIT_DIPINTI } from './arene_voidrise2.js';
+import { KIT_DIPINTI } from './kit_dipinti.js';
 
 const { GLSL_RUMORE } = KIT;
 const { texturaRumore, GLSL_FBM_T, GLSL_DITHER, geometriaMasso, unisciVertici } = KIT_DIPINTI;
@@ -934,6 +936,152 @@ function geoBlocco(w, h, d, seme, { smusso = 0.05, schegge = 2, ruvido = 0.012, 
   return g;
 }
 
+// Pietra squadrata come i conci dipinti delle Rovine (centro nell'origine). Non è una scatola perfetta: gli angoli
+// appena spostati (facce piane ma non parallele, il blocco un poco storto), gli spigoli consumati a tratti (lo smusso
+// cambia lungo lo spigolo: a volte quasi sparisce, a volte morde) e qualche scheggia vera sugli angoli. Le righe di
+// vertici vicino agli spigoli sono strette: lo smusso è un filo e la faccia resta un piano fino al bordo (niente
+// cuscini); le normali sono quelle dei triangoli, così le schegge restano nette.
+// In 'uv' il punto sulla faccia (0..1, vista da fuori: u verso destra, v verso l'alto; la cima vista dal davanti) e in
+// userData.faccia la faccia di ogni vertice (0 +x, 1 -x, 2 +y, 3 -y, 4 +z, 5 -z): li usa dipingiPietra.
+function geoPietra(w, h, d, seme, { consumo = 0.012, schegge = 2, morso = [0.03, 0.075], passo = 0.085, maxSeg = 10, storto = 0.012 } = {}) {
+  const rnd = casuale(seme * 11 + 5);
+  const H = [w / 2, h / 2, d / 2];
+  const nS = [w, h, d].map((L) => Math.max(3, Math.min(maxSeg, Math.round(L / passo))));
+  const g = new THREE.BoxGeometry(w, h, d, nS[0], nS[1], nS[2]).toNonIndexed();
+  const P = g.attributes.position, U = g.attributes.uv;
+  const faccia = new Int8Array(P.count);
+  for (const gr of g.groups) faccia.fill(gr.materialIndex, gr.start, gr.start + gr.count);
+  // la prima riga di vertici a un filo dallo spigolo, le altre distribuite nel mezzo
+  const stringi = (v, k) => {
+    const D = (2 * H[k]) / nS[k], dl = Math.min(0.014, D * 0.3), a = Math.abs(v);
+    return a >= H[k] - D - 1e-6 ? Math.sign(v) * (H[k] - (H[k] - a) * (dl / D)) : v * ((H[k] - dl) / (H[k] - D));
+  };
+  // gli spigoli: lungo ognuno lo smusso cambia (due onde) e a tratti un morso
+  const spigoli = [];
+  for (const [ia, ib, ic] of [[0, 1, 2], [0, 2, 1], [1, 2, 0]]) {
+    for (const sa of [-1, 1]) for (const sb of [-1, 1]) {
+      const f = 7 + rnd() * 9, ph = rnd() * 6.3, morsi = [];
+      const nm = rnd() < 0.45 ? 1 + Math.floor(rnd() * 2) : 0;
+      for (let k = 0; k < nm; k++) morsi.push([(rnd() * 2 - 1) * H[ic] * 0.85, 0.03 + rnd() * 0.07, morso[0] + rnd() * (morso[1] - morso[0])]);
+      // (gli spigoli di sopra più consumati: è da lì che la pietra si rompe)
+      const k0 = consumo * ((ia === 1 && sa > 0) || (ib === 1 && sb > 0) ? 1.3 : 0.8);
+      spigoli.push({ ia, ib, ic, sa, sb, f, ph, morsi, k0 });
+    }
+  }
+  const tagli = [];
+  for (let k = 0; k < schegge; k++) {
+    const sx = rnd() < 0.5 ? -1 : 1, sy = rnd() < 0.68 ? 1 : -1, sz = rnd() < 0.55 ? 1 : -1;
+    const nrm = new THREE.Vector3(sx * (0.35 + rnd()), sy * (0.35 + rnd()), sz * (0.35 + rnd())).normalize();
+    const prof = (morso[0] + rnd() * (morso[1] - morso[0]) * 1.4) * Math.min(1, 6 * Math.min(w, h, d));
+    tagli.push([nrm, new THREE.Vector3(sx * H[0], sy * H[1], sz * H[2]).dot(nrm) - prof]);
+  }
+  const ang = Array.from({ length: 8 }, () => [(rnd() - 0.5) * 2 * storto, (rnd() - 0.5) * 2 * storto, (rnd() - 0.5) * 2 * storto]);
+  const fr = rnd() * 10;
+  const q = [0, 0, 0], uv = [0, 0];
+  for (let i = 0; i < P.count; i++) {
+    q[0] = stringi(P.getX(i), 0); q[1] = stringi(P.getY(i), 1); q[2] = stringi(P.getZ(i), 2);
+    // il punto sulla faccia (prima di consumarla)
+    const [x, y, z] = q, fc = faccia[i];
+    if (fc === 0) { uv[0] = (H[2] - z) / d; uv[1] = (y + H[1]) / h; }
+    else if (fc === 1) { uv[0] = (z + H[2]) / d; uv[1] = (y + H[1]) / h; }
+    else if (fc === 2) { uv[0] = (x + H[0]) / w; uv[1] = (H[2] - z) / d; }
+    else if (fc === 3) { uv[0] = (x + H[0]) / w; uv[1] = (z + H[2]) / d; }
+    else if (fc === 4) { uv[0] = (x + H[0]) / w; uv[1] = (y + H[1]) / h; }
+    else { uv[0] = (H[0] - x) / w; uv[1] = (y + H[1]) / h; }
+    U.setXY(i, uv[0], uv[1]);
+    // spigoli consumati: il piano a 45° tra le due facce, più o meno dentro lungo lo spigolo
+    for (const e of spigoli) {
+      const t = q[e.ic];
+      let dep = e.k0 * Math.max(0, 0.55 + 0.45 * Math.sin(e.f * t + e.ph) + 0.35 * Math.sin(2.3 * e.f * t + 2 * e.ph));
+      for (const [t0, wm, pm] of e.morsi) dep += pm * Math.exp(-(((t - t0) / wm) ** 2));
+      const eo = (e.sa * q[e.ia] - H[e.ia] + e.sb * q[e.ib] - H[e.ib]) / Math.SQRT2 + dep;
+      if (eo > 0) { q[e.ia] -= (e.sa * eo) / Math.SQRT2; q[e.ib] -= (e.sb * eo) / Math.SQRT2; }
+    }
+    _p.set(q[0], q[1], q[2]);
+    for (const [nrm, dm] of tagli) { const e = _p.dot(nrm) - dm; if (e > 0) _p.addScaledVector(nrm, -e); }
+    // gli angoli spostati (interpolati dentro il blocco: le facce restano piane)
+    const tx = (_p.x / H[0] + 1) / 2, ty = (_p.y / H[1] + 1) / 2, tz = (_p.z / H[2] + 1) / 2;
+    let ox = 0, oy = 0, oz = 0;
+    for (let c = 0; c < 8; c++) {
+      const kw = (c & 1 ? tx : 1 - tx) * (c & 2 ? ty : 1 - ty) * (c & 4 ? tz : 1 - tz);
+      ox += kw * ang[c][0]; oy += kw * ang[c][1]; oz += kw * ang[c][2];
+    }
+    // e la superficie appena mossa (solo dalla posizione: i vertici in comune tra due facce restano insieme)
+    const ond = 0.0025 * (Math.sin(_p.x * 9.1 + fr) * Math.sin(_p.z * 8.3 + _p.y * 5.1) + 0.6 * Math.sin((_p.x - _p.y + _p.z) * 17.0 + fr));
+    const L = _p.length() || 1;
+    P.setXYZ(i, _p.x + ox + (_p.x / L) * ond, _p.y + oy + (_p.y / L) * ond, _p.z + oz + (_p.z / L) * ond);
+  }
+  g.computeVertexNormals();
+  g.userData.faccia = faccia;
+  return g;
+}
+// I conci dipinti da Denis (pixel dell'atlante rovine_vicino.webp, sola lettura): facce di pietra al sole (crema, con
+// le macchie blu e i puntini scuri del dipinto), facce in ombra o a macchie (ombra), e le più chiare per le cime.
+const CONCI_ROVINE = {
+  W: 1152, H: 1000,
+  crema: [[103, 553, 136, 580], [124, 592, 156, 608], [178, 600, 203, 616], [156, 624, 200, 639], [943, 546, 983, 565], [985, 689, 1028, 704], [200, 440, 227, 462]],
+  ombra: [[924, 577, 956, 626], [1006, 566, 1044, 610], [995, 638, 1040, 660], [1003, 547, 1043, 561]],
+  cima: [[122, 432, 140, 450], [200, 440, 227, 462], [943, 546, 983, 565], [178, 600, 203, 616], [124, 592, 156, 608]],
+};
+// Su ogni faccia di una pietra (geoPietra) un concio dipinto: un rettangolo dell'atlante stirato sulla faccia (tra
+// tre a caso quello con le proporzioni più vicine), a volte specchiato; per lo più al sole, qualcuno in ombra.
+function dipingiPietra(geo, rnd, C, { dim, ombra = 0.22 }) {
+  const fc = geo.userData.faccia, U = geo.attributes.uv;
+  const [w, h, d] = dim;
+  const lati = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  const scelte = lati.map(([a, b], k) => {
+    const lista = k === 2 ? C.cima : rnd() < ombra ? C.ombra : C.crema;
+    let r = lista[0], e = 1e9;
+    for (let j = 0; j < 3; j++) {
+      const c = lista[Math.floor(rnd() * lista.length)];
+      const err = Math.abs(Math.log((c[2] - c[0]) / (c[3] - c[1]) / (a / b)));
+      if (err < e) { e = err; r = c; }
+    }
+    return [r, rnd() < 0.5];
+  });
+  for (let k = 0; k < U.count; k++) {
+    const [r, sp] = scelte[fc[k]];
+    const u = sp ? 1 - U.getX(k) : U.getX(k), v = U.getY(k);
+    U.setXY(k, (r[0] + 0.5 + u * (r[2] - r[0] - 1)) / C.W, 1 - (r[1] + 0.5 + (1 - v) * (r[3] - r[1] - 1)) / C.H);
+  }
+  return geo;
+}
+// La pietra dipinta su un rocchio (asse y, base in 0, alto h): sul fianco un concio ripetuto avanti e indietro attorno
+// al tondo (alla scala del dipinto, ~90 pixel al metro), sulle due facce piane un concio intero. Ogni triangolo prende
+// le sue coordinate da solo (la geometria diventa non indicizzata): niente strisce dove il giro si chiude.
+function dipingiRocchio(geo, r, h, rnd, C) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  if (g !== geo) geo.dispose();
+  const P = g.attributes.position;
+  const uv = new Float32Array(P.count * 2);
+  const fianco = C.crema[Math.floor(rnd() * C.crema.length)], facce = [0, 1].map(() => C.crema[Math.floor(rnd() * C.crema.length)]);
+  const K = 90, wf = (fianco[2] - fianco[0] - 1) / K, hf = (fianco[3] - fianco[1] - 1) / K;
+  const tri = (x) => { const m = ((x % 2) + 2) % 2; return 1 - Math.abs(m - 1); };
+  const ph = rnd() * 2;
+  for (let t = 0; t < P.count; t += 3) {
+    _a.fromBufferAttribute(P, t); _b.fromBufferAttribute(P, t + 1); _q.fromBufferAttribute(P, t + 2);
+    _n.subVectors(_b, _a).cross(_d.subVectors(_q, _a)).normalize();
+    const a0 = Math.atan2(_a.z, _a.x);
+    for (let j = 0; j < 3; j++) {
+      _p.fromBufferAttribute(P, t + j);
+      let u, v, rr;
+      if (Math.abs(_n.y) > 0.6) {
+        rr = facce[_p.y > h / 2 ? 1 : 0];
+        u = 0.5 + _p.x / (2 * r); v = 0.5 + _p.z / (2 * r);
+      } else {
+        rr = fianco;
+        let an = Math.atan2(_p.z, _p.x);
+        an = a0 + Math.atan2(Math.sin(an - a0), Math.cos(an - a0));
+        u = tri((an * r) / wf + ph); v = tri(_p.y / hf);
+      }
+      uv[(t + j) * 2] = (rr[0] + 0.5 + u * (rr[2] - rr[0] - 1)) / C.W;
+      uv[(t + j) * 2 + 1] = 1 - (rr[1] + 0.5 + (1 - v) * (rr[3] - rr[1] - 1)) / C.H;
+    }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+
 // Lastra rotta (sta su y = 0, spessore verso l'alto): un rettangolo con gli angoli scheggiati e qualche dente sui lati.
 function geoLastra(w, d, spess, seme) {
   const rnd = casuale(seme * 13 + 5);
@@ -1103,26 +1251,52 @@ function materialePietra(R, o) {
       uMondoR: { value: new THREE.Vector4(...(o.mondo ? [o.mondo.X, o.mondo.zB, o.mondo.zF, o.mondo.zC] : [10, 0, 1, 0.5])) },
       uCella: { value: o.cella ?? 0.2 },
       uGrana: { value: o.grana?.tex ?? null }, uGranaP: { value: o.grana?.passo ?? 1.5 },
+      uDipinto: { value: o.dipinto ?? null },
+      uRoccia: { value: o.roccia?.tex ?? null },
+      uRocciaF: { value: new THREE.Vector4(...(o.roccia?.fianchi ?? [0, 0, 1, 1])) },
+      uRocciaC: { value: new THREE.Vector4(...(o.roccia?.cime ?? [0, 0, 1, 1])) },
+      uRocciaS: { value: new THREE.Vector3(...(o.roccia ? [o.roccia.W, o.roccia.H, o.roccia.pxM] : [1, 1, 1])) },
       uTempo: o.tempo, tRumore: { value: texturaRumore() },
     },
-    defines: { ...(o.mondo ? { MONDO: 1 } : {}), ...(o.grana ? { GRANA: 1 } : {}) },
+    defines: { ...(o.mondo ? { MONDO: 1 } : {}), ...(o.grana ? { GRANA: 1 } : {}), ...(o.dipinto ? { DIPINTA: 1 } : {}), ...(o.roccia ? { ROCCIA_DIP: 1 } : {}) },
     vertexShader: /* glsl */`
       attribute vec3 aColore;
       attribute vec4 aDati;
       varying vec3 vN, vW, vC;
       varying vec4 vD;
+      #ifdef DIPINTA
+      attribute vec2 aUV;
+      varying vec2 vUV;
+      #endif
       void main() {
         vec4 w = modelMatrix * vec4(position, 1.0);
         vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vC = aColore; vD = aDati;
+        #ifdef DIPINTA
+        vUV = aUV;
+        #endif
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uSole, uLuce, uMedio, uOmbra, uAlta, uCielo, uRimbalzo, uBordo, uCrepa, uMuschioL, uMuschioO, uFoschia, uFoschiaDa, uRiflesso;
       uniform vec4 uMondoR;
-      uniform sampler2D uMondo, uGrana;
+      uniform sampler2D uMondo, uGrana, uDipinto;
       uniform float uTempo, uCella, uGranaP;
       varying vec3 vN, vW, vC;
       varying vec4 vD;
+      #ifdef DIPINTA
+      varying vec2 vUV;
+      #endif
+      #ifdef ROCCIA_DIP
+      // un pezzo di rupe dipinta da Denis (r: x, y, w, h in pixel del dipinto; uRocciaS: larghezza, altezza, pixel per
+      // metro): il punto q (in pixel) riflesso avanti e indietro dentro il pezzo, niente cuciture
+      uniform sampler2D uRoccia;
+      uniform vec4 uRocciaF, uRocciaC;
+      uniform vec3 uRocciaS;
+      vec2 uvRupe(vec2 q, vec4 r) {
+        vec2 f = r.zw * (1.0 - abs(mod(q / r.zw, 2.0) - 1.0));
+        return vec2((r.x + f.x) / uRocciaS.x, 1.0 - (r.y + f.y) / uRocciaS.y);
+      }
+      #endif
       ${GLSL_FBM_T}
       vec2 h22(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
       // schegge: celle di Voronoi (xy: la cella, z: distanza dal bordo con la vicina)
@@ -1144,19 +1318,22 @@ function materialePietra(R, o) {
         float seme = fract(vD.w);
         // aDati.w: 0..1 roccia, 1..2 pietra squadrata, 2..3 col colore delle lastre, 3..4 roccia grande (piani larghi
         // come le rupi dipinte vicine, non un mosaico di schegge), 4..5 concio visto da vicino (schegge larghe e appena
-        // accennate: la faccia resta un piano, come i blocchi degli archi dipinti)
+        // accennate: la faccia resta un piano, come i blocchi degli archi dipinti), 5..6 pietra dipinta (su ogni faccia
+        // un concio del dipinto, aUV)
         float tipo = floor(vD.w + 0.001);
         bool lastra = tipo > 1.5 && tipo < 2.5;
         bool grande = tipo > 2.5 && tipo < 3.5;
-        bool concio = tipo > 3.5;
+        bool concio = tipo > 3.5 && tipo < 4.5;
+        bool dipinta = tipo > 4.5;
+        bool roccia = tipo < 0.5 || grande;
         // le schegge sul piano più di fronte alla normale; ogni scheggia piega la normale a modo suo
         // (sui fianchi le schegge sono schiacciate: strati orizzontali, come le rupi dipinte)
         vec3 an = abs(n);
         vec2 pc = an.y > max(an.x, an.z) ? vW.xz : (an.x > an.z ? vW.zy : vW.xy) * vec2(1.0, 1.8);
-        vec3 sc = schegge(pc / (uCella * (grande ? 3.2 : (concio ? 2.2 : 1.0))) + seme * 17.0);
+        vec3 sc = schegge(pc / (uCella * (grande ? 3.2 : (concio || dipinta ? 2.2 : 1.0))) + seme * 17.0);
         vec2 hc = h22(sc.xy + 3.1);
         float hk = h22(sc.xy + 7.7).x;
-        float forza = lastra ? 0.35 : (grande ? 0.7 : (concio ? 0.28 : (tipo > 0.5 ? 0.75 : 1.0)));
+        float forza = lastra ? 0.35 : (grande ? 0.45 : (concio ? 0.28 : (dipinta ? 0.1 : (tipo > 0.5 ? 0.75 : 0.6))));
         vec3 ns = normalize(n + (vec3(hc, hk) - 0.5) * 0.5 * forza);
         // pennellate: macchie larghe, grana più fine
         float m1 = fbmT(vW.xz * 0.6 + vW.y * vec2(0.45, -0.3) + seme * 3.0);
@@ -1167,6 +1344,19 @@ function materialePietra(R, o) {
         float ndl = dot(ns, sole);
         float l = smoothstep(-0.2, 0.6, ndl + (m1 - 0.5) * 0.24);
         vec3 c;
+        float detR = 1.0;
+        #ifdef DIPINTA
+        if (dipinta) {
+          // la pietra dipinta da Denis, con la luce della faccia: davanti com'è nel dipinto, in cima più chiara e calda,
+          // le facce girate via dal sole nell'ombra blu-viola del dipinto
+          // (ingrandite, le macchie scure del dipinto diventerebbero chiazze: un poco più morbide; e la pietra grigio caldo
+          // chiaro, non bianca)
+          vec3 pd = texture2D(uDipinto, vUV).rgb;
+          pd = mix(pd, sqrt(pd) * 0.78, 0.3) * vec3(0.96, 0.93, 0.9) * vC;
+          float ld = ndl + (m1 - 0.5) * 0.16;
+          c = pd * mix(vec3(0.36, 0.4, 0.64), vec3(1.0), smoothstep(-0.32, 0.3, ld)) * mix(vec3(1.0), vec3(1.12, 1.07, 0.99), smoothstep(0.42, 0.85, ld));
+        } else
+        #endif
         #ifdef MONDO
         if (lastra) {
           // il colore delle lastre dipinte (sfocato), con la luce relativa (sopra resta com'è dipinto)
@@ -1175,13 +1365,51 @@ function materialePietra(R, o) {
           c = base * mix(vec3(0.56, 0.6, 0.78), vec3(1.05, 1.0, 0.96), l);
         } else
         #endif
-        {
+        if (roccia) {
+          // le rocce come quelle dipinte: ogni piano (le facce dei tagli, con lo spigolo vivo) un tono solo, tre toni
+          // netti (ombra blu-viola, mezzo grigio-viola, luce) con passaggi morbidi ma corti; le cime al sole nella luce
+          // calda del dipinto (anche dal lato in ombra: il sole è alto); le schegge solo appena accennate
+          float su = smoothstep(0.35, 0.75, n.y + (m1 - 0.5) * 0.25);
+          float lg = max(smoothstep(-0.2, 0.6, dot(n, sole) + (m1 - 0.5) * 0.3 + (hk - 0.5) * 0.06), su * 0.85);
+          float lq = 0.5 * smoothstep(0.2, 0.4, lg) + 0.5 * smoothstep(0.6, 0.8, lg);
+          #ifdef ROCCIA_DIP
+          // (l'ombra delle rocce vicine dipinte è un grigio blu-viola, non un blu notte)
+          vec3 tono = mix(mix(uOmbra, uMedio, 0.22), uMedio, smoothstep(0.0, 0.5, lq));
+          #else
+          vec3 tono = mix(uOmbra, uMedio, smoothstep(0.0, 0.5, lq));
+          #endif
+          tono = mix(tono, uLuce, smoothstep(0.5, 1.0, lq));
+          float cima = su * smoothstep(0.55, 0.8, lg);
+          c = mix(vC * tono, uAlta * (0.6 + 0.6 * dot(vC, vec3(0.333))), cima * 0.85);
+          l = max(l, lg);
+          #ifdef ROCCIA_DIP
+          {
+            // la pennellata delle rupi dipinte (le lastre, le spaccature in piedi, le schegge chiare): un pezzo di rupe
+            // del dipinto proiettato sulla faccia (sui fianchi in piedi, lungo la faccia; sulle cime dall'alto), e ne
+            // resta solo il disegno: il chiaro e lo scuro rispetto alla sua media sfocata, sopra i toni della roccia;
+            // le spaccature scure vanno verso il blu-viola, le schegge chiare verso il caldo. Da lontano (dove il
+            // pezzo è già sfocato) si spegne da sé.
+            bool sopra = n.y > 0.72;
+            vec3 tg = normalize(vec3(-n.z, 0.0, n.x) + vec3(1e-4, 0.0, 0.0));
+            vec2 q = (sopra ? vW.xz : vec2(dot(vW, tg), -vW.y)) * uRocciaS.z + seme * vec2(83.0, 47.0);
+            vec4 rr = sopra ? uRocciaC : uRocciaF;
+            vec2 dq = max(abs(dFdx(q)), abs(dFdy(q)));
+            float lod = log2(max(max(dq.x, dq.y), 1.0));
+            vec2 uq = uvRupe(q, rr);
+            float a1 = dot(textureLod(uRoccia, uq, lod).rgb, vec3(0.3, 0.59, 0.11));
+            float a2 = dot(textureLod(uRoccia, uq, lod + 3.2).rgb, vec3(0.3, 0.59, 0.11));
+            detR = clamp(a1 / max(a2, 0.004), 0.5, 1.6);
+            float dk = detR - 1.0;
+            c *= detR * (dk < 0.0 ? mix(vec3(1.0), vec3(0.84, 0.88, 1.12), min(1.0, -dk * 1.8)) : mix(vec3(1.0), vec3(1.07, 1.01, 0.9), min(1.0, dk * 1.6)));
+          }
+          #endif
+        } else {
           vec3 tono = mix(uOmbra, uMedio, smoothstep(0.0, 0.5, l));
           tono = mix(tono, uLuce, smoothstep(0.5, 0.85, l));
           c = vC * mix(tono, uAlta, smoothstep(0.86, 1.0, l) * 0.8 * smoothstep(0.3, 0.7, hk));
         }
-        c += uCielo * clamp(ns.y, 0.0, 1.0) * (1.0 - l) + uRimbalzo * clamp(-n.y, 0.0, 1.0);
-        c *= (0.9 + 0.2 * m2) * (0.95 + 0.1 * hc.x);
+        c += (uCielo * clamp(ns.y, 0.0, 1.0) * (1.0 - l) + uRimbalzo * clamp(-n.y, 0.0, 1.0)) * (dipinta ? 0.5 : 1.0);
+        c *= dipinta ? 0.96 + 0.08 * m2 : (0.9 + 0.2 * m2) * (roccia ? 0.97 + 0.06 * hc.x : 0.95 + 0.1 * hc.x);
         // sui conci le macchie delle pietre dipinte: chiazze più scure e fredde (licheni, colature), a pennellate larghe
         if (concio) c *= mix(vec3(1.0), vec3(0.74, 0.79, 0.9), smoothstep(0.48, 0.68, fbmT(vW.xz * 6.5 + vW.y * vec2(4.8, -3.7) + seme * 9.0)));
         #ifdef GRANA
@@ -1193,16 +1421,39 @@ function materialePietra(R, o) {
         }
         #endif
         // tra le schegge un'ombra appena accennata (non un contorno: le rocce dipinte non sono un mosaico)
-        c *= 1.0 - 0.12 * forza * (1.0 - smoothstep(0.0, 0.09, sc.z));
-        // crepe: linee scure sottili che serpeggiano (la linea di livello 0,5 del rumore)
-        float cr = rumT(vec2(dot(vW, vec3(0.83, 0.31, 0.55)), dot(vW, vec3(-0.35, 0.93, 0.27))) * 1.1 + seme * 5.0);
-        float crepa = (1.0 - smoothstep(0.006, 0.024, abs(cr - 0.5))) * smoothstep(0.35, 0.7, m1);
-        c = mix(c, uCrepa, crepa * 0.55);
-        // muschio a chiazze di schegge, solo sulle facce in su
-        float mu = vD.y * smoothstep(0.55, 0.85, n.y + (m2 - 0.5) * 0.5) * smoothstep(0.42, 0.68, m1 + (hk - 0.5) * 0.45);
-        vec3 cm = mix(uMuschioO, uMuschioL, smoothstep(0.25, 0.95, l)) * (0.8 + 0.35 * hc.y);
+        if (!roccia) c *= 1.0 - 0.12 * forza * (1.0 - smoothstep(0.0, 0.09, sc.z));
+        // crepe: linee scure sottili che serpeggiano (la linea di livello 0,5 del rumore); sulle rocce più segnate, con
+        // il filo di luce sul labbro di sopra come nelle rocce dipinte
+        float cr = rumT(vec2(dot(vW, vec3(0.83, 0.31, 0.55)), dot(vW, vec3(-0.35, 0.93, 0.27))) * (roccia ? 0.8 : 1.1) + seme * 5.0);
+        float crepa = (1.0 - smoothstep(roccia ? 0.008 : 0.006, roccia ? 0.03 : 0.024, abs(cr - 0.5))) * smoothstep(roccia ? 0.3 : 0.35, 0.7, m1);
+        if (roccia) c *= 1.0 + 0.22 * (1.0 - smoothstep(0.03, 0.06, abs(cr - 0.535))) * smoothstep(0.3, 0.7, m1) * step(0.0, ndl);
+        #ifdef ROCCIA_DIP
+        // (sulle rocce le spaccature le dà già la rupe dipinta: le crepe di rumore restano poche)
+        if (roccia) crepa *= 0.5;
+        #endif
+        c = mix(c, uCrepa, crepa * (roccia ? 0.85 : (dipinta ? 0.62 : 0.55)));
+        // muschio a chiazze di schegge, solo sulle facce in su (sulle rocce chiazze più piccole, con la pietra in mezzo);
+        // sulle pietre dipinte anche nelle fughe, che sale dal basso
+        float hm = roccia ? fbmT2(vW.xz * 3.1 + vW.y * vec2(1.3, -0.9)) : hk;
+        float mu = vD.y * smoothstep(0.55, 0.85, n.y + (m2 - 0.5) * 0.5) * smoothstep(0.42, 0.68, m1 + (hm - 0.5) * 0.45);
+        if (roccia) mu *= smoothstep(0.34, 0.58, fbmT(vW.xz * 2.3 + vW.y * vec2(1.7, -1.1) + seme * 7.0));
+        float tocchi = 0.8 + 0.35 * (roccia ? hm : hc.y);
+        #ifdef ROCCIA_DIP
+        if (roccia) {
+          // chiazze nette come le pennellate di muschio delle rocce dipinte: il bordo stretto, rotto dalla grana, e
+          // dentro tocchi più chiari
+          // (la pendenza conta poco e in modo morbido: se no ogni piano tagliato sarebbe tutto muschio o tutto pietra, a strisce)
+          mu = vD.y * smoothstep(0.38, 0.72, n.y + (m2 - 0.5) * 0.3) * smoothstep(0.5, 0.57, m1 + (hm - 0.5) * 0.5 + (n.y - 0.7) * 0.12);
+          mu *= smoothstep(0.45, 0.53, fbmT(vW.xz * 2.3 + vW.y * vec2(1.7, -1.1) + seme * 7.0));
+          // (i tocchi sono le pennellate della rupe dipinta: niente rumore in più da leggere)
+          tocchi = (0.7 + 0.55 * smoothstep(0.92, 1.18, detR)) * mix(1.0, detR, 0.6);
+        }
+        #endif
+        if (dipinta) mu = max(mu, vD.y * 1.15 * smoothstep(0.22, 0.44, vD.x) * smoothstep(0.46, 0.6, m2 + (hk - 0.5) * 0.4));
+        vec3 cm = mix(uMuschioO, uMuschioL, smoothstep(0.25, 0.95, l)) * tocchi;
         c = mix(c, cm, clamp(mu * 1.3, 0.0, 1.0));
-        c *= 1.0 - vD.x;
+        // l'incavo: sulle pietre dipinte il blu scuro delle fughe del dipinto, altrimenti solo più scuro
+        c *= dipinta ? mix(vec3(1.0), vec3(0.24, 0.27, 0.42), min(1.0, vD.x * 1.5)) : vec3(1.0 - vD.x);
         // bagnato: più scuro, il cielo riflesso sui fianchi e qualche luccichio del sole che cambia piano
         if (vD.z > 0.01) {
           float b = vD.z * smoothstep(0.3, 0.62, fbmT2(vW.xz * 0.9 + vW.y * vec2(0.3, 0.8)) + vD.z * 0.2);
@@ -1217,7 +1468,7 @@ function materialePietra(R, o) {
         float fianco = 1.0 - smoothstep(0.35, 0.75, abs(n.y));
         c += uBordo * fr * fianco * smoothstep(-0.2, 0.5, dot(n, sole)) * (grande ? 1.6 : 1.0);
         // il contorno: dove la superficie gira via dallo sguardo si scurisce (sui conci, tondi, è il filo scuro dei giunti)
-        c *= concio ? mix(0.5, 1.0, smoothstep(0.04, 0.42, dot(n, v))) : mix(0.72, 1.0, smoothstep(0.02, 0.32, dot(n, v)));
+        c *= concio ? mix(0.5, 1.0, smoothstep(0.04, 0.42, dot(n, v))) : mix(dipinta ? 0.8 : 0.72, 1.0, smoothstep(0.02, 0.32, dot(n, v)));
         c = mix(c, uFoschia, smoothstep(uFoschiaDa.x, uFoschiaDa.y, dist) * uFoschiaDa.z);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
@@ -1499,8 +1750,10 @@ function geometriaGusci(pezzi, sV, spost) {
 // spessore: GLSL facoltativo, «float spessore(vec2 g)» (0..1, quanto dello spessore T ha quel pixel: le aste sottili).
 // L'erba (la maschera che la fa piegare) è sottile da sola. Le pareti prendono il disegno della faccia «girato
 // attorno allo spigolo» (a ogni profondità il pixel che sta altrettanto all'interno), con la luce del sole.
-// Le pareti a conci dipinti (usa d, o, oa, g, nW; scrive bc): vedi creaGusci.
-const GLSL_CONCI = /* glsl */`
+// Le pareti a conci dipinti (usa d, o, oa, g, nW; scrive bc): vedi creaGusci. grana: [x, y, w, h] (pixel del dipinto)
+// un pezzo di pietra dipinta senza edera: ogni concio ne prende un punto suo, con la grana e i colori del dipinto,
+// invece dei toni delle pietre (il fianco della colonna della Cascata).
+const glslConci = (grana = null) => /* glsl */`
           // pareti a conci dipinti come le pietre di Denis: corsi irregolari (22-38 pixel) lungo lo spigolo, conci lunghi
           // 34-70 in profondità e sfalsati, fughe scure un po' mosse; ogni concio ha il suo tono (la pietra dipinta lì
           // vicino, sfocata e senza l'edera, mescolata ai toni delle sue pietre), più chiaro in alto con un filo di luce
@@ -1528,7 +1781,13 @@ const GLSL_CONCI = /* glsl */`
           float veg = max(smoothstep(0.012, 0.05, loc.g - max(loc.r, loc.b)), smoothstep(0.08, 0.24, min(loc.r, loc.g) - loc.b));
           loc = mix(loc, vec3(lum) * vec3(1.02, 1.0, 0.97), veg);
           vec3 pal = mix(mix(vec3(0.84, 0.79, 0.71), vec3(0.6, 0.62, 0.67), hb), vec3(0.76, 0.7, 0.6), step(0.72, hash12(vec2(iq, corso) + 4.4)));
-          bc = mix(pal, loc, 0.4) * (0.78 + 0.3 * hash12(vec2(iq, corso) + 6.6));
+          ${grana ? `
+          // il pezzo di pietra dipinta, letto dal punto del concio e riflesso avanti e indietro dentro il pezzo (niente
+          // cuciture dentro un concio), un poco più chiaro e caldo: il fianco guarda il sole più della faccia
+          vec2 lc = vec2(fract(q) * lq + 41.0 * hb, apw - bA + 67.0 * hc) / vec2(${grana[2].toFixed(1)}, ${grana[3].toFixed(1)});
+          vec2 gs = vec2(${grana[0].toFixed(1)}, ${grana[1].toFixed(1)}) + vec2(${grana[2].toFixed(1)}, ${grana[3].toFixed(1)}) * (1.0 - abs(mod(lc, 2.0) - 1.0));
+          bc = mix(leggi(gs, 0.3).rgb * vec3(1.2, 1.1, 0.96), loc, 0.15) * (0.92 + 0.16 * hash12(vec2(iq, corso) + 6.6));` : `
+          bc = mix(pal, loc, 0.4) * (0.78 + 0.3 * hash12(vec2(iq, corso) + 6.6));`}
           float tv = clamp((apw - bA) / max(bB - bA, 1.0), 0.0, 1.0);
           bc *= (1.08 - 0.26 * tv * tv) * (0.86 + 0.28 * rumore(vec2(ap, dp) * 0.08 + hb * 7.0));
           bc *= 1.0 - 0.2 * smoothstep(0.55, 0.75, rumore(vec2(ap, dp) * 0.03 + 5.0));
@@ -1542,7 +1801,7 @@ const GLSL_CONCI = /* glsl */`
           bc = mix((bw.a > 0.9 && cielo(bw.rgb) < 0.5) ? bw.rgb : bc, bc, smoothstep(5.0, 12.0, dp));`;
 function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zona = 'float zona(vec2 g) { return 0.0; }', modoZona = 0,
   piatta = 'float piatta(vec2 g) { return 0.0; }', spessore = 'float spessore(vec2 g) { return 1.0; }',
-  paesaggio = 'float paesaggio(vec2 g) { return 0.0; }', muri = 0, nome = 'vicino' }) {
+  paesaggio = 'float paesaggio(vec2 g) { return 0.0; }', muri = 0, nome = 'vicino', granaFianco = null }) {
   const spost = alzata(alza, base);
   const geo = R(geometriaGusci(pezzi, sV, spost));
   const mat = R(new THREE.ShaderMaterial({
@@ -1727,7 +1986,7 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
           float d = g.z - sFronte(g.x);
           ${muri === 3 ? `
           vec3 bc;
-          ${GLSL_CONCI}` : muri === 2 ? `
+          ${glslConci(false)}` : muri === 2 ? `
           // il disegno della faccia girato attorno allo spigolo, ma senza andare lontano dallo spigolo: avanti e indietro
           // entro 30 pixel (oltre, il disegno di un'altra cosa farebbe strisce); l'edera e i fiori diventano pietra
           float dp = d * uPxM;
@@ -1768,9 +2027,7 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
           // dipinti, come i pilastri delle Rovine visti di lato.
           vec3 bc;
           if (taglio > 0.5) {
-            ${GLSL_CONCI}
-            // (la pietra rosata della colonna al sole)
-            bc *= vec3(0.98, 0.85, 0.75);
+            ${glslConci(granaFianco)}
           } else {
             vec4 bw = leggi(g.xy - oa * (3.5 + d * uPxM), 0.3);
             if (bw.a < 0.95) bw = leggi(g.xy - oa * (3.5 + 0.45 * d * uPxM), 0.3);
@@ -1804,6 +2061,41 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
 // Pezzi di scena comuni alle due arene
 // ---------------------------------------------------------------------------------------------
 const liscio01 = (a, b, x) => liscio(a, b, x);
+// Normali «a spigoli» (la geometria diventa non indicizzata): ogni vertice prende la media delle normali dei triangoli
+// attorno che non girano più dell'angolo dato rispetto al suo. I piani tagliati di una roccia restano piani netti, con
+// lo spigolo vivo, come le rocce dipinte a sfaccettature; le parti tonde restano lisce.
+function normaliSpigoli(geo, angolo = 0.6) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  const P = g.attributes.position, nT = P.count / 3;
+  const fn = new Float32Array(nT * 3), fa = new Float32Array(nT);
+  for (let t = 0; t < nT; t++) {
+    _a.fromBufferAttribute(P, 3 * t); _b.fromBufferAttribute(P, 3 * t + 1); _q.fromBufferAttribute(P, 3 * t + 2);
+    _n.subVectors(_b, _a).cross(_d.subVectors(_q, _a));
+    fa[t] = _n.length(); _n.normalize();
+    fn[3 * t] = _n.x; fn[3 * t + 1] = _n.y; fn[3 * t + 2] = _n.z;
+  }
+  const gruppi = new Map();
+  for (let i = 0; i < P.count; i++) {
+    const k = `${Math.round(P.getX(i) * 1e4)}|${Math.round(P.getY(i) * 1e4)}|${Math.round(P.getZ(i) * 1e4)}`;
+    (gruppi.get(k) ?? gruppi.set(k, []).get(k)).push(i);
+  }
+  const N = new Float32Array(P.count * 3), cosA = Math.cos(angolo);
+  for (const lista of gruppi.values()) {
+    for (const i of lista) {
+      const ti = Math.floor(i / 3);
+      let nx = 0, ny = 0, nz = 0;
+      for (const j of lista) {
+        const tj = Math.floor(j / 3);
+        if (fn[3 * ti] * fn[3 * tj] + fn[3 * ti + 1] * fn[3 * tj + 1] + fn[3 * ti + 2] * fn[3 * tj + 2] < cosA) continue;
+        nx += fn[3 * tj] * fa[tj]; ny += fn[3 * tj + 1] * fa[tj]; nz += fn[3 * tj + 2] * fa[tj];
+      }
+      const L = Math.hypot(nx, ny, nz) || 1;
+      N[3 * i] = nx / L; N[3 * i + 1] = ny / L; N[3 * i + 2] = nz / L;
+    }
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  return g;
+}
 // Roccia: una palla bozzata tagliata da piani quasi verticali (le pareti) e da due o tre piani inclinati in cima (una
 // cresta o una punta, mai un sopra piatto); il fondo interrato. Raggio circa 1, da y -0,45 a circa +0,7.
 function geoRoccia(seme, { dettaglio = 2, pareti = 8, cime = 3 } = {}) {
@@ -1834,8 +2126,11 @@ function geoRoccia(seme, { dettaglio = 2, pareti = 8, cime = 3 } = {}) {
     p.setXYZ(i, _p.x, Math.max(-0.45, _p.y), _p.z);
   }
   g.computeVertexNormals();
-  CACHE_MASSI.set(k, g);
-  return g;
+  // (i piani dei tagli con lo spigolo vivo: le rocce dipinte sono a facce, non palle lisce)
+  const gs = normaliSpigoli(g, 0.55);
+  g.dispose();
+  CACHE_MASSI.set(k, gs);
+  return gs;
 }
 // Roccia nel mondo, scalata e girata; più scura in basso (contatto col suolo: dal fondo della roccia, oppure, per i
 // sassi incastrati in un'altra roccia, dal pavimento). Restituisce geometria e matrice.
@@ -1885,8 +2180,9 @@ function puntiFronte(geo, m, k, rnd, sopraY) {
 // l'oggetto in fondo è facoltativo e cambia i valori di tutta la cornice solo per quel tratto).
 // mondo: i blocchi prendono il colore delle lastre dipinte (materialePietra con o.mondo, aDati.w da 2 in su);
 // altrimenti tipo dice la pietra: 0 roccia (schegge forti), 1 pietra squadrata (schegge leggere, aDati.w da 1 a 2).
+// dipinto: pietre squadrate con la pietra del dipinto sulle facce (geoPietra e dipingiPietra, aDati.w da 5).
 function cornice(pietra, verde, rnd, bordo, tratti, { colore = [1, 1, 1], prof = [0.34, 0.5], muschio = 0.5, erba, fiore = null, fiori = 0,
-  buchi = 0.12, L = [0.55, 1.5], storti = 0.2, conErba = 0.45, mondo = false, tipo = 0 }) {
+  buchi = 0.12, L = [0.55, 1.5], storti = 0.2, conErba = 0.45, mondo = false, tipo = 0, dipinto = null }) {
   let seme = 400;
   for (const [x0, x1, h0, h1, o = {}] of tratti) {
     const pr = o.prof ?? prof, Lr = o.L ?? L, bu = o.buchi ?? buchi, st = o.storti ?? storti, mus = o.muschio ?? muschio, ce = o.erba ?? conErba;
@@ -1905,14 +2201,15 @@ function cornice(pietra, verde, rnd, bordo, tratti, { colore = [1, 1, 1], prof =
       const H = h + 0.35;
       const xc = x + Lb / 2;
       const storto = rnd() < st;
-      const geo = geoBlocco(Lb - 0.035, H, d, seme++, { smusso: Math.min(0.045, h * 0.6 + 0.01), schegge: storto ? 4 : 2, ruvido: 0.01 });
+      const geo = dipinto ? dipingiPietra(geoPietra(Lb - 0.02, H, d, seme++, { schegge: storto ? 4 : 2, passo: 0.1 }), rnd, dipinto, { dim: [Lb - 0.02, H, d] })
+        : geoBlocco(Lb - 0.035, H, d, seme++, { smusso: Math.min(0.045, h * 0.6 + 0.01), schegge: storto ? 4 : 2, ruvido: 0.01 });
       // il retro del blocco a filo del bordo (sotto non c'è più niente), il davanti sulle lastre
       const m = matrice(xc, h - H / 2 + (storto ? -0.02 - rnd() * 0.05 : 0), zb - 0.02 + d / 2,
         storto ? (rnd() - 0.5) * 0.12 : (rnd() - 0.5) * 0.02, (rnd() - 0.5) * 0.05, storto ? (rnd() - 0.5) * 0.1 : (rnd() - 0.5) * 0.02);
       const tinta = per(typeof colore === 'function' ? colore(xc) : colore, 0.9 + rnd() * 0.16);
       const mu = mus * (0.6 + 0.8 * rnd());
-      const sm = (mondo ? 2 : tipo) + rnd() * 0.9;
-      pietra.aggiungi(geo, m, tinta, (w) => [0.3 * (1 - liscio01(-0.02, 0.12, w.y)), mu, 0, sm]);
+      const sm = (dipinto ? 5 : mondo ? 2 : tipo) + rnd() * 0.9;
+      pietra.aggiungi(geo, m, tinta, (w) => [0.3 * (1 - liscio01(-0.02, 0.12, w.y)), mu, 0, sm], !!dipinto);
       geo.dispose();
       // erba davanti ai blocchi, dove il blocco tocca le lastre
       if (rnd() < ce) ciuffo(verde, rnd, xc + (rnd() - 0.5) * Lb * 0.8, 0, zb + d + 0.02 + rnd() * 0.04, { n: 5 + Math.floor(rnd() * 4), alto: 0.1 + rnd() * 0.1 + h * 0.5, ...erba, dir: PI / 2, fiore, fiori });
@@ -2133,98 +2430,176 @@ function muretto(pietra, verde, rnd, punti, { corsi = 2, hCorso = [0.32, 0.42], 
     }
   }
 }
-// Il muretto crollato sul bordo dietro i lottatori (Rovine): il retro a filo del bordo, un corso di blocchi coi buchi
-// di quelli caduti, a tratti il secondo corso (rotto in cima, storto), qualche moncone più alto; nei buchi i blocchi
-// caduti e i cocci, l'erba e i fiori gialli; qua e là un rocchio di colonna caduto lungo il bordo. Tutto basso: la
-// sagoma del bordo diventa irregolare, il dipinto dietro resta.
-// monconi: [[x, corsi], ...]; rocchi: [[x, lungo, r, ry], ...] (al posto del muro, sdraiati sulle ultime lastre).
-function murettoCrollato(pietra, verde, rnd, bordo, { da, a, prof = [0.26, 0.36], h1 = [0.19, 0.27], h2 = [0.16, 0.23], buchi = 0.22,
-  secondo = 0.4, monconi = [], rocchi = [], muschio = 0.4, tinta = () => [1, 1, 1], erba, fiore, fiori = 0.35, felce: coloriFelce = null, seme = 3000 }) {
+// Il muretto crollato sul bordo dietro i lottatori (Rovine): pietre squadrate con la pietra del dipinto sulle facce
+// (dipinto: i conci dell'atlante), di misure diverse; a tratti un corso solo, a tratti due (quelli di sopra a cavallo
+// delle fughe di sotto, rotti alle estremità), due monconi più alti; buchi larghi coi cocci e una pietra caduta in
+// avanti, inclinata nel buco; fughe strette e scure, l'erba e i fiori gialli che escono dalle fughe e dalle cime, il
+// muschio sulle cime e nelle fughe; qua e là un rocchio di colonna caduto lungo il bordo. Il retro a filo del bordo,
+// niente oltre z = zMax (il piano di lotta resta libero). Tutto basso: la sagoma del bordo diventa irregolare, il
+// dipinto dietro resta. Ha il suo filo di numeri a caso (seme): non sposta il resto della scena.
+// monconi: [[x, corsi], ...]; rocchi: [[x, lungo, r, ry], ...] (sdraiati in un buco del muro).
+function murettoCrollato(pietra, verde, bordo, { da, a, prof = [0.3, 0.42], h1 = [0.2, 0.34], h2 = [0.17, 0.26], buchi = 0.3,
+  secondo = 0.45, monconi = [], rocchi = [], muschio = 0.4, tinta = () => [1, 1, 1], erba, fiore, fiori = 0.35, felce: coloriFelce = null,
+  dipinto = CONCI_ROVINE, seme = 3000, zMax = -0.22 }) {
+  const rnd = casuale(seme * 3 + 11);
   let s = seme;
+  const tra = (r) => r[0] + rnd() * (r[1] - r[0]);
   const fiorito = (x, y, z, alto, f = fiori, n = 7) => ciuffo(verde, rnd, x, y, z, { n: n + Math.floor(rnd() * 5), alto, ...erba, fiore, fiori: f });
-  // (gli spigoli consumati e tondi come i blocchi dipinti, le facce piane nel mezzo: la maglia è fitta abbastanza che
-  // lo smusso stia tutto nella prima fila e la faccia resti un piano; niente scuro sugli spigoli per vertice, che sui
-  // triangoli grandi faceva le macchie a triangolo. Le facce davanti un poco più scure delle cime, come nel dipinto.)
-  const blocco = (x, y, z, w, h, d, { rx = 0, ry = 0, rz = 0, schegge = 3, mu = muschio, y0 = 0 } = {}) => {
-    const g = geoBlocco(w, h, d, s++, { smusso: Math.min(0.045, 0.2 * Math.min(w, h, d)), schegge, ruvido: 0.005, passo: 0.07, maxSeg: 9 });
-    const t = tinta();
-    pietra.aggiungi(g, matrice(x, y, z, rx, ry, rz), (wp, n) => {
-      const f = n.y > 0.6 ? [1.07, 1.05, 1.0] : n.x > 0.5 ? [0.7, 0.74, 0.88] : n.z > 0.45 ? [0.8, 0.84, 0.95] : n.y < -0.5 ? [0.6, 0.64, 0.78] : [0.95, 0.94, 0.94];
-      return [t[0] * f[0], t[1] * f[1], t[2] * f[2]];
-    }, datiBlocco(mu * (0.5 + rnd()), 4 + rnd() * 0.9, y0, 0.2));
+  // una pietra (centro, misure, rotazione); vicine: [a sinistra, a destra] c'è un'altra pietra (la fuga lì è scura);
+  // y0: dove poggia (il contatto scuro). Se sporge oltre zMax si tira indietro.
+  const posa = (x, y, z, w, h, d, { rx = 0, ry = 0, rz = 0, mu = muschio, y0 = 0, vicine = [false, false], schegge = 2, ombra = 0.2 } = {}) => {
+    let m = matrice(x, y, z, rx, ry, rz), zm = -1e9;
+    for (let c = 0; c < 8; c++) zm = Math.max(zm, _p.set(c & 1 ? w / 2 : -w / 2, c & 2 ? h / 2 : -h / 2, c & 4 ? d / 2 : -d / 2).applyMatrix4(m).z);
+    if (zm > zMax) m = matrice(x, y, z - (zm - zMax), rx, ry, rz);
+    const g = dipingiPietra(geoPietra(w, h, d, s++, { schegge, consumo: 0.007 + rnd() * 0.01 }), rnd, dipinto, { dim: [w, h, d], ombra });
+    const mu2 = mu * (0.5 + rnd()), sm = 5 + rnd() * 0.9, hx = w / 2;
+    pietra.aggiungi(g, m, tinta(), (wp, n, l) => {
+      let inc = 0.32 * (1 - liscio01(y0 - 0.02, y0 + 0.12, wp.y));
+      if (l.x < 0 ? vicine[0] : vicine[1]) inc += 0.46 * (1 - liscio01(0.0, 0.06, hx - Math.abs(l.x)));
+      return [Math.min(0.62, inc), mu2, 0, sm];
+    }, true);
     g.dispose();
   };
-  // cocci e blocchetti caduti in un buco (bassi, storti, un poco interrati)
-  const cocci = (x0, x1, zb) => {
-    const n = 1 + Math.floor(rnd() * 3);
-    for (let k = 0; k < n; k++) {
-      const w = 0.14 + rnd() * 0.2, h = 0.07 + rnd() * 0.09, d = 0.12 + rnd() * 0.16;
-      blocco(x0 + (x1 - x0) * (0.15 + 0.7 * rnd()), h * 0.35, zb + 0.08 + rnd() * 0.22, w, h, d,
-        { rx: (rnd() - 0.5) * 0.5, ry: rnd() * PI, rz: (rnd() - 0.5) * 0.6, schegge: 5, mu: muschio * 1.3 });
+  const fuga = () => 0.006 + rnd() * 0.012;
+  const zDi = (x, d) => zBordo(bordo, x) - 0.06 + d / 2;          // (il retro sporge appena sul vuoto)
+  // un corso di pietre da x0 a x1 sopra y (alte h(), profonde d()); salta = probabilità che una manchi;
+  // restituisce le pietre posate [x0, x1, cima, z, d]
+  const corso = (x0, x1, y, { h, d, L = [0.4, 1.0], salta = 0, storti = 0.18, indietro = 0, ultimo = false }) => {
+    const fatte = [];
+    let x = x0, prima = true;
+    while (x < x1 - 0.12) {
+      let Lb = L[0] + rnd() ** 0.85 * (L[1] - L[0]);
+      if (x1 - (x + Lb) < L[0] * 0.75) Lb = x1 - x;
+      const manca = !prima && x + Lb < x1 - 0.1 && rnd() < salta;
+      if (!manca) {
+        const w = Lb - fuga(), hh = h(), dd = d(), xc = x + Lb / 2;
+        const storto = rnd() < storti;
+        const giu = rnd() < 0.3 ? 0.015 + rnd() * 0.04 : 0.004;
+        const rz = storto ? (rnd() - 0.5) * 0.2 : (rnd() - 0.5) * 0.025;
+        const rx = storto ? (rnd() - 0.35) * 0.22 : (rnd() - 0.5) * 0.03;
+        const z = zDi(xc, dd) - indietro;
+        // (le pietre di sopra più rotte: le schegge e i morsi di chi è stato in cima)
+        posa(xc, y + hh / 2 - giu, z, w, hh, dd, { rx, rz, ry: (rnd() - 0.5) * 0.07, y0: y, vicine: [!prima && fatte.length > 0, x + Lb < x1 - 0.1], schegge: ultimo ? 4 : 2 });
+        fatte.push([x, x + Lb, y + hh - giu, z, dd]);
+      }
+      prima = false;
+      x += Lb;
+    }
+    return fatte;
+  };
+  // l'erba che esce dalle fughe: davanti, ai piedi, e in cima
+  const fughe = (pietre, yBase) => {
+    for (let k = 1; k < pietre.length; k++) {
+      const [x0, , , z, d] = pietre[k], c = pietre[k - 1];
+      if (Math.abs(c[1] - x0) > 0.02) continue;
+      if (rnd() < 0.4) ciuffo(verde, rnd, x0 + (rnd() - 0.5) * 0.04, yBase, z + d / 2 - 0.02, { n: 4 + Math.floor(rnd() * 4), alto: 0.1 + rnd() * 0.12, apertura: 0.7, ...erba, fiore, fiori: fiori * 0.6 });
+      if (rnd() < 0.3) ciuffo(verde, rnd, x0, Math.min(c[2], pietre[k][2]) - 0.01, z + (rnd() - 0.5) * d * 0.4, { n: 3 + Math.floor(rnd() * 4), alto: 0.07 + rnd() * 0.08, apertura: 0.8, ...erba, fiore, fiori: fiori * 0.5 });
     }
   };
-  const inRocchio = (x) => rocchi.some(([xr, L]) => Math.abs(x - xr) < L / 2 + 0.12);
-  const moncone = (x) => monconi.find(([xm]) => Math.abs(x - xm) < 0.35);
-  let x = da;
-  while (x < a - 0.2) {
-    const Lb = Math.min(a - x, 0.36 + rnd() * 0.4);
-    const xc = x + Lb / 2, zb = zBordo(bordo, xc);
-    if (inRocchio(xc)) { x += Lb; continue; }
-    const mc = moncone(xc);
-    if (!mc && rnd() < buchi) {
-      // il buco di un blocco caduto: i cocci e quello che ci è cresciuto
-      cocci(x, x + Lb, zb);
-      fiorito(xc + (rnd() - 0.5) * Lb * 0.5, 0, zb + 0.15 + rnd() * 0.12, 0.2 + rnd() * 0.14, Math.min(1, fiori * 1.8), 9);
-      if (rnd() < 0.5) fiorito(xc + (rnd() - 0.5) * Lb * 0.6, 0, zb + 0.06, 0.16 + rnd() * 0.1);
-      x += Lb;
+  // i cocci e una pietra caduta in avanti dentro un buco, l'erba e i fiori che ci sono cresciuti
+  const buco = (x0, x1, caduta = true) => {
+    const xc = (x0 + x1) / 2, zb = zBordo(bordo, xc);
+    const n = 2 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) {
+      const w = 0.12 + rnd() * 0.2, h = 0.07 + rnd() * 0.08, d = 0.1 + rnd() * 0.14;
+      posa(x0 + (x1 - x0) * (0.1 + 0.8 * rnd()), h * 0.25, zb + 0.06 + rnd() * 0.22, w, h, d,
+        { rx: (rnd() - 0.5) * 0.6, ry: rnd() * PI, rz: (rnd() - 0.5) * 0.7, schegge: 4, mu: muschio * 1.3, ombra: 0.35 });
+    }
+    if (caduta && x1 - x0 > 0.5) {
+      // caduta dal corso di sopra: in avanti, la cima verso la camera, un poco affondata nei cocci
+      const w = Math.min(x1 - x0 - 0.12, 0.42 + rnd() * 0.35), h = 0.18 + rnd() * 0.08, d = 0.26 + rnd() * 0.1;
+      const rx = 0.4 + rnd() * 0.45;
+      posa(x0 + (x1 - x0) * (0.35 + 0.3 * rnd()), h * 0.5 * Math.cos(rx) + d * 0.5 * Math.sin(rx) - 0.05, zb + d * 0.5,
+        w, h, d, { rx, rz: (rnd() - 0.5) * 0.3, ry: (rnd() - 0.5) * 0.4, schegge: 4, mu: muschio * 1.2 });
+    }
+    fiorito(xc + (rnd() - 0.5) * (x1 - x0) * 0.5, 0, zb + 0.12 + rnd() * 0.12, 0.2 + rnd() * 0.14, Math.min(1, fiori * 1.8), 9);
+    if (rnd() < 0.6) fiorito(x0 + 0.08 + rnd() * 0.15, 0, zb + 0.08, 0.16 + rnd() * 0.1);
+    if (coloriFelce && rnd() < 0.4) felce(verde, rnd, x1 - 0.1 - rnd() * 0.15, 0, zb + 0.15, { fronde: 5, lung: 0.25 + rnd() * 0.15, scuro: coloriFelce[0], chiaro: coloriFelce[1] });
+  };
+
+  // il piano del muro, da sinistra a destra: i monconi e i rocchi dove detto, in mezzo tratti di muro e buchi
+  const fissi = [
+    ...monconi.map(([xm, corsi]) => ({ x0: xm - 0.5, x1: xm + 0.5, tipo: 'moncone', corsi })),
+    ...rocchi.map((r) => ({ x0: r[0] - r[1] / 2 - 0.25, x1: r[0] + r[1] / 2 + 0.25, tipo: 'rocchio', r })),
+  ].sort((p, q) => p.x0 - q.x0);
+  const tratti = [];
+  let x = da, eraBuco = true;
+  for (const f of [...fissi, { x0: a, x1: a, tipo: 'fine' }]) {
+    while (f.x0 - x > 0.35) {
+      const resto = f.x0 - x;
+      if (!eraBuco && resto > 1.0 && rnd() < buchi * 2) {
+        const L = Math.min(resto - 0.45, 0.5 + rnd() * 0.75);
+        tratti.push({ x0: x, x1: x + L, tipo: 'buco' }); x += L; eraBuco = true;
+      } else {
+        let L = 0.9 + rnd() * 1.7;
+        if (resto - L < 0.55) L = resto;
+        tratti.push({ x0: x, x1: x + L, tipo: rnd() < secondo ? 'due' : 'uno' }); x += L; eraBuco = false;
+      }
+    }
+    if (f.x0 > x && tratti.length) tratti[tratti.length - 1].x1 = f.x0;
+    if (f.tipo !== 'fine') { tratti.push(f); x = f.x1; eraBuco = f.tipo === 'rocchio'; }
+  }
+
+  for (const t of tratti) {
+    const larga = t.x1 - t.x0;
+    if (t.tipo === 'buco') { buco(t.x0, t.x1); continue; }
+    if (t.tipo === 'rocchio') {
+      const [xr, L, r, ry] = t.r, zb = zBordo(bordo, xr);
+      rocchioCaduto(pietra, rnd, xr, Math.min(zb + r * 0.62, zMax - r * 0.75), r, L, ry, { tinta: tinta(), muschio, seme: s++, rotto: true, dipinto });
+      buco(t.x0, t.x1, false);
+      for (let k = 0; k < 3; k++) fiorito(xr + (rnd() - 0.5) * L * 1.1, 0, zb + (rnd() < 0.5 ? 0.04 : 1.4 * r), 0.14 + rnd() * 0.12, fiori * 1.2, 6);
       continue;
     }
-    const d = prof[0] + rnd() * (prof[1] - prof[0]);
-    const zc = zb - 0.06 + d / 2;           // (il retro sporge appena sul vuoto: il davanti resta lontano dai piedi)
-    const storto = rnd() < 0.22;
-    let h = h1[0] + rnd() * (h1[1] - h1[0]);
-    blocco(xc, h / 2 - 0.012 - (storto ? 0.02 : 0), zc, Lb - 0.03, h, d,
-      { rx: storto ? (rnd() - 0.5) * 0.12 : (rnd() - 0.5) * 0.02, ry: (rnd() - 0.5) * 0.06, rz: storto ? (rnd() - 0.5) * 0.14 : (rnd() - 0.5) * 0.02, schegge: storto ? 4 : 3 });
-    let y = h - 0.012;
-    // il secondo corso a tratti (più corto, sfalsato, la cima rotta); i monconi ne hanno di più
-    const nSu = mc ? mc[1] - 1 : rnd() < secondo ? 1 : 0;
-    let w2 = Lb;
-    for (let k = 0; k < nSu; k++) {
-      const ultimo = k === nSu - 1;
-      w2 = Math.max(0.26, w2 * (ultimo ? 0.55 + rnd() * 0.35 : 0.85 + rnd() * 0.12));
-      const h2v = h2[0] + rnd() * (h2[1] - h2[0]) + (mc ? 0.04 : 0);
-      const d2 = d * (ultimo ? 0.7 + rnd() * 0.25 : 0.92 + rnd() * 0.08);
-      const ox = (rnd() - 0.5) * (Lb - w2) * 0.9;
-      const st2 = ultimo && rnd() < 0.5;
-      blocco(xc + ox, y + h2v / 2 - (st2 ? 0.015 : 0), zc + (rnd() - 0.5) * (d - d2) * 0.8, w2 - 0.03, h2v, d2,
-        { rx: st2 ? (rnd() - 0.5) * 0.16 : (rnd() - 0.5) * 0.03, ry: (rnd() - 0.5) * 0.1, rz: st2 ? (rnd() - 0.5) * 0.18 : (rnd() - 0.5) * 0.03, schegge: ultimo ? 5 : 3, y0: 0 });
-      y += h2v - 0.01;
-      if (ultimo && rnd() < 0.55) fiorito(xc + ox + (rnd() - 0.5) * w2 * 0.4, y - 0.03, zc, 0.13 + rnd() * 0.1, Math.min(1, fiori * 1.5));
+    // il primo corso: nei tratti di due corsi le pietre hanno la stessa altezza (un corso vero), da sole cambiano
+    const hC = tra(h1), dC = tra(prof);
+    const alti = t.tipo === 'uno' ? () => tra(h1) : () => hC + (rnd() - 0.5) * 0.02;
+    const giu1 = corso(t.x0, t.x1, 0, { h: alti, d: () => dC + (rnd() - 0.5) * 0.06, storti: t.tipo === 'uno' ? 0.25 : 0.08 });
+    fughe(giu1, 0);
+    // davanti, dove le pietre toccano le lastre: qualche ciuffo coi fiori
+    for (const [p0, p1, , z, d] of giu1) if (rnd() < 0.35) fiorito(p0 + (p1 - p0) * (0.2 + 0.6 * rnd()), 0, z + d / 2 + 0.01, 0.1 + rnd() * 0.1, fiori * 0.8, 5);
+    if (t.tipo === 'uno') {
+      for (const [p0, p1, cima, z] of giu1) if (rnd() < 0.3) fiorito(p0 + (p1 - p0) * (0.2 + 0.6 * rnd()), cima - 0.02, z, 0.1 + rnd() * 0.1, fiori, 5);
+      continue;
     }
-    if (mc && coloriFelce && rnd() < 0.7) felce(verde, rnd, xc + (rnd() - 0.5) * 0.2, y - 0.04, zc, { fronde: 5, lung: 0.28 + rnd() * 0.15, scuro: coloriFelce[0], chiaro: coloriFelce[1] });
-    // davanti, dove il blocco tocca le lastre: un ciuffo, a volte coi fiori
-    if (rnd() < 0.45) fiorito(xc + (rnd() - 0.5) * Lb * 0.8, 0, zb + d - 0.03 + rnd() * 0.04, 0.12 + rnd() * 0.1, fiori * 0.8, 5);
-    x += Lb;
-  }
-  // i rocchi caduti, sdraiati lungo il bordo, con l'erba attorno
-  for (const [xr, L, r, ry] of rocchi) {
-    const zb = zBordo(bordo, xr);
-    rocchioCaduto(pietra, rnd, xr, zb + r * 0.55, r, L, ry, { tinta: tinta(), muschio, seme: s++, tipo: 4 });
-    for (let k = 0; k < 4; k++) fiorito(xr + (rnd() - 0.5) * L * 1.1, 0, zb + (rnd() < 0.5 ? 0.04 : 1.55 * r + 0.03), 0.14 + rnd() * 0.12, fiori * 1.2, 6);
+    // il secondo corso (e il terzo dei monconi): più corti, rotti alle estremità, a cavallo delle fughe di sotto
+    const yS = Math.min(...giu1.map((p) => p[2])) + 0.004;
+    const nSu = t.tipo === 'moncone' ? t.corsi - 1 : 1;
+    let s0 = t.x0, s1 = t.x1, y = yS;
+    for (let k = 0; k < nSu; k++) {
+      const cima = k === nSu - 1;
+      s0 += (t.tipo === 'moncone' ? 0.08 : 0.15) + rnd() * (t.tipo === 'moncone' ? 0.15 : 0.5);
+      s1 -= (t.tipo === 'moncone' ? 0.08 : 0.15) + rnd() * (t.tipo === 'moncone' ? 0.15 : 0.5);
+      if (s1 - s0 < 0.3) break;
+      const hS = tra(h2) + (t.tipo === 'moncone' ? 0.03 : 0);
+      const su = corso(s0, s1, y, { h: () => hS + (rnd() - 0.5) * 0.02, d: () => dC * (0.82 + rnd() * 0.12), L: [0.32, 0.8], salta: cima ? 0.2 : 0.05,
+        storti: cima ? 0.4 : 0.12, indietro: 0.01 + rnd() * 0.03, ultimo: cima });
+      fughe(su, y);
+      for (const [p0, p1, ci, z] of su) {
+        if (cima && rnd() < 0.45) fiorito(p0 + (p1 - p0) * (0.2 + 0.6 * rnd()), ci - 0.02, z, 0.11 + rnd() * 0.1, Math.min(1, fiori * 1.5), 5);
+        if (cima && t.tipo === 'moncone' && coloriFelce && rnd() < 0.5) felce(verde, rnd, p0 + (p1 - p0) * 0.5, ci - 0.03, z, { fronde: 5, lung: 0.26 + rnd() * 0.14, scuro: coloriFelce[0], chiaro: coloriFelce[1] });
+      }
+      if (!su.length) break;
+      y = Math.min(...su.map((p) => p[2])) + 0.004;
+    }
+    // sulla cima scoperta del primo corso (dove sopra non c'è niente) erba e fiori
+    for (const [p0, p1, ci, z] of giu1) if ((p1 < s0 + 0.1 || p0 > s1 - 0.1) && rnd() < 0.45) fiorito(p0 + (p1 - p0) * (0.2 + 0.6 * rnd()), ci - 0.02, z, 0.1 + rnd() * 0.1, fiori, 5);
+    void larga;
   }
 }
 // Rocchio di colonna caduto, sdraiato (l'asse in orizzontale, girato di ry; centro in x, z): scanalato, i giunti scuri.
-function rocchioCaduto(pietra, rnd, x, z, r, L, ry, { tinta = [1, 1, 1], muschio = 0.4, seme = 1, rotto = rnd() < 0.5, y = r * 0.93, tipo = 1 } = {}) {
-  const g = geoRocchio(r, L, seme, { rotto });
+// dipinto: sopra la pietra del dipinto (vedi dipingiRocchio).
+function rocchioCaduto(pietra, rnd, x, z, r, L, ry, { tinta = [1, 1, 1], muschio = 0.4, seme = 1, rotto = rnd() < 0.5, y = r * 0.93, tipo = 1, dipinto = null } = {}) {
+  let g = geoRocchio(r, L, seme, { rotto });
+  if (dipinto) g = dipingiRocchio(g, r, L, rnd, dipinto);
   g.translate(0, -L / 2, 0);
   const m = matrice(x, y, z, 0, ry, PI / 2 + (rnd() - 0.5) * 0.06);
-  const mu2 = muschio * (0.6 + 0.8 * rnd()), sm = tipo + rnd() * 0.9;
+  const mu2 = muschio * (0.6 + 0.8 * rnd()), sm = (dipinto ? 5 : tipo) + rnd() * 0.9;
   pietra.aggiungi(g, m, tinta, (w, n, l) => {
     const ly = l.y + L / 2;
     const e = Math.min(ly, Math.max(0, L - ly));
     const inc = 0.24 * (1 - liscio01(-0.02, 0.2, w.y)) + 0.3 * (1 - liscio01(0.0, 0.08, e)) * (Math.hypot(l.x, l.z) > 0.8 * r ? 1 : 0.4);
     return [Math.min(0.6, inc), mu2, 0, sm];
-  });
+  }, !!dipinto);
   g.dispose();
   return m;
 }
@@ -2668,6 +3043,9 @@ function costruisciCascata(R) {
       { rett: at.lanterna.slice(0, 4), at: at.lanterna, T: 0.55, nx: 10, ny: 6 },
     ],
     zona: ZONA_CASCATA, modoZona: 0, piatta: PIATTA_CASCATA, spessore: SPESSORE_CASCATA,
+    // (il fianco della colonna al sole: la pietra della sua faccia dipinta, dove non ci sono l'edera e lo spigolo in
+    // ombra né le crepe arancio del bordo al sole; nel dipinto x 97-127, y 305-358)
+    granaFianco: [57, 331, 30, 53],
   }));
   const alzaV = alzata(alza, D.pavimento.yBordo);
   gruppo.add(creaStendardo(R, { mappa: tAtl, at, pezzo: at.stendardo, s: sV, spost: alzaV, tempo, onda: [9, 16, 2.1, 5.2], attacco: [176, 370] }));
@@ -2779,14 +3157,18 @@ function costruisciCascata(R) {
   // la luce delle forme modellate: il sole del dipinto, un poco più di lato (le facce verso la camera a mezza luce)
   const luce = { sole: [-10, 7, 2.5], cielo: [0.05, 0.08, 0.13], foschia: '#d6ecf6', foschiaDa: [10, 45, 0.55], tempo };
   const tMondo = pav.material.uniforms.uMondo.value;
-  // i toni della roccia dipinta ai piedi della colonna: ombra blu, grigio, luce grigio caldo, il colpo di sole rosato
+  // i toni della roccia dipinta ai piedi della colonna: ombra blu, grigio, luce grigio caldo, il colpo di sole rosato;
+  // sulle rocce la pennellata delle rupi dipinte (due pezzi di rupe senza cespugli: lastre in piedi per i fianchi, la
+  // rupe in ombra per le cime; la stessa texture del fondale, niente di nuovo da caricare)
+  const tRupi = uF.uT3.value;
   const mPietra = new THREE.Mesh(R(pietra.geometria()), materialePietra(R, {
-    ...luce, ombra: '#3e4c58', medio: '#66666f', luce: '#8f8784', alta: '#dcb189', rimbalzo: [0.06, 0.045, 0.03], bordo: [0.34, 0.27, 0.17],
+    ...luce, ombra: '#3f4968', medio: '#6c6a80', luce: '#a3958f', alta: '#e3b68b', rimbalzo: [0.06, 0.045, 0.03], bordo: [0.34, 0.27, 0.17],
     muschio: ['#86a136', '#2a4220'], crepa: '#2c2a33', riflesso: '#d6f1ff', cella: 0.2,
     mondo: { tex: tMondo, X: D.pavimento.mondo.X, zB: D.pavimento.zB, zF: D.pavimento.zF, zC: D.pavimento.zB + 1.6 },
+    roccia: { tex: tRupi, W: 1672, H: 1120, pxM: 90, fianchi: [556, 205, 64, 125], cime: [1312, 135, 96, 77] },
   }));
   mPietra.name = 'pietre'; mPietra.renderOrder = -95;
-  quandoPronte(mPietra, [tMondo]);
+  quandoPronte(mPietra, [tMondo, tRupi]);
   const mVerde = new THREE.Mesh(R(verde.geometria()), materialeVerde(R, {
     ...luce, luce: [1.25, 1.18, 0.8], ombra: [0.36, 0.44, 0.52], trasl: [0.8, 0.75, 0.25], vento: 0.07,
   }));
@@ -3143,12 +3525,13 @@ function costruisciRovine(R) {
   const FIORE = { r: 0.03, colore: lin('#ffe23e'), centro: lin('#f0a020') };
   const FELCE = [lin('#22471c'), lin('#8fc045')];
   const EDERA = [lin('#2f5a22'), lin('#4f8a2c'), lin('#7fb240'), lin('#a8c94e')];
-  // dietro i lottatori il muretto crollato: un corso di blocchi coi buchi, a tratti il secondo, due monconi, due rocchi
-  // caduti lungo il bordo, l'erba e i fiori gialli nei buchi
+  // dietro i lottatori il muretto crollato: pietre squadrate con la pietra del dipinto, a tratti uno o due corsi, buchi
+  // larghi, due monconi, due rocchi caduti lungo il bordo, l'erba e i fiori gialli nelle fughe e nei buchi
   const tintaMuro = () => per([1 + (rnd() - 0.5) * 0.06, 1, 1 + (rnd() - 0.5) * 0.08], 0.9 + rnd() * 0.18);
-  murettoCrollato(pietra, verde, rnd, bordo, { da: -5.95, a: 5.1, buchi: 0.2, secondo: 0.42, muschio: 0.65, tinta: tintaMuro,
+  const tintaConcio = () => per([1 + (rnd() - 0.5) * 0.05, 1, 1 + (rnd() - 0.5) * 0.06], 0.9 + rnd() * 0.16);
+  murettoCrollato(pietra, verde, bordo, { da: -5.95, a: 5.1, buchi: 0.3, secondo: 0.45, muschio: 0.45, tinta: tintaConcio,
     monconi: [[-4.85, 3], [3.55, 3]], rocchi: [[-0.55, 0.6, 0.22, 0.6], [4.45, 0.55, 0.2, -0.65]],
-    erba: ERBA, fiore: FIORE, fiori: 0.4, felce: FELCE, seme: 3100 });
+    erba: ERBA, fiore: FIORE, fiori: 0.4, felce: FELCE, dipinto: CONCI_ROVINE, seme: 3100 });
   // ai lati del pavimento, davanti ai piedi degli archi (dietro il piano di lotta, fuori dalla zona dei piedi): a
   // sinistra un capitello caduto accanto al suo rocchio spezzato, a destra un rocchio sdraiato; sopra l'edera, attorno
   // l'erba, le felci e i fiori gialli
@@ -3170,24 +3553,24 @@ function costruisciRovine(R) {
     // sinistra: il capitello caduto (l'abaco squadrato in piedi su un fianco, appoggiato all'indietro, e l'echino
     // tondo accanto) e un rocchio spezzato
     const xc = -8.85;
-    const gA = geoBlocco(0.62, 0.15, 0.62, 4401, { smusso: 0.03, schegge: 5, ruvido: 0.004, passo: 0.11, piatto: true });
-    pietra.aggiungi(gA, matrice(xc, 0.29, -0.5, 1.32, 0.16, 0.08), tintaMuro(), datiBlocco(0.5, 4.4, 0, 0.22, [0.31, 0.075, 0.31]));
+    const gA = dipingiPietra(geoPietra(0.62, 0.15, 0.62, 4401, { schegge: 4, consumo: 0.012, passo: 0.1 }), rnd, CONCI_ROVINE, { dim: [0.62, 0.15, 0.62] });
+    pietra.aggiungi(gA, matrice(xc, 0.29, -0.5, 1.32, 0.16, 0.08), tintaConcio(), (w) => [0.3 * (1 - liscio01(-0.02, 0.14, w.y)), 0.5, 0, 5.4], true);
     gA.dispose();
-    rocchioCaduto(pietra, rnd, xc + 0.52, -0.37, 0.23, 0.3, 0.1, { tinta: tintaMuro(), muschio: 0.5, seme: 4402, rotto: false, tipo: 4 });
-    rocchioCaduto(pietra, rnd, xc + 1.15, -0.38, 0.21, 0.5, -0.15, { tinta: tintaMuro(), muschio: 0.45, seme: 4403, rotto: true, tipo: 4 });
+    rocchioCaduto(pietra, rnd, xc + 0.52, -0.37, 0.23, 0.3, 0.1, { tinta: tintaConcio(), muschio: 0.5, seme: 4402, rotto: false, dipinto: CONCI_ROVINE });
+    rocchioCaduto(pietra, rnd, xc + 1.15, -0.38, 0.21, 0.5, -0.15, { tinta: tintaConcio(), muschio: 0.45, seme: 4403, rotto: true, dipinto: CONCI_ROVINE });
     ederaSopra(xc + 0.02, 0.6, -0.42, 0.46, 0.42, 0.16);
     ciuffi(xc + 0.5, -0.32, 0.8, 9);
     // destra: un rocchio sdraiato, un altro più piccolo girato di traverso
     const xd = 8.85;
-    rocchioCaduto(pietra, rnd, xd, -0.4, 0.22, 0.8, 0.12, { tinta: tintaMuro(), muschio: 0.5, seme: 4404, rotto: true, tipo: 4 });
-    rocchioCaduto(pietra, rnd, xd + 0.78, -0.4, 0.18, 0.4, 1.2, { tinta: tintaMuro(), muschio: 0.45, seme: 4405, rotto: true, tipo: 4 });
+    rocchioCaduto(pietra, rnd, xd, -0.4, 0.22, 0.8, 0.12, { tinta: tintaConcio(), muschio: 0.5, seme: 4404, rotto: true, dipinto: CONCI_ROVINE });
+    rocchioCaduto(pietra, rnd, xd + 0.78, -0.4, 0.18, 0.4, 1.2, { tinta: tintaConcio(), muschio: 0.45, seme: 4405, rotto: true, dipinto: CONCI_ROVINE });
     ederaSopra(xd - 0.08, 0.43, -0.3, 0.56, 0.34, 0.12);
     ciuffi(xd + 0.3, -0.32, 0.85, 9);
   }
   cornice(pietra, verde, rnd, bordo, [
     [-11.1, -6.9, 0.12, 0.42, { L: [0.5, 1.1], buchi: 0.18, storti: 0.4 }],
     [6.3, 11.5, 0.12, 0.42, { L: [0.5, 1.1], buchi: 0.18, storti: 0.4 }],
-  ], { prof: [0.35, 0.5], muschio: 0.45, erba: ERBA, fiore: FIORE, fiori: 0.25, tipo: 1 });
+  ], { prof: [0.35, 0.5], muschio: 0.45, erba: ERBA, fiore: FIORE, fiori: 0.25, tipo: 1, dipinto: CONCI_ROVINE });
   for (const s of [1, -1]) rovineLaterali(pietra, verde, rnd, bordo, s, { ERBA, FIORE, FELCE, EDERA });
   // l'edera che pende dall'imposta dell'arco di destra, davanti al pilastro e lungo il suo fianco (quello che la camera
   // di gioco vede in alto a destra): fili lunghi che il vento fa oscillare
@@ -3217,9 +3600,10 @@ function costruisciRovine(R) {
     muschio: ['#93b246', '#2f4d26'], crepa: '#232a30', cella: 0.18,
     mondo: { tex: tMondo, X: D.pavimento.mondo.X, zB: D.pavimento.zB, zF: D.pavimento.zF, zC: D.pavimento.zB + 1.4 },
     grana: { tex: tGrana, passo: 1.1 },
+    dipinto: tAtl,
   }));
   mPietra.name = 'pietre'; mPietra.renderOrder = -95;
-  quandoPronte(mPietra, [tMondo, tGrana]);
+  quandoPronte(mPietra, [tMondo, tGrana, tAtl]);
   const mVerde = new THREE.Mesh(R(verde.geometria()), materialeVerde(R, {
     ...luce, luce: [1.25, 1.2, 0.82], ombra: [0.36, 0.44, 0.54], trasl: [0.8, 0.75, 0.25], vento: 0.07,
   }));

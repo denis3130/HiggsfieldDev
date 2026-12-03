@@ -1,11 +1,11 @@
 // «Cengia delle Nebbie» (montagne) e «Gola delle Lanterne» (lanterne), rifatte.
 // Fondali dipinti col codice (assets/arene_montagne_lanterne/pittura.py) e cose vicine modellate e dipinte nello shader,
-// con le convenzioni di arene_voidrise2.js (archi col centro in (0, ZC), cielo u = yaw, v = elevazione).
+// con le convenzioni di kit_dipinti.js (archi col centro in (0, ZC), cielo u = yaw, v = elevazione).
 // Tempo: le animazioni negli shader usano uTempo = t mod PERIODO (1200 s) con frequenze che fanno giri interi nel periodo
 // (W(k) = 2πk/PERIODO) e scorrimenti che fanno un numero intero di ripetizioni: dopo ore di gioco niente salta.
 import { THREE, toon, materialeContorno, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
-import { KIT_DIPINTI } from './arene_voidrise2.js';
+import { KIT_DIPINTI } from './kit_dipinti.js';
 
 const { matrice, pezzo, unisci, piatta, texturaCanvas, GLSL_RUMORE, clamp } = KIT;
 const { caricatore, raffica, texturaRumore, GLSL_FBM_T, GLSL_DITHER, geometriaMasso, unisciVertici, ZC, TH_MAX } = KIT_DIPINTI;

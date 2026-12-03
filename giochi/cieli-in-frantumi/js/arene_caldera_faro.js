@@ -1,5 +1,5 @@
 // Arene originali di «Cieli in frantumi»: «Caldera di Brace» (id 'caldera') e «Faro della Tempesta» (id 'faro').
-// Fondali dipinti col codice (assets/arene_caldera_faro/pittura.py) e montati in 2,5D come le arene di arene_voidrise2.js
+// Fondali dipinti col codice (assets/arene_caldera_faro/pittura.py) e montati in 2,5D con gli attrezzi di kit_dipinti.js
 // (cielo su cupola, livelli su archi di cilindro col centro in (0, ZC)); vicino, in 3D: terreno, acqua o lava,
 // cose ai lati, particelle. Le animazioni girano negli shader e in poche righe di JS per fotogramma.
 //
@@ -12,7 +12,7 @@
 // spruzzi) sono funzioni pure del tempo calcolate in JS: niente stato che si accumula.
 import { THREE, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
-import { KIT_DIPINTI } from './arene_voidrise2.js';
+import { KIT_DIPINTI } from './kit_dipinti.js';
 
 const { GLSL_RUMORE, clamp } = KIT;
 const { caricatore, creaArco, creaParticelle, creaVeli, texturaRumore, GLSL_FBM_T, GLSL_DITHER, ZC, uDaTheta, TH_MAX } = KIT_DIPINTI;

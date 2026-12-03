@@ -1,13 +1,13 @@
 // Arene originali di «Cieli in frantumi»: «Il Cielo Spezzato» (cielo) e «Giardino dei Petali» (giardino).
 // Fondali dipinti col codice (assets/arene_cielo_giardino/pittura.py) e cose vicine modellate e dipinte nello shader,
-// con le stesse convenzioni di arene_voidrise2.js (archi col centro in (0, ZC), cielo u = yaw, v = elevazione).
+// con le stesse convenzioni di kit_dipinti.js (archi col centro in (0, ZC), cielo u = yaw, v = elevazione).
 //
 // Tempo: tutte le animazioni negli shader usano uTempo = t mod PERIODO (1200 s) con frequenze che fanno giri interi
 // nel periodo (W(k) = 2πk/PERIODO) e scorrimenti che fanno un numero intero di ripetizioni della texture: dopo ore di
 // gioco niente perde precisione e al giro del periodo niente salta.
 import { THREE, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
-import { KIT_DIPINTI } from './arene_voidrise2.js';
+import { KIT_DIPINTI } from './kit_dipinti.js';
 
 const { GLSL_RUMORE, clamp } = KIT;
 const { caricatore, texturaRumore, GLSL_FBM_T, GLSL_DITHER, geometriaMasso, geometriaTronco, ZC, TH_MAX } = KIT_DIPINTI;
@@ -790,7 +790,7 @@ function creaParticelle(R, o) {
   return mesh;
 }
 
-// Veli di nebbia e foschia: banchi verticali con la cima ondulata (come in arene_voidrise2, ma con scorrimenti
+// Veli di nebbia e foschia: banchi verticali con la cima ondulata (come in kit_dipinti.js, ma con scorrimenti
 // periodici). strati: { x, y, z, w, h, colore, alfa, vel (giri della texture del rumore nel periodo), scala, seme, ry, basso, cima }
 function creaVeli(R, strati, tempo, nome, ordine = 1) {
   const pos = [], uv = [], dati = [], dati2 = [], col = [], idx = [];

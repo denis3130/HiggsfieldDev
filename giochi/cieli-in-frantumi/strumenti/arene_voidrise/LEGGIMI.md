@@ -1,7 +1,7 @@
 # Come sono stati tagliati i dipinti di Cascata e Rovine
 
 Script Python usati per dividere i dipinti di Voidrise (`assets/arene_voidrise/sfondo-cascata.png`,
-`sfondo-rovine.png`) nei piani che usa `js/arene_voidrise.js` (`assets/arene_voidrise/cascata_*.webp`, `rovine_*.webp`).
+`sfondo-rovine.png`) nei piani che usa `js/arene_cascata_rovine.js` (`assets/arene_voidrise/cascata_*.webp`, `rovine_*.webp`).
 Sono tenuti per riferimento: i file intermedi (`.npy`, circa 200 MB) non sono nel repository, quindi per rifare i piani
 da zero vanno rilanciati nell'ordine.
 

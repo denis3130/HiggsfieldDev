@@ -17,7 +17,7 @@
 // velocità arrotondate con W() e V()), così dopo ore non c'è nessun salto.
 import { THREE, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
-import { KIT_DIPINTI } from './arene_voidrise2.js';
+import { KIT_DIPINTI } from './kit_dipinti.js';
 
 const { GLSL_RUMORE, clamp } = KIT;
 const { caricatore, texturaRumore, GLSL_FBM_T, GLSL_DITHER } = KIT_DIPINTI;

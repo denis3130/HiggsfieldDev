@@ -6,11 +6,11 @@
 // Coordinate (come in arene.js): piano di lotta z = 0, terreno y = 0, lottatori in x ∈ [-11, 11] e y ∈ [0, 9];
 // camera di base (miniature): (0, 3.5, 14) che guarda (0, 2.5, 0), fov 40. Il fondale sta da z ≈ -6 in giù.
 // Cielo dipinto: u = yaw su 360°, v = elevazione tra -12° e 78°; nuvole: fascia che si ripete ogni 120° (-2°…46°);
-// livelli su archi di cilindro col centro in (x 0, z 14) (come KIT_DIPINTI di arene_voidrise2.js).
+// livelli su archi di cilindro col centro in (x 0, z 14) (come KIT_DIPINTI di kit_dipinti.js).
 // Tutte le animazioni usano il tempo riavvolto su PERIODO secondi con frequenze intere: niente salti, anche dopo ore.
 import { THREE, toon, materialeContorno, casuale, COLORI } from './stile.js';
 import { registraArena, KIT } from './arene.js';
-import { KIT_DIPINTI } from './arene_voidrise2.js';
+import { KIT_DIPINTI } from './kit_dipinti.js';
 
 const { matrice, pezzo, unisci, piatta, texturaCanvas, guscioScatola, creaCielo, creaNuvole, GLSL_RUMORE, clamp } = KIT;
 const { caricatore, texturaRumore, GLSL_FBM_T, GLSL_DITHER, uDaTheta, creaArco, ZC, TH_MAX } = KIT_DIPINTI;

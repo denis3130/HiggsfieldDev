@@ -1,7 +1,7 @@
 // Arene di «Cieli in frantumi» (nome provvisorio): la lista delle arene, creaArena, le miniature dei menu
 // e il K.O. scenico (il perdente si schianta contro lo sfondo, che si crepa come vetro).
 // Le arene stanno nei loro moduli (js/arene_*.js), che si registrano qui con registraArena: l'ordine del menu è
-// l'ordine in cui main.js li importa. Il KIT qui in fondo (e KIT_DIPINTI in arene_voidrise2.js) sono gli attrezzi comuni.
+// l'ordine in cui main.js li importa. Il KIT qui in fondo (e KIT_DIPINTI in kit_dipinti.js) sono gli attrezzi comuni.
 //
 // Coordinate (vincolanti): piano di lotta z = 0, terreno y = 0, lottatori in x ∈ [-11, 11] e y ∈ [0, 9];
 // la camera guarda verso -z da z ≈ +10…+18. Il fondale sta da z = -6 in giù; davanti solo cose basse ai lati.

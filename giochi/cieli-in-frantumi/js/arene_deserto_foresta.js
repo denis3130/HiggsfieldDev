@@ -14,7 +14,7 @@
 // Il vento a folate (integrato in JS) si riavvolge su multipli interi dei periodi di chi lo usa.
 import { THREE, casuale } from './stile.js';
 import { registraArena, KIT } from './arene.js';
-import { KIT_DIPINTI } from './arene_voidrise2.js';
+import { KIT_DIPINTI } from './kit_dipinti.js';
 
 const { GLSL_RUMORE, clamp } = KIT;
 const {
@@ -229,7 +229,7 @@ function materialeDipinto(R, mappa, tempo, pronto, o = {}) {
     transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
   }));
 }
-// Livello dipinto su un arco di cilindro (centro in x 0, z ZC): r raggio, y0..y1 quote (come in arene_voidrise2).
+// Livello dipinto su un arco di cilindro (centro in x 0, z ZC): r raggio, y0..y1 quote (come in kit_dipinti.js).
 function creaArcoDipinto(R, mappa, tempo, pronto, o) {
   const n = o.segmenti ?? 128;
   const pos = new Float32Array((n + 1) * 2 * 3), uv = new Float32Array((n + 1) * 2 * 2), idx = [];
