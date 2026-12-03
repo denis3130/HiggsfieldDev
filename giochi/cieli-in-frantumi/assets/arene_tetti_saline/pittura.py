@@ -423,13 +423,14 @@ SA_SOLE = (-125.0, 52.0)        # yaw, elevazione del sole (alto, alle spalle a 
 
 def sa_cielo(yaw, el):
     yaw, el = np.asarray(yaw, F), np.asarray(el, F)
-    c = rampa(el, [(-12, '#eef0fc'), (-0.5, '#f4f3fe'), (0.6, '#f2f1fd'), (2.0, '#e9eefc'), (4.5, '#dce7fc'),
+    c = rampa(el, [(-12, '#f0eff8'), (-0.5, '#f7f3f5'), (0.6, '#f4f1f7'), (2.0, '#eaedfa'), (4.5, '#dce7fc'),
                    (8, '#c8dcfa'), (13, '#b0cef8'), (20, '#94bcf4'), (30, '#78a8ee'), (44, '#5f94e7'),
                    (60, '#5085df'), (78, '#4678d6')])
     m = lambda a, b, t: a + (b - a) * np.asarray(t, F)[..., None]
     dyaw = np.abs(((yaw - SA_SOLE[0] + 180) % 360) - 180)
-    # foschia lilla sull'orizzonte, di più dalla parte opposta al sole
-    c = m(c, colore('#eee6fc'), ss(10, 0.5, el) * (0.3 + 0.35 * ss(50, 170, dyaw)))
+    # foschia lilla-rosa sull'orizzonte, di più dalla parte opposta al sole; proprio sull'orizzonte un velo caldo
+    c = m(c, colore('#efe5f7'), ss(10, 0.5, el) * (0.3 + 0.35 * ss(50, 170, dyaw)))
+    c = m(c, colore('#f8efea'), ss(2.5, 0.0, np.abs(el)) * 0.45)
     # verso il sole il cielo è più chiaro e lattiginoso
     c = m(c, colore('#dcecff'), np.exp(-(dyaw / 60) ** 2) * ss(0, 50, el) * 0.45)
     return c
@@ -551,14 +552,15 @@ def saline_nuvole(W=2048, H=1024):
            (36, 11.8, 2.4, 1.6, 0.15, 3207), (99, 13.2, 3.0, 1.9, 0.12, 3208), (117, 9.0, 2.2, 1.4, 0.2, 3209),
            (75, 2.4, 2.6, 1.3, 0.5, 3210), (16, 2.2, 2.0, 1.1, 0.5, 3211)]
     rgb_c, a_c = dipingi_cumuli(Y, E, nuv, 3220)
-    # cirri: pennellate sfilacciate in fili, bianchi e velati
+    # cirri: veli larghi e morbidi pettinati in fili (code di cavallo), rotti a tratti; mai una riga sola netta
     cir = np.zeros((H, W), F)
-    for i, (yc, ec, lung, sp, inc, cu, f) in enumerate([(18, 30.0, 30, 1.0, -0.06, 0.5, 0.6), (60, 36.0, 26, 0.9, -0.05, -0.4, 0.5),
-                                                       (100, 27.0, 22, 0.8, -0.07, 0.2, 0.5), (40, 22.0, 18, 0.7, -0.04, 0.0, 0.42),
-                                                       (82, 41.0, 24, 0.8, -0.05, 0.3, 0.4), (5, 38.0, 16, 0.6, -0.05, 0.2, 0.35)]):
+    for i, (yc, ec, lung, sp, inc, cu, f) in enumerate([(18, 29.0, 28, 2.0, -0.06, 0.9, 0.6), (60, 33.0, 24, 1.8, -0.05, -0.7, 0.55),
+                                                       (100, 25.0, 22, 1.6, -0.07, 0.5, 0.55), (40, 20.0, 16, 1.3, -0.04, 0.3, 0.45),
+                                                       (84, 37.0, 20, 1.7, -0.05, 0.6, 0.42)]):
         cir = np.maximum(cir, pennellata(Y, E, yc, ec, lung, sp, inc, cu, seme=3240 + i) * f)
-    fib = rumore(H, W, 90, 3250, 4, cella_y=5, ripeti=True)
-    cir = cir * (0.15 + 1.1 * ss(0.38, 0.78, fib))
+    fib = rumore(H, W, 90, 3250, 4, cella_y=4, ripeti=True)
+    rotti = rumore(H, W, 170, 3251, 3, cella_y=36, ripeti=True)
+    cir = cir * ss(0.4, 0.8, fib) * (0.3 + 0.95 * ss(0.36, 0.66, rotti))
     # strisce piatte sull'orizzonte
     st = np.zeros((H, W), F)
     for i, (yc, ec, lung, sp, f) in enumerate([(30, 1.6, 24, 0.35, 0.6), (78, 2.4, 20, 0.4, 0.55), (112, 1.3, 16, 0.3, 0.5)]):
@@ -625,20 +627,24 @@ def sa_tono_monti(m, th_px):
     nl = np.sum(n * S, -1) + pen * 0.18
     lato = ss(0.3, 0.78, nl)
     vicino = ss(760, 520, d)
-    ombra = mix(tinta(d, colore('#a7abde')), tinta(d, colore('#9b93d2')), vicino)
-    luce_ = mix(tinta(d, colore('#e6e3f7')), tinta(d, colore('#e2d4f1')), vicino)
+    # roccia calda (pesca e rosa al sole, viola in ombra): fa da contrappunto ai cristalli azzurri e viola
+    ombra = mix(tinta(d, colore('#aba3d6')), tinta(d, colore('#a28fc6')), vicino)
+    luce_ = mix(tinta(d, colore('#eedcd6')), tinta(d, colore('#f0cdbd')), vicino)
     c = mix(ombra, luce_, lato)
+    # strati di roccia più rossa a fasce, appena accennati
+    fasce = ss(0.55, 0.75, rumore(hh, ww, 60, 3373, 3, cella_y=8))
+    c = mix(c, c * colore('#f4d2c6'), fasce * lato * 0.5)
     # sulle cime più alte e sui ripiani una polvere chiara (sale portato dal vento)
     r1 = rumore(hh, ww, 30, 3372, 3)
     chiaro = ss(55, 80, h + (r1 - 0.5) * 24) * ss(0.7, 0.88, n[..., 1])
-    c = mix(c, mix(tinta(d, colore('#c9cbee')), tinta(d, colore('#f7f5fd')), lato), chiaro * 0.8)
+    c = mix(c, mix(tinta(d, colore('#c6c1e6')), tinta(d, colore('#f8f0ec')), lato), chiaro * 0.45)
     # creste accese dal lato del sole
     radente = (1 - np.clip(np.sum(n * v, -1), 0, 1)) ** 2.5
-    c = mix(c, tinta(d, colore('#fbf6fd')), np.clip(radente * lato * 1.6, 0, 1) * 0.35)
+    c = mix(c, tinta(d, colore('#fff2ea')), np.clip(radente * lato * 1.6, 0, 1) * 0.35)
     c = c * (1 + pen[..., None] * 0.07)
     # la piana ai piedi: sale chiarissimo
     piana = ss(2.5, 0.5, h)
-    c = mix(c, tinta(d, colore('#eef0fd')), piana)
+    c = mix(c, tinta(d, colore('#f4f0f4')), piana)
     orizz = sa_cielo(th_px, np.full_like(th_px, 0.8))
     nebbia = 1 - np.exp(-((d - 380) / 900).clip(0) * 1.3)
     nebbia = np.clip(nebbia * 0.75 + ss(22, 0, h) * 0.45, 0, 0.92)
@@ -655,8 +661,8 @@ def saline_monti(W=2048):
     # il miraggio al piede: una fascia chiarissima con qualche riga più scura (le colline riflesse, schiacciate)
     fascia = ss(3.4, 1.7, Yw)
     righe = ss(0.55, 0.75, rumore(a.H, W, 60, 3380, 3, cella_y=2)) * ss(1.0, 2.0, Yw) * ss(3.0, 2.2, Yw)
-    c = mix(c, np.broadcast_to(colore('#f4f3fe'), c.shape), fascia)
-    c = mix(c, np.broadcast_to(colore('#d8d3f2'), c.shape), righe * 0.3)
+    c = mix(c, np.broadcast_to(colore('#f6f2f6'), c.shape), fascia)
+    c = mix(c, np.broadcast_to(colore('#ddd3ee'), c.shape), righe * 0.3)
     c = c * grana(a.H, W, 3390, 0.02)[..., None]
     alfa = np.maximum(m['alfa'], ss(1.6, 0.6, Yw))
     return np.clip(c, 0, 1).astype(F), np.clip(alfa, 0, 1).astype(F)

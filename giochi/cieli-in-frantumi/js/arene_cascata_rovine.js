@@ -1296,7 +1296,8 @@ function creaVeli(R, strati, tempo, nome = 'veli', ordine = 1) {
 // Il guscio (davanti, dietro, i quattro lati) è la scatola dove lo shader cerca la superficie lungo il raggio della
 // camera vera: dove entra, se il disegno è pieno è la faccia dipinta; se no avanza a passi finché trova un punto pieno
 // (una parete) o esce. pezzi: { rett, at (pezzo d'atlante), s (distanza, numero o funzione di gx), T (spessore),
-// piega: [a, b, f] (s = sV·(1 + f·liscio(a, b, gx))), nx, ny }.
+// piega: [a, b, f] (s = sV·(1 + f·liscio(a, b, gx))), nx, ny, celle }. celle (facoltativo): righe di nx cifre separate
+// da «|», 1 dove la cella davanti serve; dove è 0 (solo cielo, anche nelle celle vicine) la faccia non si disegna.
 function geometriaGusci(pezzi, sV, spost) {
   const pos = [], idx = [], aPz = [], aRt = [], aPg = [];
   for (const pz of pezzi) {
@@ -1316,9 +1317,10 @@ function geometriaGusci(pezzi, sV, spost) {
       F.push(v(gx, gy, -0.01)); B.push(v(gx, gy, T + 0.02));
     }
     const id = (i, j) => j * (nx + 1) + i;
+    const celle = pz.celle?.split('|');
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), d = id(i + 1, j + 1);
-      idx.push(F[a], F[c], F[b], F[b], F[c], F[d]);
+      if (!celle || celle[j][i] === '1') idx.push(F[a], F[c], F[b], F[b], F[c], F[d]);
       idx.push(B[a], B[b], B[c], B[b], B[d], B[c]);
     }
     for (let j = 0; j < ny; j++) {
@@ -1466,7 +1468,7 @@ function creaGusci(R, { mappa, erba, at, pezzi, sV, alza, base, tempo, sole, zon
         // sottili non vengono prese a caso un pixel sì e uno no)
         float tMax = 0.0, lung = 0.0;
         if (!faccia || c0.a <= 0.2 || buco > 0.0) {
-          tMax = clamp((sf0 + vPiega.w * spessore(g0.xy) + 0.03 - g0.z) / max(dot(dir, uF), 0.1), 0.05, 2.0 + vPiega.w);
+          tMax = clamp((sf0 + ${muri === 3 ? 'vPiega.w * spessore(g0.xy) + 0.03' : 'vPiega.w'} - g0.z) / max(dot(dir, uF), 0.1), 0.05, 2.0 + vPiega.w);
           lung = length(dipinto(vW + dir * tMax).xy - g0.xy);
           c0.a *= 1.0 - buco * smoothstep(3.0, 12.0, lung);
         }
@@ -2607,9 +2609,17 @@ function costruisciRovine(R) {
   const tErba = caricaTexture(R, at.erba, { dati: true });
   gruppo.add(creaGusci(R, {
     mappa: tAtl, erba: tErba, at, sV, alza, base: D.pavimento.yBordo, tempo, sole: SOLE, nome: 'archi',
+    // (le celle: dove la cella, con due celle accanto e una sopra e sotto, non tocca un pixel pieno dell'atlante c'è
+    // solo cielo, e la faccia lì non si disegna: lo shader dei gusci è il più caro della scena)
     pezzi: [
-      { rett: at.sinistra.slice(0, 4), at: at.sinistra, T: 1.2, nx: 24, ny: 12, piega: [262, 520, 0.4] },
-      { rett: at.destra.slice(0, 4), at: at.destra, T: 1.2, nx: 24, ny: 12, piega: [1390, 1168, 0.25] },
+      { rett: at.sinistra.slice(0, 4), at: at.sinistra, T: 1.2, nx: 24, ny: 12, piega: [262, 520, 0.4],
+        celle: '111111111111000000000000|111111111111111000000000|111111111111111000000000|111111111111111000000000|'
+          + '111111111111111000000000|111111111111111110000000|111111111111111111111110|111111111111111111111111|'
+          + '111111111111111111111111|111111111111111111111111|111111111111111111111111|111111111111111111111111' },
+      { rett: at.destra.slice(0, 4), at: at.destra, T: 1.2, nx: 24, ny: 12, piega: [1390, 1168, 0.25],
+        celle: '000000000000111111111111|000000000011111111111111|000000011111111111111111|000001111111111111111111|'
+          + '000001111111111111111111|000001111111111111111111|001111111111111111111111|001111111111111111111111|'
+          + '011111111111111111111111|111111111111111111111111|111111111111111111111111|111111111111111111111111' },
     ],
     zona: ZONA_ROVINE, modoZona: 0, piatta: PIATTA_ROVINE, spessore: SPESSORE_ROVINE, paesaggio: PAESAGGIO_ROVINE, muri: 3,
   }));
