@@ -1753,7 +1753,7 @@ function masso(ins, seme, x, y, z, sx, sy, sz, { ry = 0, rx = 0, rz = 0, colore,
   const m = matrice(x, y, z, rx, ry, rz, sx, sy, sz);
   const f = seme * 1.7;
   ins.aggiungi(g, m,
-    (w, n, l) => per(colore, 0.9 + 0.1 * Math.sin(l.x * 2.3 + f) * Math.sin(l.z * 1.9 + l.y * 1.3 + f) + 0.06 * Math.sin(l.y * 5.1 + f)),
+    (w, n, l) => per(typeof colore === 'function' ? colore(w, n, l) : colore, 0.9 + 0.1 * Math.sin(l.x * 2.3 + f) * Math.sin(l.z * 1.9 + l.y * 1.3 + f) + 0.06 * Math.sin(l.y * 5.1 + f)),
     (w, n, l) => [suolo ? 0.28 * (1 - liscio01(-0.05, 0.16, w.y)) : 0.3 * (1 - liscio01(-0.45, 0.05, l.y)), muschio, bagnato, (grande ? 3 : 0) + (seme % 97) / 97]);
   return { g, m };
 }
@@ -2556,7 +2556,11 @@ function costruisciCascata(R) {
   CORNICE_CASCATA.forEach(([x, y, z, sx, sy, sz, ry], i) => {
     const caldo = x < 0;
     // (scure: incorniciano la luce del centro come le rupi in ombra del dipinto; a sinistra il bordo caldo lo dà il sole)
-    const col = () => per(caldo ? [0.78, 0.7, 0.64] : [0.46, 0.54, 0.66], 0.9 + rnd() * 0.12);
+    // (a sinistra i piani rivolti al sole, che viene da sinistra e un poco da dietro, prendono il caldo del dipinto)
+    const col = () => {
+      const c = per(caldo ? [0.74, 0.68, 0.66] : [0.46, 0.54, 0.66], 0.9 + rnd() * 0.12);
+      return caldo ? (w, n) => misto(c, per([1.32, 1.02, 0.74], c[1]), liscio01(0.15, 0.7, -0.8 * n.x + 0.5 * n.y - 0.3 * n.z)) : c;
+    };
     const { g, m } = masso(pietra, 300 + i, x, y, z, sx, sy, sz, { ry, colore: col(), muschio: 1.0, bagnato: 0.5, dettaglio: 3, grande: true });
     for (let k = 0; k < 2; k++) {
       const a = ry + k * 2.6 + rnd() * 0.8, f = 0.35 + rnd() * 0.2;

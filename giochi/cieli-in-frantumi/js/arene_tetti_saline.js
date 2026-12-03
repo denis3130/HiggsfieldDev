@@ -2712,13 +2712,18 @@ const GLSL_NUVOLE_SA = /* glsl */`
   vec3 tintaNuvSa(float on) { return mix(vec3(1.0), OMBRA_NUV_SA, on); }`;
 // La crosta di sale (la stessa nella piana e sui cumuli alla base dei cristalli): celle di Voronoi a 5-6 lati di
 // grandezza diversa (1-2 m: la griglia si deforma piano) coi bordi rialzati in rilievo, bianchi e grumosi (larghi
-// 16-38 cm, alti 4-13 cm, ogni lato della cella col suo: la normale viene dal profilo del bordo, il fianco al sole
-// bianco caldo e quello in ombra azzurrino); dentro le celle il sale crema-rosato, più scuro verso il centro; un solco
+// 13-38 cm, alti 4-20 cm, che cambiano lungo il bordo: la normale viene dal profilo del bordo, il fianco al sole
+// bianco caldo e quello in ombra azzurro, netto); dentro le celle il sale crema-rosato, più scuro verso il centro; un solco
 // fine sulla cresta, piastre di toni diversi (più rosa, più grigie, più chiare); vicino, i grumi fini. Da lontano resta
 // la media chiara. nA, nB, nC: rumore a p·0.00275, p·0.02, p·0.25; vis: 1 vicino, 0 dove il disegno si spegne; calma:
 // sotto i lottatori il disegno è più tenue. Serve GLSL_COMUNE (h12) e le derivate.
 const GLSL_CROSTA_SA = /* glsl */`
-  vec2 h22(vec2 p) { return vec2(h12(p), h12(p + 17.31)); }
+  // senza seni (costa poco: la crosta lo chiama 18 volte per pixel)
+  vec2 h22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.103, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
   vec3 salePiana(vec3 nA, vec3 nB) {
     // il sale fra i bordi: crema appena rosato; chiazze larghe più rosa, color sabbia, o grigie e fredde
     vec3 A = vec3(0.94, 0.895, 0.86);
@@ -2737,20 +2742,34 @@ const GLSL_CROSTA_SA = /* glsl */`
     if (vis <= 0.0) return;
     vec2 q = p / 1.5 + (nB.rg - 0.5) * 1.7;
     vec2 cel = floor(q), fq = fract(q);
-    float d1 = 8.0, d2 = 8.0;
-    vec2 r1 = vec2(0.0), r2 = vec2(1.0), id = vec2(0.0), id2 = vec2(1.0);
+    // la cella più vicina...
+    float d1 = 8.0;
+    vec2 r1 = vec2(0.0), g1 = vec2(0.0);
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
       vec2 g = vec2(float(i), float(j));
       vec2 rr = g + h22(cel + g) * 0.86 + 0.07 - fq;
       float dd = dot(rr, rr);
-      if (dd < d1) { d2 = d1; r2 = r1; id2 = id; d1 = dd; r1 = rr; id = cel + g; }
-      else if (dd < d2) { d2 = dd; r2 = rr; id2 = cel + g; }
+      if (dd < d1) { d1 = dd; r1 = rr; g1 = g; }
     }
-    vec2 dir = normalize(r2 - r1);
-    float bm = dot(0.5 * (r1 + r2), dir) * 1.5;               // distanza dal bordo della cella (m)
+    // ...poi la distanza vera dal suo bordo: il lato più vicino fra tutti quelli della cella (con la sola seconda
+    // cella più vicina il bordo saltava vicino ai vertici, e si vedevano gradini sulle creste)
+    float bm = 8.0;
+    vec2 dir = vec2(1.0, 0.0);
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec2 g = g1 + vec2(float(i), float(j));
+      vec2 dr = g + h22(cel + g) * 0.86 + 0.07 - fq - r1;
+      if (dot(dr, dr) > 1e-5) {
+        vec2 dn = normalize(dr);
+        float dd = dot(r1 + 0.5 * dr, dn);
+        if (dd < bm) { bm = dd; dir = dn; }
+      }
+    }
+    bm *= 1.5;                                                 // distanza dal bordo della cella (m)
+    vec2 id = cel + g1;
     float aa = abs(dot(dir, dpx)) + abs(dot(dir, dpy)) + 1e-4;
     float grumo = smoothstep(0.25, 0.75, nC.r);
-    float lato = h12(id + id2 + 0.37);                         // ogni lato della cella ha il suo bordo
+    // la cresta cambia larghezza e altezza lungo il bordo, senza salti (rumore continuo, non un numero per lato)
+    float lato = clamp(nB.r * 0.7 + nC.g * 0.6 - 0.15, 0.0, 1.0);
     float w = (0.17 + 0.1 * nB.g + 0.08 * grumo) * mix(0.75, 1.3, lato);
     float hh = (0.07 + 0.07 * grumo) * mix(0.6, 1.4, lato);
     float t = clamp(bm / (w + aa), 0.0, 1.0);

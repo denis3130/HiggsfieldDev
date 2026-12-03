@@ -1065,7 +1065,7 @@ function costruisciMontagne(R) {
           float sr = fr < cr ? fr / cr : (fr - cr) / (1.0 - cr);
           float der = 6.0 * sr * (1.0 - sr) * (fr < cr ? 0.5 / cr : -0.5 / (1.0 - cr));
           float fw = fwidth(fase);
-          float forza = smoothstep(0.3, 0.6, Q.r * 0.6 + M.g * 0.4) * mix(1.0, 0.45, calmo) * sopra * (1.0 - smoothstep(0.25, 0.7, fw)) * pezzo;
+          float forza = smoothstep(0.3, 0.6, Q.r * 0.6 + M.g * 0.4) * mix(1.0, 0.72, calmo) * sopra * (1.0 - smoothstep(0.25, 0.7, fw)) * pezzo;
           float cresta = (1.0 - smoothstep(0.0, 0.04 + fw * 1.5, abs(fr - cr))) * forza;
           float lato = der * forza;
           float luceS = (1.0 - om) * clamp(0.45 + 0.7 * dot(n, normalize(vec3(uSole.x, 0.3, uSole.z))), 0.0, 1.0);
@@ -1075,6 +1075,11 @@ function costruisciMontagne(R) {
           c = mix(c, ${col3('#ffd6c4')}, cresta * 0.6 * (1.0 - om));
           c = mix(c, ${col3('#53518e')}, om * 0.72);
           c *= 0.93 + (G.r - 0.5) * 0.22 + (Q.g - 0.5) * 0.18 * (0.4 + vicino);
+          // a chiazze larghe: la neve portata dal vento (più chiara e calda) e quella dura, lisciata (più fredda e azzurra);
+          // vicino a chi guarda si vede di più
+          float dune = smoothstep(0.32, 0.72, M.g * 0.55 + Q.b * 0.25 + Q.r * 0.2);
+          c = mix(c, c * vec3(0.8, 0.85, 1.1), (1.0 - dune) * (0.3 + 0.45 * vicino) * sopra);
+          c = mix(c, c * vec3(1.07, 1.01, 0.98) + ${col3('#2a1c1c')}, dune * (0.25 + 0.4 * vicino) * sopra * (1.0 - om));
           // chiazze di roccia scoperte dal vento, a gradini (gli strati), più spesso verso il ciglio e ai lati; sul gradino
           // più basso e nelle pieghe resta un velo di neve
           float roccia = 0.0;
@@ -1083,26 +1088,28 @@ function costruisciMontagne(R) {
           // e qualche chiazza messa apposta dove si vede (davanti, dietro ai lottatori, accanto al palo), col bordo mosso
           float qe = -1.0;
           for (int i = 0; i < 6; i++) qe = max(qe, 1.0 - length((p - uChiazze[i].xy) / uChiazze[i].zw));
-          ql = max(ql, 0.665 + (qe + (Q.g - 0.5) * 0.7 + (M.b - 0.5) * 0.3) * 0.26);
+          ql = max(ql, 0.665 + (qe + (Q.g - 0.5) * 0.7 + (M.b - 0.5) * 0.3 + (Q.b - 0.5) * 0.45) * 0.26);
           float chiazza = smoothstep(0.665, 0.685, ql) * sopra;
           if (chiazza > 0.0) {
             // gli strati che affiorano: bande quasi parallele e mosse (la roccia è inclinata), ognuna un gradino con
             // l'alzata verso chi guarda presa dal bagliore (calda) o, dove gira, in ombra; ogni banda la sua tinta
             float lv = (ql - 0.665) * 12.0;
-            float sb = dot(p, vec2(0.3, 0.95)) * 1.5 + (Q.g - 0.5) * 3.2 + (M.b - 0.5) * 2.4 + (G.r - 0.5) * 3.0;
+            float sb = dot(p, vec2(0.3, 0.95)) * 0.85 + (Q.g - 0.5) * 2.4 + (M.b - 0.5) * 2.0 + (G.r - 0.5) * 2.4;
             float fl = fract(sb), flw = fwidth(sb);
-            float alzata = (1.0 - smoothstep(0.0, 0.14 + flw, fl)) * (1.0 - smoothstep(0.3, 0.8, flw));
+            float alzata = (1.0 - smoothstep(0.12, 0.3 + flw, fl)) * (1.0 - smoothstep(0.3, 0.8, flw));
             float tinta = h12(vec2(floor(sb), 7.0));
             // la pietra a strati: lilla e malva chiari (ogni banda una tinta), più scura verso il gradino dopo
-            vec3 alb = mix(${col3('#6a6496')}, ${col3('#a090b2')}, clamp(0.2 + 0.55 * tinta + (G.b - 0.5) * 0.5, 0.0, 1.0));
+            vec3 alb = mix(${col3('#58548e')}, ${col3('#9a8cb6')}, clamp(0.2 + 0.55 * tinta + (G.b - 0.5) * 0.5, 0.0, 1.0));
             float crepa = 1.0 - smoothstep(0.0, 0.012 + fwidth(Q.b) * 1.5, abs(Q.b - 0.5));
             alb *= (1.0 - crepa * 0.4) * (0.96 - 0.14 * smoothstep(0.4, 1.0, fl));
             float caldo = smoothstep(0.35, 0.65, h12(vec2(floor(sb), 3.0)) * 0.6 + Q.r * 0.4);
-            rc = mix(alb, ${col3('#f2b49c')}, alzata * caldo * 0.85);
-            rc = mix(rc, ${col3('#2a2a5a')}, alzata * (1.0 - caldo) * 0.75);
+            rc = mix(alb, ${col3('#f4b098')}, alzata * caldo * 0.9);
+            rc = mix(rc, ${col3('#262656')}, alzata * (1.0 - caldo) * 0.8);
+            // dentro l'orlo della neve la roccia è in ombra (la neve è più alta)
+            rc *= 1.0 - (smoothstep(0.08, 0.2, lv) * (1.0 - smoothstep(0.2, 0.5, lv))) * 0.35;
             rc *= 1.0 - om * 0.35;
             // il velo di neve: sull'orlo della chiazza, nel piede di ogni gradino e a macchie
-            float velo = (1.0 - smoothstep(0.1, 0.55, lv)) * 0.85 + smoothstep(0.6, 0.85, G.b * 0.5 + Q.r * 0.5) * 0.4 + smoothstep(0.7, 0.95, fl) * smoothstep(0.45, 0.6, Q.b) * 0.6;
+            float velo = (1.0 - smoothstep(0.02, 0.16, lv)) * 0.85 + smoothstep(0.6, 0.85, G.b * 0.5 + Q.r * 0.5) * 0.4 + smoothstep(0.7, 0.95, fl) * smoothstep(0.45, 0.6, Q.b) * 0.6;
             rc = mix(rc, mix(c, ${col3('#d8cce8')}, 0.25), clamp(velo, 0.0, 1.0));
             roccia = chiazza;
           }
@@ -1132,21 +1139,24 @@ function costruisciMontagne(R) {
           float ry = degrees(atan(r.x, -r.z)), re = degrees(asin(clamp(r.y, -1.0, 1.0)));
           float lobo = exp(-pow((ry - (${MO.sole[0].toFixed(1)})) / 16.0, 2.0) - pow((re - 3.0) / 11.0, 2.0));
           // lastre di ghiaccio: dove il vento ha spazzato la neve; specchiano il cielo e il bagliore, con un orlo di neve
-          float gh = 0.0, orlo = 0.0;
+          float gh = 0.0, orlo = 0.0, dentro = 0.0;
           for (int i = 0; i < 4; i++) {
             vec2 e = (p - uGhiaccio[i].xy) / uGhiaccio[i].zw;
             float de = length(e) - 1.0 + (M.b - 0.5) * 0.9 + (G.g - 0.5) * 0.3;
             gh = max(gh, smoothstep(0.03, -0.03, de));
+            dentro = max(dentro, smoothstep(-0.02, -0.16, de));
             orlo = max(orlo, smoothstep(0.18, 0.05, de) * smoothstep(-0.06, 0.02, de));
           }
           gh *= sopra * (1.0 - roccia); orlo *= sopra * (1.0 - roccia);
-          c = mix(c, ${col3('#ece4f6')}, orlo * 0.6 * (1.0 - om * 0.5));
+          c = mix(c, ${col3('#f0e8f8')}, orlo * 0.75 * (1.0 - om * 0.5));
           if (gh > 0.0) {
             // il ghiaccio: blu profondo che specchia il cielo, il bagliore del sole in una scia, strisce di luce lucide e
             // crepe bianche
             vec3 env = texture2D(tCielo, vec2(atan(r.x, -r.z) / 6.2831853 + 0.5, (clamp(re, -11.0, 77.0) + 12.0) / 90.0)).rgb;
             float fres = 0.5 + 0.42 * pow(1.0 - max(v.y, 0.0), 2.0);
-            vec3 ice = mix(${col3('#3e4c9a')}, env * vec3(0.92, 1.0, 1.12), fres * uPronto) + ${col3('#ffc08a')} * lobo * 0.8;
+            vec3 ice = mix(${col3('#2c3886')}, env * vec3(0.95, 1.0, 1.15) * 1.1, fres * 0.88 * uPronto) + ${col3('#ffc08a')} * lobo * 1.1;
+            // il bordo del ghiaccio, sotto l'orlo di neve, è più scuro: la lastra si stacca netta dalla neve
+            ice *= 0.72 + 0.28 * dentro;
             float lu = sin(dot(p, vec2(0.92, 0.38)) * 2.6 + (M.r - 0.5) * 5.0);
             ice = mix(ice, ${col3('#f2eeff')}, smoothstep(0.8, 0.98, lu) * 0.3 + smoothstep(0.96, 1.0, lu) * 0.3);
             float fe = abs(fract(p.x * 1.3 + (M.r - 0.5) * 4.0 + p.y * 0.5) - 0.5);
