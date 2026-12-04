@@ -1,8 +1,8 @@
 # Strada 2: un Ren nuovo, modellato col codice (in lavorazione)
 
-**Stato (4/12/2026, sera):** seconda tappa, la testa senza capelli. Niente è nel gioco.
+**Stato (4/12/2026, notte):** seconda tappa, la testa senza capelli, al secondo giro (i quattro punti approvati da Denis con «vai»). Niente è nel gioco.
 
-Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la testa calva).
+Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la testa calva del secondo giro).
 
 In `strumenti/` c'è solo il codice. Dati e disegni restano fuori dal repository (vedi «Cosa non c'è»).
 
@@ -31,6 +31,48 @@ Sulla prima anteprima Denis ha detto che gli occhi erano perfetti e il resto no,
 | Righe grigie che correvano sulle spalle | Il contorno sfumava insieme alla pelle, ma una riga scura al 20% si vede, la pelle no | Il contorno sfuma poco prima della pelle (tra y 1,512 e 1,478) |
 
 FPS della testa calva senza scheda video (SwiftShader): 22–30 nel portatile 1280×860, 25–43 nel telefono 390×844. Sul telefono di Denis si leggono in alto a destra della pagina.
+
+## Secondo giro sulla testa calva: i quattro punti
+
+Sulla testa calva Denis ha scritto «non ci siamo ancora bro». Gli ho mandato quattro punti e ha risposto «vai»:
+
+1. occhi e sopracciglia si deformano quando la testa gira;
+2. di tre quarti il naso è solo una riga;
+3. l'ombra nera della mascella è troppo spessa vicino all'orecchio;
+4. il collo è un tubo dritto.
+
+Per l'1 e il 2 la faccia non è più un solo disegno proiettato da davanti: ci sono anche il suo disegno di tre quarti e quello di profilo, e mentre la testa gira si passa piano dall'uno all'altro. Davanti gli occhi restano quelli approvati.
+
+- **Naso in 3D vero** (`naso.py`: `pelle_d.npz` → `pelle_e.npz`): stretto come nel suo profilo, così di tre quarti la cresta diventa il contorno. Il profilo ricalcato sul suo disegno non è nel repository: `naso.py` lo legge da `anteprima/_tracce.json` (o dal file indicato in `TRACCE`), che resta sulla macchina.
+- **Collo e mascella:** il collo si allarga verso le spalle (`mascella.py`, `a_collo`); le linee dei muscoli del collo vengono dai suoi due disegni (`linee_collo.py`, anche queste lette da `_tracce.json`); l'ombra nera della mascella si assottiglia verso l'orecchio (nella pagina, per pixel).
+- **Le altre due facce:** `viso_tq.png` (tre quarti) e `viso_pf.png` (profilo), ritagliate dai suoi disegni e proiettate ognuna dalla sua direzione (35° e 90°). Gli script che le fanno (`facce_viste.py`, `viste_tex.py` e gli aiuti `_tq_*`, `_pf_*`, `_piccoli.py`) contengono i contorni ricalcati e restano fuori dal repository. `vista_vis.py` scrive nel modello `vis`: per ogni punto, se è la prima superficie vista da quella direzione (così il lato del naso non prende un pezzo dell'occhio lontano).
+- **Il passaggio** (`morfo.py` → `viso_morf.json`): coppie di punti corrispondenti tra i disegni, prese su foto dei soli disegni a 17° (davanti ↔ tre quarti) e a 60° (tre quarti ↔ profilo). Le principali sono a mano (sopracciglio con sopracciglio, palpebra con palpebra), poi si aggiungono i bordi (`_bordi.py`) e il flusso ottico (`_flusso.py`). `morfo.py` ne ricava i campi di spostamento nello spazio della tessitura: per ogni disegno lo spostamento intero e quello a metà strada, così le forme intermedie sono quelle dei disegni. Nella pagina ogni disegno scivola verso la forma del successivo (davanti → tre quarti tra 4° e 32°, tre quarti → profilo tra 48° e 82°) e i due si danno il cambio a metà. Dal lato destro della testa si usano gli stessi disegni specchiati.
+- **Peso:** ogni disegno si legge solo dove si vede a quell'angolo; il resto della testa salta tutto.
+- **Prove:**
+  - `_morf_prova.py`: prova in 2D su una coppia di foto, a vari punti del passaggio, accanto alla dissolvenza semplice;
+  - `_morf_meta.py`, `_morfo_diag.py`, `_morfo_vedi.py`: controllano la metà strada, i salti e le frecce;
+  - `_foglio.py`: fogli di provini;
+  - `_giro_pagina.js`: gira la testa nella pagina vera, trascinando;
+  - `_fps.js`: confronta gli FPS di due pagine;
+  - `_carica.js`: stampa gli errori della pagina.
+
+Come si rifà (in `strumenti/nuova/`, con i dati locali):
+
+1. `python3 naso.py`, poi `python3 calva.py pelle_e.npz ../anteprima/_calva_d.json`
+2. `python3 linee_collo.py ../anteprima/_calva_d.json`
+3. `python3 per_pagina.py ../anteprima/_calva_d.json ../anteprima/testa_calva.json`
+4. `python3 vista_vis.py ../anteprima/_calva_d.json ../anteprima/testa_calva.json`
+5. `python3 morfo.py ../anteprima/_calva_d.json _morf17_cd.json _morf60_cd.json ../anteprima/viso_morf.json`
+
+| Difetto (secondo giro) | Causa | Rimedio |
+|---|---|---|
+| La pagina restava su «Carico il modello…» | Lo stesso nome (`VISTE`) usato due volte nel codice | Rinominato (`VTEX`) |
+| Pagina più pesante: FPS da 26 a 14 senza scheda video | Ogni pixel della pelle leggeva tutti e tre i disegni | Ogni disegno si legge solo dove si vede: FPS come prima |
+| Striscia marrone sulla punta dell'occhio tra 65° e 85° | Il disegno di profilo sfumava sulla pelle che guarda avanti: il suo nero, mezzo trasparente, diventava marrone e si allungava | Il profilo si ferma netto dove la pelle gira in avanti (normale tra 0,10 e 0,14 di lato) |
+| Coda del sopracciglio vicino sdoppiata a 17–19° | Le coppie mandavano la coda lunga del sopracciglio di fronte sull'ala della palpebra di tre quarti | Sopracciglio con sopracciglio, ombra con l'incavo, palpebra con l'ala |
+| Naso sparito tra 20° e 24° girando verso destra | Il naso di fronte se ne andava prima che si vedesse il contorno; tenerlo tutto lasciava un triangolo marrone rivolto verso di te | Resta solo la sua linea scura, fino a 27° |
+
+FPS del secondo giro senza scheda video (SwiftShader): 21–29 nel portatile 1280×860, 30–40 nel telefono 390×844, come prima di questo giro.
 
 ## Com'è fatta la testa
 
@@ -62,7 +104,8 @@ Non sono nel repository e restano solo sulla macchina:
 - i dati del suo modello: `attuale.json` e `pelle.npz`;
 - la faccia `faccia_tex.png`;
 - tutto quello che ne esce: le tessiture dei capelli, i ritagli `disegno_*.jpg` (anche quelli di tre quarti), `testa.json`, `modello*.json`;
-- della seconda tappa: `pelle_b.npz`, `pelle_c.npz`, `pelle_d.npz`, `_calva*.json`, `testa_calva.json`, `orecchio.png` e tutte le foto di confronto.
+- della seconda tappa: `pelle_b.npz`, `pelle_c.npz`, `pelle_d.npz`, `_calva*.json`, `testa_calva.json`, `orecchio.png` e tutte le foto di confronto;
+- del secondo giro: `pelle_e.npz`, `viso_tq.png`, `viso_pf.png`, `viso_morf.json`, `_tracce.json` (le linee ricalcate del naso e del collo), le coppie `_morf17*.json`, `_morf60*.json` e `_bordi60.json`, i ritagli dei disegni e gli script con i contorni ricalcati (`facce_viste.py`, `viste_tex.py`, `_tq_*`, `_pf_*`, `_piccoli.py`).
 
 ## Difetti trovati e tolti prima di mandargli la pagina
 

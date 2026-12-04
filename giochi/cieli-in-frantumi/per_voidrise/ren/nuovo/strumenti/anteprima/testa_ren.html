@@ -47,7 +47,7 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
 
 <div class="band"><div class="wrap">
   <h1>Testa di Ren</h1>
-  <p class="lead">Primo passo, come mi hai chiesto: la testa senza capelli, con gli occhi e la faccia di prima. Non è ancora nel gioco. Trascina per girarla, rotellina o due dita per ingrandire, doppio tocco per tornare intera.</p>
+  <p class="lead">Testa senza capelli, secondo giro. Girandola, la faccia passa piano dal tuo disegno di fronte a quello di tre quarti e poi al profilo; davanti gli occhi sono quelli di prima. Non è ancora nel gioco. Trascina per girarla, rotellina o due dita per ingrandire, doppio tocco per tornare intera.</p>
 
   <div class="stage">
     <div>
@@ -72,9 +72,9 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
   </div>
 
   <div class="note">
-    <div><h2>Cosa vedi</h2><p>La testa del primo modello: occhi e faccia sono quelli di prima, la forma l'ho rifatta sui tuoi disegni (profilo, mento a V, collo). L'ombra sotto il mento fa come nei tuoi fogli: davanti scende sulla gola, di fianco resta sotto la mascella. Le orecchie hanno il disegno interno del tuo profilo, col contorno sul bordo vero.</p></div>
+    <div><h2>Cosa è cambiato</h2><p>Mentre la testa gira, occhi, sopracciglia e bocca scivolano dalla forma di un tuo disegno a quella del successivo, e i disegni si danno il cambio a metà strada: niente più occhi che si deformano o si sdoppiano. Il naso è in 3D vero, l'ombra nera della mascella è più sottile vicino all'orecchio e il collo ha i muscoli e si allarga verso le spalle.</p></div>
     <div><h2>Cosa manca ancora</h2><p>Il corpo, poi capelli e vestiti, in quest'ordine. Dietro la testa e sotto le orecchie i tuoi disegni hanno i capelli, quindi lì la forma senza capelli l'ho decisa io, guardando le altre viste.</p></div>
-    <div><h2>Numeri</h2><p>Testa e collo: 12.608 triangoli, una superficie sola, niente pezzi sovrapposti. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
+    <div><h2>Numeri</h2><p>Testa e collo: 14.374 triangoli, una superficie sola, niente pezzi sovrapposti. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
   </div>
 </div></div>
 
@@ -104,6 +104,67 @@ const testa = new THREE.Group(); testa.position.set(-C[0], -C[1], -C[2]); root.a
 const FONDO = new THREE.Color(0xd1cfd3);
 const SFUMA = 'gl_FragColor.rgb = mix(fondo, gl_FragColor.rgb, smoothstep(1.465, 1.505, vYm));';
 let ORECCHIO_TEX = null, COLLO = [0.03, 0];
+// while the head turns the drawn face goes from his front drawing to his 3/4 drawing and then to his profile. Each
+// drawing is laid along its own direction (3/4: X = x cos 35 - z sin 35, u = (X + 0.135) / 0.14; side: u = (0.165 - z) / 0.14;
+// v = (y - 1.535) / 0.14), only on skin facing that way and seen first from there (vis: +35, -35, +90, -90); from his
+// right the same drawings mirrored. The morph (morfo.py): each drawing slides toward the shape of the next one (front ->
+// 3/4 between 4 and 32 degrees, 3/4 -> side between 48 and 82) and they cross-fade in the middle of the slide, so his
+// eyes, brows and mouth lie on top of each other while one drawing becomes the next. Each map holds the full shift and
+// the shift halfway (from the shape halfway between the two drawings); the shift at slide t is bent through the three
+// (nothing at 0, the halfway shift at 0.5, the full one at 1), so the shapes in between are the drawings' own
+let VTEX = null, MORF = null;
+const MORF_FUNZ = r => `uniform sampler2D oTq; uniform sampler2D oPf;
+uniform sampler2D oMf; uniform sampler2D oMt; uniform sampler2D oMtp; uniform sampler2D oMp;
+vec2 morfo(vec4 m, float t) {
+  vec2 d1 = (m.rg - 0.5) * ${(2 * r).toFixed(4)}; vec2 dh = (m.ba - 0.5) * ${(2 * r).toFixed(4)};
+  return (4.0 * dh - d1) * t + (2.0 * d1 - 4.0 * dh) * (t * t);
+}
+`;
+// (on a phone every pixel of skin counts: each drawing is looked up only where it shows at this angle, the rest of the
+// head skips all of it. Where a lookup is skipped its weight is zero, so nothing changes on screen)
+const ANGOLI_GLSL = `
+        float fiV = degrees(atan(vCam.x, vCam.z)); float afV = abs(fiV); float sgV = fiV < 0.0 ? -1.0 : 1.0;
+        float tA = smoothstep(4.0, 32.0, afV), cA = smoothstep(0.35, 0.65, tA);
+        float tB = smoothstep(48.0, 82.0, afV), cB = smoothstep(0.35, 0.65, tB);
+        // (his front nose stays until the nose's own outline shows against the far cheek: his 3/4 drawing has no nose
+        // line, the outline draws it, and in between the face would have none; only to his left, where the shadow he
+        // drew on the nose is on the far side)
+        float nasoF = (1.0 - smoothstep(0.010, 0.016, abs(vP0.x + 0.002))) * smoothstep(1.566, 1.574, vP0.y) * (1.0 - smoothstep(1.606, 1.612, vP0.y));
+        float dN = smoothstep(22.0, 27.0, afV);
+        float cAn = mix(cA, dN, nasoF * step(0.0, fiV));
+        // (to his right that brown shadow would face you: there only the dark line of his nose waits, see cAe)
+        float lineaN = nasoF * (1.0 - step(0.0, fiV)) * (1.0 - dN);
+        float mF = smoothstep(0.045, 0.055, vP0.z) * step(0.5, vParte) * smoothstep(0.18, 0.30, vNz0);
+        float wF = mF * max(1.0 - cAn, lineaN);                        // how much of his front drawing shows here
+        // (the front map was made for the head turned to its left; to its right the same map mirrored)
+        if (wF > 0.0 && tA > 0.0) {
+          vec2 gF = morfo(texture2D(oMf, vec2(sgV > 0.0 ? uvF.x : 1.0 - uvF.x, uvF.y)), tA);
+          gF.x *= sgV;
+          uvF = clamp(uvF + gF, 0.002, 0.998);
+        }`;
+const VISTE_GLSL = `
+        vec3 pmV = vec3(vPos.x * sgV, vPos.y, vPos.z);
+        vec3 nV = normalize(vTn); nV.x *= sgV;
+        float v34 = sgV > 0.0 ? vVis.x : vVis.y; float vPf = sgV > 0.0 ? vVis.z : vVis.w;
+        float f34 = smoothstep(0.15, 0.35, dot(nV, vec3(0.573576, 0.0, 0.819152)));
+        // (the side drawing stops sharply where the skin turns to face forward: faded there its black marks turned into
+        // brown streaks stretched across the front of the eye, between 65 and 85 degrees)
+        float fPf = smoothstep(0.10, 0.14, nV.x);
+        // each drawing as a whole layer (its marks over plain skin), the three layers cross-faded
+        vec3 l34 = pelleC; vec3 lPf = pelleC;
+        if (v34 * f34 * cAe * (1.0 - cB) > 0.0) {
+          vec2 u34 = vec2((pmV.x * 0.819152 - pmV.z * 0.573576 + 0.135) / 0.14, (pmV.y - 1.535) / 0.14);
+          vec2 d34 = morfo(texture2D(oMt, u34), 1.0 - tA);
+          if (tB > 0.0) d34 += morfo(texture2D(oMtp, u34), tB);
+          vec4 s34 = texture2D(oTq, u34 + d34);
+          l34 = mix(pelleC, s34.rgb, s34.a * v34 * f34);
+        }
+        if (vPf * fPf * cB > 0.0) {
+          vec2 uPf = vec2((0.165 - pmV.z) / 0.14, (pmV.y - 1.535) / 0.14);
+          vec4 sPf = texture2D(oPf, uPf + morfo(texture2D(oMp, uPf), 1.0 - tB));
+          lPf = mix(pelleC, sPf.rgb, sPf.a * vPf * fPf);
+        }
+        colP = colP * (1.0 - cAe) + l34 * (cAe * (1.0 - cB)) + lPf * cB;`;
 // the V jaw's shadow: the jaw's edge (yV: height of the V, zE: depth of the edge, both by |x|) and a light fixed to the
 // camera, in front and a little above (KS: its rise per unit toward the camera). A point under the jaw is in shadow if
 // the ray from it toward the light climbs above the jaw's underside before it comes out from under the jaw: in front
@@ -131,6 +192,13 @@ float zE(float a) {
   else if (a < 0.053000) return herm(a, 0.050400, 0.053000, 0.050000, 0.048000, -0.645215, -0.683044);
   else if (a < 0.058000) return herm(a, 0.053000, 0.058000, 0.048000, 0.045000, -0.683044, -0.488664);
   return 0.045000;
+}
+// the height of the V's edge at depth z, as seen from the side (zE falls as |x| grows: a bisection finds the edge's |x|)
+float yBordo(float z) {
+  if (z >= 0.122) return yV(0.0);
+  float lo = 0.0; float hi = 0.058;
+  for (int i = 0; i < 12; i++) { float m = 0.5 * (lo + hi); if (zE(m) > z) lo = m; else hi = m; }
+  return yV(0.5 * (lo + hi));
 }
 float maschOrecchio(vec3 p) {
   vec2 d = vec2(p.z - 0.0238, p.y - 1.5967);
@@ -163,6 +231,25 @@ float ombraMento(vec3 p, vec3 L) {
   return best;
 }
 `;
+// the neck's muscle lines (linee_collo.py, in the model as linee.collo): a dark stroke along a polyline on the skin, both
+// sides (|x|), thin at its two ends as his strokes are. Antialiased over the pixel's size on the skin (fwidth of the
+// position, worked out outside any branch); without derivatives (WebGL 1) a fixed width
+let SCM = null;
+const LINEA_COLLO = n => `
+uniform vec3 oScm[${n}];
+float lineaCollo(vec3 p, float px) {
+  vec3 q = vec3(abs(p.x), p.y, p.z);
+  float best = 1.0; float tb = 0.0;
+  for (int i = 0; i < ${n - 1}; i++) {
+    vec3 a = oScm[i]; vec3 ab = oScm[i + 1] - a;
+    float h = clamp(dot(q - a, ab) / dot(ab, ab), 0.0, 1.0);
+    float d = length(q - a - ab * h);
+    if (d < best) { best = d; tb = (float(i) + h) / ${(n - 1).toFixed(1)}; }
+  }
+  float w = 0.0006 * smoothstep(0.0, 0.22, tb) * (1.0 - smoothstep(0.70, 1.0, tb));
+  return (1.0 - smoothstep(w - px, w + px, best)) * step(0.0005, tb) * step(tb, 0.9995);
+}
+`;
 // the skin: toon light, the drawn face laid from the original positions (p0), the jaw's shadow worked out per pixel,
 // the inside of the ear from his profile drawing (ouv: where each point of the ear takes the drawing from)
 function pelle(m) {
@@ -171,39 +258,71 @@ function pelle(m) {
     s.uniforms.oOrecchio = {value: ORECCHIO_TEX};
     s.uniforms.oCollo = {value: new THREE.Vector2(...COLLO)};
     s.uniforms.oPar = {value: new THREE.Vector4(88, 1.0, 1.0, 0)};
-    s.vertexShader = 'attribute vec3 p0; attribute float parte; attribute float nz0; attribute vec3 tn; attribute float zona; attribute float sv; attribute vec2 ouv;\n' +
-      'varying float vYm; varying vec3 vP0; varying float vParte; varying float vNz0; varying vec3 vTn; varying float vZona; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvYm = position.y; vP0 = p0; vParte = parte; vNz0 = nz0; vTn = tn; vZona = zona; vPos = position; vSv = sv; vOuv = ouv;\n' +
+    if (SCM) s.uniforms.oScm = {value: SCM.map(p => new THREE.Vector3(...p))};
+    s.uniforms.oTq = {value: VTEX.tq}; s.uniforms.oPf = {value: VTEX.pf};
+    for (const k of ['f', 't', 'tp', 'p']) s.uniforms['oM' + k] = {value: MORF[k]};
+    s.vertexShader = 'attribute vec3 p0; attribute float parte; attribute float nz0; attribute vec3 tn; attribute float zona; attribute float sv; attribute vec2 ouv; attribute vec4 vis;\n' +
+      'varying float vYm; varying vec3 vP0; varying float vParte; varying float vNz0; varying vec3 vTn; varying float vZona; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv; varying vec4 vVis; varying vec3 vCam;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvYm = position.y; vP0 = p0; vParte = parte; vNz0 = nz0; vTn = tn; vZona = zona; vPos = position; vSv = sv; vOuv = ouv; vVis = vis;\n' +
+        'vCam = inverseTransformDirection(vec3(0.0, 0.0, 1.0), modelViewMatrix);\n' +
         'vLo = inverseTransformDirection(normalize(vec3(0.0, ' + KS.toFixed(4) + ', 1.0)), modelViewMatrix);');
-    s.fragmentShader = 'uniform vec3 fondo; uniform sampler2D oOrecchio; uniform vec2 oCollo; uniform vec4 oPar;\n' +
-      'varying float vYm; varying vec3 vP0; varying float vParte; varying float vNz0; varying vec3 vTn; varying float vZona; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv;\n' +
-      OMBRA_MENTO + s.fragmentShader.replace('#include <lights_fragment_begin>', `
+    s.fragmentShader = 'uniform vec3 fondo; uniform sampler2D oOrecchio; uniform vec2 oCollo; uniform vec4 oPar;\n' + MORF_FUNZ(MORF.r) +
+      'varying float vYm; varying vec3 vP0; varying float vParte; varying float vNz0; varying vec3 vTn; varying float vZona; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv; varying vec4 vVis; varying vec3 vCam;\n' +
+      OMBRA_MENTO + (SCM ? LINEA_COLLO(SCM.length) : '') + s.fragmentShader.replace('#include <lights_fragment_begin>', `
         float orecchio = maschOrecchio(vPos);
         float luceViso = step(min(vSv, (1.575 - vPos.y) * 1000.0), 0.0) * step(0.5, vParte) * smoothstep(0.018, 0.030, vPos.z)
-                       * (1.0 - smoothstep(1.595, 1.605, vPos.y)) * (1.0 - orecchio);
+                       * max(1.0 - smoothstep(1.595, 1.605, vPos.y), (1.0 - smoothstep(0.012, 0.018, abs(vPos.x))) * (1.0 - smoothstep(1.622, 1.632, vPos.y)))
+                       * (1.0 - orecchio);
         normal = normalize(mix(normal, normalize(vec3(-0.2, 0.55, 1.0)), luceViso * 0.7));
         #include <lights_fragment_begin>`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         float thN = degrees(atan(abs(vPos.x), vPos.z - oCollo.x));
         float zonaP = min(vZona, min((1.580 - vPos.y) * 1000.0, (vPos.y - 1.44) * 1000.0));
         float ax = abs(vPos.x) * 1000.0;
-        float rastr = max(0.0, thN - oPar.x) * oPar.y;
-        float sotto = min(min(vSv + 1.0, 3.0 - vSv), (zE(abs(vPos.x)) - vPos.z) * 1000.0 - 1.0) - max(0.0, ax - 48.0)
-                    - max(0.0, -normalize(vLo).z) * 20.0;
-        float mOm = (vSv > -0.25 && vPos.y < 1.585 && zonaP > 0.0) ? ombraMento(vPos, normalize(vLo)) : -1000.0;
-        float nero = min(max(mOm, sotto) - rastr, zonaP);
-        float marr = min(mOm + 9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0)) - rastr * oPar.z, zonaP);
+        float nero = -1.0; float marr = -1.0;
+        if (zonaP > 0.0) {   // the jaw and the neck only: the rest of the skin skips all of this
+          float rastr = max(0.0, thN - oPar.x) * oPar.y;
+          float sotto = min(min(vSv + 1.0, 3.0 - vSv), (zE(abs(vPos.x)) - vPos.z) * 1000.0 - 1.0) - max(0.0, ax - 48.0)
+                      - max(0.0, -normalize(vLo).z) * 20.0;
+          float mOm = (vSv > -0.25 && vPos.y < 1.585) ? ombraMento(vPos, normalize(vLo)) : -1000.0;
+          // seen from the side (his profile) the jaw's black is as deep as in his drawing, 13.7 mm at the chin's corner
+          // and down to nothing toward the ear, with the brown under it 9.5 to 28 mm deep; from the front nothing changes
+          // (wLato: how much the camera, and its light, looks from the side). At the jaw's corners the black thrown in
+          // front is thinner
+          vec3 Ln = normalize(vLo);
+          float wLato = smoothstep(0.35, 0.85, abs(Ln.x));
+          float zm = vPos.z * 1000.0;
+          float latoN = 1000.0; float latoM = -1000.0;
+          if (wLato > 0.0) {
+            float dB = (yBordo(vPos.z) - vPos.y) * 1000.0;                     // mm under the jaw's edge, seen from the side
+            latoN = 1.0 + 12.7 * smoothstep(58.0, 93.0, zm) - dB + (1.0 - wLato) * 40.0;
+            latoM = (vSv > -0.25 && dB > -0.5) ? 9.5 + 18.5 * clamp((zm - 57.5) / 32.5, 0.0, 1.0) - dB - (1.0 - wLato) * 40.0 : -1000.0;
+          }
+          float tAng = 4.0 * smoothstep(42.0, 48.0, ax) * (1.0 - wLato);
+          nero = min(max(mOm - tAng, min(sotto, latoN)) - rastr, zonaP);
+          // (the thrown shadow's brown fringe: from the side, toward the ear, the band of his profile takes its place)
+          float frangia = (9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0))) * (1.0 - wLato * (1.0 - smoothstep(55.0, 75.0, zm)));
+          marr = min(max(max(mOm + frangia, latoM), sotto) - rastr * oPar.z, zonaP);
+        }
         reflectedLight.directDiffuse *= 1.0 - step(0.0, max(marr, nero));`).replace('#include <map_fragment>', `
         vec2 uvF = clamp(vec2((vP0.x + 0.066) / 0.132, (vP0.y - 1.535) / 0.12), 0.002, 0.998);
-        vec3 tc = mapTexelToLinear(texture2D(map, uvF)).rgb;
+        ${ANGOLI_GLSL}
         vec3 pelleC = mapTexelToLinear(texture2D(map, vec2(0.002, 0.002))).rgb;
-        float mF = smoothstep(0.045, 0.055, vP0.z) * step(0.5, vParte) * smoothstep(0.18, 0.30, vNz0);
-        vec3 colP = mix(pelleC, tc, mF);
+        vec3 colP = pelleC; float scuroN = 0.0;
+        if (wF > 0.0) {
+          vec3 tc = mapTexelToLinear(texture2D(map, uvF)).rgb;
+          colP = mix(pelleC, tc, mF);
+          scuroN = lineaN * (1.0 - smoothstep(0.15, 0.30, dot(tc, vec3(0.299, 0.587, 0.114))));   // his dark strokes, not the brown
+        }
+        float cAe = mix(cAn, min(cAn, dN), scuroN);
+        ${VISTE_GLSL}
         float wO = maschOrecchio(vPos) * smoothstep(0.45, 0.75, normalize(vTn).x * sign(vPos.x))
                  * smoothstep(-0.55, -0.25, normalize(vTn).z);   // not on the curl of the rim facing back (smudges from behind)
         vec3 colO = mapTexelToLinear(texture2D(oOrecchio, vec2((0.056 - vOuv.x) / 0.056, (vOuv.y - 1.560) / 0.076))).rgb;
         colP = mix(colP, colO, wO);
         diffuseColor.rgb *= colP;`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
-        'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), step(0.0, nero));\n' + SFUMA);
+        'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), step(0.0, nero));\n' +
+        (SCM ? 'float pxL = ' + (renderer.capabilities.isWebGL2 ? 'length(fwidth(vPos)) * 0.7' : '0.0004') + ';\n' +
+          'if (vPos.y < 1.556 && vPos.y > 1.462 && vPos.z > 0.038) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.16, 0.09, 0.06), lineaCollo(vPos, pxL));\n' : '') + SFUMA);
   };
   return m;
 }
@@ -237,6 +356,7 @@ function geom(p) {
   g.setAttribute('normal', new THREE.BufferAttribute(buf(p.n, Int16Array), 3, true));
   A('uv', 2); A('p0', 3); A('tn', 3); A('ouv', 2);
   for (const k of ['parte', 'nz0', 'zona', 'sv']) A(k, 1);
+  g.setAttribute('vis', new THREE.BufferAttribute(buf(p.vis, Uint8Array), 4, true));
   g.setIndex(new THREE.BufferAttribute(buf(p.i, p.i32 ? Uint32Array : Uint16Array), 1)); return g;
 }
 // black outline: the mesh grown along its normals, drawn from behind; pushed back from the camera by 'spingi' so it
@@ -246,7 +366,12 @@ function geom(p) {
 // lines run out along the shoulders
 const RADICE = 'vec3 aP = abs(position); float rad = smoothstep(0.048, 0.053, aP.x) * (1.0 - smoothstep(0.066, 0.071, aP.x))' +
   ' * smoothstep(1.555, 1.565, position.y) * (1.0 - smoothstep(1.625, 1.635, position.y))' +
-  ' * smoothstep(-0.025, -0.015, position.z) * (1.0 - smoothstep(0.040, 0.050, position.z));\n';
+  ' * smoothstep(-0.025, -0.015, position.z) * (1.0 - smoothstep(0.040, 0.050, position.z));\n' +
+  // around the nose and the inner corners of the eyes the small creases of the skin (the nose's foot, the corners of the
+  // eye sockets, under the tip) left thin black strokes: the outline goes further back there too (along the ray from
+  // the eye, so it stays on the nose's own edge). The outlines that matter there stand far in front of what is behind
+  ' float nas = (1.0 - smoothstep(0.026, 0.032, aP.x)) * smoothstep(1.556, 1.562, position.y) * (1.0 - smoothstep(1.662, 1.668, position.y))' +
+  ' * smoothstep(0.092, 0.102, position.z);\n';
 function contorno(g, s, spingi) {
   const m = new THREE.MeshBasicMaterial({color: 0x141214, side: THREE.BackSide});
   m.onBeforeCompile = sh => {
@@ -254,7 +379,8 @@ function contorno(g, s, spingi) {
     sh.vertexShader = 'varying float vYm;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * ' + s.toFixed(5) + '; vYm = position.y;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n' + RADICE +
-        'mvPosition.z -= ' + spingi.toFixed(4) + ' + 0.006 * rad; gl_Position = projectionMatrix * mvPosition;');
+        'mvPosition.z -= ' + spingi.toFixed(4) + ' + 0.006 * rad; mvPosition.xyz *= 1.0 + 0.006 * nas / length(mvPosition.xyz);\n' +
+        'gl_Position = projectionMatrix * mvPosition;');
     sh.fragmentShader = 'uniform vec3 fondo; varying float vYm;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
       SFUMA.replace('1.465, 1.505', '1.478, 1.512'));
   };
@@ -269,9 +395,15 @@ async function scarica(url) {
   for (;;) { const {done, value} = await rd.read(); if (done) break; parti.push(value); n += value.length; stato.textContent = 'Carico il modello… ' + Math.round(n / 1024) + ' KB'; }
   return JSON.parse(new TextDecoder().decode(await new Blob(parti).arrayBuffer()));
 }
-Promise.all([scarica('testa_calva.json'), tex('faccia.png'), tex('orecchio.png')]).then(([M, tf, to]) => {
+const mappa = (b64, n) => { const t = new THREE.DataTexture(buf(b64, Uint8Array), n, n, THREE.RGBAFormat);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
+Promise.all([scarica('testa_calva.json'), tex('faccia.png'), tex('orecchio.png'), tex('viso_tq.png'), tex('viso_pf.png'),
+             fetch('viso_morf.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })]).then(([M, tf, to, tq, pf, mj]) => {
   to.wrapS = to.wrapT = THREE.ClampToEdgeWrapping; ORECCHIO_TEX = to;
+  VTEX = {tq, pf}; MORF = {f: mappa(mj.f, mj.n), t: mappa(mj.t, mj.n), tp: mappa(mj.tp, mj.n), p: mappa(mj.p, mj.n), r: mj.r};
   if (M.ombra && M.ombra.collo) COLLO = M.ombra.collo;
+  SCM = (M.linee && M.linee.collo) || null;
   const gp = geom(M.pelle);
   testa.add(new THREE.Mesh(gp, pelle(new THREE.MeshToonMaterial({color: 0xffffff, map: tf, gradientMap: grad}))));
   testa.add(contorno(gp, 0.0016, 0.003));

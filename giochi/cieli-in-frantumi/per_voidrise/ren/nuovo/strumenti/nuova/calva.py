@@ -119,6 +119,8 @@ def calva(file_b='pelle_b.npz', out=None, ycut=1.43, verbose=True, v=False):
     jaw's shading from its edge (luce.ombra_v)"""
     s0 = np.load(os.path.join(HERE, '..', 'pelle.npz')); P0, T, parte = s0['P'], s0['T'], s0['parte']
     s1 = np.load(os.path.join(HERE, file_b)); P1 = s1['P']
+    if 'P0' in s1.files:                       # a remeshed skin (naso.py) brings its own triangles and originals
+        P0, T, parte = s1['P0'], s1['T'], s1['parte']
     # one winding and no folds (specks at the base of the neck and under the jaw); a vertex that slid along the skin
     # takes its original position along (P0 + the same slide): the face drawing and its normals stay where they were
     Q1, T, _ = spiega.pulisci(P1, T, P0, parte, verbose=verbose)
@@ -157,4 +159,4 @@ def calva(file_b='pelle_b.npz', out=None, ycut=1.43, verbose=True, v=False):
 if __name__ == '__main__':
     a = sys.argv[1:]
     f = a[0] if a else 'pelle_b.npz'; out = a[1] if len(a) > 1 else os.path.join(HERE, '..', 'anteprima', '_calva.json')
-    M = calva(f, out, v=('pelle_d' in f)); print(out, M['pelle']['n_v'], 'verts', M['pelle']['n_i'] // 3, 'tris')
+    M = calva(f, out, v=('pelle_d' in f or 'pelle_e' in f)); print(out, M['pelle']['n_v'], 'verts', M['pelle']['n_i'] // 3, 'tris')

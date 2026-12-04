@@ -8,10 +8,13 @@ const { chromium } = require('playwright');
   const p = await b.newPage({ viewport: { width: DIM[0], height: DIM[1] + 40 }, deviceScaleFactor: 1 });
   const err = []; p.on('console', m => { if (m.type() === 'error') err.push(m.text()); }); p.on('pageerror', e => err.push(String(e)));
   await p.route('https://cdnjs.cloudflare.com/**', r => r.fulfill({ path: process.env.THREE, contentType: 'text/javascript' }));
-  await p.goto('http://127.0.0.1:8767/anteprima/_calva.html?m=' + encodeURIComponent(model) + (process.env.PIATTO ? '&piatto=1' : '') + (process.env.NOCONT ? '&nocont=1' : '') + (process.env.CENTRO ? '&c=' + process.env.CENTRO : '') + (process.env.ORTO ? '&orto=' + process.env.ORTO + '&dim=' + process.env.DIM : '') + (process.env.EXTRA || ''));
+  await p.goto('http://127.0.0.1:8767/anteprima/_calva.html?m=' + encodeURIComponent(model) + (process.env.PIATTO ? '&piatto=1' : '') + (process.env.NOCONT ? '&nocont=1' : '') + (process.env.CENTRO ? '&c=' + process.env.CENTRO : '') + (process.env.ORTO ? '&orto=' + process.env.ORTO : '') + '&dim=' + DIM.join(',') + (process.env.EXTRA || ''));
   await p.waitForFunction(() => document.getElementById('stato').textContent === '', null, { timeout: 120000 });
+  // (SEGUI=k: the camera slides sideways by -k sin(yaw), to keep the face in the frame while the head turns)
+  const segui = +(process.env.SEGUI || 0);
   for (const [yaw, pitch, zoom, cy] of viste) {
-    await p.evaluate(([a, b, c, d]) => window.vista(a, b, c, isNaN(d) ? undefined : d), [yaw, pitch, zoom || 1, cy]);
+    const cx = -segui * Math.sin(yaw * Math.PI / 180);
+    await p.evaluate(([a, b, c, d, e]) => window.vista(a, b, c, isNaN(d) ? undefined : d, e), [yaw, pitch, zoom || 1, cy, cx]);
     await p.waitForTimeout(150);
     await p.screenshot({ path: `${out}_${yaw}_${pitch}_${zoom || 1}.png`, clip: { x: 0, y: 0, width: DIM[0], height: DIM[1] } });
   }

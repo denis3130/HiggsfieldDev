@@ -35,7 +35,9 @@ GOLA_K = 1.1                                           # the front: z <= z_gola(
 R_GOLA = 0.006                                         # rounding of the throat's ridge
 TAPPO = 1.585                                          # the neck ends inside the head
 def z_gola(y): return np.minimum(0.0925, 0.0900 + 0.2 * (y - 1.51))
-def a_collo(y): return COLLO_A + 0.004 * ss(1.50, 1.46, y)
+# the neck widens from under the jaw's corners toward the shoulders, as in his front drawing (a muscular neck that
+# runs into the trapezius: about 47.5 mm out under the jaw, 53 at y 1.522, 59 at the base); before it was a tube
+def a_collo(y): return COLLO_A + 0.012 * ss(1.552, 1.490, y) + 0.004 * ss(1.50, 1.46, y)
 
 def smin(a, b, k):
     h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)

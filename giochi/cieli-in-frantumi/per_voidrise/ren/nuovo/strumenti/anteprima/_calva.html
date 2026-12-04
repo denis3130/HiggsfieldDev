@@ -9,7 +9,7 @@
 const q = new URLSearchParams(location.search);
 const cv = document.getElementById('c'), stato = document.getElementById('stato');
 const renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer: true});
-renderer.setPixelRatio(1); renderer.setClearColor(0xd1cfd3, 1);
+renderer.setPixelRatio(1); renderer.setClearColor(q.get('fondopelle') ? 0xfcba89 : 0xd1cfd3, 1);
 const scene = new THREE.Scene();
 const ORTO = q.get('orto') ? q.get('orto').split(',').map(Number) : null;     // left,right,bottom,top in metres
 const DIM = q.get('dim') ? q.get('dim').split(',').map(Number) : [700, 700];
@@ -21,6 +21,75 @@ const testa = new THREE.Group(); testa.position.set(-C[0], -C[1], -C[2]); root.a
 const FONDO = new THREE.Color(0xd1cfd3);
 const SFUMA = 'gl_FragColor.rgb = mix(fondo, gl_FragColor.rgb, smoothstep(1.465, 1.505, vYm));';
 let ORECCHIO_TEX = null;         // the inside of the ear (orecchio.png)
+let VISTE = null;                // the face seen from 3/4 and from the side (viste_tex.py): {tq, pf}
+// when the head turns, the drawn face goes from the front texture to his 3/4 drawing and then to his profile (yaw,
+// degrees: front up to VT[0], 3/4 from VT[1] to VT[2], profile from VT[3]; in between the two fade into each other)
+const VT = (q.get('vt') || '12,18,55,65').split(',').map(Number);
+// the morph (morfo.py): while the head turns, each drawing slides toward the shape of the next one (front -> 3/4 between
+// MA[0] and MA[1] degrees, 3/4 -> side between MB[0] and MB[1]) and they cross-fade in the middle of the slide (MA[2]-MA[3]
+// and MB[2]-MB[3] of it), so his eyes, brows and mouth lie on top of each other while one drawing becomes the next
+// (each map holds the full shift and the shift halfway, from the shape halfway between the two drawings; the shift at
+// slide t is bent through the three: 0 at t = 0, halfway at 1/2, full at 1)
+let MORF = null;                 // {f: front, t: 3/4 toward the front, tp: 3/4 toward the side, p: side; r: their range in uv}
+const MA = (q.get('ma') || '4,32,0.35,0.65').split(',').map(Number), MB = (q.get('mb') || '48,82,0.35,0.65').split(',').map(Number);
+const NASO = (q.get('naso') || '22,27').split(',').map(Number);
+const FPF = (q.get('fpf') || '0.10,0.14').split(',').map(Number);   // the side drawing fades in on skin whose normal leans this much to the side
+const MORF_FUNZ = () => `uniform sampler2D oMf; uniform sampler2D oMt; uniform sampler2D oMtp; uniform sampler2D oMp;
+vec2 morfo(vec4 m, float t) {
+  vec2 d1 = (m.rg - 0.5) * ${f4(2 * MORF.r)}; vec2 dh = (m.ba - 0.5) * ${f4(2 * MORF.r)};
+  return (4.0 * dh - d1) * t + (2.0 * d1 - 4.0 * dh) * (t * t);
+}
+`;
+// (checks: mforza=tA,tB,front,3/4,side forces the slides and the layers' weights)
+const MFORZA = q.get('mforza') ? q.get('mforza').split(',').map(Number) : null;
+const ANGOLI_GLSL = () => `
+        float fiV = degrees(atan(vCam.x, vCam.z)); float afV = abs(fiV); float sgV = fiV < 0.0 ? -1.0 : 1.0;
+        float tA = smoothstep(${f4(MA[0])}, ${f4(MA[1])}, afV), cA = smoothstep(${f4(MA[2])}, ${f4(MA[3])}, tA);
+        float tB = smoothstep(${f4(MB[0])}, ${f4(MB[1])}, afV), cB = smoothstep(${f4(MB[2])}, ${f4(MB[3])}, tB);
+        ${MFORZA ? `tA = ${f4(MFORZA[0])}; tB = ${f4(MFORZA[1])};` : ''}
+        // (the front map was made for the head turned to its left; to its right the same map mirrored)
+        vec2 gF = morfo(texture2D(oMf, vec2(sgV > 0.0 ? uvF.x : 1.0 - uvF.x, uvF.y)), tA);
+        gF.x *= sgV;
+        uvF = clamp(uvF + gF, 0.002, 0.998);`;
+const MORF_GLSL = () => `
+        vec3 pmV = vec3(vPos.x * sgV, vPos.y, vPos.z);
+        vec3 nV = normalize(vTn); nV.x *= sgV;
+        float v34 = sgV > 0.0 ? vVis.x : vVis.y; float vPf = sgV > 0.0 ? vVis.z : vVis.w;
+        float f34 = smoothstep(0.15, 0.35, dot(nV, vec3(0.573576, 0.0, 0.819152)));
+        float fPf = smoothstep(${f4(FPF[0])}, ${f4(FPF[1])}, nV.x);
+        vec2 u34 = vec2((pmV.x * 0.819152 - pmV.z * 0.573576 + 0.135) / 0.14, (pmV.y - 1.535) / 0.14);
+        vec2 uPf = vec2((0.165 - pmV.z) / 0.14, (pmV.y - 1.535) / 0.14);
+        vec4 s34 = texture2D(oTq, u34 + morfo(texture2D(oMt, u34), 1.0 - tA) + morfo(texture2D(oMtp, u34), tB));
+        vec4 sPf = texture2D(oPf, uPf + morfo(texture2D(oMp, uPf), 1.0 - tB));
+        // each drawing as a whole layer (its marks over plain skin), the three layers cross-faded
+        vec3 l34 = mix(pelle, s34.rgb, s34.a * v34 * f34);
+        vec3 lPf = mix(pelle, sPf.rgb, sPf.a * vPf * fPf);
+        // (his front nose stays until the nose's own outline shows against the far cheek, NASO degrees: his 3/4 drawing
+        // has no nose line, the outline draws it, and in between the face would have no nose)
+        float nasoF = (1.0 - smoothstep(0.010, 0.016, abs(vP0.x + 0.002))) * smoothstep(1.566, 1.574, vP0.y) * (1.0 - smoothstep(1.606, 1.612, vP0.y));
+        float dN = smoothstep(${f4(NASO[0])}, ${f4(NASO[1])}, afV);
+        float cAn = mix(cA, dN, nasoF * step(0.0, fiV));   // (his front nose's shadow is on his right: only then is it the far side)
+        // (to his right that brown shadow would face you: there only the dark line of his nose waits)
+        float scuroN = nasoF * (1.0 - step(0.0, fiV)) * (1.0 - dN) * (1.0 - smoothstep(0.15, 0.30, dot(tc, vec3(0.299, 0.587, 0.114))));
+        float cAe = mix(cAn, min(cAn, dN), scuroN);
+        colP = ${MFORZA ? `colP * ${f4(MFORZA[2])} + l34 * ${f4(MFORZA[3])} + lPf * ${f4(MFORZA[4])}` : 'colP * (1.0 - cAe) + l34 * (cAe * (1.0 - cB)) + lPf * cB'};`;
+// each view texture is projected along its own direction (viste_tex.py: X = x cos(th) - z sin(th), u = (X - X0) / 0.14,
+// v = (y - 1.535) / 0.14), only on skin that faces that direction and is the first surface seen from it (vis,
+// vista_vis.py: +35, -35, +90, -90); seen from his right the same drawings are mirrored
+const VISTE_GLSL = () => `
+        float fiV = degrees(atan(vCam.x, vCam.z)); float afV = abs(fiV); float sgV = fiV < 0.0 ? -1.0 : 1.0;
+        float a34 = smoothstep(${f4(VT[0])}, ${f4(VT[1])}, afV) * (1.0 - smoothstep(${f4(VT[2])}, ${f4(VT[3])}, afV));
+        float aPf = smoothstep(${f4(VT[2])}, ${f4(VT[3])}, afV);
+        vec3 pmV = vec3(vPos.x * sgV, vPos.y, vPos.z);
+        vec3 nV = normalize(vTn); nV.x *= sgV;
+        float v34 = sgV > 0.0 ? vVis.x : vVis.y; float vPf = sgV > 0.0 ? vVis.z : vVis.w;
+        float f34 = smoothstep(0.15, 0.35, dot(nV, vec3(0.573576, 0.0, 0.819152)));
+        float fPf = smoothstep(0.15, 0.35, nV.x);
+        vec4 s34 = texture2D(oTq, vec2((pmV.x * 0.819152 - pmV.z * 0.573576 + 0.135) / 0.14, (pmV.y - 1.535) / 0.14));
+        vec4 sPf = texture2D(oPf, vec2((0.165 - pmV.z) / 0.14, (pmV.y - 1.535) / 0.14));
+        colP = mix(pelle, tc, mF * (1.0 - a34 - aPf));
+        colP = mix(colP, s34.rgb, s34.a * a34 * v34 * f34);
+        colP = mix(colP, sPf.rgb, sPf.a * aPf * vPf * fPf);`;
 let OMBRA_MAPPA = null;          // {tex, par}: the jaw's shadow, decided per pixel (see luce.py)
 // the V jaw's shadow (mascella.py): the jaw's edge (y_v: height of the V, z_e: depth of the edge, both by |x|, the same
 // curves as mascella.py) and a light fixed to the camera, in front and a little above (KS: its rise per unit toward
@@ -28,6 +97,12 @@ let OMBRA_MAPPA = null;          // {tex, par}: the jaw's shadow, decided per pi
 // underside before it comes out from under the jaw: in front it falls on the throat (13 mm under the chin, like
 // his front view), from the side only the underside is dark (like his profile), from 3/4 the far side is wider
 const KS = +(q.get('ks') || 0.406);
+// the jaw's bands seen from the side (see the shader): when the side rule starts and ends (|light.x|), the black's depth
+// (mm, by z), the black+brown depth (mm, by z), the front black's thinning at the jaw's corners (mm, |x| from, to)
+const LATO = (q.get('lato') || '0.35,0.85').split(',').map(Number), DN = (q.get('dn') || '1.0,12.7,58,93').split(',').map(Number);
+const DM = (q.get('dm') || '9.5,18.5,57.5,32.5').split(',').map(Number), TA = (q.get('ta') || '4,42,48').split(',').map(Number);
+const FR = (q.get('fr') || '55,75').split(',').map(Number);
+const f4 = v => (+v).toFixed(4);
 const OMBRA_MENTO = `
 float herm(float x, float x0, float x1, float y0, float y1, float m0, float m1) {
   float h = x1 - x0; float t = (x - x0) / h; float t2 = t * t; float t3 = t2 * t;
@@ -50,6 +125,13 @@ float zE(float a) {
   else if (a < 0.053000) return herm(a, 0.050400, 0.053000, 0.050000, 0.048000, -0.645215, -0.683044);
   else if (a < 0.058000) return herm(a, 0.053000, 0.058000, 0.048000, 0.045000, -0.683044, -0.488664);
   return 0.045000;
+}
+// the height of the V's edge at depth z, as seen from the side (zE falls as |x| grows: a bisection finds the edge's |x|)
+float yBordo(float z) {
+  if (z >= 0.122) return yV(0.0);
+  float lo = 0.0; float hi = 0.058;
+  for (int i = 0; i < 12; i++) { float m = 0.5 * (lo + hi); if (zE(m) > z) lo = m; else hi = m; }
+  return yV(0.5 * (lo + hi));
 }
 // the ear: seen from the side, the ellipse around the rim that stands out of the skull (fitted on the mesh: centre
 // z 0.0238 y 1.5967, upright leaning back 5 degrees, 28.5 by 19 mm half axes), on the side of the head
@@ -86,6 +168,26 @@ float ombraMento(vec3 p, vec3 L) {
   return best;
 }
 `;
+// the neck's muscle lines (linee_collo.py, in the model as linee.collo): a dark stroke along a polyline on the skin, both
+// sides (|x|), thin at its two ends as his strokes are. Antialiased over the pixel's size on the skin (fwidth of the
+// position, worked out outside any branch); without derivatives (WebGL 1) a fixed width
+let SCM = null;
+const SCMW = +(q.get('scmw') || 0.0006);
+const LINEA_COLLO = n => `
+uniform vec3 oScm[${n}];
+float lineaCollo(vec3 p, float px) {
+  vec3 q = vec3(abs(p.x), p.y, p.z);
+  float best = 1.0; float tb = 0.0;
+  for (int i = 0; i < ${n - 1}; i++) {
+    vec3 a = oScm[i]; vec3 ab = oScm[i + 1] - a;
+    float h = clamp(dot(q - a, ab) / dot(ab, ab), 0.0, 1.0);
+    float d = length(q - a - ab * h);
+    if (d < best) { best = d; tb = (float(i) + h) / ${(n - 1).toFixed(1)}; }
+  }
+  float w = ${(+SCMW).toFixed(5)} * smoothstep(0.0, 0.22, tb) * (1.0 - smoothstep(0.70, 1.0, tb));
+  return (1.0 - smoothstep(w - px, w + px, best)) * step(0.0005, tb) * step(tb, 0.9995);
+}
+`;
 function sfuma(m, decal) {
   // decal: the drawn face laid per pixel from the original position (p0): u = (x + 0.066) / 0.132, v = (y - 1.535) / 0.12,
   // only on the front of the head (p0.z > 0.05), faded where the projection would stretch it (nz0); elsewhere the
@@ -96,22 +198,27 @@ function sfuma(m, decal) {
     let fs = 'uniform vec3 fondo; varying float vYm;\n' + s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + SFUMA);
     if (decal) {
       const V = !!window.CON_V;                // the V jaw (mascella.py): bands decided from the jaw's edge
-      vs = 'attribute vec3 p0; attribute float parte; attribute float nz0; attribute float rec; attribute vec3 tn; attribute float zona; attribute float sv; attribute vec2 ouv;\n' +
+      vs = 'attribute vec3 p0; attribute float parte; attribute float nz0; attribute float rec; attribute vec3 tn; attribute float zona; attribute float sv; attribute vec2 ouv; attribute vec4 vis;\n' +
            'uniform vec3 oE; uniform vec3 oU; uniform vec3 oL;\n' +
-           'varying vec3 vP0; varying float vParte; varying float vNz0; varying float vRec; varying vec3 vTn; varying float vZona; varying vec3 vLuce; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv;\n' +
-           vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0 = p0; vParte = parte; vNz0 = nz0; vRec = rec; vTn = tn; vZona = zona; vPos = position; vSv = sv; vOuv = ouv;\n' +
+           'varying vec3 vP0; varying float vParte; varying float vNz0; varying float vRec; varying vec3 vTn; varying float vZona; varying vec3 vLuce; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv; varying vec4 vVis; varying vec3 vCam;\n' +
+           vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0 = p0; vParte = parte; vNz0 = nz0; vRec = rec; vTn = tn; vZona = zona; vPos = position; vSv = sv; vOuv = ouv; vVis = vis;\n' +
+                      'vCam = inverseTransformDirection(vec3(0.0, 0.0, 1.0), modelViewMatrix);\n' +
                       'vLo = inverseTransformDirection(normalize(vec3(0.0, ' + KS.toFixed(4) + ', 1.0)), modelViewMatrix);\n' +
                       'vLuce = vec3(dot(position, oE), dot(position, oU), dot(position, oL));');
       fs = 'uniform sampler2D oOrecchio; uniform sampler2D oMappa; uniform vec2 oO; uniform vec2 oS; uniform vec2 oCollo; uniform vec4 oPar;\n' +
-           'varying vec3 vP0; varying float vParte; varying float vNz0; varying float vRec; varying vec3 vTn; varying float vZona; varying vec3 vLuce; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv;\n' +
-           (V ? OMBRA_MENTO : '') + fs.replace('#include <lights_fragment_begin>', V ? `
+           (VISTE ? 'uniform sampler2D oTq; uniform sampler2D oPf;\n' : '') + (VISTE && MORF ? MORF_FUNZ() : '') +
+           'varying vec3 vP0; varying float vParte; varying float vNz0; varying float vRec; varying vec3 vTn; varying float vZona; varying vec3 vLuce; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv; varying vec4 vVis; varying vec3 vCam;\n' +
+           (V ? OMBRA_MENTO : '') + (V && SCM ? LINEA_COLLO(SCM.length) : '') + fs.replace('#include <lights_fragment_begin>', V ? `
         // the lower face over the jaw's edge stays lit, as on his sheets (its skin faces down toward the edge)
         // (the whole face over the V, its sides too, as far back as the front of the ear; not the ear itself)
         float orecchio = maschOrecchio(vPos);
         // (above the jaw's corners, y 1.575, the skin in front of the ear is face whatever the V says: past |x|
         // 58 mm the V's line only climbs to keep the cut off the cheek)
         float luceViso = step(min(vSv, (1.575 - vPos.y) * 1000.0), 0.0) * step(0.5, vParte) * smoothstep(0.018, 0.030, vPos.z)
-                       * (1.0 - smoothstep(1.595, 1.605, vPos.y)) * (1.0 - orecchio);
+                       * max(1.0 - smoothstep(1.595, 1.605, vPos.y), ${q.get('noradice') ? '0.0' : '(1.0 - smoothstep(0.012, 0.018, abs(vPos.x))) * (1.0 - smoothstep(1.622, 1.632, vPos.y))'})
+                       * (1.0 - orecchio);
+        // (and the root of the nose between the eyes: its drawn normals look straight ahead, so with the light behind
+        // the left cheek its side went brown in a hard wedge)
         normal = normalize(mix(normal, normalize(vec3(-0.2, 0.55, 1.0)), luceViso * 0.7));
         #include <lights_fragment_begin>` : '#include <lights_fragment_begin>').replace('#include <lights_fragment_end>', V ? `#include <lights_fragment_end>
         // the V jaw: the shadow the jaw throws on the neck (ombraMento, mm: black where the jaw hides the light,
@@ -130,8 +237,22 @@ function sfuma(m, decal) {
         float sotto = min(min(vSv + 1.0, 3.0 - vSv), (zE(abs(vPos.x)) - vPos.z) * 1000.0 - 1.0) - max(0.0, ax - 48.0)
                     - max(0.0, -normalize(vLo).z) * 20.0;
         float mOm = (vSv > -0.25 && vPos.y < 1.585 && zonaP > 0.0) ? ombraMento(vPos, normalize(vLo)) : -1000.0;
-        float nero = min(max(mOm, sotto) - rastr, zonaP);
-        float marr = min(mOm + 9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0)) - rastr * oPar.z, zonaP);
+        ${q.get('nolato') ? `float nero = min(max(mOm, sotto) - rastr, zonaP);
+        float marr = min(mOm + 9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0)) - rastr * oPar.z, zonaP);` : `
+        // seen from the side (his profile) the jaw's black is as deep as in his drawing, 13.7 mm at the chin's corner and
+        // down to nothing toward the ear, with the brown under it 8 to 28 mm deep; from the front nothing changes (wLato:
+        // how much the camera, and its light, looks from the side). At the jaw's corners the black thrown in front is thinner
+        vec3 Ln = normalize(vLo);
+        float wLato = smoothstep(${f4(LATO[0])}, ${f4(LATO[1])}, abs(Ln.x));
+        float zm = vPos.z * 1000.0;
+        float dB = (yBordo(vPos.z) - vPos.y) * 1000.0;                       // mm under the jaw's edge, seen from the side
+        float latoN = ${f4(DN[0])} + ${f4(DN[1])} * smoothstep(${f4(DN[2])}, ${f4(DN[3])}, zm) - dB + (1.0 - wLato) * 40.0;
+        float latoM = (vSv > -0.25 && dB > -0.5) ? ${f4(DM[0])} + ${f4(DM[1])} * clamp((zm - ${f4(DM[2])}) / ${f4(DM[3])}, 0.0, 1.0) - dB - (1.0 - wLato) * 40.0 : -1000.0;
+        float tAng = ${f4(TA[0])} * smoothstep(${f4(TA[1])}, ${f4(TA[2])}, ax) * (1.0 - wLato);
+        float nero = min(max(mOm - tAng, min(sotto, latoN)) - rastr, zonaP);
+        // (the thrown shadow's brown fringe: from the side, toward the ear, the band of his profile takes its place)
+        float frangia = (9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0))) * (1.0 - wLato * (1.0 - smoothstep(${f4(FR[0])}, ${f4(FR[1])}, zm)));
+        float marr = min(max(max(mOm + frangia, latoM), sotto) - rastr * oPar.z, zonaP);`}
         reflectedLight.directDiffuse *= 1.0 - step(0.0, max(marr, nero));` : `#include <lights_fragment_end>
         // the jaw's shadow (luce.py): the band it throws on the neck (black, with a brown fringe at its edge) and the
         // underside of the jaw (black); each edge is decided per pixel
@@ -146,13 +267,22 @@ function sfuma(m, decal) {
         float nero = max(getta - FRANGIA, giu);
         reflectedLight.directDiffuse *= 1.0 - step(0.0, max(getta, giu));`).replace('#include <map_fragment>', `
         vec2 uvF = clamp(vec2((vP0.x + 0.066) / 0.132, (vP0.y - 1.535) / 0.12), 0.002, 0.998);
+        MORF_UV
         vec3 tc = mapTexelToLinear(texture2D(map, uvF)).rgb;
         vec3 pelle = mapTexelToLinear(texture2D(map, vec2(0.002, 0.002))).rgb;
         float mF = smoothstep(0.045, 0.055, vP0.z) * step(0.5, vParte) * smoothstep(0.18, 0.30, vNz0);
         vec3 colP = mix(pelle, tc, mF);
+        VISTE_DECAL
         ORECCHIO_DECAL
-        diffuseColor.rgb *= colP;`).replace(SFUMA, 'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), step(0.0, nero));\n' + SFUMA + (q.get('dbg') ? '\ngl_FragColor.rgb = vec3((vPos.x + 0.08) / 0.16, (vPos.y - 1.45) / 0.2, (vPos.z + 0.1) / 0.25);' : ''))
+        diffuseColor.rgb *= colP;`).replace(SFUMA, 'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), step(0.0, nero));\n' +
+        (V && SCM && !q.get('noscm') ? 'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.16, 0.09, 0.06), lineaCollo(vPos, ' +
+          (renderer.capabilities.isWebGL2 ? 'length(fwidth(vPos)) * 0.7' : '0.0004') + '));\n' : '') + SFUMA + (q.get('dbg') ? '\ngl_FragColor.rgb = vec3((vPos.x + 0.08) / 0.16, (vPos.y - 1.45) / 0.2, (vPos.z + 0.1) / 0.25);' : '')
+        + (q.get('dbgo') && V ? '\ngl_FragColor.rgb = vec3(clamp(mOm / 40.0 + 0.5, 0.0, 1.0), clamp(sotto / 40.0 + 0.5, 0.0, 1.0), clamp(vSv / 40.0 + 0.5, 0.0, 1.0));' : '')
+        // (checks: only the drawn marks over flat skin, no light, to measure how the drawings line up)
+        + (q.get('solodisegno') ? '\ngl_FragColor.rgb = colP;' : ''))
         .replace(/FRANGIA/g, (+(q.get('frangia') || 1000)).toFixed(2))
+        .replace('MORF_UV', VISTE && MORF ? ANGOLI_GLSL() : '')
+        .replace('VISTE_DECAL', VISTE ? (MORF ? MORF_GLSL() : VISTE_GLSL()) : '')
         .replace('ORECCHIO_DECAL', V && ORECCHIO_TEX ? `
         // the inside of the ear from his profile drawing (orecchio_tex.py), seen from the side, on the ear's outer face
         float wO = maschOrecchio(vPos) * smoothstep(0.45, 0.75, normalize(vTn).x * sign(vPos.x))
@@ -161,6 +291,9 @@ function sfuma(m, decal) {
         vec3 colO = mapTexelToLinear(texture2D(oOrecchio, vec2((0.056 - vOuv.x) / 0.056, (vOuv.y - 1.560) / 0.076))).rgb;
         colP = mix(colP, colO, wO);` : '');
       if (V && ORECCHIO_TEX) s.uniforms.oOrecchio = {value: ORECCHIO_TEX};
+      if (VISTE) { s.uniforms.oTq = {value: VISTE.tq}; s.uniforms.oPf = {value: VISTE.pf}; }
+      if (VISTE && MORF) for (const k of ['f', 't', 'tp', 'p']) s.uniforms['oM' + k] = {value: MORF[k]};
+      if (V && SCM) s.uniforms.oScm = {value: SCM.map(p => new THREE.Vector3(...p))};
       const p = OMBRA_MAPPA.par;
       s.uniforms.oE = {value: new THREE.Vector3(...p.e)}; s.uniforms.oU = {value: new THREE.Vector3(...p.u)};
       s.uniforms.oL = {value: new THREE.Vector3(...p.L)}; s.uniforms.oO = {value: new THREE.Vector2(...p.o)};
@@ -188,13 +321,19 @@ function geom(p) {
   for (const k of ['nz0', 'rec', 'zona', 'sv']) if (p[k]) g.setAttribute(k, new THREE.BufferAttribute(buf(p[k], Float32Array), 1));
   if (p.tn) g.setAttribute('tn', new THREE.BufferAttribute(buf(p.tn, Float32Array), 3));
   if (p.ouv) g.setAttribute('ouv', new THREE.BufferAttribute(buf(p.ouv, Float32Array), 2));
+  if (p.vis) g.setAttribute('vis', new THREE.BufferAttribute(buf(p.vis, Uint8Array), 4, true));
   g.setIndex(new THREE.BufferAttribute(buf(p.i, p.i32 ? Uint32Array : Uint16Array), 1)); return g;
 }
 // where the ear's flap joins the head (a box around the root, both sides): the outline goes further back there, so
 // the creases behind the ear do not leave black dashes; the silhouette against the background is not affected
 const RADICE = 'vec3 aP = abs(position); float rad = smoothstep(0.048, 0.053, aP.x) * (1.0 - smoothstep(0.066, 0.071, aP.x))' +
   ' * smoothstep(1.555, 1.565, position.y) * (1.0 - smoothstep(1.625, 1.635, position.y))' +
-  ' * smoothstep(-0.025, -0.015, position.z) * (1.0 - smoothstep(0.040, 0.050, position.z));\n';
+  ' * smoothstep(-0.025, -0.015, position.z) * (1.0 - smoothstep(0.040, 0.050, position.z));\n' +
+  // around the nose and the inner corners of the eyes the small creases of the skin (the nose's foot, the corners of
+  // the eye sockets, under the tip) left thin black strokes: the outline goes further back there too. The outlines
+  // that matter there stand far in front of what is behind them (the nose against the far cheek at 3/4) and stay
+  ' float nas = (1.0 - smoothstep(0.026, 0.032, aP.x)) * smoothstep(1.556, 1.562, position.y) * (1.0 - smoothstep(1.662, 1.668, position.y))' +
+  ' * smoothstep(0.092, 0.102, position.z);\n';
 function contorno(g, s, spingi) {
   const m = new THREE.MeshBasicMaterial({color: 0x141214, side: THREE.BackSide});
   m.onBeforeCompile = sh => {
@@ -202,7 +341,12 @@ function contorno(g, s, spingi) {
     sh.vertexShader = 'varying float vYm;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * ' + s.toFixed(5) + '; vYm = position.y;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n' + RADICE +
-        'mvPosition.z -= ' + spingi.toFixed(4) + ' + ' + (+(q.get('radice') || 0)).toFixed(4) + ' * rad; gl_Position = projectionMatrix * mvPosition;');
+        'mvPosition.z -= ' + spingi.toFixed(4) + ' + ' + (+(q.get('radice') || 0)).toFixed(4) + ' * rad;\n' +
+        // (the face's extra push goes along the ray from the eye: in perspective a push along z alone would also pull the
+        // outline toward the middle of the picture, off the nose's own edge)
+        'float pN = ' + (+(q.get('nasosp') || 0.006)).toFixed(4) + ' * nas;\n' +
+        'if (projectionMatrix[2][3] < -0.5) mvPosition.xyz *= 1.0 + pN / length(mvPosition.xyz); else mvPosition.z -= pN;\n' +
+        'gl_Position = projectionMatrix * mvPosition;');
     sh.fragmentShader = 'uniform vec3 fondo; varying float vYm;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
       (q.get('sfc') ? SFUMA.replace('1.465, 1.505', q.get('sfc')) : SFUMA));
   };
@@ -211,17 +355,24 @@ function contorno(g, s, spingi) {
 }
 const loader = new THREE.TextureLoader();
 const tex = u => new Promise((ok, ko) => loader.load(u, t => { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(t); }, undefined, ko));
-window.vista = (yaw, pitch, zoom, cy) => {
-  zoom = zoom || 1; cy = cy === undefined ? C[1] : cy;
+window.vista = (yaw, pitch, zoom, cy, cx) => {
+  zoom = zoom || 1; cy = cy === undefined ? C[1] : cy; cx = cx || 0;
   if (ORTO) { cam.position.set(0, 0, 3); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); }
   else { const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)); const d = 0.20 / t / zoom;
-         cam.position.set(0, cy, C[2] + d); cam.lookAt(0, cy, C[2]); cam.updateProjectionMatrix(); }
+         cam.position.set(cx, cy, C[2] + d); cam.lookAt(cx, cy, C[2]); cam.updateProjectionMatrix(); }
   root.rotation.set(THREE.MathUtils.degToRad(pitch || 0), -THREE.MathUtils.degToRad(yaw || 0), 0, 'XYZ');
   renderer.render(scene, cam); return true;
 };
 Promise.all([fetch(q.get('m') || '_calva.json').then(r => r.json()), tex(q.get('f') || 'faccia.png'),
-             q.get('noorecchio') ? null : tex('orecchio.png').catch(() => null)]).then(async ([M, tf, to]) => {
+             q.get('noorecchio') ? null : tex('orecchio.png').catch(() => null),
+             q.get('noviste') ? null : Promise.all([tex('viso_tq.png'), tex('viso_pf.png')]).catch(() => null),
+             q.get('nomorf') ? null : fetch(q.get('mj') || 'viso_morf.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([M, tf, to, tv, mj]) => {
   if (to) { to.wrapS = to.wrapT = THREE.ClampToEdgeWrapping; ORECCHIO_TEX = to; }
+  if (tv && M.pelle.vis) VISTE = {tq: tv[0], pf: tv[1]};
+  const mappa = b64 => { const t = new THREE.DataTexture(buf(b64, Uint8Array), mj.n, mj.n, THREE.RGBAFormat);
+    t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
+  if (VISTE && mj && mj.f) MORF = {f: mappa(mj.f), t: mappa(mj.t), tp: mappa(mj.tp), p: mappa(mj.p), r: mj.r};
   if (M.ombra) {
     const t = await new Promise((ok, ko) => loader.load(M.ombra.png, ok, undefined, ko));
     t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
@@ -229,6 +380,7 @@ Promise.all([fetch(q.get('m') || '_calva.json').then(r => r.json()), tex(q.get('
     OMBRA_MAPPA = {tex: t, par: M.ombra};
   }
   window.CON_V = M.pelle.sv !== undefined;
+  SCM = (M.linee && M.linee.collo) || null;
   const gp = geom(M.pelle);
   const mat = q.get('piatto') ? new THREE.MeshLambertMaterial({color: 0xf2b48a}) : new THREE.MeshToonMaterial({color: 0xffffff, map: tf, gradientMap: grad});
   testa.add(new THREE.Mesh(gp, sfuma(mat, !!M.pelle.p0 && !!OMBRA_MAPPA && !q.get('piatto'))));
