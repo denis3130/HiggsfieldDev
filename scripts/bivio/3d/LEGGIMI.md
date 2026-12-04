@@ -418,7 +418,13 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
 
 ## «E se fossi nato come Guè Pequeno?» (4/12): rendering lungo e vestiti nuovi
 - Film di 8:28 (15240 fotogrammi) a pezzi da 30 s: `rr/gue_pezzi.sh <copia> a:b ...` (`WORKERS=2`), poi `rr/gue_finale.sh <uscita>`
-  (unisce senza ricodificare, controlla i 15240 fotogrammi, mette `finale/gue_audio.wav`, x264 crf 20 maxrate 8M, AAC 256k).
+  (unisce senza ricodificare, controlla i 15240 fotogrammi, mette `finale/gue_audio.wav`, x264 crf 20 maxrate 6M, AAC 256k).
+  I file che si mandano all'utente devono stare sotto i 400 MiB: a 8 Mbit/s le 8:28 venivano 447 MiB e l'invio è stato rifiutato.
+  Ora il tetto è 6 Mbit/s (`MAXRATE=`, `CRF=`, `PRESET=` per cambiarlo; alla fine scrive il peso); la versione «da guardare» del
+  4/12 è uscita con `MAXRATE=5 CRF=21 PRESET=fast`: 312 MiB in 8 minuti di codifica.
+- Rendering lungo (circa 4 ore e mezza): i comandi in sottofondo durano al massimo 2 ore, quindi al massimo tre pezzi da 30 s per
+  comando, rilanciando a mano. Un lanciatore staccato dalla sessione (`setsid ... &`) l'ha bloccato il controllo dei permessi:
+  non si usa, e un rendering non si fa partire prima dell'ok dell'utente se l'ok è stato chiesto.
   Si renderizza dalle copie ferme `lavoro3d/vite-gue-r1`, `-r2`, `-r3` (cartelle vere, coi loro `personaggi/dati`): intanto si può
   lavorare sul repository senza cambiare quello che si sta renderizzando. Due browser insieme vanno il doppio (la GPU software di un
   browser usa un core solo); il terzo no, rischio di finire la memoria. Circa 0,5–0,6 fotogrammi al secondo per browser.
