@@ -34,12 +34,21 @@ function fila(lista, z, passo, y0 = 0) {
 }
 const schermo = (v) => { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H]; };
 let VISTA = 0, ETICHETTE = [];
+// (5/12, «voglio che i personaggi assomiglino di piu ai veri personaggi») un ritratto per personaggio dalla vita in su, per la scheda
+// prima/dopo da confrontare con le foto vere: t = 20 + indice in RITRATTI
+const RITRATTI = ['gue_bimbo', 'gue_ragazzo', 'gue_giovane', 'gue_adulto', 'gue_oggi', 'dargen_ragazzo', 'jake_ragazzo', 'jake', 'donjoe', 'harsh',
+  'marracash', 'fedez', 'jax', 'sfera', 'elettra', 'geolier', 'luche', 'gigi', 'elodie', 'lazza', 'dargen'];
 // le viste: 0 Guè alle sei età; 1 e 2 le persone vere (una fila ciascuna); 3 compagni e comparse; 4 primi piani di Guè;
 // 5 e 6 primi piani delle persone vere (per controllare le facce)
 function vista(t) {
   for (const p of Object.values(P)) { if (p.g.parent) p.g.parent.remove(p.g); }
-  ETICHETTE = []; VISTA = Math.min(14, Math.floor(t));
-  if (VISTA === 0) {
+  ETICHETTE = []; VISTA = Math.floor(t); if (VISTA > 14 && VISTA < 20) VISTA = 14;
+  if (VISTA >= 20) {                                                // il ritratto: testa, collo e petto ben visibili, un po' di tre quarti
+    const nome = RITRATTI[Math.min(RITRATTI.length - 1, VISTA - 20)]; const p = P[nome];
+    scene.add(p.g); p.g.position.set(0, 0, 0); p.g.rotation.y = 0.22; p.posa({});
+    const ty = p.S.testa[1], k = p.S.R / 0.112;
+    cam.position.set(0.02, ty - 0.02 * k, 1.05 * k + 0.12); cam.lookAt(0, ty - 0.085 * k, 0); cam.fov = 26;
+  } else if (VISTA === 0) {
     const ps = fila(ETA, 0, 0.62);
     ps[0].g.position.y = 0.32; ps[0].posa({});
     ps.forEach((p, i) => { if (i) p.posa({ faccia: i === 1 ? { bocca: 'triste' } : {} }); ETICHETTE.push([p, ETA[i][1], ETA[i][2]]); });

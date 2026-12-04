@@ -157,7 +157,7 @@
      "stoffa": "lacci"
     },
     "2": {
-     "colore": "#B9B9BE",
+     "colore": "#45454B",
      "stoffa": "metallo"
     }
    }
@@ -377,9 +377,28 @@
    }
   },
   "gue_adulto_capelli": {
-   "v": 7002,
-   "t": 14000,
-   "colore": "#6A5546"
+   "v": 8002,
+   "t": 16000,
+   "colore": "#6A5A50",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     34914,
+     0
+    ],
+    [
+     34914,
+     13086,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#231C18",
+     "stoffa": "capelli_corti"
+    }
+   }
   },
   "gue_adulto_maglia": {
    "v": 15002,
@@ -519,9 +538,28 @@
    }
   },
   "gue_oggi_capelli": {
-   "v": 7002,
-   "t": 14000,
-   "colore": "#6A5546"
+   "v": 8002,
+   "t": 16000,
+   "colore": "#6A5A50",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     34398,
+     0
+    ],
+    [
+     34398,
+     13602,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#231C18",
+     "stoffa": "capelli_corti"
+    }
+   }
   },
   "gue_oggi_maglia": {
    "v": 15001,
@@ -1456,7 +1494,7 @@
   "dargen_ragazzo_capelli": {
    "v": 7002,
    "t": 14000,
-   "colore": "#3A2A20"
+   "colore": "#4A3020"
   },
   "dargen_ragazzo_maglia": {
    "v": 15000,
@@ -1575,31 +1613,31 @@
   "dargen_capelli": {
    "v": 7002,
    "t": 14000,
-   "colore": "#3A2A20"
+   "colore": "#5A3C24"
   },
   "dargen_maglia": {
    "v": 13002,
    "t": 26000,
-   "colore": "#141418",
-   "stoffa": "lana"
+   "colore": "#2C4A8E",
+   "stoffa": "fantasia"
   },
   "dargen_pettorina": {
    "v": 2002,
    "t": 4000,
-   "colore": "#EDEBE4",
+   "colore": "#3E8A4A",
    "stoffa": "cotone"
   },
   "dargen_sotto": {
    "v": 15002,
    "t": 30000,
-   "colore": "#141418",
-   "stoffa": "lana"
+   "colore": "#2C4A8E",
+   "stoffa": "fantasia"
   },
   "dargen_seduto": {
    "v": 14998,
    "t": 29998,
-   "colore": "#141418",
-   "stoffa": "lana"
+   "colore": "#2C4A8E",
+   "stoffa": "fantasia"
   },
   "dargen_scarpaS": {
    "v": 4500,
@@ -1832,8 +1870,8 @@
    }
   },
   "jake_cappello": {
-   "v": 4502,
-   "t": 9000,
+   "v": 6002,
+   "t": 12000,
    "colore": "#141416"
   },
   "jake_maglia": {
@@ -1864,7 +1902,7 @@
      "stoffa": "lacci"
     },
     "2": {
-     "colore": "#B9B9BE",
+     "colore": "#45454B",
      "stoffa": "metallo"
     }
    }
@@ -1978,24 +2016,24 @@
    }
   },
   "donjoe_cappello": {
-   "v": 4516,
-   "t": 8998,
-   "colore": "#2E2E33"
+   "v": 6002,
+   "t": 12000,
+   "colore": "#1C1C20"
   },
   "donjoe_maglia": {
-   "v": 15002,
-   "t": 30000,
+   "v": 15001,
+   "t": 29998,
    "colore": "#3E4A3A",
    "stoffa": "nylon",
    "gruppi": [
     [
      0,
-     88374,
+     87810,
      0
     ],
     [
-     88374,
-     1626,
+     87810,
+     2184,
      2
     ]
    ],
@@ -2007,8 +2045,8 @@
    }
   },
   "donjoe_sotto": {
-   "v": 15001,
-   "t": 29998,
+   "v": 15002,
+   "t": 30000,
    "colore": "#2A2E36",
    "stoffa": "tela"
   },
@@ -2085,9 +2123,9 @@
    }
   },
   "harsh_cappello": {
-   "v": 4502,
-   "t": 9000,
-   "colore": "#2B3550"
+   "v": 6001,
+   "t": 11998,
+   "colore": "#141416"
   },
   "harsh_cuffie": {
    "v": 3002,
@@ -2095,8 +2133,8 @@
    "colore": "#1A1A1D"
   },
   "harsh_maglia": {
-   "v": 15001,
-   "t": 29998,
+   "v": 15002,
+   "t": 30000,
    "colore": "#1E1E22",
    "stoffa": "cotone"
   },
@@ -2197,24 +2235,43 @@
    }
   },
   "marracash_capelli": {
-   "v": 7001,
-   "t": 13998,
-   "colore": "#141210"
+   "v": 8002,
+   "t": 16000,
+   "colore": "#5A4636",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     34122,
+     0
+    ],
+    [
+     34122,
+     13878,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#141210",
+     "stoffa": "capelli_corti"
+    }
+   }
   },
   "marracash_maglia": {
-   "v": 15002,
-   "t": 30000,
+   "v": 15001,
+   "t": 29998,
    "colore": "#6E1F26",
    "stoffa": "nylon",
    "gruppi": [
     [
      0,
-     88422,
+     88188,
      0
     ],
     [
-     88422,
-     1578,
+     88188,
+     1806,
      2
     ]
    ],
@@ -2226,26 +2283,26 @@
    }
   },
   "marracash_sotto": {
-   "v": 15001,
-   "t": 29998,
+   "v": 15002,
+   "t": 30000,
    "colore": "#1B1B1F",
    "stoffa": "jeans"
   },
   "marracash_seduto": {
-   "v": 15001,
-   "t": 29998,
+   "v": 15002,
+   "t": 30000,
    "colore": "#1B1B1F",
    "stoffa": "jeans"
   },
   "marracash_passoA": {
-   "v": 15001,
-   "t": 29998,
+   "v": 15002,
+   "t": 30000,
    "colore": "#1B1B1F",
    "stoffa": "jeans"
   },
   "marracash_passoB": {
-   "v": 15001,
-   "t": 29998,
+   "v": 15002,
+   "t": 30000,
    "colore": "#1B1B1F",
    "stoffa": "jeans"
   },
@@ -2334,9 +2391,28 @@
    }
   },
   "fedez_capelli": {
-   "v": 7002,
-   "t": 14000,
-   "colore": "#D9C27A"
+   "v": 8002,
+   "t": 16000,
+   "colore": "#5E4E44",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     28902,
+     0
+    ],
+    [
+     28902,
+     19098,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A1F19",
+     "stoffa": "capelli_corti"
+    }
+   }
   },
   "fedez_maglia": {
    "v": 15002,
@@ -2468,9 +2544,28 @@
    }
   },
   "jax_cappello": {
-   "v": 4502,
-   "t": 9000,
-   "colore": "#E8E6E0"
+   "v": 30002,
+   "t": 60000,
+   "colore": "#141416",
+   "stoffa": "feltro",
+   "gruppi": [
+    [
+     0,
+     159264,
+     0
+    ],
+    [
+     159264,
+     20736,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#7A1F24",
+     "stoffa": "raso"
+    }
+   }
   },
   "jax_maglia": {
    "v": 15002,
@@ -2575,9 +2670,28 @@
    }
   },
   "sfera_capelli": {
-   "v": 7002,
-   "t": 14000,
-   "colore": "#E8A8C8"
+   "v": 8002,
+   "t": 16000,
+   "colore": "#3A2C26",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     32148,
+     0
+    ],
+    [
+     32148,
+     15852,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#C4302C",
+     "stoffa": "capelli_corti"
+    }
+   }
   },
   "sfera_maglia": {
    "v": 15000,
@@ -2800,7 +2914,7 @@
   "elettra_capelli": {
    "v": 7002,
    "t": 14000,
-   "colore": "#F2C6D2"
+   "colore": "#2A1A12"
   },
   "elettra_maglia": {
    "v": 15000,
@@ -2907,12 +3021,12 @@
   "geolier_capelli": {
    "v": 7002,
    "t": 14000,
-   "colore": "#141210"
+   "colore": "#2A221E"
   },
   "geolier_maglia": {
    "v": 13002,
    "t": 26000,
-   "colore": "#EDEDEA",
+   "colore": "#151517",
    "stoffa": "lana"
   },
   "geolier_pettorina": {
@@ -2924,19 +3038,19 @@
   "geolier_sotto": {
    "v": 15001,
    "t": 29998,
-   "colore": "#EDEDEA",
+   "colore": "#151517",
    "stoffa": "lana"
   },
   "geolier_seduto": {
    "v": 14999,
    "t": 30000,
-   "colore": "#EDEDEA",
+   "colore": "#151517",
    "stoffa": "lana"
   },
   "geolier_scarpaS": {
    "v": 4500,
    "t": 8998,
-   "colore": "#F2F2EE",
+   "colore": "#151518",
    "stoffa": "scarpa",
    "gruppi": [
     [
@@ -2966,7 +3080,7 @@
      "stoffa": "gomma"
     },
     "2": {
-     "colore": "#F2F2EE",
+     "colore": "#151518",
      "stoffa": "lacci"
     },
     "3": {
@@ -2978,7 +3092,7 @@
   "geolier_scarpaD": {
    "v": 4499,
    "t": 8998,
-   "colore": "#F2F2EE",
+   "colore": "#151518",
    "stoffa": "scarpa",
    "gruppi": [
     [
@@ -3008,7 +3122,7 @@
      "stoffa": "gomma"
     },
     "2": {
-     "colore": "#F2F2EE",
+     "colore": "#151518",
      "stoffa": "lacci"
     },
     "3": {
@@ -3018,9 +3132,9 @@
    }
   },
   "luche_capelli": {
-   "v": 7002,
-   "t": 14000,
-   "colore": "#4E4038"
+   "v": 7001,
+   "t": 13998,
+   "colore": "#DCCFB0"
   },
   "luche_maglia": {
    "v": 13002,
@@ -3131,32 +3245,51 @@
    }
   },
   "gigi_capelli": {
-   "v": 7001,
-   "t": 13998,
-   "colore": "#3A3330"
+   "v": 8002,
+   "t": 16000,
+   "colore": "#5A4E46",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     25530,
+     0
+    ],
+    [
+     25530,
+     22470,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2E2824",
+     "stoffa": "capelli_corti"
+    }
+   }
   },
   "gigi_maglia": {
    "v": 13001,
    "t": 25998,
-   "colore": "#22304A",
+   "colore": "#141418",
    "stoffa": "lana"
   },
   "gigi_pettorina": {
    "v": 2002,
    "t": 4000,
-   "colore": "#EDEBE4",
+   "colore": "#141418",
    "stoffa": "cotone"
   },
   "gigi_sotto": {
    "v": 15002,
    "t": 30000,
-   "colore": "#22304A",
+   "colore": "#141418",
    "stoffa": "lana"
   },
   "gigi_seduto": {
    "v": 14997,
    "t": 29998,
-   "colore": "#22304A",
+   "colore": "#141418",
    "stoffa": "lana"
   },
   "gigi_scarpaS": {
@@ -3246,7 +3379,7 @@
   "elodie_capelli": {
    "v": 7002,
    "t": 14000,
-   "colore": "#1C1612"
+   "colore": "#141010"
   },
   "elodie_maglia": {
    "v": 15000,
@@ -3303,7 +3436,7 @@
      "stoffa": "lacci"
     },
     "3": {
-     "colore": "#C98D63",
+     "colore": "#D49A70",
      "stoffa": "pelle_viva"
     }
    }
@@ -3345,15 +3478,34 @@
      "stoffa": "lacci"
     },
     "3": {
-     "colore": "#C98D63",
+     "colore": "#D49A70",
      "stoffa": "pelle_viva"
     }
    }
   },
   "lazza_capelli": {
-   "v": 7001,
-   "t": 13998,
-   "colore": "#141210"
+   "v": 8002,
+   "t": 16000,
+   "colore": "#B8A888",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     30276,
+     0
+    ],
+    [
+     30276,
+     17724,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F3EEDF",
+     "stoffa": "capelli_corti"
+    }
+   }
   },
   "lazza_maglia": {
    "v": 14983,
@@ -4094,6 +4246,206 @@
    "v": 7729,
    "t": 15998,
    "colore": "#E3B43F"
+  },
+  "geolier_cappello": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#1E2433"
+  },
+  "lazza_catena": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#D8D8DC"
+  },
+  "gue_sanremo_capelli": {
+   "v": 8002,
+   "t": 16000,
+   "colore": "#6A5A50",
+   "stoffa": "rasato",
+   "gruppi": [
+    [
+     0,
+     34398,
+     0
+    ],
+    [
+     34398,
+     13602,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#231C18",
+     "stoffa": "capelli_corti"
+    }
+   }
+  },
+  "gue_sanremo_cappello": {
+   "v": 30002,
+   "t": 60000,
+   "colore": "#141416",
+   "stoffa": "feltro",
+   "gruppi": [
+    [
+     0,
+     160404,
+     0
+    ],
+    [
+     160404,
+     19596,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#0C0C0E",
+     "stoffa": "raso"
+    }
+   }
+  },
+  "gue_sanremo_maglia": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#34343B",
+   "stoffa": "lana",
+   "gruppi": [
+    [
+     0,
+     84366,
+     0
+    ],
+    [
+     84366,
+     5628,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#0E0E10",
+     "stoffa": "cotone"
+    }
+   }
+  },
+  "gue_sanremo_catena": {
+   "v": 12843,
+   "t": 26000,
+   "colore": "#E3B43F"
+  },
+  "gue_sanremo_lunga_catena": {
+   "v": 7729,
+   "t": 15998,
+   "colore": "#E3B43F"
+  },
+  "gue_sanremo_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_sanremo_seduto": {
+   "v": 14998,
+   "t": 29998,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_sanremo_passoA": {
+   "v": 14995,
+   "t": 29998,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_sanremo_passoB": {
+   "v": 14999,
+   "t": 29998,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_sanremo_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_sanremo_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
   }
  },
  "scheletri": {
@@ -4124,13 +4476,13 @@
    ],
    "pelle": "#E9BE97",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.97,
+    1.11,
+    0.98
    ],
    "collo": [
     0.475,
-    0.564792
+    0.566508
    ],
    "gambe": "tubo",
    "braccio": [
@@ -4189,13 +4541,13 @@
    ],
    "pelle": "#E9BE97",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.97,
+    1.11,
+    0.98
    ],
    "collo": [
     0.645,
-    0.762284
+    0.7640659999999999
    ],
    "gambe": "tubo",
    "braccio": [
@@ -4254,13 +4606,13 @@
    ],
    "pelle": "#E9BE97",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.97,
+    1.11,
+    0.98
    ],
    "collo": [
     0.6869999999999999,
-    0.804776
+    0.806624
    ],
    "gambe": "tubo",
    "braccio": [
@@ -4326,13 +4678,13 @@
    ],
    "pelle": "#E9BE97",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.97,
+    1.11,
+    0.98
    ],
    "collo": [
     0.6869999999999999,
-    0.804776
+    0.806624
    ],
    "gambe": "tubo",
    "braccio": [
@@ -4397,13 +4749,13 @@
    ],
    "pelle": "#E9BE97",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.97,
+    1.11,
+    0.98
    ],
    "collo": [
     0.6869999999999999,
-    0.804776
+    0.806624
    ],
    "gambe": "tubo",
    "braccio": [
@@ -4939,7 +5291,7 @@
    "maniche": "tubo",
    "manica": {
     "larga": 1.0,
-    "stoffa": "lana"
+    "stoffa": "fantasia"
    },
    "anca": [
     0.05,
@@ -4986,13 +5338,13 @@
    ],
    "pelle": "#F2D3B8",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.98,
+    1.09,
+    0.99
    ],
    "collo": [
     0.675,
-    0.792284
+    0.795254
    ],
    "gambe": "tubo",
    "braccio": [
@@ -5051,13 +5403,13 @@
    ],
    "pelle": "#F2D3B8",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.98,
+    1.09,
+    0.99
    ],
    "collo": [
     0.717,
-    0.8347760000000001
+    0.837856
    ],
    "gambe": "tubo",
    "braccio": [
@@ -5116,17 +5468,17 @@
    ],
    "pelle": "#F2D3B8",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.9,
+    1.18,
+    0.95
    ],
    "collo": [
     0.6769999999999999,
-    0.794776
+    0.792312
    ],
    "gambe": "tubo",
    "braccio": [
-    0.08428000000000001,
+    0.07912,
     0.6599999999999999,
     0.0
    ],
@@ -5147,12 +5499,12 @@
    "rm": 0.036,
    "riposo": {
     "gomito": [
-     0.053720000000000004,
+     0.05288000000000001,
      -0.09499999999999997,
      0.02
     ],
     "mano": [
-     0.07372,
+     0.07288,
      -0.23499999999999993,
      0.04
     ]
@@ -5164,7 +5516,6 @@
     "corti": false
    },
    "pezzi": [
-    "donjoe_cappello",
     "donjoe_maglia",
     "donjoe_sotto",
     "donjoe_scarpaS",
@@ -5246,17 +5597,17 @@
    ],
    "pelle": "#DDA57A",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.9,
+    1.18,
+    0.95
    ],
    "collo": [
     0.697,
-    0.8147760000000001
+    0.812312
    ],
    "gambe": "tubo",
    "braccio": [
-    0.08428000000000001,
+    0.0774,
     0.6799999999999999,
     0.0
    ],
@@ -5277,12 +5628,12 @@
    "rm": 0.036,
    "riposo": {
     "gomito": [
-     0.053720000000000004,
+     0.05260000000000001,
      -0.09499999999999997,
      0.02
     ],
     "mano": [
-     0.07372,
+     0.0726,
      -0.23499999999999993,
      0.04
     ]
@@ -5311,13 +5662,13 @@
    ],
    "pelle": "#F2D3B8",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.92,
+    1.16,
+    0.96
    ],
    "collo": [
     0.697,
-    0.8147760000000001
+    0.813544
    ],
    "gambe": "tubo",
    "braccio": [
@@ -5376,13 +5727,13 @@
    ],
    "pelle": "#F2D3B8",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.9,
+    1.18,
+    0.95
    ],
    "collo": [
     0.6769999999999999,
-    0.794776
+    0.792312
    ],
    "gambe": "tubo",
    "braccio": [
@@ -5575,13 +5926,13 @@
    ],
    "pelle": "#DDA57A",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.96,
+    1.12,
+    0.98
    ],
    "collo": [
     0.6769999999999999,
-    0.794776
+    0.7960079999999999
    ],
    "gambe": "tubo",
    "braccio": [
@@ -5622,6 +5973,7 @@
    },
    "pezzi": [
     "geolier_capelli",
+    "geolier_cappello",
     "geolier_maglia",
     "geolier_pettorina",
     "geolier_sotto",
@@ -5639,13 +5991,13 @@
    ],
    "pelle": "#DDA57A",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.92,
+    1.16,
+    0.96
    ],
    "collo": [
     0.6769999999999999,
-    0.794776
+    0.793544
    ],
    "gambe": "tubo",
    "braccio": [
@@ -5703,13 +6055,13 @@
    ],
    "pelle": "#F2D3B8",
    "ovale": [
-    0.94,
-    1.14,
-    0.97
+    0.98,
+    1.09,
+    0.99
    ],
    "collo": [
     0.6669999999999999,
-    0.784776
+    0.787856
    ],
    "gambe": "tubo",
    "braccio": [
@@ -5765,7 +6117,7 @@
     0.865,
     0.0
    ],
-   "pelle": "#C98D63",
+   "pelle": "#D49A70",
    "ovale": [
     0.94,
     1.14,
@@ -5882,6 +6234,7 @@
    "pezzi": [
     "lazza_capelli",
     "lazza_maglia",
+    "lazza_catena",
     "lazza_sotto",
     "lazza_scarpaS",
     "lazza_scarpaD"
@@ -6143,6 +6496,79 @@
     "gente_c_sotto",
     "gente_c_scarpaS",
     "gente_c_scarpaD"
+   ],
+   "cammina": true
+  },
+  "gue_sanremo": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.875,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.97,
+    1.11,
+    0.98
+   ],
+   "collo": [
+    0.6869999999999999,
+    0.806624
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08771999999999999,
+    0.6699999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": false,
+    "trapunta": 0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.054279999999999995,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07427999999999998,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.42900000000000005,
+    "fondo": 0.405,
+    "corti": false
+   },
+   "anelli": true,
+   "orologio": {
+    "lato": "D",
+    "colore": "#E3B43F"
+   },
+   "pezzi": [
+    "gue_sanremo_capelli",
+    "gue_sanremo_cappello",
+    "gue_sanremo_maglia",
+    "gue_sanremo_catena",
+    "gue_sanremo_lunga_catena",
+    "gue_sanremo_sotto",
+    "gue_sanremo_scarpaS",
+    "gue_sanremo_scarpaD"
    ],
    "cammina": true
   }

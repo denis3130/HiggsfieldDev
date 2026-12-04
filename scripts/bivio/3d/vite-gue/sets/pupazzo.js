@@ -42,7 +42,20 @@ function conContorno(geo, mat, spessore) {
 }
 // la pelle: morbida, appena lucida (come i pupazzetti del riferimento)
 const pelleMat = (col) => pbr(col, { rough: 0.62, env: 0.35 });
-const RASATI = new Set(['gue_giovane_capelli', 'gue_adulto_capelli', 'gue_oggi_capelli', 'luche_capelli']);
+const RASATI = new Set(['gue_giovane_capelli', 'gue_adulto_capelli', 'gue_oggi_capelli', 'luche_capelli', 'geolier_capelli']);
+// (5/12) la stoffa a fantasia della giacca di Dargen a Sanremo 2022: macchie bianche morbide sul blu (i colori sono nella tela)
+const FANTASIE = {};
+function fantasia(col) {
+  if (FANTASIE[col]) return FANTASIE[col];
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d');
+  c.fillStyle = col; c.fillRect(0, 0, S, S); let rr = 7; const rnd = () => (rr = (rr * 9301 + 49297) % 233280) / 233280;
+  c.fillStyle = '#F2EFE6';
+  for (let i = 0; i < 46; i++) { const x = rnd() * S, y = rnd() * S, r = 10 + rnd() * 26, a = rnd() * 6.3, k = 0.35 + rnd() * 0.4;
+    for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { c.beginPath(); c.ellipse(x + dx, y + dy, r, r * k, a, 0, 7); c.fill(); } }
+  c.strokeStyle = '#0E1A3A'; c.lineWidth = 2; for (let i = 0; i < S; i += 4) { c.globalAlpha = 0.06; c.beginPath(); c.moveTo(0, i); c.lineTo(S, i); c.stroke(); } c.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return (FANTASIE[col] = { map: t, bump: null, rough: 0.8 });
+}
 // le stoffe dei vestiti (4/12, «migliora i vestiti»): ogni pezzo e ogni sua regione dice in pezzi.json di che stoffa è
 const STOFFE = {
   cotone: (c) => pbr(c, { tex: T.maglia(), scala: 9, bump: 0.22, rough: 0.92 }),
@@ -56,6 +69,11 @@ const STOFFE = {
   camoscio: (c) => pbr(c, { tex: T.camoscio(), scala: 9, bump: 0.3, rough: 1 }),
   gomma: (c) => pbr(c, { tex: T.lana('#F2F2F2'), scala: 40, bump: 0.06, rough: 0.7 }),
   lacci: (c) => pbr(c, { tex: T.stoffa('#E6E6E6'), scala: 26, bump: 0.35, rough: 1 }),
+  rasato: (c) => pbr(c, { tex: T.lana('#E8E8E8'), scala: 16, bump: 0.22, rough: 0.9 }),               // (5/12) i lati sfumati
+  feltro: (c) => pbr(c, { tex: T.lana('#E0E0E0'), scala: 12, bump: 0.15, rough: 0.95 }),               // (5/12) il cappello a tesa di J-Ax
+  raso: (c) => pbr(c, { tex: T.stoffa('#E8E8E8'), scala: 20, bump: 0.08, rough: 0.42, env: 0.5 }),       // il suo nastro
+  capelli_corti: (c) => pbr(c, { tex: T.capelli(), scala: 14, bump: 0.45, rough: 0.7 }),            // (5/12) il sopra dei capelli sfumati
+  fantasia: (c) => pbr('#FFFFFF', { tex: fantasia(c), scala: 3.5, bump: 0, rough: 0.8 }),
   calza: (c) => pbr(c, { tex: T.maglia(), scala: 14, bump: 0.2, rough: 1 }),
   pelle_viva: (c) => pelleMat(c),
   metallo: (c) => pbr(c, { metal: 0.85, rough: 0.32, env: 0.45 }),
@@ -64,8 +82,10 @@ const STOFFE = {
 };
 const matStoffa = (stoffa, col) => (STOFFE[stoffa] || STOFFE.tela)(col);
 function materialePezzo(pz, col, info = {}) {
-  if (RASATI.has(pz)) return pbr(col, { tex: T.lana('#E8E8E8'), scala: 16, bump: 0.22, rough: 0.9 });   // la testa rasata: puntini corti, niente ciocche
-  if (pz.endsWith('_capelli')) return pbr(col, { tex: T.capelli(), scala: 9, bump: 0.7, rough: 0.6 });
+  if (RASATI.has(pz) && !info.gruppi) return pbr(col, { tex: T.lana('#E8E8E8'), scala: 16, bump: 0.22, rough: 0.9 });   // la testa rasata: puntini corti, niente ciocche
+  if (pz.endsWith('_capelli') && !info.gruppi) return pbr(col, { tex: T.capelli(), scala: 9, bump: 0.7, rough: 0.6 });
+  if (pz.endsWith('_barba')) return pbr(col, { tex: T.capelli(), scala: 16, bump: 0.6, rough: 0.75 });   // (5/12 notte) la barba in rilievo
+  if (pz.endsWith('_pizzetto')) return pbr(col, { map: T.capelli().map, rough: 0.75 });   // (5/12) il pizzetto che pende (J-Ax): i peli lungo la ciocca (coordinate sue)   // (5/12) il pizzetto che pende (J-Ax): grigio vero, la trama dei capelli era marrone
   if (pz.endsWith('_cappello') && !info.gruppi) return pbr(col, { tex: T.stoffa('#E0E0E0'), scala: 7, bump: 0.35, rough: 0.9 });   // (5/12) quello col sotto della visiera ha le regioni
   if (pz.endsWith('_catena')) return pbr(scurisci(col, 0.9), { metal: 0.92, rough: 0.34, env: 0.5 });   // oro: si deve vedere bene (4/12 sera), ma non è una luce
   if (pz.endsWith('_cuffie')) return pbr(col, { rough: 0.35, env: 0.6 });
@@ -87,6 +107,67 @@ function materialePezzo(pz, col, info = {}) {
 const TELA = 1024, PH = 1.2, TH = 1.15;
 const px = (a, b) => [((a + PH) / (2 * PH)) * TELA, ((b + TH) / (2 * TH)) * TELA];
 const scurisci = (hex, k) => { const c = new THREE.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString(); };
+const mescola = (a, b, k) => { const c = new THREE.Color(a); c.lerp(new THREE.Color(b), k); return '#' + c.getHexString(); };
+// ---------------------------------------------------------------- i tatuaggi (5/12, «voglio che i personaggi assomiglino di piu ai veri
+// personaggi»): disegni d'inchiostro blu-nero semplici (scritta in corsivo che non si legge, rosa, stella, croce, cuore, lacrima), sulla
+// faccia (f.tatuaggi: a, b in radianti come gli occhi) e sulla pelle del collo e delle braccia nude (TATUAGGI: u, v sulla tela del pezzo)
+const INCHIOSTRO = '#2B3242';
+function tatuaggio(c, [x, y], t) {
+  const s = t.s ?? 40; c.save(); c.translate(x, y); c.rotate(t.r ?? 0);
+  c.strokeStyle = t.col || INCHIOSTRO; c.fillStyle = t.col || INCHIOSTRO; c.globalAlpha = t.alfa ?? 0.8;
+  c.lineWidth = Math.max(2.5, s * (t.spess ?? 0.075)); c.lineCap = 'round'; c.lineJoin = 'round';
+  switch (t.t) {
+    case 'croce': c.beginPath(); c.moveTo(0, -s * 0.5); c.lineTo(0, s * 0.5); c.moveTo(-s * 0.3, -s * 0.18); c.lineTo(s * 0.3, -s * 0.18); c.stroke(); break;
+    case 'stella': c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.2 : s * 0.5, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.stroke(); break;
+    case 'cuore': c.beginPath(); c.moveTo(0, s * 0.42); c.bezierCurveTo(-s * 0.6, 0, -s * 0.45, -s * 0.5, 0, -s * 0.18); c.bezierCurveTo(s * 0.45, -s * 0.5, s * 0.6, 0, 0, s * 0.42); c.stroke(); break;
+    case 'lacrima': c.beginPath(); c.moveTo(0, -s * 0.5); c.quadraticCurveTo(s * 0.38, s * 0.1, 0, s * 0.42); c.quadraticCurveTo(-s * 0.38, s * 0.1, 0, -s * 0.5); c.stroke(); break;
+    case 'rosa': {
+      c.beginPath(); for (let a = 0; a < 5.5 * Math.PI; a += 0.2) { const r = s * 0.05 + a * s * 0.024; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.stroke();
+      for (const a of [0.5, 2.4, 4.3]) { c.beginPath(); c.ellipse(Math.cos(a) * s * 0.5, Math.sin(a) * s * 0.5, s * 0.2, s * 0.09, a + 1.2, 0, 7); c.stroke(); }   // le foglie
+      break;
+    }
+    case 'linee': for (const d of [-1, 1]) { c.beginPath(); c.moveTo(d * s * 0.12, -s * 0.4); c.lineTo(d * s * 0.12, s * 0.4); c.stroke(); } break;
+    case 'punti': for (const [a, b] of [[0, -0.3], [-0.26, 0.15], [0.26, 0.15]]) { c.beginPath(); c.arc(a * s, b * s, s * 0.09, 0, 7); c.fill(); } break;
+    case 'scritta': {                                                          // una riga in corsivo: si capisce che è una scritta, non si legge
+      const L = s * (t.lung ?? 3), n = Math.max(3, Math.round(L / (s * 0.22))); let rr = t.seme ?? 1; const rnd = () => (rr = (rr * 9301 + 49297) % 233280) / 233280;
+      c.beginPath(); c.moveTo(-L / 2, 0);
+      for (let i = 0; i < n; i++) { const x0 = -L / 2 + (i + 0.5) * L / n, h = s * (rnd() < 0.25 ? 0.62 : 0.3); c.quadraticCurveTo(x0 - L / n * 0.45, -h, x0, -h * 0.75); c.quadraticCurveTo(x0 + L / n * 0.3, s * 0.05, x0 + L / n * 0.5, s * 0.02); }
+      c.stroke(); break;
+    }
+    case 'numero': c.font = `700 ${s}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t.testo || '7', 0, 0); break;
+  }
+  c.restore();
+}
+// la pelle con i tatuaggi: la tela color pelle (W lungo u, H lungo v) con i disegni, ripetuti oltre i bordi di u (il collo è un giro chiuso)
+function pelleTatuata(pelle, motivi, W, H) {
+  const tela = document.createElement('canvas'); tela.width = W; tela.height = H; const c = tela.getContext('2d');
+  c.fillStyle = pelle; c.fillRect(0, 0, W, H);
+  for (const m of motivi) for (const dx of [-W, 0, W]) for (const dy of m.giro ? [-H, 0, H] : [0]) tatuaggio(c, [m.u * W + dx, (1 - m.v) * H + dy], m);
+  const tex = new THREE.CanvasTexture(tela); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return pbr('#FFFFFF', { map: tex, rough: 0.62, env: 0.35 });
+}
+// la manica di tatuaggi sul braccio nudo (u dalla spalla al polso, v attorno al braccio): fitta sull'avambraccio, qualcuno sopra
+function manicaTatuata(seme, da = 0.4) {
+  let rr = seme; const rnd = () => (rr = (rr * 9301 + 49297) % 233280) / 233280; const out = [], tipi = ['rosa', 'scritta', 'stella', 'cuore', 'croce', 'rosa', 'scritta', 'punti'];
+  for (let u = da; u < 0.96; u += 0.085) for (let v = 0.08 + rnd() * 0.1; v < 1; v += 0.3) {
+    const t = tipi[Math.floor(rnd() * tipi.length)];
+    out.push({ t, u: u + (rnd() - 0.5) * 0.03, v, s: t === 'scritta' ? 26 : 34 + rnd() * 14, r: t === 'scritta' ? Math.PI / 2 + (rnd() - 0.5) * 0.4 : (rnd() - 0.5) * 0.8, lung: 2.4, seme: Math.floor(rnd() * 99), giro: true });
+  }
+  return out;
+}
+// chi ha i tatuaggi e dove (dalle foto: Guè da grande sul collo, Fedez col collo pieno, Jake, J-Ax, Luchè e Lazza sul collo, J-Ax anche
+// sulle braccia nude); u = 0 è davanti, 0,25 il lato sinistro del personaggio (x positivo), v dal basso del collo in su
+const COLLO_GUE = [{ t: 'scritta', u: 0.2, v: 0.46, s: 30, r: -1.25, lung: 2.2, seme: 3 }, { t: 'rosa', u: 0.81, v: 0.47, s: 46 }, { t: 'stella', u: 0.07, v: 0.36, s: 20 }];
+const TATUAGGI = {
+  gue_adulto: { collo: COLLO_GUE }, gue_oggi: { collo: COLLO_GUE }, gue_sanremo: { collo: COLLO_GUE },
+  jake: { collo: [{ t: 'scritta', u: 0.83, v: 0.46, s: 32, r: 0.15, lung: 2.6, seme: 5 }, { t: 'stella', u: 0.17, v: 0.45, s: 28 }] },
+  fedez: { collo: [{ t: 'rosa', u: 0.0, v: 0.4, s: 50 }, { t: 'scritta', u: 0.17, v: 0.52, s: 26, r: -1.35, lung: 2.6, seme: 7 }, { t: 'stella', u: 0.27, v: 0.4, s: 28 },
+    { t: 'rosa', u: 0.8, v: 0.5, s: 44 }, { t: 'cuore', u: 0.89, v: 0.36, s: 24 }, { t: 'croce', u: 0.67, v: 0.46, s: 26 }, { t: 'scritta', u: 0.38, v: 0.48, s: 24, r: 1.4, seme: 17 }] },
+  jax: { collo: [{ t: 'scritta', u: 0.8, v: 0.44, s: 30, lung: 2.2, seme: 9 }, { t: 'stella', u: 0.18, v: 0.46, s: 24 }], braccia: manicaTatuata(21) },
+  luche: { collo: [{ t: 'scritta', u: 0.18, v: 0.47, s: 28, r: -0.2, lung: 2.4, seme: 11 }, { t: 'scritta', u: 0.82, v: 0.47, s: 28, r: 0.2, lung: 2.4, seme: 13 }, { t: 'croce', u: 0.05, v: 0.37, s: 24 }] },
+  lazza: { collo: [{ t: 'rosa', u: 0.8, v: 0.47, s: 42 }, { t: 'scritta', u: 0.2, v: 0.48, s: 24, lung: 2.2, seme: 15 }, { t: 'stella', u: 0.07, v: 0.36, s: 20 }] },
+};
+
 export function disegnaFaccia(c, f) {
   c.clearRect(0, 0, TELA, TELA); c.lineCap = 'round'; c.lineJoin = 'round';
   const nero = '#141216', pelle = f.pelle || '#E9BE97';
@@ -97,23 +178,29 @@ export function disegnaFaccia(c, f) {
     c.save();
     c.beginPath();
     if (tipo === 'pizzetto') {                                               // baffi sottili sopra la bocca e il pizzetto sul mento, la pelle in mezzo
-      const bh = f.boccaH ?? 0.45;
+      const bh = f.boccaH ?? 0.45, L = f.pizzettoL ?? 1;                    // (5/12) pizzettoL: il pizzetto lungo (J-Ax)
       const [ax, ay] = px(-0.21, bh - 0.05), [bx2, by2] = px(0.21, bh - 0.05), [cx0, cy0] = px(0, bh - 0.1);
       c.moveTo(ax, ay + 10); c.quadraticCurveTo(cx0, cy0 - 22, bx2, by2 + 10); c.quadraticCurveTo(cx0, cy0 + 26, ax, ay + 10); c.closePath();
-      [[-0.19, bh + 0.05], [-0.2, bh + 0.17], [-0.12, bh + 0.33], [0, bh + 0.38], [0.12, bh + 0.33], [0.2, bh + 0.17], [0.19, bh + 0.05], [0.09, bh + 0.11], [-0.09, bh + 0.11]]
+      [[-0.19, bh + 0.05], [-0.2, bh + 0.17], [-0.12 * (L > 1 ? 0.8 : 1), bh + 0.05 + 0.28 * L], [0, bh + 0.05 + 0.33 * L], [0.12 * (L > 1 ? 0.8 : 1), bh + 0.05 + 0.28 * L], [0.2, bh + 0.17], [0.19, bh + 0.05], [0.09, bh + 0.11], [-0.09, bh + 0.11]]
         .forEach(([a, b], i) => { const [x, y] = px(a, b); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath();
+    } else if (tipo === 'curata') {                                          // (5/12) la barba piena ma curata: segue la mandibola, sale alle basette,
+      const P = [[-0.9, -0.16], [-0.86, 0.18], [-0.7, 0.58], [-0.44, 0.88], [-0.2, 1.0], [0, 1.03], [0.2, 1.0], [0.44, 0.88], [0.7, 0.58], [0.86, 0.18], [0.9, -0.16],   // i baffi attaccati
+                 [0.8, -0.14], [0.72, 0.2], [0.52, 0.34], [0.32, 0.33], [0.14, 0.29], [0, 0.3], [-0.14, 0.29], [-0.32, 0.33], [-0.52, 0.34], [-0.72, 0.2], [-0.8, -0.14]];
+      c.moveTo(...px(...P[0])); for (let i = 1; i < P.length; i++) { const [a0, b0] = P[i - 1], [a1, b1] = P[i]; const [x0, y0] = px((a0 + a1) / 2, (b0 + b1) / 2), [x1, y1] = px(a0, b0); c.quadraticCurveTo(x1, y1, x0, y0); }
+      c.lineTo(...px(...P[P.length - 1])); c.closePath();
     } else {
       const P = [[-0.78, 0.06], [-0.74, 0.42], [-0.55, 0.78], [-0.25, 1.0], [0, 1.06], [0.25, 1.0], [0.55, 0.78], [0.74, 0.42], [0.78, 0.06],
                  [0.6, 0.2], [0.42, 0.3], [0.2, 0.33], [0, 0.32], [-0.2, 0.33], [-0.42, 0.3], [-0.6, 0.2]];
       P.forEach(([a, b], i) => { const [x, y] = px(a, b); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath();
     }
-    c.fillStyle = col; c.globalAlpha = tipo === 'corta' ? 0.5 : 0.93; c.fill(); c.clip();
+    const alfa = f.barbaAlfa ?? (tipo === 'corta' ? 0.5 : 0.93), rada = alfa < 0.7;      // (5/12) la barba rada (un filo di barba) ha il bordo sfumato
+    c.fillStyle = col; c.globalAlpha = alfa; if (rada) c.filter = 'blur(7px)'; c.fill(); c.filter = 'none'; c.clip();
     c.globalAlpha = 1; const rg = (s) => { s = Math.sin(s) * 43758.5453; return s - Math.floor(s); };
     c.fillStyle = scurisci(col, 0.55);                                          // i peli: puntini e trattini più scuri
     for (let i = 0; i < 900; i++) { const [x, y] = px((rg(i) - 0.5) * 1.7, rg(i * 7.3) * 1.1); c.fillRect(x, y, 3, 6 + rg(i * 3.1) * 6); }
     c.restore();
-    c.strokeStyle = scurisci(col, 0.6); c.lineWidth = 5; c.globalAlpha = tipo === 'corta' ? 0.25 : 0.6; c.stroke(); c.globalAlpha = 1;
-    const [mx, my] = px(0, f.boccaH ?? 0.45); c.fillStyle = scurisci(pelle, 0.9); c.beginPath(); c.ellipse(mx, my + 6, 64, 26, 0, 0, 7); c.fill();   // le labbra libere
+    if (!rada) { c.strokeStyle = scurisci(col, 0.6); c.lineWidth = 5; c.globalAlpha = tipo === 'corta' ? 0.25 : 0.6; c.stroke(); c.globalAlpha = 1; }
+    if (!rada) { const [mx, my] = px(0, f.boccaH ?? 0.45); c.fillStyle = scurisci(pelle, 0.9); c.beginPath(); c.ellipse(mx, my + 6, 64, 26, 0, 0, 7); c.fill(); }   // le labbra libere (non sul filo di barba)
   }
   // gli occhi
   const occhio = (s) => {
@@ -145,49 +232,111 @@ export function disegnaFaccia(c, f) {
       }
     }
     if (f.sopracciglia !== false) {
-      const [bx, by] = px(s * (f.distanza ?? 0.3), (f.altezza ?? -0.02) - (f.soprH ?? 0.2)); const w = r * 1.15;
+      const [bx, by] = px(s * (f.distanza ?? 0.3) + s * (f.soprX ?? 0), (f.altezza ?? -0.02) - (f.soprH ?? 0.2)); const w = r * 1.15 * (f.soprW ?? 1);
       const inc = { su: -0.08, giu: 0.42, preoccupate: -0.42, grosse: 0.1, alzate: -0.25 }[f.sopracciglia || 'su'] ?? 0;
-      c.strokeStyle = f.colSopr ?? nero; c.lineWidth = f.sopracciglia === 'grosse' ? 22 : 15;
-      c.beginPath(); c.moveTo(bx - s * w, by - w * inc * 0.5 + 4); c.quadraticCurveTo(bx, by - 8 - (f.sopracciglia === 'alzate' ? 14 : 0), bx + s * w, by + w * inc * 0.5); c.stroke();
+      const lw = (f.sopracciglia === 'grosse' ? 22 : 15) * (f.soprS ?? 1), arco = 8 + (f.sopracciglia === 'alzate' ? 14 : 0) + (f.soprArco ?? 0);
+      const x0 = bx - s * w, y0 = by - w * inc * 0.5 + 4, x1 = bx, y1 = by - arco, x2 = bx + s * w, y2 = by + w * inc * 0.5;
+      c.strokeStyle = f.colSopr ?? nero;
+      if (f.soprForma === 'piena') {                                            // (5/12) il sopracciglio vero: folto verso il naso, sottile in coda, coi peli
+        c.fillStyle = f.colSopr ?? nero;
+        for (let i = 0; i <= 40; i++) { const u = i / 40, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u;
+          const x = a * x0 + b * x1 + d * x2, y = a * y0 + b * y1 + d * y2, rr = lw * 0.5 * (1.05 - 0.6 * u * u);
+          c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill(); }
+        c.strokeStyle = scurisci(f.colSopr ?? nero, 0.5); c.lineWidth = 2.5; c.globalAlpha = 0.6;
+        for (let i = 0; i < 14; i++) { const u = (i + 0.5) / 14, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), d = u * u;
+          const x = a * x0 + b * x1 + d * x2, y = a * y0 + b * y1 + d * y2, h = lw * 0.42 * (1.05 - 0.6 * u * u);
+          c.beginPath(); c.moveTo(x - s * 4, y + h); c.lineTo(x + s * 6, y - h); c.stroke(); }
+        c.globalAlpha = 1;
+      } else { c.lineWidth = lw; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x1, y1, x2, y2); c.stroke(); }
     }
   };
   occhio(-1); occhio(1);
   // il naso: una linea morbida a forma di J
-  if (f.naso !== false) { const [nx, ny] = px(0.02, f.nasoH ?? 0.2); c.strokeStyle = 'rgba(70,36,22,0.5)'; c.lineWidth = 8;
-    c.beginPath(); c.moveTo(nx + 6, ny - 44); c.quadraticCurveTo(nx + 30, ny + 4, nx + 10, ny + 16); c.quadraticCurveTo(nx - 4, ny + 22, nx - 16, ny + 12); c.stroke(); }
-  // la bocca
+  if (f.naso !== false && !f.naso3d) { const [nx, ny] = px(0.02, f.nasoH ?? 0.2), k = f.nasoS ?? 1; c.strokeStyle = 'rgba(70,36,22,0.5)'; c.lineWidth = 8;   // (5/12) nasoS: il naso più grande (Marracash)
+    c.beginPath(); c.moveTo(nx + 6 * k, ny - 44 * k); c.quadraticCurveTo(nx + 30 * k, ny + 4 * k, nx + 10 * k, ny + 16 * k); c.quadraticCurveTo(nx - 4 * k, ny + 22 * k, nx - 16 * k, ny + 12 * k); c.stroke();
+    if (k > 1.15) { c.beginPath(); c.moveTo(nx - 30 * k, ny + 2 * k); c.quadraticCurveTo(nx - 40 * k, ny + 14 * k, nx - 26 * k, ny + 20 * k); c.stroke(); } }   // l'ala dall'altra parte
+  // la bocca; (5/12) denti: il sorriso diventa il sorrisone coi denti (Marracash)
+  const B = f.denti && f.bocca === 'sorriso' ? 'sorrisone' : f.bocca;
   const [mx, my] = px(0, f.boccaH ?? 0.45); const mw = (f.boccaW ?? 52) * 1.2;
+  const aperta = ['aperta', 'sorrisone', 'urlo', 'o'].includes(B);
+  if (f.labbra && !aperta) {                                                     // (5/12) le labbra piene col rossetto (Elettra, Elodie): sotto la riga della bocca
+    const lw = mw * 0.62, ys = B === 'sorriso' ? my + mw * 0.12 : my;
+    c.fillStyle = f.labbra; c.beginPath(); c.moveTo(mx - lw, ys);
+    c.quadraticCurveTo(mx - lw * 0.55, ys - 18, mx - lw * 0.2, ys - 15); c.quadraticCurveTo(mx, ys - 8, mx + lw * 0.2, ys - 15); c.quadraticCurveTo(mx + lw * 0.55, ys - 18, mx + lw, ys);
+    c.quadraticCurveTo(mx + lw * 0.5, ys + 26, mx, ys + 25); c.quadraticCurveTo(mx - lw * 0.5, ys + 26, mx - lw, ys); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(70,16,28,0.55)'; c.lineWidth = 4; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(mx + lw * 0.25, ys + 12, lw * 0.18, 4, 0, 0, 7); c.fill();   // la luce sul labbro di sotto
+  }
   c.strokeStyle = nero; c.lineWidth = 10;
-  switch (f.bocca || 'piatta') {
+  switch (B || 'piatta') {
     case 'sorriso': c.beginPath(); c.arc(mx, my - mw * 0.6, mw * 0.85, Math.PI * 0.25, Math.PI * 0.75); c.stroke(); break;
     case 'mezzo': c.beginPath(); c.moveTo(mx - mw * 0.55, my + 2); c.quadraticCurveTo(mx + mw * 0.1, my + 10, mx + mw * 0.6, my - 10); c.stroke(); break;   // il mezzo sorriso
     case 'aperta': case 'sorrisone': case 'urlo': case 'o': {
-      const largo = f.bocca === 'sorrisone' ? mw * 1.15 : f.bocca === 'o' ? mw * 0.35 : mw * 0.7, alto = f.bocca === 'urlo' ? mw * 1.1 : f.bocca === 'o' ? mw * 0.42 : mw * (f.bocca === 'sorrisone' ? 0.75 : 0.62);
+      const largo = B === 'sorrisone' ? mw * 1.15 : B === 'o' ? mw * 0.35 : mw * 0.7, alto = B === 'urlo' ? mw * 1.1 : B === 'o' ? mw * 0.42 : mw * (B === 'sorrisone' ? 0.75 : 0.62);
       c.beginPath();
-      if (f.bocca === 'urlo' || f.bocca === 'o') c.ellipse(mx, my, largo * 0.6, alto * 0.6, 0, 0, 7);
+      if (B === 'urlo' || B === 'o') c.ellipse(mx, my, largo * 0.6, alto * 0.6, 0, 0, 7);
       else { c.moveTo(mx - largo, my - alto * 0.25); c.quadraticCurveTo(mx, my - alto * 0.05, mx + largo, my - alto * 0.25); c.quadraticCurveTo(mx + largo * 0.6, my + alto * 0.95, mx, my + alto * 0.95); c.quadraticCurveTo(mx - largo * 0.6, my + alto * 0.95, mx - largo, my - alto * 0.25); }
       c.closePath(); c.fillStyle = '#7E2630'; c.fill();
-      if (f.bocca === 'sorrisone') { c.save(); c.clip(); c.fillStyle = '#FBFBF6'; c.fillRect(mx - largo, my - alto * 0.4, largo * 2, alto * 0.42); c.restore(); }
-      else if (f.bocca !== 'o') { c.fillStyle = '#E07A84'; c.beginPath(); c.ellipse(mx, my + alto * 0.55, largo * 0.42, alto * 0.22, 0, 0, 7); c.fill(); }
+      if (B === 'sorrisone') { c.save(); c.clip(); c.fillStyle = '#FBFBF6'; c.fillRect(mx - largo, my - alto * 0.4, largo * 2, alto * 0.42); c.restore(); }
+      else if (B !== 'o') { c.fillStyle = '#E07A84'; c.beginPath(); c.ellipse(mx, my + alto * 0.55, largo * 0.42, alto * 0.22, 0, 0, 7); c.fill(); }
+      if (f.labbra) { c.strokeStyle = f.labbra; c.lineWidth = 15; c.stroke(); c.strokeStyle = 'rgba(70,16,28,0.6)'; c.lineWidth = 3; c.stroke(); c.strokeStyle = nero; break; }   // la bocca aperta col rossetto
       c.lineWidth = 8; c.stroke(); break;
     }
     case 'triste': c.beginPath(); c.arc(mx, my + mw * 0.62, mw * 0.72, Math.PI * 1.25, Math.PI * 1.75); c.stroke(); break;
     case 'ghigno': c.beginPath(); c.moveTo(mx - mw * 0.65, my - 2); c.quadraticCurveTo(mx + mw * 0.1, my + mw * 0.45, mx + mw * 0.75, my - mw * 0.3); c.stroke(); break;
     default: c.beginPath(); c.moveTo(mx - mw * 0.5, my); c.quadraticCurveTo(mx, my + 5, mx + mw * 0.5, my); c.stroke();
   }
-  if (f.baffi) { c.fillStyle = f.baffi; c.globalAlpha = 0.95; c.beginPath(); const [bx, by] = px(0, (f.boccaH ?? 0.45) - 0.08);
-    c.moveTo(bx - 70, by + 14); c.quadraticCurveTo(bx - 40, by - 16, bx, by - 6); c.quadraticCurveTo(bx + 40, by - 16, bx + 70, by + 14); c.quadraticCurveTo(bx, by + 2, bx - 70, by + 14); c.fill(); c.globalAlpha = 1; }
+  if (f.baffi && f.baffiTipo === 'sottili') {                                    // (5/12) i baffetti sottili (Geolier, Sfera): una riga di peli corti
+    // due metà piene, più spesse al centro e sottili agli angoli, con lo spazio sotto il naso: si leggono come peli, non come una seconda bocca
+    const [bx, by] = px(0, (f.boccaH ?? 0.45) - 0.09); c.fillStyle = f.baffi; c.globalAlpha = 0.88;
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(bx + s * 5, by - 9); c.quadraticCurveTo(bx + s * 36, by - 13, bx + s * 66, by + 9);
+      c.quadraticCurveTo(bx + s * 36, by + 4, bx + s * 5, by + 9); c.closePath(); c.fill();
+    }
+    c.globalAlpha = 1; c.strokeStyle = scurisci(f.baffi, 0.55); c.lineWidth = 3;
+    for (let i = -7; i <= 7; i++) { if (!i) continue; const x = bx + i * 8.5, y = by - 2 + Math.abs(i) * Math.abs(i) * 0.16; c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + i * 0.5, y + 7); c.stroke(); }
+  } else if (f.baffi) { const k = f.baffiS ?? 1; c.fillStyle = f.baffi; c.globalAlpha = 0.95; c.beginPath(); const [bx, by] = px(0, (f.boccaH ?? 0.45) - 0.08);   // baffiS: baffi più folti (Don Joe)
+    c.moveTo(bx - 70 * k, by + 14 * k); c.quadraticCurveTo(bx - 40 * k, by - 16 * k, bx, by - 6 * k); c.quadraticCurveTo(bx + 40 * k, by - 16 * k, bx + 70 * k, by + 14 * k); c.quadraticCurveTo(bx, by + 2 * k, bx - 70 * k, by + 14 * k); c.fill(); c.globalAlpha = 1;
+    if (k > 1) { c.strokeStyle = scurisci(f.baffi, 0.6); c.lineWidth = 3; for (let i = -8; i <= 8; i++) { const x = bx + i * 7.5 * k, y = by + Math.abs(i) * 0.6 * k; c.beginPath(); c.moveTo(x, y - 8 * k); c.lineTo(x + i * 0.6, y + 6 * k); c.stroke(); } } }
+  for (const tt of f.tatuaggi || []) tatuaggio(c, px(tt.a, tt.b), tt);        // (5/12) i tatuaggi sulla faccia (Sfera, Lazza)
   if (f.rughe) { c.strokeStyle = 'rgba(60,34,26,0.35)'; c.lineWidth = 6;
     for (const k of [0, 1]) { const [x, y] = px(0, -0.5 - k * 0.09); c.beginPath(); c.moveTo(x - 110 + k * 20, y); c.quadraticCurveTo(x, y - 12, x + 110 - k * 20, y); c.stroke(); }
     for (const s of [-1, 1]) { const [x, y] = px(s * 0.36, 0.32); c.beginPath(); c.arc(x + s * 40, y - 30, 46, s > 0 ? Math.PI * 0.55 : Math.PI * 0.15, s > 0 ? Math.PI * 0.85 : Math.PI * 0.45); c.stroke(); } }
-  if (f.occhiali) { c.strokeStyle = '#2B2A2E'; c.lineWidth = 9; for (const s of [-1, 1]) { const [x, y] = px(s * (f.distanza ?? 0.3), f.altezza ?? -0.02); c.beginPath(); c.roundRect(x - 66, y - 50, 132, 100, 26); c.stroke(); }
-    const [x1, y1] = px(-0.1, f.altezza ?? -0.02), [x2] = px(0.1, 0); c.beginPath(); c.moveTo(x1 + 4, y1 - 10); c.quadraticCurveTo((x1 + x2) / 2, y1 - 26, x2 - 4, y1 - 10); c.stroke(); }
-  if (f.occhialiSole) {                                                          // gli occhiali da sole (Dargen)
+  if (f.occhiali && !f.occhialiSole) {                                           // (5/12) occhiali da vista: true (il papà), 'tondi' (Guè oggi:
+    const tipo = f.occhiali === true ? 'papa' : f.occhiali, yA = f.altezza ?? -0.02, dA = f.distanza ?? 0.3;   // tondi dorati), 'spessi' (Gigi: neri
+    const lente = (x, y) => { c.beginPath(); if (tipo === 'tondi') c.ellipse(x, y, 64, 60, 0, 0, 7);           // larghi), 'sottili' (Geolier: metallo fine)
+      else if (tipo === 'spessi') c.roundRect(x - 76, y - 52, 152, 104, 20); else if (tipo === 'sottili') c.roundRect(x - 72, y - 52, 144, 104, 34); else c.roundRect(x - 66, y - 50, 132, 100, 26); };
+    const col = f.colOcchiali || { tondi: '#D2A74A', spessi: '#121114', sottili: '#C9C9D0', papa: '#2B2A2E' }[tipo];
+    const lw = { tondi: 6, spessi: 16, sottili: 5, papa: 9 }[tipo];
+    const [xa, ya] = px(-dA, yA), [xb, yb] = px(dA, yA), w2 = tipo === 'spessi' ? 76 : tipo === 'tondi' ? 64 : tipo === 'sottili' ? 72 : 66;
+    for (const pass of tipo === 'spessi' || tipo === 'papa' ? [0] : [1, 0]) {      // le montature chiare hanno sotto un filo scuro (si leggono sulla pelle)
+      c.strokeStyle = pass ? 'rgba(30,22,14,0.75)' : col; c.lineWidth = lw + (pass ? 5 : 0);
+      for (const [x, y] of [[xa, ya], [xb, yb]]) { lente(x, y); c.stroke(); }
+      c.beginPath(); c.moveTo(xa + w2 - 2, ya - 8); c.quadraticCurveTo((xa + xb) / 2, ya - 30, xb - w2 + 2, yb - 8); c.stroke();   // il ponte
+      for (const [x, y, s] of [[xa, ya, -1], [xb, yb, 1]]) { c.beginPath(); c.moveTo(x + s * w2, y - 14); c.lineTo(x + s * (w2 + 70), y - 22); c.stroke(); }   // le aste
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 6;                        // il riflesso sulle lenti
+    for (const [x, y] of [[xa, ya], [xb, yb]]) { c.beginPath(); c.moveTo(x - 40, y - 18); c.lineTo(x - 20, y - 34); c.stroke(); }
+  }
+  if (f.occhialiSole) {                                                          // gli occhiali da sole (Dargen); (5/12) occhialiSole può dire
+    const o = typeof f.occhialiSole === 'object' ? f.occhialiSole : {};          // forma ('tondi': piccoli e tondi) e lenti (due colori, Dargen a Sanremo)
+    const lenti = o.lenti || ['#2A2A34', '#0C0C10'], tondi = o.forma === 'tondi', goccia = o.forma === 'goccia';
     for (const s of [-1, 1]) { const [x, y] = px(s * (f.distanza ?? 0.3), (f.altezza ?? -0.02) + 0.01);
-      const gr = c.createLinearGradient(x, y - 60, x, y + 60); gr.addColorStop(0, '#2A2A34'); gr.addColorStop(1, '#0C0C10');
-      c.fillStyle = gr; c.strokeStyle = nero; c.lineWidth = 9; c.beginPath(); c.roundRect(x - 84, y - 58, 168, 112, 40); c.fill(); c.stroke();
+      const gr = c.createLinearGradient(x, y - 60, x, y + 60); gr.addColorStop(0, lenti[0]); gr.addColorStop(1, lenti[1]);
+      c.fillStyle = gr; c.strokeStyle = o.montatura || nero; c.lineWidth = tondi ? 8 : goccia ? 6 : 9; c.beginPath();
+      if (tondi) c.ellipse(x, y, 68, 60, 0, 0, 7);
+      else if (goccia) {                                                         // (5/12) a goccia, da aviatore (J-Ax): dritti sopra, larghi fuori, stretti verso il naso
+        const P = (u, v) => [x + s * u, y + v];
+        c.moveTo(...P(-74, -50)); c.bezierCurveTo(...P(-20, -60), ...P(60, -62), ...P(86, -44));
+        c.bezierCurveTo(...P(104, -20), ...P(96, 40), ...P(58, 64)); c.bezierCurveTo(...P(26, 82), ...P(-30, 74), ...P(-58, 40));
+        c.bezierCurveTo(...P(-76, 16), ...P(-84, -30), ...P(-74, -50)); c.closePath();
+      } else c.roundRect(x - 84, y - 58, 168, 112, 40);
+      c.fill(); c.stroke();
       c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 8; c.beginPath(); c.moveTo(x - 50, y - 30); c.lineTo(x - 18, y - 42); c.stroke(); }
-    const [x1, y1] = px(-0.12, f.altezza ?? -0.02), [x2] = px(0.12, 0); c.strokeStyle = nero; c.lineWidth = 10; c.beginPath(); c.moveTo(x1, y1 - 20); c.quadraticCurveTo((x1 + x2) / 2, y1 - 34, x2, y1 - 20); c.stroke(); }
+    const [x1, y1] = px(-0.12, f.altezza ?? -0.02), [x2] = px(0.12, 0); c.strokeStyle = o.montatura || nero; c.lineWidth = goccia ? 6 : 10; c.beginPath();
+    if (goccia) { c.moveTo(x1 - 8, y1 - 46); c.lineTo(x2 + 8, y1 - 46); c.stroke(); c.beginPath(); c.moveTo(x1 - 4, y1 - 22); c.quadraticCurveTo((x1 + x2) / 2, y1 - 36, x2 + 4, y1 - 22); }   // il doppio ponte
+    else { c.moveTo(x1, y1 - 20); c.quadraticCurveTo((x1 + x2) / 2, y1 - 34, x2, y1 - 20); }
+    c.stroke(); }
   if (f.lacrima) { const [x, y] = px(0.36, 0.14); c.fillStyle = '#7FC8F0'; c.strokeStyle = nero; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y - 30); c.quadraticCurveTo(x + 22, y + 6, x, y + 16); c.quadraticCurveTo(x - 22, y + 6, x, y - 30); c.fill(); c.stroke(); }
 }
 
@@ -198,35 +347,38 @@ export const FACCE = {
   gue_bimbo: { ...GUE, occhiR: 46, bocca: 'piatta', boccaW: 44 },
   gue_ragazzo: { ...GUE, occhiR: 43, bocca: 'piatta', boccaW: 48 },
   gue_giovane: { ...GUE, occhiR: 42, bocca: 'mezzo', boccaW: 52, barba: '#2A201A', barbaTipo: 'pizzetto' },
-  gue_adulto: { ...GUE, occhiR: 41, bocca: 'mezzo', boccaW: 54, barba: '#241B16', barbaTipo: 'piena', sopracciglia: 'grosse' },
-  gue_oggi: { ...GUE, occhiR: 41, bocca: 'mezzo', boccaW: 54, barba: '#221A15', barbaTipo: 'piena', sopracciglia: 'grosse' },
+  gue_adulto: { ...GUE, occhiR: 41, bocca: 'mezzo', boccaW: 54, barba: '#3A2A1E', barbaTipo: 'curata', sopracciglia: 'grosse' },   // (5/12) la barba curata castana (2016)
+  gue_oggi: { ...GUE, occhiR: 41, bocca: 'mezzo', boccaW: 54, barba: '#231A15', barbaTipo: 'curata', sopracciglia: 'grosse', occhiali: 'tondi' },   // (5/12) gli occhiali tondi dorati (Belve 2025)
   papa: { occhiR: 36, sopracciglia: 'su', colSopr: '#6A6560', bocca: 'sorriso', boccaW: 50, occhiali: true, baffi: '#6A6560', rughe: true },
   bullo1: { occhiR: 44, sopracciglia: 'giu', colSopr: '#B8913E', bocca: 'ghigno', boccaW: 50, iride: '#3A6A9A' },
   bullo2: { occhiR: 44, sopracciglia: 'giu', colSopr: '#4A2A1A', bocca: 'sorrisone', boccaW: 48 },
   bullo3: { occhiR: 44, sopracciglia: 'giu', colSopr: '#8A3A20', bocca: 'aperta', boccaW: 46, iride: '#4A6A3A' },
   bimba1: { occhiR: 46, sopracciglia: 'su', colSopr: '#4A2E22', bocca: 'sorriso', boccaW: 40, ciglia: true, guance: true },
   bimba2: { occhiR: 46, sopracciglia: 'su', bocca: 'sorriso', boccaW: 40, ciglia: true },
-  dargen_ragazzo: { occhialiSole: true, sopracciglia: 'su', colSopr: '#3A2A20', bocca: 'mezzo', boccaW: 48 },
-  dargen: { occhialiSole: true, sopracciglia: 'su', colSopr: '#3A2A20', bocca: 'mezzo', boccaW: 50, barba: '#3A2A20', barbaTipo: 'corta' },
+  dargen_ragazzo: { occhialiSole: true, sopracciglia: 'su', colSopr: '#4A3020', bocca: 'mezzo', boccaW: 48 },
+  dargen: { occhialiSole: { forma: 'tondi', lenti: ['#F4C64E', '#D9782A'], montatura: '#3A2A1A' }, sopracciglia: 'su', colSopr: '#5A3C24', bocca: 'mezzo', boccaW: 50, barba: '#5A3C24', barbaTipo: 'curata' },   // (5/12) Sanremo 2022: lenti gialle, barba piena
   jake_ragazzo: { occhiR: 40, sopracciglia: 'grosse', colSopr: '#5A3A22', bocca: 'mezzo', boccaW: 54, iride: '#5A7A4A' },
-  jake: { occhiR: 38, sopracciglia: 'grosse', colSopr: '#4A3020', bocca: 'mezzo', boccaW: 56, barba: '#4A3020', barbaTipo: 'piena', iride: '#5A7A4A' },
-  donjoe: { occhiR: 38, sopracciglia: 'su', bocca: 'piatta', boccaW: 50, barba: '#2A221C', barbaTipo: 'corta' },
-  harsh: { occhiR: 38, sopracciglia: 'su', bocca: 'sorriso', boccaW: 50, barba: '#2A221C', barbaTipo: 'pizzetto' },
-  marracash: { occhiR: 39, sopracciglia: 'grosse', bocca: 'piatta', boccaW: 52, barba: '#18130F', barbaTipo: 'piena' },
-  fedez: { occhiR: 40, sopracciglia: 'su', colSopr: '#8A7040', bocca: 'mezzo', boccaW: 50, iride: '#4A6A8A' },
-  jax: { occhiR: 38, sopracciglia: 'su', colSopr: '#8A8580', bocca: 'ghigno', boccaW: 52, barba: '#8A8580', barbaTipo: 'pizzetto' },
-  sfera: { occhiR: 40, sopracciglia: 'su', colSopr: '#2A221C', bocca: 'piatta', boccaW: 48 },
-  elettra: { occhiR: 44, sopracciglia: 'alzate', colSopr: '#9A6A50', bocca: 'sorrisone', boccaW: 46, ciglia: true, guance: true },
-  geolier: { occhiR: 40, sopracciglia: 'su', bocca: 'sorriso', boccaW: 50, barba: '#141210', barbaTipo: 'corta' },
-  luche: { occhiR: 38, sopracciglia: 'grosse', bocca: 'piatta', boccaW: 50, barba: '#141210', barbaTipo: 'piena' },
-  gigi: { occhiR: 38, sopracciglia: 'su', colSopr: '#4A4440', bocca: 'sorriso', boccaW: 54, rughe: true },
-  elodie: { occhiR: 44, sopracciglia: 'su', colSopr: '#1C1612', bocca: 'sorriso', boccaW: 44, ciglia: true },
-  lazza: { occhiR: 40, sopracciglia: 'su', bocca: 'mezzo', boccaW: 50, barba: '#141210', barbaTipo: 'pizzetto' },
+  jake: { occhiR: 38, sopracciglia: 'grosse', colSopr: '#5A3A22', bocca: 'mezzo', boccaW: 56, barba: '#7A5434', barbaTipo: 'curata', iride: '#5A7A4A' },   // (5/12) la barba castano chiaro
+  donjoe: { occhiR: 37, sopracciglia: 'su', colSopr: '#4A3E36', bocca: 'piatta', boccaW: 48, barba: '#6E625A', barbaTipo: 'curata', barbaAlfa: 0.34, baffi: '#4A3E36', baffiS: 1.4 },   // (5/12) i baffi e un filo di barba brizzolata (calvo)
+  harsh: { occhiR: 38, sopracciglia: 'su', bocca: 'sorriso', boccaW: 50, barba: '#2A221C', barbaTipo: 'curata', barbaAlfa: 0.4, occhialiSole: true },   // (5/12) sempre con gli occhiali scuri
+  marracash: { occhiR: 38, sopracciglia: 'grosse', colSopr: '#0E0C0A', bocca: 'piatta', boccaW: 52, barba: '#1A1410', barbaTipo: 'curata', barbaAlfa: 0.62, nasoS: 1.35, iride: '#2A1A10' },   // (5/12) barba corta, naso importante
+  fedez: { occhiR: 40, sopracciglia: 'su', colSopr: '#2A1F19', bocca: 'mezzo', boccaW: 50, iride: '#6A5A36', barba: '#3A2A20', barbaTipo: 'curata', barbaAlfa: 0.32 },   // (5/12) capelli scuri, un filo di barba
+  jax: { occhiR: 38, sopracciglia: 'su', colSopr: '#5A5550', bocca: 'ghigno', boccaW: 52, barba: '#ABA79F', barbaTipo: 'pizzetto', pizzettoL: 1.7, occhialiSole: true },   // (5/12) il pizzetto lungo grigio e gli occhiali scuri
+  sfera: { occhiR: 40, sopracciglia: 'su', colSopr: '#2A221C', bocca: 'mezzo', boccaW: 48, baffi: '#2A1E18', baffiTipo: 'sottili',   // (5/12) i baffetti e i tatuaggi piccoli sulla faccia
+    tatuaggi: [{ t: 'croce', a: 0.44, b: 0.14, s: 22 }, { t: 'stella', a: -0.5, b: 0.2, s: 20 }, { t: 'scritta', a: 0.56, b: -0.32, s: 13, r: -0.3, lung: 2.2, seme: 4 }] },
+  elettra: { occhiR: 44, sopracciglia: 'alzate', colSopr: '#2A1A12', bocca: 'sorrisone', boccaW: 46, ciglia: true, guance: true, labbra: '#C8405E' },   // (5/12) le labbra col rossetto
+  geolier: { occhiR: 39, sopracciglia: 'su', colSopr: '#1A1410', bocca: 'sorriso', boccaW: 48, baffi: '#1A1410', baffiTipo: 'sottili', occhiali: 'sottili' },   // (5/12) baffetti e occhiali sottili
+  luche: { occhiR: 38, sopracciglia: 'su', colSopr: '#7A6A52', bocca: 'piatta', boccaW: 50, barba: '#7A6A50', barbaTipo: 'curata', barbaAlfa: 0.42 },   // (5/12) biondo platino, barba corta chiara
+  gigi: { occhiR: 36, sopracciglia: 'su', colSopr: '#3A3430', bocca: 'sorriso', boccaW: 56, rughe: true, occhiali: 'spessi' },   // (5/12) gli occhiali neri spessi
+  elodie: { occhiR: 43, sopracciglia: 'su', colSopr: '#141010', bocca: 'sorriso', boccaW: 46, ciglia: true, labbra: '#A04850' },   // (5/12) le labbra piene
+  lazza: { occhiR: 40, sopracciglia: 'su', colSopr: '#6A5A44', bocca: 'mezzo', boccaW: 50, barba: '#8A7A5A', barbaTipo: 'curata', barbaAlfa: 0.32,   // (5/12) i tatuaggi sulla faccia
+    tatuaggi: [{ t: 'linee', a: -0.44, b: -0.3, s: 20 }, { t: 'stella', a: 0.5, b: 0.18, s: 18 }, { t: 'scritta', a: -0.64, b: 0.02, s: 13, r: 1.4, lung: 2, seme: 6 }] },
   intervistatrice: { occhiR: 40, sopracciglia: 'su', colSopr: '#141210', bocca: 'piatta', boccaW: 44, ciglia: true },
   gente_a: { occhiR: 40, sopracciglia: 'su', bocca: 'sorriso', boccaW: 50 },
   gente_b: { occhiR: 42, sopracciglia: 'su', bocca: 'sorriso', boccaW: 44, ciglia: true },
   gente_c: { occhiR: 40, sopracciglia: 'su', bocca: 'aperta', boccaW: 46 },
 };
+FACCE.gue_sanremo = FACCE.gue_oggi;                                          // (5/12) Guè a Sanremo 2024: la stessa faccia, col cappello a tesa
 
 // ---------------------------------------------------------------- tubi (maniche, braccia, gambe)
 function tubo(punti, r) {
@@ -343,15 +495,21 @@ const FORME = ['aperta', 'pugno', 'indice', 'artiglio', 'presa'];
 export async function pupazzo(nome, { faccia: facciaBase = null, colori = null } = {}) {
   const D = await dati(), S = D.scheletri[nome]; if (!S) throw new Error('personaggio mancante: ' + nome);
   const g = new THREE.Group(); g.name = nome;
-  const F0 = { ...(FACCE[nome] || {}), ...(facciaBase || {}), pelle: S.pelle };
+  const F0 = { ...(FACCE[nome] || {}), ...(facciaBase || {}), pelle: S.pelle, ...(S.testaMesh ? { naso3d: true } : {}) };
   const ov = S.ovale || [0.94, 1.14, 0.97], R = S.R, sp = 0.0036;
   // la testa
   const testa = new THREE.Group();
-  const geoT = new THREE.SphereGeometry(R, 64, 48); geoT.scale(...ov);
-  const corpoT = conContorno(geoT, pelleMat(S.pelle), R * 0.035); corpoT.children[0].receiveShadow = false; testa.add(corpoT);
+  // (5/12 notte, «falli meglio brow») la testa vera: mascella, mento, guance, naso e orecchie della persona (personaggi/pupazzi_gue.py,
+  // testa_vera); le sue coordinate di tela sono quelle della calotta di prima, così la faccia disegnata ci va sopra uguale
+  let geoT;
+  if (S.testaMesh) { geoT = (await geometria(S.testaMesh)).clone(); geoT.translate(-S.testa[0], -S.testa[1], -S.testa[2]); }
+  else { geoT = new THREE.SphereGeometry(R, 64, 48); geoT.scale(...ov); }
+  const corpoT = conContorno(geoT, pelleMat(S.pelle), R * (S.testaMesh ? 0.026 : 0.035)); corpoT.children[0].receiveShadow = !!S.testaMesh; testa.add(corpoT);
   const tela = document.createElement('canvas'); tela.width = tela.height = TELA; const ctx = tela.getContext('2d');
   const tex = new THREE.CanvasTexture(tela); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const geoF = new THREE.SphereGeometry(R * 1.004, 64, 48, Math.PI / 2 - PH, 2 * PH, Math.PI / 2 - TH, 2 * TH); geoF.scale(...ov);
+  let geoF;
+  if (S.testaMesh) geoF = geoT;                                               // la faccia sulla testa stessa (spinta avanti dal polygonOffset)
+  else { geoF = new THREE.SphereGeometry(R * 1.004, 64, 48, Math.PI / 2 - PH, 2 * PH, Math.PI / 2 - TH, 2 * TH); geoF.scale(...ov); }
   const viso = new THREE.Mesh(geoF, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   viso.renderOrder = 2; testa.add(viso);
   let facciaOra = '';
@@ -369,21 +527,24 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
   const sopra = new THREE.Group(); sopra.position.y = -busto.position.y; busto.add(sopra);
   testa.position.set(...S.testa); sopra.add(testa);
   // il collo
+  const TAT = TATUAGGI[nome] || {};
   if (S.collo) {
     const geoC = new THREE.CylinderGeometry(R * 0.3, R * 0.33, S.collo[1] - S.collo[0], 20, 1, true);
-    const collo = conContorno(geoC, pelleMat(S.pelle), sp * 0.8); collo.position.set(0, (S.collo[0] + S.collo[1]) / 2, -R * 0.08); sopra.add(collo);
+    const hC = Math.max(64, Math.round(512 * (S.collo[1] - S.collo[0]) / (2 * Math.PI * R * 0.315)));     // la tela in proporzione: i disegni non si schiacciano
+    const collo = conContorno(geoC, TAT.collo ? pelleTatuata(S.pelle, TAT.collo, 512, hC) : pelleMat(S.pelle), sp * 0.8); collo.position.set(0, (S.collo[0] + S.collo[1]) / 2, -R * 0.08); sopra.add(collo);
   }
   // capelli, vestiti, scarpe (già al loro posto nello spazio del personaggio; capelli e cappelli li porto nello spazio della testa)
   let coloreMaglia = '#888';
   for (const pz of S.pezzi) {
+    if (pz.endsWith('_testa')) continue;                                      // la testa vera è già sopra
     const info = D.pezzi[pz], geo = await geometria(pz);
     const col = (colori && colori[pz.slice(nome.length + 1)]) || info.colore;
     const mat = materialePezzo(pz, col, info);
     if (pz.endsWith('_maglia')) coloreMaglia = col;
     const fine = pz.endsWith('_catena') || pz.endsWith('_pettorina');
-    const m = conContorno(geo, mat, pz.endsWith('_capelli') || pz.endsWith('_cappello') ? sp * 0.85 : fine ? sp * 0.45 : sp);
+    const m = conContorno(geo, mat, pz.endsWith('_capelli') || pz.endsWith('_cappello') || pz.endsWith('_barba') ? sp * 0.85 : fine ? sp * 0.45 : sp);
     pezzi[pz.slice(nome.length + 1)] = m;
-    if (pz.endsWith('_capelli') || pz.endsWith('_cappello')) { m.position.set(-S.testa[0], -S.testa[1], -S.testa[2]); testa.add(m); }
+    if (pz.endsWith('_capelli') || pz.endsWith('_cappello') || pz.endsWith('_pizzetto') || pz.endsWith('_barba')) { m.position.set(-S.testa[0], -S.testa[1], -S.testa[2]); testa.add(m); }
     else if (pz.endsWith('_maglia') || pz.endsWith('_pettorina') || pz.endsWith('_catena') || pz.endsWith('_cuffie')) sopra.add(m);
     else g.add(m);
   }
@@ -396,6 +557,7 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
   const geoM = {}; for (const f of FORME) geoM[f] = await geometria(nomeMano + (f === 'aperta' ? '' : '_' + f));
   const scalaMano = (S.mano || 0.024) / 0.024;
   const mani = {}, matPelle = pelleMat(S.pelle), matOro = matStoffa('oro', (S.orologio && S.orologio.colore) || '#E3B43F');
+  const matBraccia = TAT.braccia ? pelleTatuata(S.pelle, TAT.braccia, 512, 256) : null;    // (5/12) le braccia nude tatuate (J-Ax)
   const matMano = S.anelli ? [matPelle, matOro] : matPelle;
   for (const lato of ['S', 'D']) { const m = conContorno(geoM.aperta, matMano, sp * 0.7); m.children[0].castShadow = false; sopra.add(m); mani[lato] = m; }
   const matOrologio = [matOro, matStoffa('quadrante', '#EFE8D4')];                 // (5/12) il quadrante color crema: si legge come orologio
@@ -423,7 +585,7 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
       const pts = [[sp0[0] - s * S.rm * 0.4, sp0[1] + S.rm * 0.2, sp0[2]], sp0, pg, pm];
       if (S.maniche === 'corte') {                                       // il braccio nudo color pelle sotto la manica corta
         const geo = tubo([sp0, pg, pm], S.rm * 0.5);
-        const t = conContorno(geo, matPelle, sp * 0.8); tubi.add(t.children[0], t.children[1]);
+        const t = conContorno(geo, matBraccia || matPelle, sp * 0.8); tubi.add(t.children[0], t.children[1]);
         if (M && M.corta) {                                              // la manica corta che segue il braccio (fin dove arriva: M.corta del braccio)
           const L0 = lun(pts[0], pts[1]), L1 = lun(sp0, pg), L2 = lun(pg, pm);
           const geoC = manica(pts, S.rm * 0.86, { larga: M.larga, fino: (L0 + L1 * M.corta) / (L0 + L1 + L2), seme: s });

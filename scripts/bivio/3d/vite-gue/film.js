@@ -62,7 +62,7 @@ function eventi() {
 // ------------------------------------------------------------------ i personaggi
 const P = {};
 const NOMI = {
-  gue_neonato: 'gue_neonato', gue_bimbo: 'gue_bimbo', gue_ragazzo: 'gue_ragazzo', gue_giovane: 'gue_giovane', gue_adulto: 'gue_adulto', gue_oggi: 'gue_oggi',
+  gue_neonato: 'gue_neonato', gue_bimbo: 'gue_bimbo', gue_ragazzo: 'gue_ragazzo', gue_giovane: 'gue_giovane', gue_adulto: 'gue_adulto', gue_oggi: 'gue_oggi', gue_sanremo: 'gue_sanremo',
   papa: 'papa', bullo1: 'bullo1', bullo2: 'bullo2', bullo3: 'bullo3', bimba1: 'bimba1', bimba2: 'bimba2',
   dargen_ragazzo: 'dargen_ragazzo', dargen: 'dargen', jake_ragazzo: 'jake_ragazzo', jake: 'jake', donjoe: 'donjoe', harsh: 'harsh',
   marracash: 'marracash', fedez: 'fedez', jax: 'jax', sfera: 'sfera', elettra: 'elettra', geolier: 'geolier', luche: 'luche', gigi: 'gigi',
@@ -846,7 +846,7 @@ function inquadrature() {
   }, { dof: 0.8, post: (ctx, t) => { D.cdPop(ctx, t, e.disco90 - 0.25, T0(91) + 0.1, 'CLUB DOGO', { colori: ['#101014', '#8A1E2A'], seme: 21 });
     D.bollino(ctx, t, e.primo90 - 0.15, T0(91) + 0.1, '1°', W * 0.86, H * 0.2, { sotto: 'IN CLASSIFICA' }); } });
   // Sanremo: i quattro sul palco, ognuno col suo microfono
-  const quattro = [['gue_oggi', -1.2], ['geolier', -0.4], ['luche', 0.4], ['gigi', 1.2]];
+  const quattro = [['gue_sanremo', -1.2], ['geolier', -0.4], ['luche', 0.4], ['gigi', 1.2]];   // (5/12) Guè col cappello nero a tesa, come nelle foto della serata
   const sanremo = (t, o = {}) => {
     const mics = [OGG.mic, OGG.mic2, OGG.mic3, OGG.mic4];
     quattro.forEach(([n, x], i) => {
