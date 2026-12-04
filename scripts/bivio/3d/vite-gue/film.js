@@ -753,7 +753,7 @@ function inquadrature() {
     const canta = t > e.remix;
     sta('elettra', sc('milano'), 2.15, 0, -1.75, -0.5, { faccia: faccia('elettra', t, { bocca: canta ? bocca(t, 'aperta', 'sorriso') : 'sorriso' }), testa: [0.06 * Math.sin(t * PI * 3), 0, 0.05 * Math.sin(t * 3)],
       braccia: { S: { gomito: [0.06, -0.04, 0.06], mano: [0.1, -0.02 + 0.04 * Math.sin(t * 6), 0.1], forma: 'aperta' }, D: { gomito: [0.06, -0.04, 0.06], mano: [0.1, -0.02 - 0.04 * Math.sin(t * 6), 0.1], forma: 'aperta' } } });
-    sta('gue_adulto', sc('milano'), 2.95, 0, -2.0, -0.9, { faccia: faccia('gue_adulto', t, { bocca: 'sorriso', occhialiSole: true }),   // (5/12) gli occhiali da sole, di notte guarda: V(2.15, 0.85, -1.75), braccia: giu2 });
+    sta('gue_adulto', sc('milano'), 2.95, 0, -2.0, -0.9, { faccia: faccia('gue_adulto', t, { bocca: 'sorriso', occhialiSole: true }), guarda: V(2.15, 0.85, -1.75), braccia: giu2 });   // (5/12) gli occhiali da sole, di notte
   }, { dof: 0.6, fill: 0.7, post: (ctx, t) => pill(ctx, 'elettra', 'ELETTRA LAMBORGHINI', e.elettra - 0.15, T0(79), t) });
 
   // ================================================================ 13. gli anni veloci: l'auto, gli alberghi, l'incendio, le droghe
