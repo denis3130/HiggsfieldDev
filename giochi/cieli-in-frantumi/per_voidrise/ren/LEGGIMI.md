@@ -8,7 +8,10 @@ Storia della richiesta:
 2. La prima proposta (`ren_plus.js`, più sotto) l'ha bocciata: «no, lo voglio fatto come un vero modello 3d fedelissimo all'immagine o comunque senza bug o sfarfallii».
 3. Alla domanda su come procedere ha risposto «prova tutte». Le strade sono tre:
    - **1. Il Ren di adesso, senza sfarfallii** (`ren_pulito.js`): pronta. Anteprima con video prima/dopo: https://claude.ai/artifact/YNHtmfHb2itghh33Dcog9M
-   - **2. Un Ren nuovo, modellato a mano col codice**, gratis: in lavorazione. Il primo passo è la scheda davanti, fianco e dietro accanto ai suoi disegni. Si va avanti solo se gli piace.
+   - **2. Un Ren nuovo, modellato a mano col codice**, gratis: in lavorazione, dettagli in `nuovo/LEGGIMI.md`.
+     - Prima tappa, solo la testa, mandata a Denis il 4/12: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy
+     - Gli ho chiesto se la strada va bene prima di fare corpo e vestiti.
+     - Alla fine ci sarà la scheda davanti, fianco e dietro accanto ai suoi disegni.
    - **3. Un Ren fatto dall'IA 3D su Higgsfield:** solo il preventivo. Costa 44 crediti con colori e scheletro, 50 con più dettaglio; il saldo era 541. Non si spende niente finché non scrive «vai IA». Il mio consiglio, già detto a lui, è di non farla: il Ren di adesso è già un modello Meshy fatto dai suoi disegni e gli stessi difetti tendono a tornare.
 
 ## Strada 1: `ren_pulito.js`
@@ -63,4 +66,5 @@ Resta qui solo come riferimento: Denis l'ha bocciata.
 - `ren_pulito.js`: il modulo della strada 1.
 - `ren_plus.js`: la proposta bocciata.
 - `bibbia.md`: la scheda di Ren presa dai disegni e il confronto punto per punto.
+- `nuovo/`: la strada 2. Ci sono solo il codice (`nuovo/strumenti/`) e le sue istruzioni.
 - I dati del modello di Denis e i suoi disegni restano fuori dal repository.

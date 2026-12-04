@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Ren nuovo</title>
+<style>html,body{margin:0;background:#ffffff;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script src="three.min.js"></script>
+<script>
+// the new Ren in three.js r128, cel shaded like the game: flat colours in three tones, a black outline (inverted hull).
+// URL: ?yaw=0&pitch=0&box=x0,x1,y0,y1&w=800&h=800&bg=ffffff&file=modello.json
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 800), H = +(Q.get('h') || 800), yaw = +(Q.get('yaw') || 0), pitch = +(Q.get('pitch') || 0);
+const box = (Q.get('box') || '-0.2,0.2,1.45,1.85').split(',').map(Number);
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor('#' + (Q.get('bg') || 'ffffff'));
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const [x0, x1, y0, y1] = box, sc = Math.min(W / (x1 - x0), H / (y1 - y0));
+const hw = W / sc / 2, hh = H / sc / 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+const cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 0.01, 10);
+const root = new THREE.Group(); scene.add(root);
+root.rotation.y = -yaw * Math.PI / 180;
+const pv = new THREE.Group(); pv.add(cam); scene.add(pv);
+cam.position.set(cx, cy, 3); pv.rotation.x = -pitch * Math.PI / 180;
+// light from the front-left and above, like the drawings
+// two tones like the drawings: lit = ambient + sun = the flat colour; shadow = ambient only, a warmer darker tone
+// (the drawing's skin shadow #aa6e50 over the skin #fcba89)
+const OMBRA = new THREE.Color(0.675, 0.590, 0.584);
+const sun = new THREE.DirectionalLight(new THREE.Color(1 - OMBRA.r, 1 - OMBRA.g, 1 - OMBRA.b), 1.0);
+sun.position.set(-0.45, 0.75, 0.9); scene.add(sun);
+scene.add(new THREE.AmbientLight(OMBRA, 1.0));
+function gradiente(steps) {
+  const d = new Uint8Array(steps.length * 4); steps.forEach((v, i) => d.set([v, v, v, 255], i * 4));
+  const t = new THREE.DataTexture(d, steps.length, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
+}
+const grad = gradiente([0, 0, 0, 0, 0, 255, 255, 255, 255, 255]);   // shadow where N.L < 0
+function contorno(geo, spess) {
+  const m = new THREE.MeshBasicMaterial({color: 0x141214, side: THREE.BackSide});
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>',
+    'vec3 transformed = position + normal * ' + spess.toFixed(5) + ';'); };
+  return new THREE.Mesh(geo, m);
+}
+function geom(p) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p.p, 3));
+  if (p.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2));
+  if (p.c) g.setAttribute('color', new THREE.Float32BufferAttribute(p.c, 3));
+  g.setIndex(p.i);
+  if (p.n) g.setAttribute('normal', new THREE.Float32BufferAttribute(p.n, 3)); else g.computeVertexNormals();
+  return g;
+}
+// painted hair: his drawings projected on it (front, back, side), view-dependent: per vertex the exporter says how
+// well each drawing can paint it (seen from that side, inside its drawn hair, facing it); here that is multiplied by
+// how close the camera is to each drawing's direction, so from the front it is exactly the front drawing, from the
+// back the back one, from the side the side panel, and in between a blend. The drawings carry their own light.
+function dipinto(g, p, T4) {
+  for (const k of ['uvF', 'uvB', 'uvP']) g.setAttribute(k, new THREE.Float32BufferAttribute(p[k], 2));
+  g.setAttribute('pesi', new THREE.Float32BufferAttribute(p.pesi, 4));
+  const m = new THREE.MeshBasicMaterial({color: 0xffffff});
+  m.onBeforeCompile = s => {
+    ['F', 'B', 'P'].forEach((k, i) => { s.uniforms['t' + k] = {value: T4[i]}; });
+    s.uniforms.base = {value: new THREE.Color(0x3a2c36)};
+    s.vertexShader = 'attribute vec2 uvF; attribute vec2 uvB; attribute vec2 uvP; attribute vec4 pesi;\n' +
+      'varying vec2 vF; varying vec2 vB; varying vec2 vP; varying vec4 vW;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vF = uvF; vB = uvB; vP = uvP;
+        vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+        vec3 c = projectionMatrix[2][3] == 0.0 ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]))
+                                               : normalize(cameraPosition - wp);
+        mat3 R = mat3(modelMatrix);
+        vec4 k = vec4(dot(c, normalize(R * vec3(0.0, 0.0, 1.0))), dot(c, normalize(R * vec3(0.0, 0.0, -1.0))),
+                      dot(c, normalize(R * vec3(1.0, 0.0, 0.0))), dot(c, normalize(R * vec3(-1.0, 0.0, 0.0))));
+        k = max(k, 0.0); k = k * k; vW = pesi * (k * k + 0.0001);`);
+    s.fragmentShader = 'uniform sampler2D tF; uniform sampler2D tB; uniform sampler2D tP; uniform vec3 base;\n' +
+      'varying vec2 vF; varying vec2 vB; varying vec2 vP; varying vec4 vW;\n' +
+      s.fragmentShader.replace('#include <map_fragment>',
+        'float w0 = 0.0005; float sw = vW.x + vW.y + vW.z + vW.w + w0;\n' +
+        'vec3 cc = (texture2D(tF, vF).rgb * vW.x + texture2D(tB, vB).rgb * vW.y + texture2D(tP, vP).rgb * (vW.z + vW.w) + base * w0) / sw;\n' +
+        'diffuseColor.rgb *= cc;');
+  };
+  return m;
+}
+const tex = new THREE.TextureLoader();
+const carica = u => new Promise(r => tex.load(u, t => { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; r(t); }, undefined, () => r(null)));
+Promise.all([fetch(Q.get('file') || 'modello.json').then(r => r.json()), carica('../faccia_tex.png'),
+             Promise.all(['F', 'B', 'P'].map(k => carica('capelli_' + k + '.png')))]).then(([M, ft, T4]) => {
+  ft.minFilter = THREE.LinearMipmapLinearFilter; ft.anisotropy = 4;
+  const pelle = geom(M.pelle);
+  root.add(new THREE.Mesh(pelle, new THREE.MeshToonMaterial({color: 0xffffff, map: ft, gradientMap: grad})));
+  root.add(contorno(pelle, 0.0016));
+  const cap = geom(M.capelli); const senza = (Q.get('senza') || '').split(',');
+  if (M.capelli.dipinto && !Q.get('nudo')) root.add(new THREE.Mesh(cap, dipinto(cap, M.capelli, T4)));
+  else root.add(new THREE.Mesh(cap, new THREE.MeshToonMaterial({color: 0x4e3b47, gradientMap: grad, vertexColors: !!M.capelli.c})));
+  root.add(contorno(cap, 0.0018));
+  if (senza.includes('capelli')) root.children.slice(-2).forEach(m => m.visible = false);
+  for (const k of Object.keys(M)) {
+    if (k === 'pelle' || k === 'capelli') continue;
+    const g = geom(M[k]); root.add(new THREE.Mesh(g, new THREE.MeshToonMaterial({color: new THREE.Color(M[k].col || '#888888'), gradientMap: grad, vertexColors: !!M[k].c})));
+    root.add(contorno(g, 0.0018));
+  }
+  renderer.render(scene, cam); window.pronto = true;
+});
+</script></body></html>
