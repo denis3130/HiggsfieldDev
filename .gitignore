@@ -14,3 +14,6 @@ scripts/parts.txt
 scripts/guida.ass
 # audio mandati dall'utente (musiche protette, registrazioni): restano solo sulla macchina
 scripts/bivio/musica/utente/
+
+# grafo di graphify: si ricostruisce da solo a ogni avvio (script di setup dell ambiente)
+graphify-out/
