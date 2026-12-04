@@ -5,7 +5,7 @@
 <style>
 /* VOICE work: a turnaround check for a game artist, plain and exact
    IDEA an animator's model sheet: the 3D head on the studio grey of his drawings, his drawing pinned beside it
-   PICTURE the live three.js head (drag to turn), with his drawing for the same view next to it
+   PICTURE the live three.js head (drag to turn, pinch to zoom), with his drawing for the same view next to it
    COLOUR white ground, near-black ink, his drawings' studio grey for the stage, Ren's vest teal as the one accent
    TYPE Archivo wide 800 for the title, Archivo for text
    LAYOUT laptop: title row, then stage 3/5 head + 2/5 drawing, view buttons under the head; phone: title, head, buttons, drawing */
@@ -17,16 +17,21 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:112%;margin:0 0 8px}
-.lead{margin:0;color:var(--muted);max-width:62ch}
+.lead{margin:0;color:var(--muted);max-width:66ch}
 .stage{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-top:20px}
 .fig{position:relative;height:clamp(380px,64vh,640px);background:var(--stage);border-radius:10px;overflow:hidden;touch-action:none;cursor:grab}
 .fig:active{cursor:grabbing}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.stato{position:absolute;left:14px;bottom:12px;font-size:14px;color:#3d3a40}
+.stato{position:absolute;left:14px;bottom:16px;font-size:14px;color:#3d3a40;max-width:calc(100% - 130px)}
 .fps{position:absolute;right:12px;top:10px;font-size:14px;font-weight:600;color:#1d1b1f;background:#ffffffc0;border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:8px;border:1px solid #b9b6bf;background:#ffffffd9;color:#1d1b1f;font:600 22px/1 Archivo,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.zoom button:active{transform:translateY(1px)}
+.zoom button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .disegno{display:flex;flex-direction:column;gap:8px}
 .disegno .foto{position:relative;flex:1;min-height:240px;background:var(--stage);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .disegno img{width:100%;height:100%;object-fit:contain;display:block}
+.disegno img.specchio{transform:scaleX(-1)}
 .disegno .vuoto{padding:24px;color:#3d3a40;text-align:center;max-width:30ch}
 .etichetta{font-size:14px;color:var(--muted)}
 .etichetta b{color:var(--ink);font-weight:600}
@@ -42,7 +47,7 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
 
 <div class="band"><div class="wrap">
   <h1>Testa di Ren</h1>
-  <p class="lead">Strada 2: il modello 3D vero, fatto col codice. Per ora solo la testa, e non è ancora nel gioco. Trascina per girarla e confrontala col tuo disegno della stessa vista.</p>
+  <p class="lead">Primo passo, come mi hai chiesto: la testa senza capelli, con gli occhi e la faccia di prima. Non è ancora nel gioco. Trascina per girarla, rotellina o due dita per ingrandire, doppio tocco per tornare intera.</p>
 
   <div class="stage">
     <div>
@@ -50,6 +55,7 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
         <canvas id="c" aria-label="Testa di Ren in 3D, trascina per girarla"></canvas>
         <div class="fps" id="fps">FPS –</div>
         <div class="stato" id="stato">Carico il modello…</div>
+        <div class="zoom"><button id="z-meno" aria-label="Allontana">−</button><button id="z-piu" aria-label="Avvicina">+</button></div>
       </div>
       <div class="viste" role="group" aria-label="Viste">
         <button id="v-0" data-yaw="0" aria-pressed="true">Davanti</button>
@@ -66,9 +72,9 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
   </div>
 
   <div class="note">
-    <div><h2>Cosa vedi</h2><p>I capelli hanno la forma presa dai tuoi tre disegni (davanti, dietro, fianco) e sono colorati col disegno stesso: davanti è come il tuo foglio. La faccia viene dal tuo foglio della testa. È una superficie sola, senza pezzi sovrapposti, quindi niente sfarfallii.</p></div>
-    <div><h2>Cosa manca ancora</h2><p>Di fianco non è ancora come il tuo disegno: dietro i capelli sono più corti e meno a punte, il collo è troppo lungo e la faccia di profilo è più lunga. Da sopra non hai un disegno, quindi lì la forma l'ho decisa io.</p></div>
-    <div><h2>Numeri</h2><p id="numeri">Testa e collo: 28.600 triangoli, di cui 16.000 di capelli. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
+    <div><h2>Cosa vedi</h2><p>La testa del primo modello: occhi e faccia sono quelli di prima, la forma l'ho rifatta sui tuoi disegni (profilo, mento a V, collo). L'ombra sotto il mento fa come nei tuoi fogli: davanti scende sulla gola, di fianco resta sotto la mascella. Le orecchie hanno il disegno interno del tuo profilo, col contorno sul bordo vero.</p></div>
+    <div><h2>Cosa manca ancora</h2><p>Il corpo, poi capelli e vestiti, in quest'ordine. Dietro la testa e sotto le orecchie i tuoi disegni hanno i capelli, quindi lì la forma senza capelli l'ho decisa io, guardando le altre viste.</p></div>
+    <div><h2>Numeri</h2><p>Testa e collo: 12.608 triangoli, una superficie sola, niente pezzi sovrapposti. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
   </div>
 </div></div>
 
@@ -76,88 +82,184 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
 <script>
 {
 const fig = document.getElementById('fig'), cv = document.getElementById('c'), stato = document.getElementById('stato'), IMG = document.getElementById('img');
-const DIS = {0: ['davanti', 'davanti'], 90: ['fianco', 'di fianco (il suo lato sinistro)'], 180: ['dietro', 'dietro']};
-let yaw = 0, pitch = 0, meta = 0, gira = false, trascina = null, vista = 0;
+// his drawings by view (yaw in degrees): file, words, mirrored
+const DIS = {0: ['davanti', 'davanti'], 35: ['tre_quarti', 'di tre quarti'], 90: ['fianco', 'di fianco (il suo lato sinistro)'], 180: ['dietro', 'dietro'],
+             270: ['fianco', "di fianco, l'altro lato (il tuo disegno specchiato)", true], 325: ['tre_quarti_altro', "di tre quarti, dall'altro lato"]};
+const VISTE = Object.keys(DIS).map(Number);
+let yaw = 0, pitch = 0, meta = 0, gira = false, vista = 0, zoom = 1, pan = [0, 0], base = 1, trascina = null, pizzico = null, tocco = 0;
+const punti = new Map();
 
-const renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); }
+catch (e) { stato.textContent = 'Questo browser non riesce a mostrare il 3D (WebGL spento).'; throw e; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(20, 1, 0.05, 10);
+const TAN = Math.tan(THREE.MathUtils.degToRad(10));
 // the head turns about its own centre; inside, the model keeps the game's coordinates
-const root = new THREE.Group(); root.position.set(0, 1.655, 0.03); scene.add(root);
-const testa = new THREE.Group(); testa.position.set(0, -1.655, -0.03); root.add(testa);
+const C = [0, 1.60, 0.03];
+const root = new THREE.Group(); root.position.set(...C); scene.add(root);
+const testa = new THREE.Group(); testa.position.set(-C[0], -C[1], -C[2]); root.add(testa);
 // below the neck the bust dissolves into the stage grey: no cut edge from any side
 const FONDO = new THREE.Color(0xd1cfd3);
 const SFUMA = 'gl_FragColor.rgb = mix(fondo, gl_FragColor.rgb, smoothstep(1.465, 1.505, vYm));';
-function sfuma(m) {
+let ORECCHIO_TEX = null, COLLO = [0.03, 0];
+// the V jaw's shadow: the jaw's edge (yV: height of the V, zE: depth of the edge, both by |x|) and a light fixed to the
+// camera, in front and a little above (KS: its rise per unit toward the camera). A point under the jaw is in shadow if
+// the ray from it toward the light climbs above the jaw's underside before it comes out from under the jaw: in front
+// it falls on the throat, from the side only the underside is dark, as on his sheets
+const KS = 0.406;
+const OMBRA_MENTO = `
+float herm(float x, float x0, float x1, float y0, float y1, float m0, float m1) {
+  float h = x1 - x0; float t = (x - x0) / h; float t2 = t * t; float t3 = t2 * t;
+  return (2.0 * t3 - 3.0 * t2 + 1.0) * y0 + (t3 - 2.0 * t2 + t) * h * m0 + (3.0 * t2 - 2.0 * t3) * y1 + (t3 - t2) * h * m1;
+}
+float yV(float a) {
+  if (a < 0.013400) return herm(a, 0.000000, 0.013400, 1.524700, 1.531100, 0.295787, 0.605499);
+  else if (a < 0.024300) return herm(a, 0.013400, 0.024300, 1.531100, 1.539900, 0.605499, 0.842196);
+  else if (a < 0.039000) return herm(a, 0.024300, 0.039000, 1.539900, 1.552900, 0.842196, 1.005016);
+  else if (a < 0.050400) return herm(a, 0.039000, 0.050400, 1.552900, 1.566000, 1.005016, 1.850155);
+  else if (a < 0.053000) return herm(a, 0.050400, 0.053000, 1.566000, 1.574000, 1.850155, 3.130793);
+  else if (a < 0.058000) return herm(a, 0.053000, 0.058000, 1.574000, 1.590000, 3.130793, 3.280972);
+  return 1.590000 + (a - 0.058000) * 3.0;
+}
+float zE(float a) {
+  if (a < 0.013400) return herm(a, 0.000000, 0.013400, 0.122000, 0.105200, -0.847268, -1.550633);
+  else if (a < 0.024300) return herm(a, 0.013400, 0.024300, 0.105200, 0.083500, -1.550633, -1.935334);
+  else if (a < 0.039000) return herm(a, 0.024300, 0.039000, 0.083500, 0.055900, -1.935334, -0.792456);
+  else if (a < 0.050400) return herm(a, 0.039000, 0.050400, 0.055900, 0.050000, -0.792456, -0.645215);
+  else if (a < 0.053000) return herm(a, 0.050400, 0.053000, 0.050000, 0.048000, -0.645215, -0.683044);
+  else if (a < 0.058000) return herm(a, 0.053000, 0.058000, 0.048000, 0.045000, -0.683044, -0.488664);
+  return 0.045000;
+}
+float maschOrecchio(vec3 p) {
+  vec2 d = vec2(p.z - 0.0238, p.y - 1.5967);
+  float e = pow(dot(d, vec2(-0.100, 0.995)) / 0.0285, 2.0) + pow(dot(d, vec2(0.995, 0.100)) / 0.0190, 2.0);
+  return smoothstep(0.056, 0.060, abs(p.x)) * (1.0 - smoothstep(0.85, 1.0, e));
+}
+bool sottoMento(vec2 q) { float a = abs(q.x); return q.y < zE(a) && q.y > 0.02 && a < 0.058; }
+float ombraMento(vec3 p, vec3 L) {
+  if (!sottoMento(p.xz)) return -1000.0;
+  float best = (p.y - yV(abs(p.x))) * 1000.0;
+  float hl = length(L.xz);
+  if (L.y <= 0.0 || hl < 1e-4) return best;
+  vec2 h = L.xz / hl; float k = L.y / hl;
+  float lo = 0.0; float hi = -1.0;
+  for (int i = 1; i <= 28; i++) {
+    float s = float(i) * 0.0045;
+    vec2 q = p.xz + h * s;
+    if (!sottoMento(q)) { hi = s; break; }
+    best = max(best, (p.y + k * s - yV(abs(q.x))) * 1000.0);
+    lo = s;
+  }
+  if (hi > 0.0) {
+    for (int j = 0; j < 6; j++) { float mid = 0.5 * (lo + hi); if (sottoMento(p.xz + h * mid)) lo = mid; else hi = mid; }
+    best = max(best, (p.y + k * lo - yV(abs(p.x + h.x * lo))) * 1000.0);
+  }
+  if (abs(h.x) > 1e-4) {
+    float s0 = -p.x / h.x;
+    if (s0 > 0.0 && (hi < 0.0 || s0 < hi) && sottoMento(p.xz + h * s0)) best = max(best, (p.y + k * s0 - yV(0.0)) * 1000.0);
+  }
+  return best;
+}
+`;
+// the skin: toon light, the drawn face laid from the original positions (p0), the jaw's shadow worked out per pixel,
+// the inside of the ear from his profile drawing (ouv: where each point of the ear takes the drawing from)
+function pelle(m) {
   m.onBeforeCompile = s => {
     s.uniforms.fondo = {value: FONDO};
-    s.vertexShader = 'varying float vYm;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvYm = position.y;');
-    s.fragmentShader = 'uniform vec3 fondo; varying float vYm;\n' + s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + SFUMA);
+    s.uniforms.oOrecchio = {value: ORECCHIO_TEX};
+    s.uniforms.oCollo = {value: new THREE.Vector2(...COLLO)};
+    s.uniforms.oPar = {value: new THREE.Vector4(88, 1.0, 1.0, 0)};
+    s.vertexShader = 'attribute vec3 p0; attribute float parte; attribute float nz0; attribute vec3 tn; attribute float zona; attribute float sv; attribute vec2 ouv;\n' +
+      'varying float vYm; varying vec3 vP0; varying float vParte; varying float vNz0; varying vec3 vTn; varying float vZona; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvYm = position.y; vP0 = p0; vParte = parte; vNz0 = nz0; vTn = tn; vZona = zona; vPos = position; vSv = sv; vOuv = ouv;\n' +
+        'vLo = inverseTransformDirection(normalize(vec3(0.0, ' + KS.toFixed(4) + ', 1.0)), modelViewMatrix);');
+    s.fragmentShader = 'uniform vec3 fondo; uniform sampler2D oOrecchio; uniform vec2 oCollo; uniform vec4 oPar;\n' +
+      'varying float vYm; varying vec3 vP0; varying float vParte; varying float vNz0; varying vec3 vTn; varying float vZona; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv;\n' +
+      OMBRA_MENTO + s.fragmentShader.replace('#include <lights_fragment_begin>', `
+        float orecchio = maschOrecchio(vPos);
+        float luceViso = step(min(vSv, (1.575 - vPos.y) * 1000.0), 0.0) * step(0.5, vParte) * smoothstep(0.018, 0.030, vPos.z)
+                       * (1.0 - smoothstep(1.595, 1.605, vPos.y)) * (1.0 - orecchio);
+        normal = normalize(mix(normal, normalize(vec3(-0.2, 0.55, 1.0)), luceViso * 0.7));
+        #include <lights_fragment_begin>`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        float thN = degrees(atan(abs(vPos.x), vPos.z - oCollo.x));
+        float zonaP = min(vZona, min((1.580 - vPos.y) * 1000.0, (vPos.y - 1.44) * 1000.0));
+        float ax = abs(vPos.x) * 1000.0;
+        float rastr = max(0.0, thN - oPar.x) * oPar.y;
+        float sotto = min(min(vSv + 1.0, 3.0 - vSv), (zE(abs(vPos.x)) - vPos.z) * 1000.0 - 1.0) - max(0.0, ax - 48.0)
+                    - max(0.0, -normalize(vLo).z) * 20.0;
+        float mOm = (vSv > -0.25 && vPos.y < 1.585 && zonaP > 0.0) ? ombraMento(vPos, normalize(vLo)) : -1000.0;
+        float nero = min(max(mOm, sotto) - rastr, zonaP);
+        float marr = min(mOm + 9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0)) - rastr * oPar.z, zonaP);
+        reflectedLight.directDiffuse *= 1.0 - step(0.0, max(marr, nero));`).replace('#include <map_fragment>', `
+        vec2 uvF = clamp(vec2((vP0.x + 0.066) / 0.132, (vP0.y - 1.535) / 0.12), 0.002, 0.998);
+        vec3 tc = mapTexelToLinear(texture2D(map, uvF)).rgb;
+        vec3 pelleC = mapTexelToLinear(texture2D(map, vec2(0.002, 0.002))).rgb;
+        float mF = smoothstep(0.045, 0.055, vP0.z) * step(0.5, vParte) * smoothstep(0.18, 0.30, vNz0);
+        vec3 colP = mix(pelleC, tc, mF);
+        float wO = maschOrecchio(vPos) * smoothstep(0.45, 0.75, normalize(vTn).x * sign(vPos.x))
+                 * smoothstep(-0.55, -0.25, normalize(vTn).z);   // not on the curl of the rim facing back (smudges from behind)
+        vec3 colO = mapTexelToLinear(texture2D(oOrecchio, vec2((0.056 - vOuv.x) / 0.056, (vOuv.y - 1.560) / 0.076))).rgb;
+        colP = mix(colP, colO, wO);
+        diffuseColor.rgb *= colP;`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
+        'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), step(0.0, nero));\n' + SFUMA);
   };
   return m;
 }
 const OMBRA = new THREE.Color(0.675, 0.590, 0.584);
 const sun = new THREE.DirectionalLight(new THREE.Color(1 - OMBRA.r, 1 - OMBRA.g, 1 - OMBRA.b), 1.0);
-sun.position.set(-0.45, 0.75, 0.9); scene.add(sun); scene.add(new THREE.AmbientLight(OMBRA, 1.0));
+sun.position.set(-0.2, 0.55, 1.0); scene.add(sun); scene.add(new THREE.AmbientLight(OMBRA, 1.0));
 const gd = new Uint8Array(40); [0, 0, 0, 0, 0, 255, 255, 255, 255, 255].forEach((v, i) => gd.set([v, v, v, 255], i * 4));
 const grad = new THREE.DataTexture(gd, 10, 1, THREE.RGBAFormat); grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
 
 function dim() {
   const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false);
-  cam.aspect = w / h; const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-  const d = Math.max(0.205 / t, 0.245 / (t * cam.aspect)); cam.position.set(0, 1.655, 0.03 + d); cam.lookAt(0, 1.655, 0.03);
-  cam.updateProjectionMatrix();
+  cam.aspect = w / h; base = Math.max(0.155 / TAN, 0.135 / (TAN * cam.aspect));
+  const d = base / zoom;
+  cam.position.set(pan[0], C[1] + pan[1], C[2] + d); cam.lookAt(pan[0], C[1] + pan[1], C[2]); cam.updateProjectionMatrix();
 }
 new ResizeObserver(dim).observe(fig);
+// zoom about a point of the screen (it stays under the finger or the pointer); back to 1x it is centred again
+function ingrandisci(z, cx, cy) {
+  z = Math.max(1, Math.min(4, z)); const r = cv.getBoundingClientRect();
+  const nx = cx === undefined ? 0 : (cx - r.left) / r.width * 2 - 1, ny = cy === undefined ? 0 : 1 - (cy - r.top) / r.height * 2;
+  const dd = base / zoom - base / z;
+  pan[0] += nx * TAN * cam.aspect * dd; pan[1] += ny * TAN * dd; zoom = z; limita(); dim();
+}
+function sposta(dx, dy) { const k = 2 * TAN * base / zoom / Math.max(1, cv.clientHeight); pan[0] -= dx * k; pan[1] += dy * k; limita(); dim(); }
+function limita() { const m = 0.13 * (1 - 1 / zoom); pan = pan.map(v => Math.max(-m, Math.min(m, v))); }
 
 function buf(b64, T) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new T(u.buffer); }
 function geom(p) {
-  const g = new THREE.BufferGeometry();
+  const g = new THREE.BufferGeometry(), A = (k, n) => g.setAttribute(k, new THREE.BufferAttribute(buf(p[k], Float32Array), n));
   g.setAttribute('position', new THREE.BufferAttribute(buf(p.p, Float32Array), 3));
   g.setAttribute('normal', new THREE.BufferAttribute(buf(p.n, Int16Array), 3, true));
-  for (const k of ['uv', 'uvF', 'uvB', 'uvP']) if (p[k]) g.setAttribute(k, new THREE.BufferAttribute(buf(p[k], Float32Array), 2));
-  if (p.pesi) g.setAttribute('pesi', new THREE.BufferAttribute(buf(p.pesi, Uint16Array), 4, true));
-  g.setIndex(new THREE.BufferAttribute(buf(p.i, Uint16Array), 1)); return g;
+  A('uv', 2); A('p0', 3); A('tn', 3); A('ouv', 2);
+  for (const k of ['parte', 'nz0', 'zona', 'sv']) A(k, 1);
+  g.setIndex(new THREE.BufferAttribute(buf(p.i, p.i32 ? Uint32Array : Uint16Array), 1)); return g;
 }
 // black outline: the mesh grown along its normals, drawn from behind; pushed back from the camera by 'spingi' so it
-// shows on the edges only and never pokes through the skin in the hollows (collarbones, throat)
+// shows on the edges only and never pokes through the skin in the hollows. Where the ear's flap joins the head (a box
+// around the root, both sides) it goes further back, so the creases behind the ear leave no black dashes (the
+// silhouette against the background stays); at the base of the neck it fades a little before the skin, so no grey
+// lines run out along the shoulders
+const RADICE = 'vec3 aP = abs(position); float rad = smoothstep(0.048, 0.053, aP.x) * (1.0 - smoothstep(0.066, 0.071, aP.x))' +
+  ' * smoothstep(1.555, 1.565, position.y) * (1.0 - smoothstep(1.625, 1.635, position.y))' +
+  ' * smoothstep(-0.025, -0.015, position.z) * (1.0 - smoothstep(0.040, 0.050, position.z));\n';
 function contorno(g, s, spingi) {
   const m = new THREE.MeshBasicMaterial({color: 0x141214, side: THREE.BackSide});
   m.onBeforeCompile = sh => {
     sh.uniforms.fondo = {value: FONDO};
     sh.vertexShader = 'varying float vYm;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * ' + s.toFixed(5) + '; vYm = position.y;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nmvPosition.z -= ' + spingi.toFixed(4) + '; gl_Position = projectionMatrix * mvPosition;');
-    sh.fragmentShader = 'uniform vec3 fondo; varying float vYm;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + SFUMA);
+      .replace('#include <project_vertex>', '#include <project_vertex>\n' + RADICE +
+        'mvPosition.z -= ' + spingi.toFixed(4) + ' + 0.006 * rad; gl_Position = projectionMatrix * mvPosition;');
+    sh.fragmentShader = 'uniform vec3 fondo; varying float vYm;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
+      SFUMA.replace('1.465, 1.505', '1.478, 1.512'));
   };
-  m.customProgramCacheKey = () => 'contorno' + s + '_' + spingi;   // one shader per thickness, not shared by its source text
+  m.customProgramCacheKey = () => 'contorno' + s + '_' + spingi;
   return new THREE.Mesh(g, m);
-}
-// the hair painted with his drawings, view by view: each drawing exact from its own side, a blend in between
-function dipinto(T3, pmax) {
-  const m = new THREE.MeshBasicMaterial({color: 0xffffff});
-  m.onBeforeCompile = s => {
-    s.uniforms.tF = {value: T3[0]}; s.uniforms.tB = {value: T3[1]}; s.uniforms.tP = {value: T3[2]};
-    s.uniforms.base = {value: new THREE.Color(0x3a2c36)}; s.uniforms.pmax = {value: pmax};
-    s.vertexShader = 'attribute vec2 uvF; attribute vec2 uvB; attribute vec2 uvP; attribute vec4 pesi; uniform float pmax;\n' +
-      'varying vec2 vF; varying vec2 vB; varying vec2 vP; varying vec4 vW;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        vF = uvF; vB = uvB; vP = uvP;
-        vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
-        vec3 c = projectionMatrix[2][3] == 0.0 ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) : normalize(cameraPosition - wp);
-        mat3 R = mat3(modelMatrix);
-        vec4 k = vec4(dot(c, normalize(R * vec3(0.0, 0.0, 1.0))), dot(c, normalize(R * vec3(0.0, 0.0, -1.0))),
-                      dot(c, normalize(R * vec3(1.0, 0.0, 0.0))), dot(c, normalize(R * vec3(-1.0, 0.0, 0.0))));
-        k = max(k, 0.0); k = k * k; vW = pesi * pmax * (k * k + 0.0001);`);
-    s.fragmentShader = 'uniform sampler2D tF; uniform sampler2D tB; uniform sampler2D tP; uniform vec3 base;\n' +
-      'varying vec2 vF; varying vec2 vB; varying vec2 vP; varying vec4 vW;\n' +
-      s.fragmentShader.replace('#include <map_fragment>',
-        'float w0 = 0.0005; float sw = vW.x + vW.y + vW.z + vW.w + w0;\n' +
-        'vec3 cc = (texture2D(tF, vF).rgb * vW.x + texture2D(tB, vB).rgb * vW.y + texture2D(tP, vP).rgb * (vW.z + vW.w) + base * w0) / sw;\n' +
-        'diffuseColor.rgb *= cc;');
-  };
-  return m;
 }
 const loader = new THREE.TextureLoader();
 const tex = u => new Promise((ok, ko) => loader.load(u, t => { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(t); }, undefined, ko));
@@ -167,37 +269,57 @@ async function scarica(url) {
   for (;;) { const {done, value} = await rd.read(); if (done) break; parti.push(value); n += value.length; stato.textContent = 'Carico il modello… ' + Math.round(n / 1024) + ' KB'; }
   return JSON.parse(new TextDecoder().decode(await new Blob(parti).arrayBuffer()));
 }
-Promise.all([scarica('testa.json'), tex('faccia.png'), tex('capelli_davanti.png'), tex('capelli_dietro.png'), tex('capelli_fianco.png')]).then(([M, tf, a, b, c]) => {
-  const gp = geom(M.pelle), gc = geom(M.capelli);
-  testa.add(new THREE.Mesh(gp, sfuma(new THREE.MeshToonMaterial({color: 0xffffff, map: tf, gradientMap: grad}))));
+Promise.all([scarica('testa_calva.json'), tex('faccia.png'), tex('orecchio.png')]).then(([M, tf, to]) => {
+  to.wrapS = to.wrapT = THREE.ClampToEdgeWrapping; ORECCHIO_TEX = to;
+  if (M.ombra && M.ombra.collo) COLLO = M.ombra.collo;
+  const gp = geom(M.pelle);
+  testa.add(new THREE.Mesh(gp, pelle(new THREE.MeshToonMaterial({color: 0xffffff, map: tf, gradientMap: grad}))));
   testa.add(contorno(gp, 0.0016, 0.003));
-  testa.add(new THREE.Mesh(gc, dipinto([a, b, c], M.capelli.pesi_max)));
-  testa.add(contorno(gc, 0.0018, 0.0));
   stato.textContent = ''; dim(); requestAnimationFrame(giro);
 }).catch(e => { stato.textContent = 'Il modello non si è caricato (' + e.message + '). Ricarica la pagina.'; });
 
 function mostra(v) {
   if (v === vista) return; vista = v;
-  const img = IMG, eti = document.getElementById('eti'), foto = document.getElementById('foto');
+  const eti = document.getElementById('eti'), foto = document.getElementById('foto');
   if (DIS[v]) {
-    if (!foto.contains(img)) { foto.textContent = ''; foto.appendChild(img); }
-    img.src = 'disegno_' + DIS[v][0] + '.jpg'; img.alt = 'Il tuo disegno di Ren, ' + DIS[v][1];
+    if (!foto.contains(IMG)) { foto.textContent = ''; foto.appendChild(IMG); }
+    IMG.src = 'disegno_' + DIS[v][0] + '.jpg'; IMG.alt = 'Il tuo disegno di Ren, ' + DIS[v][1]; IMG.classList.toggle('specchio', !!DIS[v][2]);
     eti.innerHTML = '<b>Il tuo disegno</b>, ' + DIS[v][1];
   } else {
     foto.textContent = ''; const p = document.createElement('p'); p.className = 'vuoto';
-    p.textContent = 'Di questa vista non hai un disegno: qui si vede se il modello regge tra davanti e fianco.'; foto.appendChild(p);
+    p.textContent = 'Di questa vista non hai un disegno: qui si vede se il modello regge tra una vista e l\'altra.'; foto.appendChild(p);
     eti.innerHTML = '<b>Nessun disegno</b> per questa vista';
   }
 }
+function vicina(a) { let v = -1, best = 18; for (const x of VISTE) { const d = Math.abs(((a - x) % 360 + 540) % 360 - 180); if (d < best) { best = d; v = x; } } return v; }
 function premi(id) { document.querySelectorAll('.viste button').forEach(b => b.setAttribute('aria-pressed', String(b.id === id || (b.id === 'v-gira' && gira)))); }
 document.querySelectorAll('.viste button[data-yaw]').forEach(b => b.addEventListener('click', () => {
   gira = false; meta = +b.dataset.yaw; premi(b.id); mostra(+b.dataset.yaw);
 }));
 document.getElementById('v-gira').addEventListener('click', () => { gira = !gira; meta = null; premi(gira ? 'v-gira' : ''); });
-cv.addEventListener('pointerdown', e => { trascina = {x: e.clientX, y: e.clientY, yaw, pitch}; gira = false; meta = null; premi(''); cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!trascina) return; yaw = trascina.yaw - (e.clientX - trascina.x) * 0.5; pitch = Math.max(-10, Math.min(25, trascina.pitch + (e.clientY - trascina.y) * 0.3)); });
-const fine = () => { trascina = null; };
-cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
+document.getElementById('z-piu').addEventListener('click', () => ingrandisci(zoom * 1.4));
+document.getElementById('z-meno').addEventListener('click', () => ingrandisci(zoom / 1.4));
+const due = () => { const [a, b] = [...punti.values()]; return {d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}; };
+cv.addEventListener('pointerdown', e => {
+  punti.set(e.pointerId, {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY}); cv.setPointerCapture(e.pointerId);
+  gira = false; meta = null; premi('');
+  if (punti.size === 1) trascina = {x: e.clientX, y: e.clientY, yaw, pitch};
+  else if (punti.size === 2) { trascina = null; pizzico = due(); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = punti.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY;
+  if (pizzico && punti.size >= 2) { const q = due(); sposta(q.x - pizzico.x, q.y - pizzico.y); ingrandisci(zoom * q.d / pizzico.d, q.x, q.y); pizzico = q; }
+  else if (trascina) { yaw = trascina.yaw - (e.clientX - trascina.x) * 0.5; pitch = Math.max(-25, Math.min(25, trascina.pitch + (e.clientY - trascina.y) * 0.3)); }
+});
+const su = e => {
+  const p = punti.get(e.pointerId); punti.delete(e.pointerId);
+  // a double tap (two short taps in the same place) brings the whole head back
+  if (p && !pizzico && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8) { const t = performance.now(); if (t - tocco < 320) { zoom = 1; pan = [0, 0]; dim(); tocco = 0; } else tocco = t; }
+  if (punti.size < 2) pizzico = null;
+  if (punti.size === 1) { const [q] = punti.values(); trascina = {x: q.x, y: q.y, yaw, pitch}; } else if (!punti.size) trascina = null;
+};
+cv.addEventListener('pointerup', su); cv.addEventListener('pointercancel', su);
+cv.addEventListener('wheel', e => { e.preventDefault(); ingrandisci(zoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, {passive: false});
 
 let t0 = 0, nf = 0, tf = 0;
 function giro(t) {
@@ -205,7 +327,7 @@ function giro(t) {
   if (gira) yaw += dt * 30;
   else if (meta !== null) { let d = ((meta - yaw) % 360 + 540) % 360 - 180; yaw += d * Math.min(1, dt * 7); if (Math.abs(d) < 0.05) yaw = meta; pitch -= pitch * Math.min(1, dt * 7); }
   root.rotation.set(THREE.MathUtils.degToRad(pitch), -THREE.MathUtils.degToRad(yaw), 0, 'XYZ');   // turn, then tilt towards you
-  if (meta === null) { const a = ((yaw % 360) + 360) % 360; const near = [0, 90, 180, 360].find(v => Math.abs(a - v) < 25); mostra(near === undefined ? -1 : near % 360); }
+  if (meta === null) mostra(vicina(((yaw % 360) + 360) % 360));
   renderer.render(scene, cam);
   nf++; if (t - tf > 1000) { document.getElementById('fps').textContent = 'FPS ' + Math.round(nf * 1000 / (t - tf)); nf = 0; tf = t; }
   requestAnimationFrame(giro);

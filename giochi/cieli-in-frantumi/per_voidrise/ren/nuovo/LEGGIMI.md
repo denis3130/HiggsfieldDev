@@ -1,10 +1,36 @@
 # Strada 2: un Ren nuovo, modellato col codice (in lavorazione)
 
-**Stato (4/12/2026):** prima tappa, solo la testa. Niente è nel gioco.
+**Stato (4/12/2026, sera):** seconda tappa, la testa senza capelli. Niente è nel gioco.
 
-Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy
+Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la testa calva).
 
 In `strumenti/` c'è solo il codice. Dati e disegni restano fuori dal repository (vedi «Cosa non c'è»).
+
+## Seconda tappa: la testa senza capelli
+
+Sulla prima anteprima Denis ha detto che gli occhi erano perfetti e il resto no, poi: «riprendi il primo modello che hai creato… fai prima la testa impeccabile poi aggiungi i capelli vestiti ecc». Quindi:
+
+- **Ordine:** testa calva, poi corpo nudo (MakeHuman), poi capelli, poi vestiti. Una tappa alla volta, ognuna con la sua anteprima, e niente nel gioco finché non dice «sì».
+- **Occhi e faccia disegnata non si toccano:** la tessitura della faccia si stende dalle posizioni originali della pelle (`p0`), quindi da davanti la faccia è identica alla prima anteprima, pixel per pixel, anche se la forma sotto cambia.
+- **Forma** (in `strumenti/nuova/`, si lanciano in quest'ordine):
+  1. `forma_testa.py`: profilo, nuca e collo sui suoi disegni → `pelle_b.npz`;
+  2. `testa_pulita.py` → `pelle_c.npz`;
+  3. `mascella.py`: il mento a V dei suoi fogli → `pelle_d.npz`;
+  4. `python3 calva.py pelle_d.npz ../anteprima/_calva_d.json`: toglie le pieghe (`spiega.pulisci`, poi `pieghe_viso` per quelle rimaste sulla faccia, come la fessura sotto il labbro), liscia l'interno delle orecchie, calcola l'ombra della mascella (`luce.ombra_v`) e dove ogni punto dell'orecchio prende il disegno.
+  5. Per la pagina, `_calva_d.json` diventa `testa_calva.json` (stessa geometria, senza la mappa d'ombra, che la pagina calcola per pixel).
+- **Orecchie:** il disegno interno viene dal suo profilo (`orecchio_tex.py` → `orecchio.png`) e si stende come un decalco visto di lato. `orecchio_uv.py` dà a ogni punto dell'orecchio il suo posto sul disegno, deformato in modo che il contorno disegnato cada sul bordo vero del modello. Il disegno vale solo sulla faccia esterna dell'orecchio: sul dorso, visto da dietro, faceva sbavature.
+- **Controlli:** `anteprima/_calva.html` e `_calva.js` fanno le foto di qualsiasi vista (anche ingrandite, con `&dbg=1` i colori dicono la posizione 3D di ogni pixel); `_prova_pagina.js` apre la pagina come un portatile e come un telefono, preme i tasti delle viste e lo zoom, e stampa errori e FPS.
+
+| Difetto (seconda tappa) | Causa | Rimedio |
+|---|---|---|
+| Fessura sotto il labbro inferiore, da davanti si vedeva il collo | Un triangolo del mento girato al contrario, senza piegarsi contro i vicini | `pieghe_viso` cerca anche i triangoli rovesciati davanti a bocca e mento e li liscia sul posto |
+| Doppia riga sul bordo dell'orecchio di profilo | Il contorno disegnato e il bordo del modello non coincidevano | `orecchio_uv.py` deforma il disegno attorno al centro dell'orecchio, angolo per angolo |
+| Righe bianche e cuneo marrone nell'orecchio | Riflessi sottili e l'ombra della mascella del disegno | In `orecchio_tex.py` niente più chiaro della pelle; sotto l'orecchio e davanti al trago solo pelle |
+| Sbavature grigie sul dorso delle orecchie, viste da dietro | Il disegno di lato steso anche sulla piega del bordo che guarda indietro, e le macchie color pesca del disegno | Il disegno sfuma dove l'orecchio guarda indietro; le tinte a pochi punti dalla pelle diventano pelle; tolto un ciuffo di capelli rimasto davanti all'orecchio |
+| Trattini neri dietro le orecchie | Il contorno nelle pieghe tra orecchio e testa | Attorno alla radice dell'orecchio il contorno va 6 mm più indietro: la sagoma contro il fondo resta |
+| Righe grigie che correvano sulle spalle | Il contorno sfumava insieme alla pelle, ma una riga scura al 20% si vede, la pelle no | Il contorno sfuma poco prima della pelle (tra y 1,512 e 1,478) |
+
+FPS della testa calva senza scheda video (SwiftShader): 22–30 nel portatile 1280×860, 25–43 nel telefono 390×844. Sul telefono di Denis si leggono in alto a destra della pagina.
 
 ## Com'è fatta la testa
 
@@ -35,7 +61,8 @@ Non sono nel repository e restano solo sulla macchina:
 - i disegni di Denis: `ren.png`, `ren_retro.png`, `rif_profilo.png` e il foglio dei dettagli;
 - i dati del suo modello: `attuale.json` e `pelle.npz`;
 - la faccia `faccia_tex.png`;
-- tutto quello che ne esce: le tessiture dei capelli, i ritagli `disegno_*.jpg`, `testa.json`, `modello*.json`.
+- tutto quello che ne esce: le tessiture dei capelli, i ritagli `disegno_*.jpg` (anche quelli di tre quarti), `testa.json`, `modello*.json`;
+- della seconda tappa: `pelle_b.npz`, `pelle_c.npz`, `pelle_d.npz`, `_calva*.json`, `testa_calva.json`, `orecchio.png` e tutte le foto di confronto.
 
 ## Difetti trovati e tolti prima di mandargli la pagina
 
