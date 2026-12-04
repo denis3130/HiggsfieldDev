@@ -28,7 +28,8 @@ Prove sul gioco del PC del 1/12 girato in locale, con la grafica senza scheda vi
 - Nessun errore nella pagina, né prima né dopo.
 - Foto da tutti i lati, accanto ai disegni. Corretto il colletto dietro il collo, che usciva insieme ai capelli: ora resta fermo perché è riconosciuto dal colore.
 - Video prima/dopo con la stessa prova, girata con un orologio finto, un passo di gioco per fotogramma: entrata, guardia, passi, pugni, calcio, mossa speciale, salto.
-- FPS (stessa prova, stesso computer): vedi la riga nell'anteprima e nel messaggio a Denis.
+- FPS in una lotta Ren contro Kael (8 s, due giri per versione, SwiftShader): **4,9 prima → 4,7 dopo** (circa −4%, i capelli più grandi da riempire). Vale solo come confronto: sul telefono vero va rimisurato dopo l'integrazione.
+- Anteprima per Denis (privata): https://claude.ai/artifact/F8fqJNUq2Xh3VA6TNaFD9m
 
 ## File
 
