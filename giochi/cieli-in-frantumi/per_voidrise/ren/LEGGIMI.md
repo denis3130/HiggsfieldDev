@@ -1,38 +1,66 @@
-# Ren migliorato: proposta per Voidrise (4/12/2026)
+# Ren per Voidrise: tre strade (4/12/2026)
 
-**Stato:** anteprima mandata a Denis. **Non è nel gioco.** Va nel gioco solo dopo un suo «sì» scritto. Senza quello non si tocca `src/` e non si pubblica niente.
+**Stato:** niente è nel gioco. Va nel gioco solo dopo un «sì» scritto di Denis. Senza quello non si tocca `src/` e non si pubblica niente.
 
-Richiesta di Denis: «migliorami ren come hai fatto per le mappe, prima di confermare se ci sta mandami un'anteprima a parte».
+Storia della richiesta:
 
-## Cosa fa `ren_plus.js`
+1. Denis ha chiesto: «migliorami ren come hai fatto per le mappe, prima di confermare se ci sta mandami un'anteprima a parte».
+2. La prima proposta (`ren_plus.js`, più sotto) l'ha bocciata: «no, lo voglio fatto come un vero modello 3d fedelissimo all'immagine o comunque senza bug o sfarfallii».
+3. Alla domanda su come procedere ha risposto «prova tutte». Le strade sono tre:
+   - **1. Il Ren di adesso, senza sfarfallii** (`ren_pulito.js`): pronta. Anteprima con video prima/dopo: https://claude.ai/artifact/YNHtmfHb2itghh33Dcog9M
+   - **2. Un Ren nuovo, modellato a mano col codice**, gratis: in lavorazione. Il primo passo è la scheda davanti, fianco e dietro accanto ai suoi disegni. Si va avanti solo se gli piace.
+   - **3. Un Ren fatto dall'IA 3D su Higgsfield:** solo il preventivo. Costa 44 crediti con colori e scheletro, 50 con più dettaglio; il saldo era 541. Non si spende niente finché non scrive «vai IA». Il mio consiglio, già detto a lui, è di non farla: il Ren di adesso è già un modello Meshy fatto dai suoi disegni e gli stessi difetti tendono a tornare.
 
-Lo stesso Ren del PC (versione del 1/12), con tre cambi. Ognuno si accende e si spegne a parte in `RENP`.
+## Strada 1: `ren_pulito.js`
 
-| Cambio | Cosa | Come |
+Gli sfarfallii avevano due cause, tutte e due sulla testa (il modello fatto dal suo foglio a tre viste). Ogni rimedio si accende e si spegne a parte in `RENC`.
+
+| Rimedio | Cosa faceva lo sfarfallio | Cosa fa il modulo |
 |---|---|---|
-| `vol` | Capelli più pieni, come nei disegni | I capelli della testa nuova vengono spinti fuori dal cranio di `k` = 1,6 volte la loro distanza. Il cranio è un ellissoide nello spazio di bind. Restano ferme le parti che non sono capelli: faccia, orecchie, collo e il colletto con la fodera crema, riconosciuti dal colore della texture della testa. Succede una volta per geometria, **dopo** che il seguito ha pesato le ciocche (`folBuild`, `folLaterStep`), così i capelli si muovono come prima, solo più pieni. Le normali restano quelle di prima: la luce della testa è piatta e il contorno non si rompe. |
-| `shade` | Ombre coi colori del disegno | Nel look inchiostro l'ombra di ogni colore non è più un solo grigio-viola: è il colore stesso, più carico e più scuro (`sat` .7, `dark` .8). Pelle marrone-arancio, gilet verde acqua profondo, fascia arancio-rosso. Su Ren l'ingrigimento dei colori è a metà (`desat` .5). Restano uguali tratteggio, bordo e forza (.5, «tienilo leggero»). |
-| `wind` | Vento in guardia | Sopra le rotazioni del seguito, nei gruppi `hair` e `cloth` (capelli e lembi del gilet), un'oscillazione lenta a raffiche, più forte sulle punte. Si spegne insieme al seguito (qualità più bassa). |
+| `rim` | La luce di contorno delle arene (`ar3Rim` in `d2_arena.js`) illumina il bordo che si gira via dalla camera. La testa ha centinaia di ciocche sottili, ognuna girata a modo suo: a ogni fotogramma la luce ne prendeva qualcuna diversa e venivano fuori schegge crema che si accendevano e si spegnevano nei capelli e lungo la guancia. | Sulla testa la luce è spenta (`k` 0) sopra il collo. Scende sfumata lungo il collo (`neck`, y di bind 1,50–1,54 m), dove la mesh della testa è colletto e cappotto. I suoi disegni non hanno quella luce né sui capelli né sulla faccia. Il corpo la tiene. Calcolare la luce sulla forma tonda della testa invece che sulle ciocche dava una patina grigia sulle ciocche laterali (provato il 4/12). |
+| `line` | Il contorno della testa è un guscio di facce rovesciate dietro la testa. Dove la faccia si gira via (mascella, orecchio, occhio visto di lato) e tra le ciocche spuntava davanti come puntini e schegge nere. | Il guscio è spinto più lontano dalla camera lungo la linea di vista: .02 m, come il contorno del corpo (prima `MD_HEAD_LINE[1]` = .006). Provati .012, .02 e .03 sugli stessi fotogrammi. Attorno alla testa resta largo come prima; spinto dritto lungo z si assottigliava. |
 
-## Come si mette (dopo il «sì» di Denis)
+Cosa non c'entrava (provato):
 
-1. Il codice va dentro lo script del gioco **dopo** le definizioni di `mdInkShade`, `folBuild`, `folLaterStep` e `folSync`, e **prima** di `boot()`. In `src/` è un file nuovo che si unisce dopo `e_model.js` ed `e_follow.js`.
-2. Non cambia nessun file esistente: sostituisce quelle quattro funzioni con versioni che chiamano le originali e poi aggiungono il loro pezzo.
-3. Con `?renplus=0` nell'indirizzo si spegne: è il «prima» per i confronti.
-4. Tocca solo Ren (`RENP.key`). Kael e gli altri lottatori restano uguali.
+- le normali della testa sono già saldate;
+- le mipmap da vicino cambiano poco;
+- la frangia serve: senza, sulla fronte resta una macchia nera.
 
-## Prove fatte qui
+La scalettatura dei bordi c'è ancora, perché il gioco disegna senza antialiasing. Sul telefono, con DPR 2, si vede meno; è un'impostazione di tutto il gioco e non si tocca qui.
+
+### Come si mette (dopo il «sì» di Denis)
+
+1. Il codice va dentro lo script del gioco **dopo** `modelBuildSteps` (`e_model.js`) e `ar3Rim` (`d2_arena.js`), e **prima** di `boot()`. In `src/` è un file nuovo che si unisce dopo quei due.
+2. Non cambia nessun file esistente:
+   - avvolge il generatore `modelBuildSteps`, per cui vale per tutte le copie di Ren: la lotta, il secondo Ren dello specchio e la vetrina delle mosse;
+   - avvolge `ar3Rim`.
+3. Con `?renpulito=0` nell'indirizzo si spegne: è il «prima» dei confronti.
+4. Tocca solo Ren (`RENC.key`). Kael e gli altri lottatori restano uguali.
+
+### Prove fatte qui
 
 Prove sul gioco del PC del 1/12 girato in locale, con la grafica senza scheda video (SwiftShader):
 
-- Nessun errore nella pagina, né prima né dopo.
-- Foto da tutti i lati, accanto ai disegni. Corretto il colletto dietro il collo, che usciva insieme ai capelli: ora resta fermo perché è riconosciuto dal colore.
-- Video prima/dopo con la stessa prova, girata con un orologio finto, un passo di gioco per fotogramma: entrata, guardia, passi, pugni, calcio, mossa speciale, salto.
-- FPS in una lotta Ren contro Kael (8 s, due giri per versione, SwiftShader): **4,9 prima → 4,7 dopo** (circa −4%, i capelli più grandi da riempire). Vale solo come confronto: sul telefono vero va rimisurato dopo l'integrazione.
-- Anteprima per Denis (privata): https://claude.ai/artifact/F8fqJNUq2Xh3VA6TNaFD9m
+- **Errori:** nessuno nella pagina, né prima né dopo.
+- **Video prima/dopo:** la stessa prova girata due volte con un orologio finto, un passo di gioco per fotogramma: entrata, guardia, passi, pugni, calcio, mossa speciale, salto. Un video con la camera del gioco, uno da vicino.
+- **Fotogrammi:** quattro di fila ingranditi, in guardia. Prima le schegge cambiano posto a ogni fotogramma, dopo la testa resta uguale.
+- **FPS** in una lotta Ren contro Kael (8 s, due giri per versione): **4,9 prima → 5,0 dopo**, cioè uguali. Vale solo come confronto: sul telefono vero va rimisurato dopo l'integrazione.
+
+## Prima proposta, bocciata: `ren_plus.js`
+
+Lo stesso Ren del PC (versione del 1/12) con tre cambi, ognuno con un suo interruttore in `RENP`:
+
+- **`vol`:** capelli spinti fuori dal cranio di 1,6 volte;
+- **`shade`:** ombre col colore stesso, più carico;
+- **`wind`:** vento in guardia sui gruppi `hair` e `cloth`.
+
+FPS: 4,9 → 4,7. Anteprima: https://claude.ai/artifact/F8fqJNUq2Xh3VA6TNaFD9m
+
+Resta qui solo come riferimento: Denis l'ha bocciata.
 
 ## File
 
-- `ren_plus.js`: il modulo.
+- `ren_pulito.js`: il modulo della strada 1.
+- `ren_plus.js`: la proposta bocciata.
 - `bibbia.md`: la scheda di Ren presa dai disegni e il confronto punto per punto.
-- I dati del modello di Denis restano fuori dal repository.
+- I dati del modello di Denis e i suoi disegni restano fuori dal repository.
