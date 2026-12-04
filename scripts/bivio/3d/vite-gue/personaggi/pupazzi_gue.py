@@ -17,6 +17,7 @@ import pupazzi as PZ
 import pupazzi_tesla as PT
 sys.argv = _argv
 from pupazzi import smin, smax, sfera, ellissoide, capsula, scatola, regione, maglietta, pantaloni, pantaloni_seduti, scarpa, mano, uv_cilindro
+import vestiti_gue as V                         # i vestiti nuovi del 4/12 («migliora i vestiti bro»): pantaloni, maglie, giacche e scarpe dettagliati
 os.makedirs(OUT, exist_ok=True); PZ.OUT = OUT
 
 OVALE = np.array([0.94, 1.14, 0.97])          # la testa ovale (la stessa scala la usa pupazzo.js sulla sfera)
@@ -274,6 +275,50 @@ PERSONAGGI = {
                     colori=dict(maglia='#E0A23A', sotto='#3F5E8C', scarpe='#F2F2EE', capelli='#141210')),
 }
 
+# ---------------------------------------------------------------- i look (4/12): più dettagli sugli stessi vestiti e il look da rapper di ogni epoca
+# sopra: maglietta | felpa | felpa_semplice | bomber | pelle | piumino | tuta | giacca_aperta | giacca (il completo, quello di Tesla)
+# taglio: jeans | larghi | cargo | tuta | eleganti | gonna; scarpe: sneaker | alta | elegante; corta: fin dove arriva la manica corta
+# (frazione del braccio); maniche: per cambiare quelle del corpo (la giacca di oggi e la tuta di Sfera hanno le maniche lunghe)
+BIANCO_SUOLA = '#F2F1EC'
+LOOK = {
+    'gue_bimbo': dict(sopra='felpa_semplice', taglio='jeans'),
+    'gue_ragazzo': dict(sopra='felpa', larga=1.12, taglio='larghi'),
+    'gue_giovane': dict(sopra='maglietta', larga=1.22, lungo=0.05, corta=0.8, taglio='larghi', scarpe='alta',
+                        colori=dict(scarpe='#C9974E', suola='#6A4A2E', lacci='#8A6538')),
+    'gue_adulto': dict(sopra='bomber', larga=1.04, taglio='jeans', colori=dict(suola=BIANCO_SUOLA, lacci='#151518')),
+    'gue_oggi': dict(sopra='giacca_aperta', lungo=0.04, taglio='eleganti', maniche='tubo',
+                     colori=dict(maglia='#26262C', sotto='#151517', interno='#0E0E10')),
+    'papa': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
+    'bullo1': dict(sopra='felpa_semplice', taglio='tuta'),
+    'bullo2': dict(sopra='maglietta', corta=0.5, taglio='jeans'),
+    'bullo3': dict(sopra='felpa_semplice', taglio='cargo'),
+    'bimba1': dict(sopra='felpa_semplice', taglio='gonna'),
+    'bimba2': dict(sopra='felpa_semplice', taglio='jeans'),
+    'dargen_ragazzo': dict(sopra='felpa_semplice', taglio='jeans'),
+    'dargen': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
+    'jake_ragazzo': dict(sopra='felpa', larga=1.12, taglio='larghi'),
+    'jake': dict(sopra='felpa', taglio='cargo'),
+    'donjoe': dict(sopra='bomber', taglio='cargo', scarpe='alta', colori=dict(scarpe='#3A3024', suola='#1E1A16', lacci='#2A241C')),
+    'harsh': dict(sopra='maglietta', larga=1.16, lungo=0.03, corta=0.7, taglio='cargo'),
+    'marracash': dict(sopra='bomber', taglio='jeans', colori=dict(suola=BIANCO_SUOLA)),
+    'fedez': dict(sopra='felpa', taglio='jeans'),
+    'jax': dict(sopra='maglietta', corta=0.55, taglio='jeans'),
+    'sfera': dict(sopra='tuta', taglio='tuta', maniche='tubo', colori=dict(banda='#F2F1EC')),
+    'elettra': dict(sopra='maglietta', taglio='gonna', scarpe='elegante'),
+    'geolier': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
+    'luche': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
+    'gigi': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
+    'elodie': dict(sopra='maglietta', taglio='gonna', scarpe='elegante'),
+    'lazza': dict(sopra='piumino', taglio='jeans'),
+    'intervistatrice': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
+    'gente_a': dict(sopra='felpa', taglio='jeans'),
+    'gente_b': dict(sopra='maglietta', taglio='gonna', scarpe='elegante'),
+    'gente_c': dict(sopra='maglietta', corta=0.55, taglio='jeans'),
+}
+STOFFA_SOPRA = dict(maglietta='cotone', felpa='felpa', felpa_semplice='felpa', bomber='nylon', pelle='pelle', piumino='nylon', tuta='nylon',
+                    giacca_aperta='lana', giacca='lana')
+STOFFA_SOTTO = dict(jeans='jeans', larghi='jeans', cargo='tela', tuta='nylon', eleganti='lana', gonna='cotone')
+
 def capelli_di(nome, p, c, R):
     k = p.get('capelli')
     if k is None: return None
@@ -306,37 +351,53 @@ def costruisci():
             f, lo, hi = ovale(f, c, lo, hi); v, t = PZ.estrai(f, lo, hi, 0.0018, 6, 9000); PZ.salva(f'{nome}_cappello', v, t, col['cappello'])
         if p.get('cuffie'):
             f, lo, hi = cuffie(c, R, al_collo=p['cuffie'] == 'collo'); v, t = PZ.estrai(f, lo, hi, 0.0018, 4, 6000); PZ.salva(f'{nome}_cuffie', v, t, col['cuffie'])
-        b = p['busto']; maniche = b.get('maniche', 'tubo'); coscia = 0.18 if R > 0.106 else 0.13
-        tipo = p.get('maglia', 'maglietta')
-        if tipo == 'felpa': f, lo, hi = felpa(b)
-        elif tipo == 'felpa_semplice': f, lo, hi = felpa(b, cappuccio=False, tasca=False)
-        elif tipo == 'giubbotto': f, lo, hi = giubbotto(b)
-        elif tipo == 'giacca': f, lo, hi = PT.giacca(b, maniche)
-        elif tipo == 'camicia': f, lo, hi = maglietta(dict(b, colletto=0.042), maniche)
-        else: f, lo, hi = maglietta(b, maniche)
-        v, t = PZ.estrai(f, lo, hi, passo * 0.85, 8, 16000)
-        PZ.salva(f'{nome}_maglia', v, t, col['maglia'], uv_cilindro(v, [0, 0, 0], b['fondo'], b['cy'] + b['hy']), dict(fantasia=None))
-        if tipo == 'giacca':
-            f, lo, hi = PT.pettorina(b); v, t = PZ.estrai(f, lo, hi, 0.0016, 4, 4000); PZ.salva(f'{nome}_pettorina', v, t, col['camicia'])
+        b = p['busto']; coscia = 0.18 if R > 0.106 else 0.13
+        L = LOOK.get(nome, {}); LC = dict(col, **L.get('colori', {})); seme = sum(map(ord, nome))
+        maniche = L.get('maniche', b.get('maniche', 'tubo')); b = dict(b, maniche=maniche)
+        tipo = L.get('sopra', p.get('maglia', 'maglietta')); larga = L.get('larga', 1.0)
+        if tipo == 'giacca':                                                  # il completo (giacca di Tesla), ora più fine e di lana
+            f, lo, hi = PT.giacca(b, maniche); v, t = V.estrai(f, lo, hi, 0.0016, 6, 26000)
+            V.salva(PZ, f'{nome}_maglia', v, t, LC['maglia'], 'lana')
+            f, lo, hi = PT.pettorina(b); v, t = PZ.estrai(f, lo, hi, 0.0016, 4, 4000); PZ.salva(f'{nome}_pettorina', v, t, col['camicia'], extra=dict(stoffa='cotone'))
+            manica = dict(larga=1.0, stoffa='lana')
+        else:
+            f, lo, hi, parti, m = V.maglia2(b, tipo, larga=larga, lungo=L.get('lungo', 0.0), seme=seme)
+            v, t = V.estrai(f, lo, hi, 0.0015, 6, 30000)
+            reg = {1: dict(colore=LC.get('lacci_felpa', '#ECEAE4'), stoffa='lacci'), 2: dict(colore='#B9B9BE', stoffa='metallo')}
+            if tipo == 'tuta': reg[1] = dict(colore=LC.get('banda', BIANCO_SUOLA), stoffa='nylon')
+            if tipo == 'giacca_aperta': reg[1] = dict(colore=LC.get('interno', '#101012'), stoffa='cotone')
+            V.salva(PZ, f'{nome}_maglia', v, t, LC['maglia'], STOFFA_SOPRA[tipo], parti, reg)
+            if maniche == 'corte': manica = dict(corta=L.get('corta', 0.55), larga=larga, stoffa=STOFFA_SOPRA[tipo])
+            else:
+                manica = dict(larga=max(larga, 1.14) if tipo == 'piumino' else larga * (1.04 if tipo in ('bomber', 'felpa') else 1.0),
+                              polsino=tipo in ('felpa', 'felpa_semplice', 'bomber', 'tuta', 'piumino'), trapunta=7 if tipo == 'piumino' else 0, stoffa=STOFFA_SOPRA[tipo])
+                if tipo == 'tuta': manica['strisce'] = dict(colore=LC.get('banda', BIANCO_SUOLA), stoffa='nylon')
         if p.get('catena'):
             f, lo, hi = catena(b, grossa=p['catena'] == 'grossa'); v, t = PZ.estrai(f, lo, hi, 0.0011, 3, 7000); PZ.salva(f'{nome}_catena', v, t, col['catena'])
-        s = p['sotto']
-        if p.get('gambe') == 'gonna':
-            f, lo, hi = PT.gonna(s); v, t = PZ.estrai(f, lo, hi, passo, 6); PZ.salva(f'{nome}_sotto', v, t, col['sotto'])
-            f, lo, hi = PT.gonna_seduta(s, coscia); v, t = PZ.estrai(f, lo, hi, passo, 6); PZ.salva(f'{nome}_seduto', v, t, col['sotto'])
+        s = p['sotto']; taglio = L.get('taglio', 'gonna' if p.get('gambe') == 'gonna' else 'jeans')
+        if taglio == 'gonna':
+            f, lo, hi = PT.gonna(s); v, t = V.estrai(f, lo, hi, 0.0018, 6, 24000); V.salva(PZ, f'{nome}_sotto', v, t, LC['sotto'], 'cotone')
+            f, lo, hi = PT.gonna_seduta(s, coscia); v, t = V.estrai(f, lo, hi, 0.0018, 6, 24000); V.salva(PZ, f'{nome}_seduto', v, t, LC['sotto'], 'cotone')
         else:
-            f, lo, hi = pantaloni(s); v, t = PZ.estrai(f, lo, hi, passo, 8); PZ.salva(f'{nome}_sotto', v, t, col['sotto'])
-            f, lo, hi = pantaloni_seduti(s, coscia); v, t = PZ.estrai(f, lo, hi, passo, 8); PZ.salva(f'{nome}_seduto', v, t, col['sotto'])
-            if p.get('cammina'):
-                for nomeP, fase in (('passoA', 1), ('passoB', -1)): f, lo, hi = PT.pantaloni_passo(s, fase); v, t = PZ.estrai(f, lo, hi, passo, 8); PZ.salva(f'{nome}_{nomeP}', v, t, col['sotto'])
+            regS = {1: dict(colore=LC.get('banda', BIANCO_SUOLA), stoffa='nylon')}
+            pose = [('sotto', 'piedi', 0), ('seduto', 'seduto', 0)] + ([('passoA', 'passo', 1), ('passoB', 'passo', -1)] if p.get('cammina') else [])
+            for nomeP, posa, fase in pose:
+                f, lo, hi, parti = V.pantaloni2(s, taglio, posa, fase, coscia, seme); v, t = V.estrai(f, lo, hi, 0.0016, 6, 30000)
+                V.salva(PZ, f'{nome}_{nomeP}', v, t, LC['sotto'], STOFFA_SOTTO[taglio], parti, regS)
         bimbo = R < 0.106 and p['testa'][1] < 0.7
         misura = (0.05, 0.03, 0.034) if bimbo else (0.06, 0.034, 0.038); xp = 0.042 if bimbo else 0.05
+        stile = L.get('scarpe', 'sneaker')
+        nuda = taglio == 'gonna' and stile == 'elegante'                       # col vestito lungo e le scarpe eleganti si vede la caviglia
+        regC = {1: dict(colore=LC.get('suola', '#2A201A' if stile == 'elegante' else BIANCO_SUOLA), stoffa='gomma'),
+                2: dict(colore=LC.get('lacci', LC['scarpe']), stoffa='lacci'),
+                3: dict(colore=p['pelle'] if nuda else ('#1A1A1E' if stile == 'elegante' else '#ECEBE6'), stoffa='pelle_viva' if nuda else 'calza')}
         for lato, x in (('S', -xp), ('D', xp)):
-            f, lo, hi = scarpa(x, misura); v, t = PZ.estrai(f, lo, hi, 0.0022, 6, 3000); PZ.salva(f'{nome}_scarpa{lato}', v, t, col['scarpe'])
+            f, lo, hi, parti = V.scarpa2(x, misura, stile); v, t = V.estrai(f, lo, hi, 0.0011, 6, 9000)
+            V.salva(PZ, f'{nome}_scarpa{lato}', v, t, LC['scarpe'], 'camoscio' if stile == 'alta' else 'scarpa', parti, regC)
         spalla = [b['hx'] * 0.86, b['spalla'] - 0.03, 0.0]
         riposo = dict(gomito=[float(x) for x in b['gomito'] - np.array(spalla)], mano=[float(x) for x in b['polso'] - np.array(spalla) + np.array([0, -0.015, 0])])
         SCHELETRI[nome] = dict(R=R, testa=p['testa'], pelle=p['pelle'], ovale=[float(x) for x in OVALE], collo=[float(b['cy'] + b['hy'] - 0.03), float(c[1] - R * OVALE[1] * 0.55)],
-                               gambe='tubo', braccio=[float(x) for x in spalla], maniche=maniche,
+                               gambe='tubo', braccio=[float(x) for x in spalla], maniche=maniche, manica=manica,
                                anca=[float(xp), float(s.get('caviglia', 0.05)), 0.0], caviglia=float(misura[2] * 1.05), mano=float(p['mano']), rm=float(b['rm']),
                                riposo=riposo, seduto=dict(coscia=coscia, ginocchio=float(s['cy'] - 0.036), fondo=float(s['cy'] - 0.06), corti=False),
                                pezzi=[k for k in PZ.PEZZI if k.startswith(nome + '_') and not k.endswith('_seduto') and '_passo' not in k and not any(k.startswith(o + '_') for o in PERSONAGGI if o != nome and o.startswith(nome + '_'))], cammina=bool(p.get('cammina')))

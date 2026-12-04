@@ -158,6 +158,45 @@ export const T = {
     const bump = tela(S, S, (c) => grigio(c, S, S, n.map((v) => Math.abs(v - 0.5) * 2), 80, 220));
     return { map: texDa(map, true), bump: texDa(bump, false), rough: 0.55 };
   }),
+  // --- le stoffe dei vestiti nuovi del video su Guè (4/12, «migliora i vestiti»): grigio chiaro neutro, il colore lo dà il materiale
+  // il jeans: la diagonale della saia, i fili più chiari e le zone scolorite
+  jeans: () => ricetta('jeans', () => {
+    const S = 512, n = rumore(S, S, 5, 4, 41), fili = rumore(S, S, 64, 2, 43, 0.25, 4);
+    const map = tela(S, S, (c) => {
+      c.fillStyle = '#C8C8C8'; c.fillRect(0, 0, S, S);
+      for (let k = -S; k < S * 2; k += 4) { c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 1.6; avvolto(S, S, (dx, dy) => { c.beginPath(); c.moveTo(k + dx, dy); c.lineTo(k + S + dx, S + dy); c.stroke(); }); }
+      chiaroscuro(c, S, S, fili, 0.16, [70, 70, 76], [255, 255, 255]);
+      chiaroscuro(c, S, S, n, 0.22, [96, 96, 104], [255, 255, 255]);
+    });
+    const bump = tela(S, S, (c) => { c.fillStyle = '#808080'; c.fillRect(0, 0, S, S);
+      for (let k = -S; k < S * 2; k += 4) { c.strokeStyle = '#C0C0C0'; c.lineWidth = 1.8; avvolto(S, S, (dx, dy) => { c.beginPath(); c.moveTo(k + dx, dy); c.lineTo(k + S + dx, S + dy); c.stroke(); }); } });
+    return { map: texDa(map, true), bump: texDa(bump, false), rough: 0.9 };
+  }),
+  // la maglia di cotone e la felpa: i punti della maglia a colonne (piccole V)
+  maglia: () => ricetta('maglia', () => {
+    const S = 512, n = rumore(S, S, 8, 3, 47);
+    const map = tela(S, S, (c) => { c.fillStyle = '#D6D6D6'; c.fillRect(0, 0, S, S);
+      for (let x = 0; x < S; x += 6) for (let y = 0; y < S; y += 6) { c.fillStyle = `rgba(0,0,0,${0.05 + 0.05 * rg(x * 7 + y)})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3, y + 5); c.lineTo(x + 6, y); c.lineTo(x + 3, y + 2.5); c.fill(); }
+      chiaroscuro(c, S, S, n, 0.08, [90, 90, 90], [255, 255, 255]); });
+    const bump = tela(S, S, (c) => { c.fillStyle = '#909090'; c.fillRect(0, 0, S, S);
+      for (let x = 0; x < S; x += 6) for (let y = 0; y < S; y += 6) { c.fillStyle = '#D0D0D0'; c.beginPath(); c.ellipse(x + 1.6, y + 3, 1.3, 2.6, 0.35, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 4.4, y + 3, 1.3, 2.6, -0.35, 0, 7); c.fill(); } });
+    return { map: texDa(map, true), bump: texDa(bump, false), rough: 0.95 };
+  }),
+  // il nylon dei bomber, dei piumini e delle tute: liscio, appena lucido, la griglia sottile del ripstop
+  nylon: () => ricetta('nylon', () => {
+    const S = 512, n = rumore(S, S, 6, 3, 53);
+    const map = tela(S, S, (c) => { c.fillStyle = '#D2D2D2'; c.fillRect(0, 0, S, S); chiaroscuro(c, S, S, n, 0.07, [100, 100, 100], [255, 255, 255]);
+      c.fillStyle = 'rgba(0,0,0,0.05)'; for (let i = 0; i < S; i += 16) { c.fillRect(0, i, S, 1); c.fillRect(i, 0, 1, S); } });
+    const bump = tela(S, S, (c) => { c.fillStyle = '#808080'; c.fillRect(0, 0, S, S); c.fillStyle = '#9A9A9A'; for (let i = 0; i < S; i += 16) { c.fillRect(0, i, S, 1.5); c.fillRect(i, 0, 1.5, S); } });
+    return { map: texDa(map, true), bump: texDa(bump, false), rough: 0.45 };
+  }),
+  // il camoscio (scarponcini): vellutato, macchie morbide
+  camoscio: () => ricetta('camoscio', () => {
+    const S = 512, n = rumore(S, S, 24, 4, 59), n2 = rumore(S, S, 4, 3, 61);
+    const map = tela(S, S, (c) => { c.fillStyle = '#D0D0D0'; c.fillRect(0, 0, S, S); chiaroscuro(c, S, S, n.map((v, i) => v * 0.5 + n2[i] * 0.5), 0.18, [110, 110, 110], [255, 255, 255]); });
+    const bump = tela(S, S, (c) => grigio(c, S, S, n, 100, 170));
+    return { map: texDa(map, true), bump: texDa(bump, false), rough: 1.0 };
+  }),
   metallo: (col = '#5A5C62', { ruggine = 0 } = {}) => ricetta('met' + col + ruggine, () => {
     const S = 512, b = hex(col), n = rumore(S, S, 6, 4, 17), r = rumore(S, S, 10, 4, 23);
     const map = tela(S, S, (c) => { c.fillStyle = col; c.fillRect(0, 0, S, S); chiaroscuro(c, S, S, n, 0.12, varia(b, -0.4), varia(b, 0.4));

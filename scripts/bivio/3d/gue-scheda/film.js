@@ -38,7 +38,7 @@ let VISTA = 0, ETICHETTE = [];
 // 5 e 6 primi piani delle persone vere (per controllare le facce)
 function vista(t) {
   for (const p of Object.values(P)) { if (p.g.parent) p.g.parent.remove(p.g); }
-  ETICHETTE = []; VISTA = Math.min(7, Math.floor(t));
+  ETICHETTE = []; VISTA = Math.min(10, Math.floor(t));
   if (VISTA === 0) {
     const ps = fila(ETA, 0, 0.62);
     ps[0].g.position.y = 0.32; ps[0].posa({});
@@ -56,6 +56,19 @@ function vista(t) {
     const ps = fila([['gue_bimbo'], ['gue_ragazzo'], ['gue_adulto'], ['gue_oggi']], 0, 0.42);
     ps.forEach((p) => p.posa({}));
     cam.position.set(0, 0.86, 2.4); cam.lookAt(0, 0.72, 0); cam.fov = 24;
+  } else if (VISTA === 8) {                                         // (vestiti nuovi, 4/12) pantaloni e scarpe di Guè da vicino
+    const ps = fila(ETA.slice(1), 0, 0.5); ps.forEach((p) => p.posa({}));
+    cam.position.set(0, 0.3, 2.9); cam.lookAt(0, 0.24, 0); cam.fov = 22;
+  } else if (VISTA === 9) {                                         // Guè da dietro (cappuccio, tasche dietro, il fondo dei pantaloni)
+    const ps = fila(ETA.slice(1), 0, 0.56); ps.forEach((p) => { p.g.rotation.y = Math.PI * 0.82; p.posa({}); });
+    cam.position.set(0, 0.62, 4.6); cam.lookAt(0, 0.48, 0); cam.fov = 26;
+  } else if (VISTA === 10) {                                        // le braccia piegate: le pieghe delle maniche al gomito, i polsini
+    const ps = fila(ETA.slice(1), 0, 0.5);
+    ps.forEach((p) => {
+      const k = Math.hypot(...p.S.riposo.mano) / 0.25, v = (a) => a.map((x) => x * k);
+      p.posa({ braccia: { D: { gomito: v([0.06, -0.1, 0.05]), mano: v([0.0, 0.03, 0.13]), forma: 'pugno' }, S: { gomito: v([0.065, -0.11, -0.01]), mano: v([0.03, -0.15, 0.11]) } } });
+    });
+    cam.position.set(0, 0.66, 3.3); cam.lookAt(0, 0.55, 0); cam.fov = 24;
   } else if (VISTA === 7) {                                         // i polsi da vicino (controllo delle maniche)
     const a = fila([['luche'], ['marracash'], ['geolier']], 0, 0.36); a.forEach((p) => p.posa({}));
     cam.position.set(0.1, 0.5, 1.2); cam.lookAt(0, 0.42, 0); cam.fov = 30;

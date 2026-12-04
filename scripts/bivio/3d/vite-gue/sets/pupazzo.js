@@ -20,6 +20,8 @@ async function geometria(nome) {
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, 0, p.v * 3), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf, p.v * 12, p.v * 2), 2));
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf, p.v * 20, p.t * 3), 1));
+  if (p.gruppi) for (const [da, n, r] of p.gruppi) g.addGroup(da, n, r);   // le regioni (suola, lacci, cerniera, bande...): un materiale ciascuna
+  else g.addGroup(0, p.t * 3, 0);                                        // un gruppo solo: va bene sia con un materiale sia con una lista
   g.computeVertexNormals();
   return (CACHE[nome] = g);
 }
@@ -41,16 +43,39 @@ function conContorno(geo, mat, spessore) {
 // la pelle: morbida, appena lucida (come i pupazzetti del riferimento)
 const pelleMat = (col) => pbr(col, { rough: 0.62, env: 0.35 });
 const RASATI = new Set(['gue_giovane_capelli', 'gue_adulto_capelli', 'gue_oggi_capelli', 'luche_capelli']);
-function materialePezzo(pz, col) {
+// le stoffe dei vestiti (4/12, «migliora i vestiti»): ogni pezzo e ogni sua regione dice in pezzi.json di che stoffa è
+const STOFFE = {
+  cotone: (c) => pbr(c, { tex: T.maglia(), scala: 9, bump: 0.22, rough: 0.92 }),
+  felpa: (c) => pbr(c, { tex: T.maglia(), scala: 6.5, bump: 0.34, rough: 0.97 }),
+  jeans: (c) => pbr(c, { tex: T.jeans(), scala: 5, bump: 0.32, rough: 0.9 }),
+  nylon: (c) => pbr(c, { tex: T.nylon(), scala: 7, bump: 0.16, rough: 0.42, env: 0.6 }),
+  pelle: (c) => pbr(c, { tex: T.pelle('#D0D0D0'), scala: 9, bump: 0.22, rough: 0.34, env: 0.65 }),
+  lana: (c) => pbr(c, { tex: T.stoffa('#D8D8D8'), scala: 8, bump: 0.18, rough: 0.86 }),
+  tela: (c) => pbr(c, { tex: T.stoffa('#D8D8D8'), scala: 6, bump: 0.28, rough: 0.9 }),
+  scarpa: (c) => pbr(c, { tex: T.pelle('#D0D0D0'), scala: 12, bump: 0.22, rough: 0.45, env: 0.5 }),
+  camoscio: (c) => pbr(c, { tex: T.camoscio(), scala: 9, bump: 0.3, rough: 1 }),
+  gomma: (c) => pbr(c, { tex: T.lana('#F2F2F2'), scala: 40, bump: 0.06, rough: 0.7 }),
+  lacci: (c) => pbr(c, { tex: T.stoffa('#E6E6E6'), scala: 26, bump: 0.35, rough: 1 }),
+  calza: (c) => pbr(c, { tex: T.maglia(), scala: 14, bump: 0.2, rough: 1 }),
+  pelle_viva: (c) => pelleMat(c),
+  metallo: (c) => pbr(c, { metal: 0.85, rough: 0.32, env: 0.45 }),
+};
+const matStoffa = (stoffa, col) => (STOFFE[stoffa] || STOFFE.tela)(col);
+function materialePezzo(pz, col, info = {}) {
   if (RASATI.has(pz)) return pbr(col, { tex: T.lana('#E8E8E8'), scala: 16, bump: 0.22, rough: 0.9 });   // la testa rasata: puntini corti, niente ciocche
   if (pz.endsWith('_capelli')) return pbr(col, { tex: T.capelli(), scala: 9, bump: 0.7, rough: 0.6 });
   if (pz.endsWith('_cappello')) return pbr(col, { tex: T.stoffa('#E0E0E0'), scala: 7, bump: 0.35, rough: 0.9 });
   if (pz.endsWith('_catena')) return pbr(scurisci(col, 0.82), { metal: 0.9, rough: 0.46, env: 0.3 });   // oro, ma senza brillare come una luce
   if (pz.endsWith('_cuffie')) return pbr(col, { rough: 0.35, env: 0.6 });
-  if (pz.includes('scarpa')) return pbr(col, { tex: T.pelle('#D0D0D0'), scala: 12, bump: 0.25, rough: 0.4, env: 0.5 });
   if (pz.endsWith('_pettorina')) return pbr(col, { tex: T.stoffa('#F0F0F0'), scala: 8, bump: 0.2 });
   if (pz.endsWith('_fagotto')) return pbr(col, { tex: T.lana('#E8E8E8'), scala: 10, bump: 0.35, rough: 1 });
-  return pbr(col, { tex: T.stoffa('#D8D8D8'), scala: 6, bump: 0.28, rough: 0.9 });
+  const base = info.stoffa ? matStoffa(info.stoffa, col)
+    : pz.includes('scarpa') ? pbr(col, { tex: T.pelle('#D0D0D0'), scala: 12, bump: 0.25, rough: 0.4, env: 0.5 })
+    : pbr(col, { tex: T.stoffa('#D8D8D8'), scala: 6, bump: 0.28, rough: 0.9 });
+  if (!info.gruppi) return base;
+  const n = Math.max(...info.gruppi.map((g) => g[2])) + 1, mats = [];
+  for (let r = 0; r < n; r++) { const R = info.regioni && info.regioni[String(r)]; mats.push(r === 0 || !R ? base : matStoffa(R.stoffa, R.colore)); }
+  return mats;
 }
 
 // ---------------------------------------------------------------- la faccia (tela sulla calotta davanti della testa)
@@ -206,6 +231,62 @@ function tubo(punti, r) {
   const curva = new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
   return new THREE.TubeGeometry(curva, 20, r, 10, false);
 }
+// la manica vera (4/12): più larga sulla spalla e stretta al polso, le pieghe dentro il gomito (più fitte quanto più il braccio è
+// piegato), la stoffa che si accumula sul polso, il polsino a coste, gli spicchi del piumino, la banda della tuta sul lato di fuori.
+// punti = [inizio, spalla, gomito, polso]; o.fino < 1: la manica corta (si ferma lì, con l'orlo); o.fuori = verso dove sta il fuori
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function manica(punti, r, o = {}) {
+  const V = punti.map((p) => new THREE.Vector3(...p));
+  let curva = new THREE.CatmullRomCurve3(V, false, 'centripetal');
+  const fino = o.fino ?? 1, corta = fino < 1;
+  const L1 = V[0].distanceTo(V[1]) + V[1].distanceTo(V[2]), L = L1 + V[2].distanceTo(V[3]);
+  const ue = L1 / L;                                                       // dove sta il gomito lungo la manica (0..1)
+  if (corta) { const pts = []; for (let i = 0; i <= 10; i++) pts.push(curva.getPointAt((i / 10) * fino)); curva = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); }
+  const NS = corta ? 16 : 96, NR = 16;                                    // fitto: le pieghe sono larghe un centimetro
+  const geo = new THREE.TubeGeometry(curva, NS, r, NR, false);
+  const pos = geo.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+  // il dentro del gomito e quanto è piegato
+  const a = V[1].clone().sub(V[2]).normalize(), b = V[3].clone().sub(V[2]).normalize();
+  const dentro = a.clone().add(b); const piega = Math.min(1, Math.max(0.15, 1 - (-a.dot(b))) * 1.4); if (dentro.lengthSq() > 1e-6) dentro.normalize();
+  const seme = o.seme ?? 0, rnd = (k) => { const s = Math.sin(k * 12.9898 + seme * 78.233) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i <= NS; i++) {
+    const u = i / NS, uu = u * fino; curva.getPointAt(u, c);
+    let k = (o.larga ?? 1) * (1.05 - 0.11 * uu);
+    if (o.trapunta) k += 0.075 * Math.sqrt(Math.abs(Math.sin(Math.PI * uu * o.trapunta)));
+    if (corta) k += 0.05 * Math.exp(-(((u - 0.94) / 0.05) ** 2));        // l'orlo della manica corta
+    for (let j = 0; j <= NR; j++) {
+      const idx = i * (NR + 1) + j; v.fromBufferAttribute(pos, idx).sub(c);
+      let kk = k;
+      if (!corta && o.pieghe !== false) {
+        const d = v.clone().normalize(), inn = Math.max(0, d.dot(dentro));
+        const tilt = (d.x * (rnd(1) - 0.5) + d.z * (rnd(2) - 0.5)) * 0.04;   // le pieghe un po' storte
+        kk += piega * inn * (0.09 * Math.exp(-(((uu + tilt - ue + 0.035) / 0.022) ** 2)) + 0.07 * Math.exp(-(((uu + tilt - ue - 0.03) / 0.02) ** 2)));
+        kk += (0.4 + 0.6 * inn) * 0.05 * Math.exp(-(((uu - tilt - ue + 0.11) / 0.03) ** 2));
+        kk += 0.055 * Math.exp(-(((uu + tilt - 0.86) / 0.022) ** 2)) + 0.045 * Math.exp(-(((uu - tilt - 0.91) / 0.018) ** 2));   // sul polso
+        if (o.polsino) kk *= 1 - 0.14 * sm(0.935, 0.955, uu);
+      }
+      v.multiplyScalar(kk).add(c); pos.setXYZ(idx, v.x, v.y, v.z);
+    }
+  }
+  geo.computeVertexNormals();
+  const nor = geo.attributes.normal;                                       // la cucitura del tubo: le due copie dello stesso punto con la stessa normale
+  for (let i = 0; i <= NS; i++) {
+    const a = i * (NR + 1), b = a + NR;
+    v.set(nor.getX(a) + nor.getX(b), nor.getY(a) + nor.getY(b), nor.getZ(a) + nor.getZ(b)).normalize();
+    nor.setXYZ(a, v.x, v.y, v.z); nor.setXYZ(b, v.x, v.y, v.z);
+  }
+  if (o.striscia && o.fuori) {                                             // la banda della tuta: i triangoli del lato di fuori in un gruppo a parte
+    const fuori = new THREE.Vector3(...o.fuori).normalize(), sel = new Set();
+    curva.getPointAt(0.3, c); const t0 = curva.getTangentAt(0.3);
+    let best = -2, jb = 0;
+    for (let j = 0; j < NR; j++) { v.fromBufferAttribute(pos, Math.round(NS * 0.3) * (NR + 1) + j).sub(c); v.addScaledVector(t0, -v.dot(t0)).normalize(); const d = v.dot(fuori); if (d > best) { best = d; jb = j; } }
+    for (const dj of [-1, 0]) sel.add((jb + dj + NR) % NR);             // due colonne: una banda larga un ottavo del giro
+    const idx = geo.index.array, A = [], B = [];
+    for (let t = 0; t < idx.length; t += 3) { const j = Math.min(idx[t] % (NR + 1), idx[t + 1] % (NR + 1), idx[t + 2] % (NR + 1)); (sel.has(j) ? B : A).push(idx[t], idx[t + 1], idx[t + 2]); }
+    geo.setIndex([...A, ...B]); geo.clearGroups(); geo.addGroup(0, A.length, 0); geo.addGroup(A.length, B.length, 1);
+  }
+  return geo;
+}
 
 // ---------------------------------------------------------------- il pupazzo
 // posa(o):
@@ -237,7 +318,7 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
   const pezzi = {};
   if (S.neonato) {                                                     // il neonato: la testa sopra il fagotto, niente braccia e gambe
     testa.position.set(...S.testa); g.add(testa);
-    for (const pz of S.pezzi) { const info = D.pezzi[pz], m = conContorno(await geometria(pz), materialePezzo(pz, info.colore), sp); g.add(m); pezzi[pz.slice(nome.length + 1)] = m; }
+    for (const pz of S.pezzi) { const info = D.pezzi[pz], m = conContorno(await geometria(pz), materialePezzo(pz, info.colore, info), sp); g.add(m); pezzi[pz.slice(nome.length + 1)] = m; }
     const posa = (o = {}) => { faccia({ ...F0, ...(o.faccia || {}) }); testa.rotation.set(...(o.testa || [0, 0, 0])); };
     const dove = (ob) => { g.updateMatrixWorld(true); return new THREE.Vector3().setFromMatrixPosition(ob.matrixWorld); };
     return { g, testa, posa, faccia, S, pezzi, dove, occhi: () => dove(testa), mani: {} };
@@ -255,7 +336,7 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
   for (const pz of S.pezzi) {
     const info = D.pezzi[pz], geo = await geometria(pz);
     const col = (colori && colori[pz.slice(nome.length + 1)]) || info.colore;
-    const mat = materialePezzo(pz, col);
+    const mat = materialePezzo(pz, col, info);
     if (pz.endsWith('_maglia')) coloreMaglia = col;
     const fine = pz.endsWith('_catena') || pz.endsWith('_pettorina');
     const m = conContorno(geo, mat, pz.endsWith('_capelli') || pz.endsWith('_cappello') ? sp * 0.85 : fine ? sp * 0.45 : sp);
@@ -267,7 +348,7 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
   const colSotto = (colori && colori.sotto) || D.pezzi[nome + '_seduto'].colore;
   const sedutoGeo = await geometria(nome + '_seduto');
   const passi = S.cammina ? { 0: null, 1: await geometria(nome + '_passoA'), [-1]: await geometria(nome + '_passoB') } : null;
-  pezzi.seduto = conContorno(sedutoGeo, materialePezzo(nome + '_seduto', colSotto), sp); pezzi.seduto.visible = false; g.add(pezzi.seduto);
+  pezzi.seduto = conContorno(sedutoGeo, materialePezzo(nome + '_seduto', colSotto, D.pezzi[nome + '_seduto']), sp); pezzi.seduto.visible = false; g.add(pezzi.seduto);
   // le mani (una geometria per forma), della grandezza del personaggio
   const geoM = {}; for (const f of FORME) geoM[f] = await geometria('mano' + (f === 'aperta' ? '' : '_' + f));
   const scalaMano = (S.mano || 0.024) / 0.024;
@@ -275,7 +356,11 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
   for (const lato of ['S', 'D']) { const m = conContorno(geoM.aperta, matPelle, sp * 0.7); m.children[0].castShadow = false; sopra.add(m); mani[lato] = m; }
   const forma = (lato, f) => { const m = mani[lato]; const gg = geoM[f] || geoM.aperta; m.children[0].geometry = gg; m.children[1].geometry = gg; };
   const tubi = new THREE.Group(); sopra.add(tubi);
-  const matManica = materialePezzo(nome + '_maglia', coloreMaglia);
+  // le maniche: la stoffa della maglia (o quella detta in S.manica), la banda della tuta in un materiale a parte
+  const M = S.manica || null, infoMaglia = D.pezzi[nome + '_maglia'] || {};
+  const matManica0 = M ? matStoffa(M.stoffa || infoMaglia.stoffa || 'tela', coloreMaglia) : materialePezzo(nome + '_maglia', coloreMaglia);
+  const matManica = M && M.strisce ? [matManica0, matStoffa(M.strisce.stoffa || 'nylon', M.strisce.colore)] : matManica0;
+  const lun = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const scarpaRiposo = {};
   for (const lato of ['S', 'D']) if (pezzi['scarpa' + lato]) scarpaRiposo[lato] = pezzi['scarpa' + lato].position.clone();
   function posa(o = {}) {
@@ -290,11 +375,20 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
       const rip = S.riposo;
       const gom = b.gomito || rip.gomito, man = b.mano || rip.mano;
       const pg = [sp0[0] + s * gom[0], sp0[1] + gom[1], sp0[2] + gom[2]], pm = [sp0[0] + s * man[0], sp0[1] + man[1], sp0[2] + man[2]];
+      const pts = [[sp0[0] - s * S.rm * 0.4, sp0[1] + S.rm * 0.2, sp0[2]], sp0, pg, pm];
       if (S.maniche === 'corte') {                                       // il braccio nudo color pelle sotto la manica corta
         const geo = tubo([sp0, pg, pm], S.rm * 0.5);
         const t = conContorno(geo, matPelle, sp * 0.8); tubi.add(t.children[0], t.children[1]);
-      } else {                                                           // la manica: un tubo che segue il braccio
-        const geo = tubo([[sp0[0] - s * S.rm * 0.4, sp0[1] + S.rm * 0.2, sp0[2]], sp0, pg, pm], S.rm * 0.86);
+        if (M && M.corta) {                                              // la manica corta che segue il braccio (fin dove arriva: M.corta del braccio)
+          const L0 = lun(pts[0], pts[1]), L1 = lun(sp0, pg), L2 = lun(pg, pm);
+          const geoC = manica(pts, S.rm * 0.86, { larga: M.larga, fino: (L0 + L1 * M.corta) / (L0 + L1 + L2), seme: s });
+          const c = conContorno(geoC, matManica0, sp); tubi.add(c.children[0], c.children[1]);
+        }
+      } else if (M) {                                                    // la manica vera: pieghe al gomito, polsino, spicchi, banda
+        const geo = manica(pts, S.rm * 0.86, { larga: M.larga, polsino: M.polsino, trapunta: M.trapunta, striscia: !!M.strisce, fuori: [s, 0, 0], seme: s + 2 });
+        const t = conContorno(geo, matManica, sp); tubi.add(t.children[0], t.children[1]);
+      } else {                                                           // (i dati di prima) la manica: un tubo che segue il braccio
+        const geo = tubo(pts, S.rm * 0.86);
         const t = conContorno(geo, matManica, sp); tubi.add(t.children[0], t.children[1]);
       }
       const m = mani[lato]; m.position.set(...pm);

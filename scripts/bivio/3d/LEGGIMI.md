@@ -415,3 +415,30 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
   Con `MAPPA` la durata del video rimontato è `DUR` e quella del film è `DUR0`: le durate dei suoni scritte in tempo del film
   (tuono, crepitio e scarica del finale, «fino alla fine») vanno con `DUR0`, se no escono negative e i suoni spariscono (successo
   la prima volta il 4/12: 94 suoni invece di 97). Il conteggio «rimontaggio: N suoni -> M» va guardato a ogni giro.
+
+## «E se fossi nato come Guè Pequeno?» (4/12): rendering lungo e vestiti nuovi
+- Film di 8:28 (15240 fotogrammi) a pezzi da 30 s: `rr/gue_pezzi.sh <copia> a:b ...` (`WORKERS=2`), poi `rr/gue_finale.sh <uscita>`
+  (unisce senza ricodificare, controlla i 15240 fotogrammi, mette `finale/gue_audio.wav`, x264 crf 20 maxrate 8M, AAC 256k).
+  Si renderizza dalle copie ferme `lavoro3d/vite-gue-r1`, `-r2`, `-r3` (cartelle vere, coi loro `personaggi/dati`): intanto si può
+  lavorare sul repository senza cambiare quello che si sta renderizzando. Due browser insieme vanno il doppio (la GPU software di un
+  browser usa un core solo); il terzo no, rischio di finire la memoria. Circa 0,5–0,6 fotogrammi al secondo per browser.
+- Vestiti nuovi (4/12, «migliora i vestiti bro», «entrambe»: più dettagli e look da rapper di ogni epoca): `personaggi/vestiti_gue.py`.
+  Ogni capo resta UNA superficie sola (regola del 25/11), ma con le cuciture vere: pantaloni con pieghe lunghe, ginocchio, fondo che
+  si accumula sulla scarpa, cintura, tasche dietro, tasche laterali dei cargo, banda della tuta; maglie con collo a coste, fascia in
+  fondo, cappuccio appoggiato sulla schiena con lacci e puntali, tasca a marsupio, cerniera col tiretto, revers e tasche della giacca
+  aperta, spicchi del piumino; scarpe con suola, tomaia, lacci, linguetta, collo imbottito, scarponcino col gambale e il calzino che
+  riempie lo spazio sotto il pantalone.
+- Estrazione a banda stretta (`V.estrai`): la distanza si calcola prima su una griglia grossa, poi fine solo vicino alla superficie.
+  Così il passo di 1,5 mm costa secondi invece di minuti (un personaggio intero circa 25 s; tutti e 30 in 5 minuti con tre processi:
+  `dati_a`, `dati_b`, `dati_c` e `unisci.py`).
+- Regioni: un capo può avere parti di stoffa e colore diversi senza diventare pezzi incollati. `V.salva` ordina i triangoli per regione
+  e scrive in `pezzi.json` `gruppi`, `regioni` ({colore, stoffa}) e `stoffa`; `pupazzo.js` ne fa un materiale per gruppo
+  (`STOFFE`: cotone, felpa, jeans, nylon, pelle, lana, tela, scarpa, camoscio, gomma, lacci, calza, metallo). Le texture nuove in
+  `look.js` (`T.jeans` con la diagonale del twill, `T.maglia` coi punti a V, `T.nylon` a quadretti, `T.camoscio`) sono grigio chiaro
+  e prendono il colore dal materiale. Il contorno nero ignora i gruppi (un materiale solo).
+- Maniche (`manica()` in `pupazzo.js`, rifatte a ogni posa): più larghe sulla spalla, strette al polso, pieghe dentro il gomito più
+  fitte quanto più il braccio è piegato, stoffa accumulata sul polso, polsino a coste, spicchi del piumino, banda della tuta sul lato
+  di fuori (un gruppo a parte), manica corta che segue il braccio fin dove arriva (`S.manica.corta`). Il tubo va fitto (96 anelli):
+  le pieghe sono larghe un centimetro. Le due copie dei punti sulla cucitura del tubo prendono la stessa normale, se no si vede la riga.
+- I look per epoca stanno in `LOOK` di `pupazzi_gue.py` (Guè: felpa e jeans da bambino, felpa larga e jeans larghi da ragazzo,
+  maglietta XXL e scarponcini ai tempi del Club Dogo, bomber da adulto, giacca aperta sulla maglietta nera oggi).
