@@ -1,0 +1,474 @@
+{
+ "basi": [
+  {
+   "nota": "Basi del video «E se fossi nato come Guè Pequeno?»: brani veri presi da Freesound, tutti CC0 1.0 (pubblico dominio: uso libero anche su YouTube, crediti non obbligatori), licenza ricontrollata sulla pagina di ognuno il 4/12/2026. Sono le anteprime MP3 di Freesound e stanno nella cartella di lavoro (/home/user/lavoro3d/basi_gue), non nel repository: si riscaricano dall'indirizzo «anteprima». Le monta basi.py."
+  },
+  {
+   "file": "404913.mp3",
+   "titolo": "Bewitched - Dark Hip Hop Music.mp3",
+   "autore": "shortiefoeva2",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 404913 (https://freesound.org/s/404913/)",
+   "anteprima": "https://cdn.freesound.org/previews/404/404913_2784786-hq.mp3",
+   "uso": "l'apertura (cassa su «E se fossi nato come Guè Pequeno?») e la fine"
+  },
+  {
+   "file": "264081.mp3",
+   "titolo": "Hip Hop beat Chill , calm, music",
+   "autore": "klaudux",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 264081 (https://freesound.org/s/264081/)",
+   "anteprima": "https://cdn.freesound.org/previews/264/264081_4123808-hq.mp3",
+   "uso": "il bambino timido (cap. 3) e l'occhio in TV (cap. 16)"
+  },
+  {
+   "file": "593913.mp3",
+   "titolo": "Rap loops 002 simple mix long loop 90 bpm.wav",
+   "autore": "josefpres",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 593913 (https://freesound.org/s/593913/)",
+   "anteprima": "https://cdn.freesound.org/previews/593/593913_5674468-hq.mp3",
+   "uso": "il rap e le Sacre Scuole (cap. 4–5)"
+  },
+  {
+   "file": "792872.mp3",
+   "titolo": "Soulja Unit - The Reminder (Original) (2012)",
+   "autore": "SouljaUnit",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 792872 (https://freesound.org/s/792872/)",
+   "anteprima": "https://cdn.freesound.org/previews/792/792872_13224934-hq.mp3",
+   "uso": "il Club Dogo (cap. 6–7) e il ritorno del Club Dogo (cap. 15)"
+  },
+  {
+   "file": "455443.mp3",
+   "titolo": "Dayum .wav",
+   "autore": "loveless1017",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 455443 (https://freesound.org/s/455443/)",
+   "anteprima": "https://cdn.freesound.org/previews/455/455443_8443235-hq.mp3",
+   "uso": "Mi Fist e il call center (cap. 8), cassa su «Poi tutto cambia in fretta»"
+  },
+  {
+   "file": "807285.mp3",
+   "titolo": "Piano Loop with Gangster Beat 234aBF14 - 98bpm",
+   "autore": "CVLTIV8R",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 807285 (https://freesound.org/s/807285/)",
+   "anteprima": "https://cdn.freesound.org/previews/807/807285_2520418-hq.mp3",
+   "uso": "Tanta Roba (cap. 9)"
+  },
+  {
+   "file": "412048.mp3",
+   "titolo": "Making Up (soft Hip Hop)",
+   "autore": "shortiefoeva2",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 412048 (https://freesound.org/s/412048/)",
+   "anteprima": "https://cdn.freesound.org/previews/412/412048_2784786-hq.mp3",
+   "uso": "la fine di un'epoca, like e iscriviti (cap. 10)"
+  },
+  {
+   "file": "703568.mp3",
+   "titolo": "[FREE] TRAP Type Beat -Dark Time [ HIP HOP ]",
+   "autore": "tenxsound",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 703568 (https://freesound.org/s/703568/)",
+   "anteprima": "https://cdn.freesound.org/previews/703/703568_15256154-hq.mp3",
+   "uso": "Santeria (cap. 11) e i dieci anni di Santeria (cap. 17)"
+  },
+  {
+   "file": "721440.mp3",
+   "titolo": "A Trap Beat",
+   "autore": "Seth_Makes_Sounds",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 721440 (https://freesound.org/s/721440/)",
+   "anteprima": "https://cdn.freesound.org/previews/721/721440_13228046-hq.mp3",
+   "uso": "«Lamborghini» (cap. 12), il Forum e San Siro (cap. 15)"
+  },
+  {
+   "file": "460667.mp3",
+   "titolo": "Guilt Is Ringing In My Ears",
+   "autore": "dekstromoramid",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 460667 (https://freesound.org/s/460667/)",
+   "anteprima": "https://cdn.freesound.org/previews/460/460667_7043405-hq.mp3",
+   "uso": "il lato nascosto (cap. 13)"
+  },
+  {
+   "file": "529486.mp3",
+   "titolo": "Rap Beat 01 - Minor / Dorian",
+   "autore": "brando2600",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 529486 (https://freesound.org/s/529486/)",
+   "anteprima": "https://cdn.freesound.org/previews/529/529486_3982766-hq.mp3",
+   "uso": "solo Guè (cap. 14)"
+  }
+ ],
+ "suoni": [
+  {
+   "nota": "Suoni del video su Guè: registrazioni vere prese da Freesound, tutte CC0 1.0 (pubblico dominio), licenza ricontrollata sulla pagina di ognuno il 4/12/2026. Si tiene solo il pezzo usato (vedi «pezzo»; «tagli» dice da dove comincia, così mix_gue.py usa i tempi dell'anteprima intera). Gli altri suoni del mix vengono dalle cartelle dei video di prima (../../sfx, ../gioco7-prova/audio/sfx, ../gioco7-ep1/audio_ep1, ../taxi-ep1/audio, ../vite-tesla/audio), ognuna col suo elenco delle licenze, tutte CC0."
+  },
+  {
+   "file": "accendino.mp3",
+   "titolo": "lighter-flick.aiff",
+   "autore": "athenspublic",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 266768 (https://freesound.org/s/266768/)",
+   "anteprima": "https://cdn.freesound.org/previews/266/266768_3726544-hq.mp3",
+   "pezzo": "da 1.45 a 3.05 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la sigaretta"
+  },
+  {
+   "file": "allarme_incendio.mp3",
+   "titolo": "fire alarm bell",
+   "autore": "msx2plus",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 678345 (https://freesound.org/s/678345/)",
+   "anteprima": "https://cdn.freesound.org/previews/678/678345_14784311-hq.mp3",
+   "pezzo": "da 0.00 a 3.72 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "l'incendio in albergo"
+  },
+  {
+   "file": "auto_passa.mp3",
+   "titolo": "Fast Car Passing by",
+   "autore": "danlucaz",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 517738 (https://freesound.org/s/517738/)",
+   "anteprima": "https://cdn.freesound.org/previews/517/517738_9996727-hq.mp3",
+   "pezzo": "anteprima intera, ricodificato a 128 kbps",
+   "uso": "l'auto gialla che passa"
+  },
+  {
+   "file": "auto_rombo.mp3",
+   "titolo": "Supercar rev",
+   "autore": "richwise",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 478756 (https://freesound.org/s/478756/)",
+   "anteprima": "https://cdn.freesound.org/previews/478/478756_1481531-hq.mp3",
+   "pezzo": "da 0.50 a 8.30 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "«Lamborghini»"
+  },
+  {
+   "file": "bambini_ridono.mp3",
+   "titolo": "Kids laughing",
+   "autore": "kikorurelas",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 642516 (https://freesound.org/s/642516/)",
+   "anteprima": "https://cdn.freesound.org/previews/642/642516_6252416-hq.mp3",
+   "pezzo": "da 4.10 a 22.50 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "i bulli che ridono; le voci di allora"
+  },
+  {
+   "file": "bomboletta.mp3",
+   "titolo": "spray can twist open and spray.wav",
+   "autore": "squidge316",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 404927 (https://freesound.org/s/404927/)",
+   "anteprima": "https://cdn.freesound.org/previews/404/404927_1079491-hq.mp3",
+   "pezzo": "da 5.10 a 9.79 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "Jake che scrive «FAME» sul muro"
+  },
+  {
+   "file": "bomboletta_agita.mp3",
+   "titolo": "Spray Can Shake",
+   "autore": "decadylan",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 825815 (https://freesound.org/s/825815/)",
+   "anteprima": "https://cdn.freesound.org/previews/825/825815_17840216-hq.mp3",
+   "pezzo": "da 0.00 a 1.57 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la bomboletta agitata"
+  },
+  {
+   "file": "bottiglie.mp3",
+   "titolo": "Bottles clink 1.wav",
+   "autore": "beansqueso31",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 233715 (https://freesound.org/s/233715/)",
+   "anteprima": "https://cdn.freesound.org/previews/233/233715_3600926-hq.mp3",
+   "pezzo": "da 1.05 a 2.95 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la bottiglia di tequila sul bancone"
+  },
+  {
+   "file": "buu.mp3",
+   "titolo": "JM_AMB_INT_Crowd Sport 01 - Booing.wav",
+   "autore": "Julien_Matthey",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 557189 (https://freesound.org/s/557189/)",
+   "anteprima": "https://cdn.freesound.org/previews/557/557189_1535323-hq.mp3",
+   "pezzo": "da 4.00 a 6.67 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "«E il teatro vi fischia»: i buu sotto i fischi"
+  },
+  {
+   "file": "call_center.mp3",
+   "titolo": "Office ambience - call center 3",
+   "autore": "leonelmail",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 579568 (https://freesound.org/s/579568/)",
+   "anteprima": "https://cdn.freesound.org/previews/579/579568_4437257-hq.mp3",
+   "pezzo": "da 19.50 a 22.76 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "il call center"
+  },
+  {
+   "file": "campane.mp3",
+   "titolo": "20220626 - Church bells - Aquileia Italy -  - Field-recording",
+   "autore": "peter1955",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 640934 (https://freesound.org/s/640934/)",
+   "anteprima": "https://cdn.freesound.org/previews/640/640934_109901-hq.mp3",
+   "pezzo": "da 1.50 a 9.62 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "Natale 1980 (campane registrate ad Aquileia)"
+  },
+  {
+   "file": "campanella_scuola.mp3",
+   "titolo": "School bell.wav",
+   "autore": "deleted_user_7020630",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 378394 (https://freesound.org/s/378394/)",
+   "anteprima": "https://cdn.freesound.org/previews/378/378394_7020630-hq.mp3",
+   "pezzo": "anteprima intera, ricodificato a 128 kbps",
+   "uso": "le superiori"
+  },
+  {
+   "file": "campanello.mp3",
+   "titolo": "Reception Bell",
+   "autore": "FlashTrauma",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 398281 (https://freesound.org/s/398281/)",
+   "anteprima": "https://cdn.freesound.org/previews/398/398281_2351866-hq.mp3",
+   "pezzo": "da 0.00 a 2.00 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la reception dell'albergo; la campanella di «iscriviti»"
+  },
+  {
+   "file": "cane.mp3",
+   "titolo": "Angry big dog barking - Close [d15].wav",
+   "autore": "v23",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 440866 (https://freesound.org/s/440866/)",
+   "anteprima": "https://cdn.freesound.org/previews/440/440866_1751509-hq.mp3",
+   "pezzo": "da 1.22 a 3.67 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "il dogo argentino"
+  },
+  {
+   "file": "cani_lontano.mp3",
+   "titolo": "Dog barking",
+   "autore": "felix.blume",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 832435 (https://freesound.org/s/832435/)",
+   "anteprima": "https://cdn.freesound.org/previews/832/832435_1661766-hq.mp3",
+   "pezzo": "da 0.30 a 7.44 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la favela nel televisore (filtrata)"
+  },
+  {
+   "file": "cd_custodia.mp3",
+   "titolo": "Plastic CD case opening and closing",
+   "autore": "mewpudding101",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 265634 (https://freesound.org/s/265634/)",
+   "anteprima": "https://cdn.freesound.org/previews/265/265634_5000234-hq.mp3",
+   "pezzo": "anteprima intera, ricodificato a 128 kbps",
+   "uso": "i CD masterizzati e i dischi che entrano"
+  },
+  {
+   "file": "concerto_folla.mp3",
+   "titolo": "concert crowd cheering",
+   "autore": "fxcv",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 645337 (https://freesound.org/s/645337/)",
+   "anteprima": "https://cdn.freesound.org/previews/645/645337_10678144-hq.mp3",
+   "pezzo": "da 1.50 a 55.59 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la folla dei concerti (il palco, l'Alcatraz, il Forum)"
+  },
+  {
+   "file": "coriandoli.mp3",
+   "titolo": "Balloon Pop / Christmas cracker / Confetti Cannon",
+   "autore": "Breviceps",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 458398 (https://freesound.org/s/458398/)",
+   "anteprima": "https://cdn.freesound.org/previews/458/458398_9159316-hq.mp3",
+   "pezzo": "anteprima intera, ricodificato a 128 kbps",
+   "uso": "i coriandoli"
+  },
+  {
+   "file": "corsa_corridoio.mp3",
+   "titolo": "run in corridor.WAV",
+   "autore": "cupido-1",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 519640 (https://freesound.org/s/519640/)",
+   "anteprima": "https://cdn.freesound.org/previews/519/519640_1030167-hq.mp3",
+   "pezzo": "da 15.10 a 17.91 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la fuga nel corridoio"
+  },
+  {
+   "file": "cortile_bambini.mp3",
+   "titolo": "Playground for children in Romania",
+   "autore": "felix.blume",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 238549 (https://freesound.org/s/238549/)",
+   "anteprima": "https://cdn.freesound.org/previews/238/238549_1661766-hq.mp3",
+   "pezzo": "da 29.50 a 75.08 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "il cortile della scuola"
+  },
+  {
+   "file": "firma.mp3",
+   "titolo": "PEN SIGNATURE SIGNING 2.wav",
+   "autore": "ListenTonyBoy",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 326961 (https://freesound.org/s/326961/)",
+   "anteprima": "https://cdn.freesound.org/previews/326/326961_5600514-hq.mp3",
+   "pezzo": "anteprima intera, ricodificato a 128 kbps",
+   "uso": "le firme dei contratti"
+  },
+  {
+   "file": "fischi_buu.mp3",
+   "titolo": "S06-14 Large group of men cheer clap and whistle; then boo; then cheer.wav",
+   "autore": "craigsmith",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 675058 (https://freesound.org/s/675058/)",
+   "anteprima": "https://cdn.freesound.org/previews/675/675058_2524442-hq.mp3",
+   "pezzo": "da 11.30 a 13.97 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "«E il teatro vi fischia»: i fischi"
+  },
+  {
+   "file": "folla_ondate.mp3",
+   "titolo": "Crowd Cheering",
+   "autore": "SoundBiterSFX",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 730908 (https://freesound.org/s/730908/)",
+   "anteprima": "https://cdn.freesound.org/previews/730/730908_15857333-hq.mp3",
+   "pezzo": "da 1.80 a 35.59 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "le urla della folla quando entra qualcuno"
+  },
+  {
+   "file": "interruttore_grande.mp3",
+   "titolo": "Kill Switch (Large Breaker Switch) .WAV",
+   "autore": "EchoCinematics",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 131599 (https://freesound.org/s/131599/)",
+   "anteprima": "https://cdn.freesound.org/previews/131/131599_823769-hq.mp3",
+   "pezzo": "da 0.00 a 1.94 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "i fari che si spengono"
+  },
+  {
+   "file": "macchina_scrivere.mp3",
+   "titolo": "typewriter22.ogg",
+   "autore": "tams_kp",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 43560 (https://freesound.org/s/43560/)",
+   "anteprima": "https://cdn.freesound.org/previews/43/43560_266548-hq.mp3",
+   "pezzo": "da 9.50 a 13.27 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "il papà giornalista"
+  },
+  {
+   "file": "mappamondo.mp3",
+   "titolo": "Small Globe Spinning",
+   "autore": "Filmscore",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 830191 (https://freesound.org/s/830191/)",
+   "anteprima": "https://cdn.freesound.org/previews/830/830191_843915-hq.mp3",
+   "pezzo": "da 0.50 a 9.03 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "il mappamondo che gira"
+  },
+  {
+   "file": "monitor_cuore.mp3",
+   "titolo": "Heart Monitor Beep",
+   "autore": "samfk360",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 148897 (https://freesound.org/s/148897/)",
+   "anteprima": "https://cdn.freesound.org/previews/148/148897_2464203-hq.mp3",
+   "pezzo": "da 0.00 a 14.71 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "la nursery dell'ospedale"
+  },
+  {
+   "file": "neon_accende.mp3",
+   "titolo": "Fluorescent Light Flicker On",
+   "autore": "Qvantor",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 881763 (https://freesound.org/s/881763/)",
+   "anteprima": "https://cdn.freesound.org/previews/881/881763_19512113-hq.mp3",
+   "pezzo": "da 0.00 a 2.90 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "l'insegna CLUB DOGO che si riaccende"
+  },
+  {
+   "file": "penna_scrive.mp3",
+   "titolo": "Writing.wav",
+   "autore": "thegoose09",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 125397 (https://freesound.org/s/125397/)",
+   "anteprima": "https://cdn.freesound.org/previews/125/125397_1819657-hq.mp3",
+   "pezzo": "da 0.40 a 4.00 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "il quaderno delle rime"
+  },
+  {
+   "file": "scatoloni.mp3",
+   "titolo": "cardboardBox.wav",
+   "autore": "lordvanye",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 362773 (https://freesound.org/s/362773/)",
+   "anteprima": "https://cdn.freesound.org/previews/362/362773_650175-hq.mp3",
+   "pezzo": "da 2.10 a 4.23 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "il magazzino"
+  },
+  {
+   "file": "scratch.mp3",
+   "titolo": "Scratch Sample",
+   "autore": "templeofhades",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 151822 (https://freesound.org/s/151822/)",
+   "anteprima": "https://cdn.freesound.org/previews/151/151822_1587289-hq.mp3",
+   "pezzo": "da 0.00 a 1.45 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "lo scratch prima della cassa"
+  },
+  {
+   "file": "scratch_lungo.mp3",
+   "titolo": "Record Scratch #6",
+   "autore": "musicvision31",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 431779 (https://freesound.org/s/431779/)",
+   "anteprima": "https://cdn.freesound.org/previews/431/431779_817038-hq.mp3",
+   "pezzo": "da 0.10 a 1.70 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "DJ Harsh"
+  },
+  {
+   "file": "stadio_folla.mp3",
+   "titolo": "CRWDReac-SOCCER_Millerntor Stadium Crowd Reaction Mood Waves 01_PHILIPP FEIT_FCSP 29.546_Sound Of Sankt Pauli",
+   "autore": "itmightgetloud",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 829456 (https://freesound.org/s/829456/)",
+   "anteprima": "https://cdn.freesound.org/previews/829/829456_3625328-hq.mp3",
+   "pezzo": "da 4.30 a 104.65 s dell'anteprima, ricodificato a 128 kbps",
+   "uso": "lo stadio: San Siro, il Forum, l'Ippodromo, la folla che esplode"
+  },
+  {
+   "file": "teatro_applausi.mp3",
+   "titolo": "Theatre Applause.wav",
+   "autore": "makosan",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 135191 (https://freesound.org/s/135191/)",
+   "anteprima": "https://cdn.freesound.org/previews/135/135191_295016-hq.mp3",
+   "pezzo": "anteprima intera, ricodificato a 128 kbps",
+   "uso": "Sanremo: la sala, gli applausi, «Vincete»"
+  }
+ ],
+ "tagli": {
+  "accendino": 1.45,
+  "auto_rombo": 0.5,
+  "bambini_ridono": 4.1,
+  "bomboletta": 5.1,
+  "bottiglie": 1.05,
+  "buu": 4.0,
+  "call_center": 19.5,
+  "campane": 1.5,
+  "cane": 1.22,
+  "cani_lontano": 0.3,
+  "concerto_folla": 1.5,
+  "corsa_corridoio": 15.1,
+  "cortile_bambini": 29.5,
+  "fischi_buu": 11.3,
+  "folla_ondate": 1.8,
+  "macchina_scrivere": 9.5,
+  "mappamondo": 0.5,
+  "penna_scrive": 0.4,
+  "scatoloni": 2.1,
+  "scratch_lungo": 0.1,
+  "stadio_folla": 4.3
+ }
+}

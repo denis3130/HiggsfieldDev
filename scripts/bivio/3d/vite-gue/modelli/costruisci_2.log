@@ -1,0 +1,20 @@
+monitor_crt              4502 vertici   9000 triangoli
+monitor_crt 4502 vertici
+tastiera                 4001 vertici   7998 triangoli
+tastiera 4001 vertici
+divano                   4502 vertici   9000 triangoli
+divano 4502 vertici
+poltrona_tv              4502 vertici   9000 triangoli
+poltrona_tv 4502 vertici
+banco_scuola             4496 vertici   9000 triangoli
+banco_scuola 4496 vertici
+sedia_scuola             3999 vertici   7998 triangoli
+sedia_scuola 3999 vertici
+canestro                 6005 vertici  11999 triangoli
+canestro 6005 vertici
+scaffale_metallo         4483 vertici   8998 triangoli
+scaffale_metallo 4483 vertici
+culla_ospedale           3996 vertici   8000 triangoli
+culla_ospedale 3996 vertici
+vaschetta                3001 vertici   5998 triangoli
+vaschetta 3001 vertici

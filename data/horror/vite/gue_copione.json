@@ -1,0 +1,667 @@
+{
+ "nota": "E se fossi nato come Guè Pequeno? (4/12/2026): il copione approvato, una riga per frase come la legge Luc (due letture: gue_parte1.mp3 e gue_parte2.mp3, 17,85 crediti, solo nella cartella di lavoro).",
+ "capitoli": [
+  {
+   "n": 1,
+   "titolo": "L'apertura",
+   "scena": "Senza età sullo schermo. Si vede: il cortile di una scuola, bambini che ridono e indicano un bambino con un occhio socchiuso; la camera si avvicina piano."
+  },
+  {
+   "n": 2,
+   "titolo": "Natale 1980",
+   "scena": "Hai 0 anni · 1980 · Milano. Si vede: Milano di notte con le luci di Natale, una finestra accesa in un ospedale."
+  },
+  {
+   "n": 3,
+   "titolo": "Il bambino timido",
+   "scena": "Hai 10 anni · 1990. Si vede: tu da solo su una panchina del cortile, gli altri che giocano lontano."
+  },
+  {
+   "n": 4,
+   "titolo": "Il rap",
+   "scena": "Hai 16 anni · 1997. Si vede: un'aula del liceo, due ragazzi al banco con un quaderno pieno di rime; poi un parchetto con lo stereo."
+  },
+  {
+   "n": 5,
+   "titolo": "Le Sacre Scuole",
+   "scena": "Hai 18 anni · 1999. Si vede: un muro con il graffito «FAME» e un ragazzo con la bomboletta; poi una cameretta con un microfono."
+  },
+  {
+   "n": 6,
+   "titolo": "Il Club Dogo",
+   "scena": "Hai 21 anni · 2002. Si vede: uno studio piccolo, Don Joe al campionatore; un dogo argentino bianco attraversa la stanza."
+  },
+  {
+   "n": 7,
+   "titolo": "Il nome",
+   "scena": "Stessa età. Si vede: un vecchio televisore acceso in una stanza buia, sullo schermo una favela di notte (fatta da noi, non il film); poi le lettere GUÈ PEQUENO che si compongono."
+  },
+  {
+   "n": 8,
+   "titolo": "Mi Fist",
+   "scena": "Hai 22 anni · 2003. Si vede: CD masterizzati che passano di mano in mano; tu con le cuffie in un call center, poi tra gli scatoloni di un magazzino."
+  },
+  {
+   "n": 9,
+   "titolo": "Tanta Roba",
+   "scena": "Hai 30 anni · 2011. Si vede: l'ufficio di un'etichetta con i dischi appesi al muro, ragazzi che entrano con le chiavette."
+  },
+  {
+   "n": 10,
+   "titolo": "La fine di un'epoca",
+   "scena": "Hai 34 anni · 2015. Si vede: un palco vuoto dopo il concerto, tre microfoni sulle aste, le luci che si spengono."
+  },
+  {
+   "n": 11,
+   "titolo": "Santeria",
+   "scena": "Hai 35 anni · 2016. Si vede: tu e Marracash da soli sul palco, solo luci; la folla dell'Alcatraz."
+  },
+  {
+   "n": 12,
+   "titolo": "Gennaio 2017",
+   "scena": "Hai 36 anni · 2017. Si vede: una scrivania con una macchina da scrivere e i giornali, la sedia vuota; poi una sportiva gialla che sfreccia di notte."
+  },
+  {
+   "n": 13,
+   "titolo": "Il lato nascosto",
+   "scena": "Età e anno nascosti: sono i suoi anni più veloci, senza una data. Si vede: il corridoio di un albergo, fumo da sotto una porta, tu che corri verso le scale."
+  },
+  {
+   "n": 14,
+   "titolo": "Solo Guè",
+   "scena": "Hai 40 anni · 2021. Si vede: un'insegna luminosa «GUÈ PEQUENO» che si spegne lettera per lettera finché resta solo «GUÈ»; poi una bottiglia di tequila sul bancone."
+  },
+  {
+   "n": 15,
+   "titolo": "Il ritorno",
+   "scena": "Hai 43 anni · 2024. Si vede: il teatro di Sanremo che fischia; il Forum pieno; San Siro dall'alto, di notte, con le luci dei telefoni."
+  },
+  {
+   "n": 16,
+   "titolo": "In TV",
+   "scena": "Hai 44 anni · 2025. Si vede: uno studio televisivo buio, due poltrone, una luce fredda su di te."
+  },
+  {
+   "n": 17,
+   "titolo": "Il Guercio nei palasport",
+   "scena": "Hai 45 anni · 2026. Si vede: l'ippodromo pieno di notte; poi un biglietto del concerto in primo piano con la scritta «IL GUERCIO NEI PALASPORT»."
+  },
+  {
+   "n": 18,
+   "titolo": "La fine",
+   "scena": "Si vede: tu di spalle sul palco, davanti al pubblico; la camera si allontana."
+  }
+ ],
+ "righe": [
+  {
+   "t": "A scuola ti chiamano «il Guercio».",
+   "cap": 1,
+   "parte": 1
+  },
+  {
+   "t": "Per via del tuo occhio sinistro, che non si apre del tutto.",
+   "cap": 1,
+   "parte": 1
+  },
+  {
+   "t": "Ridono di te. E tu abbassi la testa.",
+   "cap": 1,
+   "parte": 1
+  },
+  {
+   "t": "Ma quel soprannome, un giorno, diventerà il tuo nome.",
+   "cap": 1,
+   "parte": 1
+  },
+  {
+   "t": "E lo conoscerà tutta Italia.",
+   "cap": 1,
+   "parte": 1
+  },
+  {
+   "t": "E se fossi nato come Guè Pequeno?",
+   "cap": 1,
+   "parte": 1
+  },
+  {
+   "t": "Nasci a Milano, il 25 dicembre 1980.",
+   "cap": 2,
+   "parte": 1
+  },
+  {
+   "t": "Il giorno di Natale.",
+   "cap": 2,
+   "parte": 1
+  },
+  {
+   "t": "Il tuo nome è Cosimo. Cosimo Fini.",
+   "cap": 2,
+   "parte": 1
+  },
+  {
+   "t": "Tuo padre, Marco, fa il giornalista.",
+   "cap": 2,
+   "parte": 1
+  },
+  {
+   "t": "E tu nasci con la palpebra sinistra più bassa: non si alza mai del tutto.",
+   "cap": 2,
+   "parte": 1
+  },
+  {
+   "t": "I medici la chiamano blefaroptosi.",
+   "cap": 2,
+   "parte": 1
+  },
+  {
+   "t": "I compagni di scuola, invece, troveranno una parola più cattiva.",
+   "cap": 2,
+   "parte": 1
+  },
+  {
+   "t": "Da bambino sei timido.",
+   "cap": 3,
+   "parte": 1
+  },
+  {
+   "t": "E per quell'occhio, a scuola, ti prendono di mira.",
+   "cap": 3,
+   "parte": 1
+  },
+  {
+   "t": "È bullismo. E dura anni.",
+   "cap": 3,
+   "parte": 1
+  },
+  {
+   "t": "Da grande potresti operarti e sistemare tutto.",
+   "cap": 3,
+   "parte": 1
+  },
+  {
+   "t": "Ma quando arriverà il momento, farai un'altra scelta.",
+   "cap": 3,
+   "parte": 1
+  },
+  {
+   "t": "E il perché lo scoprirai alla fine.",
+   "cap": 3,
+   "parte": 1
+  },
+  {
+   "t": "Alle superiori, finalmente, qualcosa cambia.",
+   "cap": 4,
+   "parte": 1
+  },
+  {
+   "t": "Il tuo compagno di classe scrive rime: si chiama Dargen D'Amico.",
+   "cap": 4,
+   "parte": 1
+  },
+  {
+   "t": "Nel 1997 cominci a rappare anche tu.",
+   "cap": 4,
+   "parte": 1
+  },
+  {
+   "t": "E per il microfono scegli il nome più strano che ci sia: il soprannome con cui ti prendevano in giro.",
+   "cap": 4,
+   "parte": 1
+  },
+  {
+   "t": "Diventi «il Guercio».",
+   "cap": 4,
+   "parte": 1
+  },
+  {
+   "t": "Il tuo punto debole diventa il tuo punto di forza.",
+   "cap": 4,
+   "parte": 1
+  },
+  {
+   "t": "Poi arriva un writer che firma i muri di Milano col nome «Fame».",
+   "cap": 5,
+   "parte": 1
+  },
+  {
+   "t": "È Jake La Furia.",
+   "cap": 5,
+   "parte": 1
+  },
+  {
+   "t": "Nel 1999 fondate un gruppo: le Sacre Scuole.",
+   "cap": 5,
+   "parte": 1
+  },
+  {
+   "t": "Il vostro disco si chiama «3 MC's al cubo».",
+   "cap": 5,
+   "parte": 1
+  },
+  {
+   "t": "Ma Dargen e Jake litigano.",
+   "cap": 5,
+   "parte": 1
+  },
+  {
+   "t": "Nel 2001 il gruppo si scioglie.",
+   "cap": 5,
+   "parte": 1
+  },
+  {
+   "t": "Dargen prenderà la sua strada: vent'anni dopo lo vedrai a Sanremo, con «Dove si balla».",
+   "cap": 5,
+   "parte": 1
+  },
+  {
+   "t": "Tu e Jake, invece, restate insieme.",
+   "cap": 6,
+   "parte": 1
+  },
+  {
+   "t": "Chiamate Don Joe, che aveva già prodotto un pezzo del vostro disco.",
+   "cap": 6,
+   "parte": 1
+  },
+  {
+   "t": "E nasce un gruppo nuovo: il Club Dogo.",
+   "cap": 6,
+   "parte": 1
+  },
+  {
+   "t": "Il nome viene da una razza di cani: il dogo argentino.",
+   "cap": 6,
+   "parte": 1
+  },
+  {
+   "t": "In quegli anni ti fai chiamare anche «Lucky Luciano», come il famoso boss della mafia.",
+   "cap": 6,
+   "parte": 1
+  },
+  {
+   "t": "Ma il nome giusto deve ancora arrivare.",
+   "cap": 6,
+   "parte": 1
+  },
+  {
+   "t": "«Guè» viene da Guercio.",
+   "cap": 7,
+   "parte": 1
+  },
+  {
+   "t": "«Pequeno», invece, viene da un film: «City of God».",
+   "cap": 7,
+   "parte": 1
+  },
+  {
+   "t": "Nelle favelas di Rio de Janeiro, il giovane boss più temuto si chiama Zé Pequeno.",
+   "cap": 7,
+   "parte": 1
+  },
+  {
+   "t": "In portoghese, «pequeno» vuol dire «piccolo».",
+   "cap": 7,
+   "parte": 1
+  },
+  {
+   "t": "Ed ecco che nasci per la seconda volta: Guè Pequeno.",
+   "cap": 7,
+   "parte": 1
+  },
+  {
+   "t": "Nel 2003 il Club Dogo pubblica il primo disco: «Mi Fist».",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Lo fate tutto da soli, senza un'etichetta.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Eppure gira così tanto che l'anno dopo viene ristampato.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Ma il rap, per ora, non paga l'affitto.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Lavori in un call center. Poi in un magazzino.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Poi tutto cambia in fretta.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Con DJ Harsh fai uscire i mixtape «Fastlife»: una serie che porterai avanti per vent'anni.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Nel 2007 il Club Dogo firma con una grande casa discografica.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Dischi, concerti, radio: il Club Dogo diventa uno dei gruppi più importanti del rap italiano.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "Ma la mossa più furba la fai lontano dal microfono.",
+   "cap": 8,
+   "parte": 1
+  },
+  {
+   "t": "2011. Hai trent'anni e fai due cose insieme.",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "La prima: il tuo primo disco da solo, «Il ragazzo d'oro». Arriva quinto in classifica.",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "La seconda: con DJ Harsh hai aperto un'etichetta tutta tua. Si chiama Tanta Roba.",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "Il primo disco che pubblicate è di un ragazzo che si chiama Fedez.",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "Poi arrivano Salmo, Gemitaiz e MadMan.",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "Con Fedez, però, finirà male.",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "Nel 2017 vi attaccate a colpi di storie su Instagram: tu e Marracash contro lui e J-Ax.",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "Anni dopo, in TV, lui dirà: «Guè dice che mi ha lanciato lui, ma io ero già famoso».",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "E tu risponderai: «Non ci siamo mai presi».",
+   "cap": 9,
+   "parte": 1
+  },
+  {
+   "t": "Nel 2014 il Club Dogo pubblica un disco che sembra un addio: «Non siamo più quelli di Mi Fist».",
+   "cap": 10,
+   "parte": 2
+  },
+  {
+   "t": "Va primo in classifica.",
+   "cap": 10,
+   "parte": 2
+  },
+  {
+   "t": "Ma nel 2015 sei tu ad annunciarlo: il Club Dogo si ferma.",
+   "cap": 10,
+   "parte": 2
+  },
+  {
+   "t": "Da quel momento, tre solisti.",
+   "cap": 10,
+   "parte": 2
+  },
+  {
+   "t": "Tu firmi con Def Jam e vai avanti da solo.",
+   "cap": 10,
+   "parte": 2
+  },
+  {
+   "t": "Per i fan è la fine di un'epoca.",
+   "cap": 10,
+   "parte": 2
+  },
+  {
+   "t": "Se questa vita ti sta piacendo, lascia un like e iscriviti: ne arriveranno altre.",
+   "cap": 10,
+   "parte": 2
+  },
+  {
+   "t": "Nel 2016 fai un disco con un amico di sempre: Marracash.",
+   "cap": 11,
+   "parte": 2
+  },
+  {
+   "t": "Si chiama «Santeria».",
+   "cap": 11,
+   "parte": 2
+  },
+  {
+   "t": "Dal vivo siete soltanto voi due. Niente band, niente DJ.",
+   "cap": 11,
+   "parte": 2
+  },
+  {
+   "t": "E all'Alcatraz di Milano fate il tutto esaurito tre sere di fila.",
+   "cap": 11,
+   "parte": 2
+  },
+  {
+   "t": "Ma proprio mentre tutto va alla grande, arriva il colpo più duro.",
+   "cap": 11,
+   "parte": 2
+  },
+  {
+   "t": "Gennaio 2017. Tuo padre Marco muore.",
+   "cap": 12,
+   "parte": 2
+  },
+  {
+   "t": "Hai trentasei anni.",
+   "cap": 12,
+   "parte": 2
+  },
+  {
+   "t": "Quello stesso anno esce «Lamborghini», con Sfera Ebbasta.",
+   "cap": 12,
+   "parte": 2
+  },
+  {
+   "t": "Va primo in classifica.",
+   "cap": 12,
+   "parte": 2
+  },
+  {
+   "t": "E nel remix canta una Lamborghini vera: Elettra, la nipote del fondatore delle auto.",
+   "cap": 12,
+   "parte": 2
+  },
+  {
+   "t": "Sono anni veloci. Troppo.",
+   "cap": 13,
+   "parte": 2
+  },
+  {
+   "t": "Alcuni alberghi non ti vogliono più.",
+   "cap": 13,
+   "parte": 2
+  },
+  {
+   "t": "In uno, per una sigaretta, scoppia un incendio. E tu scappi.",
+   "cap": 13,
+   "parte": 2
+  },
+  {
+   "t": "E ci sono le droghe.",
+   "cap": 13,
+   "parte": 2
+  },
+  {
+   "t": "Un giorno, in TV, dirai: «Non le consiglio a nessuno. Mi hanno rovinato».",
+   "cap": 13,
+   "parte": 2
+  },
+  {
+   "t": "Novembre 2021. Hai quarant'anni.",
+   "cap": 14,
+   "parte": 2
+  },
+  {
+   "t": "E fai una cosa che nessuno si aspetta: togli «Pequeno» dal tuo nome.",
+   "cap": 14,
+   "parte": 2
+  },
+  {
+   "t": "Lo spieghi così: «Sono diventato abbastanza grande, posso togliere Pequeno dal mio nome».",
+   "cap": 14,
+   "parte": 2
+  },
+  {
+   "t": "Da quel giorno sei solo Guè.",
+   "cap": 14,
+   "parte": 2
+  },
+  {
+   "t": "E lanci perfino una tequila tutta tua: si chiama Tequiero, come una tua canzone.",
+   "cap": 14,
+   "parte": 2
+  },
+  {
+   "t": "Poi, dopo otto anni, il Club Dogo torna.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Gennaio 2024: esce il disco «Club Dogo». Primo in classifica.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Febbraio: Sanremo.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Nella serata delle cover sali sul palco con Geolier, Luchè e Gigi D'Alessio.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Vincete. E il teatro vi fischia.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Poi il Forum di Milano: dieci sere, tutte esaurite.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "E il 28 giugno, San Siro.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Con te, Jake e Don Joe salgono Marracash, Elodie, Sfera Ebbasta, Lazza.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Il bambino che a scuola abbassava la testa, adesso ha davanti uno stadio.",
+   "cap": 15,
+   "parte": 2
+  },
+  {
+   "t": "Gennaio 2025: il tuo disco «Tropico del Capricorno» è primo in Italia.",
+   "cap": 16,
+   "parte": 2
+  },
+  {
+   "t": "E nella settimana in cui esce, è l'album nuovo più ascoltato su Spotify nel mondo, Stati Uniti esclusi.",
+   "cap": 16,
+   "parte": 2
+  },
+  {
+   "t": "Giugno 2025: vai in TV, a «Belve», e racconti tutto.",
+   "cap": 16,
+   "parte": 2
+  },
+  {
+   "t": "Ti chiedono dell'occhio.",
+   "cap": 16,
+   "parte": 2
+  },
+  {
+   "t": "E tu dici: «Avrei potuto operarmi, ma ho scelto di non farlo».",
+   "cap": 16,
+   "parte": 2
+  },
+  {
+   "t": "«Fa parte della mia identità, del mio volto, e anche del mio percorso».",
+   "cap": 16,
+   "parte": 2
+  },
+  {
+   "t": "Settembre 2026: dieci anni di «Santeria».",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "Con Marracash, all'Ippodromo di San Siro, davanti a più di cinquantamila persone in due sere.",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "Marracash chiede chi c'era già dieci anni prima. E la folla esplode.",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "Pochi giorni dopo annunci il tuo nuovo tour nei palazzetti.",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "Il titolo?",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "«Il Guercio nei palasport».",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "Il soprannome con cui ti prendevano in giro, adesso è stampato sui biglietti.",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "E nel 2027 arriverà un disco nuovo.",
+   "cap": 17,
+   "parte": 2
+  },
+  {
+   "t": "Questa è stata la tua vita, se fossi nato come Guè.",
+   "cap": 18,
+   "parte": 2
+  },
+  {
+   "t": "Chi vuoi essere nel prossimo video? Scrivilo nei commenti.",
+   "cap": 18,
+   "parte": 2
+  }
+ ]
+}

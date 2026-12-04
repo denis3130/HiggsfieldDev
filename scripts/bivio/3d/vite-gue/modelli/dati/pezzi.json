@@ -1,0 +1,164 @@
+{
+ "pezzi": {
+  "microfono_asta": {
+   "v": 4001,
+   "t": 7998,
+   "colore": "#1E1E22"
+  },
+  "microfono": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#2A2A2E"
+  },
+  "cassa": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#1C1C1F"
+  },
+  "campionatore": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#2E3036"
+  },
+  "giradischi": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#2A2A30"
+  },
+  "stereo": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#2A2B30"
+  },
+  "monitor_spia": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#18181B"
+  },
+  "faro": {
+   "v": 3502,
+   "t": 7000,
+   "colore": "#151518"
+  },
+  "americana": {
+   "v": 5927,
+   "t": 11998,
+   "colore": "#B8BCC2"
+  },
+  "tv_vecchia": {
+   "v": 5002,
+   "t": 10000,
+   "colore": "#4A3424"
+  },
+  "macchina_scrivere": {
+   "v": 4539,
+   "t": 8999,
+   "colore": "#2C3A34"
+  },
+  "foglio_macchina": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#F2EEE4"
+  },
+  "monitor_crt": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#D6D0C0"
+  },
+  "tastiera": {
+   "v": 4001,
+   "t": 7998,
+   "colore": "#D6D0C0"
+  },
+  "divano": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#5A3A2E"
+  },
+  "poltrona_tv": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#D0CCC4"
+  },
+  "banco_scuola": {
+   "v": 4496,
+   "t": 9000,
+   "colore": "#C9A878"
+  },
+  "sedia_scuola": {
+   "v": 3999,
+   "t": 7998,
+   "colore": "#3A6A8C"
+  },
+  "canestro": {
+   "v": 6005,
+   "t": 11999,
+   "colore": "#2E5A8A"
+  },
+  "scaffale_metallo": {
+   "v": 4483,
+   "t": 8998,
+   "colore": "#6A7480"
+  },
+  "culla_ospedale": {
+   "v": 3996,
+   "t": 8000,
+   "colore": "#C8CCD2"
+  },
+  "vaschetta": {
+   "v": 3001,
+   "t": 5998,
+   "colore": "#E8F0F4"
+  },
+  "albero_natale": {
+   "v": 6007,
+   "t": 11999,
+   "colore": "#1F4A2E"
+  },
+  "sportiva": {
+   "v": 7003,
+   "t": 13998,
+   "colore": "#F2C230"
+  },
+  "bottiglia_tequila": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#D8E4E0"
+  },
+  "bicchierino": {
+   "v": 1502,
+   "t": 3000,
+   "colore": "#E8F0F0"
+  },
+  "sedile_teatro": {
+   "v": 3002,
+   "t": 6000,
+   "colore": "#9A1E24"
+  },
+  "omino_giu": {
+   "v": 756,
+   "t": 1500,
+   "colore": "#808080"
+  },
+  "omino_su": {
+   "v": 757,
+   "t": 1498,
+   "colore": "#808080"
+  },
+  "dogo_A": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F4F2EC"
+  },
+  "dogo_B": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F4F2EC"
+  },
+  "sportiva_vetri": {
+   "v": 4500,
+   "t": 9000,
+   "colore": "#1A2230"
+  }
+ }
+}

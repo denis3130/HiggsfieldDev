@@ -1,4 +1,4 @@
-# E se fossi nato Guè Pequeno?
+# E se fossi nato come Guè Pequeno?
 
 Nuovo format «E se fossi nato…» (4/12/2026): racconta Luc in seconda persona, al presente, e chi guarda vive la vita di Guè.
 Video orizzontale 16:9, pupazzetti con la grafica di Tesla, camera lontana. Sullo schermo, al posto della linea del tempo,
@@ -15,7 +15,7 @@ Per via del tuo occhio sinistro, che non si apre del tutto.
 Ridono di te. E tu abbassi la testa.
 Ma quel soprannome, un giorno, diventerà il tuo nome.
 E lo conoscerà tutta Italia.
-E se fossi nato Guè Pequeno?
+E se fossi nato come Guè Pequeno?
 
 ## 2 · Natale 1980
 *Hai 0 anni · 1980 · Milano. Si vede: Milano di notte con le luci di Natale, una finestra accesa in un ospedale.*
@@ -190,7 +190,7 @@ E nel 2027 arriverà un disco nuovo.
 ## 18 · La fine
 *Si vede: tu di spalle sul palco, davanti al pubblico; la camera si allontana.*
 
-Questa è stata la tua vita, se fossi nato Guè.
+Questa è stata la tua vita, se fossi nato come Guè.
 Chi vuoi essere nel prossimo video? Scrivilo nei commenti.
 
 ---

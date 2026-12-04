@@ -1,0 +1,4 @@
+[
+ {"t": 40.0, "nome": "sinistra", "pulito": true, "win": {"__copertinaNeonato": null, "__copertinaPalco": null}},
+ {"t": 419.0, "nome": "destra", "pulito": true, "win": {"__copertinaNeonato": null, "__copertinaPalco": {"scritta": "GUÈ", "sotto": "", "segui": 0, "dimScritta": 0.3, "yScritta": 0.4}}, "cam": {"p": [0.0, 1.22, -0.62], "l": [0.0, 1.5, -1.6], "f": 52}}
+]
