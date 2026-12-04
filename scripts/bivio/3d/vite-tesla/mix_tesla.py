@@ -6,6 +6,9 @@
 # dei pupazzi (passo = sin(w t) in film.js: il piede tocca terra quando il seno vale ±1). Ogni suono ha un livello relativo alla voce
 # (il picco del suono rispetto ai picchi della voce), così non conta quanto è forte la registrazione. Uscita a -14 LUFS, 48 kHz.
 # STEMS=1: scrive anche voce, suoni e musica da soli (per controllare i livelli), senza il video.
+# MAPPA=pezzi.json: il video rimontato (rimonta_tesla.py): [[a, b], ...] i pezzi del film in secondi nell'ordine nuovo. Ogni suono va
+# col suo pezzo (quelli dei pezzi tolti spariscono; le rincorse prima di un taglio restano col pezzo dopo), i passi si tagliano come
+# il video, la musica resta continua e finisce nello stesso punto (il pezzo forte sulla fine). La voce va data già rimontata.
 import sys, subprocess, os, json, unicodedata, re, math, tempfile
 import numpy as np
 VID, OUT, VOCE = sys.argv[1:4]
@@ -13,9 +16,11 @@ B = os.path.dirname(os.path.abspath(__file__))
 MUS = sys.argv[4] if len(sys.argv) > 4 else os.path.join(B, '..', '..', 'musica', 'archi_tensione.mp3')
 A = os.path.join(B, 'audio'); SFX = os.path.join(B, '..', '..', 'sfx'); L7 = os.path.join(B, '..', 'gioco7-prova', 'audio', 'sfx')
 G7 = os.path.join(B, '..', 'gioco7-ep1', 'audio_ep1'); T1 = os.path.join(B, '..', 'taxi-ep1', 'audio')
-DUR = json.load(open(os.path.join(B, 'film.json')))['duration']
+DUR0 = DUR = json.load(open(os.path.join(B, 'film.json')))['duration']
+SEG = json.load(open(os.environ['MAPPA'])) if os.environ.get('MAPPA') else None
+if SEG: DUR = round(sum(b - a for a, b in SEG), 4)
 P = json.load(open(os.path.join(B, 'assets', 'parole.json')))
-MUS_OFF, MUS_DB = 12.0, float(os.environ.get('MUS_DB', '-10'))
+MUS_OFF, MUS_DB = 12.0 + (DUR0 - DUR), float(os.environ.get('MUS_DB', '-10'))
 def norm(s): return re.sub(r"[^a-z0-9']", '', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode())
 def w(p, r=None, n=0):
     x = [x for x in P if norm(x[2]) == norm(p) and (r is None or x[3] == r)]
@@ -70,7 +75,7 @@ def piedi(a, b, om, fase=0.0):                            # i tempi in cui sin(o
         if t >= a: out.append(t)
         k += 1
     return out
-passi = np.zeros(int((DUR + 1) * SR), np.float32)
+passi = np.zeros(int((DUR0 + 1) * SR), np.float32)
 def metti(tempi, db, morbido=False):
     for i, t in enumerate(tempi):
         c = CAMPIONI[(i * 3 + int(t * 7)) % len(CAMPIONI)]
@@ -88,6 +93,13 @@ for dz in (0.0, 1.4):
     a0 = E.governo - 0.2 + dz * 0.4
     tt = piedi(max(a0, E.governo - 0.2), a0 + 6.0, 7, dz)
     for t in tt: metti([t], -14 + 9 * (t - a0) / 6.0, morbido=True)
+def rimonta(x):                                           # i pezzi nell'ordine nuovo, 5 ms di dissolvenza a ogni taglio
+    out = []; fd = int(0.005 * SR); r = np.linspace(0, 1, fd, dtype=np.float32)
+    for a, b in SEG:
+        y = x[int(round(a * SR)):int(round(b * SR))].copy(); y = np.pad(y, (0, int(round(b * SR)) - int(round(a * SR)) - len(y)))
+        y[:fd] *= r; y[-fd:] *= r[::-1]; out.append(y)
+    return np.concatenate(out)
+if SEG: passi = rimonta(passi)
 tmp = tempfile.mkdtemp(); PASSI = os.path.join(tmp, 'passi.wav')
 import wave
 with wave.open(PASSI, 'wb') as wv:
@@ -201,6 +213,23 @@ pz = [
 mancanti = [p[0] for p in pz if not os.path.exists(p[0])]
 if mancanti: print('mancano:', mancanti); sys.exit(1)
 pz = [p for p in pz if p[3] > 0.04]
+def nuovo(t):                                             # il tempo nel video rimontato (None se quel pezzo è tolto)
+    off = 0.0
+    for a, b in SEG:
+        if a <= t < b: return t - a + off
+        off += b - a
+    return None
+if SEG:
+    pz2 = []
+    for (fi, t0, ss, dur, db, a, b, filtro) in pz:
+        ap = min(0.4, dur / 2)                            # il suono sta col pezzo dove cade poco dopo il suo inizio
+        tn = nuovo(t0 + ap)
+        if tn is None: continue
+        t1 = tn - ap
+        if t1 < 0: ss, dur, t1 = ss - t1, dur + t1, 0.0   # all'inizio del video: si salta la parte prima di 0
+        if dur > 0.04: pz2.append((fi, t1, ss, dur, db, a, b, filtro))
+    print(f'rimontaggio: {len(pz)} suoni -> {len(pz2)}, durata {DUR} s, musica da {MUS_OFF:.2f} s')
+    pz = pz2
 VREF = float(np.percentile([v for v in [20 * math.log10(math.sqrt(float((c ** 2).mean()) + 1e-12)) for c in np.array_split(leggi(VOCE, 8000), int(durata(VOCE) / 0.05))] if v > -45], 95))
 print(f'voce: picchi a {VREF:.1f} dB; {len(pz)} suoni + i passi; musica {MUS_DB} dB da {MUS_OFF} s')
 args = ['ffmpeg', '-v', 'error', '-y']
@@ -240,7 +269,8 @@ else:
     ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
           f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
     print('misura del mix:', m['input_i'], 'LUFS, picco', m['input_tp'], 'dBTP')
-    fc.append(mix + ln + ',aresample=48000[out]')
-    args += ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT]
+    fc.append(mix + ln + ',aresample=48000,alimiter=limit=0.84:attack=1:release=50:level=0:latency=1[out]')   # loudnorm all'inizio può lasciar passare un picco
+    # AAC a 256k: a 192k gonfiava di 3 dB qualche attacco della voce (il «vero» di Luc a +0,1 dBFS)
+    args += ['-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', OUT]
 subprocess.run(args, check=True)
 print('ok', OUT)
