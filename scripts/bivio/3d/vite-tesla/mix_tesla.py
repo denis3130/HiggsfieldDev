@@ -205,9 +205,9 @@ pz = [
     (f(A, 'martelletto.mp3'), E.torto - 0.2, 0.0, 0.95, 0, 0.002, 0.3, ''),
     (f(G7, 'carta_apre.mp3'), E.citando - 0.3, 0.0, 1.0, -11, 0.01, 0.3, ''),
     # 23 · la fine: il tuono, la bobina che lancia fulmini; il commento
-    (f(SFX, 'tuono.mp3'), E.cta - 0.2, 1.5, DUR - E.cta + 0.2, -11, 0.05, 2.0, ''),
-    (f(A, 'crepitio.mp3'), E.cta - 0.2, 3.0, DUR - E.cta + 0.2, -14, 0.3, 1.5, ''),
-    (f(A, 'scarica.mp3'), E.cta - 0.2, 0.0, DUR - E.cta + 0.2, -18, 0.3, 1.5, 'loop'),
+    (f(SFX, 'tuono.mp3'), E.cta - 0.2, 1.5, DUR0 - E.cta + 0.2, -11, 0.05, 2.0, ''),
+    (f(A, 'crepitio.mp3'), E.cta - 0.2, 3.0, DUR0 - E.cta + 0.2, -14, 0.3, 1.5, ''),
+    (f(A, 'scarica.mp3'), E.cta - 0.2, 0.0, DUR0 - E.cta + 0.2, -18, 0.3, 1.5, 'loop'),
     pop(E.scrivilo - 0.3, -8),
 ]
 mancanti = [p[0] for p in pz if not os.path.exists(p[0])]

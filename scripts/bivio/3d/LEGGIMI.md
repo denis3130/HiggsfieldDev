@@ -412,3 +412,6 @@ Storia dell'utente in `data/horror/storie/14_il_gioco_dei_sette.md`; formato da 
   la traccia degli effetti, il clic della centrale era finito in coda alla frase del mistero), taglia i passi come il video e fa
   partire la musica più avanti, così finisce nello stesso punto. AAC a 256k e limitatore finale: a 192k un attacco della voce usciva
   a +0,1 dBFS.
+  Con `MAPPA` la durata del video rimontato è `DUR` e quella del film è `DUR0`: le durate dei suoni scritte in tempo del film
+  (tuono, crepitio e scarica del finale, «fino alla fine») vanno con `DUR0`, se no escono negative e i suoni spariscono (successo
+  la prima volta il 4/12: 94 suoni invece di 97). Il conteggio «rimontaggio: N suoni -> M» va guardato a ogni giro.
