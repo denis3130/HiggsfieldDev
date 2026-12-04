@@ -668,7 +668,8 @@ function inquadrature() {
   }, { dof: 0.8, post: (ctx, t) => D.dato(ctx, t, e.def - 0.35, T0(67), { etichetta: 'FIRMI CON', numero: 'DEF JAM' }) });
   // 10f · «Per i fan è la fine di un'epoca»: lo studio vuoto, l'insegna CLUB DOGO che si spegne
   sh(T0(67), T0(68), 'studio', C_([0.9, 1.0, 1.9], [-1.0, 0.95, -1.2], 44), C_([0.75, 0.98, 1.7], [-1.0, 0.95, -1.2], 44), io, (t) => {
-    S.studio.update(t, { neonK: (i) => tremola(1 - sm(e.fineEpoca - 0.35 + i * 0.09, e.fineEpoca - 0.1 + i * 0.09, t), t, i), dischi: true, luceCabina: 0.3 });
+    S.studio.update(t, { neonK: (i) => tremola(1 - sm(e.fineEpoca - 0.35 + i * 0.09, e.fineEpoca - 0.1 + i * 0.09, t), t, i), dischi: true, luceCabina: 0.3,
+      strisce: 0 });                                     // strisce spente: la viola, in alto a sinistra, tagliava l'età (34 ANNI)
   }, { dof: 0.4 });
   // 10g · like e iscriviti: Guè sulla panchina del parchetto che indica chi guarda
   sh(T0(68), T0(69), 'parco', C_([1.3, 0.8, 1.6], [0.75, 0.62, -0.6], 40), C_([1.22, 0.78, 1.42], [0.75, 0.62, -0.6], 40), io, (t) => {

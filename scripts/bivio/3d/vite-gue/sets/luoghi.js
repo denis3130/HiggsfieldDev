@@ -496,8 +496,10 @@ export async function setStudio() {
   // l'insegna al neon CLUB DOGO sul muro di fondo
   const insegna = neon('CLUB DOGO', { colore: '#FF3A8A', alto: 0.32, dim: 200 }); insegna.position.set(-0.6, 1.5, -2.22); sc.add(insegna);
   const luceNeon = punto(sc, 0xFF3A8A, 0, 4, [-0.6, 1.4, -1.8]);
-  // le strisce di luce viola e blu
-  for (const [x, col] of [[-2.9, '#7A3AFF'], [2.9, '#3A8AFF']]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 4.4), luce(col, 3)); s.position.set(x, 1.95, 0); sc.add(s); punto(sc, new THREE.Color(col).getHex(), 1.4, 5, [x * 0.85, 1.8, 0]); }
+  // le strisce di luce viola e blu (si spengono con strisce: 0, come nello studio vuoto della fine di un'epoca)
+  const strisce = [];
+  for (const [x, col] of [[-2.9, '#7A3AFF'], [2.9, '#3A8AFF']]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 4.4), luce(col, 3)); s.position.set(x, 1.95, 0); sc.add(s);
+    strisce.push([s, punto(sc, new THREE.Color(col).getHex(), 1.4, 5, [x * 0.85, 1.8, 0])]); }
   // il cane (dogo argentino): due pose del passo
   const dogA = await m3('dogo_A', { mat: pbr('#F4F2EC', { tex: T.lana('#F4F2EC'), scala: 30, bump: 0.15, rough: 0.8 }) }), dogB = await m3('dogo_B', { mat: pbr('#F4F2EC', { tex: T.lana('#F4F2EC'), scala: 30, bump: 0.15, rough: 0.8 }) });
   dogA.visible = dogB.visible = false; sc.add(dogA, dogB);
@@ -505,8 +507,9 @@ export async function setStudio() {
   const key = new THREE.SpotLight(0xFFE0C0, 14, 9, 0.75, 0.6, 1.3); key.position.set(0.8, 1.9, 1.6); key.target.position.set(-0.6, 0.4, -0.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0008; sc.add(key, key.target);
   const lampada = punto(sc, 0xFFC890, 1.6, 6, [-1.8, 1.5, 1.2]);
   const fumoS = fumo(10, [-2.5, 0.3, -2.0], [2.5, 1.8, 1.0], { colore: '#8A7AA0', dim: 1.6, opacita: 0.08, vel: 0.03 }); sc.add(fumoS);
-  function update(t, { neonK = 1, cane = null, dischi: ds = false, globo: gl = false, luceCabina = 1, pins: kp = 0 } = {}) {
+  function update(t, { neonK = 1, cane = null, dischi: ds = false, globo: gl = false, luceCabina = 1, pins: kp = 0, strisce: ks = 1 } = {}) {
     pins.count = Math.round(clamp(kp) * nPin);
+    for (const [s, l] of strisce) { s.visible = ks > 0; l.intensity = 1.4 * ks; }
     insegna.accendi((i) => { const k = typeof neonK === 'function' ? neonK(i) : neonK; return k; });
     luceNeon.intensity = 2.5 * (typeof neonK === 'function' ? neonK(4) : neonK);
     dogA.visible = dogB.visible = false;
