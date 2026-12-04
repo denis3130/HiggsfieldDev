@@ -57,11 +57,11 @@ function vista(t) {
     ps.forEach((p) => p.posa({}));
     cam.position.set(0, 0.86, 2.4); cam.lookAt(0, 0.72, 0); cam.fov = 24;
   } else if (VISTA === 8) {                                         // (vestiti nuovi, 4/12) pantaloni e scarpe di Guè da vicino
-    const ps = fila(ETA.slice(1), 0, 0.5); ps.forEach((p) => p.posa({}));
-    cam.position.set(0, 0.3, 2.9); cam.lookAt(0, 0.24, 0); cam.fov = 22;
+    const ps = fila(ETA.slice(1), 0, 0.42); ps.forEach((p) => p.posa({}));
+    cam.position.set(0, 0.36, 2.9); cam.lookAt(0, 0.36, 0); cam.fov = 22;
   } else if (VISTA === 9) {                                         // Guè da dietro (cappuccio, tasche dietro, il fondo dei pantaloni)
     const ps = fila(ETA.slice(1), 0, 0.56); ps.forEach((p) => { p.g.rotation.y = Math.PI * 0.82; p.posa({}); });
-    cam.position.set(0, 0.62, 4.6); cam.lookAt(0, 0.48, 0); cam.fov = 26;
+    cam.position.set(0, 0.6, 3.8); cam.lookAt(0, 0.46, 0); cam.fov = 26;
   } else if (VISTA === 10) {                                        // le braccia piegate: le pieghe delle maniche al gomito, i polsini
     const ps = fila(ETA.slice(1), 0, 0.5);
     ps.forEach((p) => {

@@ -72,3 +72,7 @@ bullo3_maglia           15000 vertici  30000 triangoli
 bullo3_sotto            15002 vertici  30000 triangoli
 bullo3_seduto           15002 vertici  30000 triangoli
 bullo3_passoA           15001 vertici  29998 triangoli
+bullo3_passoB           15002 vertici  30000 triangoli
+bullo3_scarpaS           4501 vertici   8998 triangoli
+bullo3_scarpaD           4501 vertici   8998 triangoli
+fatto: 77 pezzi in dati_a

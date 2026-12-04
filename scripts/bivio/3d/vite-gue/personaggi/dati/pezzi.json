@@ -1,1 +1,5998 @@
-{"pezzi": {"gue_neonato_fagotto": {"v": 4501, "t": 8998, "colore": "#F4EEDD"}, "gue_bimbo_capelli": {"v": 7002, "t": 14000, "colore": "#2A1D17"}, "gue_bimbo_maglia": {"v": 8001, "t": 15998, "colore": "#B8442F", "fantasia": null}, "gue_bimbo_sotto": {"v": 6002, "t": 12000, "colore": "#3F5E8C"}, "gue_bimbo_seduto": {"v": 6002, "t": 12000, "colore": "#3F5E8C"}, "gue_bimbo_passoA": {"v": 6002, "t": 12000, "colore": "#3F5E8C"}, "gue_bimbo_passoB": {"v": 6001, "t": 11998, "colore": "#3F5E8C"}, "gue_bimbo_scarpaS": {"v": 1502, "t": 3000, "colore": "#F2F2EE"}, "gue_bimbo_scarpaD": {"v": 1502, "t": 3000, "colore": "#F2F2EE"}, "gue_ragazzo_capelli": {"v": 7001, "t": 13998, "colore": "#1F1612"}, "gue_ragazzo_maglia": {"v": 8002, "t": 16000, "colore": "#2B3550", "fantasia": null}, "gue_ragazzo_sotto": {"v": 6001, "t": 11998, "colore": "#3A5683"}, "gue_ragazzo_seduto": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "gue_ragazzo_passoA": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "gue_ragazzo_passoB": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "gue_ragazzo_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "gue_ragazzo_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "gue_giovane_capelli": {"v": 7002, "t": 14000, "colore": "#6A5546"}, "gue_giovane_maglia": {"v": 8001, "t": 15998, "colore": "#EDEDEA", "fantasia": null}, "gue_giovane_catena": {"v": 3501, "t": 6998, "colore": "#D8B04A"}, "gue_giovane_sotto": {"v": 6002, "t": 12000, "colore": "#1E1E22"}, "gue_giovane_seduto": {"v": 6001, "t": 11998, "colore": "#1E1E22"}, "gue_giovane_passoA": {"v": 6001, "t": 11998, "colore": "#1E1E22"}, "gue_giovane_passoB": {"v": 6002, "t": 12000, "colore": "#1E1E22"}, "gue_giovane_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "gue_giovane_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "gue_adulto_capelli": {"v": 7002, "t": 14000, "colore": "#6A5546"}, "gue_adulto_maglia": {"v": 7988, "t": 16000, "colore": "#1B1B1F", "fantasia": null}, "gue_adulto_catena": {"v": 3501, "t": 6998, "colore": "#E0B84E"}, "gue_adulto_sotto": {"v": 6001, "t": 11998, "colore": "#22262E"}, "gue_adulto_seduto": {"v": 6001, "t": 11998, "colore": "#22262E"}, "gue_adulto_passoA": {"v": 6002, "t": 12000, "colore": "#22262E"}, "gue_adulto_passoB": {"v": 6002, "t": 12000, "colore": "#22262E"}, "gue_adulto_scarpaS": {"v": 1501, "t": 2998, "colore": "#151518"}, "gue_adulto_scarpaD": {"v": 1501, "t": 2998, "colore": "#151518"}, "gue_oggi_capelli": {"v": 7002, "t": 14000, "colore": "#6A5546"}, "gue_oggi_maglia": {"v": 8002, "t": 16000, "colore": "#151517", "fantasia": null}, "gue_oggi_catena": {"v": 3502, "t": 7000, "colore": "#E6BE52"}, "gue_oggi_sotto": {"v": 6001, "t": 11998, "colore": "#151517"}, "gue_oggi_seduto": {"v": 6002, "t": 12000, "colore": "#151517"}, "gue_oggi_passoA": {"v": 6002, "t": 12000, "colore": "#151517"}, "gue_oggi_passoB": {"v": 6001, "t": 11998, "colore": "#151517"}, "gue_oggi_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "gue_oggi_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "papa_capelli": {"v": 7001, "t": 13998, "colore": "#8A8580"}, "papa_maglia": {"v": 8001, "t": 16000, "colore": "#6B5440", "fantasia": null}, "papa_pettorina": {"v": 2001, "t": 3998, "colore": "#EDEBE4"}, "papa_sotto": {"v": 6002, "t": 12000, "colore": "#55524D"}, "papa_seduto": {"v": 6002, "t": 12000, "colore": "#55524D"}, "papa_passoA": {"v": 6001, "t": 11998, "colore": "#55524D"}, "papa_passoB": {"v": 6002, "t": 12000, "colore": "#55524D"}, "papa_scarpaS": {"v": 1501, "t": 2998, "colore": "#2A221E"}, "papa_scarpaD": {"v": 1501, "t": 2998, "colore": "#2A221E"}, "mano": {"v": 2252, "t": 4500, "colore": "#E9BE97"}, "mano_pugno": {"v": 2250, "t": 4500, "colore": "#E9BE97"}, "mano_indice": {"v": 2250, "t": 4500, "colore": "#E9BE97"}, "mano_artiglio": {"v": 2252, "t": 4500, "colore": "#E9BE97"}, "mano_presa": {"v": 2252, "t": 4500, "colore": "#E9BE97"}, "bullo1_capelli": {"v": 7002, "t": 14000, "colore": "#D9B26A"}, "bullo1_maglia": {"v": 8001, "t": 15998, "colore": "#3E8E57", "fantasia": null}, "bullo1_sotto": {"v": 6001, "t": 11998, "colore": "#2B3448"}, "bullo1_seduto": {"v": 6002, "t": 12000, "colore": "#2B3448"}, "bullo1_passoA": {"v": 6002, "t": 12000, "colore": "#2B3448"}, "bullo1_passoB": {"v": 6002, "t": 12000, "colore": "#2B3448"}, "bullo1_scarpaS": {"v": 1502, "t": 3000, "colore": "#E9E6DE"}, "bullo1_scarpaD": {"v": 1502, "t": 3000, "colore": "#E9E6DE"}, "bullo2_capelli": {"v": 7001, "t": 13998, "colore": "#5A3222"}, "bullo2_maglia": {"v": 8002, "t": 16000, "colore": "#E0A23A", "fantasia": null}, "bullo2_sotto": {"v": 6002, "t": 12000, "colore": "#4A4A52"}, "bullo2_seduto": {"v": 6002, "t": 12000, "colore": "#4A4A52"}, "bullo2_passoA": {"v": 6002, "t": 12000, "colore": "#4A4A52"}, "bullo2_passoB": {"v": 6001, "t": 11998, "colore": "#4A4A52"}, "bullo2_scarpaS": {"v": 1502, "t": 3000, "colore": "#F0EFEA"}, "bullo2_scarpaD": {"v": 1502, "t": 3000, "colore": "#F0EFEA"}, "bullo3_capelli": {"v": 7002, "t": 14000, "colore": "#B5532E"}, "bullo3_maglia": {"v": 8001, "t": 15998, "colore": "#2F6FB3", "fantasia": null}, "bullo3_sotto": {"v": 6002, "t": 12000, "colore": "#3A3A40"}, "bullo3_seduto": {"v": 6002, "t": 12000, "colore": "#3A3A40"}, "bullo3_passoA": {"v": 6002, "t": 12000, "colore": "#3A3A40"}, "bullo3_passoB": {"v": 6001, "t": 11998, "colore": "#3A3A40"}, "bullo3_scarpaS": {"v": 1502, "t": 3000, "colore": "#E9E6DE"}, "bullo3_scarpaD": {"v": 1502, "t": 3000, "colore": "#E9E6DE"}, "bimba1_capelli": {"v": 7002, "t": 14000, "colore": "#4A2E22"}, "bimba1_maglia": {"v": 8001, "t": 15998, "colore": "#D04E7A", "fantasia": null}, "bimba1_sotto": {"v": 6002, "t": 12000, "colore": "#5A3A6E"}, "bimba1_seduto": {"v": 6023, "t": 11998, "colore": "#5A3A6E"}, "bimba1_scarpaS": {"v": 1502, "t": 3000, "colore": "#E9E6DE"}, "bimba1_scarpaD": {"v": 1502, "t": 3000, "colore": "#E9E6DE"}, "bimba2_capelli": {"v": 7002, "t": 14000, "colore": "#1C1612"}, "bimba2_maglia": {"v": 8001, "t": 15998, "colore": "#F2C94C", "fantasia": null}, "bimba2_sotto": {"v": 6001, "t": 11998, "colore": "#3F5E8C"}, "bimba2_seduto": {"v": 6002, "t": 12000, "colore": "#3F5E8C"}, "bimba2_scarpaS": {"v": 1502, "t": 3000, "colore": "#F0EFEA"}, "bimba2_scarpaD": {"v": 1502, "t": 3000, "colore": "#F0EFEA"}, "dargen_ragazzo_capelli": {"v": 7002, "t": 14000, "colore": "#3A2A20"}, "dargen_ragazzo_maglia": {"v": 8002, "t": 16000, "colore": "#A8322D", "fantasia": null}, "dargen_ragazzo_sotto": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "dargen_ragazzo_seduto": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "dargen_ragazzo_passoA": {"v": 6001, "t": 11998, "colore": "#3A5683"}, "dargen_ragazzo_passoB": {"v": 6001, "t": 11998, "colore": "#3A5683"}, "dargen_ragazzo_scarpaS": {"v": 1501, "t": 2998, "colore": "#2A2A2E"}, "dargen_ragazzo_scarpaD": {"v": 1501, "t": 2998, "colore": "#2A2A2E"}, "dargen_capelli": {"v": 7002, "t": 14000, "colore": "#3A2A20"}, "dargen_maglia": {"v": 8002, "t": 16000, "colore": "#141418", "fantasia": null}, "dargen_pettorina": {"v": 2002, "t": 4000, "colore": "#EDEBE4"}, "dargen_sotto": {"v": 6001, "t": 11998, "colore": "#141418"}, "dargen_seduto": {"v": 6001, "t": 11998, "colore": "#141418"}, "dargen_scarpaS": {"v": 1501, "t": 2998, "colore": "#151518"}, "dargen_scarpaD": {"v": 1501, "t": 2998, "colore": "#151518"}, "jake_ragazzo_cappello": {"v": 4501, "t": 8998, "colore": "#C23A30"}, "jake_ragazzo_maglia": {"v": 8002, "t": 16000, "colore": "#8B8F96", "fantasia": null}, "jake_ragazzo_sotto": {"v": 6001, "t": 11998, "colore": "#3A5683"}, "jake_ragazzo_seduto": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "jake_ragazzo_passoA": {"v": 6001, "t": 11998, "colore": "#3A5683"}, "jake_ragazzo_passoB": {"v": 6001, "t": 11998, "colore": "#3A5683"}, "jake_ragazzo_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "jake_ragazzo_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "jake_cappello": {"v": 4502, "t": 9000, "colore": "#141416"}, "jake_maglia": {"v": 8001, "t": 15998, "colore": "#1E1E22", "fantasia": null}, "jake_sotto": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "jake_seduto": {"v": 6001, "t": 11998, "colore": "#2A2E36"}, "jake_passoA": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "jake_passoB": {"v": 6001, "t": 11998, "colore": "#2A2E36"}, "jake_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "jake_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "donjoe_cappello": {"v": 4516, "t": 8998, "colore": "#2E2E33"}, "donjoe_maglia": {"v": 7988, "t": 16000, "colore": "#3E4A3A", "fantasia": null}, "donjoe_sotto": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "donjoe_seduto": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "donjoe_scarpaS": {"v": 1501, "t": 2998, "colore": "#1A1A1D"}, "donjoe_scarpaD": {"v": 1501, "t": 2998, "colore": "#1A1A1D"}, "harsh_cappello": {"v": 4502, "t": 9000, "colore": "#2B3550"}, "harsh_cuffie": {"v": 3002, "t": 6000, "colore": "#1A1A1D"}, "harsh_maglia": {"v": 8001, "t": 15998, "colore": "#1E1E22", "fantasia": null}, "harsh_sotto": {"v": 6001, "t": 11998, "colore": "#2A2E36"}, "harsh_seduto": {"v": 6001, "t": 11998, "colore": "#2A2E36"}, "harsh_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "harsh_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "marracash_capelli": {"v": 7001, "t": 13998, "colore": "#141210"}, "marracash_maglia": {"v": 7989, "t": 16000, "colore": "#6E1F26", "fantasia": null}, "marracash_sotto": {"v": 6002, "t": 12000, "colore": "#1B1B1F"}, "marracash_seduto": {"v": 6001, "t": 11998, "colore": "#1B1B1F"}, "marracash_passoA": {"v": 6002, "t": 12000, "colore": "#1B1B1F"}, "marracash_passoB": {"v": 6002, "t": 12000, "colore": "#1B1B1F"}, "marracash_scarpaS": {"v": 1501, "t": 2998, "colore": "#151518"}, "marracash_scarpaD": {"v": 1501, "t": 2998, "colore": "#151518"}, "fedez_capelli": {"v": 7002, "t": 14000, "colore": "#D9C27A"}, "fedez_maglia": {"v": 8001, "t": 15998, "colore": "#C9CDD4", "fantasia": null}, "fedez_sotto": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "fedez_seduto": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "fedez_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "fedez_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "jax_cappello": {"v": 4502, "t": 9000, "colore": "#E8E6E0"}, "jax_maglia": {"v": 8001, "t": 15998, "colore": "#2E2E33", "fantasia": null}, "jax_sotto": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "jax_seduto": {"v": 6002, "t": 12000, "colore": "#3A5683"}, "jax_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "jax_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "sfera_capelli": {"v": 7002, "t": 14000, "colore": "#E8A8C8"}, "sfera_maglia": {"v": 8002, "t": 16000, "colore": "#C8452D", "fantasia": null}, "sfera_catena": {"v": 3502, "t": 7000, "colore": "#D8D8DC"}, "sfera_sotto": {"v": 6001, "t": 11998, "colore": "#C8452D"}, "sfera_seduto": {"v": 6001, "t": 11998, "colore": "#C8452D"}, "sfera_passoA": {"v": 6002, "t": 12000, "colore": "#C8452D"}, "sfera_passoB": {"v": 6002, "t": 12000, "colore": "#C8452D"}, "sfera_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "sfera_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "elettra_capelli": {"v": 7002, "t": 14000, "colore": "#F2C6D2"}, "elettra_maglia": {"v": 8001, "t": 15998, "colore": "#E86FA0", "fantasia": null}, "elettra_sotto": {"v": 6002, "t": 12000, "colore": "#E86FA0"}, "elettra_seduto": {"v": 6015, "t": 12000, "colore": "#E86FA0"}, "elettra_scarpaS": {"v": 1501, "t": 2998, "colore": "#E86FA0"}, "elettra_scarpaD": {"v": 1501, "t": 2998, "colore": "#E86FA0"}, "geolier_capelli": {"v": 7002, "t": 14000, "colore": "#141210"}, "geolier_maglia": {"v": 8002, "t": 16000, "colore": "#EDEDEA", "fantasia": null}, "geolier_pettorina": {"v": 2002, "t": 4000, "colore": "#151517"}, "geolier_sotto": {"v": 6002, "t": 12000, "colore": "#EDEDEA"}, "geolier_seduto": {"v": 6002, "t": 12000, "colore": "#EDEDEA"}, "geolier_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "geolier_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "luche_capelli": {"v": 7002, "t": 14000, "colore": "#4E4038"}, "luche_maglia": {"v": 8002, "t": 16000, "colore": "#151517", "fantasia": null}, "luche_pettorina": {"v": 2002, "t": 4000, "colore": "#151517"}, "luche_sotto": {"v": 6002, "t": 12000, "colore": "#151517"}, "luche_seduto": {"v": 6002, "t": 12000, "colore": "#151517"}, "luche_scarpaS": {"v": 1501, "t": 2998, "colore": "#151518"}, "luche_scarpaD": {"v": 1501, "t": 2998, "colore": "#151518"}, "gigi_capelli": {"v": 7001, "t": 13998, "colore": "#3A3330"}, "gigi_maglia": {"v": 8001, "t": 15998, "colore": "#22304A", "fantasia": null}, "gigi_pettorina": {"v": 2002, "t": 4000, "colore": "#EDEBE4"}, "gigi_sotto": {"v": 6002, "t": 12000, "colore": "#22304A"}, "gigi_seduto": {"v": 6001, "t": 11998, "colore": "#22304A"}, "gigi_scarpaS": {"v": 1501, "t": 2998, "colore": "#151518"}, "gigi_scarpaD": {"v": 1501, "t": 2998, "colore": "#151518"}, "elodie_capelli": {"v": 7002, "t": 14000, "colore": "#1C1612"}, "elodie_maglia": {"v": 8001, "t": 15998, "colore": "#151517", "fantasia": null}, "elodie_sotto": {"v": 6002, "t": 12000, "colore": "#151517"}, "elodie_seduto": {"v": 6015, "t": 12000, "colore": "#151517"}, "elodie_scarpaS": {"v": 1501, "t": 2998, "colore": "#151517"}, "elodie_scarpaD": {"v": 1501, "t": 2998, "colore": "#151517"}, "lazza_capelli": {"v": 7001, "t": 13998, "colore": "#141210"}, "lazza_maglia": {"v": 7988, "t": 16000, "colore": "#E8E6E0", "fantasia": null}, "lazza_sotto": {"v": 6001, "t": 11998, "colore": "#1B1B1F"}, "lazza_seduto": {"v": 6001, "t": 11998, "colore": "#1B1B1F"}, "lazza_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "lazza_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "intervistatrice_capelli": {"v": 7002, "t": 14000, "colore": "#141210"}, "intervistatrice_maglia": {"v": 8002, "t": 16000, "colore": "#141418", "fantasia": null}, "intervistatrice_pettorina": {"v": 2001, "t": 3998, "colore": "#141418"}, "intervistatrice_sotto": {"v": 6002, "t": 12000, "colore": "#141418"}, "intervistatrice_seduto": {"v": 6001, "t": 11998, "colore": "#141418"}, "intervistatrice_scarpaS": {"v": 1501, "t": 2998, "colore": "#151518"}, "intervistatrice_scarpaD": {"v": 1501, "t": 2998, "colore": "#151518"}, "gente_a_capelli": {"v": 7001, "t": 13998, "colore": "#3A2A20"}, "gente_a_maglia": {"v": 8001, "t": 15998, "colore": "#5A6E8A", "fantasia": null}, "gente_a_sotto": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "gente_a_seduto": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "gente_a_passoA": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "gente_a_passoB": {"v": 6002, "t": 12000, "colore": "#2A2E36"}, "gente_a_scarpaS": {"v": 1501, "t": 2998, "colore": "#E9E6DE"}, "gente_a_scarpaD": {"v": 1501, "t": 2998, "colore": "#E9E6DE"}, "gente_b_capelli": {"v": 7002, "t": 14000, "colore": "#7A4A2A"}, "gente_b_maglia": {"v": 8001, "t": 15998, "colore": "#8A5A9A", "fantasia": null}, "gente_b_sotto": {"v": 6001, "t": 11998, "colore": "#3A3A44"}, "gente_b_seduto": {"v": 6020, "t": 11999, "colore": "#3A3A44"}, "gente_b_scarpaS": {"v": 1501, "t": 2998, "colore": "#2A2A2E"}, "gente_b_scarpaD": {"v": 1501, "t": 2998, "colore": "#2A2A2E"}, "gente_c_capelli": {"v": 7001, "t": 13998, "colore": "#141210"}, "gente_c_maglia": {"v": 8001, "t": 15998, "colore": "#E0A23A", "fantasia": null}, "gente_c_sotto": {"v": 6002, "t": 12000, "colore": "#3F5E8C"}, "gente_c_seduto": {"v": 6001, "t": 11998, "colore": "#3F5E8C"}, "gente_c_passoA": {"v": 6002, "t": 12000, "colore": "#3F5E8C"}, "gente_c_passoB": {"v": 6002, "t": 12000, "colore": "#3F5E8C"}, "gente_c_scarpaS": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}, "gente_c_scarpaD": {"v": 1501, "t": 2998, "colore": "#F2F2EE"}}, "scheletri": {"gue_neonato": {"neonato": true, "R": 0.085, "testa": [0, 0.3, 0.0], "pelle": "#E9BE97", "ovale": [1.0, 1.02, 0.98], "pezzi": ["gue_neonato_fagotto"]}, "gue_bimbo": {"R": 0.104, "testa": [0, 0.63, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.475, 0.564792], "gambe": "tubo", "braccio": [0.06364, 0.46499999999999997, 0.0], "maniche": "tubo", "anca": [0.042, 0.05, 0.0], "caviglia": 0.0357, "mano": 0.02, "rm": 0.028, "riposo": {"gomito": [0.04035999999999999, -0.05999999999999994, 0.02], "mano": [0.06036, -0.16999999999999998, 0.04]}, "seduto": {"coscia": 0.13, "ginocchio": 0.28400000000000003, "fondo": 0.26, "corti": false}, "pezzi": ["gue_bimbo_capelli", "gue_bimbo_maglia", "gue_bimbo_sotto", "gue_bimbo_scarpaS", "gue_bimbo_scarpaD"], "cammina": true}, "gue_ragazzo": {"R": 0.108, "testa": [0, 0.83, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.645, 0.762284], "gambe": "tubo", "braccio": [0.07568, 0.63, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.023, "rm": 0.033, "riposo": {"gomito": [0.04832, -0.08499999999999996, 0.02], "mano": [0.06831999999999999, -0.22000000000000003, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.404, "fondo": 0.38, "corti": false}, "pezzi": ["gue_ragazzo_capelli", "gue_ragazzo_maglia", "gue_ragazzo_sotto", "gue_ragazzo_scarpaS", "gue_ragazzo_scarpaD"], "cammina": true}, "gue_giovane": {"R": 0.112, "testa": [0, 0.875, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.6869999999999999, 0.804776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6699999999999999, 0.0], "maniche": "corte", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.42900000000000005, "fondo": 0.405, "corti": false}, "pezzi": ["gue_giovane_capelli", "gue_giovane_maglia", "gue_giovane_catena", "gue_giovane_sotto", "gue_giovane_scarpaS", "gue_giovane_scarpaD"], "cammina": true}, "gue_adulto": {"R": 0.112, "testa": [0, 0.875, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.6869999999999999, 0.804776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6699999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.42900000000000005, "fondo": 0.405, "corti": false}, "pezzi": ["gue_adulto_capelli", "gue_adulto_maglia", "gue_adulto_catena", "gue_adulto_sotto", "gue_adulto_scarpaS", "gue_adulto_scarpaD"], "cammina": true}, "gue_oggi": {"R": 0.112, "testa": [0, 0.875, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.6869999999999999, 0.804776], "gambe": "tubo", "braccio": [0.08771999999999999, 0.6699999999999999, 0.0], "maniche": "corte", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.054279999999999995, -0.09499999999999997, 0.02], "mano": [0.07427999999999998, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.42900000000000005, "fondo": 0.405, "corti": false}, "pezzi": ["gue_oggi_capelli", "gue_oggi_maglia", "gue_oggi_catena", "gue_oggi_sotto", "gue_oggi_scarpaS", "gue_oggi_scarpaD"], "cammina": true}, "papa": {"R": 0.112, "testa": [0, 0.885, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.697, 0.8147760000000001], "gambe": "tubo", "braccio": [0.08943999999999999, 0.6799999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.05456, -0.09499999999999997, 0.02], "mano": [0.07455999999999999, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.43900000000000006, "fondo": 0.41500000000000004, "corti": false}, "pezzi": ["papa_capelli", "papa_maglia", "papa_pettorina", "papa_sotto", "papa_scarpaS", "papa_scarpaD"], "cammina": true}, "bullo1": {"R": 0.104, "testa": [0, 0.66, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.5049999999999999, 0.594792], "gambe": "tubo", "braccio": [0.06364, 0.495, 0.0], "maniche": "tubo", "anca": [0.042, 0.05, 0.0], "caviglia": 0.0357, "mano": 0.02, "rm": 0.028, "riposo": {"gomito": [0.04035999999999999, -0.05999999999999994, 0.02], "mano": [0.06036, -0.17000000000000004, 0.04]}, "seduto": {"coscia": 0.13, "ginocchio": 0.314, "fondo": 0.29, "corti": false}, "pezzi": ["bullo1_capelli", "bullo1_maglia", "bullo1_sotto", "bullo1_scarpaS", "bullo1_scarpaD"], "cammina": true}, "bullo2": {"R": 0.104, "testa": [0, 0.65, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.495, 0.584792], "gambe": "tubo", "braccio": [0.06364, 0.485, 0.0], "maniche": "corte", "anca": [0.042, 0.05, 0.0], "caviglia": 0.0357, "mano": 0.02, "rm": 0.028, "riposo": {"gomito": [0.04035999999999999, -0.05999999999999994, 0.02], "mano": [0.06036, -0.16999999999999998, 0.04]}, "seduto": {"coscia": 0.13, "ginocchio": 0.30400000000000005, "fondo": 0.28, "corti": false}, "pezzi": ["bullo2_capelli", "bullo2_maglia", "bullo2_sotto", "bullo2_scarpaS", "bullo2_scarpaD"], "cammina": true}, "bullo3": {"R": 0.104, "testa": [0, 0.63, 0.0], "pelle": "#DDA57A", "ovale": [0.94, 1.14, 0.97], "collo": [0.475, 0.564792], "gambe": "tubo", "braccio": [0.06364, 0.46499999999999997, 0.0], "maniche": "tubo", "anca": [0.042, 0.05, 0.0], "caviglia": 0.0357, "mano": 0.02, "rm": 0.028, "riposo": {"gomito": [0.04035999999999999, -0.05999999999999994, 0.02], "mano": [0.06036, -0.16999999999999998, 0.04]}, "seduto": {"coscia": 0.13, "ginocchio": 0.28400000000000003, "fondo": 0.26, "corti": false}, "pezzi": ["bullo3_capelli", "bullo3_maglia", "bullo3_sotto", "bullo3_scarpaS", "bullo3_scarpaD"], "cammina": true}, "bimba1": {"R": 0.104, "testa": [0, 0.63, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.475, 0.564792], "gambe": "tubo", "braccio": [0.06364, 0.46499999999999997, 0.0], "maniche": "tubo", "anca": [0.042, 0.05, 0.0], "caviglia": 0.0357, "mano": 0.02, "rm": 0.028, "riposo": {"gomito": [0.04035999999999999, -0.05999999999999994, 0.02], "mano": [0.06036, -0.16999999999999998, 0.04]}, "seduto": {"coscia": 0.13, "ginocchio": 0.28400000000000003, "fondo": 0.26, "corti": false}, "pezzi": ["bimba1_capelli", "bimba1_maglia", "bimba1_sotto", "bimba1_scarpaS", "bimba1_scarpaD"], "cammina": false}, "bimba2": {"R": 0.104, "testa": [0, 0.64, 0.0], "pelle": "#C98D63", "ovale": [0.94, 1.14, 0.97], "collo": [0.485, 0.574792], "gambe": "tubo", "braccio": [0.06364, 0.475, 0.0], "maniche": "tubo", "anca": [0.042, 0.05, 0.0], "caviglia": 0.0357, "mano": 0.02, "rm": 0.028, "riposo": {"gomito": [0.04035999999999999, -0.05999999999999994, 0.02], "mano": [0.06036, -0.16999999999999998, 0.04]}, "seduto": {"coscia": 0.13, "ginocchio": 0.29400000000000004, "fondo": 0.27, "corti": false}, "pezzi": ["bimba2_capelli", "bimba2_maglia", "bimba2_sotto", "bimba2_scarpaS", "bimba2_scarpaD"], "cammina": false}, "dargen_ragazzo": {"R": 0.108, "testa": [0, 0.84, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.655, 0.772284], "gambe": "tubo", "braccio": [0.07568, 0.64, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.023, "rm": 0.033, "riposo": {"gomito": [0.04832, -0.08499999999999996, 0.02], "mano": [0.06831999999999999, -0.22000000000000003, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.41400000000000003, "fondo": 0.39, "corti": false}, "pezzi": ["dargen_ragazzo_capelli", "dargen_ragazzo_maglia", "dargen_ragazzo_sotto", "dargen_ragazzo_scarpaS", "dargen_ragazzo_scarpaD"], "cammina": true}, "dargen": {"R": 0.112, "testa": [0, 0.875, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6869999999999999, 0.804776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6699999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.42900000000000005, "fondo": 0.405, "corti": false}, "pezzi": ["dargen_capelli", "dargen_maglia", "dargen_pettorina", "dargen_sotto", "dargen_scarpaS", "dargen_scarpaD"], "cammina": false}, "jake_ragazzo": {"R": 0.108, "testa": [0, 0.86, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.675, 0.792284], "gambe": "tubo", "braccio": [0.08600000000000001, 0.66, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.023, "rm": 0.033, "riposo": {"gomito": [0.05, -0.08499999999999996, 0.02], "mano": [0.06999999999999999, -0.22000000000000008, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.434, "fondo": 0.41, "corti": false}, "pezzi": ["jake_ragazzo_cappello", "jake_ragazzo_maglia", "jake_ragazzo_sotto", "jake_ragazzo_scarpaS", "jake_ragazzo_scarpaD"], "cammina": true}, "jake": {"R": 0.112, "testa": [0, 0.905, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.717, 0.8347760000000001], "gambe": "tubo", "braccio": [0.10147999999999999, 0.7, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.042, "riposo": {"gomito": [0.056520000000000015, -0.09499999999999997, 0.02], "mano": [0.07652, -0.235, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.459, "fondo": 0.435, "corti": false}, "pezzi": ["jake_cappello", "jake_maglia", "jake_sotto", "jake_scarpaS", "jake_scarpaD"], "cammina": true}, "donjoe": {"R": 0.112, "testa": [0, 0.865, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6769999999999999, 0.794776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6599999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.41900000000000004, "fondo": 0.395, "corti": false}, "pezzi": ["donjoe_cappello", "donjoe_maglia", "donjoe_sotto", "donjoe_scarpaS", "donjoe_scarpaD"], "cammina": false}, "harsh": {"R": 0.112, "testa": [0, 0.875, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.6869999999999999, 0.804776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6699999999999999, 0.0], "maniche": "corte", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.42900000000000005, "fondo": 0.405, "corti": false}, "pezzi": ["harsh_cappello", "harsh_cuffie", "harsh_maglia", "harsh_sotto", "harsh_scarpaS", "harsh_scarpaD"], "cammina": false}, "marracash": {"R": 0.112, "testa": [0, 0.885, 0.0], "pelle": "#DDA57A", "ovale": [0.94, 1.14, 0.97], "collo": [0.697, 0.8147760000000001], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6799999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.43900000000000006, "fondo": 0.41500000000000004, "corti": false}, "pezzi": ["marracash_capelli", "marracash_maglia", "marracash_sotto", "marracash_scarpaS", "marracash_scarpaD"], "cammina": true}, "fedez": {"R": 0.112, "testa": [0, 0.885, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.697, 0.8147760000000001], "gambe": "tubo", "braccio": [0.07912, 0.6799999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.05288000000000001, -0.09499999999999997, 0.02], "mano": [0.07288, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.43900000000000006, "fondo": 0.41500000000000004, "corti": false}, "pezzi": ["fedez_capelli", "fedez_maglia", "fedez_sotto", "fedez_scarpaS", "fedez_scarpaD"], "cammina": false}, "jax": {"R": 0.112, "testa": [0, 0.865, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6769999999999999, 0.794776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6599999999999999, 0.0], "maniche": "corte", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.41900000000000004, "fondo": 0.395, "corti": false}, "pezzi": ["jax_cappello", "jax_maglia", "jax_sotto", "jax_scarpaS", "jax_scarpaD"], "cammina": false}, "sfera": {"R": 0.112, "testa": [0, 0.885, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.697, 0.8147760000000001], "gambe": "tubo", "braccio": [0.0774, 0.6799999999999999, 0.0], "maniche": "corte", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.05260000000000001, -0.09499999999999997, 0.02], "mano": [0.0726, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.43900000000000006, "fondo": 0.41500000000000004, "corti": false}, "pezzi": ["sfera_capelli", "sfera_maglia", "sfera_catena", "sfera_sotto", "sfera_scarpaS", "sfera_scarpaD"], "cammina": true}, "elettra": {"R": 0.112, "testa": [0, 0.855, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6669999999999999, 0.784776], "gambe": "tubo", "braccio": [0.07396, 0.6499999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.05204, -0.09499999999999997, 0.02], "mano": [0.07203999999999999, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.40900000000000003, "fondo": 0.385, "corti": false}, "pezzi": ["elettra_capelli", "elettra_maglia", "elettra_sotto", "elettra_scarpaS", "elettra_scarpaD"], "cammina": false}, "geolier": {"R": 0.112, "testa": [0, 0.865, 0.0], "pelle": "#DDA57A", "ovale": [0.94, 1.14, 0.97], "collo": [0.6769999999999999, 0.794776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6599999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.41900000000000004, "fondo": 0.395, "corti": false}, "pezzi": ["geolier_capelli", "geolier_maglia", "geolier_pettorina", "geolier_sotto", "geolier_scarpaS", "geolier_scarpaD"], "cammina": false}, "luche": {"R": 0.112, "testa": [0, 0.865, 0.0], "pelle": "#DDA57A", "ovale": [0.94, 1.14, 0.97], "collo": [0.6769999999999999, 0.794776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6599999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.41900000000000004, "fondo": 0.395, "corti": false}, "pezzi": ["luche_capelli", "luche_maglia", "luche_pettorina", "luche_sotto", "luche_scarpaS", "luche_scarpaD"], "cammina": false}, "gigi": {"R": 0.112, "testa": [0, 0.855, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6669999999999999, 0.784776], "gambe": "tubo", "braccio": [0.08771999999999999, 0.6499999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.054279999999999995, -0.09499999999999997, 0.02], "mano": [0.07427999999999998, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.40900000000000003, "fondo": 0.385, "corti": false}, "pezzi": ["gigi_capelli", "gigi_maglia", "gigi_pettorina", "gigi_sotto", "gigi_scarpaS", "gigi_scarpaD"], "cammina": false}, "elodie": {"R": 0.112, "testa": [0, 0.865, 0.0], "pelle": "#C98D63", "ovale": [0.94, 1.14, 0.97], "collo": [0.6769999999999999, 0.794776], "gambe": "tubo", "braccio": [0.07396, 0.6599999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.05204, -0.09499999999999997, 0.02], "mano": [0.07203999999999999, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.41900000000000004, "fondo": 0.395, "corti": false}, "pezzi": ["elodie_capelli", "elodie_maglia", "elodie_sotto", "elodie_scarpaS", "elodie_scarpaD"], "cammina": false}, "lazza": {"R": 0.112, "testa": [0, 0.875, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6869999999999999, 0.804776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6699999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.42900000000000005, "fondo": 0.405, "corti": false}, "pezzi": ["lazza_capelli", "lazza_maglia", "lazza_sotto", "lazza_scarpaS", "lazza_scarpaD"], "cammina": false}, "intervistatrice": {"R": 0.112, "testa": [0, 0.855, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6669999999999999, 0.784776], "gambe": "tubo", "braccio": [0.07568, 0.6499999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.052320000000000005, -0.09499999999999997, 0.02], "mano": [0.07232, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.40900000000000003, "fondo": 0.385, "corti": false}, "pezzi": ["intervistatrice_capelli", "intervistatrice_maglia", "intervistatrice_pettorina", "intervistatrice_sotto", "intervistatrice_scarpaS", "intervistatrice_scarpaD"], "cammina": false}, "gente_a": {"R": 0.112, "testa": [0, 0.865, 0.0], "pelle": "#E9BE97", "ovale": [0.94, 1.14, 0.97], "collo": [0.6769999999999999, 0.794776], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6599999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.41900000000000004, "fondo": 0.395, "corti": false}, "pezzi": ["gente_a_capelli", "gente_a_maglia", "gente_a_sotto", "gente_a_scarpaS", "gente_a_scarpaD"], "cammina": true}, "gente_b": {"R": 0.112, "testa": [0, 0.855, 0.0], "pelle": "#F2D3B8", "ovale": [0.94, 1.14, 0.97], "collo": [0.6669999999999999, 0.784776], "gambe": "tubo", "braccio": [0.07568, 0.6499999999999999, 0.0], "maniche": "tubo", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.052320000000000005, -0.09499999999999997, 0.02], "mano": [0.07232, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.40900000000000003, "fondo": 0.385, "corti": false}, "pezzi": ["gente_b_capelli", "gente_b_maglia", "gente_b_sotto", "gente_b_scarpaS", "gente_b_scarpaD"], "cammina": false}, "gente_c": {"R": 0.112, "testa": [0, 0.885, 0.0], "pelle": "#C98D63", "ovale": [0.94, 1.14, 0.97], "collo": [0.697, 0.8147760000000001], "gambe": "tubo", "braccio": [0.08428000000000001, 0.6799999999999999, 0.0], "maniche": "corte", "anca": [0.05, 0.05, 0.0], "caviglia": 0.0399, "mano": 0.024, "rm": 0.036, "riposo": {"gomito": [0.053720000000000004, -0.09499999999999997, 0.02], "mano": [0.07372, -0.23499999999999993, 0.04]}, "seduto": {"coscia": 0.18, "ginocchio": 0.43900000000000006, "fondo": 0.41500000000000004, "corti": false}, "pezzi": ["gente_c_capelli", "gente_c_maglia", "gente_c_sotto", "gente_c_scarpaS", "gente_c_scarpaD"], "cammina": true}}, "nota": "pezzi dei pupazzetti del video su Gu\u00e8 (stile Senti Qua!): ogni pezzo una superficie sola"}
+{
+ "pezzi": {
+  "gue_neonato_fagotto": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#F4EEDD"
+  },
+  "gue_bimbo_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#2A1D17"
+  },
+  "gue_bimbo_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#B8442F",
+   "stoffa": "felpa"
+  },
+  "gue_bimbo_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gue_bimbo_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gue_bimbo_passoA": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gue_bimbo_passoB": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gue_bimbo_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10890,
+     0
+    ],
+    [
+     10890,
+     10002,
+     1
+    ],
+    [
+     20892,
+     372,
+     2
+    ],
+    [
+     21264,
+     5730,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_bimbo_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10932,
+     0
+    ],
+    [
+     10932,
+     9966,
+     1
+    ],
+    [
+     20898,
+     384,
+     2
+    ],
+    [
+     21282,
+     5712,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_ragazzo_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#1F1612"
+  },
+  "gue_ragazzo_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2B3550",
+   "stoffa": "felpa",
+   "gruppi": [
+    [
+     0,
+     87600,
+     0
+    ],
+    [
+     87600,
+     1836,
+     1
+    ],
+    [
+     89436,
+     564,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#ECEAE4",
+     "stoffa": "lacci"
+    },
+    "2": {
+     "colore": "#B9B9BE",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "gue_ragazzo_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "gue_ragazzo_seduto": {
+   "v": 14996,
+   "t": 30000,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "gue_ragazzo_passoA": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "gue_ragazzo_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "gue_ragazzo_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_ragazzo_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_giovane_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#6A5546"
+  },
+  "gue_giovane_maglia": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#EDEDEA",
+   "stoffa": "cotone"
+  },
+  "gue_giovane_catena": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#D8B04A"
+  },
+  "gue_giovane_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2C3A55",
+   "stoffa": "jeans"
+  },
+  "gue_giovane_seduto": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#2C3A55",
+   "stoffa": "jeans"
+  },
+  "gue_giovane_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2C3A55",
+   "stoffa": "jeans"
+  },
+  "gue_giovane_passoB": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2C3A55",
+   "stoffa": "jeans"
+  },
+  "gue_giovane_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#C9974E",
+   "stoffa": "camoscio",
+   "gruppi": [
+    [
+     0,
+     17238,
+     0
+    ],
+    [
+     17238,
+     9168,
+     1
+    ],
+    [
+     26406,
+     588,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#6A4A2E",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#8A6538",
+     "stoffa": "lacci"
+    }
+   }
+  },
+  "gue_giovane_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#C9974E",
+   "stoffa": "camoscio",
+   "gruppi": [
+    [
+     0,
+     17244,
+     0
+    ],
+    [
+     17244,
+     9162,
+     1
+    ],
+    [
+     26406,
+     588,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#6A4A2E",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#8A6538",
+     "stoffa": "lacci"
+    }
+   }
+  },
+  "gue_adulto_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#6A5546"
+  },
+  "gue_adulto_maglia": {
+   "v": 15002,
+   "t": 29998,
+   "colore": "#1B1B1F",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     88722,
+     0
+    ],
+    [
+     88722,
+     1272,
+     2
+    ]
+   ],
+   "regioni": {
+    "2": {
+     "colore": "#45454B",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "gue_adulto_catena": {
+   "v": 3501,
+   "t": 6998,
+   "colore": "#E0B84E"
+  },
+  "gue_adulto_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#22262E",
+   "stoffa": "jeans"
+  },
+  "gue_adulto_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#22262E",
+   "stoffa": "jeans"
+  },
+  "gue_adulto_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#22262E",
+   "stoffa": "jeans"
+  },
+  "gue_adulto_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#22262E",
+   "stoffa": "jeans"
+  },
+  "gue_adulto_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_adulto_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_oggi_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#6A5546"
+  },
+  "gue_oggi_maglia": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#34343B",
+   "stoffa": "lana",
+   "gruppi": [
+    [
+     0,
+     84366,
+     0
+    ],
+    [
+     84366,
+     5628,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#0E0E10",
+     "stoffa": "cotone"
+    }
+   }
+  },
+  "gue_oggi_catena": {
+   "v": 3502,
+   "t": 7000,
+   "colore": "#E6BE52"
+  },
+  "gue_oggi_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_oggi_seduto": {
+   "v": 14999,
+   "t": 30000,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_oggi_passoA": {
+   "v": 14996,
+   "t": 30000,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_oggi_passoB": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "gue_oggi_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gue_oggi_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "papa_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#8A8580"
+  },
+  "papa_maglia": {
+   "v": 13002,
+   "t": 26000,
+   "colore": "#6B5440",
+   "stoffa": "lana"
+  },
+  "papa_pettorina": {
+   "v": 2001,
+   "t": 3998,
+   "colore": "#EDEBE4",
+   "stoffa": "cotone"
+  },
+  "papa_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#55524D",
+   "stoffa": "lana"
+  },
+  "papa_seduto": {
+   "v": 14998,
+   "t": 30000,
+   "colore": "#55524D",
+   "stoffa": "lana"
+  },
+  "papa_passoA": {
+   "v": 14999,
+   "t": 29998,
+   "colore": "#55524D",
+   "stoffa": "lana"
+  },
+  "papa_passoB": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#55524D",
+   "stoffa": "lana"
+  },
+  "papa_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#2A221E",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A221E",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "papa_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#2A221E",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A221E",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "mano": {
+   "v": 2252,
+   "t": 4500,
+   "colore": "#E9BE97"
+  },
+  "mano_pugno": {
+   "v": 2250,
+   "t": 4500,
+   "colore": "#E9BE97"
+  },
+  "mano_indice": {
+   "v": 2250,
+   "t": 4500,
+   "colore": "#E9BE97"
+  },
+  "mano_artiglio": {
+   "v": 2252,
+   "t": 4500,
+   "colore": "#E9BE97"
+  },
+  "mano_presa": {
+   "v": 2252,
+   "t": 4500,
+   "colore": "#E9BE97"
+  },
+  "bullo1_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#D9B26A"
+  },
+  "bullo1_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#3E8E57",
+   "stoffa": "felpa"
+  },
+  "bullo1_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2B3448",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     84048,
+     0
+    ],
+    [
+     84048,
+     5946,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "bullo1_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2B3448",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     82548,
+     0
+    ],
+    [
+     82548,
+     7446,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "bullo1_passoA": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2B3448",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     84408,
+     0
+    ],
+    [
+     84408,
+     5592,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "bullo1_passoB": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2B3448",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     84336,
+     0
+    ],
+    [
+     84336,
+     5664,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "bullo1_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10890,
+     0
+    ],
+    [
+     10890,
+     10002,
+     1
+    ],
+    [
+     20892,
+     372,
+     2
+    ],
+    [
+     21264,
+     5730,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bullo1_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10932,
+     0
+    ],
+    [
+     10932,
+     9966,
+     1
+    ],
+    [
+     20898,
+     384,
+     2
+    ],
+    [
+     21282,
+     5712,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bullo2_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#5A3222"
+  },
+  "bullo2_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#E0A23A",
+   "stoffa": "cotone"
+  },
+  "bullo2_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#4A4A52",
+   "stoffa": "jeans"
+  },
+  "bullo2_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#4A4A52",
+   "stoffa": "jeans"
+  },
+  "bullo2_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#4A4A52",
+   "stoffa": "jeans"
+  },
+  "bullo2_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#4A4A52",
+   "stoffa": "jeans"
+  },
+  "bullo2_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#F0EFEA",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10890,
+     0
+    ],
+    [
+     10890,
+     10002,
+     1
+    ],
+    [
+     20892,
+     372,
+     2
+    ],
+    [
+     21264,
+     5730,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F0EFEA",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bullo2_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#F0EFEA",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10932,
+     0
+    ],
+    [
+     10932,
+     9966,
+     1
+    ],
+    [
+     20898,
+     384,
+     2
+    ],
+    [
+     21282,
+     5712,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F0EFEA",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bullo3_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#B5532E"
+  },
+  "bullo3_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#2F6FB3",
+   "stoffa": "felpa"
+  },
+  "bullo3_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3A3A40",
+   "stoffa": "tela"
+  },
+  "bullo3_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3A3A40",
+   "stoffa": "tela"
+  },
+  "bullo3_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A3A40",
+   "stoffa": "tela"
+  },
+  "bullo3_passoB": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3A3A40",
+   "stoffa": "tela"
+  },
+  "bullo3_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10890,
+     0
+    ],
+    [
+     10890,
+     10002,
+     1
+    ],
+    [
+     20892,
+     372,
+     2
+    ],
+    [
+     21264,
+     5730,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bullo3_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10932,
+     0
+    ],
+    [
+     10932,
+     9966,
+     1
+    ],
+    [
+     20898,
+     384,
+     2
+    ],
+    [
+     21282,
+     5712,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bimba1_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#4A2E22"
+  },
+  "bimba1_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#D04E7A",
+   "stoffa": "felpa"
+  },
+  "bimba1_sotto": {
+   "v": 12001,
+   "t": 23998,
+   "colore": "#5A3A6E",
+   "stoffa": "cotone"
+  },
+  "bimba1_seduto": {
+   "v": 12034,
+   "t": 23999,
+   "colore": "#5A3A6E",
+   "stoffa": "cotone"
+  },
+  "bimba1_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10890,
+     0
+    ],
+    [
+     10890,
+     10002,
+     1
+    ],
+    [
+     20892,
+     372,
+     2
+    ],
+    [
+     21264,
+     5730,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bimba1_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10932,
+     0
+    ],
+    [
+     10932,
+     9966,
+     1
+    ],
+    [
+     20898,
+     384,
+     2
+    ],
+    [
+     21282,
+     5712,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bimba2_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#1C1612"
+  },
+  "bimba2_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#F2C94C",
+   "stoffa": "felpa"
+  },
+  "bimba2_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "bimba2_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "bimba2_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#F0EFEA",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10890,
+     0
+    ],
+    [
+     10890,
+     10002,
+     1
+    ],
+    [
+     20892,
+     372,
+     2
+    ],
+    [
+     21264,
+     5730,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F0EFEA",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "bimba2_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#F0EFEA",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10932,
+     0
+    ],
+    [
+     10932,
+     9966,
+     1
+    ],
+    [
+     20898,
+     384,
+     2
+    ],
+    [
+     21282,
+     5712,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F0EFEA",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "dargen_ragazzo_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#3A2A20"
+  },
+  "dargen_ragazzo_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#A8322D",
+   "stoffa": "felpa"
+  },
+  "dargen_ragazzo_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "dargen_ragazzo_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "dargen_ragazzo_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "dargen_ragazzo_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "dargen_ragazzo_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#2A2A2E",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A2A2E",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "dargen_ragazzo_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#2A2A2E",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A2A2E",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "dargen_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#3A2A20"
+  },
+  "dargen_maglia": {
+   "v": 13002,
+   "t": 26000,
+   "colore": "#141418",
+   "stoffa": "lana"
+  },
+  "dargen_pettorina": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#EDEBE4",
+   "stoffa": "cotone"
+  },
+  "dargen_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#141418",
+   "stoffa": "lana"
+  },
+  "dargen_seduto": {
+   "v": 14998,
+   "t": 29998,
+   "colore": "#141418",
+   "stoffa": "lana"
+  },
+  "dargen_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "dargen_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "jake_ragazzo_cappello": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#C23A30"
+  },
+  "jake_ragazzo_maglia": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#8B8F96",
+   "stoffa": "felpa",
+   "gruppi": [
+    [
+     0,
+     88392,
+     0
+    ],
+    [
+     88392,
+     1206,
+     1
+    ],
+    [
+     89598,
+     396,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#ECEAE4",
+     "stoffa": "lacci"
+    },
+    "2": {
+     "colore": "#B9B9BE",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "jake_ragazzo_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "jake_ragazzo_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "jake_ragazzo_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "jake_ragazzo_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "jake_ragazzo_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "jake_ragazzo_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "jake_cappello": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#141416"
+  },
+  "jake_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#1E1E22",
+   "stoffa": "felpa",
+   "gruppi": [
+    [
+     0,
+     88854,
+     0
+    ],
+    [
+     88854,
+     1092,
+     1
+    ],
+    [
+     89946,
+     54,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#ECEAE4",
+     "stoffa": "lacci"
+    },
+    "2": {
+     "colore": "#B9B9BE",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "jake_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "jake_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "jake_passoA": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "jake_passoB": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "jake_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "jake_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "donjoe_cappello": {
+   "v": 4516,
+   "t": 8998,
+   "colore": "#2E2E33"
+  },
+  "donjoe_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3E4A3A",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     88374,
+     0
+    ],
+    [
+     88374,
+     1626,
+     2
+    ]
+   ],
+   "regioni": {
+    "2": {
+     "colore": "#45454B",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "donjoe_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "donjoe_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "donjoe_scarpaS": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#3A3024",
+   "stoffa": "camoscio",
+   "gruppi": [
+    [
+     0,
+     17238,
+     0
+    ],
+    [
+     17238,
+     9168,
+     1
+    ],
+    [
+     26406,
+     588,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#1E1A16",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A241C",
+     "stoffa": "lacci"
+    }
+   }
+  },
+  "donjoe_scarpaD": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#3A3024",
+   "stoffa": "camoscio",
+   "gruppi": [
+    [
+     0,
+     17244,
+     0
+    ],
+    [
+     17244,
+     9162,
+     1
+    ],
+    [
+     26406,
+     588,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#1E1A16",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A241C",
+     "stoffa": "lacci"
+    }
+   }
+  },
+  "harsh_cappello": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#2B3550"
+  },
+  "harsh_cuffie": {
+   "v": 3002,
+   "t": 6000,
+   "colore": "#1A1A1D"
+  },
+  "harsh_maglia": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#1E1E22",
+   "stoffa": "cotone"
+  },
+  "harsh_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "harsh_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "tela"
+  },
+  "harsh_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "harsh_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "marracash_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#141210"
+  },
+  "marracash_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#6E1F26",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     88422,
+     0
+    ],
+    [
+     88422,
+     1578,
+     2
+    ]
+   ],
+   "regioni": {
+    "2": {
+     "colore": "#45454B",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "marracash_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#1B1B1F",
+   "stoffa": "jeans"
+  },
+  "marracash_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#1B1B1F",
+   "stoffa": "jeans"
+  },
+  "marracash_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#1B1B1F",
+   "stoffa": "jeans"
+  },
+  "marracash_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#1B1B1F",
+   "stoffa": "jeans"
+  },
+  "marracash_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "marracash_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "fedez_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#D9C27A"
+  },
+  "fedez_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#C9CDD4",
+   "stoffa": "felpa",
+   "gruppi": [
+    [
+     0,
+     87366,
+     0
+    ],
+    [
+     87366,
+     2010,
+     1
+    ],
+    [
+     89376,
+     624,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#ECEAE4",
+     "stoffa": "lacci"
+    },
+    "2": {
+     "colore": "#B9B9BE",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "fedez_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2A2E36",
+   "stoffa": "jeans"
+  },
+  "fedez_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "jeans"
+  },
+  "fedez_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "fedez_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "jax_cappello": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#E8E6E0"
+  },
+  "jax_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2E2E33",
+   "stoffa": "cotone"
+  },
+  "jax_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "jax_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3A5683",
+   "stoffa": "jeans"
+  },
+  "jax_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "jax_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "sfera_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#E8A8C8"
+  },
+  "sfera_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#C8452D",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     86448,
+     0
+    ],
+    [
+     86448,
+     1584,
+     1
+    ],
+    [
+     88032,
+     1968,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    },
+    "2": {
+     "colore": "#45454B",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "sfera_catena": {
+   "v": 3502,
+   "t": 7000,
+   "colore": "#D8D8DC"
+  },
+  "sfera_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#C8452D",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     84702,
+     0
+    ],
+    [
+     84702,
+     5298,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "sfera_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#C8452D",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     84186,
+     0
+    ],
+    [
+     84186,
+     5808,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "sfera_passoA": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#C8452D",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     84864,
+     0
+    ],
+    [
+     84864,
+     5136,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "sfera_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#C8452D",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     85188,
+     0
+    ],
+    [
+     85188,
+     4806,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   }
+  },
+  "sfera_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "sfera_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "elettra_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#F2C6D2"
+  },
+  "elettra_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#E86FA0",
+   "stoffa": "cotone"
+  },
+  "elettra_sotto": {
+   "v": 12002,
+   "t": 24000,
+   "colore": "#E86FA0",
+   "stoffa": "cotone"
+  },
+  "elettra_seduto": {
+   "v": 12027,
+   "t": 24000,
+   "colore": "#E86FA0",
+   "stoffa": "cotone"
+  },
+  "elettra_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#E86FA0",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E86FA0",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#F2D3B8",
+     "stoffa": "pelle_viva"
+    }
+   }
+  },
+  "elettra_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#E86FA0",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E86FA0",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#F2D3B8",
+     "stoffa": "pelle_viva"
+    }
+   }
+  },
+  "geolier_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#141210"
+  },
+  "geolier_maglia": {
+   "v": 13002,
+   "t": 26000,
+   "colore": "#EDEDEA",
+   "stoffa": "lana"
+  },
+  "geolier_pettorina": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#151517",
+   "stoffa": "cotone"
+  },
+  "geolier_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#EDEDEA",
+   "stoffa": "lana"
+  },
+  "geolier_seduto": {
+   "v": 14999,
+   "t": 30000,
+   "colore": "#EDEDEA",
+   "stoffa": "lana"
+  },
+  "geolier_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "geolier_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "luche_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#4E4038"
+  },
+  "luche_maglia": {
+   "v": 13002,
+   "t": 26000,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "luche_pettorina": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#151517",
+   "stoffa": "cotone"
+  },
+  "luche_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "luche_seduto": {
+   "v": 14999,
+   "t": 30000,
+   "colore": "#151517",
+   "stoffa": "lana"
+  },
+  "luche_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "luche_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gigi_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#3A3330"
+  },
+  "gigi_maglia": {
+   "v": 13001,
+   "t": 25998,
+   "colore": "#22304A",
+   "stoffa": "lana"
+  },
+  "gigi_pettorina": {
+   "v": 2002,
+   "t": 4000,
+   "colore": "#EDEBE4",
+   "stoffa": "cotone"
+  },
+  "gigi_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#22304A",
+   "stoffa": "lana"
+  },
+  "gigi_seduto": {
+   "v": 14997,
+   "t": 29998,
+   "colore": "#22304A",
+   "stoffa": "lana"
+  },
+  "gigi_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gigi_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "elodie_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#1C1612"
+  },
+  "elodie_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#151517",
+   "stoffa": "cotone"
+  },
+  "elodie_sotto": {
+   "v": 12001,
+   "t": 23998,
+   "colore": "#151517",
+   "stoffa": "cotone"
+  },
+  "elodie_seduto": {
+   "v": 12027,
+   "t": 24000,
+   "colore": "#151517",
+   "stoffa": "cotone"
+  },
+  "elodie_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#151517",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151517",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#C98D63",
+     "stoffa": "pelle_viva"
+    }
+   }
+  },
+  "elodie_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#151517",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151517",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#C98D63",
+     "stoffa": "pelle_viva"
+    }
+   }
+  },
+  "lazza_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#141210"
+  },
+  "lazza_maglia": {
+   "v": 14983,
+   "t": 29998,
+   "colore": "#E8E6E0",
+   "stoffa": "nylon",
+   "gruppi": [
+    [
+     0,
+     88026,
+     0
+    ],
+    [
+     88026,
+     1968,
+     2
+    ]
+   ],
+   "regioni": {
+    "2": {
+     "colore": "#B9B9BE",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "lazza_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#1B1B1F",
+   "stoffa": "jeans"
+  },
+  "lazza_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#1B1B1F",
+   "stoffa": "jeans"
+  },
+  "lazza_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "lazza_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "intervistatrice_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#141210"
+  },
+  "intervistatrice_maglia": {
+   "v": 13001,
+   "t": 25998,
+   "colore": "#141418",
+   "stoffa": "lana"
+  },
+  "intervistatrice_pettorina": {
+   "v": 2001,
+   "t": 3998,
+   "colore": "#141418",
+   "stoffa": "cotone"
+  },
+  "intervistatrice_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#141418",
+   "stoffa": "lana"
+  },
+  "intervistatrice_seduto": {
+   "v": 14999,
+   "t": 30000,
+   "colore": "#141418",
+   "stoffa": "lana"
+  },
+  "intervistatrice_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "intervistatrice_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#151518",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#151518",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#1A1A1E",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gente_a_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#3A2A20"
+  },
+  "gente_a_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#5A6E8A",
+   "stoffa": "felpa",
+   "gruppi": [
+    [
+     0,
+     87624,
+     0
+    ],
+    [
+     87624,
+     1812,
+     1
+    ],
+    [
+     89436,
+     564,
+     2
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#ECEAE4",
+     "stoffa": "lacci"
+    },
+    "2": {
+     "colore": "#B9B9BE",
+     "stoffa": "metallo"
+    }
+   }
+  },
+  "gente_a_sotto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "jeans"
+  },
+  "gente_a_seduto": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#2A2E36",
+   "stoffa": "jeans"
+  },
+  "gente_a_passoA": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2A2E36",
+   "stoffa": "jeans"
+  },
+  "gente_a_passoB": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#2A2E36",
+   "stoffa": "jeans"
+  },
+  "gente_a_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gente_a_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#E9E6DE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#E9E6DE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gente_b_capelli": {
+   "v": 7002,
+   "t": 14000,
+   "colore": "#7A4A2A"
+  },
+  "gente_b_maglia": {
+   "v": 15000,
+   "t": 30000,
+   "colore": "#8A5A9A",
+   "stoffa": "cotone"
+  },
+  "gente_b_sotto": {
+   "v": 12001,
+   "t": 23998,
+   "colore": "#3A3A44",
+   "stoffa": "cotone"
+  },
+  "gente_b_seduto": {
+   "v": 12024,
+   "t": 23999,
+   "colore": "#3A3A44",
+   "stoffa": "cotone"
+  },
+  "gente_b_scarpaS": {
+   "v": 4500,
+   "t": 8998,
+   "colore": "#2A2A2E",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10332,
+     0
+    ],
+    [
+     10332,
+     9474,
+     1
+    ],
+    [
+     19806,
+     1590,
+     2
+    ],
+    [
+     21396,
+     5598,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A2A2E",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#F2D3B8",
+     "stoffa": "pelle_viva"
+    }
+   }
+  },
+  "gente_b_scarpaD": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#2A2A2E",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     10230,
+     0
+    ],
+    [
+     10230,
+     9540,
+     1
+    ],
+    [
+     19770,
+     1590,
+     2
+    ],
+    [
+     21360,
+     5634,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#2A201A",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#2A2A2E",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#F2D3B8",
+     "stoffa": "pelle_viva"
+    }
+   }
+  },
+  "gente_c_capelli": {
+   "v": 7001,
+   "t": 13998,
+   "colore": "#141210"
+  },
+  "gente_c_maglia": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#E0A23A",
+   "stoffa": "cotone"
+  },
+  "gente_c_sotto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gente_c_seduto": {
+   "v": 15001,
+   "t": 29998,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gente_c_passoA": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gente_c_passoB": {
+   "v": 15002,
+   "t": 30000,
+   "colore": "#3F5E8C",
+   "stoffa": "jeans"
+  },
+  "gente_c_scarpaS": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11520,
+     0
+    ],
+    [
+     11520,
+     10056,
+     1
+    ],
+    [
+     21576,
+     444,
+     2
+    ],
+    [
+     22020,
+     4980,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  },
+  "gente_c_scarpaD": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#F2F2EE",
+   "stoffa": "scarpa",
+   "gruppi": [
+    [
+     0,
+     11412,
+     0
+    ],
+    [
+     11412,
+     10032,
+     1
+    ],
+    [
+     21444,
+     450,
+     2
+    ],
+    [
+     21894,
+     5106,
+     3
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#F2F1EC",
+     "stoffa": "gomma"
+    },
+    "2": {
+     "colore": "#F2F2EE",
+     "stoffa": "lacci"
+    },
+    "3": {
+     "colore": "#ECEBE6",
+     "stoffa": "calza"
+    }
+   }
+  }
+ },
+ "scheletri": {
+  "gue_neonato": {
+   "neonato": true,
+   "R": 0.085,
+   "testa": [
+    0,
+    0.3,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    1.0,
+    1.02,
+    0.98
+   ],
+   "pezzi": [
+    "gue_neonato_fagotto"
+   ]
+  },
+  "gue_bimbo": {
+   "R": 0.104,
+   "testa": [
+    0,
+    0.63,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.475,
+    0.564792
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.06364,
+    0.46499999999999997,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.042,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0357,
+   "mano": 0.02,
+   "rm": 0.028,
+   "riposo": {
+    "gomito": [
+     0.04035999999999999,
+     -0.05999999999999994,
+     0.02
+    ],
+    "mano": [
+     0.06036,
+     -0.16999999999999998,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.13,
+    "ginocchio": 0.28400000000000003,
+    "fondo": 0.26,
+    "corti": false
+   },
+   "pezzi": [
+    "gue_bimbo_capelli",
+    "gue_bimbo_maglia",
+    "gue_bimbo_sotto",
+    "gue_bimbo_scarpaS",
+    "gue_bimbo_scarpaD"
+   ],
+   "cammina": true
+  },
+  "gue_ragazzo": {
+   "R": 0.108,
+   "testa": [
+    0,
+    0.83,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.645,
+    0.762284
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.07568,
+    0.63,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.1648,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.023,
+   "rm": 0.033,
+   "riposo": {
+    "gomito": [
+     0.04832,
+     -0.08499999999999996,
+     0.02
+    ],
+    "mano": [
+     0.06831999999999999,
+     -0.22000000000000003,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.404,
+    "fondo": 0.38,
+    "corti": false
+   },
+   "pezzi": [
+    "gue_ragazzo_capelli",
+    "gue_ragazzo_maglia",
+    "gue_ragazzo_sotto",
+    "gue_ragazzo_scarpaS",
+    "gue_ragazzo_scarpaD"
+   ],
+   "cammina": true
+  },
+  "gue_giovane": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.875,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6869999999999999,
+    0.804776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6699999999999999,
+    0.0
+   ],
+   "maniche": "corte",
+   "manica": {
+    "corta": 0.8,
+    "larga": 1.22,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.42900000000000005,
+    "fondo": 0.405,
+    "corti": false
+   },
+   "pezzi": [
+    "gue_giovane_capelli",
+    "gue_giovane_maglia",
+    "gue_giovane_catena",
+    "gue_giovane_sotto",
+    "gue_giovane_scarpaS",
+    "gue_giovane_scarpaD"
+   ],
+   "cammina": true
+  },
+  "gue_adulto": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.875,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6869999999999999,
+    0.804776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6699999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0816000000000001,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "nylon"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.42900000000000005,
+    "fondo": 0.405,
+    "corti": false
+   },
+   "pezzi": [
+    "gue_adulto_capelli",
+    "gue_adulto_maglia",
+    "gue_adulto_catena",
+    "gue_adulto_sotto",
+    "gue_adulto_scarpaS",
+    "gue_adulto_scarpaD"
+   ],
+   "cammina": true
+  },
+  "gue_oggi": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.875,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6869999999999999,
+    0.804776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08771999999999999,
+    0.6699999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": false,
+    "trapunta": 0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.054279999999999995,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07427999999999998,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.42900000000000005,
+    "fondo": 0.405,
+    "corti": false
+   },
+   "pezzi": [
+    "gue_oggi_capelli",
+    "gue_oggi_maglia",
+    "gue_oggi_catena",
+    "gue_oggi_sotto",
+    "gue_oggi_scarpaS",
+    "gue_oggi_scarpaD"
+   ],
+   "cammina": true
+  },
+  "papa": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.885,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.697,
+    0.8147760000000001
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08943999999999999,
+    0.6799999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.05456,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07455999999999999,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.43900000000000006,
+    "fondo": 0.41500000000000004,
+    "corti": false
+   },
+   "pezzi": [
+    "papa_capelli",
+    "papa_maglia",
+    "papa_pettorina",
+    "papa_sotto",
+    "papa_scarpaS",
+    "papa_scarpaD"
+   ],
+   "cammina": true
+  },
+  "bullo1": {
+   "R": 0.104,
+   "testa": [
+    0,
+    0.66,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.5049999999999999,
+    0.594792
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.06364,
+    0.495,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.042,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0357,
+   "mano": 0.02,
+   "rm": 0.028,
+   "riposo": {
+    "gomito": [
+     0.04035999999999999,
+     -0.05999999999999994,
+     0.02
+    ],
+    "mano": [
+     0.06036,
+     -0.17000000000000004,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.13,
+    "ginocchio": 0.314,
+    "fondo": 0.29,
+    "corti": false
+   },
+   "pezzi": [
+    "bullo1_capelli",
+    "bullo1_maglia",
+    "bullo1_sotto",
+    "bullo1_scarpaS",
+    "bullo1_scarpaD"
+   ],
+   "cammina": true
+  },
+  "bullo2": {
+   "R": 0.104,
+   "testa": [
+    0,
+    0.65,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.495,
+    0.584792
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.06364,
+    0.485,
+    0.0
+   ],
+   "maniche": "corte",
+   "manica": {
+    "corta": 0.5,
+    "larga": 1.0,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.042,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0357,
+   "mano": 0.02,
+   "rm": 0.028,
+   "riposo": {
+    "gomito": [
+     0.04035999999999999,
+     -0.05999999999999994,
+     0.02
+    ],
+    "mano": [
+     0.06036,
+     -0.16999999999999998,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.13,
+    "ginocchio": 0.30400000000000005,
+    "fondo": 0.28,
+    "corti": false
+   },
+   "pezzi": [
+    "bullo2_capelli",
+    "bullo2_maglia",
+    "bullo2_sotto",
+    "bullo2_scarpaS",
+    "bullo2_scarpaD"
+   ],
+   "cammina": true
+  },
+  "bullo3": {
+   "R": 0.104,
+   "testa": [
+    0,
+    0.63,
+    0.0
+   ],
+   "pelle": "#DDA57A",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.475,
+    0.564792
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.06364,
+    0.46499999999999997,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.042,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0357,
+   "mano": 0.02,
+   "rm": 0.028,
+   "riposo": {
+    "gomito": [
+     0.04035999999999999,
+     -0.05999999999999994,
+     0.02
+    ],
+    "mano": [
+     0.06036,
+     -0.16999999999999998,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.13,
+    "ginocchio": 0.28400000000000003,
+    "fondo": 0.26,
+    "corti": false
+   },
+   "pezzi": [
+    "bullo3_capelli",
+    "bullo3_maglia",
+    "bullo3_sotto",
+    "bullo3_scarpaS",
+    "bullo3_scarpaD"
+   ],
+   "cammina": true
+  },
+  "bimba1": {
+   "R": 0.104,
+   "testa": [
+    0,
+    0.63,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.475,
+    0.564792
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.06364,
+    0.46499999999999997,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.042,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0357,
+   "mano": 0.02,
+   "rm": 0.028,
+   "riposo": {
+    "gomito": [
+     0.04035999999999999,
+     -0.05999999999999994,
+     0.02
+    ],
+    "mano": [
+     0.06036,
+     -0.16999999999999998,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.13,
+    "ginocchio": 0.28400000000000003,
+    "fondo": 0.26,
+    "corti": false
+   },
+   "pezzi": [
+    "bimba1_capelli",
+    "bimba1_maglia",
+    "bimba1_sotto",
+    "bimba1_scarpaS",
+    "bimba1_scarpaD"
+   ],
+   "cammina": false
+  },
+  "bimba2": {
+   "R": 0.104,
+   "testa": [
+    0,
+    0.64,
+    0.0
+   ],
+   "pelle": "#C98D63",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.485,
+    0.574792
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.06364,
+    0.475,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.042,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0357,
+   "mano": 0.02,
+   "rm": 0.028,
+   "riposo": {
+    "gomito": [
+     0.04035999999999999,
+     -0.05999999999999994,
+     0.02
+    ],
+    "mano": [
+     0.06036,
+     -0.16999999999999998,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.13,
+    "ginocchio": 0.29400000000000004,
+    "fondo": 0.27,
+    "corti": false
+   },
+   "pezzi": [
+    "bimba2_capelli",
+    "bimba2_maglia",
+    "bimba2_sotto",
+    "bimba2_scarpaS",
+    "bimba2_scarpaD"
+   ],
+   "cammina": false
+  },
+  "dargen_ragazzo": {
+   "R": 0.108,
+   "testa": [
+    0,
+    0.84,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.655,
+    0.772284
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.07568,
+    0.64,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.023,
+   "rm": 0.033,
+   "riposo": {
+    "gomito": [
+     0.04832,
+     -0.08499999999999996,
+     0.02
+    ],
+    "mano": [
+     0.06831999999999999,
+     -0.22000000000000003,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.41400000000000003,
+    "fondo": 0.39,
+    "corti": false
+   },
+   "pezzi": [
+    "dargen_ragazzo_capelli",
+    "dargen_ragazzo_maglia",
+    "dargen_ragazzo_sotto",
+    "dargen_ragazzo_scarpaS",
+    "dargen_ragazzo_scarpaD"
+   ],
+   "cammina": true
+  },
+  "dargen": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.875,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6869999999999999,
+    0.804776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6699999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.42900000000000005,
+    "fondo": 0.405,
+    "corti": false
+   },
+   "pezzi": [
+    "dargen_capelli",
+    "dargen_maglia",
+    "dargen_pettorina",
+    "dargen_sotto",
+    "dargen_scarpaS",
+    "dargen_scarpaD"
+   ],
+   "cammina": false
+  },
+  "jake_ragazzo": {
+   "R": 0.108,
+   "testa": [
+    0,
+    0.86,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.675,
+    0.792284
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08600000000000001,
+    0.66,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.1648,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.023,
+   "rm": 0.033,
+   "riposo": {
+    "gomito": [
+     0.05,
+     -0.08499999999999996,
+     0.02
+    ],
+    "mano": [
+     0.06999999999999999,
+     -0.22000000000000008,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.434,
+    "fondo": 0.41,
+    "corti": false
+   },
+   "pezzi": [
+    "jake_ragazzo_cappello",
+    "jake_ragazzo_maglia",
+    "jake_ragazzo_sotto",
+    "jake_ragazzo_scarpaS",
+    "jake_ragazzo_scarpaD"
+   ],
+   "cammina": true
+  },
+  "jake": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.905,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.717,
+    0.8347760000000001
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.10147999999999999,
+    0.7,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.04,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.042,
+   "riposo": {
+    "gomito": [
+     0.056520000000000015,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07652,
+     -0.235,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.459,
+    "fondo": 0.435,
+    "corti": false
+   },
+   "pezzi": [
+    "jake_cappello",
+    "jake_maglia",
+    "jake_sotto",
+    "jake_scarpaS",
+    "jake_scarpaD"
+   ],
+   "cammina": true
+  },
+  "donjoe": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.865,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6769999999999999,
+    0.794776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6599999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.04,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "nylon"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.41900000000000004,
+    "fondo": 0.395,
+    "corti": false
+   },
+   "pezzi": [
+    "donjoe_cappello",
+    "donjoe_maglia",
+    "donjoe_sotto",
+    "donjoe_scarpaS",
+    "donjoe_scarpaD"
+   ],
+   "cammina": false
+  },
+  "harsh": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.875,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6869999999999999,
+    0.804776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6699999999999999,
+    0.0
+   ],
+   "maniche": "corte",
+   "manica": {
+    "corta": 0.7,
+    "larga": 1.16,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.42900000000000005,
+    "fondo": 0.405,
+    "corti": false
+   },
+   "pezzi": [
+    "harsh_cappello",
+    "harsh_cuffie",
+    "harsh_maglia",
+    "harsh_sotto",
+    "harsh_scarpaS",
+    "harsh_scarpaD"
+   ],
+   "cammina": false
+  },
+  "marracash": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.885,
+    0.0
+   ],
+   "pelle": "#DDA57A",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.697,
+    0.8147760000000001
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6799999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.04,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "nylon"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.43900000000000006,
+    "fondo": 0.41500000000000004,
+    "corti": false
+   },
+   "pezzi": [
+    "marracash_capelli",
+    "marracash_maglia",
+    "marracash_sotto",
+    "marracash_scarpaS",
+    "marracash_scarpaD"
+   ],
+   "cammina": true
+  },
+  "fedez": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.885,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.697,
+    0.8147760000000001
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.07912,
+    0.6799999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.04,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.05288000000000001,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07288,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.43900000000000006,
+    "fondo": 0.41500000000000004,
+    "corti": false
+   },
+   "pezzi": [
+    "fedez_capelli",
+    "fedez_maglia",
+    "fedez_sotto",
+    "fedez_scarpaS",
+    "fedez_scarpaD"
+   ],
+   "cammina": false
+  },
+  "jax": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.865,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6769999999999999,
+    0.794776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6599999999999999,
+    0.0
+   ],
+   "maniche": "corte",
+   "manica": {
+    "corta": 0.55,
+    "larga": 1.0,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.41900000000000004,
+    "fondo": 0.395,
+    "corti": false
+   },
+   "pezzi": [
+    "jax_cappello",
+    "jax_maglia",
+    "jax_sotto",
+    "jax_scarpaS",
+    "jax_scarpaD"
+   ],
+   "cammina": false
+  },
+  "sfera": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.885,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.697,
+    0.8147760000000001
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.0774,
+    0.6799999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "nylon",
+    "strisce": {
+     "colore": "#F2F1EC",
+     "stoffa": "nylon"
+    }
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.05260000000000001,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.0726,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.43900000000000006,
+    "fondo": 0.41500000000000004,
+    "corti": false
+   },
+   "pezzi": [
+    "sfera_capelli",
+    "sfera_maglia",
+    "sfera_catena",
+    "sfera_sotto",
+    "sfera_scarpaS",
+    "sfera_scarpaD"
+   ],
+   "cammina": true
+  },
+  "elettra": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.855,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6669999999999999,
+    0.784776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.07396,
+    0.6499999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": false,
+    "trapunta": 0,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.05204,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07203999999999999,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.40900000000000003,
+    "fondo": 0.385,
+    "corti": false
+   },
+   "pezzi": [
+    "elettra_capelli",
+    "elettra_maglia",
+    "elettra_sotto",
+    "elettra_scarpaS",
+    "elettra_scarpaD"
+   ],
+   "cammina": false
+  },
+  "geolier": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.865,
+    0.0
+   ],
+   "pelle": "#DDA57A",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6769999999999999,
+    0.794776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6599999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.41900000000000004,
+    "fondo": 0.395,
+    "corti": false
+   },
+   "pezzi": [
+    "geolier_capelli",
+    "geolier_maglia",
+    "geolier_pettorina",
+    "geolier_sotto",
+    "geolier_scarpaS",
+    "geolier_scarpaD"
+   ],
+   "cammina": false
+  },
+  "luche": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.865,
+    0.0
+   ],
+   "pelle": "#DDA57A",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6769999999999999,
+    0.794776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6599999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.41900000000000004,
+    "fondo": 0.395,
+    "corti": false
+   },
+   "pezzi": [
+    "luche_capelli",
+    "luche_maglia",
+    "luche_pettorina",
+    "luche_sotto",
+    "luche_scarpaS",
+    "luche_scarpaD"
+   ],
+   "cammina": false
+  },
+  "gigi": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.855,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6669999999999999,
+    0.784776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08771999999999999,
+    0.6499999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.054279999999999995,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07427999999999998,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.40900000000000003,
+    "fondo": 0.385,
+    "corti": false
+   },
+   "pezzi": [
+    "gigi_capelli",
+    "gigi_maglia",
+    "gigi_pettorina",
+    "gigi_sotto",
+    "gigi_scarpaS",
+    "gigi_scarpaD"
+   ],
+   "cammina": false
+  },
+  "elodie": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.865,
+    0.0
+   ],
+   "pelle": "#C98D63",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6769999999999999,
+    0.794776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.07396,
+    0.6599999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": false,
+    "trapunta": 0,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.05204,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07203999999999999,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.41900000000000004,
+    "fondo": 0.395,
+    "corti": false
+   },
+   "pezzi": [
+    "elodie_capelli",
+    "elodie_maglia",
+    "elodie_sotto",
+    "elodie_scarpaS",
+    "elodie_scarpaD"
+   ],
+   "cammina": false
+  },
+  "lazza": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.875,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6869999999999999,
+    0.804776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6699999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.14,
+    "polsino": true,
+    "trapunta": 7,
+    "stoffa": "nylon"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.42900000000000005,
+    "fondo": 0.405,
+    "corti": false
+   },
+   "pezzi": [
+    "lazza_capelli",
+    "lazza_maglia",
+    "lazza_sotto",
+    "lazza_scarpaS",
+    "lazza_scarpaD"
+   ],
+   "cammina": false
+  },
+  "intervistatrice": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.855,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6669999999999999,
+    0.784776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.07568,
+    0.6499999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "stoffa": "lana"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.052320000000000005,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07232,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.40900000000000003,
+    "fondo": 0.385,
+    "corti": false
+   },
+   "pezzi": [
+    "intervistatrice_capelli",
+    "intervistatrice_maglia",
+    "intervistatrice_pettorina",
+    "intervistatrice_sotto",
+    "intervistatrice_scarpaS",
+    "intervistatrice_scarpaD"
+   ],
+   "cammina": false
+  },
+  "gente_a": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.865,
+    0.0
+   ],
+   "pelle": "#E9BE97",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6769999999999999,
+    0.794776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6599999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.04,
+    "polsino": true,
+    "trapunta": 0,
+    "stoffa": "felpa"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.41900000000000004,
+    "fondo": 0.395,
+    "corti": false
+   },
+   "pezzi": [
+    "gente_a_capelli",
+    "gente_a_maglia",
+    "gente_a_sotto",
+    "gente_a_scarpaS",
+    "gente_a_scarpaD"
+   ],
+   "cammina": true
+  },
+  "gente_b": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.855,
+    0.0
+   ],
+   "pelle": "#F2D3B8",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.6669999999999999,
+    0.784776
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.07568,
+    0.6499999999999999,
+    0.0
+   ],
+   "maniche": "tubo",
+   "manica": {
+    "larga": 1.0,
+    "polsino": false,
+    "trapunta": 0,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.052320000000000005,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07232,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.40900000000000003,
+    "fondo": 0.385,
+    "corti": false
+   },
+   "pezzi": [
+    "gente_b_capelli",
+    "gente_b_maglia",
+    "gente_b_sotto",
+    "gente_b_scarpaS",
+    "gente_b_scarpaD"
+   ],
+   "cammina": false
+  },
+  "gente_c": {
+   "R": 0.112,
+   "testa": [
+    0,
+    0.885,
+    0.0
+   ],
+   "pelle": "#C98D63",
+   "ovale": [
+    0.94,
+    1.14,
+    0.97
+   ],
+   "collo": [
+    0.697,
+    0.8147760000000001
+   ],
+   "gambe": "tubo",
+   "braccio": [
+    0.08428000000000001,
+    0.6799999999999999,
+    0.0
+   ],
+   "maniche": "corte",
+   "manica": {
+    "corta": 0.55,
+    "larga": 1.0,
+    "stoffa": "cotone"
+   },
+   "anca": [
+    0.05,
+    0.05,
+    0.0
+   ],
+   "caviglia": 0.0399,
+   "mano": 0.024,
+   "rm": 0.036,
+   "riposo": {
+    "gomito": [
+     0.053720000000000004,
+     -0.09499999999999997,
+     0.02
+    ],
+    "mano": [
+     0.07372,
+     -0.23499999999999993,
+     0.04
+    ]
+   },
+   "seduto": {
+    "coscia": 0.18,
+    "ginocchio": 0.43900000000000006,
+    "fondo": 0.41500000000000004,
+    "corti": false
+   },
+   "pezzi": [
+    "gente_c_capelli",
+    "gente_c_maglia",
+    "gente_c_sotto",
+    "gente_c_scarpaS",
+    "gente_c_scarpaD"
+   ],
+   "cammina": true
+  }
+ },
+ "nota": "pezzi dei pupazzetti del video su Gu\u00e8 (stile Senti Qua!): ogni pezzo una superficie sola"
+}

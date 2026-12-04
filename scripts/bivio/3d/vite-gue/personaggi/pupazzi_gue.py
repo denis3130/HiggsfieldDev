@@ -284,10 +284,10 @@ LOOK = {
     'gue_bimbo': dict(sopra='felpa_semplice', taglio='jeans'),
     'gue_ragazzo': dict(sopra='felpa', larga=1.12, taglio='larghi'),
     'gue_giovane': dict(sopra='maglietta', larga=1.22, lungo=0.05, corta=0.8, taglio='larghi', scarpe='alta',
-                        colori=dict(scarpe='#C9974E', suola='#6A4A2E', lacci='#8A6538')),
+                        colori=dict(sotto='#2C3A55', scarpe='#C9974E', suola='#6A4A2E', lacci='#8A6538')),
     'gue_adulto': dict(sopra='bomber', larga=1.04, taglio='jeans', colori=dict(suola=BIANCO_SUOLA, lacci='#151518')),
     'gue_oggi': dict(sopra='giacca_aperta', lungo=0.04, taglio='eleganti', maniche='tubo',
-                     colori=dict(maglia='#26262C', sotto='#151517', interno='#0E0E10')),
+                     colori=dict(maglia='#34343B', sotto='#151517', interno='#0E0E10')),
     'papa': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
     'bullo1': dict(sopra='felpa_semplice', taglio='tuta'),
     'bullo2': dict(sopra='maglietta', corta=0.5, taglio='jeans'),
@@ -363,7 +363,9 @@ def costruisci():
         else:
             f, lo, hi, parti, m = V.maglia2(b, tipo, larga=larga, lungo=L.get('lungo', 0.0), seme=seme)
             v, t = V.estrai(f, lo, hi, 0.0015, 6, 30000)
-            reg = {1: dict(colore=LC.get('lacci_felpa', '#ECEAE4'), stoffa='lacci'), 2: dict(colore='#B9B9BE', stoffa='metallo')}
+            chiaro = (0.2126 * int(LC['maglia'][1:3], 16) + 0.7152 * int(LC['maglia'][3:5], 16) + 0.0722 * int(LC['maglia'][5:7], 16)) / 255 > 0.45
+            reg = {1: dict(colore=LC.get('lacci_felpa', '#ECEAE4'), stoffa='lacci'),     # cerniera e puntali: canna di fucile sui capi scuri (l'argento era una riga bianca)
+                   2: dict(colore=LC.get('zip', '#B9B9BE' if chiaro else '#45454B'), stoffa='metallo')}
             if tipo == 'tuta': reg[1] = dict(colore=LC.get('banda', BIANCO_SUOLA), stoffa='nylon')
             if tipo == 'giacca_aperta': reg[1] = dict(colore=LC.get('interno', '#101012'), stoffa='cotone')
             V.salva(PZ, f'{nome}_maglia', v, t, LC['maglia'], STOFFA_SOPRA[tipo], parti, reg)
