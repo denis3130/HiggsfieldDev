@@ -753,7 +753,7 @@ function inquadrature() {
     const canta = t > e.remix;
     sta('elettra', sc('milano'), 2.15, 0, -1.75, -0.5, { faccia: faccia('elettra', t, { bocca: canta ? bocca(t, 'aperta', 'sorriso') : 'sorriso' }), testa: [0.06 * Math.sin(t * PI * 3), 0, 0.05 * Math.sin(t * 3)],
       braccia: { S: { gomito: [0.06, -0.04, 0.06], mano: [0.1, -0.02 + 0.04 * Math.sin(t * 6), 0.1], forma: 'aperta' }, D: { gomito: [0.06, -0.04, 0.06], mano: [0.1, -0.02 - 0.04 * Math.sin(t * 6), 0.1], forma: 'aperta' } } });
-    sta('gue_adulto', sc('milano'), 2.95, 0, -2.0, -0.9, { faccia: faccia('gue_adulto', t, { bocca: 'sorriso' }), guarda: V(2.15, 0.85, -1.75), braccia: giu2 });
+    sta('gue_adulto', sc('milano'), 2.95, 0, -2.0, -0.9, { faccia: faccia('gue_adulto', t, { bocca: 'sorriso', occhialiSole: true }),   // (5/12) gli occhiali da sole, di notte guarda: V(2.15, 0.85, -1.75), braccia: giu2 });
   }, { dof: 0.6, fill: 0.7, post: (ctx, t) => pill(ctx, 'elettra', 'ELETTRA LAMBORGHINI', e.elettra - 0.15, T0(79), t) });
 
   // ================================================================ 13. gli anni veloci: l'auto, gli alberghi, l'incendio, le droghe
@@ -823,7 +823,7 @@ function inquadrature() {
   sh(T0(88), T0(89), 'insegna', C_([12.4, 0.95, 1.5], [12.0, 0.8, -0.9], 27), C_([12.35, 0.93, 1.25], [12.0, 0.8, -0.9], 27), io, (t) => {
     S.insegna.update(t, { lettere: soloGue, telo: 0, manifesto: 0 });
     const mostra = sm(e.tequila - 0.4, e.tequila, t);
-    sta('gue_oggi', sc('insegna'), 12.4, 0, -1.3, -0.15, { faccia: faccia('gue_oggi', t, { bocca: 'sorriso', sopracciglia: 'alzate' }),
+    sta('gue_oggi', sc('insegna'), 12.4, 0, -1.3, -0.15, { faccia: faccia('gue_oggi', t, { bocca: 'sorriso', sopracciglia: 'alzate', occhialiSole: true }),
       ...(mostra > 0.05 ? { mira: { S: { p: V(lerp(12.3, 12.08, mostra), lerp(0.5, 0.68, mostra), -0.8), forma: 'aperta', giro: 0.4 } } } : { braccia: giu2 }) });
   }, { espo: 1.1, dof: 0.8, post: (ctx, t) => D.dato(ctx, t, e.tequiero - 0.4, T0(89), { etichetta: 'LA SUA TEQUILA', numero: 'TEQUIERO' }) });
 
@@ -875,7 +875,7 @@ function inquadrature() {
   // 15g · «Poi il Forum di Milano: dieci sere, tutte esaurite»
   sh(T0(94), T0(95), 'palco', C_([2.2, 2.3, 6.8], [0, 1.4, -1.6], 44), C_([1.3, 2.0, 5.4], [0, 1.35, -1.6], 44), io, (t) => {
     concerto(t, { scritta: 'CLUB DOGO', sotto: 'FORUM · MILANO', telefoni: 0.5 });
-    sta('gue_oggi', sc('palco'), 0, 0.5 + 0.02 * Math.max(0, Math.sin(t * PI * 3 + 0.7)), -1.6, 0, { faccia: faccia('gue_oggi', t, { bocca: bocca(t, 'aperta', 'sorrisone') }),
+    sta('gue_oggi', sc('palco'), 0, 0.5 + 0.02 * Math.max(0, Math.sin(t * PI * 3 + 0.7)), -1.6, 0, { faccia: faccia('gue_oggi', t, { bocca: bocca(t, 'aperta', 'sorrisone'), occhialiSole: true }),
       braccia: { D: { gomito: [0.05, -0.05, 0.1], mano: [0.0, 0.04, 0.2], forma: 'presa', giro: -1.4 }, S: rappa(t).S } });
   }, { post: (ctx, t) => D.dato(ctx, t, e.dieci94 - 0.35, T0(95), { etichetta: 'FORUM DI MILANO', numero: '10 SERE', unita: 'TUTTE ESAURITE' }) });
   // 15h · «E il 28 giugno, San Siro»: lo stadio pieno dall'alto

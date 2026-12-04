@@ -276,15 +276,15 @@
    "colore": "#6A5546"
   },
   "gue_giovane_maglia": {
-   "v": 15001,
-   "t": 29998,
+   "v": 15002,
+   "t": 30000,
    "colore": "#EDEDEA",
    "stoffa": "cotone"
   },
   "gue_giovane_catena": {
-   "v": 3501,
-   "t": 6998,
-   "colore": "#D8B04A"
+   "v": 12834,
+   "t": 26000,
+   "colore": "#E3B43F"
   },
   "gue_giovane_sotto": {
    "v": 15001,
@@ -406,9 +406,9 @@
    }
   },
   "gue_adulto_catena": {
-   "v": 3501,
-   "t": 6998,
-   "colore": "#E0B84E"
+   "v": 12829,
+   "t": 25998,
+   "colore": "#E3B43F"
   },
   "gue_adulto_sotto": {
    "v": 15002,
@@ -548,9 +548,9 @@
    }
   },
   "gue_oggi_catena": {
-   "v": 3502,
-   "t": 7000,
-   "colore": "#E6BE52"
+   "v": 12843,
+   "t": 26000,
+   "colore": "#E3B43F"
   },
   "gue_oggi_sotto": {
    "v": 15001,
@@ -3959,6 +3959,141 @@
      "stoffa": "calza"
     }
    }
+  },
+  "gue_giovane_cappello": {
+   "v": 6001,
+   "t": 11998,
+   "colore": "#18181C"
+  },
+  "gue_giovane_lunga_catena": {
+   "v": 7704,
+   "t": 15998,
+   "colore": "#E3B43F"
+  },
+  "mano_anelli": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9BE97",
+   "stoffa": "pelle_viva",
+   "gruppi": [
+    [
+     0,
+     25572,
+     0
+    ],
+    [
+     25572,
+     1422,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#E3B43F",
+     "stoffa": "oro"
+    }
+   }
+  },
+  "mano_anelli_pugno": {
+   "v": 4499,
+   "t": 8998,
+   "colore": "#E9BE97",
+   "stoffa": "pelle_viva",
+   "gruppi": [
+    [
+     0,
+     25416,
+     0
+    ],
+    [
+     25416,
+     1578,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#E3B43F",
+     "stoffa": "oro"
+    }
+   }
+  },
+  "mano_anelli_indice": {
+   "v": 4500,
+   "t": 9000,
+   "colore": "#E9BE97",
+   "stoffa": "pelle_viva",
+   "gruppi": [
+    [
+     0,
+     25260,
+     0
+    ],
+    [
+     25260,
+     1740,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#E3B43F",
+     "stoffa": "oro"
+    }
+   }
+  },
+  "mano_anelli_artiglio": {
+   "v": 4502,
+   "t": 9000,
+   "colore": "#E9BE97",
+   "stoffa": "pelle_viva",
+   "gruppi": [
+    [
+     0,
+     25170,
+     0
+    ],
+    [
+     25170,
+     1830,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#E3B43F",
+     "stoffa": "oro"
+    }
+   }
+  },
+  "mano_anelli_presa": {
+   "v": 4501,
+   "t": 8998,
+   "colore": "#E9BE97",
+   "stoffa": "pelle_viva",
+   "gruppi": [
+    [
+     0,
+     25242,
+     0
+    ],
+    [
+     25242,
+     1752,
+     1
+    ]
+   ],
+   "regioni": {
+    "1": {
+     "colore": "#E3B43F",
+     "stoffa": "oro"
+    }
+   }
+  },
+  "gue_oggi_lunga_catena": {
+   "v": 7729,
+   "t": 15998,
+   "colore": "#E3B43F"
   }
  },
  "scheletri": {
@@ -4135,7 +4270,7 @@
    ],
    "maniche": "corte",
    "manica": {
-    "corta": 0.8,
+    "corta": 1.0,
     "larga": 1.22,
     "stoffa": "cotone"
    },
@@ -4165,10 +4300,17 @@
     "fondo": 0.405,
     "corti": false
    },
+   "anelli": true,
+   "orologio": {
+    "lato": "D",
+    "colore": "#E3B43F"
+   },
    "pezzi": [
     "gue_giovane_capelli",
+    "gue_giovane_cappello",
     "gue_giovane_maglia",
     "gue_giovane_catena",
+    "gue_giovane_lunga_catena",
     "gue_giovane_sotto",
     "gue_giovane_scarpaS",
     "gue_giovane_scarpaD"
@@ -4230,6 +4372,11 @@
     "ginocchio": 0.42900000000000005,
     "fondo": 0.405,
     "corti": false
+   },
+   "anelli": true,
+   "orologio": {
+    "lato": "D",
+    "colore": "#E3B43F"
    },
    "pezzi": [
     "gue_adulto_capelli",
@@ -4297,10 +4444,16 @@
     "fondo": 0.405,
     "corti": false
    },
+   "anelli": true,
+   "orologio": {
+    "lato": "D",
+    "colore": "#E3B43F"
+   },
    "pezzi": [
     "gue_oggi_capelli",
     "gue_oggi_maglia",
     "gue_oggi_catena",
+    "gue_oggi_lunga_catena",
     "gue_oggi_sotto",
     "gue_oggi_scarpaS",
     "gue_oggi_scarpaD"

@@ -77,17 +77,37 @@ def caschetto(c, R):
     """il caschetto: capelli lisci fino alla mandibola, la frangia dritta"""
     return lunghi(c, R, giu=0.035, frangia=True)
 
-def cappellino(c, R, dietro=False):
-    """il cappellino con la visiera (all'indietro se dietro=True)"""
+def cappellino(c, R, dietro=False, curva=False):
+    """il cappellino con la visiera (all'indietro se dietro=True). curva=True (5/12, il cappellino di Guè ai tempi del Club Dogo):
+    la visiera è più sottile, scende ai lati e un po' in avanti (così si vede anche di fronte e da lontano, non sembra un berretto)
+    e il bottone in cima è piatto; restituisce anche dove sta il sotto della visiera"""
     c = np.asarray(c, float); s = -1 if dietro else 1
+    if not curva:                                                             # il cappellino di prima (Jake, J-Ax, Harsh: già approvati)
+        def f(P):
+            cor = ellissoide(P, c + [0, 0.035, -0.004], [R * 1.07, R * 0.86, R * 1.1])
+            cor = smax(cor, c[1] + R * 0.17 + 0.21 * s * (P[:, 2] - c[2]) - P[:, 1], 0.012)   # il bordo: sopra le sopracciglia davanti, più giù dietro
+            vis = ellissoide(P, c + [0, R * 0.32, s * R * 1.12], [R * 0.72, 0.010, R * 0.55])
+            vis = smax(vis, s * (c[2] + s * R * 0.55 - P[:, 2]) * 1.0, 0.01)
+            bott = sfera(P, c + [0, R * 0.9 + 0.035, 0], 0.012)
+            return smin(smin(cor, vis, 0.015), bott, 0.008)
+        return f, c - [R + 0.04, R * 0.2, R + 0.12], c + [R + 0.04, R + 0.08, R + 0.12]
+    def mezzo(q):                                                             # l'altezza del piano di mezzo della visiera
+        u = q[:, 0] / (R * 0.82); zf = s * q[:, 2]
+        return R * 0.35 - R * 0.15 * u * u - 0.10 * np.maximum(zf - R * 0.95, 0), zf
+    def visiera(P):
+        q = P - c; ym, zf = mezzo(q)
+        pianta = (np.sqrt((q[:, 0] / (R * 0.82)) ** 2 + ((zf - R * 1.0) / (R * 0.70)) ** 2) - 1) * R * 0.70   # l'ovale visto da sopra
+        d = smax(pianta, np.abs(q[:, 1] - ym) - 0.0050, 0.004)
+        return smax(d, R * 0.5 - zf, 0.01)                                    # solo davanti
     def f(P):
         cor = ellissoide(P, c + [0, 0.035, -0.004], [R * 1.07, R * 0.86, R * 1.1])
-        cor = smax(cor, c[1] + R * 0.17 + 0.21 * s * (P[:, 2] - c[2]) - P[:, 1], 0.012)   # il bordo: sopra le sopracciglia davanti, più giù dietro
-        vis = ellissoide(P, c + [0, R * 0.32, s * R * 1.12], [R * 0.72, 0.010, R * 0.55])
-        vis = smax(vis, s * (c[2] + s * R * 0.55 - P[:, 2]) * 1.0, 0.01)
-        bott = sfera(P, c + [0, R * 0.9 + 0.035, 0], 0.012)
-        return smin(smin(cor, vis, 0.015), bott, 0.008)
-    return f, c - [R + 0.04, R * 0.2, R + 0.12], c + [R + 0.04, R + 0.08, R + 0.12]
+        cor = smax(cor, c[1] + R * 0.17 + 0.21 * s * (P[:, 2] - c[2]) - P[:, 1], 0.012)
+        bott = ellissoide(P, c + [0, R * 0.86 + 0.035, -0.004], [0.009, 0.0045, 0.009])
+        return smin(smin(cor, visiera(P), 0.012), bott, 0.003)
+    def sotto(P):                                                             # il sotto della visiera
+        q = P - c; ym, zf = mezzo(q)
+        return (visiera(P) < 0.003) & (q[:, 1] < ym) & (zf > R * 0.98)
+    return f, c - [R + 0.04, R * 0.35, R + 0.12], c + [R + 0.04, R + 0.08, R + 0.12], sotto
 
 def berretto(c, R):
     """il berretto di lana col risvolto"""
@@ -171,6 +191,108 @@ def catena(sp, grossa=False):
     lo = pts.min(0) - 0.03; hi = pts.max(0) + 0.03
     return f, lo, hi
 
+def percorso_collana(fv, top, drop, n=240, dietro=0.006, stacco=0.004):
+    """la linea su cui sta una collana: gira dietro il collo appoggiata sulle spalle e davanti scende a U sul petto. Ogni punto
+    sta sulla superficie del vestito (fv = la sua funzione di distanza): si cerca lungo il raggio che parte dall'asse del collo
+    dove comincia la stoffa, poi ci si stacca lungo la normale di quanto è spessa la catena (stacco)"""
+    phi = np.linspace(-np.pi, np.pi, n, endpoint=False)
+    y0 = top - 0.010
+    y = y0 - drop * np.clip(np.cos(phi), 0, 1) ** 1.6 - dietro * np.clip(-np.cos(phi), 0, 1)
+    d = np.stack([np.sin(phi), np.zeros(n), np.cos(phi)], 1)
+    a = np.zeros(n); b = np.full(n, 0.3)
+    for _ in range(40):                                                      # dove il raggio esce dalla stoffa
+        mm = (a + b) / 2; P = d * mm[:, None]; P[:, 1] = y
+        dentro = fv(P) < 0; a = np.where(dentro, mm, a); b = np.where(dentro, b, mm)
+    rho = (a + b) / 2
+    for _ in range(3):                                                       # liscia il raggio lungo la collana (niente scalini su cerniere e revers)
+        rs = (np.roll(rho, 1) + 2 * rho + np.roll(rho, -1)) / 4; rho = np.maximum(rs, rho - 0.0015)
+    S = d * rho[:, None]; S[:, 1] = y
+    e = 0.0007; N = np.zeros_like(S)
+    for j in range(3):
+        dd = np.zeros(3); dd[j] = e; N[:, j] = (fv(S + dd) - fv(S - dd)) / (2 * e)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    for _ in range(4): N = (np.roll(N, 1, 0) + 2 * N + np.roll(N, -1, 0)) / 4; N /= np.linalg.norm(N, axis=1, keepdims=True)
+    return S + N * stacco, N
+
+def collana(fv, top, stile='cubana', drop=0.065, ciondolo=False, seme=0):
+    """la collana d'oro vera (4/12 sera, «si deve vede bene»): maglie ovali che si vedono una per una, appoggiate sulla stoffa.
+    cubana: maglie grosse coricate e girate a turno di qua e di là, che si accavallano (la catena cubana dei rapper); fine: le
+    stesse più piccole. Le maglie si toccano dove si incrociano, quindi la catena resta una superficie sola. Col ciondolo: una
+    medaglia tonda col bordo e la cupola in mezzo, appesa all'anello sotto la maglia più bassa."""
+    rw, R0, a, passo, beta = (0.0021, 0.0042, 0.0028, 0.0078, 0.45) if stile == 'cubana' else (0.0013, 0.0026, 0.0018, 0.0049, 0.45)
+    spess = rw + R0 * np.sin(beta)
+    S, N = percorso_collana(fv, top, drop, stacco=spess + 0.0009)
+    L = np.linalg.norm(np.roll(S, -1, 0) - S, axis=1); s = np.r_[0, np.cumsum(L)]; tot = s[-1]
+    k = int(tot / passo); sk = np.arange(k) * tot / k
+    SS = np.vstack([S, S[:1]]); NN = np.vstack([N, N[:1]])
+    C = np.stack([np.interp(sk, s, SS[:, j]) for j in range(3)], 1)
+    Nn = np.stack([np.interp(sk, s, NN[:, j]) for j in range(3)], 1); Nn /= np.linalg.norm(Nn, axis=1, keepdims=True)
+    T = np.roll(C, -1, 0) - np.roll(C, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+    B = np.cross(Nn, T); B /= np.linalg.norm(B, axis=1, keepdims=True); Nn = np.cross(T, B)
+    segno = np.where(np.arange(k) % 2 == 0, 1.0, -1.0)[:, None]
+    B2 = np.cos(beta) * B + segno * np.sin(beta) * Nn; N2 = -segno * np.sin(beta) * B + np.cos(beta) * Nn
+    med = None
+    if ciondolo:                                                              # la medaglia, sotto la maglia più bassa
+        i0 = int(np.argmin(C[:, 1])); nm = Nn[i0]; um = np.array([0, 1.0, 0]) - nm * nm[1]; um /= np.linalg.norm(um)
+        Rm, th = 0.0165, 0.0022
+        cm = C[i0] - um * (Rm + 0.0052) + nm * 0.0012
+        ex = np.cross(um, nm)
+        med = (cm, nm, um, ex, Rm, th)
+    def maglie(P):
+        out = np.full(len(P), 1e9)
+        for j0 in range(0, len(P), 40000):
+            q = P[j0:j0 + 40000, None, :] - C[None, :, :]
+            u = np.einsum('mkj,kj->mk', q, T); v = np.einsum('mkj,kj->mk', q, B2); w = np.einsum('mkj,kj->mk', q, N2)
+            d2 = np.sqrt(np.maximum(np.abs(u) - a, 0) ** 2 + v ** 2) - R0
+            d = np.sqrt(d2 ** 2 + w ** 2) - rw
+            out[j0:j0 + 40000] = -0.00045 * np.log(np.exp(-(d - d.min(1, keepdims=True)) / 0.00045).sum(1)) + d.min(1)   # unione appena smussata
+        return out
+    def f(P):
+        d = maglie(P)
+        if med is not None:
+            cm, nm, um, ex, Rm, th = med
+            q = P - cm; h = q @ nm; r2 = np.sqrt(np.maximum((q @ um) ** 2 + (q @ ex) ** 2, 0))
+            dx_, dh = r2 - Rm, np.abs(h) - th
+            disco = np.sqrt(np.maximum(dx_, 0) ** 2 + np.maximum(dh, 0) ** 2) + np.minimum(np.maximum(dx_, dh), 0) - 0.0005
+            bordo = np.sqrt((r2 - Rm + 0.0012) ** 2 + (h - th * 0.7) ** 2) - 0.0015
+            cupola = ellissoide(P, cm + nm * th * 0.6, [Rm * 0.52, Rm * 0.52, 0.0032])
+            m_ = smin(smin(disco, bordo, 0.0008), cupola, 0.0012)
+            qb = P - (cm + um * (Rm + 0.0034)); hb = qb @ ex                 # l'anello che la tiene (gira attorno all'asse di lato)
+            rb = np.sqrt((qb @ um) ** 2 + (qb @ nm) ** 2)
+            anello = np.sqrt((rb - 0.0034) ** 2 + hb ** 2) - 0.0013
+            d = smin(d, smin(m_, anello, 0.0008), 0.0008)
+        return d
+    lo = C.min(0) - 0.012; hi = C.max(0) + 0.012
+    if med is not None: lo = np.minimum(lo, med[0] - 0.025); hi = np.maximum(hi, med[0] + 0.025)
+    regioni = None
+    return f, lo, hi
+
+def anelli_mano(s, forma):
+    """gli anelli (4/12 sera, «orologio e anelli»): una fascia sull'anulare e un anello con la testa piatta sull'indice, sulla
+    prima falange di ogni forma della mano. Rende la funzione degli anelli (per farne una regione d'oro della mano)"""
+    out = []
+    for i, dx in ((1, -0.21), (3, 0.62)):
+        lung = [0.95, 1.12, 1.08, 0.88][i] * s
+        a = np.array([dx * s, -1.65 * s, 0.05 * s])
+        if forma == 'aperta' or (forma == 'indice' and i == 3): b = np.array([dx * s * 1.05, -1.65 * s - lung * (1.15 if forma == 'indice' else 1), 0.28 * s]); t_ = 0.3
+        elif forma in ('pugno', 'indice'): b = a + [0, -0.55 * s, 0.42 * s]; t_ = 0.5
+        elif forma == 'artiglio': b = a + [dx * s * 0.06, -lung * 0.62, 0.3 * s]; t_ = 0.45
+        else: b = a + [0, -0.7 * s, 0.32 * s]; t_ = 0.45
+        ax = (b - a) / np.linalg.norm(b - a); c = a + (b - a) * t_
+        out.append((i, c, ax))
+    def f(P):
+        d = None
+        for i, c, ax in out:
+            q = P - c; h = q @ ax; rr = np.linalg.norm(q - h[:, None] * ax, axis=1)
+            e = np.sqrt((rr - s * 0.27) ** 2 + h ** 2) - s * 0.075                   # la fascia attorno al dito
+            if i == 3:                                                                # la testa piatta, sul dorso del dito
+                dorso = np.cross(ax, [1.0, 0, 0]); dorso /= np.linalg.norm(dorso)
+                if dorso[2] > 0: dorso = -dorso
+                e = smin(e, ellissoide(P, c + dorso * s * 0.3, [s * 0.2, s * 0.2, s * 0.2]), s * 0.05)
+            d = e if d is None else np.minimum(d, e)
+        return d
+    return f
+
 def gonna_lunga(sp, fondo=None):
     """il vestito lungo (le cantanti): la gonna a campana fino alle caviglie"""
     s = dict(sp);
@@ -213,11 +335,12 @@ PERSONAGGI = {
     'gue_ragazzo': dict(cammina=True, **corpo('ragazzo', baggy=1.35), pelle=P2, capelli='corti_corti', maglia='felpa',
                         colori=dict(maglia='#2B3550', sotto='#3A5683', scarpe='#F2F2EE', capelli='#1F1612')),
     'gue_giovane': dict(cammina=True, **corpo('adulto', h=0.01, maniche='corte', baggy=1.3), pelle=P2, capelli='rasati', maglia='maglietta', catena='fine',
-                        colori=dict(maglia='#EDEDEA', sotto='#1E1E22', scarpe='#F2F2EE', capelli='#6A5546', catena='#D8B04A')),
+                        cappello='cappellino_curvo',                          # ai tempi del Club Dogo (4/12 sera; visiera curva il 5/12)
+                        colori=dict(maglia='#EDEDEA', sotto='#1E1E22', scarpe='#F2F2EE', capelli='#6A5546', catena='#E3B43F', cappello='#18181C')),
     'gue_adulto': dict(cammina=True, **corpo('adulto', h=0.01), pelle=P2, capelli='rasati', maglia='giubbotto', catena='grossa',
-                       colori=dict(maglia='#1B1B1F', sotto='#22262E', scarpe='#151518', capelli='#6A5546', catena='#E0B84E')),
+                       colori=dict(maglia='#1B1B1F', sotto='#22262E', scarpe='#151518', capelli='#6A5546', catena='#E3B43F')),
     'gue_oggi': dict(cammina=True, **corpo('adulto', h=0.01, maniche='corte', hx=0.102), pelle=P2, capelli='rasati', maglia='maglietta', catena='grossa',
-                     colori=dict(maglia='#151517', sotto='#151517', scarpe='#F2F2EE', capelli='#6A5546', catena='#E6BE52')),
+                     colori=dict(maglia='#151517', sotto='#151517', scarpe='#F2F2EE', capelli='#6A5546', catena='#E3B43F')),
     # --- la famiglia e la scuola
     'papa': dict(cammina=True, **corpo('adulto', h=0.02, pancia=True, hx=0.104, hz=0.068), pelle=P1, capelli='corti', maglia='giacca',
                  colori=dict(maglia='#6B5440', sotto='#55524D', scarpe='#2A221E', capelli='#8A8580', camicia='#EDEBE4')),
@@ -283,10 +406,14 @@ BIANCO_SUOLA = '#F2F1EC'
 LOOK = {
     'gue_bimbo': dict(sopra='felpa_semplice', taglio='jeans'),
     'gue_ragazzo': dict(sopra='felpa', larga=1.12, taglio='larghi'),
-    'gue_giovane': dict(sopra='maglietta', larga=1.22, lungo=0.05, corta=0.8, taglio='larghi', scarpe='alta',
+    # le collane (4/12 sera, «si deve vede bene»): (stile, quanto scende sul petto, col ciondolo); gioielli: anelli e orologio
+    'gue_giovane': dict(sopra='maglietta', larga=1.22, lungo=0.05, corta=1.0, taglio='larghi', scarpe='alta', gioielli=True,
+                        collane=[('cubana', 0.058, False), ('fine', 0.115, True)],
                         colori=dict(sotto='#2C3A55', scarpe='#C9974E', suola='#6A4A2E', lacci='#8A6538')),
-    'gue_adulto': dict(sopra='bomber', larga=1.04, taglio='jeans', colori=dict(suola=BIANCO_SUOLA, lacci='#151518')),
-    'gue_oggi': dict(sopra='giacca_aperta', lungo=0.04, taglio='eleganti', maniche='tubo',
+    'gue_adulto': dict(sopra='bomber', larga=1.04, taglio='jeans', gioielli=True, collane=[('cubana', 0.075, True)],
+                       colori=dict(suola=BIANCO_SUOLA, lacci='#151518')),
+    'gue_oggi': dict(sopra='giacca_aperta', lungo=0.04, taglio='eleganti', maniche='tubo', gioielli=True,
+                     collane=[('cubana', 0.052, False), ('fine', 0.105, True)],
                      colori=dict(maglia='#34343B', sotto='#151517', interno='#0E0E10')),
     'papa': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
     'bullo1': dict(sopra='felpa_semplice', taglio='tuta'),
@@ -347,8 +474,13 @@ def costruisci():
         if fh is not None: v, t = PZ.estrai(*fh, 0.0018, 8, 14000); PZ.salva(f'{nome}_capelli', v, t, col['capelli'])
         cap = p.get('cappello')
         if cap:
-            f, lo, hi = {'cappellino': lambda: cappellino(c, R), 'cappellino_dietro': lambda: cappellino(c, R, dietro=True), 'berretto': lambda: berretto(c, R)}[cap]()
-            f, lo, hi = ovale(f, c, lo, hi); v, t = PZ.estrai(f, lo, hi, 0.0018, 6, 9000); PZ.salva(f'{nome}_cappello', v, t, col['cappello'])
+            if cap == 'cappellino_curvo':                                     # (5/12) la visiera curva col sotto di un altro colore
+                f, lo, hi, sotto = cappellino(c, R, curva=True)
+                f, lo, hi = ovale(f, c, lo, hi); v, t = PZ.estrai(f, lo, hi, 0.0016, 6, 12000)
+                PZ.salva(f'{nome}_cappello', v, t, col['cappello'])           # tutto di un colore: il sotto verde aveva il bordo a dentini
+            else:
+                f, lo, hi = {'cappellino': lambda: cappellino(c, R), 'cappellino_dietro': lambda: cappellino(c, R, dietro=True), 'berretto': lambda: berretto(c, R)}[cap]()
+                f, lo, hi = ovale(f, c, lo, hi); v, t = PZ.estrai(f, lo, hi, 0.0018, 6, 9000); PZ.salva(f'{nome}_cappello', v, t, col['cappello'])
         if p.get('cuffie'):
             f, lo, hi = cuffie(c, R, al_collo=p['cuffie'] == 'collo'); v, t = PZ.estrai(f, lo, hi, 0.0018, 4, 6000); PZ.salva(f'{nome}_cuffie', v, t, col['cuffie'])
         b = p['busto']; coscia = 0.18 if R > 0.106 else 0.13
@@ -356,12 +488,12 @@ def costruisci():
         maniche = L.get('maniche', b.get('maniche', 'tubo')); b = dict(b, maniche=maniche)
         tipo = L.get('sopra', p.get('maglia', 'maglietta')); larga = L.get('larga', 1.0)
         if tipo == 'giacca':                                                  # il completo (giacca di Tesla), ora più fine e di lana
-            f, lo, hi = PT.giacca(b, maniche); v, t = V.estrai(f, lo, hi, 0.0016, 6, 26000)
+            f, lo, hi = PT.giacca(b, maniche); fv = f; v, t = V.estrai(f, lo, hi, 0.0016, 6, 26000)
             V.salva(PZ, f'{nome}_maglia', v, t, LC['maglia'], 'lana')
             f, lo, hi = PT.pettorina(b); v, t = PZ.estrai(f, lo, hi, 0.0016, 4, 4000); PZ.salva(f'{nome}_pettorina', v, t, col['camicia'], extra=dict(stoffa='cotone'))
             manica = dict(larga=1.0, stoffa='lana')
         else:
-            f, lo, hi, parti, m = V.maglia2(b, tipo, larga=larga, lungo=L.get('lungo', 0.0), seme=seme)
+            f, lo, hi, parti, m = V.maglia2(b, tipo, larga=larga, lungo=L.get('lungo', 0.0), seme=seme); fv = f
             v, t = V.estrai(f, lo, hi, 0.0015, 6, 30000)
             chiaro = (0.2126 * int(LC['maglia'][1:3], 16) + 0.7152 * int(LC['maglia'][3:5], 16) + 0.0722 * int(LC['maglia'][5:7], 16)) / 255 > 0.45
             reg = {1: dict(colore=LC.get('lacci_felpa', '#ECEAE4'), stoffa='lacci'),     # cerniera e puntali: canna di fucile sui capi scuri (l'argento era una riga bianca)
@@ -374,7 +506,12 @@ def costruisci():
                 manica = dict(larga=max(larga, 1.14) if tipo == 'piumino' else larga * (1.04 if tipo in ('bomber', 'felpa') else 1.0),
                               polsino=tipo in ('felpa', 'felpa_semplice', 'bomber', 'tuta', 'piumino'), trapunta=7 if tipo == 'piumino' else 0, stoffa=STOFFA_SOPRA[tipo])
                 if tipo == 'tuta': manica['strisce'] = dict(colore=LC.get('banda', BIANCO_SUOLA), stoffa='nylon')
-        if p.get('catena'):
+        if L.get('collane'):                                                  # le collane nuove, appoggiate sul vestito
+            for ic, (stile, drop, cio) in enumerate(L['collane']):
+                f, lo, hi = collana(fv, b['cy'] + b['hy'], stile, drop, cio, seme)
+                v, t = V.estrai(f, lo, hi, 0.0008 if stile == 'cubana' else 0.0006, 2, 26000 if stile == 'cubana' else 16000)
+                PZ.salva(f'{nome}_catena' if ic == 0 else f'{nome}_lunga_catena', v, t, LC['catena'])
+        elif p.get('catena'):
             f, lo, hi = catena(b, grossa=p['catena'] == 'grossa'); v, t = PZ.estrai(f, lo, hi, 0.0011, 3, 7000); PZ.salva(f'{nome}_catena', v, t, col['catena'])
         s = p['sotto']; taglio = L.get('taglio', 'gonna' if p.get('gambe') == 'gonna' else 'jeans')
         if taglio == 'gonna':
@@ -402,10 +539,18 @@ def costruisci():
                                gambe='tubo', braccio=[float(x) for x in spalla], maniche=maniche, manica=manica,
                                anca=[float(xp), float(s.get('caviglia', 0.05)), 0.0], caviglia=float(misura[2] * 1.05), mano=float(p['mano']), rm=float(b['rm']),
                                riposo=riposo, seduto=dict(coscia=coscia, ginocchio=float(s['cy'] - 0.036), fondo=float(s['cy'] - 0.06), corti=False),
+                               **(dict(anelli=True, orologio=dict(lato='D', colore=LC['catena'])) if L.get('gioielli') else {}),
                                pezzi=[k for k in PZ.PEZZI if k.startswith(nome + '_') and not k.endswith('_seduto') and '_passo' not in k and not any(k.startswith(o + '_') for o in PERSONAGGI if o != nome and o.startswith(nome + '_'))], cammina=bool(p.get('cammina')))
     if not SOLO or 'mani' in SOLO:
         for forma in ('aperta', 'pugno', 'indice', 'artiglio', 'presa'):
             f, lo, hi = mano(0.024, False, forma); v, t = PZ.estrai(f, lo, hi, 0.024 * 0.06, 6, 4500); PZ.salva('mano' if forma == 'aperta' else f'mano_{forma}', v, t, '#E9BE97')
+    if not SOLO or 'mani' in SOLO or 'anelli' in SOLO:                        # le mani con gli anelli d'oro (Guè da grande)
+        for forma in ('aperta', 'pugno', 'indice', 'artiglio', 'presa'):
+            f0, lo, hi = mano(0.024, False, forma); fa = anelli_mano(0.024, forma)
+            fu = lambda P, f0=f0, fa=fa: smin(f0(P), fa(P), 0.0005)
+            v, t = V.estrai(fu, lo, hi, 0.0008, 4, 9000)
+            V.salva(PZ, 'mano_anelli' + ('' if forma == 'aperta' else '_' + forma), v, t, '#E9BE97', 'pelle_viva', [(1, V.dentro(fa, 0.0006))],
+                    {1: dict(colore='#E3B43F', stoffa='oro')})
     nome_j = os.path.join(OUT, 'pezzi.json')
     vecchio = json.load(open(nome_j)) if SOLO and os.path.exists(nome_j) else dict(pezzi={}, scheletri={})
     vecchio['pezzi'].update(PZ.PEZZI); vecchio['scheletri'].update(SCHELETRI)

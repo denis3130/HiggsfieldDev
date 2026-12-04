@@ -212,6 +212,42 @@ def spalle(P, sp, larga):
         out = e if out is None else np.minimum(out, e)
     return out
 
+def busto_xxl(sp, larga, lungo, seme=0):
+    """la maglietta XXL (4/12 sera, «rifai meglio la maglietta»): non più una scatola ma stoffa che cade. La spalla scende verso
+    il braccio (spalla scesa), sotto l'ascella la maglietta va giù dritta e si allarga appena verso l'orlo, le pieghe verticali
+    nascono sotto il petto e crescono fino all'orlo (più fitte ai fianchi, dove la stoffa avanza), due pieghe oblique partono
+    dalle ascelle, l'orlo segue le pieghe. Una superficie sola: sezione a rettangolo smussato che cambia con l'altezza."""
+    cy, hy = sp['cy'], sp['hy']; hx = sp['hx'] * larga; hz = sp['hz'] * (1 + (larga - 1) * 0.9)
+    top = cy + hy; fondo = sp['fondo'] - lungo; ya = sp['spalla'] - 0.07                  # ya: sotto l'ascella
+    m = dict(cy=cy, hx=hx, hy=hy, hz=hz, top=top, fondo=fondo)
+    rg = np.random.default_rng(seme + 11); ph = rg.random(8) * 2 * np.pi
+    def pieghe(th, y):
+        w = np.clip((cy + 0.05 - y) / (cy + 0.05 - fondo), 0, 1) ** 1.1            # niente sul petto, piene all'orlo
+        fianchi = 0.65 + 0.7 * np.sin(th) ** 2
+        g = (np.cos(5 * th + ph[0] + 6 * y) + 0.5 * np.cos(8 * th + ph[1] - 9 * y) + 0.12 * np.cos(13 * th + ph[2] + 12 * y))
+        return 0.0068 * w * fianchi * g
+    def f(P):
+        x, y, z = P[:, 0], P[:, 1], P[:, 2]
+        t = np.clip((ya - y) / (ya - fondo), 0, 1)
+        Wx = hx * (1 + 0.07 * t) + 0.006; Wz = hz * (1 + 0.08 * t); rc = np.minimum(Wx, Wz) * 0.74
+        qx = np.abs(x) - (Wx - rc); qz = np.abs(z) - (Wz - rc)
+        d = np.sqrt(np.maximum(qx, 0) ** 2 + np.maximum(qz, 0) ** 2) + np.minimum(np.maximum(qx, qz), 0) - rc
+        th = np.arctan2(x, z)
+        d = d - pieghe(th, y)
+        for s in (-1, 1):                                                                 # le pieghe oblique dalle ascelle, davanti e dietro
+            a = np.array([s * hx * 0.9, ya + 0.012]); b = np.array([s * hx * 0.38, ya - 0.075]); ab = b - a
+            u = np.clip(((x - a[0]) * ab[0] + (y - a[1]) * ab[1]) / (ab @ ab), 0, 1)
+            dl = np.hypot(x - a[0] - u * ab[0], y - a[1] - u * ab[1])
+            d = d + 0.0017 * np.exp(-(dl / 0.0078) ** 2) * np.sin(np.pi * u) * liscio(Wz * 0.3, Wz * 0.8, np.abs(z))
+        mm = np.maximum(np.abs(x) - 0.035, 0)                                            # la spalla scesa: si arrotonda verso il braccio
+        ytop = top - 0.004 - 0.30 * mm - 1.4 * mm * mm                                    # (5/12: prima era uno spigolo, sembrava una gruccia)
+        d = smax(d, y - ytop, 0.022)
+        return d
+    def orlo_y(P):                                                                        # dove finisce in basso: segue le pieghe
+        th = np.arctan2(P[:, 0], P[:, 2])
+        return fondo + 0.0035 * np.sin(3 * th + ph[3]) - 0.5 * pieghe(th, np.full(len(P), fondo))
+    return f, m, orlo_y
+
 def drappeggio(P, m, k=0.0026, onde=7, fase=0.7):
     """le pieghe verticali morbide della stoffa, più forti in basso (si tolgono dalla distanza)"""
     th = np.arctan2(P[:, 0], P[:, 2])
@@ -222,12 +258,13 @@ def maglia2(sp, tipo='maglietta', larga=1.0, lungo=0.0, seme=0):
     """tipo: maglietta | felpa (cappuccio, tasca, lacci) | felpa_semplice | bomber | pelle | piumino | tuta | giacca_aperta"""
     gonfio = 1.0 if tipo == 'piumino' else 0.0
     if tipo == 'piumino': larga = max(larga, 1.14)
-    fb, m = busto_base(sp, larga, lungo, gonfio)
+    larga_t = tipo == 'maglietta' and larga > 1.04
+    if larga_t: fb, m, orlo_y = busto_xxl(sp, larga, lungo, seme)                   # la maglietta larga: stoffa che cade (4/12 sera)
+    else: fb, m = busto_base(sp, larga, lungo, gonfio)
     hx, hy, hz, cy, top, fondo = m['hx'], m['hy'], m['hz'], m['cy'], m['top'], m['fondo']
     zip_ = tipo in ('bomber', 'piumino', 'tuta', 'pelle')
     a_collo = {'bomber': 0.018, 'tuta': 0.026, 'piumino': 0.034}.get(tipo, 0.0)
     a_orlo = {'felpa': 0.026, 'felpa_semplice': 0.024, 'bomber': 0.022, 'tuta': 0.016}.get(tipo, 0.0)
-    larga_t = tipo == 'maglietta' and larga > 1.04
 
     rc = min(hx, hz) * 0.72
     zc_collo = {'felpa': 0.048}.get(tipo, 0.042 + gonfio * 0.006 if a_collo > 0 else 0.035)
@@ -270,9 +307,15 @@ def maglia2(sp, tipo='maglietta', larga=1.0, lungo=0.0, seme=0):
     def maglia_sotto(P):                                                      # la giacca aperta: la maglietta che si vede davanti
         aperto = np.abs(P[:, 0]) - (0.012 + 0.036 * np.clip((P[:, 1] - (cy - hy * 0.9)) / (hy * 1.8), 0, 1))
         return np.maximum(aperto, hz * 0.55 - P[:, 2])
+    def f_xxl(P):                                                             # la maglietta larga: le pieghe le ha già busto_xxl
+        d0 = fb(P); yo = orlo_y(P)
+        d = smax(d0, yo - P[:, 1], 0.004)
+        band = smax(smax(d0 - 0.0016, P[:, 1] - (yo + 0.011), 0.002), yo - P[:, 1], 0.002)   # l'orlo cucito, appena in rilievo
+        d = smin(d, band, 0.002)
+        return smin(d, collo(P), 0.004)
     def f(P):
+        if larga_t: return f_xxl(P)
         d = fb(P)
-        if larga_t: d = d - drappeggio(P, m, 0.003 * min(1.5, (larga - 1) / 0.12), 7, caso(seme) * 6)
         if tipo in ('felpa', 'felpa_semplice'): d = d - drappeggio(P, m, 0.0022, 6, caso(seme + 1) * 6)
         if tipo == 'piumino':                                                 # gli spicchi: gonfi tra una cucitura e l'altra
             d = d - 0.0065 * np.sqrt(np.abs(np.sin(np.pi * (P[:, 1] - fondo) / 0.036)))

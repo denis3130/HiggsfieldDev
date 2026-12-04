@@ -38,7 +38,7 @@ let VISTA = 0, ETICHETTE = [];
 // 5 e 6 primi piani delle persone vere (per controllare le facce)
 function vista(t) {
   for (const p of Object.values(P)) { if (p.g.parent) p.g.parent.remove(p.g); }
-  ETICHETTE = []; VISTA = Math.min(10, Math.floor(t));
+  ETICHETTE = []; VISTA = Math.min(14, Math.floor(t));
   if (VISTA === 0) {
     const ps = fila(ETA, 0, 0.62);
     ps[0].g.position.y = 0.32; ps[0].posa({});
@@ -69,6 +69,20 @@ function vista(t) {
       p.posa({ braccia: { D: { gomito: v([0.06, -0.1, 0.05]), mano: v([0.0, 0.03, 0.13]), forma: 'pugno' }, S: { gomito: v([0.065, -0.11, -0.01]), mano: v([0.03, -0.15, 0.11]) } } });
     });
     cam.position.set(0, 0.66, 3.3); cam.lookAt(0, 0.55, 0); cam.fov = 24;
+  } else if (VISTA >= 11) {                                         // (4/12 sera) maglietta, collane, orologio, anelli e cappellino da vicino
+    const GR = [ETA[3], ETA[4], ETA[5]];
+    const ps = fila(GR, 0, VISTA === 14 ? 0.62 : 0.44);
+    ps.forEach((p, i) => {
+      const k = Math.hypot(...p.S.riposo.mano) / 0.25, v = (a) => a.map((x) => x * k);
+      if (VISTA === 14) p.posa({});
+      else p.posa({ braccia: { D: { gomito: v([0.05, -0.12, 0.03]), mano: v([-0.02, -0.03, 0.13]), forma: 'pugno', giro: -0.4 }, S: { gomito: v([0.04, -0.12, 0.0]), mano: v([0.06, -0.24, 0.03]) } } });
+      if (VISTA === 12) p.g.rotation.y = -0.55;
+      if (VISTA !== 13) ETICHETTE.push([p, GR[i][1], GR[i][2]]);
+    });
+    if (VISTA === 11) { cam.position.set(0, 0.64, 2.25); cam.lookAt(0, 0.6, 0); cam.fov = 24; }
+    else if (VISTA === 12) { cam.position.set(0, 0.7, 2.3); cam.lookAt(0, 0.6, 0); cam.fov = 24; }
+    else if (VISTA === 13) { cam.position.set(-0.2, 0.56, 0.95); cam.lookAt(-0.33, 0.52, 0.1); cam.fov = 26; }
+    else { cam.position.set(0, 0.62, 5.2); cam.lookAt(0, 0.5, 0); cam.fov = 26; }
   } else if (VISTA === 7) {                                         // i polsi da vicino (controllo delle maniche)
     const a = fila([['luche'], ['marracash'], ['geolier']], 0, 0.36); a.forEach((p) => p.posa({}));
     cam.position.set(0.1, 0.5, 1.2); cam.lookAt(0, 0.42, 0); cam.fov = 30;
@@ -92,8 +106,9 @@ M.film({
     G.renderSet(ctx, { scene, camera: cam, bloom: 0.3, bloomThreshold: 1.0, bloomRadius: 0.4, ao: 0.8, dof: VISTA === 3 ? null : null, tono: { ombre: '#2A1A14', luci: '#FFE8C8', forza: 0.08, grana: 0.02 }, update() {} }, t, u, {});
     ctx.textAlign = 'center';
     for (const [p, a, b] of ETICHETTE) {
-      p.g.updateMatrixWorld(true); const [x, y0] = schermo(VISTA >= 5 ? p.cima() : p.g.localToWorld(new THREE.Vector3(0, -0.06, 0.2))); const y = VISTA >= 5 ? y0 - 80 : y0;
-      ctx.font = font(VISTA === 0 ? 34 : VISTA >= 5 ? 20 : 26, 800, 'Sub'); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#FFFFFF';
+      p.g.updateMatrixWorld(true); const vicino = VISTA >= 5 && VISTA <= 7; const [x, y0] = schermo(vicino ? p.cima() : p.g.localToWorld(new THREE.Vector3(0, -0.06, 0.2)));
+      const y = vicino ? y0 - 80 : VISTA === 11 || VISTA === 12 ? H - 150 : y0;       // da vicino le scritte in basso, sulle gambe (in alto finivano fuori)
+      ctx.font = font(VISTA === 0 || VISTA >= 11 ? 34 : VISTA >= 5 ? 20 : 26, 800, 'Sub'); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#FFFFFF';
       ctx.strokeText(a, x, y + 34); ctx.fillText(a, x, y + 34);
       if (b) { ctx.font = font(28, 700, 'Sub'); ctx.fillStyle = '#FFD24A'; ctx.strokeText(b, x, y + 70); ctx.fillText(b, x, y + 70); }
     }
