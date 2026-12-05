@@ -17,16 +17,17 @@ def adiacenza(T, n):
     A = sp.csr_matrix((np.ones(len(I)), (I, J)), shape=(n, n)); A.data[:] = 1.0
     return A, np.maximum(np.asarray(A.sum(1)).ravel(), 1)[:, None]
 
-def peso_viso(P0, parte):
-    return ss(1.545, 1.585, P0[:, 1]) * (parte == 1) * (1 - ss(0.060, 0.074, np.abs(P0[:, 0])) * (1 - ss(0.10, 0.13, P0[:, 2])))
+def peso_viso(P0, parte, orecchio=None):
+    w = ss(1.545, 1.585, P0[:, 1]) * (parte == 1) * (1 - ss(0.060, 0.074, np.abs(P0[:, 0])) * (1 - ss(0.10, 0.13, P0[:, 2])))
+    return w if orecchio is None else w * (1 - np.clip(orecchio, 0, 1))     # a modelled ear has its own normals
 
-def normali_disegno(P0, P1, T, parte):
+def normali_disegno(P0, P1, T, parte, orecchio=None):
     """the drawn-face normals of the first preview (ellipsoid field on the original face), the real ones of the new
     surface on the neck, ears and back of the head"""
     N1 = esporta.normali(P1, T)
     Ce = np.array([0.0, 1.622, 0.078]); R = np.array([0.074, 0.098, 0.088])
     Ne = (P0 - Ce) / R ** 2; Ne /= np.linalg.norm(Ne, axis=1, keepdims=True)
-    w = peso_viso(P0, parte)
+    w = peso_viso(P0, parte, orecchio)
     N = N1 * (1 - w[:, None]) + Ne * w[:, None]
     l = np.linalg.norm(N, axis=1, keepdims=True); ok = l[:, 0] > 1e-6; N[ok] /= l[ok]; N[~ok] = (0, 1, 0)
     return N
@@ -121,14 +122,16 @@ def calva(file_b='pelle_b.npz', out=None, ycut=1.43, verbose=True, v=False):
     s1 = np.load(os.path.join(HERE, file_b)); P1 = s1['P']
     if 'P0' in s1.files:                       # a remeshed skin (naso.py) brings its own triangles and originals
         P0, T, parte = s1['P0'], s1['T'], s1['parte']
+    # the modelled ears (orecchio_nuovo.py) come with their flag: 1 on the ear, 0 on the rest of the skin
+    ofl = s1['orecchio'].astype(float) if 'orecchio' in s1.files else None
     # one winding and no folds (specks at the base of the neck and under the jaw); a vertex that slid along the skin
     # takes its original position along (P0 + the same slide): the face drawing and its normals stay where they were
     Q1, T, _ = spiega.pulisci(P1, T, P0, parte, verbose=verbose)
     if v: Q1 = pieghe_viso(Q1, T, verbose=verbose)
     P0 = P0 + (Q1 - P1); P1 = Q1
-    if v: P1 = orecchio_liscio(P1, T)
+    if v and ofl is None: P1 = orecchio_liscio(P1, T)
     UV = esporta.uv_faccia(P0, parte, None)
-    N = normali_disegno(P0, P1, T, parte)
+    N = normali_disegno(P0, P1, T, parte, ofl)
     Q, N = (P1.copy(), N) if v else collo_liscio(P1, T, N)
     Mf = spiega.vicine_facce(T); f = spiega.pieghe(Q, T, Mf)
     if len(f):                                                   # the neck smoothing folded something again
@@ -137,13 +140,17 @@ def calva(file_b='pelle_b.npz', out=None, ycut=1.43, verbose=True, v=False):
         Nn = esporta.normali(Q2, T); N[moved] = Nn[moved]; Q = Q2
     # shading like his drawings (luce.py): flat lit face, the jaw's shadow on the neck, clean edges elsewhere
     A = spiega.adiacenza(T, len(Q))
-    N, Ns = luce.normali_anime(P0, Q, T, parte, A, N, peso_viso(P0, parte))
+    N, Ns = luce.normali_anime(P0, Q, T, parte, A, N, peso_viso(P0, parte, ofl), orecchio=ofl)
     if v:
         import mascella
         sv = (mascella.y_v(np.abs(Q[:, 0])) - Q[:, 1]) * 1000.0
-        rgba, par, extra = luce.ombra_v(Q, T, parte, A, P0, sv)
-        import orecchio_uv
-        extra['ouv'] = orecchio_uv.uv(Q, T)                    # where the ear takes his drawing from (side view)
+        rgba, par, extra = luce.ombra_v(Q, T, parte, A, P0, sv, orecchio=ofl)
+        if ofl is None:
+            import orecchio_uv
+            extra['ouv'] = orecchio_uv.uv(Q, T)                # where the ear takes his drawing from (side view)
+        else:
+            # the modelled ear's outline is his drawing's: the drawing lies on it straight from the side
+            extra['ouv'] = np.c_[Q[:, 2], Q[:, 1]]; extra['ofl'] = ofl
     else:
         rgba, par, extra = luce.ombra_mascella(Q, T, parte, A, Ns, P0)
     extra['nz0'] = luce.nz_originale(P0, T, A)
@@ -159,4 +166,4 @@ def calva(file_b='pelle_b.npz', out=None, ycut=1.43, verbose=True, v=False):
 if __name__ == '__main__':
     a = sys.argv[1:]
     f = a[0] if a else 'pelle_b.npz'; out = a[1] if len(a) > 1 else os.path.join(HERE, '..', 'anteprima', '_calva.json')
-    M = calva(f, out, v=('pelle_d' in f or 'pelle_e' in f)); print(out, M['pelle']['n_v'], 'verts', M['pelle']['n_i'] // 3, 'tris')
+    M = calva(f, out, v=any(k in f for k in ('pelle_d', 'pelle_e', 'pelle_f', 'pelle_g'))); print(out, M['pelle']['n_v'], 'verts', M['pelle']['n_i'] // 3, 'tris')

@@ -26,12 +26,18 @@ def morbide(Q, T, A, giri=80, anelli=4):
         for lam in (0.5, -0.53): R = R + lam * ((A @ R) / deg - R)
     return media(A, normali(R, T), anelli)
 
-def normali_anime(P0, Q, T, parte, A, Nd, w_viso):
+def normali_anime(P0, Q, T, parte, A, Nd, w_viso, orecchio=None):
     """the drawn face keeps the normals of the first preview (Nd, weight w_viso: the approved look of the eyes);
-    the ears their own; skull, nape, jaw and neck the smooth ones"""
+    the ears their own; skull, nape, jaw and neck the smooth ones. orecchio: the modelled ears' flag (1 on the ear),
+    if there is one: the ear and a few rings of skin around its root keep their own normals (the smoothed copy of
+    the skin squashes the thin flap, and its normals around the root would come from that)"""
     Nr = media(A, normali(Q, T), 1)
     Ns = morbide(Q, T, A)
-    orecchio = ss(0.20, 0.50, spiega.orecchio(Q))
+    if orecchio is None: orecchio = ss(0.20, 0.50, spiega.orecchio(Q))
+    else:
+        deg = np.maximum(np.asarray(A.sum(1)).ravel(), 1); o = np.clip(orecchio, 0, 1).astype(float)
+        for _ in range(4): o = np.maximum(o, 0.8 * (A @ o) / deg)
+        orecchio = ss(0.05, 0.5, o)
     N = Ns + (Nd - Ns) * w_viso[:, None]
     N = N + (Nr - N) * orecchio[:, None]
     return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-15), Ns
@@ -121,7 +127,7 @@ def nz_originale(P0, T, A):
 # ---- the V jaw (mascella.py): what throws the shadow is the head above the jaw's edge and the jaw's underside
 # (sv <= ~1 mm: sv = mm under the edge's V, measured straight down); what receives it is the neck under the edge.
 # The black of the underside and the lit lower face are then decided by sv per pixel in the shader.
-def ombra_v(Q, T, parte, A, P0, sv, alfa=ALFA, h=0.0003, bias_mm=1.5, sigma_mm=0.8, anelli_t=2):
+def ombra_v(Q, T, parte, A, P0, sv, alfa=ALFA, h=0.0003, bias_mm=1.5, sigma_mm=0.8, anelli_t=2, orecchio=None):
     import scipy.ndimage as ndi
     L = luce_ombra(alfa); u = np.cross([1.0, 0, 0], L); u /= np.linalg.norm(u); e = np.cross(L, u)
     Pa = np.stack([Q @ e, Q @ u], 1); Pd = Q @ L
@@ -143,7 +149,8 @@ def ombra_v(Q, T, parte, A, P0, sv, alfa=ALFA, h=0.0003, bias_mm=1.5, sigma_mm=0
     Dv = ndi.map_coordinates(Dext, [vy, vx], order=1)
     rec = (Dv - Pd) * 1000.0 - bias_mm
     viso = np.where(spiega.viso_disegnato(P0, parte), -1.0, 40.0)
-    zona = np.minimum(viso, (0.30 - spiega.orecchio(Q)) * 60.0)
+    # (no jaw shadow on the ear: the modelled ears by their flag, the old ones by a blob around them)
+    zona = np.minimum(viso, (0.30 - spiega.orecchio(Q)) * 60.0 if orecchio is None else (0.5 - orecchio) * 60.0)
     import mascella
     par = dict(e=e.tolist(), u=u.tolist(), L=L.tolist(), o=o.tolist(), s=[1 / (W * h), 1 / (H * h)], W=int(W), H=int(H),
                collo=[mascella.COLLO_ZC, 0.0])

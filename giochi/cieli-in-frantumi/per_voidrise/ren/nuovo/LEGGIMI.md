@@ -1,8 +1,8 @@
 # Strada 2: un Ren nuovo, modellato col codice (in lavorazione)
 
-**Stato (4/12/2026, notte):** seconda tappa, la testa senza capelli, al secondo giro (i quattro punti approvati da Denis con «vai»). Niente è nel gioco.
+**Stato (5/12/2026, mattina):** seconda tappa, la testa senza capelli, al terzo giro (dopo le risposte di Denis alle domande a scelta). Niente è nel gioco.
 
-Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la testa calva del secondo giro).
+Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la versione 4, la testa calva del terzo giro).
 
 In `strumenti/` c'è solo il codice. Dati e disegni restano fuori dal repository (vedi «Cosa non c'è»).
 
@@ -74,6 +74,62 @@ Come si rifà (in `strumenti/nuova/`, con i dati locali):
 
 FPS del secondo giro senza scheda video (SwiftShader): 21–29 nel portatile 1280×860, 30–40 nel telefono 390×844, come prima di questo giro.
 
+## Terzo giro sulla testa calva
+
+Sul secondo giro Denis ha scritto «non ci siamo ancora bro», poi «guarda bene bro dai fammi domande con rispo». Alle domande a scelta ha risposto:
+
+- cosa non va: forma della testa, naso e faccia, orecchie, difetti mentre gira;
+- le viste che contano: davanti, tre quarti, profilo;
+- il cranio: «fallo normale»;
+- le ombre: «vedi tu» (restano nette, come nei suoi disegni).
+
+Cosa è cambiato:
+
+- **Cranio normale** (`cranio.py`): la forma viene dal corpo base di MakeHuman (CC0), scalato perché occhi e mento coincidano con quelli di Ren e la fronte stia sulla sua. Si muove solo il cranio: cima, fronte sopra le sopracciglia, lati sopra le orecchie e nuca, lungo raggi da un punto dentro la testa. Faccia disegnata, mascella, orecchie e collo restano dove sono, con un bordo morbido. Il file di MakeHuman (`base.obj`) resta sulla macchina: `MH_OBJ` dice dov'è.
+- **Orecchie modellate:**
+  - `orecchio_via.py` toglie le vecchie e chiude il buco con pelle nuova che continua il lato della testa.
+  - `orecchio_contorno.py` prende il contorno visto di lato dal suo disegno di fianco: il bordo della pelle dove l'orecchio tocca i capelli, più due linee messe a mano (la radice e il bordo del lobo). Linee e contorno sono ricalcati sul disegno e restano sulla macchina.
+  - `orecchio_nuovo.py` ne fa una lamina chiusa col bordo arrotolato e la conca a scodella, che si stacca dalla testa fino a circa 1 cm sul bordo dietro, e la unisce alla testa con un'unione booleana (manifold3d). Testa e orecchie sono una superficie sola, niente pezzi incollati.
+  - Il disegno dell'orecchio si stende diritto di lato (`ouv` = z, y), perché il contorno è già il suo; l'ombra della mascella non ci va sopra.
+- **Fine della mascella** (`mascella_fine.py`): sotto l'orecchio la pelle è rifatta come la superficie più liscia che combacia col resto (bi-Laplaciano coi pesi cotangenti), così il bordo a V della mascella sfuma prima dell'orecchio invece di girare in su.
+- **Naso:**
+  - `naso_tex.py` ridisegna sulla tessitura della faccia la linea nera e l'ombra del naso, con le larghezze misurate sul suo disegno di fronte. Il profilo misurato (`_naso_profilo.json`) resta sulla macchina; il codice è generico.
+  - Nella pagina, girando, la sua linea passa al contorno del naso senza linee doppie. Il contorno nasce dalla linea tra 26,5° e 29° (l'angolo a cui la camera vede davvero quel punto), spesso 1,4 volte quello della testa, e si assottiglia verso la base dei lati del naso (`tpF`).
+- **Sopracciglia viste dall'alto:** più la camera è alta, più la pelle deve guardare avanti per prendere il disegno di fronte. Vista dritta non cambia niente.
+
+| Difetto (terzo giro) | Causa | Rimedio |
+|---|---|---|
+| Cranio lungo dietro, fronte inclinata, cima a punta | Sopra e dietro non c'è un suo disegno: la forma l'avevo decisa io | Il cranio normale di MakeHuman, scalato su Ren (`cranio.py`) |
+| Orecchie fuori posto e staccate dalla testa | Erano quelle del modello di partenza, col disegno steso sopra come un decalco | Orecchie nuove sul suo contorno, unite alla testa |
+| Crepe nere dietro la mascella, girando la testa | Una piega a gancio dove il taglio della mascella incontrava la pelle sotto l'orecchio | `mascella_fine.py` |
+| Naso troppo grande | Linea e ombra della prima faccia erano più grandi del suo disegno, circa del 20% | `naso_tex.py` con i suoi spessori |
+| Due linee sul naso tra 20° e 30° | Il contorno del naso nasceva accanto alla sua linea, non sopra, e da quel lato si vedeva la guancia lontana in mezzo | Il contorno nasce dalla linea e si assottiglia verso la base dei lati del naso (più presto tra gli occhi, dove il naso è più basso) |
+| Contorno del naso più marcato della sua linea | Spesso 1,8 volte quello della testa | 1,4 volte |
+| Sopracciglia che salivano sui lati della fronte, viste dall'alto | Il disegno di fronte, steso sulle tempie che girano, si allungava | Più la camera è alta, meno il disegno va sulla pelle di lato |
+
+Rimasto, piccolo: una «V» di 2–3 pixel in cima alla linea del naso a 25–27°; un tratto doppio in fondo alla linea a 20–23° e nelle viste dall'alto (c'era già nel secondo giro); qualche puntino isolato e tenue a pochi angoli larghi.
+
+Come si rifà il terzo giro (in `strumenti/nuova/`, con i dati locali; servono anche `pip install triangle manifold3d`):
+
+1. `python3 orecchio_via.py pelle_e.npz pelle_e2.npz`
+2. `python3 cranio.py pelle_e2.npz pelle_f2.npz`
+3. `python3 mascella_fine.py pelle_f2.npz pelle_f4.npz`
+4. `python3 orecchio_contorno.py <linee a mano>.json _orecchio/contorno.json [foto.png]`
+5. `python3 orecchio_nuovo.py _orecchio/contorno.json pelle_f4.npz pelle_g.npz`
+6. `python3 calva.py pelle_g.npz ../anteprima/_calva_g.json`, poi `linee_collo.py`, `per_pagina.py`, `vista_vis.py` e `morfo.py` come nel secondo giro, su `_calva_g.json`
+7. `python3 naso_tex.py _naso_profilo.json <faccia di prima>.png ../faccia_tex.png`, poi la stessa immagine in `anteprima/faccia.png`
+
+Controlli nuovi:
+
+- `_cmp/vista_geo.py`: guarda una pelle con le sue normali vere, senza i trucchi della pagina (creste, pieghe, scalini);
+- `_cmp/sez_fianco.py` (con `_cmp/disegna_sezioni.py`) e `_sez_naso.py`: sezioni attorno all'orecchio e attraverso il naso;
+- `_cal_naso.py` e `_sil_naso.py`: da una foto della pagina in cui il colore dice il punto della tessitura, quale punto della faccia mostra ogni pixel e dove finisce il naso visibile;
+- `_foglio_naso.py`: fogli di provini del naso a vari angoli.
+
+`_giro_pagina.js` e `_fps.js` servono da sé i file della cartella: per questi due il server su 8767 non serve più. Con `ROTTE` provano copie di prova dei file della pagina; `_giro_pagina.js` fa anche il telefono (`VW=390 VH=844 DPR=2 MOBILE=1`).
+
+FPS del terzo giro senza scheda video (SwiftShader): 26 nel portatile 1280×860 (23 prima), 34,5 nel telefono 390×844 (34,2 prima).
+
 ## Com'è fatta la testa
 
 - **Pelle:** una superficie sola (`pelle.py`). Sotto il collo c'è il corpo MakeHuman (CC0); sopra, la testa anime del suo modello. Le due parti sono unite a y 1,495 m.
@@ -105,7 +161,8 @@ Non sono nel repository e restano solo sulla macchina:
 - la faccia `faccia_tex.png`;
 - tutto quello che ne esce: le tessiture dei capelli, i ritagli `disegno_*.jpg` (anche quelli di tre quarti), `testa.json`, `modello*.json`;
 - della seconda tappa: `pelle_b.npz`, `pelle_c.npz`, `pelle_d.npz`, `_calva*.json`, `testa_calva.json`, `orecchio.png` e tutte le foto di confronto;
-- del secondo giro: `pelle_e.npz`, `viso_tq.png`, `viso_pf.png`, `viso_morf.json`, `_tracce.json` (le linee ricalcate del naso e del collo), le coppie `_morf17*.json`, `_morf60*.json` e `_bordi60.json`, i ritagli dei disegni e gli script con i contorni ricalcati (`facce_viste.py`, `viste_tex.py`, `_tq_*`, `_pf_*`, `_piccoli.py`).
+- del secondo giro: `pelle_e.npz`, `viso_tq.png`, `viso_pf.png`, `viso_morf.json`, `_tracce.json` (le linee ricalcate del naso e del collo), le coppie `_morf17*.json`, `_morf60*.json` e `_bordi60.json`, i ritagli dei disegni e gli script con i contorni ricalcati (`facce_viste.py`, `viste_tex.py`, `_tq_*`, `_pf_*`, `_piccoli.py`);
+- del terzo giro: `pelle_e2.npz`, `pelle_f*.npz`, `pelle_g.npz`, i `_calva_*.json`, il corpo base di MakeHuman (`mh/`), le linee dell'orecchio messe a mano e il contorno (`_orecchio/contorno*.json`), il profilo del naso misurato (`_naso_profilo.json`), le facce di prova (`faccia_v3.png`, `_faccia_*.png`), le pagine di prova `_t_*.html`, tutte le foto e i fogli di confronto, e gli aiuti di confronto con posizioni prese sul suo disegno (`_cmp_naso.py`, `_cmp_viso.py`).
 
 ## Difetti trovati e tolti prima di mandargli la pagina
 
@@ -123,7 +180,7 @@ Non sono nel repository e restano solo sulla macchina:
   - i capelli dietro sono più corti e meno a punte;
   - il collo è lungo;
   - la faccia di profilo è più lunga.
-- **Da sopra** non c'è un disegno: la forma lì è decisa da me.
+- **Da sopra** non c'è un disegno: dal terzo giro il cranio è quello normale di MakeHuman, come ha chiesto lui («fallo normale»).
 - **Poi:** corpo, vestiti e la scheda intera davanti, fianco e dietro. I vestiti sono gilet col colletto alto, maglia incrociata, fascia, pantaloni larghi, fasce e stivaletti.
 
 FPS misurati senza scheda video (SwiftShader): 28–33 a 1200×900, 45–50 a 400×860. Sul telefono si leggono in alto a destra della pagina.

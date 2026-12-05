@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
   // (SEGUI=k: the camera slides sideways by -k sin(yaw), to keep the face in the frame while the head turns)
   const segui = +(process.env.SEGUI || 0);
   for (const [yaw, pitch, zoom, cy] of viste) {
-    const cx = -segui * Math.sin(yaw * Math.PI / 180);
+    const cx = (+(process.env.CX || 0)) - segui * Math.sin(yaw * Math.PI / 180);
     await p.evaluate(([a, b, c, d, e]) => window.vista(a, b, c, isNaN(d) ? undefined : d, e), [yaw, pitch, zoom || 1, cy, cx]);
     await p.waitForTimeout(150);
     await p.screenshot({ path: `${out}_${yaw}_${pitch}_${zoom || 1}.png`, clip: { x: 0, y: 0, width: DIM[0], height: DIM[1] } });
