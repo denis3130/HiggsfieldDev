@@ -1,8 +1,8 @@
 # Strada 2: un Ren nuovo, modellato col codice (in lavorazione)
 
-**Stato (5/12/2026, sera):** seconda tappa, la testa senza capelli, al quarto giro (dopo «ci sei quasi» e le risposte di Denis alle domande a scelta). Niente è nel gioco.
+**Stato (5/12/2026, notte):** seconda tappa, la testa senza capelli, al quinto giro (dopo «Sistema ancora la testa» e gli 8 punti che Denis ha approvato). Niente è nel gioco.
 
-Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la versione 5, la testa calva del quarto giro).
+Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la versione 6, la testa calva del quinto giro).
 
 In `strumenti/` c'è solo il codice. Dati e disegni restano fuori dal repository (vedi «Cosa non c'è»).
 
@@ -201,6 +201,81 @@ Le foto delle viste si fanno con `_giro_pagina.js`. I confronti punto per punto 
 
 FPS del quarto giro senza scheda video (SwiftShader): 21 nel portatile 1280×860 (26 nella versione 4), 28 nel telefono 390×844 (34). Pesano i triangoli in più della piega: da 17.736 a 23.162. Sul telefono di Denis si leggono in alto a destra della pagina.
 
+## Quinto giro sulla testa calva
+
+Sul quarto giro Denis ha scritto «Sistema ancora la testa», poi «guardalo bene scannerizzalo ad ogni millimetro e fallo in quel modo». Ho confrontato la testa coi suoi fogli vista per vista e gli ho mandato un foglio con otto differenze numerate:
+
+1. davanti, le linee del collo, che nel suo disegno scendono a V;
+2. davanti, il marrone sotto il mento;
+3. davanti, la V nera sotto il mento;
+4. davanti, la riga del naso;
+5. di fianco, il sotto del mento;
+6. di fianco, la fascia sotto la mascella;
+7. di fianco, la linea del collo;
+8. di tre quarti, l'orecchio.
+
+Per i punti da 1 a 7 ha risposto «Sì, sistemali tutti». Per l'8 ha scelto «Si adatta girando»: di tre quarti l'orecchio viene avanti come nei suoi disegni, davanti e di profilo resta dov'è, e in mezzo si passa piano dall'uno all'altro, come fa già la faccia.
+
+Cosa è cambiato:
+
+- **Linee del collo, una per vista** (punti 1 e 7):
+  - `linee_viste.py` prende la linea del muscolo del collo da ognuno dei suoi tre disegni (davanti, tre quarti, fianco). Per ogni vista scrive nel modello l'angolo attorno al collo, altezza per altezza (`linee.viste`). Le linee sono ricalcate, quindi lo script resta sulla macchina.
+  - Nella pagina (`LINEA_VISTE`) le tre linee si mescolano secondo da dove guarda la camera: davanti è la sua V, di fianco la linea va in avanti, col marrone del suo profilo.
+  - Girando, la linea tiene sullo schermo la sua larghezza ed è sottile alle due punte, come i suoi tratti.
+- **Sotto il mento, davanti** (punti 2 e 3; `Q5` nella pagina):
+  - il marrone è solo dove l'ha messo lui: una striscia lungo i bracci della V e un cuneo stretto sotto la punta;
+  - il nero buttato sul collo si ferma 2 mm prima, ai lati del centro;
+  - in mezzo il nero del mento comincia 3,2 mm più in basso;
+  - tutto questo vale solo davanti e sfuma quando la luce gira di lato.
+- **La riga del naso** (punto 4): più sottile e più corta, come la sua.
+  - `tratti_tex.py` la ridisegna sulla tessitura della faccia dalle forme ricalcate (`_naso_q5.json`, sulla macchina).
+  - `campo_tratto.py` ne fa una mappa delle distanze (`naso_df.png`, 64×256). Girando, la pagina ridisegna la riga da lì, larga quanto serve e col bordo netto (`NQ`).
+- **Sotto il mento, di fianco** (punti 5 e 6):
+  - `alza_sotto.py` alza il sotto del mento verso la gola come nel suo profilo, fino a 3,5 mm, e il bordo della V non si muove. Lo script stampa le costanti con cui la pagina alza allo stesso modo il livello della V (`SOTTO`).
+  - La sua linea della mascella, dove comincia il nero, sta 1,2 mm sotto il bordo della V verso l'orecchio e 0,6 mm dal mezzo della mascella al mento. Sotto la fascia marrone non va niente di scuro.
+  - All'angolo della gola il nero scende lungo la gola fino a una punta 3 mm più in basso, come nel suo disegno.
+- **L'orecchio di tre quarti** (punto 8):
+  - Nei suoi disegni di tre quarti l'orecchio è più avanti e più stretto: rispetto al modello il bordo davanti è circa 6 mm più vicino alla faccia, il mezzo da 9 a 11,5 mm, il bordo dietro da 16 a 18 mm, e il lobo è circa 4,5 mm più alto. Davanti e di profilo invece è dove l'ha il modello.
+  - `slitta.py` calcola una volta sola, sulla pelle, come deve essere l'orecchio a 35°. Orecchio e pelle attorno scivolano avanti di 10° e in su di 4,5 mm lungo una testa liscia, e ogni punto tiene la sua altezza sopra di essa: la forma della testa e la sagoma non cambiano. Dietro il bordo davanti la lamina si avvicina alla radice (0,4 della distanza) e sporge meno (0,45).
+  - Le ombre:
+    - l'orecchio prende le normali della sua forma nuova;
+    - la pelle spostata prende quelle della testa dove arriva;
+    - la conca che l'orecchio più stretto lascia in vista è riempita;
+    - dietro l'orecchio la pelle prende l'ombra da una superficie liscia fatta su di lei (un polinomio, scarto medio 1,2 mm).
+  - Ogni punto spostato porta il suo spostamento nel modello (`pelle.ore`, 3466 punti). Nella pagina (`ORE`) lo spostamento entra secondo l'angolo, solo per l'orecchio dal lato della camera: niente a 0° e a 90°, tutto a 35°. Il contorno si sposta insieme alla pelle.
+  - Le misure dell'orecchio vengono dai suoi disegni, quindi `slitta.py` resta sulla macchina.
+
+| Difetto (quinto giro) | Causa | Rimedio |
+|---|---|---|
+| Dritto davanti, la linea del collo del lato lontano era quella vista da dietro | Per uno zero col segno meno, l'angolo della camera usciva 180° invece di 0° | L'angolo si calcola in un altro modo (`asin`) |
+| La riga del naso si spezzava girando | Disegnata sottile come la sua, dove il dorso del naso si mette di taglio diventava un filo | Ridisegnata dalla mappa delle distanze, larga fino a 6 volte la sua |
+| Un secondo dente accanto alla punta del naso, girando | La narice, un tratto scuro dentro l'ombra, restava accanto alla riga | Tra 6° e 14° la narice torna marrone come l'ombra |
+| Una striscia di pelle dentro il nero del mento, da 20° | Il nero abbassato in mezzo, visto di lato sullo spigolo arrotondato | L'abbassamento vale solo davanti e torna su tra 2° e 9° |
+| Una punta marrone sotto la striscia, vista di lato | La punta del cuneo restava fuori dal nero | Girando la punta sale nel nero e sparisce entro 19° |
+| Una piega dove il sotto alzato incontra la gola, di fianco | La gola segue il sotto alzato solo in parte | La copre il nero dell'angolo della gola, sceso di 3 mm come nel suo disegno |
+| Il bordo basso davanti dell'orecchio senza contorno, di tre quarti | La zona del contorno si calcolava dove il punto era prima di scivolare | Si calcola dove il punto è disegnato |
+| Trattini neri nella fascia marrone dietro l'orecchio, di tre quarti | L'orecchio più stretto lascia in vista la pelle dietro, quasi di taglio, e le sue piccole onde disegnavano pezzi di contorno | Conca riempita; lì il contorno va 15 mm indietro lungo la vista e resta sul bordo della testa |
+| Ombra a scalini dietro l'orecchio, tra 35° e 50° | La luce ci arriva quasi radente e i triangoli grossi fanno scalini | Ombra dalla superficie liscia |
+| Un ponte marrone frastagliato dietro l'orecchio a 35° | La superficie liscia entrava troppo larga | Entra tra 90° e 98° attorno alla testa e tra 0,5 e 3 mm dall'orecchio |
+| Il contorno del lobo rotto in due righine, di tre quarti | Il lobo più stretto sta più vicino alla testa: il contorno, spinto indietro dei soliti 3 mm, finiva dietro la pelle della mascella | Sul lobo il contorno va indietro solo 0,9 mm |
+
+Gli 8 punti sono stati controllati sul foglio della lista, coi cerchi nello stesso posto sul suo disegno e sul modello. Restano differenze piccole: davanti il fondo del mento è 0,9 mm più alto del suo; di fianco la linea della gola è circa 1 mm più avanti; il contorno nero sotto il mento è più spesso della sua linea. Rimasti anche, come nella versione 5: qualche puntino in cima all'orecchio davanti e un piccolo uncino davanti al lobo a −35° e −50°. Dietro l'orecchio la fascia d'ombra di tre quarti andrà sotto i capelli.
+
+Come si rifà il quinto giro (in `strumenti/nuova/`, con i dati locali, partendo da `testa_calva.json` della versione 5):
+
+1. `python3 linee_viste.py <modello>.json scrivi`
+2. `python3 alza_sotto.py <modello>.json <alzato>.json 3.5`, e nella pagina (`SOTTO`) le costanti che stampa
+3. `python3 vista_vis.py <alzato>.json`, poi di nuovo `linee_viste.py <alzato>.json scrivi`: la geometria si è mossa
+4. `python3 tratti_tex.py _naso_q5.json <faccia della versione 5>.png faccia_q5.png`, poi `python3 campo_tratto.py _naso_q5.json 2 472,392,552,604 64,256 ../anteprima/naso_df.png 8`
+5. `python3 slitta.py --dati _ore.json 10 4.5 0.4 0.45`, poi `_ore.json` nel modello come `pelle.ore`
+6. Il modello diventa `testa_calva.json`, `faccia_q5.png` diventa `faccia.png`.
+
+Rifatto da capo, il quinto giro viene identico byte per byte alla versione 6 pubblicata, in 12 secondi.
+
+Controlli nuovi (sulla macchina, perché usano le misure dell'orecchio): ingrandimenti prima/dopo dell'orecchio vista per vista, il chiaro-scuro ricostruito punto per punto, la luce su ogni punto per angolo e altezza, i punti della pelle sotto un pixel dello schermo e i trattini di contorno ritrovati sulla pelle.
+
+FPS del quinto giro senza scheda video (SwiftShader): 20 nel portatile 1280×860 e 26 nel telefono 390×844; la versione 5, misurata nello stesso modo, 18,7 e 25,7: uguali, entro la variazione delle misure. Triangoli 23.162, come prima. L'orecchio che scivola non aggiunge triangoli: la pagina legge solo i dati già calcolati. Una tessitura in più, `naso_df.png` (64×256).
+
 ## Com'è fatta la testa
 
 - **Pelle:** una superficie sola (`pelle.py`). Sotto il collo c'è il corpo MakeHuman (CC0); sopra, la testa anime del suo modello. Le due parti sono unite a y 1,495 m.
@@ -240,6 +315,11 @@ Non sono nel repository e restano solo sulla macchina:
   - gli strumenti di misura e confronto con le linee ricalcate: `proietta.py`, `parametri.py`, `misura_bersagli.py`, `sovrapponi_tracce.py`, `tq_fondi.py`, `cmp_davanti_tutto.py`, `_per_altezza.py`, `_foglio_cf.py` e `ricostruisci.sh`;
   - le copie di `naso.py` e `linee_collo.py` con le linee dentro (nel repository le leggono da `_tracce.json`);
   - le pagine e i modelli di prova `_t_*`, e tutte le foto.
+- del quinto giro:
+  - `linee_viste.py` (le linee del collo ricalcate sui tre disegni) e `alza_sotto.py` (la salita misurata sul suo profilo);
+  - le forme del naso ricalcate (`_naso_q5.json`), la faccia `faccia_q5.png` e la mappa `naso_df.png`;
+  - `slitta.py` e `dati.py` con le misure dell'orecchio di tre quarti, i dati `_ore_*.json`, e gli aiuti di controllo e di prova della cartella `_q5/`;
+  - i fogli della lista delle differenze, i modelli di prova `_t_q5*.json` e `_t_q6.json`, le copie della versione 5 (`_v5_*`) e tutte le foto.
 
 ## Difetti trovati e tolti prima di mandargli la pagina
 
@@ -254,6 +334,7 @@ Non sono nel repository e restano solo sulla macchina:
 ## Cosa manca
 
 - **Capelli di fianco:** nella prima tappa dietro erano più corti e meno a punte del suo disegno. Collo e profilo della testa invece seguono i suoi disegni dal quarto giro della testa calva.
+- **Capelli attorno all'orecchio:** dal quinto giro, di tre quarti l'orecchio scivola avanti. I capelli vicini dovranno scivolare con lui, con gli stessi dati (`pelle.ore`).
 - **Da sopra** non c'è un disegno: dal terzo giro il cranio è quello normale di MakeHuman, come ha chiesto lui («fallo normale»).
 - **Poi:** corpo, vestiti e la scheda intera davanti, fianco e dietro. I vestiti sono gilet col colletto alto, maglia incrociata, fascia, pantaloni larghi, fasce e stivaletti.
 
