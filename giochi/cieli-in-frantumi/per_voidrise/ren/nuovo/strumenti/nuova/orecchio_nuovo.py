@@ -6,7 +6,7 @@
 # the concha is a shallow bowl. The left ear is built the same way on the left side of the head, then both are
 # joined to the skin with a boolean union (manifold3d) that carries the skin's original positions (P0), its part flag
 # and an ear flag, so head and ears are one closed surface with no glued pieces.
-#   python3 orecchio_nuovo.py contorno.json [in=pelle_f4.npz] [out=pelle_g.npz]
+#   python3 orecchio_nuovo.py contorno.json [in=pelle_f4.npz] [out=pelle_g.npz] [stand-out at the back rim, m]
 import os, sys, json, numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
@@ -16,19 +16,45 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
-Y_CRUS = 1.608              # the outline is attached (root) only below this: above, the helix's front limb is free
+# The ear's landmarks are given for a reference outline whose box starts at (z, y) = RIF[:2] and is RIF[2] tall; for
+# another outline (the same ear drawn at another scale or place) they follow its box: same proportions, same scale.
+RIF = (0.01138, 1.57370, 0.04852)
+Y_CRUS_R = 1.608            # the outline is attached (root) only below this: above, the helix's front limb is free
 AFFONDA = 0.0020            # how deep the root sinks into the head (m)
 SPORGE_MAX = 0.0105         # stand-out at the back rim (seen from the front the ear stands about 1 cm off the head)
-SPORGE_K = 0.42             # stand-out per metre of distance from the root (plus 1 mm)
-T_DENTRO, T_BORDO = 0.0024, 0.0032          # thickness inside the flap and at the rim
-CONCA = ((0.0305, 1.5940, 0.0065, 0.0085, 0.0025),     # bowls: centre z, y, half axes z, y, depth
-         (0.0262, 1.6110, 0.0050, 0.0035, 0.0012))
+SPORGE_K_R = 0.42           # stand-out per metre of distance from the root (plus 1 mm), for the reference size
+T_DENTRO_R, T_BORDO_R = 0.0024, 0.0032      # thickness inside the flap and at the rim (reference size)
+T_LOBO_R, D_BORDO_R = 0.0006, 0.003         # the lobe's extra thickness; how far in from the free edge the rim goes
+CONCA_R = ((0.0305, 1.5940, 0.0065, 0.0085, 0.0025),   # bowls: centre z, y, half axes z, y, depth
+           (0.0262, 1.6110, 0.0050, 0.0035, 0.0012))
+Y_LOBO_R = (1.578, 1.586)                   # the lobe (fleshier below)
+Y_SU_R = (1.578, 1.594, 1.606, 1.622)       # the stand-out grows up to the middle and drops toward the top
+T_DENTRO, T_BORDO, T_LOBO, D_BORDO = T_DENTRO_R, T_BORDO_R, T_LOBO_R, D_BORDO_R
+def in_scala(Q):
+    """the landmarks for this outline (module values), from its box. The thickness follows the scale too: with the
+    rim as thick as on the reference, a smaller outline's inset edge crosses itself at the notch above the lobe."""
+    global Y_CRUS, SPORGE_K, CONCA, Y_LOBO, Y_SU, SCALA, T_DENTRO, T_BORDO, T_LOBO, D_BORDO
+    SCALA = (Q[:, 1].max() - Q[:, 1].min()) / RIF[2]
+    z0, y0 = Q[:, 0].min(), Q[:, 1].min()
+    def zz(z): return z0 + (z - RIF[0]) * SCALA
+    def yy(y): return y0 + (y - RIF[1]) * SCALA
+    Y_CRUS = yy(Y_CRUS_R); SPORGE_K = SPORGE_K_R / SCALA
+    T_DENTRO, T_BORDO, T_LOBO, D_BORDO = (v * SCALA for v in (T_DENTRO_R, T_BORDO_R, T_LOBO_R, D_BORDO_R))
+    CONCA = tuple((zz(a), yy(b), c * SCALA, d * SCALA, e * SCALA) for a, b, c, d, e in CONCA_R)
+    Y_LOBO = tuple(yy(y) for y in Y_LOBO_R); Y_SU = tuple(yy(y) for y in Y_SU_R)
 AREA_MAX = 2.4e-6           # 2D triangles (m^2): about 2.3 mm edges
 GIRO = (-90, -45, 0, 45, 90)                 # the rim's loops, from the back sheet to the front sheet (degrees)
 
+SPORGE_TAB = None           # optional (heights, factors): how much the ear stands out by height, from the outline's file
 def carica(f, n=80):
-    """the traced outline resampled to n points (z, y), counter-clockwise seen from +x, and its root flag"""
+    """the traced outline resampled to n points (z, y), counter-clockwise seen from +x, and its root flag. The file may
+    also say how far the ear stands out: 'sporge_max' (m) and 'sporge' {'y': heights, 'f': factors} (in place of the
+    built-in curve that grows up to the middle and drops toward the top)"""
+    global SPORGE_TAB, SPORGE_MAX
     d = json.load(open(f)); Q = np.asarray(d['contorno'], float); rad = np.asarray(d['radice'], bool)
+    in_scala(Q)
+    if 'sporge' in d: SPORGE_TAB = (np.asarray(d['sporge']['y'], float), np.asarray(d['sporge']['f'], float))
+    if 'sporge_max' in d: SPORGE_MAX = float(d['sporge_max'])
     L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.r_[Q, Q[:1]], axis=0), axis=1))]
     t = np.linspace(0, L[-1], n, endpoint=False)
     Qn = np.c_[np.interp(t, L, np.r_[Q[:, 0], Q[:1, 0]]), np.interp(t, L, np.r_[Q[:, 1], Q[:1, 1]])]
@@ -69,6 +95,14 @@ def laplace_2d(V, Tt, fissi, val):
     x[I] = spla.spsolve(L[I][:, I].tocsc(), -(L[I][:, F] @ x[F]))
     return x
 
+def profilo_sporge(y):
+    """the stand-out's factor by height: the file's table (monotone cubic, flat beyond its ends) or the built-in curve"""
+    if SPORGE_TAB is None:
+        return 0.55 + 0.45 * ss(Y_SU[0], Y_SU[1], y) - 0.30 * ss(Y_SU[2], Y_SU[3], y)
+    from scipy.interpolate import PchipInterpolator
+    yt, ft = SPORGE_TAB
+    return PchipInterpolator(yt, ft)(np.clip(y, yt[0], yt[-1]))
+
 def orecchio(Q, rad, x_testa, lato=1, verbose=True):
     """one ear as a closed triangle mesh (positions, triangles) on side `lato` (+1: +x)"""
     n = len(Q)
@@ -79,8 +113,8 @@ def orecchio(Q, rad, x_testa, lato=1, verbose=True):
     k_rad = cKDTree(Sd[Sf]); k_lib = cKDTree(Sd[~Sf])
     def spessore(z, y):
         d_lib = k_lib.query(np.c_[z, y])[0]
-        t = T_DENTRO + (T_BORDO - T_DENTRO) * (1 - ss(0.0, 0.003, d_lib))
-        return t + 0.0006 * (1 - ss(1.578, 1.586, y))   # the lobe a little fleshier
+        t = T_DENTRO + (T_BORDO - T_DENTRO) * (1 - ss(0.0, D_BORDO, d_lib))
+        return t + T_LOBO * (1 - ss(*Y_LOBO, y))         # the lobe a little fleshier
     r_b = 0.5 * spessore(Q[:, 0], Q[:, 1])
     B = U - r_b[:, None] * nout                          # the sheets' edge: the outline taken in by the rim's radius
     seg = np.c_[np.arange(n), (np.arange(n) + 1) % n]
@@ -92,7 +126,7 @@ def orecchio(Q, rad, x_testa, lato=1, verbose=True):
     # most at the middle of the back rim, less toward the lobe and the top (from the front a smooth curve, not a
     # point at the top); harmonic inside
     d_rad = k_rad.query(np.c_[z2, y2])[0]
-    sporge = np.minimum(SPORGE_MAX, 0.001 + SPORGE_K * d_rad) * (0.55 + 0.45 * ss(1.578, 1.594, y2) - 0.30 * ss(1.606, 1.622, y2))
+    sporge = np.minimum(SPORGE_MAX, 0.001 + SPORGE_K * d_rad) * profilo_sporge(y2)
     sporge = -AFFONDA + (sporge + AFFONDA) * ss(0.0, 0.004, d_rad)
     bordo = np.zeros(len(V2), bool); bordo[:n] = True
     val = np.where(rad, -AFFONDA, sporge[:n])
@@ -169,6 +203,7 @@ if __name__ == '__main__':
     f_c = a[0]; src = a[1] if len(a) > 1 else 'pelle_f4.npz'; dst = a[2] if len(a) > 2 else 'pelle_g.npz'
     d = np.load(os.path.join(HERE, src)); P, T, parte, P0 = d['P'], d['T'], d['parte'], d['P0']
     Q, rad = carica(f_c)
+    if len(a) > 3: SPORGE_MAX = float(a[3])        # stand-out at the back rim, m (over the file's)
     print('outline %d points, attached %d (below y %.3f)' % (len(Q), rad.sum(), Y_CRUS))
     orecchie = []
     for lato in (1, -1):

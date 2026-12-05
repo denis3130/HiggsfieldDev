@@ -1,8 +1,8 @@
 # Strada 2: un Ren nuovo, modellato col codice (in lavorazione)
 
-**Stato (5/12/2026, mattina):** seconda tappa, la testa senza capelli, al terzo giro (dopo le risposte di Denis alle domande a scelta). Niente è nel gioco.
+**Stato (5/12/2026, sera):** seconda tappa, la testa senza capelli, al quarto giro (dopo «ci sei quasi» e le risposte di Denis alle domande a scelta). Niente è nel gioco.
 
-Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la versione 4, la testa calva del terzo giro).
+Anteprima da girare col dito, accanto ai disegni di Denis: https://claude.ai/artifact/7uBYLKWCXcvzV89gNqwnVy (stesso link della prima tappa: ora mostra la versione 5, la testa calva del quarto giro).
 
 In `strumenti/` c'è solo il codice. Dati e disegni restano fuori dal repository (vedi «Cosa non c'è»).
 
@@ -130,6 +130,77 @@ Controlli nuovi:
 
 FPS del terzo giro senza scheda video (SwiftShader): 26 nel portatile 1280×860 (23 prima), 34,5 nel telefono 390×844 (34,2 prima).
 
+## Quarto giro sulla testa calva
+
+Sul terzo giro Denis ha scritto «ci sei quasi». Alle domande a scelta ha risposto:
+
+- davanti: prima «Viso più lungo e largo»; misurato, però, il suo disegno di fronte sotto la bocca è più corto, e tra le due cose ha scelto «Come il disegno»;
+- di fianco: «Profilo come il tuo», cioè come il suo disegno;
+- girando la testa i difetti ci sono, «sul naso»;
+- altro: le sopracciglia «si buggano» e il collo «deve esse uguale» in tutte le viste;
+- e poi: «guardalo bene scannerizzalo ad ogni millimetro e fallo in quel modo».
+
+Cosa è cambiato:
+
+- **Una scala sola:** i suoi disegni non hanno tutti la stessa scala. Vale quella del foglio di fronte; il disegno di fianco è scalato perché da occhio a mento ci sia la stessa distanza (0,822 di prima, con l'occhio fermo). Mascella, profilo, gola, nuca, collo, naso e orecchio sono ricalcati a questa scala in file che restano sulla macchina (`mento_param.json`, `naso_param.json`, `_orecchio/contorno_h.json`, `_tracce.json`).
+- **Mento, mascella e collo** (`mento.py`), con faccia disegnata e occhi fermi:
+  - stringe i lati della testa sotto le orecchie verso la sua sagoma di fronte;
+  - porta labbra e mento sul suo profilo e la nuca sulla sua linea;
+  - taglia sotto la nuova V e la unisce al collo;
+  - liscia la fine della mascella.
+- **Naso** (`naso_profilo.py`): rifatto sulla nuova linea di profilo. I punti si muovono solo in profondità, così la faccia disegnata resta dov'è.
+- **Orecchie** (`orecchio_nuovo.py`): conca, lobo e spessori seguono il riquadro del contorno (`in_scala`). Col contorno alla scala comune le orecchie vengono più avanti, col lobo più alto, e sporgono di più.
+- **La piega sotto la mascella** (`piega.py`):
+  - i triangoli che attraversano la piega, lo spigolo arrotondato del mento e la cresta della gola sono tagliati in 4×4;
+  - i punti nuovi vanno sulla superficie giusta;
+  - tutto il resto del modello resta identico.
+- **Pagina:**
+  - davanti, tre quarti e profilo si danno il cambio in circa 1,5°, dove il passaggio li ha già portati uno sull'altro;
+  - del naso, la sua linea e il contorno sono un tratto solo;
+  - l'ombra nera della mascella si calcola per pixel, da quanti millimetri il punto è sotto la V;
+  - `spigolo_glsl.py` scrive nello shader lo spigolo della mascella preso da `mento_param.json`.
+
+| Difetto (quarto giro) | Causa | Rimedio |
+|---|---|---|
+| Sopracciglia, occhi e bocca doppi girando la testa | Per 5–7° si vedevano due disegni insieme, mezzi trasparenti | Cambio in 1,5°, dove i due disegni coincidono |
+| Striscia chiara a puntini tra sopracciglio e palpebra, a 20–35° | Presa male dal suo disegno di tre quarti | Marrone pieno come di fronte (in `viso_tq.png`) |
+| Piccola V in cima al naso a 25–27°, tratto doppio a 20–23° e dall'alto | La sua linea finiva dove il contorno nasceva, un pixel o due più in là | La linea resta solo in un cuneo sotto la cima. La striscia tra linea e contorno prende il nero del contorno e lo lascia quando la linea se n'è andata |
+| Bordo a dente di sega del nero sotto la mascella, visto dal basso | Triangoli di 5 mm messi a caso di traverso sulla piega, e i millimetri sotto la V mediati tra i loro angoli | `piega.py`; i millimetri sotto la V calcolati per pixel |
+| Strisce nere che andavano e venivano sotto la mascella, da dietro o di lato | Se la mascella copriva un punto del suo sotto era questione di decimi di millimetro | Ombra solo dove la strada verso la luce sale nella mascella di almeno 0,75 mm |
+| Gola 2–3 mm dietro la sua linea | L'arrotondamento della cresta ne porta indietro il mezzo di n·R/4 (2,2 mm) | La punta del cuneo va avanti di tanto (`mento.imposta`) |
+| Fondo del mento 3 mm dietro la sua linea | Il bersaglio calcolato sui triangoli grossi mescolava il davanti del mento col sotto | Il bersaglio si calcola su una copia della pelle più fine in fondo al mento (`mento.bersaglio`). La pelle tiene i suoi triangoli: più fini, si piegavano |
+| Spigolo del mento tagliato | Triangoli di traverso anche sullo spigolo arrotondato e sulla cresta della gola | `piega.py` taglia anche questi (`tagliano`) |
+| Una riga vuota in più nella pagina a ogni passata di `spigolo_glsl.py` | Il modello del testo finiva con un a capo | Tolto: due passate danno la stessa pagina |
+
+Misure, contro le sue linee:
+
+- gola: in media −0,02 mm, al massimo 1,2 mm dove la gola incontra la piega;
+- profilo di labbra e mento: in media −0,03 mm, al massimo 1,75 mm;
+- nuca: −0,4 mm;
+- collo: +0,4 mm.
+
+La mappa del passaggio (`viso_morf.json`) non è stata rifatta, perché gli ultimi ritocchi muovono solo mento e gola. A 10°, 17°, 25°, 45°, 60° e 75° occhi, sopracciglia e bocca sono identici pixel per pixel.
+
+Come si rifà il quarto giro (in `strumenti/nuova/`, con i dati locali):
+
+1. `python3 mento.py mento_param.json pelle_f4.npz pelle_h4.npz`
+2. `python3 naso_profilo.py naso_param.json pelle_h4.npz pelle_h4n.npz`
+3. `python3 orecchio_nuovo.py _orecchio/contorno_h.json pelle_h4n.npz pelle_h.npz`
+4. `python3 -c "import mento,json; mento.imposta(json.load(open('mento_param.json'))); import calva; calva.calva('pelle_h.npz', '../anteprima/_calva_h.json', v=True)"`: `calva.py` deve conoscere la V nuova.
+5. `linee_collo.py`, `per_pagina.py` e `vista_vis.py` come nel secondo giro, su `_calva_h.json`, fino a `testa_calva.json`.
+6. `python3 piega.py mento_param.json ../anteprima/testa_calva.json ../anteprima/testa_calva.json`. Se cambiano i bersagli, prima cancellare `_piega_campo.npz`.
+7. `python3 spigolo_glsl.py mento_param.json ../anteprima/testa_ren.html`
+8. `morfo.py` come nel secondo giro, solo se si muove la faccia (circa 25 minuti).
+
+Controlli nuovi:
+
+- `_telefono.js`: la pagina come la vede un telefono, avvolta come quando è pubblicata;
+- `_conta.js`: triangoli e chiamate di disegno per fotogramma.
+
+Le foto delle viste si fanno con `_giro_pagina.js`. I confronti punto per punto con le linee ricalcate restano sulla macchina.
+
+FPS del quarto giro senza scheda video (SwiftShader): 21 nel portatile 1280×860 (26 nella versione 4), 28 nel telefono 390×844 (34). Pesano i triangoli in più della piega: da 17.736 a 23.162. Sul telefono di Denis si leggono in alto a destra della pagina.
+
 ## Com'è fatta la testa
 
 - **Pelle:** una superficie sola (`pelle.py`). Sotto il collo c'è il corpo MakeHuman (CC0); sopra, la testa anime del suo modello. Le due parti sono unite a y 1,495 m.
@@ -162,7 +233,13 @@ Non sono nel repository e restano solo sulla macchina:
 - tutto quello che ne esce: le tessiture dei capelli, i ritagli `disegno_*.jpg` (anche quelli di tre quarti), `testa.json`, `modello*.json`;
 - della seconda tappa: `pelle_b.npz`, `pelle_c.npz`, `pelle_d.npz`, `_calva*.json`, `testa_calva.json`, `orecchio.png` e tutte le foto di confronto;
 - del secondo giro: `pelle_e.npz`, `viso_tq.png`, `viso_pf.png`, `viso_morf.json`, `_tracce.json` (le linee ricalcate del naso e del collo), le coppie `_morf17*.json`, `_morf60*.json` e `_bordi60.json`, i ritagli dei disegni e gli script con i contorni ricalcati (`facce_viste.py`, `viste_tex.py`, `_tq_*`, `_pf_*`, `_piccoli.py`);
-- del terzo giro: `pelle_e2.npz`, `pelle_f*.npz`, `pelle_g.npz`, i `_calva_*.json`, il corpo base di MakeHuman (`mh/`), le linee dell'orecchio messe a mano e il contorno (`_orecchio/contorno*.json`), il profilo del naso misurato (`_naso_profilo.json`), le facce di prova (`faccia_v3.png`, `_faccia_*.png`), le pagine di prova `_t_*.html`, tutte le foto e i fogli di confronto, e gli aiuti di confronto con posizioni prese sul suo disegno (`_cmp_naso.py`, `_cmp_viso.py`).
+- del terzo giro: `pelle_e2.npz`, `pelle_f*.npz`, `pelle_g.npz`, i `_calva_*.json`, il corpo base di MakeHuman (`mh/`), le linee dell'orecchio messe a mano e il contorno (`_orecchio/contorno*.json`), il profilo del naso misurato (`_naso_profilo.json`), le facce di prova (`faccia_v3.png`, `_faccia_*.png`), le pagine di prova `_t_*.html`, tutte le foto e i fogli di confronto, e gli aiuti di confronto con posizioni prese sul suo disegno (`_cmp_naso.py`, `_cmp_viso.py`);
+- del quarto giro:
+  - le pelli `pelle_h*.npz`, `_calva_h.json` e `_piega_campo.npz`;
+  - i bersagli ricalcati: `mento_param.json`, `naso_param.json`, `_orecchio/contorno_h.json` e le tracce `tracce_*`;
+  - gli strumenti di misura e confronto con le linee ricalcate: `proietta.py`, `parametri.py`, `misura_bersagli.py`, `sovrapponi_tracce.py`, `tq_fondi.py`, `cmp_davanti_tutto.py`, `_per_altezza.py`, `_foglio_cf.py` e `ricostruisci.sh`;
+  - le copie di `naso.py` e `linee_collo.py` con le linee dentro (nel repository le leggono da `_tracce.json`);
+  - le pagine e i modelli di prova `_t_*`, e tutte le foto.
 
 ## Difetti trovati e tolti prima di mandargli la pagina
 
@@ -176,10 +253,7 @@ Non sono nel repository e restano solo sulla macchina:
 
 ## Cosa manca
 
-- **Di fianco non è ancora come il disegno:**
-  - i capelli dietro sono più corti e meno a punte;
-  - il collo è lungo;
-  - la faccia di profilo è più lunga.
+- **Capelli di fianco:** nella prima tappa dietro erano più corti e meno a punte del suo disegno. Collo e profilo della testa invece seguono i suoi disegni dal quarto giro della testa calva.
 - **Da sopra** non c'è un disegno: dal terzo giro il cranio è quello normale di MakeHuman, come ha chiesto lui («fallo normale»).
 - **Poi:** corpo, vestiti e la scheda intera davanti, fianco e dietro. I vestiti sono gilet col colletto alto, maglia incrociata, fascia, pantaloni larghi, fasce e stivaletti.
 

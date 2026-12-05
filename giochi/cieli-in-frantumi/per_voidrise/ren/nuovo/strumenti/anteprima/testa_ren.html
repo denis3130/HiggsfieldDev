@@ -47,7 +47,7 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
 
 <div class="band"><div class="wrap">
   <h1>Testa di Ren</h1>
-  <p class="lead">Testa senza capelli, terzo giro. Girandola, la faccia passa piano dal tuo disegno di fronte a quello di tre quarti e poi al profilo; davanti gli occhi sono quelli di prima. Non è ancora nel gioco. Trascina per girarla, rotellina o due dita per ingrandire, doppio tocco per tornare intera.</p>
+  <p class="lead">Testa senza capelli, quarto giro. Girandola, la faccia passa piano dal tuo disegno di fronte a quello di tre quarti e poi al profilo; davanti gli occhi sono quelli di prima. Non è ancora nel gioco. Trascina per girarla, rotellina o due dita per ingrandire, doppio tocco per tornare intera.</p>
 
   <div class="stage">
     <div>
@@ -72,9 +72,9 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
   </div>
 
   <div class="note">
-    <div><h2>Cosa è cambiato</h2><p>Il cranio è più normale: fronte più dritta, meno lungo dietro, cima tonda. Le orecchie sono modellate sul tuo disegno di fianco, al posto giusto e attaccate alla testa. Il naso è una linea nera netta che, girando, passa al contorno del naso senza linee doppie, come nel tuo disegno di tre quarti. Sotto le orecchie non ci sono più crepe, e viste dall'alto le sopracciglia non scappano più ai lati della fronte.</p></div>
+    <div><h2>Cosa è cambiato</h2><p>Davanti il viso è come il tuo disegno di fronte: mascella dritta, mento più alto e squadrato. Di fianco il profilo segue la tua linea dalla fronte alla gola, e il collo è lo stesso davanti, di tre quarti e di fianco. Girando, le sopracciglia non si sdoppiano più e il naso non fa più la punta né la linea doppia. Le orecchie sono più avanti, col lobo più alto, e sporgono di più. Vista dal basso, l'ombra nera sotto la mascella ha il bordo netto.</p></div>
     <div><h2>Cosa manca ancora</h2><p>Il corpo, poi capelli e vestiti, in quest'ordine. Dietro la testa e sotto le orecchie i tuoi disegni hanno i capelli, quindi lì la forma senza capelli l'ho decisa io, guardando le altre viste.</p></div>
-    <div><h2>Numeri</h2><p>Testa e collo: 17.736 triangoli, una superficie sola orecchie comprese, niente pezzi sovrapposti. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
+    <div><h2>Numeri</h2><p>Testa e collo: 23.162 triangoli (erano 17.736: ne servono di più sotto la mascella perché il bordo dell'ombra resti netto), una superficie sola orecchie comprese, niente pezzi sovrapposti. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
   </div>
 </div></div>
 
@@ -124,8 +124,10 @@ vec2 morfo(vec4 m, float t) {
 // head skips all of it. Where a lookup is skipped its weight is zero, so nothing changes on screen)
 const ANGOLI_GLSL = `
         float fiV = degrees(atan(vCam.x, vCam.z)); float afV = abs(fiV); float sgV = fiV < 0.0 ? -1.0 : 1.0;
-        float tA = smoothstep(4.0, 32.0, afV), cA = smoothstep(0.35, 0.65, tA);
-        float tB = smoothstep(48.0, 82.0, afV), cB = smoothstep(0.35, 0.65, tB);
+        // (the two drawings swap within about 1.5 degrees, where the slide has brought them onto each other: over 5 to 7
+        // degrees both showed at once, half transparent, and the brows, eyes and mouth looked doubled while turning)
+        float tA = smoothstep(4.0, 32.0, afV), cA = smoothstep(0.46, 0.54, tA);
+        float tB = smoothstep(48.0, 82.0, afV), cB = smoothstep(0.46, 0.54, tB);
         // (his front nose stays until the nose's own outline shows against the far cheek: his 3/4 drawing has no nose
         // line, the outline draws it, and in between the face would have none; only to his left, where the shadow he
         // drew on the nose is on the far side)
@@ -187,33 +189,51 @@ float herm(float x, float x0, float x1, float y0, float y1, float m0, float m1) 
   return (2.0 * t3 - 3.0 * t2 + 1.0) * y0 + (t3 - 2.0 * t2 + t) * h * m0 + (3.0 * t2 - 2.0 * t3) * y1 + (t3 - t2) * h * m1;
 }
 float yV(float a) {
-  if (a < 0.013400) return herm(a, 0.000000, 0.013400, 1.524700, 1.531100, 0.295787, 0.605499);
-  else if (a < 0.024300) return herm(a, 0.013400, 0.024300, 1.531100, 1.539900, 0.605499, 0.842196);
-  else if (a < 0.039000) return herm(a, 0.024300, 0.039000, 1.539900, 1.552900, 0.842196, 1.005016);
-  else if (a < 0.050400) return herm(a, 0.039000, 0.050400, 1.552900, 1.566000, 1.005016, 1.850155);
-  else if (a < 0.053000) return herm(a, 0.050400, 0.053000, 1.566000, 1.574000, 1.850155, 3.130793);
-  else if (a < 0.058000) return herm(a, 0.053000, 0.058000, 1.574000, 1.590000, 3.130793, 3.280972);
-  return 1.590000 + (a - 0.058000) * 3.0;
+  if (a < 0.005487) return herm(a, 0.000000, 0.005487, 1.542200, 1.542219, 0.000000, 0.007986);
+  else if (a < 0.008017) return herm(a, 0.005487, 0.008017, 1.542219, 1.543750, 0.007986, 0.654433);
+  else if (a < 0.010578) return herm(a, 0.008017, 0.010578, 1.543750, 1.545575, 0.654433, 0.714845);
+  else if (a < 0.013167) return herm(a, 0.010578, 0.013167, 1.545575, 1.547432, 0.714845, 0.729776);
+  else if (a < 0.015787) return herm(a, 0.013167, 0.015787, 1.547432, 1.549379, 0.729776, 0.723325);
+  else if (a < 0.018432) return herm(a, 0.015787, 0.018432, 1.549379, 1.551242, 0.723325, 0.723994);
+  else if (a < 0.021112) return herm(a, 0.018432, 0.021112, 1.551242, 1.553237, 0.723994, 0.749482);
+  else if (a < 0.023824) return herm(a, 0.021112, 0.023824, 1.553237, 1.555284, 0.749482, 0.822943);
+  else if (a < 0.026603) return herm(a, 0.023824, 0.026603, 1.555284, 1.557801, 0.822943, 0.747883);
+  else if (a < 0.029354) return herm(a, 0.026603, 0.029354, 1.557801, 1.559554, 0.747883, 0.710707);
+  else if (a < 0.032178) return herm(a, 0.029354, 0.032178, 1.559554, 1.561826, 0.710707, 0.784472);
+  else if (a < 0.035026) return herm(a, 0.032178, 0.035026, 1.561826, 1.564006, 0.784472, 0.836562);
+  else if (a < 0.037964) return herm(a, 0.035026, 0.037964, 1.564006, 1.566718, 0.836562, 0.902278);
+  else if (a < 0.040930) return herm(a, 0.037964, 0.040930, 1.566718, 1.569334, 0.902278, 1.062962);
+  else if (a < 0.044143) return herm(a, 0.040930, 0.044143, 1.569334, 1.573661, 1.062962, 1.587687);
+  return 1.573661 + (a - 0.044143) * 3.0;
 }
 float zE(float a) {
-  if (a < 0.013400) return herm(a, 0.000000, 0.013400, 0.122000, 0.105200, -0.847268, -1.550633);
-  else if (a < 0.024300) return herm(a, 0.013400, 0.024300, 0.105200, 0.083500, -1.550633, -1.935334);
-  else if (a < 0.039000) return herm(a, 0.024300, 0.039000, 0.083500, 0.055900, -1.935334, -0.792456);
-  else if (a < 0.050400) return herm(a, 0.039000, 0.050400, 0.055900, 0.050000, -0.792456, -0.645215);
-  else if (a < 0.053000) return herm(a, 0.050400, 0.053000, 0.050000, 0.048000, -0.645215, -0.683044);
-  else if (a < 0.058000) return herm(a, 0.053000, 0.058000, 0.048000, 0.045000, -0.683044, -0.488664);
-  return 0.045000;
+  if (a < 0.005487) return herm(a, 0.000000, 0.005487, 0.126900, 0.124200, 0.000000, -0.950772);
+  else if (a < 0.008017) return herm(a, 0.005487, 0.008017, 0.124200, 0.115357, -0.950772, -2.243958);
+  else if (a < 0.010578) return herm(a, 0.008017, 0.010578, 0.115357, 0.111130, -2.243958, -1.655634);
+  else if (a < 0.013167) return herm(a, 0.010578, 0.013167, 0.111130, 0.106830, -1.655634, -1.691381);
+  else if (a < 0.015787) return herm(a, 0.013167, 0.015787, 0.106830, 0.102314, -1.691381, -1.675906);
+  else if (a < 0.018432) return herm(a, 0.015787, 0.018432, 0.102314, 0.098001, -1.675906, -1.677506);
+  else if (a < 0.021112) return herm(a, 0.018432, 0.021112, 0.098001, 0.093373, -1.677506, -1.738600);
+  else if (a < 0.023824) return herm(a, 0.021112, 0.023824, 0.093373, 0.088625, -1.738600, -1.914086);
+  else if (a < 0.026603) return herm(a, 0.023824, 0.026603, 0.088625, 0.082753, -1.914086, -1.732998);
+  else if (a < 0.029354) return herm(a, 0.026603, 0.029354, 0.082753, 0.078711, -1.732998, -1.644933);
+  else if (a < 0.032178) return herm(a, 0.029354, 0.032178, 0.078711, 0.073429, -1.644933, -1.822381);
+  else if (a < 0.035026) return herm(a, 0.032178, 0.035026, 0.073429, 0.068368, -1.822381, -1.946684);
+  else if (a < 0.037964) return herm(a, 0.035026, 0.037964, 0.068368, 0.062039, -1.946684, -2.104580);
+  else if (a < 0.040930) return herm(a, 0.037964, 0.040930, 0.062039, 0.055939, -2.104580, -2.487013);
+  else if (a < 0.044143) return herm(a, 0.040930, 0.044143, 0.055939, 0.045758, -2.487013, -3.746431);
+  return 0.045758;
 }
 // the height of the V's edge at depth z, as seen from the side (zE falls as |x| grows: a bisection finds the edge's |x|)
-// (behind the jaw's corner, z 0.048 y 1.574, his profile's line runs back level under the lobe)
+// (behind the jaw's corner, z 0.046 y 1.574, his profile's line runs back level under the lobe)
 float yBordo(float z) {
-  if (z >= 0.122) return yV(0.0);
-  if (z < 0.048) return 1.574;
-  float lo = 0.0; float hi = 0.058;
+  if (z >= 0.1269) return yV(0.0);
+  if (z < 0.0458) return 1.5737;
+  float lo = 0.0; float hi = 0.0441;
   for (int i = 0; i < 12; i++) { float m = 0.5 * (lo + hi); if (zE(m) > z) lo = m; else hi = m; }
   return yV(0.5 * (lo + hi));
 }
-bool sottoMento(vec2 q) { float a = abs(q.x); return q.y < zE(a) && q.y > 0.02 && a < 0.058; }
+bool sottoMento(vec2 q) { float a = abs(q.x); return q.y < zE(a) && q.y > 0.02 && a < 0.050; }
 float ombraMento(vec3 p, vec3 L) {
   if (!sottoMento(p.xz)) return -1000.0;
   float best = (p.y - yV(abs(p.x))) * 1000.0;
@@ -292,16 +312,26 @@ function pelle(m) {
         float nero = -1.0; float marr = -1.0;
         if (zonaP > 0.0) {   // the jaw and the neck only: the rest of the skin skips all of this
           float rastr = max(0.0, thN - oPar.x) * oPar.y;
+          // (how far under the V's level the point is, mm, worked out here from where it lies and not taken from the
+          // triangle's corners: along the crease under the jaw their mean is not the true height, and the lines drawn
+          // by it came out saw-toothed)
+          float svp = (yV(abs(vPos.x)) - vPos.y) * 1000.0;
           // the underside: on the V's level and behind the edge; toward the jaw's corner it narrows to a point on the edge,
-          // as his black wedge does (how far behind the edge it may reach falls from 20 mm to 0 between |x| 30 and 46)
+          // as his black wedge does (how far behind the edge it may reach falls from 20 mm to 0 between |x| 26 and 40; in
+          // the middle, |x| under 31.5, 40 mm, the whole of the chin's underside, so that seen from below its black has a
+          // clean lower edge). The edge is rounded, up to 2 mm above the V's level: the black reaches it
           float dE = (zE(abs(vPos.x)) - vPos.z) * 1000.0;
-          float sotto = min(min(min(vSv + 1.0, 3.0 - vSv), dE - 1.0), 20.0 * (1.0 - smoothstep(30.0, 46.0, ax)) - dE)
+          float sotto = min(min(min(svp + 2.0, 3.0 - svp), dE - 1.0), max(20.0 * (1.0 - smoothstep(26.0, 40.0, ax)), 40.0 * (1.0 - smoothstep(31.5, 34.5, ax))) - dE)
                       - max(0.0, -normalize(vLo).z) * 20.0;
-          float mOm = (vSv > -0.25 && vPos.y < 1.585) ? ombraMento(vPos, normalize(vLo)) : -1000.0;
+          // the jaw's shadow thrown on the neck. A point of the underside itself lies on the V's level (or just above it,
+          // on the rounded edge), so whether the jaw hid it was a matter of tenths of a millimetre and its black came and
+          // went in stripes, seen from behind or from the side: it is in the shadow only where the way to the light goes
+          // up into the jaw by 0.75 mm or more, counted from the V's level
+          float mOm = (svp > -2.0 && dE > 1.0 && vPos.y < 1.585) ? ombraMento(vPos, normalize(vLo)) - 0.75 - max(0.0, -svp) : -1000.0;
           // (the jaw's shadow on the neck ends where the jaw does, under the ear: it closes in a point, not a straight cut)
-          mOm -= max(0.0, 12.0 - min((vPos.z - 0.020) * 1000.0, 58.0 - ax)) * 1.5;
-          // seen from the side (his profile) the jaw's black is as deep as in his drawing, 13.7 mm at the chin's corner
-          // and down to nothing toward the ear, with the brown under it 9.5 to 28 mm deep; from the front nothing changes
+          mOm -= max(0.0, 12.0 - min((vPos.z - 0.020) * 1000.0, 50.0 - ax)) * 1.5;
+          // seen from the side (his profile) the jaw's black is as deep as in his drawing, 11.3 mm at the chin's corner
+          // and down to nothing toward the ear, with the brown under it 7.8 to 23 mm deep; from the front nothing changes
           // (wLato: how much the camera, and its light, looks from the side). At the jaw's corners the black thrown in
           // front is thinner
           vec3 Ln = normalize(vLo);
@@ -310,16 +340,16 @@ function pelle(m) {
           float latoN = 1000.0; float latoM = -1000.0;
           if (wLato > 0.0) {
             float dB = (yBordo(vPos.z) - vPos.y) * 1000.0;                     // mm under the jaw's edge, seen from the side
-            latoN = 1.0 + 12.7 * smoothstep(58.0, 93.0, zm) - dB + (1.0 - wLato) * 40.0;
+            latoN = 0.8 + 10.5 * smoothstep(67.0, 96.0, zm) - dB + (1.0 - wLato) * 40.0;
             // (the brown runs on from the jaw to under the lobe, as in his profile, and tapers off toward the nape: under
-            // the V's underside or behind the jaw's corner, z 0.056; where it has thinned to nothing no hairline is left)
-            float tM = (9.5 + 18.5 * clamp((zm - 57.5) / 32.5, 0.0, 1.0)) * smoothstep(0.024, 0.040, vPos.z);
-            latoM = min(min(max(vSv + 0.25, (0.056 - vPos.z) * 1000.0), dB + 0.5 * clamp(tM, 0.0, 1.0)), tM - dB - (1.0 - wLato) * 40.0);
+            // the V's underside or behind the jaw's corner, z 0.054; where it has thinned to nothing no hairline is left)
+            float tM = (7.8 + 15.2 * clamp((zm - 67.0) / 26.7, 0.0, 1.0)) * smoothstep(0.0395, 0.0526, vPos.z);
+            latoM = min(min(max(svp + 0.25, (0.054 - vPos.z) * 1000.0), dB + 0.5 * clamp(tM, 0.0, 1.0)), tM - dB - (1.0 - wLato) * 40.0);
           }
-          float tAng = 4.0 * smoothstep(42.0, 48.0, ax) * (1.0 - wLato);
+          float tAng = 4.0 * smoothstep(36.0, 42.0, ax) * (1.0 - wLato);
           nero = min(max(mOm - tAng, min(sotto, latoN)) - rastr, zonaP);
           // (the thrown shadow's brown fringe: from the side, toward the ear, the band of his profile takes its place)
-          float frangia = (9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0))) * (1.0 - wLato * (1.0 - smoothstep(55.0, 75.0, zm)));
+          float frangia = (9.0 + 6.0 * exp(-(ax / 8.0) * (ax / 8.0))) * (1.0 - wLato * (1.0 - smoothstep(65.0, 81.0, zm)));
           marr = min(max(max(mOm + frangia, latoM), sotto) - rastr * oPar.z, zonaP);
         }
         reflectedLight.directDiffuse *= 1.0 - step(0.0, max(marr, nero));`).replace('#include <map_fragment>', `
@@ -329,15 +359,23 @@ function pelle(m) {
         vec3 colP = pelleC; float scuroN = 0.0; float lineaS = 0.0;
         // (the strip of his nose line on the drawing, texture columns 512 +- 14: the nostril beside it is left alone)
         float zN = nasoF * (1.0 - smoothstep(14.0, 20.0, abs(uvF.x * 1024.0 - 512.0)));
-        // (the line's tip under the nose, thin and seen slanting, hands over earlier, between 24.5 and 29.5 degrees: at
-        // the pace of the rest of the line it broke into dashes)
+        // (the line's tip under the nose, thin and seen slanting, hands over between 28.5 and 31.5 degrees, and the part
+        // below the tip between 29.5 and 32: the outline's underside is born only at 31 to 32 degrees, at every zoom,
+        // and handed over earlier the line left a gap under the nose before it)
         float codaN = smoothstep(566.0, 578.0, (1.0 - uvF.y) * 931.0);
-        float dNe = mix(dL, smoothstep(24.5, 29.5, afE), codaN);
+        float sottoN = 1.0 - smoothstep(1.5875, 1.5905, vP0.y);
+        float dNe = mix(mix(dL, smoothstep(29.5, 32.0, afE), sottoN), smoothstep(28.5, 31.5, afE), codaN);
         // (his line lies on the ridge of the nose. From 24 to 28 degrees the ridge turns edge-on and the line would
         // shrink to a thread there, before the outline is born: so it grows toward you, by up to 6 texels, and keeps
         // its width on the screen. From 30 it thins back from your side toward the outline and is gone by 34. The tip
         // under the nose only thins. kN: texels added on your side, or taken away when below zero)
-        float kN = zN * (6.0 * smoothstep(24.0, 28.0, afE) * (1.0 - codaN) - dNe * mix(24.0, 16.0, codaN));
+        float kN = zN * (6.0 * smoothstep(24.0, 28.0, afE) * (1.0 - max(codaN, sottoN)) - dNe * mix(24.0, 16.0, codaN));
+        // (tieniN: his line is kept only inside a wedge below yT whose edge slants toward the far side; from 27 to 28.5
+        // degrees its top comes down from 1.6065 to 1.597. Outside it the line's dark texels turn to skin: the line's top
+        // end on the ridge and the outline being born just beyond it made a small V at the top of the nose)
+        float mC = smoothstep(27.0, 28.5, afE); float yT = mix(1.6065, 1.597, mC);
+        float xC = vPos.x * sgV; float bC = -0.0003 + 0.35 * (yT - vPos.y);
+        float tieniN = (1.0 - smoothstep(bC - 0.00015, bC + 0.00015, xC)) * (1.0 - smoothstep(yT - 0.0001, yT + 0.0001, vPos.y));
         if (wF > 0.0) {
           vec3 tc = mapTexelToLinear(texture2D(map, uvF)).rgb;
           // (thinned from your side toward the far side, where the nose's outline is, and gone when the outline has
@@ -360,6 +398,7 @@ function pelle(m) {
                                    mapTexelToLinear(texture2D(map, uvF + 0.5 * dD)).rgb));
             tc = mix(tc, tcD, 1.0 - smoothstep(0.15, 0.30, dot(tcD, vec3(0.299, 0.587, 0.114))));
           }
+          tc = mix(tc, pelleC, (1.0 - tieniN) * zN * (1.0 - smoothstep(0.50, 0.60, dot(tc, vec3(0.299, 0.587, 0.114)))));
           colP = mix(pelleC, tc, mF);
           float scuro = 1.0 - smoothstep(0.15, 0.30, dot(tc, vec3(0.299, 0.587, 0.114)));   // his dark strokes, not the brown
           scuroN = lineaN * scuro;
@@ -368,14 +407,25 @@ function pelle(m) {
         // (what is left of the line stays whole while it thins, on both sides, and only its last thread fades, so
         // it does not break up into dashes thinner than a pixel)
         float cAe = mix(mix(cAn, min(cAn, dL), scuroN), min(cAn, smoothstep(0.75, 1.0, dNe)), lineaS);
+        // (the outline is born on the far side of the ridge a pixel or two beyond his line, with the far side of the nose
+        // between them: from 25.5 to 28.5 degrees that strip of the far side takes the outline's black and his line turns
+        // the same black, so line and outline are one stroke while the outline takes over. Once his line has gone (dL
+        // near 1) the strip lets go too: seen from above, at 24 to 28 degrees, it stood beside the outline as a thin
+        // second prong)
+        float nasce = smoothstep(25.5, 28.5, afE);
+        float lontano = step(vPos.x * sgV, 0.0) * (1.0 - smoothstep(0.004, 0.005, abs(vPos.x)))
+                      * smoothstep(1.585, 1.588, vPos.y) * (1.0 - smoothstep(1.599, 1.601, vPos.y)) * tieniN
+                      * smoothstep(-0.25, -0.05, normalize(vTn).y) * (1.0 - smoothstep(0.9, 1.0, dL));
+        float nasoNero = nasoF * nasce * max(lontano, lineaS);
         ${VISTE_GLSL}
         // (the ear's outline is his drawing's: the drawing lies on its outer face straight from the side, vOuv = (z, y))
         float wO = vOfl * smoothstep(0.45, 0.75, normalize(vTn).x * sign(vPos.x))
                  * smoothstep(-0.55, -0.25, normalize(vTn).z);   // not on the curl of the rim facing back (smudges from behind)
-        vec3 colO = mapTexelToLinear(texture2D(oOrecchio, vec2((0.056 - vOuv.x) / 0.056, (vOuv.y - 1.560) / 0.076))).rgb;
+        vec3 colO = mapTexelToLinear(texture2D(oOrecchio, vec2((0.065761 - vOuv.x) / 0.046026, (vOuv.y - 1.571248) / 0.062464))).rgb;
         colP = mix(colP, colO, wO);
         diffuseColor.rgb *= colP;`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
         'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), step(0.0, nero));\n' +
+        'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), nasoNero);\n' +
         (SCM ? 'float pxL = ' + (renderer.capabilities.isWebGL2 ? 'length(fwidth(vPos)) * 0.7' : '0.0004') + ';\n' +
           'if (vPos.y < 1.556 && vPos.y > 1.462 && vPos.z > 0.038) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.16, 0.09, 0.06), lineaCollo(vPos, pxL));\n' : '') + SFUMA);
   };
@@ -430,31 +480,38 @@ const RADICE = 'vec3 aP = abs(position); float rad = smoothstep(0.048, 0.053, aP
 // the bridge of the nose: seen in 3/4 its outline is the nose line of his 3/4 drawing, bolder there than the head's
 // outline (at the page's normal size it was a broken hairline), so it grows further out, to 1.4 times (1.8 was bolder
 // than his line once the outline lay against it, see tpF below). It is born only
-// when the far side of the bridge turns away from the camera, from 26.5 to 29 degrees (the angle this point is truly
+// when the far side of the bridge turns away from the camera, from 27.5 to 29.5 degrees (the angle this point is truly
 // seen at, aH): before that his own line draws the nose, and an outline beside it only poked out beyond the cheek as a
 // thin second line. While it is born it is no longer pushed back (pnS): pushed back, between the eyes it hid behind the
-// far eye's hollow next to the nose and showed only its outer edge, apart from his line
+// far eye's hollow next to the nose and showed only its outer edge, apart from his line. aH comes from the point's
+// position seen from the camera: three r128 gives this basic material a cameraPosition of zero, so measured from
+// cameraPosition the angle was always about 180 and the outline did not wait at all
 const PONTE = 'float pnT = (1.0 - smoothstep(0.012, 0.018, abs(position.x + 0.002))) * smoothstep(1.576, 1.584, position.y)' +
   ' * (1.0 - smoothstep(1.618, 1.628, position.y)) * smoothstep(0.088, 0.098, position.z);\n' +
-  'vec3 cH = inverseTransformDirection(cameraPosition - (modelMatrix * vec4(position, 1.0)).xyz, modelMatrix); float aH = abs(degrees(atan(cH.x, cH.z)));\n' +
-  'float ingP = 1.4 * smoothstep(26.5, 29.0, aH) - 1.0; float pnS = pnT * smoothstep(27.0, 29.0, aH);\n' +
-  // (and from about 22 degrees the outline is thinner toward the foot of the nose's sides, down to nothing where they
-  // meet the cheek: an outline of even thickness turned the far side into a band seen edge-on, and between the nose's
-  // edge and that band the far cheek showed through, so the outline stood apart from his line as a second line. Thinned
-  // toward the foot, the outlined side slants and covers that gap. Between the eyes the bridge is lower and its sides
-  // meet the cheek sooner, at 9 mm instead of 13 mm, so the outline thins out sooner there)
-  'float tpY = smoothstep(1.566, 1.574, position.y) * (1.0 - smoothstep(1.620, 1.630, position.y)) * smoothstep(0.112, 0.118, position.z) * smoothstep(20.0, 23.0, aH);\n' +
+  'vec3 cH = inverseTransformDirection(-(modelViewMatrix * vec4(position, 1.0)).xyz, modelViewMatrix); float aH = abs(degrees(atan(cH.x, cH.z)));\n' +
+  'float ingP = 1.4 * smoothstep(27.5, 29.5, aH) - 1.0; float pnS = pnT * smoothstep(27.5, 29.0, aH);\n' +
+  // (and the outline is thinner toward the foot of the nose's sides, down to nothing where they meet the cheek: an
+  // outline of even thickness turned the far side into a band seen edge-on, and between the nose's edge and that band
+  // the far cheek showed through, so the outline stood apart from his line as a second line. Thinned toward the foot,
+  // the outlined side slants and covers that gap. Between the eyes the bridge is lower and its sides meet the cheek
+  // sooner, at 9 mm instead of 13 mm, so the outline thins out sooner there. It is thinned at every angle, as it only
+  // shows where a side is seen edge-on, but only on the nose: on the far side, past 13 to 16 mm, the cheek's own
+  // outline beside the nose's wing keeps its width, or the face's contour broke there in 3/4)
+  'float tpY = smoothstep(1.566, 1.574, position.y) * (1.0 - smoothstep(1.620, 1.630, position.y)) * smoothstep(0.112, 0.118, position.z);\n' +
   'float tpA = smoothstep(1.588, 1.596, position.y);\n' +
-  'float tpF = mix(1.0, mix(1.0 - smoothstep(0.002, 0.013, abs(position.x + 0.002)), 1.0 - smoothstep(0.002, 0.009, abs(position.x)), tpA), tpY);\n';
+  'float dN = abs(position.x + 0.002);\n' +
+  'float tpF = mix(1.0, mix(1.0 - smoothstep(0.002, 0.013, dN) * (1.0 - smoothstep(0.013, 0.016, dN) * smoothstep(0.05, 0.15, -sign(position.x + 0.002) * cH.x)), 1.0 - smoothstep(0.002, 0.009, abs(position.x)), tpA), tpY);\n';
 function contorno(g, s, spingi) {
   const m = new THREE.MeshBasicMaterial({color: 0x141214, side: THREE.BackSide});
   m.onBeforeCompile = sh => {
     sh.uniforms.fondo = {value: FONDO};
+    // (while the bridge's outline is born, wV, it grows across the screen by the same amount instead of along the normal:
+    // there the normal points partly away from the camera, the growth was lost in depth and the line was born thin)
     sh.vertexShader = 'varying float vYm;\n' + sh.vertexShader
-      .replace('#include <begin_vertex>', PONTE + 'vec3 transformed = position + normal * ' + s.toFixed(5) + ' * (1.0 + ingP * pnT) * tpF; vYm = position.y;')
+      .replace('#include <begin_vertex>', PONTE + 'float gC = ' + s.toFixed(5) + ' * (1.0 + ingP * pnT) * tpF; float wV = pnT * smoothstep(27.5, 29.5, aH); vec3 transformed = position + normal * gC * (1.0 - wV); vYm = position.y;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n' + RADICE +
         'mvPosition.z -= (' + spingi.toFixed(4) + ' + 0.006 * rad) * (1.0 - pnS); mvPosition.xyz *= 1.0 + 0.006 * nas * (1.0 - pnS) / length(mvPosition.xyz);\n' +
-        'gl_Position = projectionMatrix * mvPosition;');
+        'vec3 nV = normalize(normalMatrix * normal); mvPosition.xy += nV.xy / max(length(nV.xy), 0.0001) * gC * wV;\n' + 'gl_Position = projectionMatrix * mvPosition;');
     // (left out by fading over whatever is behind it, the skin or the nose's own shadow on the cheek)
     sh.fragmentShader = 'uniform vec3 fondo; varying float vYm;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
       SFUMA.replace('1.465, 1.505', '1.478, 1.512'));

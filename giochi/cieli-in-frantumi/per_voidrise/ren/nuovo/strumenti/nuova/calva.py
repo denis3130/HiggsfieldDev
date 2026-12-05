@@ -166,4 +166,4 @@ def calva(file_b='pelle_b.npz', out=None, ycut=1.43, verbose=True, v=False):
 if __name__ == '__main__':
     a = sys.argv[1:]
     f = a[0] if a else 'pelle_b.npz'; out = a[1] if len(a) > 1 else os.path.join(HERE, '..', 'anteprima', '_calva.json')
-    M = calva(f, out, v=any(k in f for k in ('pelle_d', 'pelle_e', 'pelle_f', 'pelle_g'))); print(out, M['pelle']['n_v'], 'verts', M['pelle']['n_i'] // 3, 'tris')
+    M = calva(f, out, v=any(k in f for k in ('pelle_d', 'pelle_e', 'pelle_f', 'pelle_g', 'pelle_h'))); print(out, M['pelle']['n_v'], 'verts', M['pelle']['n_i'] // 3, 'tris')
