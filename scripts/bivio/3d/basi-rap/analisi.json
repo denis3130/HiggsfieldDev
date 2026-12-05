@@ -1,0 +1,452 @@
+{
+ "808_a": {
+  "durata": 5.39,
+  "attacco": 0.001,
+  "coda": 5.39,
+  "picco_db": 2.4,
+  "centroide": 856,
+  "f0": 55.22,
+  "midi": 33.07
+ },
+ "808_b": {
+  "durata": 1.32,
+  "attacco": 0.001,
+  "coda": 0.88,
+  "picco_db": -1.2,
+  "centroide": 38,
+  "f0": 41.29,
+  "midi": 28.04
+ },
+ "808_c": {
+  "durata": 1.39,
+  "attacco": 0.001,
+  "coda": 1.39,
+  "picco_db": 3.0,
+  "centroide": 277,
+  "f0": 65.41,
+  "midi": 36.0
+ },
+ "bass": {
+  "durata": 9.5,
+  "attacco": 0.0,
+  "coda": 6.6,
+  "picco_db": 1.9,
+  "centroide": 815,
+  "f0": 104.02,
+  "midi": 44.03
+ },
+ "cello": {
+  "durata": 12.61,
+  "attacco": 0.001,
+  "coda": 10.46,
+  "picco_db": -4.5,
+  "centroide": 2290,
+  "f0": 391.95,
+  "midi": 67.0
+ },
+ "choir": {
+  "durata": 1.72,
+  "attacco": 0.006,
+  "coda": 0.89,
+  "picco_db": -11.0,
+  "centroide": 2650,
+  "f0": 415.57,
+  "midi": 68.01
+ },
+ "choir_b": {
+  "durata": 6.13,
+  "attacco": 0.007,
+  "coda": 6.07,
+  "picco_db": -1.0,
+  "centroide": 1593,
+  "f0": null,
+  "midi": null
+ },
+ "clap_a": {
+  "durata": 0.88,
+  "attacco": 0.078,
+  "coda": 0.37,
+  "picco_db": 2.9,
+  "centroide": 3863,
+  "f0": null,
+  "midi": null
+ },
+ "clap_b": {
+  "durata": 0.4,
+  "attacco": 0.001,
+  "coda": 0.21,
+  "picco_db": 3.0,
+  "centroide": 4953,
+  "f0": null,
+  "midi": null
+ },
+ "clap_c": {
+  "durata": 1.41,
+  "attacco": 0.626,
+  "coda": 1.08,
+  "picco_db": 1.2,
+  "centroide": 5264,
+  "f0": null,
+  "midi": null
+ },
+ "crash": {
+  "durata": 1.87,
+  "attacco": 0.188,
+  "coda": 1.49,
+  "picco_db": -5.7,
+  "centroide": 7335,
+  "f0": null,
+  "midi": null
+ },
+ "crash_b": {
+  "durata": 2.4,
+  "attacco": 0.0,
+  "coda": 2.4,
+  "picco_db": -0.1,
+  "centroide": 5350,
+  "f0": null,
+  "midi": null
+ },
+ "flute": {
+  "durata": 3.96,
+  "attacco": 0.067,
+  "coda": 3.96,
+  "picco_db": -16.7,
+  "centroide": 1563,
+  "f0": 261.61,
+  "midi": 60.0
+ },
+ "glock": {
+  "durata": 6.95,
+  "attacco": 0.007,
+  "coda": 2.91,
+  "picco_db": -24.5,
+  "centroide": 5038,
+  "f0": 1579.36,
+  "midi": 91.13
+ },
+ "glock_b": {
+  "durata": 3.0,
+  "attacco": 0.0,
+  "coda": 1.26,
+  "picco_db": 3.5,
+  "centroide": 4900,
+  "f0": 1569.31,
+  "midi": 91.01
+ },
+ "hat_a": {
+  "durata": 1.71,
+  "attacco": 0.016,
+  "coda": 0.17,
+  "picco_db": -3.2,
+  "centroide": 5811,
+  "f0": null,
+  "midi": null
+ },
+ "hat_b": {
+  "durata": 1.74,
+  "attacco": 0.004,
+  "coda": 0.12,
+  "picco_db": -3.3,
+  "centroide": 5570,
+  "f0": null,
+  "midi": null
+ },
+ "hat_c": {
+  "durata": 1.71,
+  "attacco": 0.005,
+  "coda": 0.12,
+  "picco_db": 0.9,
+  "centroide": 5868,
+  "f0": null,
+  "midi": null
+ },
+ "kick_a": {
+  "durata": 2.67,
+  "attacco": 0.006,
+  "coda": 0.26,
+  "picco_db": 2.5,
+  "centroide": 1086,
+  "f0": null,
+  "midi": null
+ },
+ "kick_b": {
+  "durata": 2.67,
+  "attacco": 0.009,
+  "coda": 0.28,
+  "picco_db": 2.2,
+  "centroide": 94,
+  "f0": null,
+  "midi": null
+ },
+ "kick_c": {
+  "durata": 1.71,
+  "attacco": 0.008,
+  "coda": 0.24,
+  "picco_db": 2.7,
+  "centroide": 755,
+  "f0": null,
+  "midi": null
+ },
+ "kick_d": {
+  "durata": 1.71,
+  "attacco": 0.008,
+  "coda": 0.28,
+  "picco_db": 2.7,
+  "centroide": 654,
+  "f0": null,
+  "midi": null
+ },
+ "ohat_a": {
+  "durata": 1.71,
+  "attacco": 0.003,
+  "coda": 0.31,
+  "picco_db": -4.9,
+  "centroide": 5631,
+  "f0": null,
+  "midi": null
+ },
+ "piano_C3": {
+  "durata": 20.4,
+  "attacco": 0.004,
+  "coda": 19.53,
+  "picco_db": -0.4,
+  "centroide": 1256,
+  "f0": 130.83,
+  "midi": 48.0
+ },
+ "piano_C4": {
+  "durata": 17.57,
+  "attacco": 0.022,
+  "coda": 12.35,
+  "picco_db": 0.9,
+  "centroide": 1172,
+  "f0": 522.19,
+  "midi": 71.96
+ },
+ "piano_C5": {
+  "durata": 13.93,
+  "attacco": 0.005,
+  "coda": 8.92,
+  "picco_db": -0.6,
+  "centroide": 1743,
+  "f0": 523.8,
+  "midi": 72.02
+ },
+ "piano_C6": {
+  "durata": 6.99,
+  "attacco": 0.026,
+  "coda": 6.53,
+  "picco_db": 1.4,
+  "centroide": 1701,
+  "f0": 1052.01,
+  "midi": 84.09
+ },
+ "piano_F#2": {
+  "durata": 23.34,
+  "attacco": 0.006,
+  "coda": 18.38,
+  "picco_db": -0.9,
+  "centroide": 1123,
+  "f0": 98.12,
+  "midi": 43.02
+ },
+ "piano_F#3": {
+  "durata": 22.03,
+  "attacco": 0.005,
+  "coda": 20.83,
+  "picco_db": 0.6,
+  "centroide": 1147,
+  "f0": 196.05,
+  "midi": 55.0
+ },
+ "piano_F#4": {
+  "durata": 13.33,
+  "attacco": 0.002,
+  "coda": 13.16,
+  "picco_db": -1.3,
+  "centroide": 1746,
+  "f0": 391.97,
+  "midi": 67.0
+ },
+ "piano_F#5": {
+  "durata": 8.45,
+  "attacco": 0.001,
+  "coda": 8.29,
+  "picco_db": -2.5,
+  "centroide": 1847,
+  "f0": 784.57,
+  "midi": 79.01
+ },
+ "rev": {
+  "durata": 3.07,
+  "attacco": 0.982,
+  "coda": 3.06,
+  "picco_db": -8.1,
+  "centroide": 3872,
+  "f0": null,
+  "midi": null
+ },
+ "rev_b": {
+  "durata": 2.0,
+  "attacco": 0.0,
+  "coda": 1.24,
+  "picco_db": -11.8,
+  "centroide": 9332,
+  "f0": null,
+  "midi": null
+ },
+ "scratch_a": {
+  "durata": 1.96,
+  "attacco": 0.0,
+  "coda": 1.83,
+  "picco_db": 3.2,
+  "centroide": 1390,
+  "f0": null,
+  "midi": null
+ },
+ "scratch_b": {
+  "durata": 2.15,
+  "attacco": 0.009,
+  "coda": 2.15,
+  "picco_db": -11.3,
+  "centroide": 4293,
+  "f0": null,
+  "midi": null
+ },
+ "scratch_c": {
+  "durata": 0.63,
+  "attacco": 0.011,
+  "coda": 0.63,
+  "picco_db": -9.1,
+  "centroide": 2726,
+  "f0": null,
+  "midi": null
+ },
+ "scratch_d": {
+  "durata": 10.63,
+  "attacco": 0.059,
+  "coda": 9.97,
+  "picco_db": 3.5,
+  "centroide": 3967,
+  "f0": null,
+  "midi": null
+ },
+ "snare_a": {
+  "durata": 1.71,
+  "attacco": 0.005,
+  "coda": 0.23,
+  "picco_db": 1.2,
+  "centroide": 4545,
+  "f0": null,
+  "midi": null
+ },
+ "snare_b": {
+  "durata": 1.71,
+  "attacco": 0.002,
+  "coda": 0.14,
+  "picco_db": 2.1,
+  "centroide": 5052,
+  "f0": null,
+  "midi": null
+ },
+ "snare_c": {
+  "durata": 1.71,
+  "attacco": 0.002,
+  "coda": 0.23,
+  "picco_db": 2.2,
+  "centroide": 4983,
+  "f0": null,
+  "midi": null
+ },
+ "snare_d": {
+  "durata": 1.71,
+  "attacco": 0.007,
+  "coda": 0.23,
+  "picco_db": 1.4,
+  "centroide": 4719,
+  "f0": null,
+  "midi": null
+ },
+ "vinyl": {
+  "durata": 29.25,
+  "attacco": 0.002,
+  "coda": 29.25,
+  "picco_db": -14.0,
+  "centroide": 6464,
+  "f0": null,
+  "midi": null
+ },
+ "vln_A3": {
+  "durata": 12.65,
+  "attacco": 0.026,
+  "coda": 11.94,
+  "picco_db": -16.7,
+  "centroide": 2314,
+  "f0": 220.2,
+  "midi": 57.02
+ },
+ "vln_A4": {
+  "durata": 9.48,
+  "attacco": 0.04,
+  "coda": 9.14,
+  "picco_db": -14.4,
+  "centroide": 2171,
+  "f0": 440.58,
+  "midi": 69.02
+ },
+ "vln_B3": {
+  "durata": 13.45,
+  "attacco": 0.032,
+  "coda": 13.02,
+  "picco_db": -16.0,
+  "centroide": 2088,
+  "f0": 246.71,
+  "midi": 58.98
+ },
+ "vln_C5": {
+  "durata": 11.44,
+  "attacco": 0.019,
+  "coda": 11.27,
+  "picco_db": -11.8,
+  "centroide": 2456,
+  "f0": 523.49,
+  "midi": 72.01
+ },
+ "vln_D4": {
+  "durata": 13.93,
+  "attacco": 0.095,
+  "coda": 12.3,
+  "picco_db": -17.2,
+  "centroide": 1795,
+  "f0": 293.98,
+  "midi": 62.02
+ },
+ "vln_E5": {
+  "durata": 9.65,
+  "attacco": 0.074,
+  "coda": 9.08,
+  "picco_db": -16.4,
+  "centroide": 3353,
+  "f0": 658.77,
+  "midi": 75.99
+ },
+ "vln_F#3": {
+  "durata": 15.2,
+  "attacco": 0.047,
+  "coda": 14.08,
+  "picco_db": -17.7,
+  "centroide": 2155,
+  "f0": 196.03,
+  "midi": 55.0
+ },
+ "vln_F4": {
+  "durata": 9.75,
+  "attacco": 0.1,
+  "coda": 9.57,
+  "picco_db": -15.4,
+  "centroide": 2525,
+  "f0": 370.1,
+  "midi": 66.0
+ }
+}
