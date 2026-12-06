@@ -47,7 +47,7 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
 
 <div class="band"><div class="wrap">
   <h1>Testa di Ren</h1>
-  <p class="lead">Testa senza capelli, quinto giro (versione 6). Girandola, la faccia passa piano dal tuo disegno di fronte a quello di tre quarti e poi al profilo, e ora anche l'orecchio si sposta come nei tuoi disegni. Davanti gli occhi sono quelli di prima. Non è ancora nel gioco. Trascina per girarla, rotellina o due dita per ingrandire, doppio tocco per tornare intera.</p>
+  <p class="lead">Testa senza capelli, sesto giro (versione 7). L'ho girata mezzo grado alla volta, da lontano e ingrandita, e ho tolto quello che saltava, sfarfallava o non era come nei tuoi disegni. Girandola, la faccia passa dal tuo disegno di fronte a quello di tre quarti e poi al profilo. Non è ancora nel gioco. Trascina per girarla, rotellina o due dita per ingrandire, doppio tocco per tornare intera.</p>
 
   <div class="stage">
     <div>
@@ -72,9 +72,9 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-
   </div>
 
   <div class="note">
-    <div><h2>Cosa è cambiato</h2><p>Gli 8 punti della lista, come nei tuoi disegni. Davanti le linee del collo scendono a V (1), sotto il mento la V nera è più stretta e a punta (3), con sotto la macchia marrone (2), e la riga del naso è più sottile e più corta (4). Di fianco cambiano il sotto del mento (5), la riga nera sottile della mascella col marrone sotto (6) e la linea del collo, che va in avanti (7). Di tre quarti l'orecchio viene avanti e sale come nel tuo disegno; di profilo resta dov'era, e mentre giri passa piano da un posto all'altro (8). Dietro l'orecchio la pelle è pulita e l'ombra sul retro della testa è una fascia liscia.</p></div>
-    <div><h2>Cosa manca ancora</h2><p>Restano differenze piccole: davanti il fondo del mento è 0,9 mm più alto del tuo, di fianco la linea della gola è circa 1 mm più avanti e il contorno nero sotto il mento è più spesso della tua linea. Poi il corpo, i capelli e i vestiti, in quest'ordine. Dietro la testa e sotto le orecchie i tuoi disegni hanno i capelli, quindi lì la forma senza capelli l'ho decisa io, guardando le altre viste.</p></div>
-    <div><h2>Numeri</h2><p>Testa e collo: 23.162 triangoli, come nella versione 5: una superficie sola orecchie comprese, niente pezzi sovrapposti. L'orecchio che si sposta girando non aggiunge triangoli né rallenta: è calcolato una volta sola e la pagina lo dosa secondo l'angolo. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
+    <div><h2>Cosa è cambiato</h2><p>Nei due cambi di disegno, davanti→tre quarti verso 20° e tre quarti→profilo verso 65°, occhi, bocca e narice non saltano più di posto: le mappe che fanno combaciare i tuoi disegni sono rifatte sulla testa di adesso. La riga del naso è una sola e continua anche ingrandita: niente narice doppia, niente filo sotto, niente scalino dove di tre quarti diventa il contorno del naso, e il marrone sfuma senza tagli. Da vicino le righe sono lisce, senza scalini. Davanti spariscono le righine grigie su guance e tempie; di tre quarti le ciglia dell'occhio lontano restano dentro la faccia; di profilo l'occhio non si sdoppia a 65° e davanti all'occhio non ci sono più ciuffetti neri né la striscia marrone tra 68° e 80°. Il contorno dell'orecchio segue l'orlo e il lobo, dietro le ombre sono lisce e l'ombra sotto il mento non salta più girando.</p></div>
+    <div><h2>Cosa manca ancora</h2><p>Restano le differenze piccole della versione 6: davanti il fondo del mento è 0,9 mm più alto del tuo, di fianco la linea della gola è circa 1 mm più avanti e il contorno nero sotto il mento è più spesso della tua linea. Ingrandita al massimo, tra 28° e 30° sul ponte del naso resta qualche segnetto che dura mezzo grado. Dietro la testa e sotto le orecchie i tuoi disegni hanno i capelli, quindi lì la forma l'ho decisa io. Adesso passo al corpo, poi capelli e vestiti.</p></div>
+    <div><h2>Numeri</h2><p>Testa e collo: 23.162 triangoli, come nella versione 6, in una superficie sola orecchie comprese. Le correzioni non aggiungono triangoli né tessiture. Gli FPS in alto a destra sono misurati adesso sul tuo schermo (obiettivo 60 su un telefono medio).</p></div>
   </div>
 </div></div>
 
@@ -113,10 +113,11 @@ let ORECCHIO_TEX = null, COLLO = [0.03, 0];
 // the shift halfway (from the shape halfway between the two drawings); the shift at slide t is bent through the three
 // (nothing at 0, the halfway shift at 0.5, the full one at 1), so the shapes in between are the drawings' own
 let VTEX = null, MORF = null;
-const MORF_FUNZ = r => `uniform sampler2D oTq; uniform sampler2D oPf;
+// (c: where the map's zero is, 0.5 in its bytes, 0 in the half floats made from them on WebGL2, see mappa)
+const MORF_FUNZ = (r, c) => `uniform sampler2D oTq; uniform sampler2D oPf;
 uniform sampler2D oMf; uniform sampler2D oMt; uniform sampler2D oMtp; uniform sampler2D oMp;
 vec2 morfo(vec4 m, float t) {
-  vec2 d1 = (m.rg - 0.5) * ${(2 * r).toFixed(4)}; vec2 dh = (m.ba - 0.5) * ${(2 * r).toFixed(4)};
+  vec2 d1 = (m.rg - ${c.toFixed(1)}) * ${(2 * r).toFixed(4)}; vec2 dh = (m.ba - ${c.toFixed(1)}) * ${(2 * r).toFixed(4)};
   return (4.0 * dh - d1) * t + (2.0 * d1 - 4.0 * dh) * (t * t);
 }
 `;
@@ -133,6 +134,8 @@ const NQ = {G: 6.0, A0: 24.0, A1: 28.0};
 // as wide as the nose's slant needs there, crisply: drawn as thin as he drew it, the line thinned to a thread where the
 // bridge turns edge-on and broke up)
 let NASO_DF_TEX = null;
+// (the nose line as a curve on the nose, model.pelle.ln: see aggiornaNaso)
+let LN = null;
 const NASO_DF = `
 uniform sampler2D oNdf;
 float dfN(vec2 uv) {
@@ -142,15 +145,84 @@ float dfN(vec2 uv) {
 }
 `;
 // v: a texel of the front drawing, dn: the field where it was read; the line drawn sN times as wide while turning
-const GROSSA_N = (v, dn) => `${v} = mix(${v}, vec3(0.0784, 0.0706, 0.0784), grN * (1.0 - smoothstep(sN - eN, sN + eN, ${dn})));`;
+const GROSSA_N = (v, dn) => `${v} = mix(${v}, vec3(0.0784, 0.0706, 0.0784), grN * (1.0 - smoothstep(sNe - eN, sNe + eN, ${dn})));`;
 const ALA_N = (v, uv) => `${v} = mix(${v}, ombraT, alaN * step(${uv}.x * 1024.0, 505.0) * step(537.0, (1.0 - ${uv}.y) * 931.0)
             * step((1.0 - ${uv}.y) * 931.0, 578.0) * clamp((lumO - dot(${v}, vec3(0.299, 0.587, 0.114))) / 0.03, 0.0, 1.0));`;
+// (the nose line drawn from its curve: the distance from this point to the curve as seen from the camera, in the
+// plane across the line of sight, so the line keeps its width on the screen however edge-on the skin turns, and runs on
+// over the far cheek where the bridge is the edge. Never thinner than 1.5 pixels. It takes over from his painted line
+// from 21.5 to 22.5 degrees (alA, alR). The bridge (to segment b0..b1 of the curve), whose points the page moves onto
+// the nose's edge as seen from the camera (aggiornaNaso), turns from 28.5 to 31 degrees into the nose's outline: a band
+// from that edge outward over the far cheek, as wide as the outline of the 3/4 drawing; the outline drawn around the
+// head takes it over from 35.5 to 37.5 degrees, once it lies against the nose's edge (born sooner it stood a little
+// apart from the edge, a second line beside his), and the band is gone by 38.5. Toward the nostril the hook's tail
+// draws back into the hook first (oLnA), then the hook up the bridge (oLnB), see aggiornaNaso)
+const LINEA_NASO = gl2 => `float lineaA = 0.0, copA = 1.0, sdA = -1.0;   // copA: how much of this point the curve's line covers (1 where it is not
+        // worked out); sdA: how far this point is outside the curve's line, in pixels
+        if (alA > 0.0 && abs(vPos.x) < 0.03 && vPos.y > 1.566 && vPos.y < 1.612 && vPos.z > 0.09) {
+          // (measured from the curve's first point: from the model's origin, 1.6 m below, the turn of the line of sight
+          // from one pixel to the next moved the projection by up to 7 pixels close up, and the line came out blurred and fat)
+          vec3 wL = normalize(vCamP); vec3 oL = oLn[0].xyz; vec3 qL = vPos - oL; vec3 pL = qL - dot(qL, wL) * wL;
+          float pxL = ${gl2 ? 'length(fwidth(pL)) * 0.7' : '0.0004'};
+          // (the hook's tail, past the hook's end, draws back into the hook as the nose turns (oLnA, 0 to 1, worked out by
+          // the page, see aggiornaNaso): its end runs back along it, pointed. Thinned instead, close up its thin middle
+          // went first and left its thicker end alone, apart from the hook)
+          float cutT = mix(${LN.c0.toFixed(1)}, ${(LN.n - 1 + 1.2).toFixed(1)}, 1.0 - oLnA);
+          // (and once the outline drawn around the head has the hook (from 35.5 to 37.5 degrees, see PONTE), the band's
+          // end at the hook draws back up the bridge the same way (oLnB): his hook lies on a crease a little inside the
+          // nose's edge, and close up the band's last thread stood apart from the outline there as a second line)
+          float cutB = mix(${(LN.c0 - 2.5).toFixed(1)}, ${(LN.n - 1 + 1.2).toFixed(1)}, 1.0 - oLnB);
+          // (across the screen toward the far side of the nose)
+          vec3 fW = vec3(wL.x > 0.0 ? -1.0 : 1.0, 0.0, 0.0); vec3 fL = normalize(fW - dot(fW, wL) * wL);
+          // (the nearest point of the curve, and on which side of it: across its segment, toward the far side)
+          float ddM = 1.0, latM = 0.0, loM = 0.0, hiM = 0.0;
+          for (int i = 0; i < ${LN.n - 1}; i++) {
+            vec3 aR = oLn[i].xyz - oL, bR = oLn[i + 1].xyz - oL;
+            vec3 aL = aR - dot(aR, wL) * wL, bL = bR - dot(bR, wL) * wL;
+            vec3 abL = bL - aL; float tL = clamp(dot(pL - aL, abL) / max(dot(abL, abL), 1e-12), 0.0, 1.0);
+            vec3 rL = pL - aL - tL * abL; float h0 = max(mix(oLn[i].w, oLn[i + 1].w, tL), 0.75 * pxL) * alA;
+            float sI = float(i) + tL, bW = 1.0 - smoothstep(${LN.c0.toFixed(1)}, ${LN.c1.toFixed(1)}, sI);
+            float tW = smoothstep(${(LN.c0 - 2.5).toFixed(1)}, ${LN.c1.toFixed(1)}, sI);
+            float wB = 0.0015 * smoothstep(0.0, 1.5, sI) * (1.0 - tW);
+            // (while the tail is there, oLnA below 1, the hook's band runs into the tail's: its far edge narrows to the
+            // tail's half width instead of to nothing and its near edge widens to it. Narrowed to nothing, the line had a
+            // waist where the two met and its middle stepped sideways there)
+            float kC = tW * (1.0 - oLnA);
+            float wBo = wB + h0 * kC, loO = mix(-0.0002, -h0, kC);
+            float rT = 1.0 - smoothstep(cutT - 1.2, cutT, sI), rB = 1.0 - smoothstep(cutB - 1.2, cutB, sI);
+            // (going, fo from 1 to 0, the band narrows onto the curve along the bridge, which lies on the nose's edge,
+            // but toward the hook's end (kH) onto its far edge: there the curve lies on a crease a little inside the
+            // nose's edge, the outline drawn around the head lies on that edge, and narrowed onto the crease the band
+            // drew away from the outline and left a thread of skin between the two, a pixel wide at the page's size)
+            float lo0 = mix(-h0 * rT, mix(-h0, loO, tS), bW), hi0 = mix(h0 * rT, mix(h0, wBo, tS), bW);
+            float fo = mix(1.0, foB, bW) * rB, kH = smoothstep(${(LN.c0 - 4.5).toFixed(1)}, ${(LN.c0 - 2.5).toFixed(1)}, sI);
+            float loL = mix(lo0 * fo, mix(hi0, lo0, fo), kH);
+            float hiL = mix(hi0 * fo, hi0, kH);
+            // (and once the bridge's outline is born above the line's top end (35.5 to 37.5 degrees, see PONTE), the top end
+            // draws back down the bridge onto its far edge (cutS): where the bridge is broad, under the brows, the curve's
+            // first points lie on its ridge, a little on this side of the nose's edge, and close up the band's top corner stood
+            // out beside the newborn outline as a small flag for a degree)
+            float cutS = mix(-1.2, 3.5, smoothstep(36.0, 37.5, afE));
+            loL = mix(hiL, loL, smoothstep(cutS, cutS + 1.2, sI));
+            float dd = length(rL);
+            if (dd < ddM) { ddM = dd; latM = dot(rL, fL - dot(fL, abL) / max(dot(abL, abL), 1e-12) * abL); loM = loL; hiM = hiL; }
+          }
+          float sdL = latM > 0.0 ? ddM - hiM : ddM + loM;
+          // (a line thinner than a pixel fades by its width: drawn whole, the hook thinned to nothing stayed as a dotted
+          // thread beside the outline up to 38.5 degrees)
+          copA = (1.0 - smoothstep(-0.5 * pxL, 0.5 * pxL, sdL)) * clamp((hiM - loM) / pxL, 0.0, 1.0);
+          sdA = sdL / pxL;
+          // (it comes in whole, never half transparent: it grows from its middle to its width (alA, above), inside his
+          // painted line. Faded in over it, close up the edge of his line it did not cover stayed beside it as a grey
+          // second line for half a degree)
+          lineaA = copA;
+        }`;
 const ANGOLI_GLSL = `
         float fiV = degrees(atan(vCam.x, vCam.z)); float afV = abs(fiV); float sgV = fiV < 0.0 ? -1.0 : 1.0;
         // (the two drawings swap within about 1.5 degrees, where the slide has brought them onto each other: over 5 to 7
         // degrees both showed at once, half transparent, and the brows, eyes and mouth looked doubled while turning)
-        float tA = smoothstep(4.0, 32.0, afV), cA = smoothstep(0.46, 0.54, tA);
-        float tB = smoothstep(48.0, 82.0, afV), cB = smoothstep(0.46, 0.54, tB);
+        float tA = smoothstep(4.0, 32.0, afV), cA = oCV.x;
+        float tB = smoothstep(48.0, 82.0, afV), cB = oCV.y;
         // (his front nose stays until the nose's own outline shows against the far cheek: his 3/4 drawing has no nose
         // line, the outline draws it, and in between the face would have none; only to his left, where the shadow he
         // drew on the nose is on the far side)
@@ -162,7 +234,24 @@ const ANGOLI_GLSL = `
         float fiE = degrees(atan(vCamP.x, vCamP.z)); float afE = abs(fiE);
         float dN = smoothstep(26.0, 31.0, afE);      // the brown on the far side, going behind the nose
         float dL = smoothstep(30.0, 34.0, afE);      // his dark line
-        float cAn = mix(cA, dN, nasoF * step(0.0, fiV));
+        // (with the nose's curve on the model the line is drawn from it instead from 21.5 degrees on, see LINEA_NASO)
+        // (ANGOLI_GLSL is written when the page loads, before the model says whether it has the curve: a define tells)
+#ifdef LINEA_NASO_ON
+        // (the whole line hands over by one angle, oLnT, the one the camera sees the tip of the nose at (see aggiornaNaso):
+        // by the angle each point is seen at, close up the handover ran down the line over a degree and a half, and where
+        // the two lines differ, at the blunt end under the nose, a step ran down with it)
+        float alA = smoothstep(21.5, 22.0, oLnT) * (1.0 - step(38.5, afE));
+        // (then his painted line is worn away where it stands outside the curve's line, from 8 pixels out onto its edge)
+        float erA = smoothstep(22.0, 22.5, oLnT);
+        // (his painted line goes only once the line from the curve is whole on top of it: going at the same time, the two
+        // half-faded lines made one grey line for a degree. It goes at once: at the tip under the nose his line is blunter
+        // than the curve's tapering tail, and over half a degree it stuck out beside it as a black leaf, close up)
+        float alR = smoothstep(22.5, 22.65, oLnT) * (1.0 - step(38.5, afE));
+        float tS = smoothstep(28.5, 31.0, afE), foB = 1.0 - smoothstep(37.0, 38.5, afE);
+#else
+        float alA = 0.0, erA = 0.0, alR = 0.0, tS = 0.0, foB = 0.0;
+#endif
+        float cAn = mix(cA, dN, nasoF * step(0.0, fiV) * (1.0 - smoothstep(0.0015, 0.0030, vP0.x)));
         // (to his right that brown shadow would face you: there only the dark line of his nose waits, see cAe)
         float lineaN = nasoF * (1.0 - step(0.0, fiV)) * (1.0 - dL);
         // (laid straight from the front, the drawing smears along the skin where the skin turns away (the temples): seen
@@ -193,6 +282,9 @@ const VISTE_GLSL = `
           vec2 d34 = morfo(texture2D(oMt, u34), 1.0 - tA);
           if (tB > 0.0) d34 += morfo(texture2D(oMtp, u34), tB);
           vec4 s34 = texture2D(oTq, u34 + d34);
+          // (its nostril, texture columns 466-516, rows 641-668: comes in from 19.5 to 24 degrees, see nrF)
+          vec2 q34 = (u34 + d34) * 1024.0;
+          s34.a *= 1.0 - step(466.0, q34.x) * step(q34.x, 516.0) * step(356.0, q34.y) * step(q34.y, 383.0) * (1.0 - smoothstep(19.5, 24.0, afV));
           l34 = mix(pelleC, s34.rgb, s34.a * v34 * f34);
         }
         if (vPf * fPf * cB > 0.0) {
@@ -393,7 +485,11 @@ vec2 lineaViste(vec3 p, float px, vec3 vc) {
 // the inside of the ear from his profile drawing (ouv: where each point of the ear takes the drawing from; the ears
 // are modelled, orecchio_nuovo.py, and ofl says which points are ear: 1 on the ear, 0 on the rest of the skin)
 function pelle(m) {
+  m.userData.oCV = {value: new THREE.Vector2(0, 0)};
+  if (LN) { m.userData.oLn = {value: Array.from({length: LN.n}, () => new THREE.Vector4())}; m.userData.oLnA = {value: 0}; m.userData.oLnB = {value: 0}; m.userData.oLnT = {value: 0}; }
   m.onBeforeCompile = s => {
+    s.uniforms.oCV = m.userData.oCV;
+    if (LN) { s.uniforms.oLn = m.userData.oLn; s.uniforms.oLnA = m.userData.oLnA; s.uniforms.oLnB = m.userData.oLnB; s.uniforms.oLnT = m.userData.oLnT; }
     s.uniforms.fondo = {value: FONDO};
     s.uniforms.oOrecchio = {value: ORECCHIO_TEX};
     s.uniforms.oNdf = {value: NASO_DF_TEX};
@@ -418,11 +514,11 @@ function pelle(m) {
         // (the camera seen from this very point: close up the nose is seen more from the side than the head's turn says)
         'vCamP = inverseTransformDirection(cameraPosition - (modelMatrix * vec4(transformed, 1.0)).xyz, modelMatrix);\n' +
         'vLo = inverseTransformDirection(normalize(vec3(0.0, ' + KS.toFixed(4) + ', 1.0)), modelViewMatrix);');
-    s.fragmentShader = 'uniform vec3 fondo; uniform sampler2D oOrecchio; uniform vec2 oCollo; uniform vec4 oPar;\n' + MORF_FUNZ(MORF.r) +
+    s.fragmentShader = 'uniform vec3 fondo; uniform sampler2D oOrecchio; uniform vec2 oCollo; uniform vec4 oPar; uniform vec2 oCV;\n' + (LN ? '#define LINEA_NASO_ON\nuniform vec4 oLn[' + LN.n + ']; uniform float oLnA; uniform float oLnB; uniform float oLnT;\n' : '') + MORF_FUNZ(MORF.r, MORF.c) +
       'varying float vYm; varying vec3 vP0; varying float vParte; varying float vNz0; varying vec3 vTn; varying float vZona; varying vec3 vPos; varying float vSv; varying vec3 vLo; varying vec2 vOuv; varying vec4 vVis; varying vec3 vCam; varying vec3 vCamP; varying float vOfl;\n' +
       OMBRA_MENTO + NASO_DF + (LV ? LINEA_VISTE : SCM ? LINEA_COLLO(SCM.length) : '') + s.fragmentShader.replace('#include <lights_fragment_begin>', `
         float orecchio = vOfl;
-        float luceViso = step(min(vSv, (1.575 - vPos.y) * 1000.0), 0.0) * step(0.5, vParte) * smoothstep(0.018, 0.030, vPos.z)
+        float luceViso = max(step(vSv, 0.0) * smoothstep(0.044, 0.050, vPos.z), smoothstep(-2.0, 2.0, (vPos.y - 1.575 - max(0.0, 0.050 - vPos.z)) * 1000.0)) * step(0.5, vParte) * smoothstep(0.018, 0.030, vPos.z)
                        * max(1.0 - smoothstep(1.595, 1.605, vPos.y), (1.0 - smoothstep(0.012, 0.018, abs(vPos.x))) * (1.0 - smoothstep(1.622, 1.632, vPos.y)))
                        * (1.0 - orecchio);
         normal = normalize(mix(normal, normalize(vec3(-0.2, 0.55, 1.0)), luceViso * 0.7));
@@ -470,16 +566,22 @@ function pelle(m) {
           float latoN = 1000.0; float latoM = -1000.0; float latoT = 1000.0; float latoB = 1000.0;
           if (wLato > 0.0) {
             float dB = (yBordo(vPos.z) - vPos.y) * 1000.0;                     // mm under the jaw's edge, seen from the side
-            latoN = 0.8 + 0.5 * (1.0 - smoothstep(78.0, 86.0, zm)) + 10.5 * smoothstep(67.0, 96.0, zm) - dB + (1.0 - wLato) * 40.0;
+            // (how far the side's bands stay out of play while the camera comes round, 190 mm at first, as if they were not
+            // there: from 40 mm, as they had, the brown under the chin's black point was cut off in one frame as they
+            // began, around 22 degrees, where it hung more than 40 mm under the jaw's edge. The extra margin runs out
+            // slowly, by half of wLato: ending sooner, the brown point under the black went 7 pixels in one half degree)
+            float qL = 1.0 - clamp(wLato * 2.0, 0.0, 1.0);
+            float mL = (1.0 - wLato) * 40.0 + 150.0 * qL * qL * qL;
+            latoN = 0.8 + 0.5 * (1.0 - smoothstep(78.0, 86.0, zm)) + 10.5 * smoothstep(67.0, 96.0, zm) - dB + mL;
             // (the brown runs on from the jaw to under the lobe, as in his profile, and tapers off toward the nape: under
             // the V's underside or behind the jaw's corner, z 0.054; where it has thinned to nothing no hairline is left)
             float tM = (6.6 + 16.9 * clamp((zm - 67.0) / 26.7, 0.0, 1.0)) * smoothstep(0.0395, 0.0526, vPos.z);
-            latoM = min(min(max(svp + 0.25, (0.054 - vPos.z) * 1000.0), dB + 0.5 * clamp(tM, 0.0, 1.0)), tM - dB - (1.0 - wLato) * 40.0);
+            latoM = min(min(max(svp + 0.25, (0.054 - vPos.z) * 1000.0), dB + 0.5 * clamp(tM, 0.0, 1.0)), tM - dB - mL);
             // (fifth round, his profile measured: his jaw line, the black's top, lies 1.2 mm under the V's edge toward the
             // ear and 0.6 mm from the jaw's middle to the chin, with skin above it; and nothing dark goes below the brown
             // band, not even the fringe of the jaw's thrown shadow)
-            latoT = dB - (1.2 - 0.6 * clamp((zm - 72.0) / 26.0, 0.0, 1.0)) + (1.0 - wLato) * 40.0;
-            latoB = tM - dB + (1.0 - wLato) * 40.0;
+            latoT = dB - (1.2 - 0.6 * clamp((zm - 72.0) / 26.0, 0.0, 1.0)) + mL;
+            latoB = tM - dB + mL;
           }
           float tAng = 4.0 * smoothstep(36.0, 42.0, ax) * (1.0 - wLato);
           nero = min(min(max(mOm - tAng, min(sotto, latoN)) - rastr, zonaP), latoT);
@@ -508,9 +610,12 @@ function pelle(m) {
         vec3 sxS = vec3(1.0, 0.0, -nS.x / max(nS.z, 0.15));
         float svS = dot(sxS, vS);
         float sN = clamp(1.0 / sqrt(max(dot(sxS, sxS) - svS * svS, 0.01)), 1.0, 6.0);
-        float grN = zN * smoothstep(2.0, 6.0, afE);
+        // (not once the line from the curve has taken its place, alR: grown up to 6 times its width where the nose turns
+        // away, its far edge reached past the strip that is cleaned then, and close up a faint thread of it was left)
+        float grN = zN * smoothstep(2.0, 6.0, afE) * (1.0 - alR);
         float dn0 = dfN(uvF);
         float eN = ${renderer.capabilities.isWebGL2 ? 'max(fwidth(dn0) * 0.75, 0.04)' : '0.12 * sN'};
+        float sNe = ${renderer.capabilities.isWebGL2 ? 'max(sN, 0.8 * fwidth(dn0))' : 'sN'};
         // (the line's tip under the nose, thin and seen slanting, hands over between 28.5 and 31.5 degrees, and the part
         // below the tip between 29.5 and 32: the outline's underside is born only at 31 to 32 degrees, at every zoom,
         // and handed over earlier the line left a gap under the nose before it)
@@ -521,13 +626,18 @@ function pelle(m) {
         // shrink to a thread there, before the outline is born: so it grows toward you, by up to 6 texels, and keeps
         // its width on the screen. From 30 it thins back from your side toward the outline and is gone by 34. The tip
         // under the nose only thins. kN: texels added on your side, or taken away when below zero)
-        float kN = zN * (${NQ.G.toFixed(2)} * smoothstep(${NQ.A0.toFixed(2)}, ${NQ.A1.toFixed(2)}, afE) * (1.0 - max(codaN, sottoN)) - dNe * mix(24.0, 16.0, codaN));
+        // (none once the line from the curve has taken its place, alR: what the taps left at the grown edge stayed as
+        // a row of brownish dots beside the new line)
+        float kN = zN * (1.0 - alR) * (${NQ.G.toFixed(2)} * smoothstep(${NQ.A0.toFixed(2)}, ${NQ.A1.toFixed(2)}, afE) * (1.0 - max(codaN, sottoN)) - dNe * mix(24.0, 16.0, codaN));
         // (tieniN: his line is kept only inside a wedge below yT whose edge slants toward the far side; from 27 to 28.5
         // degrees its top comes down from 1.6065 to 1.597. Outside it the line's dark texels turn to skin: the line's top
         // end on the ridge and the outline being born just beyond it made a small V at the top of the nose)
         float mC = smoothstep(27.0, 28.5, afE); float yT = mix(1.6065, 1.597, mC);
         float xC = vPos.x * sgV; float bC = -0.0003 + 0.35 * (yT - vPos.y);
         float tieniN = (1.0 - smoothstep(bC - 0.00015, bC + 0.00015, xC)) * (1.0 - smoothstep(yT - 0.0001, yT + 0.0001, vPos.y));
+        // (the line from the curve, worked out before his drawing: where his painted line stands outside it, it fades
+        // while the curve comes in, see below)
+        ${LN ? LINEA_NASO(renderer.capabilities.isWebGL2) : 'float lineaA = 0.0, copA = 1.0, sdA = -1.0;'}
         if (wF > 0.0) {
           float alaN = smoothstep(6.0, 14.0, afV);
           vec3 ombraT = mapTexelToLinear(texture2D(map, vec2(0.4772, 0.4593))).rgb;   // a texel inside his shadow
@@ -556,7 +666,36 @@ function pelle(m) {
             vec3 tcD = min(tc, min(tD1, tD2));
             tc = mix(tc, tcD, 1.0 - smoothstep(0.15, 0.30, dot(tcD, vec3(0.299, 0.587, 0.114))));
           }
+          // (his nostril beside the line, texture columns 536-560, rows 551-568: his 3/4 drawing has its own, higher up,
+          // and where the drawings swap the two lay about 6 mm apart, so the nostril jumped. His front one fades out from
+          // 11 to 16.5 degrees, before either swap, and the 3/4 one comes in from 19.5 to 24, after them)
+          float cTx = uvF.x * 1024.0, rTx = (1.0 - uvF.y) * 931.0, lTx = dot(tc, vec3(0.299, 0.587, 0.114));
+          float nrF = smoothstep(11.0, 16.5, afV) * step(536.0, cTx) * step(cTx, 560.0) * step(551.0, rTx) * step(rTx, 568.0);
+          // (to his right the brown he drew on the nose's side faces you, and his 3/4 drawing has none: it went all at
+          // once where the drawings swap. It fades from 6 to 16.5 degrees instead; his dark line stays)
+          float omF = (1.0 - step(0.0, fiV)) * smoothstep(6.0, 16.5, afV) * step(466.0, cTx) * step(cTx, 511.0) * step(410.0, rTx) * step(rTx, 588.0);
+          tc = mix(tc, pelleC, max(nrF * (1.0 - smoothstep(0.74, 0.78, lTx)), omF * smoothstep(0.30, 0.40, lTx)));
+          // (to his left the brown under the far wing of his nose squeezes against the wing's edge as it turns away, and
+          // close up its last strip stood below the line as a hairline thread from 19 to 22 degrees: it goes once it is
+          // squeezed to a third of its drawn width (sN), when the band above it has already gone behind the nose)
+          float alaL = step(0.0, fiV) * (1.0 - smoothstep(504.0, 508.0, cTx)) * smoothstep(546.0, 554.0, rTx) * smoothstep(3.0, 3.6, sN);
+          tc = mix(tc, pelleC, alaL * smoothstep(0.30, 0.40, lTx));
           tc = mix(tc, pelleC, (1.0 - tieniN) * zN * (1.0 - smoothstep(0.50, 0.60, dot(tc, vec3(0.299, 0.587, 0.114)))));
+          // (with its soft edge: left behind, the edge's half-dark texels made a dotted brown thread close up)
+          tc = mix(tc, pelleC, alR * zN * (1.0 - smoothstep(0.60, 0.72, dot(tc, vec3(0.299, 0.587, 0.114)))));
+          // (and once the line from the curve is whole, his line is worn away where it stands outside it, from its far edge
+          // inward (erA): his line's blunt end under the nose is wider than the curve's tapering tail and, close up, stood out
+          // of it as a bulge until alR took it all at once; faded instead, its edge stayed beside the curve's line as a grey
+          // second line. Only his line and its soft edge, within two of its half widths: the brown beyond goes by bR)
+          float erN = erA > 0.0 ? smoothstep(-0.5, 0.5, sdA - (1.0 - erA) * 8.0) : 0.0;
+          tc = mix(tc, pelleC, zN * erN * (1.0 - smoothstep(sNe + 1.0, sNe + 2.0, dn0)) * (1.0 - smoothstep(0.60, 0.72, dot(tc, vec3(0.299, 0.587, 0.114)))));
+          // (the rest of the brown he drew on the far side of his nose, to his left: his 3/4 drawing has none there, and
+          // close up it went with his line at alR, all at once wherever the nose is seen at 22.6 degrees, a wipe running
+          // down the line over a degree that left the brown's soft lower edge behind as a hairline. It fades from 20.5 to
+          // 22.6 degrees instead, while the line from the curve comes in; his dark strokes stay. After the cleaning
+          // above: before it, the brown half faded at its edge by the line was too light to be cleaned, a second hairline)
+          float bR = nasoF * step(0.0, fiV) * (1.0 - smoothstep(505.0, 509.0, cTx)) * smoothstep(20.5, 22.6, oLnT);
+          tc = mix(tc, pelleC, bR * smoothstep(0.30, 0.40, lTx));
           colP = mix(pelleC, tc, mF);
           float scuro = 1.0 - smoothstep(0.15, 0.30, dot(tc, vec3(0.299, 0.587, 0.114)));   // his dark strokes, not the brown
           scuroN = lineaN * scuro;
@@ -574,7 +713,7 @@ function pelle(m) {
         float lontano = step(vPos.x * sgV, 0.0) * (1.0 - smoothstep(0.004, 0.005, abs(vPos.x)))
                       * smoothstep(1.585, 1.588, vPos.y) * (1.0 - smoothstep(1.599, 1.601, vPos.y)) * tieniN
                       * smoothstep(-0.25, -0.05, normalize(vTn).y) * (1.0 - smoothstep(0.9, 1.0, dL));
-        float nasoNero = nasoF * nasce * max(lontano, lineaS);
+        float nasoNero = nasoF * nasce * max(lontano, lineaS) * (1.0 - alA);
         ${VISTE_GLSL}
         // (the ear's outline is his drawing's: the drawing lies on its outer face straight from the side, vOuv = (z, y))
         float wO = vOfl * smoothstep(0.45, 0.75, normalize(vTn).x * sign(vPos.x))
@@ -583,7 +722,7 @@ function pelle(m) {
         colP = mix(colP, colO, wO);
         diffuseColor.rgb *= colP;`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
         'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), step(0.0, nero));\n' +
-        'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), nasoNero);\n' +
+        'gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.0784, 0.0706, 0.0784), max(nasoNero, lineaA));\n' +
         (LV ? 'float pxL = ' + (renderer.capabilities.isWebGL2 ? 'length(fwidth(vPos)) * 0.7' : '0.0004') + ';\n' +
           'if (vPos.y < 1.570 && vPos.y > 1.488 && vPos.z > 0.045) { vec2 lv = lineaViste(vPos, pxL, normalize(vCam));\n' +
           '  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(0.16, 0.09, 0.06), vec3(0.196, 0.118, 0.078), lv.y), lv.x); }\n' :
@@ -622,6 +761,8 @@ function geom(p) {
   g.setAttribute('normal', new THREE.BufferAttribute(buf(p.n, Int16Array), 3, true));
   A('uv', 2); A('p0', 3); A('tn', 3); A('ouv', 2);
   for (const k of ['parte', 'nz0', 'zona', 'sv', 'ofl']) A(k, 1);
+  g.setAttribute('oh', p.oh ? new THREE.BufferAttribute(buf(p.oh, Uint8Array), 1, true) : new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count), 1, true));
+  g.setAttribute('ng', p.ng ? new THREE.BufferAttribute(buf(p.ng, Int16Array), 3, true) : g.attributes.normal);
   g.setAttribute('vis', new THREE.BufferAttribute(buf(p.vis, Uint8Array), 4, true));
   // the ear's look in 3/4 (ORE): kept only for the points it moves, spread here over all of them (0 elsewhere)
   const nv = g.attributes.position.count, oq = new Float32Array(nv * 4), on = new Float32Array(nv * 3);
@@ -667,22 +808,32 @@ const RADICE = 'vec3 aP = abs(pR); float rad = smoothstep(0.048, 0.053, aP.x) * 
 // thin second line. While it is born it is no longer pushed back (pnS): pushed back, between the eyes it hid behind the
 // far eye's hollow next to the nose and showed only its outer edge, apart from his line. aH comes from the point's
 // position seen from the camera: three r128 gives this basic material a cameraPosition of zero, so measured from
-// cameraPosition the angle was always about 180 and the outline did not wait at all
+// cameraPosition the angle was always about 180 and the outline did not wait at all. With the nose's curve on the
+// model (LINEA_NASO) the line from the curve draws the nose for longer: on the bridge's lower part (1.586 to 1.592 m
+// up) the outline is born 8 degrees later (aHs, PONTE_RITARDO), and its hook toward the nostril (gnZ, PONTE_GANCIO)
+// only from 35.5 to 37.5 degrees, by the angle each of its points is seen at, when the curve's band hands it over
 const PONTE = 'float pnT = (1.0 - smoothstep(0.012, 0.018, abs(position.x + 0.002))) * smoothstep(1.576, 1.584, position.y)' +
   ' * (1.0 - smoothstep(1.618, 1.628, position.y)) * smoothstep(0.088, 0.098, position.z);\n' +
+  'float gnZ = PONTE_GANCIO * (1.0 - smoothstep(0.007, 0.010, abs(position.x + 0.001))) * smoothstep(1.572, 1.576, position.y)' +
+  ' * (1.0 - smoothstep(1.590, 1.593, position.y)) * smoothstep(0.118, 0.124, position.z);\n' +
   'vec3 cH = inverseTransformDirection(-(modelViewMatrix * vec4(position, 1.0)).xyz, modelViewMatrix); float aH = abs(degrees(atan(cH.x, cH.z)));\n' +
-  'float ingP = 1.4 * smoothstep(27.5, 29.5, aH) - 1.0; float pnS = pnT * smoothstep(27.5, 29.0, aH);\n' +
+  'float aHs = aH - PONTE_RITARDO * smoothstep(1.586, 1.592, position.y); float gnV = 1.0 - gnZ * (1.0 - smoothstep(35.5, 37.5, aH));\n' +
+  'float ingP = 1.4 * smoothstep(27.5, 29.5, aHs) - 1.0; float pnS = pnT * smoothstep(27.5, 29.0, aHs);\n' +
   // (and the outline is thinner toward the foot of the nose's sides, down to nothing where they meet the cheek: an
   // outline of even thickness turned the far side into a band seen edge-on, and between the nose's edge and that band
   // the far cheek showed through, so the outline stood apart from his line as a second line. Thinned toward the foot,
-  // the outlined side slants and covers that gap. Between the eyes the bridge is lower and its sides meet the cheek
-  // sooner, at 9 mm instead of 13 mm, so the outline thins out sooner there. It is thinned at every angle, as it only
-  // shows where a side is seen edge-on, but only on the nose: on the far side, past 13 to 16 mm, the cheek's own
-  // outline beside the nose's wing keeps its width, or the face's contour broke there in 3/4)
+  // the outlined side slants and covers that gap. Along the bridge, from the eyes down to the tip, its sides meet the
+  // cheek sooner, at 9 mm instead of 13 mm, so the outline thins out sooner there (tpA); only the foot of the nose
+  // keeps 13 mm. (Thinned at 13 mm from 1.588 m down, the bridge's outline in 3/4 came out three times as thick below
+  // the brows' line as above it, and where the two met it stood out as a knee; his 3/4 drawing has one thin line from
+  // the eye to the tip.) It is thinned at every angle, as it only shows where a side is seen edge-on, but only on the
+  // nose: on the far side, past 13 to 16 mm, the cheek's own outline keeps its width (lnG), or the face's contour broke
+  // there in 3/4)
   'float tpY = smoothstep(1.566, 1.574, position.y) * (1.0 - smoothstep(1.620, 1.630, position.y)) * smoothstep(0.112, 0.118, position.z);\n' +
-  'float tpA = smoothstep(1.588, 1.596, position.y);\n' +
+  'float tpA = smoothstep(1.578, 1.586, position.y);\n' +
   'float dN = abs(position.x + 0.002);\n' +
-  'float tpF = mix(1.0, mix(1.0 - smoothstep(0.002, 0.013, dN) * (1.0 - smoothstep(0.013, 0.016, dN) * smoothstep(0.05, 0.15, -sign(position.x + 0.002) * cH.x)), 1.0 - smoothstep(0.002, 0.009, abs(position.x)), tpA), tpY);\n';
+  'float lnG = smoothstep(0.013, 0.016, dN) * smoothstep(0.05, 0.15, -sign(position.x + 0.002) * cH.x);\n' +
+  'float tpF = mix(1.0, mix(1.0 - smoothstep(0.002, 0.013, dN) * (1.0 - lnG), 1.0 - smoothstep(0.002, 0.009, abs(position.x)) * (1.0 - lnG), tpA), tpY);\n';
 function contorno(g, s, spingi) {
   const m = new THREE.MeshBasicMaterial({color: 0x141214, side: THREE.BackSide});
   m.onBeforeCompile = sh => {
@@ -690,17 +841,35 @@ function contorno(g, s, spingi) {
     // (while the bridge's outline is born, wV, it grows across the screen by the same amount instead of along the normal:
     // there the normal points partly away from the camera, the growth was lost in depth and the line was born thin)
     // (the ear's slide in 3/4, ORE, moves the outline with the skin)
-    sh.vertexShader = 'attribute float ofl; varying float vYm;\n' + sh.vertexShader
+    sh.vertexShader = 'attribute float ofl; attribute float oh; attribute vec3 ng; varying float vYm;\n' + sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + ORE_GLSL)
-      .replace('#include <begin_vertex>', PONTE + 'float gC = ' + s.toFixed(5) + ' * (1.0 + ingP * pnT) * tpF; float wV = pnT * smoothstep(27.5, 29.5, aH); vec3 oreD; vec3 nO = oreSposta(position, normal, oreD); vec3 pR = position + oreD; vec3 transformed = pR + nO * gC * (1.0 - wV); vYm = position.y;')
+      .replace('#include <begin_vertex>', PONTE.replace('PONTE_RITARDO', LN ? '8.0' : '0.0').replace('PONTE_GANCIO', LN ? '1.0' : '0.0') + 'float gC = ' + s.toFixed(5) + ' * (1.0 + ingP * pnT) * tpF * gnV; float wV = pnT * smoothstep(27.5, 29.5, aHs); vec3 oreD; vec3 nO = oreSposta(position, normal, oreD); vec3 pR = position + oreD; vec3 transformed = pR + nO * gC * (1.0 - wV); vYm = position.y;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n' + RADICE +
-        'mvPosition.z -= (' + spingi.toFixed(4) + ' * (1.0 - 0.7 * lobo) + 0.006 * rad) * (1.0 - pnS); mvPosition.xyz *= 1.0 + (0.006 * nas * (1.0 - pnS) + 0.015 * val) / length(mvPosition.xyz);\n' +
+        'float kO = ofl * smoothstep(1.5, 4.0, oh * 25.5);\n' +
+        '// skin that still faces the camera (true normal ng) keeps its shell behind it: pushed back along the ray by as much as\n' +
+        '// growing gC sideways on so slanted a surface could bring it forward (gC tan), so tilted triangles make no dashes\n' +
+        'float cG = dot(normalize(normalMatrix * ng), normalize(-mvPosition.xyz)); float spG = gC * min(2.0 * sqrt(max(1.0 - cG * cG, 0.0)) / max(cG, 0.02), 14.0) * smoothstep(0.02, 0.10, cG) * (1.0 - kO) * (1.0 - pnS);\n' +
+        '// everywhere but on the ears and around their roots, where the outlines of the flap and the lobe stand close to the\n' +
+        '// skin behind them and pushed back they went short (first only on the side of the face in front of the ear: the\n' +
+        '// same dashes came on the temples, under the eyes, at the corners of the mouth and on the forehead, close up)\n' +
+        '// the face and the forehead, away from the nose and the ears: none of the skin\'s folds there is a line in his\n' +
+        '// drawings, which outline only the head\'s edge. Seen nearly edge-on, its small waves drew dashes there: on the\n' +
+        '// cheekbones and the temples from the front, at the inner corner of the eye from the side, where the socket meets\n' +
+        '// the nose. The outline goes back 20 mm there, along the ray from the eye: it stays on the head\'s edge against what\n' +
+        '// is beyond it, and hides behind the skin wherever skin lies close behind it. It stops above the jaw\'s line, which\n' +
+        '// stays whole; round the upright axis, below the eye at 31-37 degrees from the front (further round, the jaw\'s back\n' +
+        '// edge under the ear is a line seen from behind: reached by the push, it broke into dots) and from the eye up at\n' +
+        '// 47-53 degrees, where the ear begins\n' +
+        'float phF = degrees(atan(aP.x, pR.z)); float a0F = 31.0 + 16.0 * smoothstep(1.596, 1.604, pR.y);\n' +
+        'float fac = smoothstep(1.566, 1.574, pR.y) * max(smoothstep(10.0, 14.0, phF), smoothstep(1.625, 1.640, pR.y))' +
+        ' * (1.0 - smoothstep(a0F, a0F + 6.0, phF)) * (1.0 - nas) * (1.0 - ofl) * (1.0 - rad) * (1.0 - val);\n' +
+        'spG *= (1.0 - ofl) * (1.0 - rad) * (1.0 - val);\n' + 'mvPosition.z -= (' + spingi.toFixed(4) + ' * (1.0 - 0.7 * max(lobo, kO)) + 0.006 * rad * (1.0 - kO)) * (1.0 - pnS); mvPosition.xyz *= 1.0 + (0.006 * nas * (1.0 - pnS) + 0.015 * val + 0.020 * fac + spG) / length(mvPosition.xyz);\n' +
         'vec3 nV = normalize(normalMatrix * normal); mvPosition.xy += nV.xy / max(length(nV.xy), 0.0001) * gC * wV;\n' + 'gl_Position = projectionMatrix * mvPosition;');
     // (left out by fading over whatever is behind it, the skin or the nose's own shadow on the cheek)
     sh.fragmentShader = 'uniform vec3 fondo; varying float vYm;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' +
       SFUMA.replace('1.465, 1.505', '1.478, 1.512'));
   };
-  m.customProgramCacheKey = () => 'contorno' + s + '_' + spingi;
+  m.customProgramCacheKey = () => 'contorno' + s + '_' + spingi + (LN ? '_ln' : '');
   return new THREE.Mesh(g, m);
 }
 const loader = new THREE.TextureLoader();
@@ -711,7 +880,14 @@ async function scarica(url) {
   for (;;) { const {done, value} = await rd.read(); if (done) break; parti.push(value); n += value.length; stato.textContent = 'Carico il modello… ' + Math.round(n / 1024) + ' KB'; }
   return JSON.parse(new TextDecoder().decode(await new Blob(parti).arrayBuffer()));
 }
-const mappa = (b64, n) => { const t = new THREE.DataTexture(buf(b64, Uint8Array), n, n, THREE.RGBAFormat);
+// (the morph maps: on WebGL2 as half floats centred on 0, so they are filtered in floating point. Filtered as bytes,
+// some GPUs (and the software renderer) return the result in 8 bits too: the drawing's place then moved in steps of
+// 1.5 texels, up to 6 half way through a turn, and close up every line of his drawings showed those steps)
+const mappa = (b64, n) => { const b = buf(b64, Uint8Array); let t;
+  if (renderer.capabilities.isWebGL2) {
+    const h = new Uint16Array(b.length); for (let i = 0; i < b.length; i++) h[i] = THREE.DataUtils.toHalfFloat(b[i] / 255 - 0.5);
+    t = new THREE.DataTexture(h, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
+  } else t = new THREE.DataTexture(b, n, n, THREE.RGBAFormat);
   t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
 Promise.all([scarica('testa_calva.json'), tex('faccia.png'), tex('orecchio.png'), tex('viso_tq.png'), tex('viso_pf.png'), tex('naso_df.png'),
@@ -719,11 +895,14 @@ Promise.all([scarica('testa_calva.json'), tex('faccia.png'), tex('orecchio.png')
   nd.flipY = false; nd.generateMipmaps = false; nd.minFilter = nd.magFilter = THREE.LinearFilter;
   nd.wrapS = nd.wrapT = THREE.ClampToEdgeWrapping; nd.needsUpdate = true; NASO_DF_TEX = nd;
   to.wrapS = to.wrapT = THREE.ClampToEdgeWrapping; ORECCHIO_TEX = to;
-  VTEX = {tq, pf}; MORF = {f: mappa(mj.f, mj.n), t: mappa(mj.t, mj.n), tp: mappa(mj.tp, mj.n), p: mappa(mj.p, mj.n), r: mj.r};
+  VTEX = {tq, pf}; MORF = {f: mappa(mj.f, mj.n), t: mappa(mj.t, mj.n), tp: mappa(mj.tp, mj.n), p: mappa(mj.p, mj.n), r: mj.r, c: renderer.capabilities.isWebGL2 ? 0 : 0.5};
   if (M.ombra && M.ombra.collo) COLLO = M.ombra.collo;
   SCM = (M.linee && M.linee.collo) || null;
   LV = (M.linee && M.linee.viste) || null;
+  if (M.pelle.ln) LN = {d: buf(M.pelle.ln, Float32Array), n: M.pelle.ln_n, t: M.pelle.ln_t, b0: (M.pelle.ln_b || [9, 12])[0], b1: (M.pelle.ln_b || [9, 12])[1],
+                        c0: (M.pelle.ln_c || [18.5, 20])[0], c1: (M.pelle.ln_c || [18.5, 20])[1]};
   const gp = geom(M.pelle);
+  if (LN) LN.r = retiNaso(gp);
   testa.add(new THREE.Mesh(gp, pelle(new THREE.MeshToonMaterial({color: 0xffffff, map: tf, gradientMap: grad}))));
   testa.add(contorno(gp, 0.0016, 0.003));
   stato.textContent = ''; dim(); requestAnimationFrame(giro);
@@ -772,6 +951,181 @@ const su = e => {
 cv.addEventListener('pointerup', su); cv.addEventListener('pointercancel', su);
 cv.addEventListener('wheel', e => { e.preventDefault(); ingrandisci(zoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, {passive: false});
 
+// the face's three drawings (front, his 3/4, his side) take over from each other at 18 and 65 degrees of turn. Worked
+// out per frame for each head: a drawing hands over only once the turn has gone ISTERESI degrees past that angle, with a
+// short cross-fade (DISSOLVE seconds), so a head held near the swap shows one drawing, never both half transparent
+// (before, within about 1.3 degrees of 65 the eyes and brows were doubled, and a head swaying there flickered)
+const SCAMBI = [18, 65], ISTERESI = 1.5, DISSOLVE = 0.1;
+const _mv = new THREE.Matrix4();
+function aggiornaViste(mesh, camera, dt) {
+  const u = mesh.material && mesh.material.userData.oCV; if (!u) return;
+  const e = _mv.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld).elements;
+  const af = Math.abs(THREE.MathUtils.radToDeg(Math.atan2(e[2], e[10])));   // the camera's axis in the head's own frame
+  let st = u.st, salta = false;
+  if (!st || Math.abs(af - st.af) > 8) { st = u.st = {s: SCAMBI.map(a => af > a ? 1 : 0)}; salta = true; }
+  st.af = af;
+  const v = [u.value.x, u.value.y];
+  SCAMBI.forEach((a, i) => {
+    if (af > a + ISTERESI) st.s[i] = 1; else if (af < a - ISTERESI) st.s[i] = 0;
+    const d = st.s[i] - v[i], k = dt / DISSOLVE;
+    v[i] = salta ? st.s[i] : v[i] + Math.sign(d) * Math.min(Math.abs(d), k);
+  });
+  u.value.set(v[0], v[1]);
+  aggiornaNaso(mesh, THREE.MathUtils.radToDeg(Math.atan2(e[2], e[10])), camera);
+}
+// the nose curve for the side the head is turned to and how far the front drawing has slid (tA, as in the shader):
+// the model has it at a row of slides, t[], on each side; in between it moves straight from one to the next
+function aggiornaNaso(mesh, fi, camera) {
+  const u = mesh.material.userData.oLn; if (!u || !LN) return;
+  const af = Math.abs(fi), x = Math.min(1, Math.max(0, (af - 4) / 28)), tA = x * x * (3 - 2 * x);
+  const T = LN.t, nT = T.length; let j = 0; while (j < nT - 2 && tA > T[j + 1]) j++;
+  const k = Math.min(1, Math.max(0, (tA - T[j]) / (T[j + 1] - T[j]))), n = LN.n, d = LN.d, o = ((fi < 0 ? nT : 0) + j) * n * 4;
+  for (let i = 0; i < n; i++) {
+    const a = o + i * 4, b = a + n * 4;
+    u.value[i].set(d[a] + (d[b] - d[a]) * k, d[a + 1] + (d[b + 1] - d[a + 1]) * k, d[a + 2] + (d[b + 2] - d[a + 2]) * k, d[a + 3] + (d[b + 3] - d[a + 3]) * k);
+  }
+  // (the bridge's points onto the nose's edge as seen from the camera: at each point's height, where the skin's
+  // triangles turn from facing the camera to facing away, the crossing nearest to the point on the screen, within
+  // 1.2 mm (the bridge's own edge: the others, where its far side meets the cheek, are hidden behind it). Between the
+  // middles of the last triangle facing the camera and the first facing away, as far as each faces it: so the line
+  // moves on smoothly while the triangles turn over one by one. Before the bridge has an edge there, toward the
+  // triangle closest to turning away, as close as it is, so that the line meets the edge as it is born. The hook stays
+  // where he drew it)
+  if (!camera) return;
+  _cN.setFromMatrixPosition(camera.matrixWorld); mesh.worldToLocal(_cN);
+  // (the angle the camera sees the tip of the nose at, the end of the bridge (b1): one for the whole line, by which his
+  // painted line hands over to the line from the curve, see ANGOLI_GLSL)
+  const qP = u.value[Math.round(LN.b1)];
+  mesh.material.userData.oLnT.value = Math.abs(Math.atan2(_cN.x - qP.x, _cN.z - qP.z)) * 180 / Math.PI;
+  // (how far the hook's tail has drawn back into the hook, 0 to 1, see LINEA_NASO: by the angle the camera sees its
+  // point c1 at, one for the whole tail, and by how big 5 mm of the nose are on the screen there: from 32.5 to 35.5
+  // degrees at the page's normal size, from 31 to 34 when 5 mm fill 60 pixels or more, as close up the camera sees the
+  // nose up to 1.5 degrees further round)
+  const qT = u.value[Math.min(n - 1, Math.round(LN.c1))];
+  const angT = Math.abs(Math.atan2(_cN.x - qT.x, _cN.z - qT.z)) * 180 / Math.PI;
+  _cW.set(qT.x, qT.y, qT.z); mesh.localToWorld(_cW); _cW.applyMatrix4(camera.matrixWorldInverse);
+  const hP = (typeof cv !== 'undefined' && cv.clientHeight) || 600;
+  const pxN = 0.005 * mesh.matrixWorld.getMaxScaleOnAxis() * hP / (2 * Math.max(1e-4, -_cW.z) * Math.tan(camera.fov * Math.PI / 360));
+  const ssT = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const zT = ssT(10, 60, pxN), aT = 32.5 - 1.5 * zT;
+  const oA = ssT(aT, aT + 3, angT);
+  mesh.material.userData.oLnA.value = oA;
+  // (the band's end at the hook draws back up the bridge in two steps, by the angle the camera sees the hook's end at
+  // (point c0 - 0.5), which is where the outline's hook is born (35.5 to 37.5 degrees, by the angle each of its points
+  // is seen at, see PONTE): close up the camera sees it from up to 1.5 degrees further round than the tail's start.
+  // First the end past the hook's end (c0), from 35 to 36: the outline's hook ends pointing down, the band's end
+  // pointing along his stroke, and born together the two made a V. Then the rest of the hook, from 37.5 to 38.5, once
+  // the outline is whole)
+  const qB = u.value[Math.max(0, Math.round(LN.c0 - 0.5))];
+  const aB = Math.abs(Math.atan2(_cN.x - qB.x, _cN.z - qB.z)) * 180 / Math.PI;
+  const cF = n - 1 + 1.2, c2 = LN.c0 - 2.5;
+  mesh.material.userData.oLnB.value = ((cF - LN.c0) * ssT(35, 36, aB) + (LN.c0 - c2) * ssT(37.5, 38.5, aB)) / (cF - c2);
+  // (the smoothed tail goes back onto the skin as it draws back: by then the hook's end must lie on the crease the
+  // outline takes it over from)
+  const kS = ssT(22.5, 25.5, angT) * (1 - oA);
+  const R = LN.r; if (!R) { codaNaso(u.value, n, kS); return; }
+  for (let i = 0; i < n; i++) { _lnO[i * 2] = u.value[i].x; _lnO[i * 2 + 1] = u.value[i].z; }
+  const V = R.V, C = R.C, Nf = R.N, E = R.E, Df = R.D, cx = _cN.x, cy = _cN.y, cz = _cN.z;
+  for (let f = 0; f < R.nf; f++) {
+    const wx = cx - C[f * 3], wy = cy - C[f * 3 + 1], wz = cz - C[f * 3 + 2];
+    Df[f] = (Nf[f * 3] * wx + Nf[f * 3 + 1] * wy + Nf[f * 3 + 2] * wz) / Math.hypot(wx, wy, wz);
+  }
+  const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // (the moves onto the edge come in only once his painted line has gone, by the angle the camera sees the tip of the
+  // nose at (oLnT, from 22.65 degrees), and are whole by 24.65, before the nose's outline is born: made sooner, close up
+  // the line from the curve took over up to 7 pixels away from his painted line, and for an instant there were two)
+  const gA = ss(22.65, 24.65, mesh.material.userData.oLnT.value);
+  for (let i = 0; i < n; i++) {
+    const bw = 1 - ss(LN.b0, LN.b1, i), cw = 1 - ss(LN.c0, LN.c1, i); if (cw <= 0) continue;
+    const q = u.value[i];
+    let wx = cx - q.x, wy = cy - q.y, wz = cz - q.z; const wl = Math.hypot(wx, wy, wz); wx /= wl; wy /= wl; wz /= wl;
+    // (how far a point lies from q across the line of sight; far behind it, it is hidden by the nose)
+    const lontano = (X, Y, Z) => { const dx = X - q.x, dy = Y - q.y, dz = Z - q.z, dw = dx * wx + dy * wy + dz * wz;
+      return dw < -0.0015 ? 1 : Math.hypot(dx - dw * wx, dy - dw * wy, dz - dw * wz); };
+    let bl = 0.0012, bX = 0, bZ = 0, cm = 1, cX = 0, cZ = 0;
+    for (let e = 0; e < E.length; e += 4) {
+      const a = E[e] * 3, b = E[e + 1] * 3, ya = V[a + 1], yb = V[b + 1];
+      if ((ya - q.y) * (yb - q.y) > 0 || ya === yb) continue;
+      const f1 = E[e + 2], f2 = E[e + 3], d1 = Df[f1], d2 = Df[f2];
+      if ((d1 > 0) !== (d2 > 0)) {
+        const fF = d1 > 0 ? f1 : f2, fB = d1 > 0 ? f2 : f1, dF = Df[fF], dB = Df[fB], t = dF / (dF - dB);
+        const X = C[fF * 3] + (C[fB * 3] - C[fF * 3]) * t, Z = C[fF * 3 + 2] + (C[fB * 3 + 2] - C[fF * 3 + 2]) * t;
+        const dist = lontano(X, q.y, Z); if (dist < bl) { bl = dist; bX = X; bZ = Z; }
+      } else if (d1 > 0) {
+        const fm = d1 < d2 ? f1 : f2, m = Df[fm]; if (m >= cm) continue;
+        const X = C[fm * 3], Z = C[fm * 3 + 2]; if (lontano(X, q.y, Z) < 0.0012) { cm = m; cX = X; cZ = Z; }
+      }
+    }
+    if (bl < 0.0012) { q.x += (bX - q.x) * cw * gA; q.z += (bZ - q.z) * cw * gA; }
+    else if (cm < 1 && bw > 0) { const t = ss(0.08, 0.0, cm) * bw * gA; q.x += (cX - q.x) * t; q.z += (cZ - q.z) * t; }
+  }
+  // (each point finds the edge on its own, between the middles of the triangles it crosses: from one point to the next
+  // the moves zigzagged by up to a pixel and a half at twice the size, and the line wobbled while the edge was born.
+  // The moves are smoothed along the curve, twice over their neighbours: the line keeps his shape and lies onto the edge)
+  for (let i = 0; i < n; i++) { _lnD[i * 2] = u.value[i].x - _lnO[i * 2]; _lnD[i * 2 + 1] = u.value[i].z - _lnO[i * 2 + 1]; }
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < n * 2; i++) _lnS[i] = _lnD[i];
+    for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) {
+      const a = _lnS[Math.max(0, i - 1) * 2 + c], b = _lnS[i * 2 + c], e = _lnS[Math.min(n - 1, i + 1) * 2 + c];
+      _lnD[i * 2 + c] = 0.25 * a + 0.5 * b + 0.25 * e;
+    }
+  }
+  for (let i = 0; i < n; i++) { u.value[i].x = _lnO[i * 2] + _lnD[i * 2]; u.value[i].z = _lnO[i * 2 + 1] + _lnD[i * 2 + 1]; }
+  codaNaso(u.value, n, kS);
+}
+const _cW = new THREE.Vector3(), _cN = new THREE.Vector3(), _lnO = new Float32Array(256), _lnD = new Float32Array(256), _lnS = new Float32Array(256);
+// the hook's end and its tail on a smooth curve. Found on the skin, its points rise and fall with the bumps of the
+// nostril, and seen from about 24 degrees the tail zigzagged like a lightning bolt (by up to 5 pixels close up) where
+// his stroke is one smooth line. A cubic through the last ten points, by least squares, takes the place of the points
+// from the hook's end on (the one before, half way), by k: from 22.5 to 25.5 degrees, as before that the curve lies on
+// his painted line, which it takes over from at 22.5 (smoothed there, the tail jumped as his line went)
+let _lnB = null;
+function codaNaso(v, n, k) {
+  if (!(k > 0)) return;
+  const a0 = Math.max(0, Math.round(LN.c0 - 4.5)), k0 = Math.round(LN.c0 - 1.5), m = n - a0;
+  if (!_lnB || _lnB.m !== m) {
+    // (the cubic's four columns over the m points, made orthonormal: the fit is then the sum of each one times its
+    // dot product with the points)
+    _lnB = {m, e: []};
+    for (let g = 0; g < 4; g++) {
+      const e = new Float64Array(m); for (let i = 0; i < m; i++) e[i] = Math.pow(i / (m - 1), g);
+      for (const f of _lnB.e) { let p = 0; for (let i = 0; i < m; i++) p += e[i] * f[i]; for (let i = 0; i < m; i++) e[i] -= p * f[i]; }
+      let l = 0; for (let i = 0; i < m; i++) l += e[i] * e[i]; l = Math.sqrt(l); for (let i = 0; i < m; i++) e[i] /= l;
+      _lnB.e.push(e);
+    }
+  }
+  for (const c of ['x', 'y', 'z']) {
+    const p = _lnB.e.map(e => { let s = 0; for (let i = 0; i < m; i++) s += e[i] * v[a0 + i][c]; return s; });
+    for (let i = Math.max(a0, k0 - 1); i < n; i++) {
+      let f = 0; for (let g = 0; g < 4; g++) f += p[g] * _lnB.e[g][i - a0];
+      v[i][c] += (i < k0 ? 0.5 : 1) * k * (f - v[i][c]);
+    }
+  }
+}
+// the nose's triangles (welded where the texture is cut) and their edges, for its edge as seen from the camera
+function retiNaso(g) {
+  const P = g.attributes.position.array, I = g.index.array, chiave = new Map(), V = [], F = [];
+  const vid = j => {
+    const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2], k = Math.round(x * 1e6) + ',' + Math.round(y * 1e6) + ',' + Math.round(z * 1e6);
+    let v = chiave.get(k); if (v === undefined) { v = V.length / 3; V.push(x, y, z); chiave.set(k, v); } return v;
+  };
+  const dentro = j => Math.abs(P[j * 3]) < 0.008 && P[j * 3 + 1] > 1.568 && P[j * 3 + 1] < 1.610 && P[j * 3 + 2] > 0.112;
+  for (let t = 0; t < I.length; t += 3) if (dentro(I[t]) && dentro(I[t + 1]) && dentro(I[t + 2])) F.push(vid(I[t]), vid(I[t + 1]), vid(I[t + 2]));
+  const nf = F.length / 3, N = new Float32Array(nf * 3), C = new Float32Array(nf * 3), lati = new Map();
+  for (let f = 0; f < nf; f++) {
+    const a = F[f * 3] * 3, b = F[f * 3 + 1] * 3, c = F[f * 3 + 2] * 3;
+    const ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], vx = V[c] - V[a], vy = V[c + 1] - V[a + 1], vz = V[c + 2] - V[a + 2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+    N.set([nx / l, ny / l, nz / l], f * 3);
+    C.set([(V[a] + V[b] + V[c]) / 3, (V[a + 1] + V[b + 1] + V[c + 1]) / 3, (V[a + 2] + V[b + 2] + V[c + 2]) / 3], f * 3);
+    for (const [p, q] of [[0, 1], [1, 2], [2, 0]]) {
+      const u = F[f * 3 + p], v = F[f * 3 + q], k = Math.min(u, v) * 1048576 + Math.max(u, v);
+      const r = lati.get(k); if (r) r.push(f); else lati.set(k, [Math.min(u, v), Math.max(u, v), f]);
+    }
+  }
+  const E = []; for (const r of lati.values()) if (r.length === 4) E.push(r[0], r[1], r[2], r[3]);
+  return {V: new Float32Array(V), N, C, E: new Int32Array(E), nf, D: new Float32Array(nf)};
+}
 let t0 = 0, nf = 0, tf = 0;
 function giro(t) {
   const dt = Math.min(0.05, (t - t0) / 1000 || 0); t0 = t;
@@ -779,6 +1133,7 @@ function giro(t) {
   else if (meta !== null) { let d = ((meta - yaw) % 360 + 540) % 360 - 180; yaw += d * Math.min(1, dt * 7); if (Math.abs(d) < 0.05) yaw = meta; pitch -= pitch * Math.min(1, dt * 7); }
   root.rotation.set(THREE.MathUtils.degToRad(pitch), -THREE.MathUtils.degToRad(yaw), 0, 'XYZ');   // turn, then tilt towards you
   if (meta === null) mostra(vicina(((yaw % 360) + 360) % 360));
+  root.updateMatrixWorld(); cam.updateMatrixWorld(); root.traverse(o => { if (o.isMesh) aggiornaViste(o, cam, dt); });
   renderer.render(scene, cam);
   nf++; if (t - tf > 1000) { document.getElementById('fps').textContent = 'FPS ' + Math.round(nf * 1000 / (t - tf)); nf = 0; tf = t; }
   requestAnimationFrame(giro);

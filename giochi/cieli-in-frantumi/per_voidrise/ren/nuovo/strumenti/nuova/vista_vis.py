@@ -2,13 +2,22 @@
 # textures are projected from (viste_tex.py: 3/4 at +35 and -35 degrees, the side at +90 and -90). A texture
 # projected along a direction paints every surface its rays cross; the page shows it only where this says the point
 # is the one in front (otherwise the nose's side would carry a piece of the far eye, and so on). Orthographic z-buffer
-# at 0.25 mm, each triangle filled with barycentric samples dense enough to leave no holes.
+# at 0.1 mm, each triangle filled with barycentric samples dense enough to leave no holes.
 # Writes 'vis' into the model (4 bytes per point: +35, -35, +90, -90; 255 = in front).
+# (sixth round: the pixel was 0.25 mm. Skin seen at a slant lies, inside its own pixel, up to the pixel's width times
+# the slope in front of the point itself, so the steep skin in front of the eye, seen from the side, came out 85 to 95 %
+# in front: the side drawing lay on it a little transparent, and turning toward the side its black marks there showed as
+# a dark brown band across the front of the eye, between 68 and 80 degrees. At 0.1 mm the skin's own triangles stay
+# within TOL0 down to the slant where the page's facing test takes over. A tolerance that grows with the slope was tried
+# and dropped: it also let through points really hidden behind the nose. TOL0 then went from 0.6 to 0.8 mm: a fold of
+# the skin under the brow, 0.7 mm deep, still hid one point 8 % from the side, and the triangles around it let 5 % of
+# the skin through the drawing's black as a light streak across the corner of the eye. A drawing has no fold that
+# shallow; points really hidden lie much deeper, and none of them gained more than 37 of 255.)
 # Usage: python3 vista_vis.py ../anteprima/_calva_d.json [more models with the same geometry]
 import sys, json, base64, numpy as np
 ANGOLI = (35.0, -35.0, 90.0, -90.0)
-RIS = 0.00025                      # z-buffer pixel (m)
-TOL0, TOL1 = 0.0006, 0.0020        # depth behind the front surface: up to TOL0 in front, past TOL1 hidden
+RIS = 0.0001                       # z-buffer pixel (m)
+TOL0, TOL1 = 0.0008, 0.0020        # depth behind the front surface: up to TOL0 in front, past TOL1 hidden
 def carica(f):
     M = json.load(open(f)); A = M['pelle']
     dec = lambda k, t: np.frombuffer(base64.b64decode(A[k]), t)
@@ -38,8 +47,8 @@ def visibile(P, I, th):
     X = P[:, 0] * np.cos(t) - P[:, 2] * np.sin(t); Y = P[:, 1]; D = P[:, 0] * np.sin(t) + P[:, 2] * np.cos(t)
     zb, x0, y0 = zbuffer(X, Y, D, I)
     ci = ((X - x0) / RIS).astype(int); ri = ((Y - y0) / RIS).astype(int)
-    # (its own pixel only: on a slope its own triangles are up to slope x 0.25 mm in front of it, which TOL0 covers up
-    # to about 65 degrees; steeper skin is grazing and the page's facing test leaves it out anyway)
+    # (its own pixel only: on a slope its own triangles are up to slope x the pixel's diagonal in front of it, which TOL0
+    # covers up to about 80 degrees; steeper skin is grazing and the page's facing test leaves it out anyway)
     dietro = zb[ri, ci] - D
     v = 1 - np.clip((dietro - TOL0) / (TOL1 - TOL0), 0, 1)
     return v

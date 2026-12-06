@@ -276,6 +276,62 @@ Controlli nuovi (sulla macchina, perché usano le misure dell'orecchio): ingrand
 
 FPS del quinto giro senza scheda video (SwiftShader): 20 nel portatile 1280×860 e 26 nel telefono 390×844; la versione 5, misurata nello stesso modo, 18,7 e 25,7: uguali, entro la variazione delle misure. Triangoli 23.162, come prima. L'orecchio che scivola non aggiunge triangoli: la pagina legge solo i dati già calcolati. Una tessitura in più, `naso_df.png` (64×256).
 
+## Sesto giro sulla testa calva
+
+Sulla versione 6 Denis ha scritto «bro dai anche tu. non farmi domande arrivaci da solo a tutti gli errori». Quindi niente liste da approvare: ho girato la testa da solo e ho tolto tutto quello che saltava, sfarfallava o non era come nei suoi disegni. I giri di controllo:
+
+- mezzo grado alla volta, da 0° a 90° per lato;
+- da lontano, a due scatti di zoom e ingrandita al massimo sul naso;
+- su ogni giro un aiuto (sulla macchina) cerca i segni che durano un fotogramma solo e i salti più grandi tra un fotogramma e il successivo; poi li guardo ingranditi.
+
+Cosa è cambiato:
+
+- **Ai cambi di disegno niente salti** (davanti→tre quarti verso 19,5°, tre quarti→profilo verso 66,5°). Le coppie di punti che fanno combaciare i disegni erano prese sulla testa e sui disegni di prima. Ora:
+  - `modifiche.py` trova come si sono spostati i segni di un disegno tra due sue versioni;
+  - `orto.py` fa le foto di un disegno posato sulla testa, negli stessi quadri di `morfo.py`;
+  - `riporta_coppie.py` porta le coppie sulla testa e sui disegni di adesso, poi `morfo.py` rifà le mappe.
+- **Mappe al posto giusto.** In `morfo.py` il G-buffer scriveva per difetto e leggeva arrotondando: le mappe uscivano spostate di 0,2 mm.
+- **Righe lisce da vicino.** Le mappe lette come byte filtrati tornano a 8 bit: da vicino ogni riga faceva scalini di 1,5 texel, fino a 6. Su WebGL2 la pagina le carica a mezza precisione, centrate sullo zero (`mappa()`).
+- **La riga del naso tra 19° e 38°.** Dipinta sulla pelle, dove il dorso del naso si mette di taglio diventa un filo. `linea_naso.py` la calcola come curva sulla pelle (`pelle.ln`), dove la mostra il disegno davanti spostato dalle mappe della pagina: per 21 passi della dissolvenza e per tutti e due i lati. Va rifatta ogni volta che cambiano le mappe. Più avanti nel giro, però, le mappe nuove appiattiscono l'uncino sotto la punta verso la narice, mentre nel suo disegno di tre quarti scende, come il contorno del naso che lo prende da 28°. Così tra 23° e 27°, quando la riga dipinta è già sparita e il contorno non è ancora nato, la curva passa alla forma che le davano le mappe della versione 6. Nella pagina (`LINEA_NASO`):
+  - da 21,5° la riga viene dalla curva, larga uguale sullo schermo;
+  - tra 28,5° e 31° il dorso passa nel contorno del naso;
+  - tra 35,5° e 37,5° il gancio sotto la punta lascia il posto al contorno.
+- **Il contorno.** Per sapere quanto la pelle è di taglio usa le normali vere della superficie (`normali_geo.py`, `ng`), non quelle piegate per la luce. Sulla faccia e sulla fronte va 20 mm indietro lungo la vista. Sull'orecchio va indietro secondo quanto ogni punto sta sollevato sulla testa (`altezza_ore.py`, `oh`).
+- **L'occhio di profilo.** Tre quarti e profilo non si mescolano più secondo l'angolo: passato il cambio di 1,5°, si va dall'uno all'altro con una dissolvenza di 0,1 s (`SCAMBI`). `vista_vis.py` calcola cosa sta davanti a 0,1 mm, con 0,8 mm di tolleranza.
+- **Dietro.** `liscia_normali.py` liscia le normali di collo e nuca, tra 100° e 180° attorno alla testa e tra 1,44 e 1,58 m di altezza.
+
+| Difetto (sesto giro) | Causa | Rimedio |
+|---|---|---|
+| Occhi, bocca e narice saltavano ai cambi di disegno (19,5° e 66,5°) | Le coppie delle mappe erano prese sulla testa e sui disegni di prima | Riportate su quelli di adesso, mappe rifatte |
+| Mappe spostate di 0,2 mm | Il G-buffer di `morfo.py` scriveva per difetto e leggeva arrotondando | Legge per difetto anche lui |
+| Da vicino tutte le righe a scalini | Le mappe lette come byte filtrati tornano a 8 bit | Su WebGL2 mappe a mezza precisione |
+| La riga del naso tra 19° e 38° si spezzava; ingrandita faceva una piega a 21-22°, una coda a zig-zag, una bandierina e una seconda riga grigia | Dipinta sulla pelle, dove il dorso si mette di taglio diventa un filo | Curva sulla pelle (`linea_naso.py`) che la pagina disegna da 21,5° |
+| Ingrandita, a 17-22° una seconda riga sbiadita e uno scalino sulla coda del naso | La curva calcolata con le mappe di prima: il bordo della riga dipinta restava fuori | Curva dalle mappe della pagina |
+| A 27-28° l'uncino sotto la punta saltava da piatto a in giù | Le mappe nuove appiattiscono l'uncino verso la narice; il contorno e il suo disegno di tre quarti scendono | Tra 23° e 27° la curva passa alle mappe della versione 6 |
+| Un filo marrone sotto la riga del naso tra 19° e 22° | L'ombra dell'ala lontana, schiacciata | Lì è larga un terzo, col bordo morbido |
+| A 22° il marrone sotto la punta nera del mento tagliato di colpo, dal lato lontano | Le fasce di fianco cominciavano a 40 mm | Un margine di 190 mm che si esaurisce piano |
+| Davanti, righine grigie su guance e tempie, e di lato all'angolo dell'occhio | Le piccole onde del contorno, viste di taglio | Sulla faccia e sulla fronte il contorno va 20 mm indietro |
+| Puntini neri che bucavano la pelle (c'erano anche nella versione 6) | Il contorno guardava le normali piegate per la luce, fino a 50° | Normali vere (`ng`) |
+| L'occhio doppio vicino a 65° | Tre quarti e profilo si mescolavano secondo l'angolo | Un disegno solo per volta, dissolvenza di 0,1 s |
+| Di profilo, ciuffetti neri e una striscia marrone davanti all'occhio tra 68° e 80° | Code di tratti nel disegno di fianco; cosa sta davanti calcolato a 0,25 mm, e una piega di 0,7 mm sotto il sopracciglio | Code tolte dalla tessitura (sulla macchina); `vista_vis.py` a 0,1 mm e 0,8 mm di tolleranza |
+| Dietro, ombre a dente di sega su collo e nuca | Con la luce radente, normali che oscillano di 1-2° spostano il bordo dell'ombra di un millimetro a grado | Normali lisciate (`liscia_normali.py`) |
+| Il contorno dell'orecchio non seguiva l'orlo e il lobo | Spinto indietro della stessa misura dappertutto | Spinta secondo l'altezza sulla testa (`oh`) |
+| Righe doppie sull'orecchio (un uncino in alto, righine sul bordo) | Il disegno dell'orecchio ha le sue righe sottili, e ora l'orlo lo disegna il contorno | Righe sottili tolte dal disegno: restano la conca marrone e i suoi tratti neri (sulla macchina) |
+
+Restano le differenze piccole della versione 6: davanti il fondo del mento è 0,9 mm più alto del suo, di fianco la linea della gola è circa 1 mm più avanti e il contorno nero sotto il mento è più spesso della sua linea. Ingrandita al massimo, dove la riga passa nel contorno resta qualche segnetto che dura mezzo grado: sul ponte del naso tra 28° e 30°, e verso 26° una tacca di pochi pixel in fondo all'uncino (più piccola che nella versione pubblicata prima).
+
+Come si rifà il sesto giro (in `strumenti/nuova/`, con i dati locali, partendo da `testa_calva.json` della versione 6):
+
+1. `python3 altezza_ore.py <versione 6>.json <a>.json`
+2. `python3 normali_geo.py <a>.json <b>.json 3`
+3. `python3 liscia_normali.py <b>.json <c>.json 100,180,1.44,1.58 10`
+4. Le mappe: `python3 modifiche.py <disegno di prima>.png <disegno di adesso>.png <spostamenti>.json` per ogni disegno ritoccato, `python3 riporta_coppie.py <config>.json`, poi `python3 morfo.py <c>.json <coppie 17>.json <coppie 60>.json viso_morf.json`
+5. `python3 linea_naso.py <c>.json <d>.json naso_df.png viso_morf.json <mappe della versione 6>.json 0.76,0.92`, con le mappe del punto 4
+6. `python3 vista_vis.py <d>.json`
+7. `<d>.json` diventa `testa_calva.json`. La tessitura di fianco e il disegno dell'orecchio ripuliti sono sulla macchina.
+
+FPS del sesto giro senza scheda video (SwiftShader): 21 nel portatile 1280×860 (versione 6: 21) e 27 nel telefono 390×844 (28-29). Triangoli 23.162, come prima; nessuna tessitura in più.
+
 ## Com'è fatta la testa
 
 - **Pelle:** una superficie sola (`pelle.py`). Sotto il collo c'è il corpo MakeHuman (CC0); sopra, la testa anime del suo modello. Le due parti sono unite a y 1,495 m.
@@ -320,6 +376,12 @@ Non sono nel repository e restano solo sulla macchina:
   - le forme del naso ricalcate (`_naso_q5.json`), la faccia `faccia_q5.png` e la mappa `naso_df.png`;
   - `slitta.py` e `dati.py` con le misure dell'orecchio di tre quarti, i dati `_ore_*.json`, e gli aiuti di controllo e di prova della cartella `_q5/`;
   - i fogli della lista delle differenze, i modelli di prova `_t_q5*.json` e `_t_q6.json`, le copie della versione 5 (`_v5_*`) e tutte le foto.
+- del sesto giro:
+  - le uscite di `modifiche.py`, le configurazioni di `riporta_coppie.py` e le coppie riportate (riquadri e spostamenti presi sui suoi disegni);
+  - la tessitura di fianco con le code dei tratti tolte e il disegno dell'orecchio ripulito, con i loro script;
+  - la curva del naso: sta solo nel modello (`pelle.ln`), non nella pagina;
+  - i modelli e le pagine di prova `_t_*`, le copie della versione 6 e quelle di passaggio (`_v6_*`, `_v7_*`);
+  - gli aiuti dei giri di controllo, i confronti tra un giro e l'altro e tutte le foto.
 
 ## Difetti trovati e tolti prima di mandargli la pagina
 

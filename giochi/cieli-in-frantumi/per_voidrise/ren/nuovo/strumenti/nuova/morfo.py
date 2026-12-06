@@ -36,6 +36,7 @@ def carica(f):
 class GBuffer:
     """the front-most surface of the skin seen along a direction: per pixel, the attributes of that surface point"""
     def __init__(self, X, Y, D, I, attr):
+        self.ris = RIS                                           # (its own pixel size: RIS may be changed for another one)
         self.x0, self.y0 = X.min() - 4 * RIS, Y.min() - 4 * RIS
         W = int((X.max() - self.x0) / RIS) + 8; H = int((Y.max() - self.y0) / RIS) + 8
         self.W, self.H = W, H
@@ -61,8 +62,12 @@ class GBuffer:
         # fill the holes of one pixel (samples land on a grid finer than the pixel, but to be safe)
         self.zb = zb.reshape(H, W); self.at = out.reshape(H, W, -1)
     def __call__(self, X, Y):
-        c = np.round((X - self.x0) / RIS).astype(int); r = np.round((Y - self.y0) / RIS).astype(int)
-        ok = (c >= 0) & (c < self.W) & (r >= 0) & (r < self.H)
+        # (a sample is filed under floor(position / pixel), and looked up the same way: rounded, every look-up read the
+        # pixel half a step up and to the right, and the maps came out a fifth of a millimetre off)
+        c = np.floor((X - self.x0) / self.ris); r = np.floor((Y - self.y0) / self.ris)
+        ok = np.isfinite(c) & np.isfinite(r)
+        c = np.where(ok, c, -1).astype(int); r = np.where(ok, r, -1).astype(int)
+        ok &= (c >= 0) & (c < self.W) & (r >= 0) & (r < self.H)
         res = np.full((len(X), self.at.shape[2]), np.nan)
         res[ok] = self.at[r[ok], c[ok]]
         return res
