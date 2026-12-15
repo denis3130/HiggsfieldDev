@@ -77,7 +77,22 @@ export async function initGL({ font = null, exposure = 1.0 } = {}) {
         }
         gl_FragColor = acc / ws; }` });
   dofPass.enabled = false;
-  composer.addPass(renderPass); composer.addPass(aoPass); composer.addPass(dofPass); composer.addPass(bloomPass); composer.addPass(new OutputPass());
+  // i valori non finiti (NaN o infinito) che il disegno lascia ogni tanto in un pixel (un filo sottilissimo, il bordo di una superficie): il bagliore li
+  // spalma su tutto il fotogramma e lo fa venire nero (anche solo per un fotogramma, a un tempo esatto). Subito dopo il disegno si sostituiscono con la
+  // media dei pixel buoni vicini; tutti gli altri pixel passano uguali.
+  const pulisciPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(M.W, M.H) } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; varying vec2 vUv;
+      bool cattivo(vec4 c) { return any(isnan(c)) || any(isinf(c)) || any(notEqual(c, c)); }
+      void main() {
+        vec4 c = texture2D(tDiffuse, vUv);
+        if (cattivo(c)) {
+          vec4 s = vec4(0.0); float n = 0.0;
+          for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) { vec4 q = texture2D(tDiffuse, vUv + vec2(float(dx), float(dy)) / res); if (!cattivo(q)) { s += q; n += 1.0; } }
+          c = n > 0.0 ? s / n : vec4(0.0, 0.0, 0.0, 1.0);
+        }
+        gl_FragColor = c; }` });
+  composer.addPass(renderPass); composer.addPass(pulisciPass); composer.addPass(aoPass); composer.addPass(dofPass); composer.addPass(bloomPass); composer.addPass(new OutputPass());
   if (!MSAA) composer.addPass(new SMAAPass(M.W, M.H));                 // senza MSAA (troppo lento in software): l'antialias SMAA sull'immagine finale
   // il colore da film (ombre fredde, luci calde) e la grana della pellicola, sull'immagine finale: set.tono = { ombre, luci, forza, grana }
   gradePass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, ombre: { value: new THREE.Color() }, luci: { value: new THREE.Color() }, forza: { value: 0 }, grana: { value: 0 }, tempo: { value: 0 } },

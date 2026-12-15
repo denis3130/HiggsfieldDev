@@ -4,8 +4,10 @@
 Ogni fotogramma indicato si sostituisce con la media dei due vicini (a 30 fps, con la camera che si muove piano, non si vede) e il pezzo si ricodifica
 con le stesse impostazioni dei pezzi veloci (x264 veryfast crf 16, yuv420p, bt709, tv). L'originale resta in out/cmp/ finché non lo si cancella.
 Una serie di fotogrammi di fila (a-b) si sostituisce con una sfumatura lineare tra il fotogramma prima e quello dopo.
+Se si ha il fotogramma vero (reso a parte con `render.mjs --at`), lo si mette con INDICE=file.png: viene convertito come nel rendering
+(scale=out_color_matrix=bt709:out_range=tv,format=yuv420p) e messo al posto di quello rovinato, senza sfumature.
 
-Uso: python3 rr/gta_ripara_pezzo.py out/vite-gta/pezzi/range_30-60.mp4 219 [altri indici o serie a-b…]
+Uso: python3 rr/gta_ripara_pezzo.py out/vite-gta/pezzi/range_30-60.mp4 219 [altri indici, serie a-b o INDICE=file.png…]
      (l'indice è quello che stampano gta_controlla_pezzo.py e gta_trova_isolati.py: il numero del fotogramma dentro il pezzo, da 0)
 Dopo: python3 rr/gta_controlla_pezzo.py <pezzo.mp4> per ricontrollare.
 """
@@ -19,13 +21,23 @@ import numpy as np
 if len(sys.argv) < 3:
     sys.exit(__doc__)
 src = sys.argv[1]
-bad = set()
-for tok in sys.argv[2:]:
-    a, _, b = tok.partition('-')
-    bad.update(range(int(a), int(b or a) + 1))
-bad = sorted(bad)
+bad, vero = set(), {}
 W, H, FPS = 1920, 1080, 30
 FS = W * H * 3 // 2
+for tok in sys.argv[2:]:
+    if '=' in tok:                            # INDICE=file.png: fotogramma vero
+        idx, _, png = tok.partition('=')
+        r = subprocess.run(['nice', '-n', '10', 'ffmpeg', '-v', 'error', '-i', png, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+                            '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-'], stdout=subprocess.PIPE)
+        if r.returncode != 0 or len(r.stdout) != FS:
+            raise SystemExit(f'{png}: non è un fotogramma {W}x{H} leggibile ({len(r.stdout)} byte)')
+        vero[int(idx)] = r.stdout
+        continue
+    a, _, b = tok.partition('-')
+    bad.update(range(int(a), int(b or a) + 1))
+if set(vero) & bad:
+    raise SystemExit('un fotogramma non può essere sia sfumato sia sostituito col vero')
+bad = sorted(bad)
 tmp = src + '.ripara.mp4'
 
 dec = subprocess.Popen(['nice', '-n', '10', 'ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-'],
@@ -65,9 +77,12 @@ def sfuma(a, b, w):
 
 
 badset = set(bad)
-prev, i, scritti, riparati, attesa = None, 0, 0, [], []
+prev, i, scritti, riparati, attesa, messi = None, 0, 0, [], [], []
 cur = read_frame()
 while cur is not None:
+    if i in vero:
+        cur = vero[i]
+        messi.append(i)
     if i in badset:
         attesa.append(i)                      # si scrive quando arriva il fotogramma buono dopo la serie
     else:
@@ -93,13 +108,13 @@ if attesa:                                    # la serie arriva fino alla fine d
 enc.stdin.close()
 if enc.wait() != 0 or dec.wait() != 0:
     raise SystemExit('ffmpeg ha dato errore: il pezzo originale è intatto')
-if riparati != bad:
+if riparati != bad or messi != sorted(vero):
     os.remove(tmp)
-    raise SystemExit(f'indici fuori dal pezzo (riparati {riparati}, chiesti {bad}): pezzo originale intatto')
+    raise SystemExit(f'indici fuori dal pezzo (sfumati {riparati} su {bad}, veri {messi} su {sorted(vero)}): pezzo originale intatto')
 
 orig = os.path.join('out', 'cmp', os.path.basename(src).replace('.mp4', '.orig.mp4'))
 os.makedirs(os.path.dirname(orig), exist_ok=True)
 if not os.path.exists(orig):
     shutil.copy2(src, orig)
 os.replace(tmp, src)
-print(f'riparati i fotogrammi {riparati} di {os.path.basename(src)} ({scritti} fotogrammi scritti); originale in {orig}')
+print(f'riparati i fotogrammi {riparati} e messi quelli veri {messi} di {os.path.basename(src)} ({scritti} fotogrammi scritti); originale in {orig}')
