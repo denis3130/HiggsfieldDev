@@ -1,7 +1,7 @@
 # Per una narrazione fatta fuori da voce.py (es. una voce di Higgsfield generata in un colpo solo): ricava i tempi delle parole con Whisper
 # e li mette sul testo esatto del copione, riga per riga.
 # Uso: python3 voce_esterna.py <audio> <cartella voce con episodio.json>  ->  voce.wav, parole.json, controllo.txt (righe sentite diverse dal copione)
-import difflib, json, re, subprocess, sys, unicodedata
+import difflib, json, os, re, subprocess, sys, unicodedata
 import numpy as np
 from faster_whisper import WhisperModel
 AUDIO, V = sys.argv[1], sys.argv[2]
@@ -26,7 +26,7 @@ def align(script, heard):
     return [(float(s), float(e), w) for (s, e), w in zip(times, script)]
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", AUDIO, "-ac", "1", "-ar", "48000", f"{V}/voce.wav"], check=True)
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", AUDIO, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
-wm = WhisperModel("medium", device="cpu", compute_type="int8")
+wm = WhisperModel(os.environ.get("WHISPER_MODEL", "medium"), device="cpu", compute_type="int8")  # WHISPER_MODEL=large-v3-turbo se è già in cache
 segs, _ = wm.transcribe(x, language="it", beam_size=5, word_timestamps=True, condition_on_previous_text=False); segs = list(segs)
 heard = [(w.start, w.end, w.word.strip()) for s in segs for w in s.words]
 righe = [r["voce"] for r in json.load(open(f"{V}/episodio.json"))["righe"]]
