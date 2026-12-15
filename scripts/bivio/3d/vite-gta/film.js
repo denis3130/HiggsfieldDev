@@ -146,7 +146,7 @@ window.__prova = (t) => {
     const q = scena(t); camera(q, t); if ([...cam.position.toArray(), cam.fov].some((x) => !Number.isFinite(x))) throw new Error('camera non valida');
     if (q.set === 'vuoto' && inquadratura(t).set !== 'vuoto') throw new Error(`set «${inquadratura(t).set}» non esiste`);
     post(PROVA.getContext('2d'), t, q);
-    for (const [n, p] of Object.entries(P)) { if (!p.g.parent || !p.g.visible) continue; p.testa.updateMatrixWorld(true); const h = V().setFromMatrixPosition(p.testa.matrixWorld), s2 = V(); p.testa.matrixWorld.decompose(V(), new THREE.Quaternion(), s2);
+    for (const [n, p] of Object.entries(P)) { if (!p.g.parent || !p.g.visible) continue; p.g.updateWorldMatrix(true, true); const h = V().setFromMatrixPosition(p.testa.matrixWorld), s2 = V(); p.testa.matrixWorld.decompose(V(), new THREE.Quaternion(), s2);
       const d = cam.position.distanceTo(h), lim = p.S.R * Math.max(s2.x, s2.y) * 1.12 + 0.03; if (d < lim) return `camera dentro la testa di ${n}: ${d.toFixed(3)} < ${lim.toFixed(3)}`; }
     return null;
   } catch (err) { return String((err && err.stack) || err).slice(0, 400); }
