@@ -1,0 +1,19 @@
+{ "viste": [
+  { "righe": [["hacker","modder","poliziotto","poliziotta","pr","dirigente","dirigente2","avvocato","avvocata","senatrice","produttore"]], "passo": 0.40, "giro": 1.5,
+    "cam": [0, 0.62, 5.6], "mira": [0, 0.5, 0], "fov": 26, "etichette": false },
+  { "righe": [["hacker","modder","poliziotto","poliziotta","pr","dirigente","dirigente2","avvocato","avvocata","senatrice","produttore"]], "passo": 0.40, "giro": 3.14,
+    "cam": [0, 0.62, 5.6], "mira": [0, 0.5, 0], "fov": 26, "etichette": false },
+  { "righe": [["poliziotto","giudice","dev1","dev2","hacker"]], "passo": 0.34, "giro": 0.45,
+    "cam": [0, 0.84, 2.3], "mira": [0, 0.8, 0], "fov": 26, "etichette": false },
+  { "righe": [["giudice","poliziotto","dev1","senatrice","dirigente"]], "passo": 0.36,
+    "posa": { "braccia": { "D": { "gomito": [0.06, -0.1, 0.05], "mano": [0, 0.03, 0.13], "forma": "pugno" }, "S": { "gomito": [0.065, -0.11, -0.01], "mano": [0.03, -0.15, 0.11] } } },
+    "cam": [0, 0.56, 1.55], "mira": [0, 0.52, 0], "fov": 26, "etichette": false },
+  { "righe": [["giudice","giudice3","dirigente","avvocato","poliziotto","dev2"]], "passo": 0.5, "seduti": true,
+    "cam": [0, 0.7, 3.8], "mira": [0, 0.5, 0], "fov": 26, "etichette": false },
+  { "righe": [["giudice","giudice2","giudice3","giudice4","giudice5","giudice6","giudice7","giudice8","giudice9"]], "passo": 0.46, "seduti": true,
+    "cam": [0, 0.72, 5.0], "mira": [0, 0.5, 0], "fov": 26, "etichette": false },
+  { "righe": [["moglie","commesso","donna_a","donna_b","donna_c","autore","dev3","produttore","lord","sindacalista","testimone"]], "passo": 0.40, "giro": 0.5,
+    "cam": [0, 0.62, 5.6], "mira": [0, 0.5, 0], "fov": 26, "etichette": false },
+  { "righe": [["gente_d","gente_e","gente_f","ragazza_fila","ragazzo_fila","tassista","modder","lord","sindacalista","testimone"]], "passo": 0.34,
+    "cam": [0, 0.86, 3.4], "mira": [0, 0.82, 0], "fov": 26, "etichette": false }
+] }

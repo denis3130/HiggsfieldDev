@@ -1,4 +1,7 @@
-# pupazzi_gue.py [cartella] [nomi,...]: i pupazzetti del video «E se fossi nato come Guè Pequeno?», nello stile del video di
+# pupazzi_gta.py [cartella] [nomi,...]: (15/12) i pupazzetti del video «Il lato oscuro di GTA»: polizia, dirigenti, avvocati, giudici, sviluppatori e gente,
+# tutti inventati (nessuno somiglia a una persona vera: i nomi veri compaiono solo come scritte). Stesso stile e stesso generatore dei pupazzetti di
+# Guè (copiato da pupazzi_gue.py), con in più il berretto della polizia, la cravatta, il cordino col cartellino, il distintivo e la toga.
+# (storico) pupazzi_gue.py [cartella] [nomi,...]: i pupazzetti del video «E se fossi nato come Guè Pequeno?», nello stile del video di
 # riferimento di Senti Qua! (data/horror/vite/RIFERIMENTO_senti_qua.md): testa ovale color pelle con la faccia disegnata (la fa
 # sets/pupazzo.js), proporzioni da pupazzetto più lunghe di quelle del taxi (la testa è un quarto dell'altezza), vestiti a tinta unita
 # col contorno nero. Ogni pezzo è UNA superficie sola (regola dei modelli del 25/11): forme di distanza unite con raccordi morbidi,
@@ -491,6 +494,122 @@ def teste(nomi):
             if f'{nome}_pizzetto' not in S['pezzi']: S['pezzi'].append(f'{nome}_pizzetto')
     D['pezzi'].update(PZ.PEZZI); json.dump(D, open(nome_j, 'w'), indent=1); print('teste:', nomi)
 
+# ---------------------------------------------------------------- (15/12) il berretto della polizia, la cravatta, il cordino col cartellino, il distintivo
+def kepi(c, R):
+    """il berretto della polizia: la fascia scura dritta attorno alla testa, la cima piatta che si allarga, la visiera nera lucida e lo
+    stemma d'oro davanti. Rende anche le regioni (funzioni di (Q, S), S = la scala ovale della testa): 1 visiera, 2 fascia, 3 stemma"""
+    c = np.asarray(c, float)
+    ax, az = R * 1.08, R * 1.10; ytop = R + 0.003
+    def y0(z): return R * 0.17 + 0.21 * z                                      # il bordo basso: davanti sopra le sopracciglia, dietro più giù
+    def visiera(P):
+        q = P - c; yv = R * 0.37 - 0.26 * np.maximum(q[:, 2] - R * 0.95, 0)
+        pianta = (np.sqrt((q[:, 0] / (R * 0.86)) ** 2 + ((q[:, 2] - R * 1.04) / (R * 0.62)) ** 2) - 1) * R * 0.62
+        d = smax(pianta, np.abs(q[:, 1] - yv) - 0.0068, 0.004)
+        return smax(d, R * 0.62 - q[:, 2], 0.01)                               # solo davanti
+    def f(P):
+        q = P - c; yb = y0(q[:, 2])
+        t = np.clip((q[:, 1] - yb) / (ytop - yb), 0, 1)
+        g = 1.0 + 0.30 * t ** 1.2                                              # la cima si allarga (il berretto della polizia)
+        rho = np.sqrt((q[:, 0] / ax) ** 2 + ((q[:, 2] + 0.02 * R) / az) ** 2)
+        d = smax(smax((rho - g) * min(ax, az), q[:, 1] - ytop, 0.020), yb - q[:, 1], 0.004)
+        return smin(d, visiera(P), 0.010)
+    def vis(Q, S): return (visiera(c + (Q - c) / S) < 0.0030) & (((Q - c) / S)[:, 2] > R * 0.85)
+    def fascia(Q, S): q = (Q - c) / S; return q[:, 1] < y0(q[:, 2]) + 0.20 * R
+    def stem(Q, S):
+        q = (Q - c) / S; yc = y0(R * 1.06) + R * 0.11
+        return (q[:, 2] > R * 0.8) & (q[:, 0] ** 2 + (q[:, 1] - yc) ** 2 < 0.0150 ** 2)
+    return f, c - [R * 1.5, R * 0.35, R * 1.3], c + [R * 1.5, R + 0.07, R * 1.75], vis, fascia, stem
+
+def stemma_kepi(c, R):
+    """lo stemma d'oro del berretto: uno scudo piccolo con la stella, appoggiato sulla fascia davanti e inclinato come la cima che si allarga
+    (un pezzo a parte, `_stemma`: i bordi delle regioni colorate sulla superficie del berretto venivano a punte)"""
+    c = np.asarray(c, float)
+    y0f = R * 0.17 + 0.21 * R * 1.1; ytop = R + 0.003; t = 0.34
+    h0 = y0f + t * (ytop - y0f); g = 1.0 + 0.30 * t ** 1.2; zf = R * 1.10 * g - 0.02 * R
+    pend = R * 1.10 * 0.36 * t ** 0.2 / (ytop - y0f)                              # quanto avanza la superficie salendo
+    tv = np.array([0.0, 1.0, pend]); tv /= np.linalg.norm(tv); nv = np.array([0.0, -pend, 1.0]); nv /= np.linalg.norm(nv)
+    c0 = c + [0, h0, zf]
+    G = lambda lx, ly, lz: c0 + tv * ly + nv * lz + np.array([lx, 0.0, 0.0])
+    def f(P):
+        q = P - c0; x, y, z = q[:, 0], q @ tv, q @ nv
+        w = np.where(y > -0.001, 0.0105, 0.0105 * np.clip(1 - (np.clip(-0.001 - y, 0, None) / 0.0150) ** 1.8, 0, 1))
+        scudo = smax(smax(np.abs(x) - w, np.abs(z - 0.0012) - 0.0022, 0.0013), smax(y - 0.0125, -0.0160 - y, 0.0013), 0.0013)
+        cs = G(0, 0.0008, 0.0035); stella = sfera(P, cs, 0.0026)
+        for k in range(5):
+            a = np.pi / 2 + k * 2 * np.pi / 5
+            stella = smin(stella, capsula(P, cs, G(np.cos(a) * 0.0068, 0.0008 + np.sin(a) * 0.0068, 0.0035), 0.0013, 0.0005), 0.001)
+        return smin(scudo, stella, 0.001)
+    return f, c0 - [0.016, 0.028, 0.014], c0 + [0.016, 0.028, 0.020]
+
+def cravatta(sp):
+    """la cravatta: nodo e lama dritta che finisce a punta dove la giacca si chiude, appoggiata sul davanti della camicia (un pezzo solo)"""
+    cy, hy, hz = sp['cy'], sp['hy'], sp['hz']; top = cy + hy - 0.004; yb = cy + 0.006
+    def zf(y):                                                                 # il davanti: la pancia sporge
+        y = np.asarray(y, float); z = np.full_like(y, hz + 0.0148)
+        if sp.get('pancia'):
+            k = np.clip(1 - ((y - (cy - hy * 0.25)) / (hy * 0.75)) ** 2, 0, 1); z = np.maximum(z, hz * 0.3 + hz * 1.05 * np.sqrt(k) + 0.0085)
+        return z
+    def f(P):
+        y = P[:, 1]; x = P[:, 0]
+        t = np.clip(((top - 0.018) - y) / ((top - 0.018) - yb), 0, 1)
+        w = np.interp(t, [0, 0.10, 0.35, 0.7, 1.0], [0.0075, 0.0098, 0.0118, 0.0108, 0.0])
+        lama = smax(np.abs(x) - w, np.abs(P[:, 2] - zf(y)) - 0.0042, 0.003)
+        lama = smax(lama, smax(yb - y, y - (top - 0.012), 0.002), 0.002)
+        nodo = ellissoide(P, [0, top - 0.012, float(zf(top - 0.012)) + 0.0035], [0.0125, 0.0108, 0.0078])
+        return smin(lama, nodo, 0.004)
+    return f, [-0.03, yb - 0.01, hz - 0.012], [0.03, top + 0.012, hz + (0.06 if sp.get('pancia') else 0.034)]
+
+def cordino(fv, top, drop=0.10, n=190):
+    """il cordino dei dipendenti: un nastro piatto che gira dietro il collo, scende sul petto e porta il cartellino bianco (con la foto).
+    Rende (f, lo, hi, regioni): cartellino (1) e foto (2) sono funzioni (Q)"""
+    S, N = percorso_collana(fv, top, drop, n=n, dietro=0.006, stacco=0.0014)
+    T = np.roll(S, -1, 0) - np.roll(S, 1, 0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+    B = np.cross(N, T); B /= np.linalg.norm(B, axis=1, keepdims=True); N2 = np.cross(T, B)
+    L = np.linalg.norm(np.roll(S, -1, 0) - S, axis=1).mean()
+    i0 = int(np.argmin(S[:, 1])); nm = N2[i0]; um = np.array([0, 1.0, 0]) - nm * nm[1]; um /= np.linalg.norm(um); ex = np.cross(um, nm)
+    cm = S[i0] - um * 0.0285 + nm * 0.0012                                     # il cartellino appeso sotto il punto più basso
+    mezzo = np.array([0.0170, 0.0235, 0.0020])
+    def scheda(P):
+        q = P - cm; l = np.stack([q @ ex, q @ um, q @ nm], 1)
+        qq = np.abs(l) - (mezzo - 0.0025)
+        return np.linalg.norm(np.maximum(qq, 0), axis=1) + np.minimum(qq.max(1), 0) - 0.0025, l
+    def nastro(P):
+        out = np.full(len(P), 1e9)
+        for j0 in range(0, len(P), 12000):
+            q = P[j0:j0 + 12000, None, :] - S[None, :, :]
+            u = np.einsum('mkj,kj->mk', q, T); v = np.einsum('mkj,kj->mk', q, B); w = np.einsum('mkj,kj->mk', q, N2)
+            qq = np.stack([np.abs(u) - L * 0.75, np.abs(v) - 0.0036, np.abs(w) - 0.0012], -1)
+            d = np.linalg.norm(np.maximum(qq, 0), axis=-1) + np.minimum(qq.max(-1), 0)
+            out[j0:j0 + 12000] = d.min(1)
+        return out
+    def f(P):
+        d = nastro(P); ds, _ = scheda(P)
+        # la linguetta che lega il nastro al cartellino
+        q = P - (S[i0] - um * 0.0045 + nm * 0.0010); l = np.stack([q @ ex, q @ um, q @ nm], 1)
+        qq = np.abs(l) - np.array([0.0042, 0.0075, 0.0018]); an = np.linalg.norm(np.maximum(qq, 0), axis=1) + np.minimum(qq.max(1), 0)
+        return smin(smin(d, ds, 0.0010), an, 0.0010)
+    def carta(Q): return scheda(Q)[0] < 0.0010
+    def foto(Q):
+        d, l = scheda(Q)
+        return (d < 0.0012) & (l[:, 2] > mezzo[2] * 0.4) & (np.abs(l[:, 0]) < 0.0085) & (l[:, 1] > -0.0035) & (l[:, 1] < 0.0175)
+    lo = np.minimum(S.min(0), cm - 0.03) - 0.012; hi = np.maximum(S.max(0), cm + 0.03) + 0.012
+    return f, lo, hi, carta, foto
+
+def distintivo(sp):
+    """il distintivo d'oro sul petto, dalla parte del cuore (a destra di chi guarda): uno scudo con la stella in rilievo"""
+    cy, hx, hz = sp['cy'], sp['hx'], sp['hz']
+    c = np.array([hx * 0.56, cy + 0.030, hz + 0.0028])
+    def f(P):
+        q = P - c; y = q[:, 1]
+        w = np.where(y > -0.002, 0.0128, 0.0128 * np.clip(1 - (np.clip(-0.002 - y, 0, None) / 0.0185) ** 1.8, 0, 1))
+        scudo = smax(smax(np.abs(q[:, 0]) - w, np.abs(q[:, 2]) - 0.0024, 0.0015), smax(y - 0.0155, -0.0195 - y, 0.0015), 0.0015)
+        stella = sfera(P, c + [0, 0.0012, 0.0036], 0.0030)
+        for k in range(5):
+            a = np.pi / 2 + k * 2 * np.pi / 5
+            stella = smin(stella, capsula(P, c + [0, 0.0012, 0.0036], c + [np.cos(a) * 0.0085, 0.0012 + np.sin(a) * 0.0085, 0.0036], 0.0016, 0.0006), 0.0012)
+        return smin(scudo, stella, 0.0012)
+    return f, c - [0.02, 0.026, 0.01], c + [0.02, 0.024, 0.016]
+
 # ---------------------------------------------------------------- le misure (origine a terra tra i piedi, y in alto, la faccia guarda +z)
 def corpo(tipo='adulto', h=0.0, hx=None, hz=None, pancia=False, rm=None, R=None, maniche='tubo', baggy=1.0):
     """le misure di un pupazzetto: tipo adulto | ragazzo | bambino; h = quanto più alto"""
@@ -505,132 +624,127 @@ def corpo(tipo='adulto', h=0.0, hx=None, hz=None, pancia=False, rm=None, R=None,
                            petto=B['cy'] + h + 0.06, gin=(B['pc'] + h) * 0.55),
                 sotto=dict(tipo='lunghi', cy=B['pc'] + h, hx=hx * 0.95, hz=hz, r=B['r'] * baggy, caviglia=0.05))
 
-# colori di pelle (il riferimento ha pupazzetti di tutti i colori)
-P1, P2, P3, P4, P5 = '#F2D3B8', '#E9BE97', '#DDA57A', '#C98D63', '#A86D46'
+# colori di pelle (da chiara a scura: il cast del film è vario, nessuno somiglia a una persona vera)
+P1, P2, P3, P4, P5, P6 = '#F2D3B8', '#E9BE97', '#DDA57A', '#C98D63', '#A86D46', '#8A5A3A'
 NERI = '#1C1612'
-# (5/12, «voglio che i personaggi assomiglino di piu ai veri personaggi») la forma della testa di ognuno, dalle foto: un po' più piena
-# per Guè, tonda per Jake e Gigi, lunga e stretta per Marracash, J-Ax e Don Joe (la testa resta grande da cartone)
-OV_GUE, OV_TONDO, OV_LUNGO, OV_LUNGO2 = [0.97, 1.11, 0.98], [0.98, 1.09, 0.99], [0.9, 1.18, 0.95], [0.92, 1.16, 0.96]
+# la forma della testa (il film le mescola: così da lontano non sembrano tutti la stessa persona)
+OV_A, OV_B, OV_C = [0.98, 1.10, 0.99], [0.90, 1.17, 0.95], [1.0, 1.08, 1.0]      # tonda | lunga e stretta | larga e piena
+
+def toga(**k):
+    """la toga: il busto più largo e la gonna alla stessa larghezza (una toga sola dalle spalle alle caviglie)"""
+    c = corpo('adulto', **k); c['sotto']['hx'] = c['busto']['hx'] * 1.04; c['sotto']['hz'] = c['busto']['hz'] * 1.0; return c
+
 PERSONAGGI = {
-    # --- Guè (l'occhio sinistro socchiuso lo disegna la faccia in pupazzo.js)
-    'gue_neonato': dict(neonato=True, R=0.085, testa=[0, 0.30, 0.0], pelle=P2, colori=dict(fagotto='#F4EEDD')),
-    'gue_bimbo': dict(cammina=True, **corpo('bambino'), ovale=OV_GUE, pelle=P2, capelli='corti', maglia='felpa_semplice',
-                      colori=dict(maglia='#B8442F', sotto='#3F5E8C', scarpe='#F2F2EE', capelli='#2A1D17')),
-    'gue_ragazzo': dict(cammina=True, **corpo('ragazzo', baggy=1.35), ovale=OV_GUE, pelle=P2, capelli='corti_corti', maglia='felpa',
-                        colori=dict(maglia='#2B3550', sotto='#3A5683', scarpe='#F2F2EE', capelli='#1F1612')),
-    'gue_giovane': dict(cammina=True, **corpo('adulto', h=0.01, maniche='corte', baggy=1.3), ovale=OV_GUE, pelle=P2, capelli='rasati', maglia='maglietta', catena='fine',
-                        cappello='cappellino_curvo',                          # ai tempi del Club Dogo (4/12 sera; visiera curva il 5/12)
-                        colori=dict(maglia='#EDEDEA', sotto='#1E1E22', scarpe='#F2F2EE', capelli='#6A5546', catena='#E3B43F', cappello='#18181C')),
-    'gue_adulto': dict(cammina=True, **corpo('adulto', h=0.01), ovale=OV_GUE, pelle=P2, capelli='sfumati', sfumati=dict(su=0.009, alto=0.46, ciuffo=0.003),
-                       maglia='giubbotto', catena='grossa',                   # (5/12) 2016: rasato ai lati, più lunghi sopra
-                       colori=dict(maglia='#1B1B1F', sotto='#22262E', scarpe='#151518', capelli='#231C18', lati='#6A5A50', catena='#E3B43F')),
-    'gue_oggi': dict(cammina=True, **corpo('adulto', h=0.01, maniche='corte', hx=0.102), ovale=OV_GUE, pelle=P2, capelli='sfumati', maglia='maglietta', catena='grossa',
-                     colori=dict(maglia='#151517', sotto='#151517', scarpe='#F2F2EE', capelli='#231C18', lati='#6A5A50', catena='#E3B43F')),   # (5/12) sfumati ai lati come oggi
-    # --- la famiglia e la scuola
-    'papa': dict(cammina=True, **corpo('adulto', h=0.02, pancia=True, hx=0.104, hz=0.068), pelle=P1, capelli='corti', maglia='giacca',
-                 colori=dict(maglia='#6B5440', sotto='#55524D', scarpe='#2A221E', capelli='#8A8580', camicia='#EDEBE4')),
-    'bullo1': dict(cammina=True, **corpo('bambino', h=0.03), pelle=P1, capelli='corti_su', maglia='felpa_semplice',
-                   colori=dict(maglia='#3E8E57', sotto='#2B3448', scarpe='#E9E6DE', capelli='#D9B26A')),
-    'bullo2': dict(cammina=True, **corpo('bambino', h=0.02, maniche='corte'), pelle=P2, capelli='mossi', maglia='maglietta',
-                   colori=dict(maglia='#E0A23A', sotto='#4A4A52', scarpe='#F0EFEA', capelli='#5A3222')),
-    'bullo3': dict(cammina=True, **corpo('bambino', h=0.0), pelle=P3, capelli='corti', maglia='felpa_semplice',
-                   colori=dict(maglia='#2F6FB3', sotto='#3A3A40', scarpe='#E9E6DE', capelli='#B5532E')),
-    'bimba1': dict(**corpo('bambino', h=0.0), pelle=P1, capelli='caschetto', maglia='felpa_semplice', gambe='gonna',
-                   colori=dict(maglia='#D04E7A', sotto='#5A3A6E', scarpe='#E9E6DE', capelli='#4A2E22')),
-    'bimba2': dict(**corpo('bambino', h=0.01), pelle=P4, capelli='lunghi_corti', maglia='felpa_semplice',
-                   colori=dict(maglia='#F2C94C', sotto='#3F5E8C', scarpe='#F0EFEA', capelli='#1C1612')),
-    # --- le persone vere (il nome compare sopra quando la voce le nomina)
-    'dargen_ragazzo': dict(cammina=True, **corpo('ragazzo', h=0.01), pelle=P1, capelli='mossi', maglia='felpa_semplice',
-                           colori=dict(maglia='#A8322D', sotto='#3A5683', scarpe='#2A2A2E', capelli='#4A3020', camicia='#EDEBE4')),
-    'dargen': dict(**corpo('adulto', h=0.01), pelle=P1, capelli='mossi', maglia='giacca',      # (5/12) il completo blu e bianco a fantasia con la camicia verde (Sanremo 2022)
-                   colori=dict(maglia='#2C4A8E', sotto='#2C4A8E', scarpe='#151518', capelli='#5A3C24', camicia='#3E8A4A')),
-    'jake_ragazzo': dict(cammina=True, **corpo('ragazzo', h=0.03, hx=0.1, hz=0.064, baggy=1.4), ovale=OV_TONDO, pelle=P1, capelli=None, cappello='cappellino_dietro', maglia='felpa',
-                         colori=dict(maglia='#8B8F96', sotto='#3A5683', scarpe='#F2F2EE', cappello='#C23A30')),
-    'jake': dict(cammina=True, **corpo('adulto', h=0.04, hx=0.118, hz=0.076, pancia=True, rm=0.042), ovale=OV_TONDO, pelle=P1, capelli=None, cappello='cappellino_curvo', maglia='felpa',
-                 colori=dict(maglia='#1E1E22', sotto='#2A2E36', scarpe='#F2F2EE', cappello='#141416')),
-    'donjoe': dict(**corpo('adulto', h=0.0, hx=0.092), ovale=OV_LUNGO, pelle=P1, capelli=None, maglia='giubbotto',   # (5/12) magro, calvo, coi baffi (come nelle foto)
-                   colori=dict(maglia='#3E4A3A', sotto='#2A2E36', scarpe='#1A1A1D', cappello='#1C1C20')),
-    'harsh': dict(**corpo('adulto', h=0.01, maniche='corte'), pelle=P2, capelli=None, cappello='cappellino_curvo', cuffie='collo', maglia='maglietta',
-                  colori=dict(maglia='#1E1E22', sotto='#2A2E36', scarpe='#F2F2EE', cappello='#141416', cuffie='#1A1A1D')),
-    'marracash': dict(cammina=True, **corpo('adulto', h=0.02, hx=0.09), ovale=OV_LUNGO, pelle=P3, capelli='sfumati', sfumati=dict(su=0.0045, alto=0.4), maglia='giubbotto',
-                      colori=dict(maglia='#6E1F26', sotto='#1B1B1F', scarpe='#151518', capelli='#141210', lati='#5A4636')),
-    'fedez': dict(**corpo('adulto', h=0.02, hx=0.092), ovale=OV_LUNGO2, pelle=P1, capelli='sfumati', sfumati=dict(su=0.011, alto=0.46, ciuffo=0.017, ciocche=4, seme=3), maglia='felpa',   # (5/12) castano scuro col ciuffo, non biondo
-                  colori=dict(maglia='#C9CDD4', sotto='#2A2E36', scarpe='#F2F2EE', capelli='#2A1F19', lati='#5E4E44')),
-    'jax': dict(**corpo('adulto', h=0.0, maniche='corte'), ovale=OV_LUNGO, pelle=P1, capelli=None, cappello='fedora', maglia='maglietta',   # (5/12) il cappello a tesa nero col nastro
-                colori=dict(maglia='#2E2E33', sotto='#3A5683', scarpe='#F2F2EE', cappello='#141416', nastro='#7A1F24')),
-    'sfera': dict(cammina=True, **corpo('adulto', h=0.02, hx=0.09, maniche='corte'), pelle=P1, capelli='sfumati', sfumati=dict(su=0.012, alto=0.44, ciuffo=0.005, ciocche=9, seme=11), maglia='maglietta', catena='fine',
-                  colori=dict(maglia='#C8452D', sotto='#C8452D', scarpe='#F2F2EE', capelli='#C4302C', lati='#3A2C26', catena='#D8D8DC')),   # (5/12) rossi sopra, scuri e rasati ai lati (2017)
-    'elettra': dict(**corpo('adulto', h=-0.01, hx=0.086, hz=0.056), pelle=P1, capelli='lunghi', maglia='maglietta', gambe='gonna',
-                    colori=dict(maglia='#E86FA0', sotto='#E86FA0', scarpe='#E86FA0', capelli='#2A1A12')),   # (5/12) castano scuro, lunghi
-    'geolier': dict(**corpo('adulto', h=0.0), ovale=[0.96, 1.12, 0.98], pelle=P3, capelli='rasati', cappello='cappellino_curvo', maglia='giacca',   # (5/12) sempre col cappellino; completo nero a Sanremo 2024
-                    colori=dict(maglia='#151517', sotto='#151517', scarpe='#151518', capelli='#2A221E', camicia='#151517', cappello='#1E2433')),
-    'luche': dict(**corpo('adulto', h=0.0), ovale=OV_LUNGO2, pelle=P3, capelli='rasati', maglia='giacca',   # (5/12) rasato ossigenato
-                  colori=dict(maglia='#151517', sotto='#151517', scarpe='#151518', capelli='#DCCFB0', camicia='#151517')),
-    'gigi': dict(**corpo('adulto', h=-0.01, pancia=True, hx=0.102), ovale=OV_TONDO, pelle=P1, capelli='sfumati', sfumati=dict(su=0.006, alto=0.3), maglia='giacca',   # (5/12) capelli corti scuri, completo e camicia neri
-                 colori=dict(maglia='#141418', sotto='#141418', scarpe='#151518', capelli='#2E2824', lati='#5A4E46', camicia='#141418')),
-    'elodie': dict(**corpo('adulto', h=0.0, hx=0.086, hz=0.056), pelle='#D49A70', capelli='lunghi', maglia='maglietta', gambe='gonna',
-                   colori=dict(maglia='#151517', sotto='#151517', scarpe='#151517', capelli='#141010')),
-    'lazza': dict(**corpo('adulto', h=0.01), pelle=P1, capelli='sfumati', sfumati=dict(su=0.011, alto=0.4, frangia=0.012, ciocche=14, seme=5), maglia='giubbotto', catena='fine',
-                  colori=dict(maglia='#E8E6E0', sotto='#1B1B1F', scarpe='#F2F2EE', capelli='#F3EEDF', lati='#B8A888', catena='#D8D8DC')),   # (5/12) biondo platino con la frangia, catenina d'argento
-    'intervistatrice': dict(**corpo('adulto', h=-0.01, hx=0.088, hz=0.058), pelle=P1, capelli='caschetto', maglia='giacca',
-                            colori=dict(maglia='#141418', sotto='#141418', scarpe='#151518', capelli='#141210', camicia='#141418')),
-    # --- la gente (pubblico, ufficio, magazzino): pochi tipi che il film colora e ripete
-    'gente_a': dict(cammina=True, **corpo('adulto', h=0.0), pelle=P2, capelli='corti', maglia='felpa',
-                    colori=dict(maglia='#5A6E8A', sotto='#2A2E36', scarpe='#E9E6DE', capelli='#3A2A20')),
-    'gente_b': dict(**corpo('adulto', h=-0.01, hx=0.088, hz=0.058), pelle=P1, capelli='lunghi', maglia='maglietta', gambe='gonna',
-                    colori=dict(maglia='#8A5A9A', sotto='#3A3A44', scarpe='#2A2A2E', capelli='#7A4A2A')),
-    'gente_c': dict(cammina=True, **corpo('adulto', h=0.02, maniche='corte'), pelle=P4, capelli='mossi', maglia='maglietta',
-                    colori=dict(maglia='#E0A23A', sotto='#3F5E8C', scarpe='#F2F2EE', capelli='#141210')),
+    # ============================================================ prima lista (hacker, polizia, aziende, tribunale, sviluppatori, gente)
+    'hacker': dict(cammina=True, **corpo('ragazzo', h=0.02, hx=0.09, hz=0.058, baggy=1.25), ovale=OV_B, pelle=P2, capelli='mossi', maglia='felpa',
+                   colori=dict(maglia='#80858F', sotto='#3A4F72', scarpe='#EDEDEA', capelli='#2C2018')),
+    'poliziotto': dict(cammina=True, **corpo('adulto', h=0.045, hx=0.106, hz=0.068), ovale=OV_C, pelle=P2, capelli='rasati', cappello='kepi', maglia='giacca',
+                       colori=dict(maglia='#1F2F55', sotto='#18253F', scarpe='#121216', capelli='#2A211B', camicia='#A9C4E4', cappello='#1F2F55', fascia='#11182C', cravatta='#14161C')),
+    'poliziotta': dict(cammina=True, **corpo('adulto', h=0.01, hx=0.09, hz=0.06), pelle=P3, capelli='lunghi_corti', cappello='kepi', maglia='giacca',
+                       colori=dict(maglia='#1F2F55', sotto='#18253F', scarpe='#121216', capelli='#3A2418', camicia='#A9C4E4', cappello='#1F2F55', fascia='#11182C', cravatta='#14161C')),
+    'pr': dict(cammina=True, **corpo('adulto', h=0.0, pancia=True, hx=0.104, hz=0.068), ovale=OV_C, pelle=P1, capelli='gigi', maglia='giacca',
+               colori=dict(maglia='#575C67', sotto='#575C67', scarpe='#16161A', capelli='#BAB5AB', camicia='#F0EEE8', cravatta='#2F5FA8')),
+    'dirigente': dict(cammina=True, **corpo('adulto', h=0.065, hx=0.1, hz=0.064), ovale=OV_B, pelle=P2, capelli='corti', maglia='giacca',
+                      colori=dict(maglia='#22365F', sotto='#22365F', scarpe='#14141A', capelli='#3A2618', camicia='#F2F0EA', cravatta='#B3202A')),
+    'dirigente2': dict(cammina=True, **corpo('adulto', h=-0.01, hx=0.088, hz=0.058), pelle=P3, capelli='caschetto', maglia='giacca',
+                       colori=dict(maglia='#7B2638', sotto='#7B2638', scarpe='#1A1216', capelli='#2E1C16', camicia='#F2EEE6')),
+    'avvocato': dict(cammina=True, **corpo('adulto', h=0.035, hx=0.1, hz=0.064), pelle=P3, capelli='corti', maglia='giacca',
+                     colori=dict(maglia='#18191E', sotto='#18191E', scarpe='#101012', capelli='#1C1612', camicia='#F2F0EA', cravatta='#6E1F2E')),
+    'avvocata': dict(cammina=True, **corpo('adulto', h=-0.025, hx=0.086, hz=0.056), ovale=OV_A, pelle=P1, capelli='chignon', maglia='giacca',
+                     colori=dict(maglia='#6B6F7A', sotto='#6B6F7A', scarpe='#1A1A1E', capelli='#8A3A22', camicia='#F2EEE6')),
+    'giudice': dict(**toga(h=0.02, hx=0.106, hz=0.07), ovale=OV_A, pelle=P1, capelli='corti', maglia='giacca', gambe='gonna',
+                    colori=dict(maglia='#101014', sotto='#101014', scarpe='#101012', capelli='#DAD7D0', camicia='#F2F0EA')),
+    'senatrice': dict(cammina=True, **corpo('adulto', h=-0.02, hx=0.09, hz=0.06), pelle=P1, capelli='corti', maglia='giacca', catena='fine',
+                      colori=dict(maglia='#2A4F8A', sotto='#2A4F8A', scarpe='#16161A', capelli='#6A4630', camicia='#F4F2EC', catena='#F1ECE0')),
+    'produttore': dict(cammina=True, **corpo('adulto', h=0.025, hx=0.1, hz=0.064), pelle=P2, capelli='sfumati', sfumati=dict(su=0.009, alto=0.46, ciuffo=0.004), maglia='giacca',
+                       colori=dict(maglia='#2A2D35', sotto='#33405A', scarpe='#F2F2EE', capelli='#4A3222', lati='#7A6858', camicia='#F4F2EC')),
+    'autore': dict(cammina=True, **corpo('adulto', h=0.06, hx=0.1, hz=0.066, pancia=True), ovale=OV_B, pelle=P1, capelli='corti', maglia='maglietta',
+                   colori=dict(maglia='#4B5161', sotto='#4A586E', scarpe='#2A221E', capelli='#A9A59E')),
+    'dev1': dict(cammina=True, **corpo('adulto', h=0.015, hx=0.098, maniche='corte'), pelle=P2, capelli='lunghi_corti', maglia='maglietta',
+                 colori=dict(maglia='#2F8F8A', sotto='#4A586E', scarpe='#ECEBE6', capelli='#5A3A24', cordino='#E8742A')),
+    'dev2': dict(cammina=True, **corpo('adulto', h=-0.03, hx=0.086, hz=0.056), ovale=OV_A, pelle=P1, capelli='mossi', maglia='felpa_semplice',
+                 colori=dict(maglia='#D9A441', sotto='#3A4A66', scarpe='#ECEBE6', capelli='#B5532E', cordino='#2F5FA8')),
+    'dev3': dict(cammina=True, **corpo('ragazzo', h=0.045, hx=0.092, hz=0.06), pelle=P4, capelli='corti_corti', maglia='felpa',
+                 colori=dict(maglia='#1F2A44', sotto='#2A2D36', scarpe='#ECEBE6', capelli='#141210', cordino='#8A3FA8')),
+    'moglie': dict(cammina=True, **corpo('adulto', h=-0.02, hx=0.086, hz=0.056), ovale=OV_A, pelle=P1, capelli='lunghi', maglia='felpa_semplice',
+                   colori=dict(maglia='#7FA37A', sotto='#3F5E8C', scarpe='#EDEBE4', capelli='#6A3B22')),
+    'commesso': dict(cammina=True, **corpo('ragazzo', h=0.04, hx=0.092, hz=0.06, maniche='corte'), pelle=P3, capelli='corti_su', maglia='maglietta',
+                     colori=dict(maglia='#C0392B', sotto='#B8A47A', scarpe='#2A2A2E', capelli='#B0824A', cordino='#2A2D36')),
+    'donna_a': dict(cammina=True, **corpo('adulto', h=0.0, hx=0.088, hz=0.058), pelle=P1, capelli='lunghi', maglia='felpa_semplice',
+                    colori=dict(maglia='#3E8E8A', sotto='#3F5E8C', scarpe='#ECEBE4', capelli='#D9B26A')),
+    'donna_b': dict(**corpo('adulto', h=-0.035, hx=0.094, hz=0.064), ovale=OV_C, pelle=P3, capelli='mossi', maglia='felpa_semplice', gambe='gonna',
+                    colori=dict(maglia='#C9962E', sotto='#5E3A63', scarpe='#2A221E', capelli='#141210')),
+    'donna_c': dict(cammina=True, **corpo('adulto', h=-0.045, hx=0.09, hz=0.062, pancia=True), pelle=P1, capelli='corti', maglia='giacca',
+                    colori=dict(maglia='#6A4A8C', sotto='#3A3A44', scarpe='#1E1E22', capelli='#B5B1AA', camicia='#F0EEE8')),
+    # ============================================================ seconda lista
+    'modder': dict(cammina=True, **corpo('ragazzo', h=0.0, hx=0.088, hz=0.056, baggy=1.1), ovale=OV_A, pelle=P1, capelli='corti_su', cuffie=True, maglia='felpa',
+                   colori=dict(maglia='#3E8E57', sotto='#2F3A4E', scarpe='#EDEDEA', capelli='#B5532E', cuffie='#17171B')),
+    'giudice2': dict(**toga(h=-0.015, hx=0.092, hz=0.06), pelle=P2, capelli='caschetto', maglia='giacca', gambe='gonna',
+                     colori=dict(maglia='#101014', sotto='#101014', scarpe='#101012', capelli='#9C9CA2', camicia='#F2F0EA')),
+    'giudice3': dict(**toga(h=0.04, hx=0.108, hz=0.07, pancia=True), ovale=OV_C, pelle=P6, capelli=None, maglia='giacca', gambe='gonna',
+                     colori=dict(maglia='#101014', sotto='#101014', scarpe='#101012', camicia='#F2F0EA')),
+    'giudice4': dict(**toga(h=-0.025, hx=0.09, hz=0.06), ovale=OV_A, pelle=P5, capelli='chignon', maglia='giacca', gambe='gonna',
+                     colori=dict(maglia='#101014', sotto='#101014', scarpe='#101012', capelli='#141210', camicia='#F2F0EA')),
+    'lord': dict(cammina=True, **corpo('adulto', h=-0.015, pancia=True, hx=0.104, hz=0.068), ovale=OV_C, pelle=P1, capelli='gigi', maglia='giacca',
+                 colori=dict(maglia='#2B2D33', sotto='#2B2D33', scarpe='#1A1614', capelli='#E4E2DC', camicia='#F2F0EA', cravatta='#5A2E6E')),
+    'sindacalista': dict(cammina=True, **corpo('adulto', h=-0.005, hx=0.09, hz=0.06), pelle=P3, capelli='caschetto', maglia='bomber',
+                         colori=dict(maglia='#E8B22E', sotto='#3F5E8C', scarpe='#2A2A2E', capelli='#141210')),
+    'testimone': dict(cammina=True, **corpo('adulto', h=0.01, hx=0.098), pelle=P2, capelli='corti', maglia='maglietta',
+                      colori=dict(maglia='#8DB1D6', sotto='#8A7A5E', scarpe='#3A2E26', capelli='#6A4A2A')),
+    'gente_d': dict(cammina=True, **corpo('adulto', h=0.03, hx=0.098), pelle=P4, capelli=None, cappello='cappellino_curvo', maglia='felpa',
+                    colori=dict(maglia='#C23A30', sotto='#2A2D36', scarpe='#F2F2EE', cappello='#1E2433')),
+    'gente_e': dict(cammina=True, **corpo('adulto', h=-0.03, hx=0.086, hz=0.056), pelle=P5, capelli='lunghi', maglia='felpa_semplice',
+                    colori=dict(maglia='#E2812E', sotto='#2F3A4E', scarpe='#ECEBE4', capelli='#1C1612')),
+    'gente_f': dict(cammina=True, **corpo('adulto', h=-0.02, hx=0.104, hz=0.068, pancia=True), ovale=OV_C, pelle=P1, capelli='corti', maglia='piumino',
+                    colori=dict(maglia='#5A6B3A', sotto='#4A4A52', scarpe='#2A2420', capelli='#9A968F')),
+    'ragazza_fila': dict(cammina=True, **corpo('ragazzo', h=-0.025, hx=0.082, hz=0.054), ovale=OV_A, pelle=P1, capelli='lunghi', maglia='felpa_semplice',
+                         colori=dict(maglia='#E86FA0', sotto='#3F5E8C', scarpe='#F2F2EE', capelli='#5A3A24')),
+    'ragazzo_fila': dict(cammina=True, **corpo('ragazzo', h=0.01, hx=0.088, hz=0.056, maniche='corte'), pelle=P3, capelli=None, cappello='cappellino_dietro', maglia='maglietta',
+                         colori=dict(maglia='#2F6FB3', sotto='#4A4A52', scarpe='#F2F2EE', cappello='#C23A30')),
+    'tassista': dict(cammina=True, **corpo('adulto', h=-0.01, pancia=True, hx=0.104, hz=0.068, maniche='corte'), ovale=OV_C, pelle=P6, capelli=None, cappello='cappellino', maglia='maglietta',
+                     colori=dict(maglia='#EDEBE4', sotto='#3A3F4A', scarpe='#1E1E22', cappello='#C9A227')),
 }
 
-# ---------------------------------------------------------------- i look (4/12): più dettagli sugli stessi vestiti e il look da rapper di ogni epoca
-# sopra: maglietta | felpa | felpa_semplice | bomber | pelle | piumino | tuta | giacca_aperta | giacca (il completo, quello di Tesla)
-# taglio: jeans | larghi | cargo | tuta | eleganti | gonna; scarpe: sneaker | alta | elegante; corta: fin dove arriva la manica corta
-# (frazione del braccio); maniche: per cambiare quelle del corpo (la giacca di oggi e la tuta di Sfera hanno le maniche lunghe)
+# ---------------------------------------------------------------- i look
+# sopra: maglietta | felpa | felpa_semplice | bomber | piumino | giacca_aperta | giacca (il completo: la camicia sta nel V davanti)
+# taglio: jeans | larghi | cargo | tuta | eleganti | gonna; scarpe: sneaker | alta | elegante; cravatta | cordino | distintivo: accessori
 BIANCO_SUOLA = '#F2F1EC'
-# (5/12) Guè a Sanremo 2024 (il medley «Strade» con Geolier, Luchè e Gigi D'Alessio): il cappello nero a tesa delle foto
-PERSONAGGI['gue_sanremo'] = dict(PERSONAGGI['gue_oggi'], cappello='fedora', colori=dict(PERSONAGGI['gue_oggi']['colori'], cappello='#141416', nastro='#0C0C0E'))
-
+ELEG = dict(sopra='giacca', taglio='eleganti', scarpe='elegante')
 LOOK = {
-    'gue_bimbo': dict(sopra='felpa_semplice', taglio='jeans'),
-    'gue_ragazzo': dict(sopra='felpa', larga=1.12, taglio='larghi'),
-    # le collane (4/12 sera, «si deve vede bene»): (stile, quanto scende sul petto, col ciondolo); gioielli: anelli e orologio
-    'gue_giovane': dict(sopra='maglietta', larga=1.22, lungo=0.05, corta=1.0, taglio='larghi', scarpe='alta', gioielli=True,
-                        collane=[('cubana', 0.058, False), ('fine', 0.115, True)],
-                        colori=dict(sotto='#2C3A55', scarpe='#C9974E', suola='#6A4A2E', lacci='#8A6538')),
-    'gue_adulto': dict(sopra='bomber', larga=1.04, taglio='jeans', gioielli=True, collane=[('cubana', 0.075, True)],
-                       colori=dict(suola=BIANCO_SUOLA, lacci='#151518')),
-    'gue_oggi': dict(sopra='giacca_aperta', lungo=0.04, taglio='eleganti', maniche='tubo', gioielli=True,
-                     collane=[('cubana', 0.052, False), ('fine', 0.105, True)],
-                     colori=dict(maglia='#34343B', sotto='#151517', interno='#0E0E10')),
-    'papa': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
-    'bullo1': dict(sopra='felpa_semplice', taglio='tuta'),
-    'bullo2': dict(sopra='maglietta', corta=0.5, taglio='jeans'),
-    'bullo3': dict(sopra='felpa_semplice', taglio='cargo'),
-    'bimba1': dict(sopra='felpa_semplice', taglio='gonna'),
-    'bimba2': dict(sopra='felpa_semplice', taglio='jeans'),
-    'dargen_ragazzo': dict(sopra='felpa_semplice', taglio='jeans'),
-    'dargen': dict(sopra='giacca', taglio='eleganti', scarpe='elegante', stoffa='fantasia', stoffa_sotto='fantasia'),
-    'jake_ragazzo': dict(sopra='felpa', larga=1.12, taglio='larghi'),
-    'jake': dict(sopra='felpa', taglio='cargo'),
-    'donjoe': dict(sopra='bomber', taglio='cargo', scarpe='alta', colori=dict(scarpe='#3A3024', suola='#1E1A16', lacci='#2A241C')),
-    'harsh': dict(sopra='maglietta', larga=1.16, lungo=0.03, corta=0.7, taglio='cargo'),
-    'marracash': dict(sopra='bomber', taglio='jeans', colori=dict(suola=BIANCO_SUOLA)),
-    'fedez': dict(sopra='felpa', taglio='jeans'),
-    'jax': dict(sopra='maglietta', corta=0.55, taglio='jeans'),
-    'sfera': dict(sopra='tuta', taglio='tuta', maniche='tubo', colori=dict(banda='#F2F1EC')),
-    'elettra': dict(sopra='maglietta', taglio='gonna', scarpe='elegante'),
-    'geolier': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
-    'luche': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
-    'gigi': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
-    'elodie': dict(sopra='maglietta', taglio='gonna', scarpe='elegante'),
-    'lazza': dict(sopra='piumino', taglio='jeans'),
-    'intervistatrice': dict(sopra='giacca', taglio='eleganti', scarpe='elegante'),
-    'gente_a': dict(sopra='felpa', taglio='jeans'),
-    'gente_b': dict(sopra='maglietta', taglio='gonna', scarpe='elegante'),
-    'gente_c': dict(sopra='maglietta', corta=0.55, taglio='jeans'),
+    'hacker': dict(sopra='felpa', larga=1.1, taglio='larghi'),
+    'poliziotto': dict(ELEG, cravatta=True, distintivo=True),
+    'poliziotta': dict(ELEG, cravatta=True, distintivo=True),
+    'pr': dict(ELEG, cravatta=True),
+    'dirigente': dict(ELEG, cravatta=True),
+    'dirigente2': dict(ELEG),
+    'avvocato': dict(ELEG, cravatta=True),
+    'avvocata': dict(ELEG),
+    'giudice': dict(sopra='giacca', taglio='gonna', scarpe='elegante', nuda=False, larga=1.55),
+    'senatrice': dict(ELEG),
+    'produttore': dict(sopra='giacca', taglio='jeans', scarpe='sneaker'),
+    'autore': dict(sopra='maglietta', larga=1.06, lungo=0.02, taglio='jeans'),
+    'dev1': dict(sopra='maglietta', corta=0.6, taglio='jeans', cordino=True),
+    'dev2': dict(sopra='felpa_semplice', taglio='jeans', cordino=True),
+    'dev3': dict(sopra='felpa', taglio='jeans', cordino=True),
+    'moglie': dict(sopra='felpa_semplice', taglio='jeans'),
+    'commesso': dict(sopra='maglietta', corta=0.55, taglio='cargo', cordino=True),
+    'donna_a': dict(sopra='felpa_semplice', taglio='jeans'),
+    'donna_b': dict(sopra='felpa_semplice', taglio='gonna', scarpe='elegante'),
+    'donna_c': dict(ELEG),
+    'modder': dict(sopra='felpa', larga=1.1, taglio='cargo'),
+    'giudice2': dict(sopra='giacca', taglio='gonna', scarpe='elegante', nuda=False, larga=1.55),
+    'giudice3': dict(sopra='giacca', taglio='gonna', scarpe='elegante', nuda=False, larga=1.55),
+    'giudice4': dict(sopra='giacca', taglio='gonna', scarpe='elegante', nuda=False, larga=1.55),
+    'lord': dict(ELEG, cravatta=True),
+    'sindacalista': dict(sopra='bomber', taglio='jeans'),
+    'testimone': dict(sopra='maglietta', corta=1.0, larga=1.04, taglio='eleganti', scarpe='elegante'),
+    'gente_d': dict(sopra='felpa', taglio='larghi'),
+    'gente_e': dict(sopra='felpa_semplice', taglio='jeans'),
+    'gente_f': dict(sopra='piumino', taglio='jeans'),
+    'ragazza_fila': dict(sopra='felpa_semplice', taglio='jeans'),
+    'ragazzo_fila': dict(sopra='maglietta', corta=0.55, taglio='cargo'),
+    'tassista': dict(sopra='maglietta', corta=0.55, taglio='eleganti', scarpe='elegante'),
 }
-LOOK['gue_sanremo'] = LOOK['gue_oggi']
 STOFFA_SOPRA = dict(maglietta='cotone', felpa='felpa', felpa_semplice='felpa', bomber='nylon', pelle='pelle', piumino='nylon', tuta='nylon',
                     giacca_aperta='lana', giacca='lana')
 STOFFA_SOTTO = dict(jeans='jeans', larghi='jeans', cargo='tela', tuta='nylon', eleganti='lana', gonna='cotone')
@@ -647,6 +761,7 @@ def capelli_di(nome, p, c, R, OV=OVALE):
     if k == 'lunghi_corti': f, lo, hi = lunghi(c, R, giu=0.11); return ovale(f, c, lo, hi, OV)
     if k == 'caschetto': f, lo, hi = caschetto(c, R); return ovale(f, c, lo, hi, OV)
     if k == 'gigi': f, lo, hi = corti(c, R, spess=0.016, su=0.026, av=0.46); return ovale(f, c, lo, hi, OV)
+    if k == 'chignon': f, lo, hi = PT.chignon(c, R); return ovale(f, c, lo, hi, OV)             # (15/12) capelli raccolti
     raise ValueError(k)
 
 def costruisci():
@@ -671,6 +786,11 @@ def costruisci():
             if cap == 'fedora':                                               # (5/12) il cappello a tesa col nastro
                 f, lo, hi, nastro = fedora(c, R); f, lo, hi = ovale(f, c, lo, hi, OV); v, t = PZ.estrai(f, lo, hi, 0.0012, 6, 60000)   # fitto: il bordo del nastro dritto
                 V.salva(PZ, f'{nome}_cappello', v, t, col['cappello'], 'feltro', [(1, lambda Q, n_=nastro, o_=OV: n_(Q, o_))], {1: dict(colore=col['nastro'], stoffa='raso')})
+            elif cap == 'kepi':                                               # (15/12) il berretto della polizia: fascia, visiera lucida e stemma
+                f, lo, hi, rv, rf, rs = kepi(c, R); f, lo, hi = ovale(f, c, lo, hi, OV); v, t = V.estrai(f, lo, hi, 0.0014, 6, 22000)
+                V.salva(PZ, f'{nome}_cappello', v, t, col['cappello'], 'lana', [(2, lambda Q, o_=OV, g_=rf: g_(Q, o_)), (1, lambda Q, o_=OV, g_=rv: g_(Q, o_))],
+                        {1: dict(colore='#0E0E10', stoffa='pelle'), 2: dict(colore=col.get('fascia', '#11182C'), stoffa='lana')})
+                fs, los, his = stemma_kepi(c, R); fs, los, his = ovale(fs, c, los, his, OV); v, t = PZ.estrai(fs, los, his, 0.0007, 3, 9000); PZ.salva(f'{nome}_stemma', v, t, '#E3B43F')
             elif cap == 'cappellino_curvo':                                   # (5/12) la visiera curva col sotto di un altro colore
                 f, lo, hi, sotto = cappellino(c, R, curva=True)
                 f, lo, hi = ovale(f, c, lo, hi, OV); v, t = PZ.estrai(f, lo, hi, 0.0016, 6, 12000)
@@ -688,7 +808,7 @@ def costruisci():
             f, lo, hi = PT.giacca(b, maniche); fv = f; v, t = V.estrai(f, lo, hi, 0.0016, 6, 26000)
             V.salva(PZ, f'{nome}_maglia', v, t, LC['maglia'], L.get('stoffa', 'lana'))
             f, lo, hi = PT.pettorina(b); v, t = PZ.estrai(f, lo, hi, 0.0016, 4, 4000); PZ.salva(f'{nome}_pettorina', v, t, col['camicia'], extra=dict(stoffa='cotone'))
-            manica = dict(larga=1.0, stoffa=L.get('stoffa', 'lana'))
+            manica = dict(larga=L.get('larga', 1.0), stoffa=L.get('stoffa', 'lana'))
         else:
             f, lo, hi, parti, m = V.maglia2(b, tipo, larga=larga, lungo=L.get('lungo', 0.0), seme=seme); fv = f
             v, t = V.estrai(f, lo, hi, 0.0015, 6, 30000)
@@ -708,8 +828,16 @@ def costruisci():
                 f, lo, hi = collana(fv, b['cy'] + b['hy'], stile, drop, cio, seme)
                 v, t = V.estrai(f, lo, hi, 0.0008 if stile == 'cubana' else 0.0006, 2, 26000 if stile == 'cubana' else 16000)
                 PZ.salva(f'{nome}_catena' if ic == 0 else f'{nome}_lunga_catena', v, t, LC['catena'])
-        elif p.get('catena'):
+        elif p.get('catena') and not L.get('distintivo'):
             f, lo, hi = catena(b, grossa=p['catena'] == 'grossa'); v, t = PZ.estrai(f, lo, hi, 0.0011, 3, 7000); PZ.salva(f'{nome}_catena', v, t, col['catena'])
+        if L.get('distintivo'):                                               # (15/12) il distintivo d'oro sul petto della polizia
+            f, lo, hi = distintivo(b); v, t = PZ.estrai(f, lo, hi, 0.0007, 3, 9000); PZ.salva(f'{nome}_catena', v, t, '#E3B43F')
+        if L.get('cravatta') and tipo == 'giacca':
+            f, lo, hi = cravatta(b); v, t = PZ.estrai(f, lo, hi, 0.0009, 4, 9000); PZ.salva(f'{nome}_cravatta', v, t, LC['cravatta'], extra=dict(stoffa='raso'))
+        if L.get('cordino'):                                                  # il cordino col cartellino dei dipendenti
+            f, lo, hi, carta, foto = cordino(fv, b['cy'] + b['hy'], L.get('cordino_giu', 0.10)); v, t = V.estrai(f, lo, hi, 0.0009, 3, 16000)
+            V.salva(PZ, f'{nome}_cordino', v, t, LC.get('cordino', '#E8742A'), 'nylon', [(1, carta), (2, foto)],
+                    {1: dict(colore='#F2F1EC', stoffa='cotone'), 2: dict(colore=LC.get('foto', '#7F9DB8'), stoffa='cotone')})
         s = p['sotto']; taglio = L.get('taglio', 'gonna' if p.get('gambe') == 'gonna' else 'jeans')
         if taglio == 'gonna':
             f, lo, hi = PT.gonna(s); v, t = V.estrai(f, lo, hi, 0.0018, 6, 24000); V.salva(PZ, f'{nome}_sotto', v, t, LC['sotto'], 'cotone')
@@ -723,7 +851,7 @@ def costruisci():
         bimbo = R < 0.106 and p['testa'][1] < 0.7
         misura = (0.05, 0.03, 0.034) if bimbo else (0.06, 0.034, 0.038); xp = 0.042 if bimbo else 0.05
         stile = L.get('scarpe', 'sneaker')
-        nuda = taglio == 'gonna' and stile == 'elegante'                       # col vestito lungo e le scarpe eleganti si vede la caviglia
+        nuda = L.get('nuda', taglio == 'gonna' and stile == 'elegante')                       # col vestito lungo e le scarpe eleganti si vede la caviglia
         regC = {1: dict(colore=LC.get('suola', '#2A201A' if stile == 'elegante' else BIANCO_SUOLA), stoffa='gomma'),
                 2: dict(colore=LC.get('lacci', LC['scarpe']), stoffa='lacci'),
                 3: dict(colore=p['pelle'] if nuda else ('#1A1A1E' if stile == 'elegante' else '#ECEBE6'), stoffa='pelle_viva' if nuda else 'calza')}
@@ -751,7 +879,7 @@ def costruisci():
     nome_j = os.path.join(OUT, 'pezzi.json')
     vecchio = json.load(open(nome_j)) if SOLO and os.path.exists(nome_j) else dict(pezzi={}, scheletri={})
     vecchio['pezzi'].update(PZ.PEZZI); vecchio['scheletri'].update(SCHELETRI)
-    vecchio['nota'] = 'pezzi dei pupazzetti del video su Guè (stile Senti Qua!): ogni pezzo una superficie sola'
+    vecchio['nota'] = 'pezzi dei pupazzetti del film «Il lato oscuro di GTA» (stile dei pupazzetti di Guè): ogni pezzo una superficie sola'
     json.dump(vecchio, open(nome_j, 'w'), indent=1)
     print('fatto:', len(PZ.PEZZI), 'pezzi in', OUT)
 

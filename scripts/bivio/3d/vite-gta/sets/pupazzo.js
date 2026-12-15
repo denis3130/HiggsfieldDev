@@ -100,7 +100,7 @@ function materialePezzo(pz, col, info = {}) {
   if (pz.endsWith('_barba')) return pbr(col, { tex: T.capelli(), scala: 16, bump: 0.6, rough: 0.75 });   // (5/12 notte) la barba in rilievo
   if (pz.endsWith('_pizzetto')) return pbr(col, { map: T.capelli().map, rough: 0.75 });   // (5/12) il pizzetto che pende (J-Ax): i peli lungo la ciocca (coordinate sue)   // (5/12) il pizzetto che pende (J-Ax): grigio vero, la trama dei capelli era marrone
   if (pz.endsWith('_cappello') && !info.gruppi) return pbr(col, { tex: T.stoffa('#E0E0E0'), scala: 7, bump: 0.35, rough: 0.9 });   // (5/12) quello col sotto della visiera ha le regioni
-  if (pz.endsWith('_catena')) return pbr(scurisci(col, 0.9), { metal: 0.92, rough: 0.34, env: 0.5 });   // oro: si deve vedere bene (4/12 sera), ma non è una luce
+  if (pz.endsWith('_catena') || pz.endsWith('_stemma')) return pbr(scurisci(col, 0.9), { metal: 0.92, rough: 0.34, env: 0.5 });   // oro: si deve vedere bene (4/12 sera), ma non è una luce
   if (pz.endsWith('_cuffie')) return pbr(col, { rough: 0.35, env: 0.6 });
   if (pz.endsWith('_pettorina')) return pbr(col, { tex: T.stoffa('#F0F0F0'), scala: 8, bump: 0.2 });
   if (pz.endsWith('_fagotto')) return pbr(col, { tex: T.lana('#E8E8E8'), scala: 10, bump: 0.35, rough: 1 });
@@ -390,6 +390,40 @@ export const FACCE = {
   gente_a: { occhiR: 40, sopracciglia: 'su', bocca: 'sorriso', boccaW: 50 },
   gente_b: { occhiR: 42, sopracciglia: 'su', bocca: 'sorriso', boccaW: 44, ciglia: true },
   gente_c: { occhiR: 40, sopracciglia: 'su', bocca: 'aperta', boccaW: 46 },
+  // ---- (15/12) il cast del film «Il lato oscuro di GTA»: tutti inventati, nessuno somiglia a una persona vera (fork «cast»)
+  hacker: { occhiR: 44, sopracciglia: 'giu', colSopr: '#2C2018', bocca: 'mezzo', boccaW: 44, iride: '#3A5A7A' },
+  modder: { occhiR: 44, sopracciglia: 'su', colSopr: '#7A3A20', bocca: 'sorrisone', boccaW: 48, occhiali: 'spessi', iride: '#4A6A3A' },
+  poliziotto: { occhiR: 38, sopracciglia: 'grosse', colSopr: '#2A211B', bocca: 'piatta', boccaW: 52, baffi: '#2A211B', baffiS: 1.1 },
+  poliziotta: { occhiR: 40, sopracciglia: 'su', colSopr: '#3A2418', bocca: 'piatta', boccaW: 44, ciglia: true },
+  pr: { occhiR: 36, sopracciglia: 'su', colSopr: '#8A857D', bocca: 'sorriso', boccaW: 52, occhiali: 'sottili', rughe: true },
+  dirigente: { occhiR: 37, sopracciglia: 'grosse', colSopr: '#3A2618', bocca: 'piatta', boccaW: 50, rughe: true },
+  dirigente2: { occhiR: 40, sopracciglia: 'su', colSopr: '#2E1C16', bocca: 'sorriso', boccaW: 46, ciglia: true, labbra: '#A8323E' },
+  avvocato: { occhiR: 38, sopracciglia: 'grosse', colSopr: '#1C1612', bocca: 'piatta', boccaW: 50, barba: '#1C1612', barbaTipo: 'corta', barbaAlfa: 0.55 },
+  avvocata: { occhiR: 41, sopracciglia: 'su', colSopr: '#8A3A22', bocca: 'piatta', boccaW: 42, ciglia: true, occhiali: 'sottili' },
+  giudice: { occhiR: 35, sopracciglia: 'su', colSopr: '#B5B0A8', bocca: 'piatta', boccaW: 50, occhiali: true, rughe: true },
+  giudice2: { occhiR: 38, sopracciglia: 'su', colSopr: '#7C7C82', bocca: 'piatta', boccaW: 44, ciglia: true, occhiali: 'sottili', rughe: true },
+  giudice3: { occhiR: 36, sopracciglia: 'grosse', colSopr: '#1C1612', bocca: 'piatta', boccaW: 52, barba: '#2A2420', barbaTipo: 'corta', barbaAlfa: 0.35 },
+  giudice4: { occhiR: 39, sopracciglia: 'su', colSopr: '#141210', bocca: 'piatta', boccaW: 44, ciglia: true, labbra: '#8A3A44' },
+  senatrice: { occhiR: 40, sopracciglia: 'su', colSopr: '#6A4630', bocca: 'sorriso', boccaW: 46, ciglia: true, labbra: '#B5485A' },
+  produttore: { occhiR: 38, sopracciglia: 'grosse', colSopr: '#4A3222', bocca: 'ghigno', boccaW: 52, barba: '#4A3222', barbaTipo: 'corta', barbaAlfa: 0.5 },
+  autore: { occhiR: 36, sopracciglia: 'grosse', colSopr: '#A9A59E', bocca: 'mezzo', boccaW: 50, occhiali: 'spessi', barba: '#A9A59E', barbaTipo: 'curata', barbaAlfa: 0.6, rughe: true },
+  dev1: { occhiR: 41, sopracciglia: 'su', colSopr: '#5A3A24', bocca: 'sorriso', boccaW: 48, barba: '#5A3A24', barbaTipo: 'curata', barbaAlfa: 0.45 },
+  dev2: { occhiR: 43, sopracciglia: 'alzate', colSopr: '#B5532E', bocca: 'sorrisone', boccaW: 46, ciglia: true, occhiali: 'tondi', guance: true },
+  dev3: { occhiR: 43, sopracciglia: 'su', colSopr: '#141210', bocca: 'mezzo', boccaW: 46 },
+  moglie: { occhiR: 43, sopracciglia: 'su', colSopr: '#6A3B22', bocca: 'sorriso', boccaW: 44, ciglia: true, guance: true },
+  commesso: { occhiR: 42, sopracciglia: 'su', colSopr: '#B0824A', bocca: 'sorrisone', boccaW: 48 },
+  donna_a: { occhiR: 43, sopracciglia: 'su', colSopr: '#B08A4A', bocca: 'sorriso', boccaW: 44, ciglia: true, labbra: '#C8556A' },
+  donna_b: { occhiR: 41, sopracciglia: 'su', colSopr: '#141210', bocca: 'sorriso', boccaW: 48, ciglia: true, rughe: true },
+  donna_c: { occhiR: 37, sopracciglia: 'su', colSopr: '#9A968F', bocca: 'sorriso', boccaW: 46, occhiali: true, rughe: true },
+  lord: { occhiR: 34, sopracciglia: 'grosse', colSopr: '#CFCCC4', bocca: 'piatta', boccaW: 50, baffi: '#E4E2DC', rughe: true, occhiali: 'sottili' },
+  sindacalista: { occhiR: 41, sopracciglia: 'giu', colSopr: '#141210', bocca: 'mezzo', boccaW: 48, ciglia: true },
+  testimone: { occhiR: 39, sopracciglia: 'preoccupate', colSopr: '#6A4A2A', bocca: 'piatta', boccaW: 44, occhiali: 'sottili' },
+  gente_d: { occhiR: 41, sopracciglia: 'su', colSopr: '#141210', bocca: 'sorriso', boccaW: 48 },
+  gente_e: { occhiR: 43, sopracciglia: 'su', colSopr: '#1C1612', bocca: 'sorrisone', boccaW: 46, ciglia: true, guance: true },
+  gente_f: { occhiR: 37, sopracciglia: 'grosse', colSopr: '#9A968F', bocca: 'sorriso', boccaW: 52, rughe: true, baffi: '#9A968F' },
+  ragazza_fila: { occhiR: 46, sopracciglia: 'alzate', colSopr: '#5A3A24', bocca: 'sorrisone', boccaW: 44, ciglia: true, guance: true },
+  ragazzo_fila: { occhiR: 45, sopracciglia: 'alzate', colSopr: '#141210', bocca: 'sorrisone', boccaW: 48 },
+  tassista: { occhiR: 37, sopracciglia: 'grosse', colSopr: '#141210', bocca: 'sorriso', boccaW: 54, baffi: '#B9B5AB', baffiS: 1.3, rughe: true },   // baffi grigi: neri sulla pelle scura non si vedono
 };
 FACCE.gue_sanremo = FACCE.gue_oggi;                                          // (5/12) Guè a Sanremo 2024: la stessa faccia, col cappello a tesa
 
@@ -554,10 +588,10 @@ export async function pupazzo(nome, { faccia: facciaBase = null, colori = null }
     const col = (colori && colori[pz.slice(nome.length + 1)]) || info.colore;
     const mat = materialePezzo(pz, col, info);
     if (pz.endsWith('_maglia')) coloreMaglia = col;
-    const fine = pz.endsWith('_catena') || pz.endsWith('_pettorina') || pz.endsWith('_cravatta') || pz.endsWith('_cordino');
+    const fine = pz.endsWith('_catena') || pz.endsWith('_pettorina') || pz.endsWith('_cravatta') || pz.endsWith('_cordino') || pz.endsWith('_stemma');
     const m = conContorno(geo, mat, pz.endsWith('_capelli') || pz.endsWith('_cappello') || pz.endsWith('_barba') ? sp * 0.85 : fine ? sp * 0.45 : sp);
     pezzi[pz.slice(nome.length + 1)] = m;
-    if (pz.endsWith('_capelli') || pz.endsWith('_cappello') || pz.endsWith('_pizzetto') || pz.endsWith('_barba')) { m.position.set(-S.testa[0], -S.testa[1], -S.testa[2]); testa.add(m); }
+    if (pz.endsWith('_capelli') || pz.endsWith('_cappello') || pz.endsWith('_pizzetto') || pz.endsWith('_barba') || pz.endsWith('_stemma')) { m.position.set(-S.testa[0], -S.testa[1], -S.testa[2]); testa.add(m); }
     else if (pz.endsWith('_maglia') || pz.endsWith('_pettorina') || pz.endsWith('_catena') || pz.endsWith('_cuffie') || pz.endsWith('_cravatta') || pz.endsWith('_cordino')) sopra.add(m);   // (15/12) la cravatta e il cordino col cartellino stanno sul busto
     else g.add(m);
   }

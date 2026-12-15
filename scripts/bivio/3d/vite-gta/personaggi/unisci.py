@@ -8,6 +8,6 @@ for d in sorted(glob.glob(os.path.join(QUI, 'dati_*'))):
     J = json.load(open(j)); tutto['pezzi'].update(J['pezzi']); tutto['scheletri'].update(J['scheletri'])
     for b in glob.glob(os.path.join(d, '*.bin')): shutil.copy2(b, OUT)
     print(d, len(J['pezzi']), 'pezzi', len(J['scheletri']), 'personaggi')
-tutto['nota'] = 'pezzi dei pupazzetti del video su Guè (stile Senti Qua!): ogni pezzo una superficie sola'
+tutto['nota'] = 'pezzi dei pupazzetti del film «Il lato oscuro di GTA» (stile dei pupazzetti di Guè): ogni pezzo una superficie sola'
 json.dump(tutto, open(os.path.join(OUT, 'pezzi.json'), 'w'), indent=1)
 print('in tutto', len(tutto['pezzi']), 'pezzi,', len(tutto['scheletri']), 'personaggi')
