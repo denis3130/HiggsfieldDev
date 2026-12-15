@@ -1,0 +1,61 @@
+# «Il lato oscuro di GTA» — pacchetto di pubblicazione (bozza del 15/12/2026)
+
+Il video (7:34, 16:9) è il passo 4 del sistema di E'Calm; qui c'è tutto quello che serve per i passi 5 e 6 (titolo, miniatura, descrizione, tag, caricamento).
+**Dove e quando pubblicarlo lo decide l'utente.** Da ricontrollare il giorno della pubblicazione: la sentenza di Glasgow sui licenziamenti (nel video è «non ancora arrivata») e le cifre di GTA 6.
+
+## Titolo (scelto tra tre; il primo è quello consigliato)
+1. **Il lato oscuro di GTA: scandali, cause e licenziamenti (1997–2026)** — 66 caratteri, dice cosa c'è dentro e copre tutto l'arco del video.
+2. Il lato oscuro di GTA: dagli scandali del 1997 a GTA 6 — più corto, aggancia la ricerca «GTA 6».
+3. GTA e tutto quello che non ti hanno mai raccontato — scartato: promette un segreto che il video non ha («non ti hanno mai raccontato» sarebbe falso, sono fatti pubblici).
+
+## Nome del file prima del caricamento (regola di E'Calm: una parola chiave nel nome)
+`lato oscuro di gta.mp4`
+
+## Descrizione (da incollare; i tempi sono quelli esatti del video)
+```
+Dal 1997 a GTA 6: gli scandali, le cause e i licenziamenti che hanno accompagnato Grand Theft Auto, raccontati con fatti documentati e senza immagini violente.
+
+CAPITOLI
+0:00 Introduzione
+0:28 Dundee, 1997: il primo scandalo
+1:01 «Vice City», 2003: le proteste
+1:27 «Hot Coffee», 2005
+2:18 Le accuse di violenza e i processi (2003–2011)
+3:14 Australia, 2014: la petizione
+3:53 «Rockstar Spouse», 2010: la lettera delle mogli
+4:25 Le «cento ore», 2018
+4:57 La causa di Leslie Benzies, 2016
+5:30 La camera d'albergo e l'hacker di GTA 6
+6:22 I licenziamenti del 2025
+6:47 Il debutto di GTA 6
+7:16 Conclusione
+
+Quale storia ti ha colpito di più? Scrivilo nei commenti e dimmi quale videogioco vuoi nel prossimo video.
+
+FONTI (testate e documenti pubblici consultati il 15/12/2026)
+Game Developer, GameSpot, PC Gamer, Kotaku, ESRB, FTC, SCOTUSblog, NBC News, CBS News, Engadget, SBS, ITV News, The Register, Video Games Chronicle.
+I casi di cronaca sono raccontati senza nomi di persone non pubbliche. Dove le fonti non concordano il video lo dice («secondo…»).
+
+NOTE
+Animazioni 3D create al computer e voce sintetica (AI). Video indipendente, non affiliato a Rockstar Games né a Take-Two Interactive; «Grand Theft Auto» e «GTA» sono marchi dei rispettivi proprietari, citati a scopo di cronaca. Nessuna immagine, musica o logo dei giochi è usato nel video.
+
+MUSICA E SUONI
+(crediti dei CC BY: vedi vite-gta/audio/CREDITI.md, da incollare qui dopo il mix)
+
+#GTA #GTA6 #RockstarGames
+```
+
+## Tag (senza ricerca vidIQ: la ricerca da 5 crediti aspetta l'ok dell'utente; sostituire con le parole chiave migliori se la fa)
+gta, gta 6, grand theft auto, grand theft auto 6, rockstar games, take-two, lato oscuro di gta, scandali gta, hot coffee, san andreas, vice city, gta 5, red dead redemption 2, dan houser, leslie benzies, storia di gta, curiosità videogiochi, retroscena videogiochi, hacker gta 6, licenziamenti rockstar, cause legali videogiochi, controversie videogiochi
+
+## Impostazioni di caricamento (i passi del video di E'Calm, adattati)
+- Categoria: Intrattenimento (E'Calm: «Istruzione o Intrattenimento»).
+- Visibilità: **non in elenco** all'inizio; poi YouTube Studio → Lingue, aspettare che le traduzioni e i doppiaggi automatici siano pronti e solo dopo renderlo pubblico.
+- **«No, non è destinato ai bambini»** a livello di video e di canale (è successo con il video del Guè: i commenti erano chiusi perché era segnato per bambini).
+- «Contenuti alterati o sintetici»: rispondere **Sì** (voce sintetica e animazioni create al computer): è l'unica risposta corretta e non penalizza il canale.
+- Lingua del video: italiano. Playlist: nessuna per ora (primo video).
+- Miniatura: vedi sotto. Commento fissato: «Quale storia ti ha colpito di più? Scrivilo qui sotto e dimmi quale videogioco vuoi nel prossimo video.»
+- Monetizzazione: parla di omicidi, sesso e violenza, quindi è probabile la «pubblicità limitata» (icona gialla): non è un divieto. Il rischio più grosso resta la regola di YouTube sui contenuti «inauthentic» (serie fatte con un modello fisso, filmati generici e voce sintetica): non è detto che il video venga monetizzato; la pagina ufficiale va letta dall'utente prima di contarci.
+
+## Miniatura (1280×720): idea
+Sfondo scuro rosso-nero, in primo piano un martelletto da giudice sopra una pila di giornali con titoli generici, in alto a destra la scritta gialla «IL LATO OSCURO», in basso a sinistra «GTA» grandissimo in bianco con bordo nero. Nessuna violenza, nessuna copertina o logo del gioco, nessuna persona vera. Si fa col film stesso (`window.__copertina`, fermo immagine senza scritte).

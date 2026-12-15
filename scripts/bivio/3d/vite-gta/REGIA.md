@@ -100,7 +100,7 @@ flash, martelletto, televisore…). Le ancore (`p` = posizione del pavimento/sed
 guardano +z con ry=0) servono ai capitoli degli altri gruppi: i personaggi si mettono con `H.sta/siede` sulle ancore. Documenta in
 `sets/ANCORE_x.md`: opzioni di `update`, ancore, dimensioni della stanza, dove stanno le luci, che inquadrature funzionano.
 Ogni set deve avere la sua luce (le luci della scena) e leggersi bene con la lampadina di riempimento della camera (`FILL`).
-Verso, scala e unità: metri; i pupazzetti adulti sono alti circa 1,7–1,85.
+Verso, scala e unità: metri MA IN SCALA «DA PUPAZZETTO» come nel film del Guè: un adulto è alto circa 1,0 m (la testa sta a 0,87–0,91, le spalle a 0,66–0,70), una sedia ha la seduta a 0,26–0,27, un tavolo/scrivania è a 0,42, una porta è alta 1,3, un soffitto 2,0, un letto ha il materasso a 0,25 (non scalare i set a misure reali: i pupazzetti sembrerebbero formiche; guarda `vite-gue/sets/luoghi.js`, intestazione). I bambini sono alti 0,75.
 
 ## Contratto dei capitoli (`cap/x.js`)
 ```js
