@@ -3,9 +3,10 @@
 
 Ogni fotogramma indicato si sostituisce con la media dei due vicini (a 30 fps, con la camera che si muove piano, non si vede) e il pezzo si ricodifica
 con le stesse impostazioni dei pezzi veloci (x264 veryfast crf 16, yuv420p, bt709, tv). L'originale resta in out/cmp/ finché non lo si cancella.
+Una serie di fotogrammi di fila (a-b) si sostituisce con una sfumatura lineare tra il fotogramma prima e quello dopo.
 
-Uso: python3 rr/gta_ripara_pezzo.py out/vite-gta/pezzi/range_30-60.mp4 219 [altri indici…]
-     (l'indice è quello che stampa gta_controlla_pezzo.py: il numero del fotogramma dentro il pezzo, da 0)
+Uso: python3 rr/gta_ripara_pezzo.py out/vite-gta/pezzi/range_30-60.mp4 219 [altri indici o serie a-b…]
+     (l'indice è quello che stampano gta_controlla_pezzo.py e gta_trova_isolati.py: il numero del fotogramma dentro il pezzo, da 0)
 Dopo: python3 rr/gta_controlla_pezzo.py <pezzo.mp4> per ricontrollare.
 """
 import os
@@ -18,7 +19,11 @@ import numpy as np
 if len(sys.argv) < 3:
     sys.exit(__doc__)
 src = sys.argv[1]
-bad = sorted(set(int(x) for x in sys.argv[2:]))
+bad = set()
+for tok in sys.argv[2:]:
+    a, _, b = tok.partition('-')
+    bad.update(range(int(a), int(b or a) + 1))
+bad = sorted(bad)
 W, H, FPS = 1920, 1080, 30
 FS = W * H * 3 // 2
 tmp = src + '.ripara.mp4'
@@ -53,21 +58,38 @@ def media(a, b):
     return ((x + y + 1) >> 1).astype(np.uint8).tobytes()
 
 
-prev, i, scritti, riparati = None, 0, 0, []
+def sfuma(a, b, w):
+    x = np.frombuffer(a, np.uint8).astype(np.float32)
+    y = np.frombuffer(b, np.uint8).astype(np.float32)
+    return np.rint(x * (1 - w) + y * w).astype(np.uint8).tobytes()
+
+
+badset = set(bad)
+prev, i, scritti, riparati, attesa = None, 0, 0, [], []
 cur = read_frame()
 while cur is not None:
-    nxt = read_frame()
-    out = cur
-    if i in bad:
-        a = prev if prev is not None else nxt
-        b = nxt if nxt is not None else prev
-        if a is None or b is None:
-            raise SystemExit('pezzo di un solo fotogramma: niente da fare')
-        out = media(a, b)
-        riparati.append(i)
-    enc.stdin.write(out)
-    scritti += 1
-    prev, cur, i = out, nxt, i + 1
+    if i in badset:
+        attesa.append(i)                      # si scrive quando arriva il fotogramma buono dopo la serie
+    else:
+        if attesa:
+            L = len(attesa)
+            for k in range(L):
+                out = sfuma(prev, cur, (k + 1) / (L + 1)) if prev is not None else cur
+                enc.stdin.write(out)
+                scritti += 1
+            riparati += attesa
+            attesa = []
+        enc.stdin.write(cur)
+        scritti += 1
+        prev = cur
+    cur, i = read_frame(), i + 1
+if attesa:                                    # la serie arriva fino alla fine del pezzo: si ripete l'ultimo fotogramma buono
+    if prev is None:
+        raise SystemExit('tutto il pezzo è da riparare: niente da fare')
+    for _ in attesa:
+        enc.stdin.write(prev)
+        scritti += 1
+    riparati += attesa
 enc.stdin.close()
 if enc.wait() != 0 or dec.wait() != 0:
     raise SystemExit('ffmpeg ha dato errore: il pezzo originale è intatto')
