@@ -1,0 +1,1862 @@
+{
+ "durata": 454.0,
+ "musica": {
+  "db": -16,
+  "db_p": -21,
+  "pausa_db": 3.0,
+  "segmenti": [
+   {
+    "file": "@musica/archi_tensione.mp3",
+    "t": 7.4,
+    "ss": 0.0,
+    "dur": 150.0,
+    "fade_in": 3.0,
+    "fade_out": 3.0,
+    "liv": 0.6,
+    "hp": 85,
+    "nota": "hook→Alabama: l'ostinato sotto Vice City e Hot Coffee, il culmine sotto «accuse più gravi»"
+   },
+   {
+    "file": "@musica/archi_tensione.mp3",
+    "t": 154.4,
+    "ss": 147.0,
+    "dur": 45.0,
+    "fade_in": 3.0,
+    "fade_out": 4.0,
+    "liv": 0.4,
+    "hp": 85,
+    "nota": "Bangkok, Corte Suprema, Australia: gli archi si spengono"
+   },
+   {
+    "file": "@musica/piano_inquietante.mp3",
+    "t": 195.0,
+    "ss": 8.0,
+    "dur": 70.0,
+    "fade_in": 4.0,
+    "fade_out": 4.0,
+    "liv": 0.0,
+    "hp": 80,
+    "db_p": -19,
+    "nota": "Australia, invito, le mogli: il piano"
+   },
+   {
+    "file": "@musica/accordi_scuri.mp3",
+    "t": 261.5,
+    "ss": 0.0,
+    "dur": 70.0,
+    "fade_in": 4.0,
+    "fade_out": 4.0,
+    "liv": 0.4,
+    "hp": 70,
+    "db_p": -19,
+    "nota": "cento ore e Benzies: l'accordo che respira (il picco cade su «cento ore» e sui «centocinquanta milioni»)"
+   },
+   {
+    "file": "@musica/archi_tensione.mp3",
+    "t": 326.0,
+    "ss": 57.0,
+    "dur": 70.0,
+    "fade_in": 4.0,
+    "fade_out": 3.0,
+    "liv": 0.6,
+    "hp": 85,
+    "nota": "l'hacker, l'hotel, la sentenza, i licenziamenti"
+   },
+   {
+    "file": "@musica/archi_tensione.mp3",
+    "t": 393.0,
+    "ss": 128.0,
+    "dur": 22.0,
+    "fade_in": 3.0,
+    "fade_out": 3.0,
+    "liv": 0.6,
+    "hp": 85,
+    "db": -15,
+    "db_p": -18,
+    "nota": "il culmine sotto «è uscito GTA 6»"
+   },
+   {
+    "file": "@musica/piano_inquietante.mp3",
+    "t": 412.0,
+    "ss": 40.0,
+    "dur": 42.0,
+    "fade_in": 3.0,
+    "fade_out": 6.0,
+    "liv": 0.0,
+    "hp": 80,
+    "db_p": -19,
+    "nota": "i numeri del debutto, la chiamata all'azione, la chiusura"
+   }
+  ]
+ },
+ "suoni": [
+  {
+   "t": 0.0,
+   "file": "sfx/stanza_notte.mp3",
+   "gain_db": -27,
+   "dur": 11.6,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.5,
+   "fade_out": 1.5,
+   "nota": "hook: letto camera di notte"
+  },
+  {
+   "t": 0.0,
+   "file": "sfx/tv_statica.mp3",
+   "gain_db": -29,
+   "dur": 7.9,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.3,
+   "fade_out": 0.8,
+   "nota": "hook: letto televisore senza segnale"
+  },
+  {
+   "t": 1.0,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -22,
+   "nota": "hook: il ragazzo scrive (diciassette anni... rubato i filmati)",
+   "ss": 0.0,
+   "dur": 5.3,
+   "fade_in": 0.05,
+   "fade_out": 0.5
+  },
+  {
+   "t": 6.41,
+   "file": "sfx/usb.mp3",
+   "gain_db": -15,
+   "nota": "hook: chiavetta inserita"
+  },
+  {
+   "t": 6.94,
+   "file": "sfx/tv_statica.mp3",
+   "gain_db": -21,
+   "nota": "hook: il televisore sfarfalla",
+   "dur": 1.3,
+   "fade_in": 0.05,
+   "fade_out": 0.5
+  },
+  {
+   "t": 7.74,
+   "file": "sfx/sirena_lontana2.mp3",
+   "gain_db": -23,
+   "nota": "hook: sirena che si avvicina (e la polizia)",
+   "ss": 4.0,
+   "dur": 6.0,
+   "fade_in": 2.2,
+   "fade_out": 2.0,
+   "pan": -0.4
+  },
+  {
+   "t": 8.64,
+   "file": "sfx/passi_moquette.mp3",
+   "gain_db": -20,
+   "nota": "hook: passi nel corridoio",
+   "ss": 0.0,
+   "dur": 2.6,
+   "fade_in": 0.15,
+   "fade_out": 0.3
+  },
+  {
+   "t": 9.97,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -15,
+   "nota": "hook: «dov'era»"
+  },
+  {
+   "t": 11.0,
+   "file": "sfx/whoosh_profondo.mp3",
+   "gain_db": -20,
+   "nota": "hook: stacco verso l'introduzione"
+  },
+  {
+   "t": 11.46,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -17,
+   "nota": "intro: titolo «Grand Theft Auto»"
+  },
+  {
+   "t": 13.31,
+   "file": "sfx/split_flap.mp3",
+   "gain_db": -22,
+   "nota": "intro: contatore: quattrocento milioni",
+   "ss": 0.0,
+   "dur": 1.5,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 14.68,
+   "file": "sfx/tasto.mp3",
+   "gain_db": -21,
+   "nota": "intro: il contatore si ferma"
+  },
+  {
+   "t": 17.96,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -15,
+   "nota": "intro: giudice"
+  },
+  {
+   "t": 19.84,
+   "file": "sfx/paparazzi.mp3",
+   "gain_db": -24,
+   "nota": "intro: prime pagine, flash",
+   "ss": 1.5,
+   "dur": 2.0,
+   "fade_in": 0.05,
+   "fade_out": 0.4
+  },
+  {
+   "t": 20.35,
+   "file": "sfx/foglio_sbatte.mp3",
+   "gain_db": -19,
+   "nota": "intro: il giornale sbattuto"
+  },
+  {
+   "t": 21.3,
+   "file": "sfx/tonfo.mp3",
+   "gain_db": -18,
+   "nota": "intro: scandali"
+  },
+  {
+   "t": 22.52,
+   "file": "sfx/tonfo.mp3",
+   "gain_db": -18,
+   "nota": "intro: violenza"
+  },
+  {
+   "t": 23.16,
+   "file": "sfx/tonfo.mp3",
+   "gain_db": -17,
+   "nota": "intro: licenziamenti"
+  },
+  {
+   "t": 23.78,
+   "file": "sfx/reverse_boom.mp3",
+   "gain_db": -14,
+   "nota": "intro: «lato oscuro di GTA»: sale e colpisce su «oscuro»"
+  },
+  {
+   "t": 25.38,
+   "file": "sfx/impatto_profondo.mp3",
+   "gain_db": -13,
+   "nota": "intro: «oscuro»"
+  },
+  {
+   "t": 27.9,
+   "file": "sfx/server_hum.mp3",
+   "gain_db": -27,
+   "dur": 33.3,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "nota": "cap1 Dundee 1997: letto stanza dello studio / uffici"
+  },
+  {
+   "t": 32.72,
+   "file": "sfx/tastiera_b.mp3",
+   "gain_db": -23,
+   "nota": "cap1 Dundee 1997: gli sviluppatori scrivono",
+   "ss": 0.0,
+   "dur": 2.4,
+   "fade_in": 0.05,
+   "fade_out": 0.4
+  },
+  {
+   "t": 34.28,
+   "file": "sfx/auto_passa.mp3",
+   "gain_db": -21,
+   "nota": "cap1 Dundee 1997: inseguimento: l'auto passa",
+   "ss": 1.5,
+   "dur": 3.3,
+   "pan": 0.3
+  },
+  {
+   "t": 35.58,
+   "file": "sfx/sirena_lontana.mp3",
+   "gain_db": -27,
+   "nota": "cap1 Dundee 1997: sirena dell'inseguimento",
+   "ss": 2.0,
+   "dur": 3.0,
+   "fade_in": 0.6,
+   "fade_out": 1.0,
+   "pan": -0.5
+  },
+  {
+   "t": 38.84,
+   "file": "sfx/aula_attesa.mp3",
+   "gain_db": -26,
+   "dur": 4.84,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.0,
+   "fade_out": 1.5,
+   "nota": "cap1 Dundee 1997: letto Camera dei Lord: mormorio"
+  },
+  {
+   "t": 41.14,
+   "file": "sfx/fogli.mp3",
+   "gain_db": -25,
+   "nota": "cap1 Dundee 1997: si discute di vietarlo",
+   "ss": 0.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 48.78,
+   "file": "sfx/telefono_ufficio.mp3",
+   "gain_db": -20,
+   "nota": "cap1 Dundee 1997: Max Clifford: squilla il telefono",
+   "ss": 0.0,
+   "dur": 2.6,
+   "fade_in": 0.03,
+   "fade_out": 0.3
+  },
+  {
+   "t": 50.44,
+   "file": "sfx/paparazzi.mp3",
+   "gain_db": -24,
+   "nota": "cap1 Dundee 1997: flash dei giornalisti",
+   "ss": 0.3,
+   "dur": 2.0,
+   "fade_in": 0.05,
+   "fade_out": 0.4
+  },
+  {
+   "t": 52.8,
+   "file": "sfx/busta_scivola.mp3",
+   "gain_db": -20,
+   "nota": "cap1 Dundee 1997: l'editore lo ingaggia (contratto)"
+  },
+  {
+   "t": 53.56,
+   "file": "sfx/folla_ondate.mp3",
+   "gain_db": -28,
+   "dur": 2.48,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 1.0,
+   "nota": "cap1 Dundee 1997: letto rumore del clamore",
+   "ss": 3.0
+  },
+  {
+   "t": 54.54,
+   "file": "sfx/paparazzi.mp3",
+   "gain_db": -24,
+   "nota": "cap1 Dundee 1997: pubblicità gratuita: flash",
+   "ss": 5.0,
+   "dur": 2.0,
+   "fade_in": 0.05,
+   "fade_out": 0.4
+  },
+  {
+   "t": 57.04,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -16,
+   "nota": "cap1 Dundee 1997: il primo scandalo"
+  },
+  {
+   "t": 59.52,
+   "file": "sfx/riser3.mp3",
+   "gain_db": -22,
+   "nota": "cap1 Dundee 1997: «non sarebbe stato l'ultimo»: sale",
+   "ss": 1.0,
+   "dur": 2.6,
+   "fade_in": 0.8,
+   "fade_out": 0.1
+  },
+  {
+   "t": 61.55,
+   "file": "sfx/whoosh_swirl.mp3",
+   "gain_db": -21,
+   "nota": "cap2 Vice City 2003: stacco: 2003"
+  },
+  {
+   "t": 63.98,
+   "file": "sfx/megafono_haiti.mp3",
+   "gain_db": -27,
+   "dur": 9.82,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 1.5,
+   "nota": "cap2 Vice City 2003: letto comunità haitiane che protestano"
+  },
+  {
+   "t": 67.32,
+   "file": "sfx/protesta.mp3",
+   "gain_db": -26,
+   "dur": 7.58,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.5,
+   "fade_out": 2.0,
+   "nota": "cap2 Vice City 2003: letto manifestazioni in strada"
+  },
+  {
+   "t": 74.3,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -15,
+   "nota": "cap2 Vice City 2003: la causa"
+  },
+  {
+   "t": 75.36,
+   "file": "sfx/tastiera_b.mp3",
+   "gain_db": -23,
+   "nota": "cap2 Vice City 2003: cambiano il testo",
+   "ss": 2.0,
+   "dur": 2.0,
+   "fade_in": 0.05,
+   "fade_out": 0.4
+  },
+  {
+   "t": 76.97,
+   "file": "sfx/strappo.mp3",
+   "gain_db": -21,
+   "nota": "cap2 Vice City 2003: la frase viene tolta",
+   "ss": 0.0,
+   "dur": 1.6,
+   "fade_in": 0.02,
+   "fade_out": 0.3
+  },
+  {
+   "t": 78.7,
+   "file": "sfx/amb_slow.mp3",
+   "gain_db": -27,
+   "dur": 7.9,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.8,
+   "fade_out": 1.8,
+   "nota": "loop1: letto sottofondo scuro",
+   "ss": 20.0
+  },
+  {
+   "t": 79.3,
+   "file": "sfx/pendolo_tic.mp3",
+   "gain_db": -26,
+   "nota": "loop1: il tic-tac (resta nascosto: aspettiamo)",
+   "ss": 0.0,
+   "dur": 5.9,
+   "fade_in": 0.4,
+   "fade_out": 0.15
+  },
+  {
+   "t": 82.16,
+   "file": "sfx/cd_custodia.mp3",
+   "gain_db": -20,
+   "nota": "loop1: il disco",
+   "ss": 0.0,
+   "dur": 1.6
+  },
+  {
+   "t": 83.67,
+   "file": "sfx/chiavi.mp3",
+   "gain_db": -19,
+   "nota": "loop1: la chiave",
+   "ss": 0.0,
+   "dur": 1.9,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 85.15,
+   "file": "sfx/accendino.mp3",
+   "gain_db": -13,
+   "nota": "loop1: «accenderlo»: l'accendino"
+  },
+  {
+   "t": 87.4,
+   "file": "sfx/server_hum.mp3",
+   "gain_db": -28,
+   "dur": 8.6,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "nota": "cap3 Hot Coffee 2005: letto il computer dell'appassionato"
+  },
+  {
+   "t": 89.4,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -22,
+   "nota": "cap3 Hot Coffee 2005: scrive la modifica",
+   "ss": 0.0,
+   "dur": 2.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 90.53,
+   "file": "sfx/mouse_click.mp3",
+   "gain_db": -15,
+   "nota": "cap3 Hot Coffee 2005: «online»: pubblica"
+  },
+  {
+   "t": 92.28,
+   "file": "sfx/lucchetto.mp3",
+   "gain_db": -15,
+   "nota": "cap3 Hot Coffee 2005: «sblocca»: il lucchetto si apre"
+  },
+  {
+   "t": 92.55,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -17,
+   "nota": "cap3 Hot Coffee 2005: «Hot Coffee» compare"
+  },
+  {
+   "t": 97.54,
+   "file": "sfx/tastiera_b.mp3",
+   "gain_db": -23,
+   "nota": "cap3 Hot Coffee 2005: gli «hacker» manomettono il codice",
+   "ss": 0.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 102.41,
+   "file": "sfx/penna_scrive.mp3",
+   "gain_db": -21,
+   "nota": "cap3 Hot Coffee 2005: l'ente scrive un'altra cosa",
+   "ss": 0.0,
+   "dur": 2.0,
+   "fade_in": 0.03,
+   "fade_out": 0.3
+  },
+  {
+   "t": 105.49,
+   "file": "sfx/cd_custodia.mp3",
+   "gain_db": -21,
+   "nota": "cap3 Hot Coffee 2005: «già sul disco»",
+   "ss": 0.0,
+   "dur": 1.6
+  },
+  {
+   "t": 108.35,
+   "file": "sfx/tasto.mp3",
+   "gain_db": -22,
+   "nota": "cap3 Hot Coffee 2005: le tre versioni"
+  },
+  {
+   "t": 108.75,
+   "file": "sfx/tasto.mp3",
+   "gain_db": -21,
+   "nota": "cap3 Hot Coffee 2005: le tre versioni"
+  },
+  {
+   "t": 109.04,
+   "file": "sfx/tasto.mp3",
+   "gain_db": -20,
+   "nota": "cap3 Hot Coffee 2005: le tre versioni"
+  },
+  {
+   "t": 110.89,
+   "file": "sfx/lucchetto_corto.mp3",
+   "gain_db": -14,
+   "nota": "cap3 Hot Coffee 2005: «nascoste»: il lucchetto si chiude"
+  },
+  {
+   "t": 111.8,
+   "file": "sfx/impatto_profondo.mp3",
+   "gain_db": -13,
+   "nota": "cap3 Hot Coffee 2005: «non cancellate»: il colpo"
+  },
+  {
+   "t": 113.37,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -19,
+   "nota": "cap3 Hot Coffee 2005: 20 luglio: pagina del calendario"
+  },
+  {
+   "t": 117.71,
+   "file": "sfx/timbro2.mp3",
+   "gain_db": -14,
+   "nota": "cap3 Hot Coffee 2005: «solo per adulti»: il bollino timbrato"
+  },
+  {
+   "t": 119.2,
+   "file": "sfx/negozio.mp3",
+   "gain_db": -27,
+   "dur": 5.22,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 1.5,
+   "nota": "cap3 Hot Coffee 2005: letto le catene tolgono il gioco"
+  },
+  {
+   "t": 122.23,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -18,
+   "nota": "cap3 Hot Coffee 2005: le scatole tolte dagli scaffali"
+  },
+  {
+   "t": 122.68,
+   "file": "sfx/transpallet.mp3",
+   "gain_db": -23,
+   "nota": "cap3 Hot Coffee 2005: il carrello porta via le scatole",
+   "ss": 0.0,
+   "dur": 2.2,
+   "fade_in": 0.2,
+   "fade_out": 0.5
+  },
+  {
+   "t": 123.4,
+   "file": "sfx/microfono_fischio.mp3",
+   "gain_db": -24,
+   "nota": "cap3 Hot Coffee 2005: il microfono del senato",
+   "dur": 1.3,
+   "fade_out": 0.3
+  },
+  {
+   "t": 124.24,
+   "file": "sfx/paparazzi.mp3",
+   "gain_db": -23,
+   "nota": "cap3 Hot Coffee 2005: flash su Clinton",
+   "ss": 2.0,
+   "dur": 2.6,
+   "fade_in": 0.05,
+   "fade_out": 0.5
+  },
+  {
+   "t": 126.43,
+   "file": "sfx/fogli.mp3",
+   "gain_db": -22,
+   "nota": "cap3 Hot Coffee 2005: indagine federale: carte",
+   "ss": 2.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 128.39,
+   "file": "sfx/interruttore_grande.mp3",
+   "gain_db": -16,
+   "nota": "cap3 Hot Coffee 2005: la produzione si ferma"
+  },
+  {
+   "t": 130.37,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -20,
+   "nota": "cap3 Hot Coffee 2005: settembre"
+  },
+  {
+   "t": 131.28,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -20,
+   "nota": "cap3 Hot Coffee 2005: il gioco torna in vendita"
+  },
+  {
+   "t": 132.42,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -23,
+   "nota": "cap3 Hot Coffee 2005: senza quel codice",
+   "ss": 3.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 134.53,
+   "file": "sfx/busta_scivola.mp3",
+   "gain_db": -21,
+   "nota": "cap3 Hot Coffee 2005: l'indagine finisce"
+  },
+  {
+   "t": 136.43,
+   "file": "sfx/timbro2.mp3",
+   "gain_db": -15,
+   "nota": "cap3 Hot Coffee 2005: «senza multa»: ARCHIVIATO"
+  },
+  {
+   "t": 137.6,
+   "file": "sfx/amb_slow.mp3",
+   "gain_db": -27,
+   "dur": 26.4,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.5,
+   "fade_out": 2.5,
+   "nota": "cap4 accuse più gravi: letto sottofondo scuro",
+   "ss": 28.0
+  },
+  {
+   "t": 140.08,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -14,
+   "nota": "cap4 accuse più gravi: «accuse più gravi»"
+  },
+  {
+   "t": 141.18,
+   "file": "sfx/polizia_stazione.mp3",
+   "gain_db": -26,
+   "dur": 10.72,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 1.2,
+   "nota": "cap4 accuse più gravi: letto commissariato di notte (Alabama)"
+  },
+  {
+   "t": 143.49,
+   "file": "sfx/manette.mp3",
+   "gain_db": -15,
+   "nota": "cap4 accuse più gravi: la persona arrestata"
+  },
+  {
+   "t": 147.8,
+   "file": "sfx/polizia_radio.mp3",
+   "gain_db": -24,
+   "nota": "cap4 accuse più gravi: la radio della polizia"
+  },
+  {
+   "t": 149.68,
+   "file": "sfx/telefono_ufficio.mp3",
+   "gain_db": -22,
+   "nota": "cap4 accuse più gravi: al centralino: un telefono squilla",
+   "ss": 0.0,
+   "dur": 2.6,
+   "fade_in": 0.03,
+   "fade_out": 0.3
+  },
+  {
+   "t": 152.05,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -14,
+   "nota": "cap4 accuse più gravi: «pena di morte»"
+  },
+  {
+   "t": 153.04,
+   "file": "sfx/aula_mormorio.mp3",
+   "gain_db": -26,
+   "dur": 5.16,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.9,
+   "fade_out": 0.8,
+   "nota": "cap4 accuse più gravi: letto tribunale: gli avvocati"
+  },
+  {
+   "t": 157.9,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -14,
+   "nota": "cap4 accuse più gravi: il giudice non lo permise"
+  },
+  {
+   "t": 160.42,
+   "file": "sfx/foglio_sbatte.mp3",
+   "gain_db": -19,
+   "nota": "cap4 accuse più gravi: le famiglie fanno causa"
+  },
+  {
+   "t": 162.9,
+   "file": "sfx/bangkok_notte.mp3",
+   "gain_db": -26,
+   "dur": 5.62,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 1.2,
+   "nota": "cap4 accuse più gravi: letto Bangkok di notte"
+  },
+  {
+   "t": 165.43,
+   "file": "sfx/registratore_play.mp3",
+   "gain_db": -17,
+   "nota": "cap4 accuse più gravi: il registratore (la confessione)",
+   "ss": 0.0,
+   "dur": 0.6,
+   "fade_out": 0.15
+  },
+  {
+   "t": 171.4,
+   "file": "sfx/registratore_play.mp3",
+   "gain_db": -19,
+   "nota": "cap4 accuse più gravi: il registratore si ferma",
+   "ss": 0.0,
+   "dur": 0.6,
+   "fade_out": 0.15
+  },
+  {
+   "t": 172.78,
+   "file": "sfx/negozio.mp3",
+   "gain_db": -28,
+   "dur": 3.48,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 1.0,
+   "nota": "cap4 accuse più gravi: letto i negozi thailandesi"
+  },
+  {
+   "t": 173.21,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -17,
+   "nota": "cap4 accuse più gravi: «GTA 4» ritirato dai negozi"
+  },
+  {
+   "t": 174.94,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -19,
+   "nota": "cap4 accuse più gravi: negozi"
+  },
+  {
+   "t": 176.66,
+   "file": "sfx/telefono_ufficio.mp3",
+   "gain_db": -23,
+   "nota": "cap4 accuse più gravi: Rockstar non commenta: nessuno risponde",
+   "ss": 0.0,
+   "dur": 2.6,
+   "fade_in": 0.03,
+   "fade_out": 0.3
+  },
+  {
+   "t": 179.24,
+   "file": "sfx/aula_attesa.mp3",
+   "gain_db": -27,
+   "dur": 5.46,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 1.5,
+   "nota": "cap4 accuse più gravi: letto Corte Suprema"
+  },
+  {
+   "t": 179.44,
+   "file": "sfx/scatti_aula.mp3",
+   "gain_db": -26,
+   "nota": "cap4 accuse più gravi: Corte Suprema: i fotografi",
+   "ss": 0.0,
+   "dur": 5.0,
+   "fade_in": 0.2,
+   "fade_out": 0.8
+  },
+  {
+   "t": 181.04,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -13,
+   "nota": "cap4 accuse più gravi: la legge è annullata"
+  },
+  {
+   "t": 186.3,
+   "file": "sfx/tonfo.mp3",
+   "gain_db": -20,
+   "nota": "cap4 accuse più gravi: sette giudici su nove"
+  },
+  {
+   "t": 194.52,
+   "file": "sfx/whoosh_swirl.mp3",
+   "gain_db": -21,
+   "nota": "cap5 Australia 2014: stacco: 2014"
+  },
+  {
+   "t": 194.72,
+   "file": "sfx/australia_mattina.mp3",
+   "gain_db": -26,
+   "dur": 9.78,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "nota": "cap5 Australia 2014: letto mattina in un quartiere australiano"
+  },
+  {
+   "t": 200.86,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -23,
+   "nota": "cap5 Australia 2014: scrivono la petizione",
+   "ss": 0.0,
+   "dur": 2.0,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 201.78,
+   "file": "sfx/mouse_click.mp3",
+   "gain_db": -15,
+   "nota": "cap5 Australia 2014: la petizione parte"
+  },
+  {
+   "t": 205.26,
+   "file": "sfx/penna_scrive.mp3",
+   "gain_db": -22,
+   "nota": "cap5 Australia 2014: le firme",
+   "ss": 0.0,
+   "dur": 1.5,
+   "fade_in": 0.03,
+   "fade_out": 0.3
+  },
+  {
+   "t": 206.08,
+   "file": "sfx/split_flap.mp3",
+   "gain_db": -22,
+   "nota": "cap5 Australia 2014: il contatore sale a 40.000",
+   "ss": 5.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 207.08,
+   "file": "sfx/tasto.mp3",
+   "gain_db": -21,
+   "nota": "cap5 Australia 2014: 40.000"
+  },
+  {
+   "t": 208.18,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -19,
+   "nota": "cap5 Australia 2014: 3 dicembre"
+  },
+  {
+   "t": 208.88,
+   "file": "sfx/negozio.mp3",
+   "gain_db": -27,
+   "dur": 4.76,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 1.5,
+   "nota": "cap5 Australia 2014: letto i negozi tolgono il gioco"
+  },
+  {
+   "t": 209.98,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -18,
+   "nota": "cap5 Australia 2014: Target smette di venderlo"
+  },
+  {
+   "t": 211.64,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -19,
+   "nota": "cap5 Australia 2014: il giorno dopo"
+  },
+  {
+   "t": 212.84,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -19,
+   "nota": "cap5 Australia 2014: Kmart"
+  },
+  {
+   "t": 215.32,
+   "file": "sfx/mouse_click.mp3",
+   "gain_db": -16,
+   "nota": "cap5 Australia 2014: i fan firmano"
+  },
+  {
+   "t": 216.54,
+   "file": "sfx/split_flap.mp3",
+   "gain_db": -23,
+   "nota": "cap5 Australia 2014: il contatore sale a 16.000",
+   "ss": 14.0,
+   "dur": 1.5,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 217.9,
+   "file": "sfx/tv_accende.mp3",
+   "gain_db": -16,
+   "nota": "invito: la TV si accende",
+   "ss": 0.3
+  },
+  {
+   "t": 218.8,
+   "file": "sfx/tv_statica.mp3",
+   "gain_db": -29,
+   "dur": 5.5,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.3,
+   "fade_out": 0.6,
+   "nota": "invito: letto televisore"
+  },
+  {
+   "t": 221.41,
+   "file": "sfx/mouse_click.mp3",
+   "gain_db": -14,
+   "nota": "invito: «iscriviti»"
+  },
+  {
+   "t": 222.13,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -17,
+   "nota": "invito: iscrizione"
+  },
+  {
+   "t": 222.84,
+   "file": "sfx/notifica.mp3",
+   "gain_db": -18,
+   "nota": "invito: ne arrivano altri: la campanella"
+  },
+  {
+   "t": 223.8,
+   "file": "sfx/grilli_notte.mp3",
+   "gain_db": -29,
+   "dur": 8.5,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.5,
+   "fade_out": 1.5,
+   "nota": "loop2 / cap6 le mogli 2010: letto sera in casa"
+  },
+  {
+   "t": 226.52,
+   "file": "sfx/tastiera_b.mp3",
+   "gain_db": -24,
+   "nota": "loop2 / cap6 le mogli 2010: (non) un giornalista",
+   "ss": 1.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 228.92,
+   "file": "sfx/penna_scrive.mp3",
+   "gain_db": -21,
+   "nota": "loop2 / cap6 le mogli 2010: le mogli scrivono la lettera",
+   "ss": 0.0,
+   "dur": 2.2,
+   "fade_in": 0.03,
+   "fade_out": 0.3
+  },
+  {
+   "t": 233.1,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -18,
+   "nota": "loop2 / cap6 le mogli 2010: gennaio 2010"
+  },
+  {
+   "t": 236.4,
+   "file": "sfx/server_hum.mp3",
+   "gain_db": -28,
+   "dur": 22.4,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.5,
+   "fade_out": 2.5,
+   "nota": "loop2 / cap6 le mogli 2010: letto il blog / l'ufficio di notte"
+  },
+  {
+   "t": 237.02,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -23,
+   "nota": "loop2 / cap6 le mogli 2010: il blog",
+   "ss": 2.0,
+   "dur": 1.7,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 238.46,
+   "file": "sfx/mouse_click.mp3",
+   "gain_db": -15,
+   "nota": "loop2 / cap6 le mogli 2010: compare la lettera"
+  },
+  {
+   "t": 239.19,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -18,
+   "nota": "loop2 / cap6 le mogli 2010: la lettera appare"
+  },
+  {
+   "t": 249.12,
+   "file": "sfx/pendolo_tic.mp3",
+   "gain_db": -23,
+   "nota": "loop2 / cap6 le mogli 2010: dodici ore di turno",
+   "ss": 0.0,
+   "dur": 3.5,
+   "fade_in": 0.1,
+   "fade_out": 0.4
+  },
+  {
+   "t": 250.4,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -20,
+   "nota": "loop2 / cap6 le mogli 2010: sei giorni su sette"
+  },
+  {
+   "t": 252.64,
+   "file": "sfx/telefono_ufficio.mp3",
+   "gain_db": -22,
+   "nota": "loop2 / cap6 le mogli 2010: si rivolgono a un avvocato",
+   "ss": 0.0,
+   "dur": 2.6,
+   "fade_in": 0.03,
+   "fade_out": 0.3
+  },
+  {
+   "t": 255.18,
+   "file": "sfx/notifica.mp3",
+   "gain_db": -17,
+   "nota": "loop2 / cap6 le mogli 2010: la mail interna"
+  },
+  {
+   "t": 256.12,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -24,
+   "nota": "loop2 / cap6 le mogli 2010: Rockstar risponde",
+   "ss": 5.0,
+   "dur": 1.8,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 261.8,
+   "file": "sfx/busta_scivola.mp3",
+   "gain_db": -20,
+   "nota": "loop2 / cap6 le mogli 2010: la lettera aperta"
+  },
+  {
+   "t": 263.54,
+   "file": "sfx/pop.mp3",
+   "gain_db": -22,
+   "nota": "loop2 / cap6 le mogli 2010: l'aiuto"
+  },
+  {
+   "t": 265.84,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -18,
+   "nota": "cap7 cento ore 2018: ottobre 2018"
+  },
+  {
+   "t": 272.82,
+   "file": "sfx/registratore_play.mp3",
+   "gain_db": -20,
+   "nota": "cap7 cento ore 2018: l'intervista",
+   "ss": 0.0,
+   "dur": 0.6,
+   "fade_out": 0.15
+  },
+  {
+   "t": 274.62,
+   "file": "sfx/pendolo_tic.mp3",
+   "gain_db": -22,
+   "nota": "cap7 cento ore 2018: cento ore a settimana",
+   "ss": 0.0,
+   "dur": 3.0,
+   "fade_in": 0.1,
+   "fade_out": 0.4
+  },
+  {
+   "t": 278.51,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -24,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 278.68,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -23,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 278.83,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -23,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 278.86,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -22,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 279.01,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -22,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 279.15,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -21,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 279.3,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -21,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 279.45,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -20,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 279.6,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -19,
+   "nota": "cap7 cento ore 2018: il web si infuria: i messaggi"
+  },
+  {
+   "t": 280.18,
+   "file": "sfx/sedia_scricchiola.mp3",
+   "gain_db": -25,
+   "nota": "cap7 cento ore 2018: Houser chiarisce"
+  },
+  {
+   "t": 287.26,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -24,
+   "nota": "cap7 cento ore 2018: Rockstar assicura",
+   "ss": 2.0,
+   "dur": 1.5,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 294.21,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -18,
+   "nota": "cap7 cento ore 2018: «non erano affatto facoltativi»"
+  },
+  {
+   "t": 294.76,
+   "file": "sfx/timbro.mp3",
+   "gain_db": -17,
+   "nota": "cap7 cento ore 2018: facoltativi: timbro"
+  },
+  {
+   "t": 296.8,
+   "file": "sfx/new_york_strada.mp3",
+   "gain_db": -27,
+   "dur": 10.1,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 2.0,
+   "nota": "cap8 Benzies 2016: letto New York dall'alto"
+  },
+  {
+   "t": 300.58,
+   "file": "sfx/ascensore_ding.mp3",
+   "gain_db": -21,
+   "nota": "cap8 Benzies 2016: i piani alti"
+  },
+  {
+   "t": 304.76,
+   "file": "sfx/foglio_sbatte.mp3",
+   "gain_db": -17,
+   "nota": "cap8 Benzies 2016: cita in giudizio"
+  },
+  {
+   "t": 305.12,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -14,
+   "nota": "cap8 Benzies 2016: in giudizio"
+  },
+  {
+   "t": 306.84,
+   "file": "sfx/banconote.mp3",
+   "gain_db": -22,
+   "nota": "cap8 Benzies 2016: centocinquanta milioni di dollari",
+   "ss": 0.5,
+   "dur": 3.4,
+   "fade_in": 0.15,
+   "fade_out": 1.4
+  },
+  {
+   "t": 309.46,
+   "file": "sfx/moneta.mp3",
+   "gain_db": -19,
+   "nota": "cap8 Benzies 2016: dollari"
+  },
+  {
+   "t": 315.06,
+   "file": "sfx/foglio_sbatte.mp3",
+   "gain_db": -16,
+   "nota": "cap8 Benzies 2016: la controcausa"
+  },
+  {
+   "t": 317.08,
+   "file": "sfx/aula_attesa.mp3",
+   "gain_db": -27,
+   "dur": 5.58,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.0,
+   "fade_out": 1.5,
+   "nota": "cap8 Benzies 2016: letto il tribunale di New York"
+  },
+  {
+   "t": 318.7,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -12,
+   "nota": "cap8 Benzies 2016: il tribunale respinge"
+  },
+  {
+   "t": 322.7,
+   "file": "sfx/alba_uccelli.mp3",
+   "gain_db": -26,
+   "dur": 8.3,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.5,
+   "fade_out": 2.5,
+   "nota": "loop3: letto alba"
+  },
+  {
+   "t": 323.3,
+   "file": "sfx/tv_statica.mp3",
+   "gain_db": -31,
+   "dur": 1.67,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.3,
+   "fade_out": 0.8,
+   "nota": "loop3: letto la TV dell'inizio"
+  },
+  {
+   "t": 323.7,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -25,
+   "nota": "loop3: richiamo: la tastiera",
+   "ss": 0.0,
+   "dur": 1.4,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 324.17,
+   "file": "sfx/sirena_lontana.mp3",
+   "gain_db": -29,
+   "nota": "loop3: richiamo: la sirena",
+   "ss": 0.0,
+   "dur": 3.0,
+   "fade_in": 0.6,
+   "fade_out": 1.2,
+   "pan": -0.5
+  },
+  {
+   "t": 330.36,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -18,
+   "nota": "cap9 hotel 2022: settembre 2022"
+  },
+  {
+   "t": 333.12,
+   "file": "sfx/tastiera_b.mp3",
+   "gain_db": -23,
+   "nota": "cap9 hotel 2022: il gruppo di hacker",
+   "ss": 3.0,
+   "dur": 2.0,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 336.12,
+   "file": "sfx/manette.mp3",
+   "gain_db": -14,
+   "nota": "cap9 hotel 2022: l'arresto"
+  },
+  {
+   "t": 337.88,
+   "file": "sfx/albergo_amb.mp3",
+   "gain_db": -27,
+   "dur": 7.74,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.0,
+   "fade_out": 2.0,
+   "nota": "cap9 hotel 2022: letto l'hotel assegnato dalla polizia"
+  },
+  {
+   "t": 338.76,
+   "file": "sfx/passi_moquette.mp3",
+   "gain_db": -21,
+   "nota": "cap9 hotel 2022: passi nel corridoio",
+   "ss": 5.0,
+   "dur": 2.0,
+   "fade_in": 0.15,
+   "fade_out": 0.3
+  },
+  {
+   "t": 340.28,
+   "file": "sfx/polizia_radio.mp3",
+   "gain_db": -26,
+   "nota": "cap9 hotel 2022: la polizia"
+  },
+  {
+   "t": 340.58,
+   "file": "sfx/serratura.mp3",
+   "gain_db": -17,
+   "nota": "cap9 hotel 2022: la camera"
+  },
+  {
+   "t": 342.1,
+   "file": "sfx/phone_table.mp3",
+   "gain_db": -22,
+   "nota": "cap9 hotel 2022: il telefono vibra",
+   "ss": 0.4,
+   "dur": 1.1,
+   "fade_in": 0.03,
+   "fade_out": 0.2
+  },
+  {
+   "t": 342.12,
+   "file": "sfx/tv_accende.mp3",
+   "gain_db": -15,
+   "nota": "cap9 hotel 2022: la TV della camera si accende",
+   "ss": 0.3
+  },
+  {
+   "t": 343.02,
+   "file": "sfx/tv_statica.mp3",
+   "gain_db": -27,
+   "dur": 1.6,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.1,
+   "fade_out": 0.4,
+   "nota": "cap9 hotel 2022: letto televisore"
+  },
+  {
+   "t": 344.67,
+   "file": "sfx/usb.mp3",
+   "gain_db": -14,
+   "nota": "cap9 hotel 2022: la chiavetta nella TV"
+  },
+  {
+   "t": 345.12,
+   "file": "sfx/server_hum.mp3",
+   "gain_db": -27,
+   "dur": 6.36,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 2.0,
+   "nota": "cap9 hotel 2022: letto sistemi di Rockstar"
+  },
+  {
+   "t": 345.8,
+   "file": "sfx/tastiera_b.mp3",
+   "gain_db": -22,
+   "nota": "cap9 hotel 2022: entra nei sistemi",
+   "ss": 5.0,
+   "dur": 2.0,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 348.46,
+   "file": "sfx/split_flap.mp3",
+   "gain_db": -23,
+   "nota": "cap9 hotel 2022: circa novanta",
+   "ss": 10.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 349.44,
+   "file": "sfx/whoosh_aria.mp3",
+   "gain_db": -22,
+   "nota": "cap9 hotel 2022: i filmati escono"
+  },
+  {
+   "t": 349.68,
+   "file": "sfx/whoosh_aria.mp3",
+   "gain_db": -21,
+   "nota": "cap9 hotel 2022: i filmati escono"
+  },
+  {
+   "t": 350.22,
+   "file": "sfx/whoosh_aria.mp3",
+   "gain_db": -21,
+   "nota": "cap9 hotel 2022: i filmati escono"
+  },
+  {
+   "t": 353.42,
+   "file": "sfx/aula_attesa.mp3",
+   "gain_db": -28,
+   "dur": 4.28,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 1.2,
+   "nota": "cap9 hotel 2022: letto Rockstar in tribunale"
+  },
+  {
+   "t": 357.1,
+   "file": "sfx/moneta.mp3",
+   "gain_db": -19,
+   "nota": "cap9 hotel 2022: cinque milioni di dollari"
+  },
+  {
+   "t": 360.42,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -14,
+   "nota": "cap9 hotel 2022: la giuria stabilisce"
+  },
+  {
+   "t": 364.48,
+   "file": "sfx/monitor_cuore.mp3",
+   "gain_db": -26,
+   "nota": "cap9 hotel 2022: l'ospedale sicuro",
+   "ss": 2.0,
+   "dur": 4.2,
+   "fade_in": 0.2,
+   "fade_out": 0.8
+  },
+  {
+   "t": 365.32,
+   "file": "sfx/porta_blindata.mp3",
+   "gain_db": -13,
+   "nota": "cap9 hotel 2022: «ospedale sicuro»: la porta si chiude"
+  },
+  {
+   "t": 368.24,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -19,
+   "nota": "cap9 hotel 2022: 23 novembre"
+  },
+  {
+   "t": 373.6,
+   "file": "sfx/martelletto2.mp3",
+   "gain_db": -14,
+   "nota": "cap9 hotel 2022: nuova sentenza"
+  },
+  {
+   "t": 374.45,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -13,
+   "nota": "cap9 hotel 2022: «sette anni»"
+  },
+  {
+   "t": 377.14,
+   "file": "sfx/pendolo_tic.mp3",
+   "gain_db": -24,
+   "nota": "cap9 hotel 2022: il tempo già trascorso",
+   "ss": 0.0,
+   "dur": 2.6,
+   "fade_in": 0.1,
+   "fade_out": 0.4
+  },
+  {
+   "t": 379.22,
+   "file": "sfx/serratura.mp3",
+   "gain_db": -15,
+   "nota": "cap9 hotel 2022: il rilascio: la serratura"
+  },
+  {
+   "t": 379.58,
+   "file": "sfx/porta_cigola.mp3",
+   "gain_db": -18,
+   "nota": "cap9 hotel 2022: la porta si apre"
+  },
+  {
+   "t": 380.06,
+   "file": "sfx/alba_uccelli.mp3",
+   "gain_db": -28,
+   "dur": 4.14,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.5,
+   "fade_out": 2.0,
+   "nota": "cap9 hotel 2022: letto fuori: l'aria aperta",
+   "ss": 3.0
+  },
+  {
+   "t": 380.26,
+   "file": "sfx/passi_moquette.mp3",
+   "gain_db": -22,
+   "nota": "cap9 hotel 2022: esce",
+   "ss": 9.0,
+   "dur": 2.0,
+   "fade_in": 0.2,
+   "fade_out": 0.8
+  },
+  {
+   "t": 382.78,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -18,
+   "nota": "cap10 licenziamenti 2025: ottobre 2025"
+  },
+  {
+   "t": 383.9,
+   "file": "sfx/neon_hum.mp3",
+   "gain_db": -29,
+   "dur": 7.7,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.2,
+   "fade_out": 1.5,
+   "nota": "cap10 licenziamenti 2025: letto ufficio"
+  },
+  {
+   "t": 385.32,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -16,
+   "nota": "cap10 licenziamenti 2025: licenzia: le scatole"
+  },
+  {
+   "t": 386.38,
+   "file": "sfx/scatoloni.mp3",
+   "gain_db": -19,
+   "nota": "cap10 licenziamenti 2025: più di trenta"
+  },
+  {
+   "t": 386.72,
+   "file": "sfx/timbro.mp3",
+   "gain_db": -15,
+   "nota": "cap10 licenziamenti 2025: licenziati: timbro"
+  },
+  {
+   "t": 389.42,
+   "file": "sfx/fogli.mp3",
+   "gain_db": -23,
+   "nota": "cap10 licenziamenti 2025: informazioni diffuse",
+   "ss": 4.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 390.56,
+   "file": "sfx/timbro2.mp3",
+   "gain_db": -14,
+   "nota": "cap10 licenziamenti 2025: «riservate»: timbro"
+  },
+  {
+   "t": 392.02,
+   "file": "sfx/protesta.mp3",
+   "gain_db": -26,
+   "dur": 7.04,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.0,
+   "fade_out": 0.6,
+   "nota": "cap10 licenziamenti 2025: letto il sindacato protesta",
+   "ss": 5.0
+  },
+  {
+   "t": 393.66,
+   "file": "sfx/megafono.mp3",
+   "gain_db": -24,
+   "nota": "cap10 licenziamenti 2025: megafono del sindacato",
+   "ss": 8.0,
+   "dur": 3.5,
+   "fade_in": 0.3,
+   "fade_out": 0.8
+  },
+  {
+   "t": 399.26,
+   "file": "sfx/tonfo.mp3",
+   "gain_db": -17,
+   "nota": "cap10 licenziamenti 2025: Rockstar lo nega"
+  },
+  {
+   "t": 399.62,
+   "file": "sfx/aula_attesa.mp3",
+   "gain_db": -27,
+   "dur": 6.6,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 0.8,
+   "fade_out": 1.8,
+   "nota": "cap10 licenziamenti 2025: letto tribunale di Glasgow"
+  },
+  {
+   "t": 404.64,
+   "file": "sfx/pendolo_tic.mp3",
+   "gain_db": -22,
+   "nota": "cap10 licenziamenti 2025: la sentenza non è ancora arrivata",
+   "ss": 0.0,
+   "dur": 3.2,
+   "fade_in": 0.2,
+   "fade_out": 0.6
+  },
+  {
+   "t": 406.9,
+   "file": "sfx/folla_coda.mp3",
+   "gain_db": -25,
+   "dur": 14.7,
+   "ref": "medio",
+   "loop": true,
+   "fade_in": 1.5,
+   "fade_out": 2.5,
+   "nota": "cap11 debutto 2026: letto la coda di notte"
+  },
+  {
+   "t": 408.08,
+   "file": "sfx/carta_gira.mp3",
+   "gain_db": -19,
+   "nota": "cap11 debutto 2026: 19 novembre"
+  },
+  {
+   "t": 408.82,
+   "file": "sfx/riser3.mp3",
+   "gain_db": -21,
+   "nota": "cap11 debutto 2026: sale fino a «è uscito GTA 6»",
+   "ss": 0.9,
+   "dur": 3.6,
+   "fade_in": 1.8,
+   "fade_out": 0.1
+  },
+  {
+   "t": 412.27,
+   "file": "sfx/folla_urla.mp3",
+   "gain_db": -18,
+   "nota": "cap11 debutto 2026: la folla esulta"
+  },
+  {
+   "t": 412.42,
+   "file": "sfx/stadio_folla.mp3",
+   "gain_db": -29,
+   "nota": "cap11 debutto 2026: il boato",
+   "ss": 4.3,
+   "dur": 5.0,
+   "ref": "medio",
+   "abbassa": true,
+   "fade_in": 0.4,
+   "fade_out": 2.0
+  },
+  {
+   "t": 416.34,
+   "file": "sfx/split_flap.mp3",
+   "gain_db": -21,
+   "nota": "cap11 debutto 2026: il contatore sale a 3,79 miliardi",
+   "ss": 0.0,
+   "dur": 3.0,
+   "fade_in": 0.1,
+   "fade_out": 0.2
+  },
+  {
+   "t": 416.74,
+   "file": "sfx/banconote.mp3",
+   "gain_db": -25,
+   "nota": "cap11 debutto 2026: i soldi",
+   "ss": 0.5,
+   "dur": 2.8,
+   "fade_in": 0.2,
+   "fade_out": 0.5
+  },
+  {
+   "t": 419.51,
+   "file": "sfx/cassa.mp3",
+   "gain_db": -15,
+   "nota": "cap11 debutto 2026: 3,79 miliardi: la cassa"
+  },
+  {
+   "t": 421.54,
+   "file": "sfx/teatro_applausi.mp3",
+   "gain_db": -25,
+   "nota": "cap11 debutto 2026: il più grande debutto",
+   "ss": 0.0,
+   "dur": 4.5,
+   "fade_in": 0.5,
+   "fade_out": 1.5
+  },
+  {
+   "t": 427.34,
+   "file": "sfx/split_flap.mp3",
+   "gain_db": -23,
+   "nota": "cap11 debutto 2026: 2,4 miliardi",
+   "ss": 4.0,
+   "dur": 1.9,
+   "fade_in": 0.1,
+   "fade_out": 0.3
+  },
+  {
+   "t": 430.44,
+   "file": "sfx/impatto_profondo.mp3",
+   "gain_db": -13,
+   "nota": "cap11 debutto 2026: «resta enorme»"
+  },
+  {
+   "t": 432.74,
+   "file": "sfx/auto_passa.mp3",
+   "gain_db": -24,
+   "nota": "cap11 debutto 2026: la serie va avanti",
+   "ss": 1.5,
+   "dur": 3.3,
+   "pan": -0.3
+  },
+  {
+   "t": 434.86,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -14,
+   "nota": "cap11 debutto 2026: «ha fermato la serie»"
+  },
+  {
+   "t": 435.96,
+   "file": "sfx/reverse_boom.mp3",
+   "gain_db": -17,
+   "nota": "cta: «il lato oscuro di GTA»"
+  },
+  {
+   "t": 437.56,
+   "file": "sfx/impatto_profondo.mp3",
+   "gain_db": -15,
+   "nota": "cta: «oscuro»"
+  },
+  {
+   "t": 441.32,
+   "file": "sfx/tastiera_a.mp3",
+   "gain_db": -23,
+   "nota": "cta: nei commenti",
+   "ss": 0.0,
+   "dur": 1.6,
+   "fade_in": 0.05,
+   "fade_out": 0.3
+  },
+  {
+   "t": 441.8,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -22,
+   "nota": "cta: i commenti"
+  },
+  {
+   "t": 442.1,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -21,
+   "nota": "cta: i commenti"
+  },
+  {
+   "t": 442.4,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -20,
+   "nota": "cta: i commenti"
+  },
+  {
+   "t": 443.52,
+   "file": "sfx/pop_messaggio.mp3",
+   "gain_db": -19,
+   "nota": "cta: i commenti"
+  },
+  {
+   "t": 445.86,
+   "file": "sfx/mouse_click.mp3",
+   "gain_db": -14,
+   "nota": "cta: «iscriviti»"
+  },
+  {
+   "t": 446.76,
+   "file": "sfx/notifica.mp3",
+   "gain_db": -16,
+   "nota": "cta: la campanella"
+  },
+  {
+   "t": 447.6,
+   "file": "sfx/sub_drop.mp3",
+   "gain_db": -19,
+   "nota": "cta: chiusura"
+  }
+ ],
+ "protezione": {
+  "suoni": 11.0,
+  "musica": 15.0,
+  "max_suoni": 12.0,
+  "max_musica": 10.0
+ }
+}

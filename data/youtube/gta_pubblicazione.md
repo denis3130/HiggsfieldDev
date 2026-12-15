@@ -40,7 +40,7 @@ NOTE
 Animazioni 3D create al computer e voce sintetica (AI). Video indipendente, non affiliato a Rockstar Games né a Take-Two Interactive; «Grand Theft Auto» e «GTA» sono marchi dei rispettivi proprietari, citati a scopo di cronaca. Nessuna immagine, musica o logo dei giochi è usato nel video.
 
 MUSICA E SUONI
-(crediti dei CC BY: vedi vite-gta/audio/CREDITI.md, da incollare qui dopo il mix)
+Suoni e musiche: registrazioni libere CC0 (pubblico dominio) tratte da Freesound.org; nessun credito obbligatorio (elenco di autori e pagine in scripts/bivio/3d/vite-gta/audio/licenze.json). Voce sintetica (AI).
 
 #GTA #GTA6 #RockstarGames
 ```

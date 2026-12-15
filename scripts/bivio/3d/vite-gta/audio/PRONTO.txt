@@ -1,0 +1,41 @@
+AUDIO DI «IL LATO OSCURO DI GTA» — PRONTO il 15/12/2026 alle 17:31 (ora italiana)
+
+File (restano solo sulla macchina, non nel repository):
+  audio/mix.wav   48 kHz stereo 16 bit, 454,000 s, 87 MB   <- da usare per il montaggio finale col video
+  audio/mix.m4a   AAC 256 kbps, 454,000 s, 15 MB            (copia compressa)
+  audio/prova_0-60.wav / .m4a   i primi 60 s dello stesso mix (hook + introduzione + inizio Dundee)
+
+Misure (ffmpeg ebur128 sul file finito, non solo il mio misuratore):
+  mix.wav: -14.0 LUFS integrati, picco vero -1.5 dBTP, LRA 2,8 LU; picco dei campioni -1,70 dBFS; 0 campioni a fondo scala
+  mix.m4a: -14.0 LUFS, picco vero -1.5 dBTP, durata 454,000 s
+  prova 0-60 s: -14.0 LUFS (wav), -14.1 (m4a), picco vero -1.5 dBTP
+  livello medio minuto per minuto (RMS): -18.8 -19.0 -18.4 -19.8 -19.1 -18.5 -18.6 dB: costante (±0,7 dB); nessun buco di silenzio (nelle pause tra i capitoli
+  il fondo sta tra -28 e -36 dB); l'unico tratto quasi muto è la dissolvenza finale (452-454 s)
+
+Livelli (NB: la voce da sola NON sta a -18/-16 LUFS come si supponeva):
+  voce sola nel mix finale: -14.0 LUFS (nel file della voce -16.4 LUFS doppiata su due canali, +2,38 dB di livello finale; picchi RMS -14,5 dB, picco vero -4,4 dBTP prima del livello finale)
+  musica da sola nel mix finale: -30.9 LUFS = 16,9 LU sotto la voce (+3 dB nelle pause, abbassata dove serve); tutti i suoni insieme: -35.0 LUFS = 21 LU sotto la voce
+  (misurati con ffmpeg sulle tre tracce prima del livello finale: voce -16.4, suoni -37.4, musica -33.3 LUFS; poi +2,38 dB per tutte)
+  chiarezza della voce, parola per parola nella banda del parlato (250 Hz-5 kHz), 1053 parole (audio/controllo.py):
+    voce meno musica: mediana 22,0 dB, 5° percentile 14,8, minimo 12,9
+    voce meno suoni:  mediana 29,5 dB, 5° percentile 14,3, minimo 9,5
+    voce meno tutto il fondo: mediana 20,1 dB, minimo 8,1 dB; solo 13 parole su 1053 stanno a meno di 10 dB (sono tutte parole deboli di fine frase)
+  La protezione è automatica in mix_gta.py («la voce prima di tutto»): dove una parola resterebbe troppo vicina a un suono (<11 dB), a un ambiente o alla musica (<14-15 dB)
+  il fondo si abbassa quel tanto che manca (suoni su 16 parole, al massimo 4 dB; musica su 151 parole, 1,2 dB di media; ambienti al massimo 4,9 dB).
+
+Contenuto: 220 suoni (80 registrazioni diverse) legati alle PAROLE di assets/parole.json (non alle inquadrature) + 7 pezzi di musica (archi in tensione, piano, accordi scuri)
+  = hook (stanza di notte, TV senza segnale, tastiera, chiavetta USB, sirena, passi, sub-drop su «dov'era»), contatore e martelletto nell'introduzione, colpo su «oscuro»,
+  un ambiente e i gesti (timbro, lucchetto, manette, telefono, flash, banconote, martelletto) per ogni capitolo, l'esultanza su «è uscito GTA 6», campanella su «iscriviti».
+
+Crediti per la descrizione di YouTube: NESSUN credito obbligatorio. Tutti gli 80 suoni (Freesound) e le 3 musiche sono CC0 1.0 (audio/CREDITI.md, audio/licenze.json,
+  ../../musica/licenze_musica.json). Se si vuole citarli lo stesso (facoltativo): musiche «Suspenseful Strings Music 01» di Magmi.Soundtracks, «Horror Piano» di rhinosack,
+  «CINEMATIC BG ATMOSPHERIC #0055H» di metrostock99 (freesound.org, CC0). Nessuna musica di videogiochi, nessuna canzone, non c'è la base «Forgiving Not Foolishness!».
+
+Rischio Content ID: suoni e musiche sono CC0 di Freesound (le musiche sono le stesse del Bivio e di Tesla). Il rischio è basso ma non nullo (al Guè una base CC0 è stata
+  rivendicata perché finita in una canzone registrata): se YouTube segnala qualcosa, «Visualizza dettagli» dice quale brano e a che minuto, e quel pezzo si cambia con costruisci_cue.py.
+
+Come si rifà (tutto riproducibile):
+  cd scripts/bivio/3d/vite-gta/audio && python3 costruisci_cue.py        # cue.json dai tempi delle parole (le modifiche ai livelli si fanno qui)
+  cd .. && python3 mix_gta.py [--prova a:b] [--stems --diag]              # mix.wav + mix.m4a (circa 2 minuti)
+  cd audio && python3 controllo.py [a:b] [soglia_dB]                       # dopo --stems: margini della voce, parola per parola
+  I campioni: elenco_suoni.py + prepara_suoni.py (da cand/ scaricati con scarica.py/cerca.py nella cartella di lavoro /home/user/lavoro3d/gta-audio).

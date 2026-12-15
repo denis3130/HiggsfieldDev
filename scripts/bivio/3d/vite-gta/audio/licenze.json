@@ -1,0 +1,810 @@
+{
+ "nota": "Suoni del film «Il lato oscuro di GTA»: registrazioni vere (nessun suono fatto col codice). Quelli di Freesound sono CC0 1.0 (pubblico dominio, nessun obbligo di credito) o CC BY 3.0/4.0 (credito obbligatorio: vedi CREDITI.md); la licenza di ognuno è stata letta sulla sua pagina il 15/12/2026. Si tiene solo il pezzo usato. Musiche: ../../../musica/licenze_musica.json (archi_tensione, accordi_scuri, piano_inquietante, tutte CC0).",
+ "suoni": [
+  {
+   "titolo": "Room Tone, Corridor, Howling Wind",
+   "autore": "Kinoton",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Kinoton/sounds/558840/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/stanza_notte.mp3",
+   "pezzo": "da 92.50 s, lungo 40.03 s",
+   "uso": "stanza d'albergo di notte (tono di fondo)"
+  },
+  {
+   "titolo": "Ambience_Hotel corridor_Jacklin disk_01.A5.wav",
+   "autore": "addiofbaddi",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/addiofbaddi/sounds/241659/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/albergo_amb.mp3",
+   "pezzo": "da 48.00 s, lungo 40.03 s",
+   "uso": "corridoio dell'albergo"
+  },
+  {
+   "titolo": "neon tube fluorescent light hum cu2.flac",
+   "autore": "kyles",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/kyles/sounds/454098/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/neon_hum.mp3",
+   "pezzo": "da 21.00 s, lungo 30.02 s",
+   "uso": "ronzio dei neon (uffici, studio)"
+  },
+  {
+   "titolo": "SFX-Roomtone, Server Room, Hum",
+   "autore": "soundandmelodies",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/soundandmelodies/sounds/776267/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/server_hum.mp3",
+   "pezzo": "da 3.00 s, lungo 40.03 s",
+   "uso": "sala server / ufficio di notte"
+  },
+  {
+   "titolo": "Late Evening City Protest",
+   "autore": "Artem_Zaitsev",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Artem_Zaitsev/sounds/835892/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/protesta.mp3",
+   "pezzo": "da 86.25 s, lungo 50.04 s",
+   "uso": "folla della protesta"
+  },
+  {
+   "titolo": "crowd int medium busy Haitian man on megaphone.flac",
+   "autore": "kyles",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/kyles/sounds/450593/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/megafono_haiti.mp3",
+   "pezzo": "da 41.00 s, lungo 40.03 s",
+   "uso": "folla con un uomo al megafono"
+  },
+  {
+   "titolo": "Supermarket_Ambience.wav",
+   "autore": "ivolipa",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/ivolipa/sounds/328732/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/negozio.mp3",
+   "pezzo": "da 8.75 s, lungo 40.05 s",
+   "uso": "supermercato / negozio"
+  },
+  {
+   "titolo": "G16-11-Police Teletype and Ambience.wav",
+   "autore": "craigsmith",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/craigsmith/sounds/438135/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/polizia_stazione.mp3",
+   "pezzo": "da 36.00 s, lungo 40.03 s",
+   "uso": "commissariato di notte"
+  },
+  {
+   "titolo": "Quiet Street BKK night",
+   "autore": "Salomé_Lubczanski",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Salom%C3%A9_Lubczanski/sounds/733843/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/bangkok_notte.mp3",
+   "pezzo": "da 14.50 s, lungo 18.02 s",
+   "uso": "strada di Bangkok di notte"
+  },
+  {
+   "titolo": "MANLY_SUBURBAN _MORNING_CURRAWONG.wav",
+   "autore": "DangerLaef",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/DangerLaef/sounds/690387/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/australia_mattina.mp3",
+   "pezzo": "da 55.50 s, lungo 40.03 s",
+   "uso": "mattina in un quartiere australiano"
+  },
+  {
+   "titolo": "New York City W 41 St. at 8th Ave NYC 06:2024",
+   "autore": "eyesplice",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/eyesplice/sounds/759088/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/new_york_strada.mp3",
+   "pezzo": "da 5.25 s, lungo 25.03 s",
+   "uso": "strada di New York"
+  },
+  {
+   "titolo": "Birds Dawn Ferraguda 1.m4a",
+   "autore": "inberlin297",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/inberlin297/sounds/636026/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/alba_uccelli.mp3",
+   "pezzo": "da 22.50 s, lungo 40.05 s",
+   "uso": "alba, uccelli"
+  },
+  {
+   "titolo": "Crowd waiting to go in exterior 2.wav",
+   "autore": "deleted_user_2104797",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/deleted_user_2104797/sounds/346687/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/folla_coda.mp3",
+   "pezzo": "da 71.00 s, lungo 50.04 s",
+   "uso": "folla in coda di notte"
+  },
+  {
+   "titolo": "R25-05-Crowd Murmurs and Gasps in Courtroom.wav",
+   "autore": "craigsmith",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/craigsmith/sounds/480773/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/aula_mormorio.mp3",
+   "pezzo": "da 0.00 s, lungo 18.41 s",
+   "uso": "tribunale, mormorio e sussulti"
+  },
+  {
+   "titolo": "S11-22 Courtroom pre-trial murmuring.wav",
+   "autore": "craigsmith",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/craigsmith/sounds/675054/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/aula_attesa.mp3",
+   "pezzo": "da 0.00 s, lungo 20.86 s",
+   "uso": "tribunale, mormorio prima dell'udienza"
+  },
+  {
+   "titolo": "Crickets Night 2",
+   "autore": "PhilllChabbb",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/PhilllChabbb/sounds/245834",
+   "nota_origine": "tagliato: 22 secondi da 0:20",
+   "origine": "già usato nei video di prima (g7p:grilli_notte)",
+   "file": "sfx/grilli_notte.mp3",
+   "pezzo": "tutto il file",
+   "uso": "sera in casa, grilli"
+  },
+  {
+   "titolo": "Slow evolving dark ambience",
+   "autore": "DefySolipsis",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/DefySolipsis/sounds/615956",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (sfx:amb_slow)",
+   "file": "sfx/amb_slow.mp3",
+   "pezzo": "tutto il file",
+   "uso": "sottofondo scuro che evolve"
+  },
+  {
+   "titolo": "cheap-tv-static.mp3",
+   "autore": "vacuumfan7072",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound (trovato con Openverse, id f942f650-3725-46ee-8e73-9bc5a55faed5)",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7:tv_statica)",
+   "file": "sfx/tv_statica.mp3",
+   "pezzo": "tutto il file",
+   "uso": "televisore senza segnale"
+  },
+  {
+   "titolo": "Heart Monitor Beep",
+   "autore": "samfk360",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 148897 (https://freesound.org/s/148897/)",
+   "nota_origine": "da 0.00 a 14.71 s dell'anteprima, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:monitor_cuore)",
+   "file": "sfx/monitor_cuore.mp3",
+   "pezzo": "tutto il file",
+   "uso": "monitor cardiaco (ospedale)"
+  },
+  {
+   "titolo": "Clock Ticking",
+   "autore": "unfa",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/unfa/sounds/154906",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (sfx:pendolo_tic)",
+   "file": "sfx/pendolo_tic.mp3",
+   "pezzo": "tutto il file",
+   "uso": "orologio che batte"
+  },
+  {
+   "titolo": "Distant ambulance & fire truck sirens (Germany)",
+   "autore": "Breviceps",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Breviceps/sounds/535776/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/sirena_lontana.mp3",
+   "pezzo": "da 0.00 s, lungo 5.54 s",
+   "uso": "sirene lontane"
+  },
+  {
+   "titolo": "Distant Ambulance Siren",
+   "autore": "brunoboselli",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/brunoboselli/sounds/469363/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/sirena_lontana2.mp3",
+   "pezzo": "da 0.00 s, lungo 10.54 s",
+   "uso": "sirena che si avvicina"
+  },
+  {
+   "titolo": "Keyboard typing sounds: modded Omnikey 101",
+   "autore": "zrrion",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/zrrion/sounds/685984/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/tastiera_a.mp3",
+   "pezzo": "da 0.00 s, lungo 7.34 s",
+   "uso": "tastiera"
+  },
+  {
+   "titolo": "Rapid Keyboard Typing",
+   "autore": "masterchief121",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/masterchief121/sounds/707427/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/tastiera_b.mp3",
+   "pezzo": "da 0.00 s, lungo 7.54 s",
+   "uso": "tastiera veloce"
+  },
+  {
+   "titolo": "Walking Footsteps on Carpet.aif",
+   "autore": "Abolla",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Abolla/sounds/164100/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/passi_moquette.mp3",
+   "pezzo": "da 18.75 s, lungo 16.03 s",
+   "uso": "passi sulla moquette"
+  },
+  {
+   "titolo": "phone telephone ring office nice iconic close to speaker.wav",
+   "autore": "kyles",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/kyles/sounds/450042/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/telefono_ufficio.mp3",
+   "pezzo": "da 0.00 s, lungo 8.74 s",
+   "uso": "telefono d'ufficio che squilla"
+  },
+  {
+   "titolo": "Office chair creaking",
+   "autore": "ThabzMalik",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/ThabzMalik/sounds/767051/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/sedia_scricchiola.mp3",
+   "pezzo": "da 7.00 s, lungo 2.54 s",
+   "uso": "sedia da ufficio che scricchiola"
+  },
+  {
+   "titolo": "Paparazzi Edit",
+   "autore": "dkreidler",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/dkreidler/sounds/723007/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/paparazzi.mp3",
+   "pezzo": "da 0.00 s, lungo 7.54 s",
+   "uso": "raffica di flash dei fotografi"
+  },
+  {
+   "titolo": "Camera clicks in Israeli Court",
+   "autore": "TOC1",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/TOC1/sounds/165507/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/scatti_aula.mp3",
+   "pezzo": "da 0.50 s, lungo 20.04 s",
+   "uso": "fotografi in tribunale"
+  },
+  {
+   "titolo": "Loop megaphone voice in china",
+   "autore": "EduFigueres",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/EduFigueres/sounds/451633/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/megafono.mp3",
+   "pezzo": "da 0.00 s, lungo 12.02 s",
+   "uso": "megafono"
+  },
+  {
+   "titolo": "opening Padlock",
+   "autore": "NachtmahrTV",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/NachtmahrTV/sounds/553258/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/lucchetto.mp3",
+   "pezzo": "da 2.20 s, lungo 2.43 s",
+   "uso": "lucchetto che si apre"
+  },
+  {
+   "titolo": "Small Padlock Opening",
+   "autore": "Rudmer_Rotteveel",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Rudmer_Rotteveel/sounds/536414/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/lucchetto_corto.mp3",
+   "pezzo": "da 0.00 s, lungo 0.29 s",
+   "uso": "lucchetto, clic"
+  },
+  {
+   "titolo": "traditional stamp.wav",
+   "autore": "I.fekry",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/I.fekry/sounds/470710/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/timbro.mp3",
+   "pezzo": "da 0.48 s, lungo 1.15 s",
+   "uso": "timbro"
+  },
+  {
+   "titolo": "es-stamp.wav",
+   "autore": "eddies2000",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/eddies2000/sounds/448474/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/timbro2.mp3",
+   "pezzo": "da 0.04 s, lungo 0.94 s",
+   "uso": "timbro pesante"
+  },
+  {
+   "titolo": "Gavel on wooden desk",
+   "autore": "Aerny",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Aerny/sounds/618138/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/martelletto2.mp3",
+   "pezzo": "da 0.00 s, lungo 0.84 s",
+   "uso": "martelletto (un colpo)"
+  },
+  {
+   "titolo": "Machine_Manual_Pallet_Jack_RollingOnConcrete_Loop_Stereo",
+   "autore": "Nox_Sound",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Nox_Sound/sounds/877389/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/transpallet.mp3",
+   "pezzo": "da 0.00 s, lungo 2.74 s",
+   "uso": "transpallet su cemento"
+  },
+  {
+   "titolo": "Microphone Feedback",
+   "autore": "CreationsByJacobFilms",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/CreationsByJacobFilms/sounds/411441/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/microfono_fischio.mp3",
+   "pezzo": "da 0.07 s, lungo 1.82 s",
+   "uso": "microfono che fischia"
+  },
+  {
+   "titolo": "Police Chatter",
+   "autore": "-Andreas",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/-Andreas/sounds/648463/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/polizia_radio.mp3",
+   "pezzo": "da 0.00 s, lungo 3.41 s",
+   "uso": "radio della polizia"
+  },
+  {
+   "titolo": "Casio AS-51R Cassette Player Play Button",
+   "autore": "OneKellyOrdered",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/OneKellyOrdered/sounds/624637/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/registratore_play.mp3",
+   "pezzo": "da 0.00 s, lungo 1.15 s",
+   "uso": "registratore a cassette, tasto play"
+  },
+  {
+   "titolo": "mouse-click-double-00.flac",
+   "autore": "pbimal",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/pbimal/sounds/534104/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/mouse_click.mp3",
+   "pezzo": "da 0.00 s, lungo 0.52 s",
+   "uso": "clic del mouse"
+  },
+  {
+   "titolo": "Manual banknote counting.mp3",
+   "autore": "sounds-mp3",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/sounds-mp3/sounds/538771/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/banconote.mp3",
+   "pezzo": "da 0.50 s, lungo 6.03 s",
+   "uso": "banconote contate a mano"
+  },
+  {
+   "titolo": "Coin dropped on table 5",
+   "autore": "HoseNoseSounds",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/HoseNoseSounds/sounds/510735/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/moneta.mp3",
+   "pezzo": "da 0.27 s, lungo 2.06 s",
+   "uso": "moneta che cade"
+  },
+  {
+   "titolo": "cash register.mp3",
+   "autore": "SoundCollectah",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/SoundCollectah/sounds/108278/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/cassa.mp3",
+   "pezzo": "da 7.40 s, lungo 1.75 s",
+   "uso": "cassa di un negozio (il campanello e il cassetto)"
+  },
+  {
+   "titolo": "shuffling papers.wav",
+   "autore": "thebrendanbrown",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/thebrendanbrown/sounds/242189/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/fogli.mp3",
+   "pezzo": "da 2.00 s, lungo 12.04 s",
+   "uso": "fogli di carta mossi"
+  },
+  {
+   "titolo": "cuffs locking.mp3",
+   "autore": "Mbytemama93",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Mbytemama93/sounds/666604/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/manette.mp3",
+   "pezzo": "da 4.70 s, lungo 2.25 s",
+   "uso": "manette che si chiudono"
+  },
+  {
+   "titolo": "USB insert.wav",
+   "autore": "Firecat_the_potato_YT",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Firecat_the_potato_YT/sounds/551315/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/usb.mp3",
+   "pezzo": "da 0.17 s, lungo 1.88 s",
+   "uso": "chiavetta USB inserita"
+  },
+  {
+   "titolo": "Crowd Cheer 5",
+   "autore": "Krizin",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Krizin/sounds/651646/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/folla_urla.mp3",
+   "pezzo": "da 0.00 s, lungo 6.38 s",
+   "uso": "folla che esulta"
+  },
+  {
+   "titolo": "Split Flap Display",
+   "autore": "ngruber",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/ngruber/sounds/261244/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/split_flap.mp3",
+   "pezzo": "da 9.00 s, lungo 25.05 s",
+   "uso": "tabellone a pannelli che scorre (contatore)"
+  },
+  {
+   "titolo": "DSGNImpt_Deep Cinematic Impact 5_ZAZZ",
+   "autore": "zazz.sound.design",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/zazz.sound.design/sounds/754424/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/impatto_profondo.mp3",
+   "pezzo": "da 0.00 s, lungo 6.89 s",
+   "uso": "colpo profondo"
+  },
+  {
+   "titolo": "Sub Drop",
+   "autore": "Qvantor",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Qvantor/sounds/879281/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/sub_drop.mp3",
+   "pezzo": "da 0.00 s, lungo 4.46 s",
+   "uso": "caduta di bassi"
+  },
+  {
+   "titolo": "Reverse Boom",
+   "autore": "Qvantor",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Qvantor/sounds/879264/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/reverse_boom.mp3",
+   "pezzo": "da 0.00 s, lungo 6.48 s",
+   "uso": "colpo al contrario che sale"
+  },
+  {
+   "titolo": "riser 3.wav",
+   "autore": "reathance",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/reathance/sounds/503818/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/riser3.mp3",
+   "pezzo": "da 1.50 s, lungo 4.65 s",
+   "uso": "salita di tensione"
+  },
+  {
+   "titolo": "Whoosh Swirl Spinning",
+   "autore": "Qvantor",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Qvantor/sounds/877983/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/whoosh_swirl.mp3",
+   "pezzo": "da 0.00 s, lungo 3.36 s",
+   "uso": "fruscio di passaggio"
+  },
+  {
+   "titolo": "Message Pop",
+   "autore": "Qvantor",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Qvantor/sounds/879790/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/pop_messaggio.mp3",
+   "pezzo": "da 0.00 s, lungo 0.46 s",
+   "uso": "notifica di messaggio"
+  },
+  {
+   "titolo": "Heavy steal door closing and locking.WAV",
+   "autore": "Sandermotions",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Sandermotions/sounds/275441/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/porta_blindata.mp3",
+   "pezzo": "da 1.80 s, lungo 3.53 s",
+   "uso": "porta d'acciaio che si chiude con la serratura"
+  },
+  {
+   "titolo": "Slapping_Paper_Down_On_table_with_reverb.wav",
+   "autore": "Ferguido",
+   "licenza": "CC0",
+   "fonte": "https://freesound.org/people/Ferguido/sounds/272496/",
+   "origine": "Freesound, anteprima mp3 in qualità alta, licenza controllata sulla pagina il 15/12/2026",
+   "file": "sfx/foglio_sbatte.mp3",
+   "pezzo": "da 0.93 s, lungo 1.15 s",
+   "uso": "foglio sbattuto sul tavolo"
+  },
+  {
+   "titolo": "lighter-flick.aiff",
+   "autore": "athenspublic",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 266768 (https://freesound.org/s/266768/)",
+   "nota_origine": "da 1.45 a 3.05 s dell'anteprima, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:accendino)",
+   "file": "sfx/accendino.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Plastic CD case opening and closing",
+   "autore": "mewpudding101",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 265634 (https://freesound.org/s/265634/)",
+   "nota_origine": "anteprima intera, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:cd_custodia)",
+   "file": "sfx/cd_custodia.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "cardboardBox.wav",
+   "autore": "lordvanye",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 362773 (https://freesound.org/s/362773/)",
+   "nota_origine": "da 2.10 a 4.23 s dell'anteprima, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:scatoloni)",
+   "file": "sfx/scatoloni.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Writing.wav",
+   "autore": "thegoose09",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 125397 (https://freesound.org/s/125397/)",
+   "nota_origine": "da 0.40 a 4.00 s dell'anteprima, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:penna_scrive)",
+   "file": "sfx/penna_scrive.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Kill Switch (Large Breaker Switch) .WAV",
+   "autore": "EchoCinematics",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 131599 (https://freesound.org/s/131599/)",
+   "nota_origine": "da 0.00 a 1.94 s dell'anteprima, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:interruttore_grande)",
+   "file": "sfx/interruttore_grande.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Fast Car Passing by",
+   "autore": "danlucaz",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 517738 (https://freesound.org/s/517738/)",
+   "nota_origine": "anteprima intera, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:auto_passa)",
+   "file": "sfx/auto_passa.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "CRWDReac-SOCCER_Millerntor Stadium Crowd Reaction Mood Waves 01_PHILIPP FEIT_FCSP 29.546_Sound Of Sankt Pauli",
+   "autore": "itmightgetloud",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 829456 (https://freesound.org/s/829456/)",
+   "nota_origine": "da 4.30 a 104.65 s dell'anteprima, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:stadio_folla)",
+   "file": "sfx/stadio_folla.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Crowd Cheering",
+   "autore": "SoundBiterSFX",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 730908 (https://freesound.org/s/730908/)",
+   "nota_origine": "da 1.80 a 35.59 s dell'anteprima, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:folla_ondate)",
+   "file": "sfx/folla_ondate.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Theatre Applause.wav",
+   "autore": "makosan",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 135191 (https://freesound.org/s/135191/)",
+   "nota_origine": "anteprima intera, ricodificato a 128 kbps",
+   "origine": "già usato nei video di prima (gue:teatro_applausi)",
+   "file": "sfx/teatro_applausi.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Keys Jingling 2_1",
+   "autore": "Joao_Janz",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound (trovato con Openverse, id c459c61f-3ad5-45de-9f11-a38acbb67e34)",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7:chiavi)",
+   "file": "sfx/chiavi.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Door_Unlocking.wav",
+   "autore": "IPaddeh",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound (trovato con Openverse, id 920e46ae-3487-4c02-b4ec-163aba30ce16)",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7:serratura)",
+   "file": "sfx/serratura.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Paper slide",
+   "autore": "Kingofgamers_cz",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound (trovato con Openverse, id 7092906e-188e-4593-88b8-882b7e1fd4a1)",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7:carta_gira)",
+   "file": "sfx/carta_gira.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Sliding Envelope.wav",
+   "autore": "MTJohnson",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound (trovato con Openverse, id 224c60fe-feca-4d07-817f-62e68625953b)",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7:busta_scivola)",
+   "file": "sfx/busta_scivola.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "tv click on or off.flac",
+   "autore": "TRP",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound (trovato con Openverse, id 6d9ea51f-9728-4a6e-bfe5-552d47f6e631)",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7:tv_accende)",
+   "file": "sfx/tv_accende.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Notification Sound",
+   "autore": "yfjesse",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/yfjesse/sounds/235911",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (sfx:notifica)",
+   "file": "sfx/notifica.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Cell phone vibrate, on table hard surface.wav",
+   "autore": "SpliceSound",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/SpliceSound/sounds/369839",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (sfx:phone_table)",
+   "file": "sfx/phone_table.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Elevator Ding",
+   "autore": "collierhs_colinlib",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/collierhs_colinlib/sounds/588718",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (sfx:ascensore_ding)",
+   "file": "sfx/ascensore_ding.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Wooden door creaking",
+   "autore": "TheBuilder15",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/TheBuilder15/sounds/367052",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (sfx:porta_cigola)",
+   "file": "sfx/porta_cigola.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Body fall_01.wav",
+   "autore": "deleted_user_2104797",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/deleted_user_2104797/sounds/346695",
+   "nota_origine": "ritaglio da 0,5 a 1,4 s",
+   "origine": "già usato nei video di prima (sfx:tonfo)",
+   "file": "sfx/tonfo.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Swosh swoosh whoosh air sound, free, high quality",
+   "autore": "qubodup",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/qubodup/sounds/60026",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7p:whoosh_aria)",
+   "file": "sfx/whoosh_aria.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Deep Whoosh #1",
+   "autore": "Kinoton",
+   "licenza": "CC0 1.0",
+   "fonte": "https://freesound.org/people/Kinoton/sounds/351256",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (g7p:whoosh_profondo)",
+   "file": "sfx/whoosh_profondo.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Tearing paper",
+   "autore": "freemaster2",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 487206 (https://freesound.org/s/487206/)",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (tesla:strappo)",
+   "file": "sfx/strappo.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Pop sound",
+   "autore": "deraj",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 202230 (https://freesound.org/people/deraj/sounds/202230/), trovato con la ricerca del sito filtrata su CC0",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (taxi1:pop)",
+   "file": "sfx/pop.mp3",
+   "pezzo": "tutto il file"
+  },
+  {
+   "titolo": "Button press.wav",
+   "autore": "ZvinbergsA",
+   "licenza": "CC0 1.0",
+   "fonte": "Freesound, suono 273143 (https://freesound.org/people/ZvinbergsA/sounds/273143/), trovato con la ricerca del sito filtrata su CC0",
+   "nota_origine": "",
+   "origine": "già usato nei video di prima (taxi1:tasto)",
+   "file": "sfx/tasto.mp3",
+   "pezzo": "tutto il file"
+  }
+ ]
+}
