@@ -1,0 +1,6 @@
+# i fermi immagine e i pezzi di prova stanno nella cartella di lavoro, mai qui
+*.png
+!fonts/*.png
+*.mp4
+*.mov
+__pycache__/

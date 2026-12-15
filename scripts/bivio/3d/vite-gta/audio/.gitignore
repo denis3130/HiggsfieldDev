@@ -1,0 +1,7 @@
+# l'audio pesante resta solo sulla macchina (mix finale, voce, tracce di lavoro); i campioni CC0 piccoli (mp3) si tengono come per il Guè
+*.wav
+*.flac
+_*/
+lavoro/
+mix_*.mp3
+voce*
