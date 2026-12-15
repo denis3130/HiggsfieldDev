@@ -1,5 +1,5 @@
 #!/bin/bash
-# gta_finale.sh <uscita.mp4>: «Il lato oscuro di GTA» finito. Decodifica i 16 pezzi di out/vite-gta/pezzi/ uno dopo l'altro e manda i
+# gta_finale.sh <uscita.mp4>: «Il lato oscuro di GTA» finito. Decodifica i 17 pezzi di out/vite-gta/pezzi/ uno dopo l'altro e manda i
 # fotogrammi (senza nessuna conversione di colore) in un solo x264 con l'audio definitivo (vite-gta/audio/mix.wav, fatto da mix_gta.py):
 # crf 20 con al massimo 6 Mbit/s (il file deve stare sotto i 400 MiB), AAC 256k. I tempi li fa il numero dei fotogrammi, quindi non ci sono
 # giunture di pacchetti da far tornare (l'unione dei file con -c copy dava un avviso sui tempi). Alla fine controlla che i fotogrammi

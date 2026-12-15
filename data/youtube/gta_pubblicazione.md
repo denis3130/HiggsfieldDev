@@ -11,7 +11,7 @@ Il video (7:34, 16:9) è il passo 4 del sistema di E'Calm; qui c'è tutto quello
 ## Nome del file prima del caricamento (regola di E'Calm: una parola chiave nel nome)
 `lato oscuro di gta.mp4`
 
-## Descrizione (da incollare; i tempi sono quelli esatti del video)
+## Descrizione (da incollare; i tempi dei capitoli sono controllati sul video finito: ognuno parte da meno di un secondo prima del cambio di scena)
 ```
 Dal 1997 a GTA 6: gli scandali, le cause e i licenziamenti che hanno accompagnato Grand Theft Auto, raccontati con fatti documentati e senza immagini violente.
 
