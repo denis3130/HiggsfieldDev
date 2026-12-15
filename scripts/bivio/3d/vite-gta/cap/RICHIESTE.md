@@ -1,0 +1,1 @@
+- [gruppo A → regia] REGIA.md diceva che i pupazzetti adulti sono alti 1,7–1,85 m: è sbagliato, sono alti circa 1,0 m (scheletro `testa: [0, 0.865, 0]`, seduta 0,395). Corretto in REGIA.md (scala del Guè: tavolo 0,42, sedia 0,26, porta 1,3, soffitto 2,0). Avvisare i gruppi B, C, D e il cast se hanno già letto la vecchia misura.
