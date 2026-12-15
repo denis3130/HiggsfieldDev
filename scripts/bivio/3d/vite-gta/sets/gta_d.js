@@ -558,8 +558,9 @@ export function creaIcona(tipo = 'tazza') {
   const fc = new THREE.Mesh(new THREE.PlaneGeometry(dim, dim), mat); fc.position.set(0, 1.0, 0.0195); g.add(fc);
   const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.72, 10), pbr('#2A2C32', { rough: 0.5, metal: 0.5 })); palo.position.y = 0.36; g.add(palo);
   const txAl = carta((c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }, 128, 128);
-  const alo = new THREE.Mesh(new THREE.PlaneGeometry(dim * 2.2, dim * 2.2), new THREE.MeshBasicMaterial({ map: txAl, color: bg, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0 })); alo.position.set(0, 1.0, 0.04); g.add(alo);
-  g.accendi = (k) => { k = clamp(k); mat.color.setScalar(0.1 + 1.45 * k); alo.material.opacity = 0.8 * k; alo.visible = k > 0.01; };
+  const alo = new THREE.Mesh(new THREE.PlaneGeometry(dim * 1.9, dim * 1.9), new THREE.MeshBasicMaterial({ map: txAl, color: bg, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0 })); alo.position.set(0, 1.0, 0.04); g.add(alo);
+  // alone leggero: da vicino un alone forte «brucia» il pannello (il cartellone arancione diventava un quadrato bianco)
+  g.accendi = (k) => { k = clamp(k); mat.color.setScalar(0.1 + 0.8 * k); alo.material.opacity = 0.34 * k; alo.visible = k > 0.01; };
   g.accendi(0); return g;
 }
 

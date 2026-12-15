@@ -20,10 +20,27 @@ const w = H.w;
 const nm = (...c) => c.find((n) => P[n]) || c[c.length - 1];
 
 // ------------------------------------------------------------------ i set: quelli miei più gli alias dei condivisi (si usano quelli dei proprietari se già registrati, se no una copia mia)
+// le quattro strisce d'ottone del bordo del tavolo (box alte 0,054) hanno la faccia di sopra alla stessa altezza del piano e la faccia di fuori sullo stesso piano
+// della faccia del piano nero (z-fighting: da vicino il bordo del tavolo risulta «a scalini», nero e ottone a righe). Le alzo e le spingo in fuori di 1,5 mm
+// e tolgo loro (e a tutte le parti d'ottone del tavolo, che condividono il materiale) il ricevere ombre; una volta sola, prima di ogni uso
+// (non tocco il file del set: cambio solo l'oggetto già costruito)
+const alzaOttone = (b) => {
+  try {
+    let ot = null;
+    b.scene.traverse((o) => { const gp = o.isMesh && o.geometry && o.geometry.type === 'BoxGeometry' && o.geometry.parameters;
+      if (gp && Math.abs(gp.height - 0.054) < 1e-6 && !o.userData.alzatoD) {
+        o.position.y += 0.0015; o.userData.alzatoD = true; ot = o.material;
+        if (Math.abs(o.position.z) > 0.3) o.position.z += Math.sign(o.position.z) * 0.0015;         // la striscia davanti e quella dietro
+        if (Math.abs(o.position.x) > 0.7) o.position.x += Math.sign(o.position.x) * 0.0015;         // le due strisce ai lati
+      } });
+    if (ot) b.scene.traverse((o) => { if (o.isMesh && o.material === ot) o.receiveShadow = false; });
+  } catch (e) { /* il tavolo resta com'era */ }
+  return b;
+};
 export const SETS = {
   ...SD,
   strada_d: async () => S.strada || await setStrada(),
-  banco_d: async () => S.banco || await setBanco(),
+  banco_d: async () => alzaOttone(S.banco || await setBanco()),
   tribunale_d: async () => S.tribunale || await setTribunale(),
   podio_d: async () => S.podio || await setPodio(),
 };
@@ -57,6 +74,7 @@ export async function oggetti() {
   O.d_trofeo = creaTrofeo(); O.d_coriandoli = creaCoriandoli(220);
   ['tazza', 'martello', 'scatolone', 'giornale', 'portatile', 'megafono'].forEach((tp, i) => { O['d_ic' + i] = creaIcona(tp); }); O.d_icPunto = creaIcona('punto');
   O.d_scatolaMistero = scatolaGioco('#E0407A', { titolo: '?', dim: 2.4 });
+  ['#2A8AE0', '#3AC46A', '#F2B230', '#9A4AE0'].forEach((c, i) => { O['d_sg' + i] = scatolaGioco(c, { titolo: '', dim: 2.1 }); });     // altri giochi (scatole generiche, senza titoli veri)
   O.d_coda = await folla(postiFolla(-3.15, -2.05, -6.5, -3.3, 0.36, -3.6, -4.9, 5), { scala: 1.0, telefoni: 0.45, buio: 0.85 });   // la fila davanti al negozio (guarda il negozio)
 }
 // mette un oggetto nel set (scena) alla posizione data e lo accende
@@ -155,12 +173,13 @@ function cap9a() {
 
   // ---- 4. l'hotel assegnato dalla polizia (la strada, di notte, vicino al portone)
   const tReception = t.polizia - 0.4;
-  // la camera sta in alto (1,9 m) sopra la strada: vede l'insegna HOTEL sopra la tettoia e i due che camminano verso il portone, senza l'auto davanti
-  sh(tHot1, tReception, 'strada_d', C_([1.2, 1.9, -0.2], [2.7, 0.9, -6.5], 50), C_([2.2, 1.8, -2.8], [3.0, 1.1, -7.8], 46), io, (tt) => {
+  // la camera sta dall'altra parte della strada (1,3 m: sotto la tettoia che è a 1,6 m, sopra le teste): vede la facciata dell'hotel con l'insegna HOTEL e i due di schiena
+  // che camminano dritti verso il portone (x 3,05, z −4,03) passando in mezzo alle colonne (che stanno a z −2,8 e −5,3), così nessuna colonna li copre
+  sh(tHot1, tReception, 'strada_d', C_([-1.0, 1.3, -0.2], [3.0, 1.4, -4.1], 56), C_([-0.3, 1.35, -1.5], [3.0, 1.5, -4.1], 52), io, (tt) => {
     hot(tt, { polizia: 0 });
     const sc = S.strada_d.scene, pol = nm('poliziotto', 'poliziotto2'), k0 = tHot1 + 0.1, k1 = tReception + 0.1;
-    cammina(pol, sc, [2.0, -4.8], [3.0, -7.7], k0, k1, tt, { posa: { faccia: faccia(pol, tt, { bocca: 'piatta' }) }, dopo: { ry: PI / 2, faccia: faccia(pol, tt, { bocca: 'piatta' }) } });
-    cammina('hacker', sc, [1.7, -4.2], [2.65, -7.1], k0 + 0.1, k1 + 0.1, tt, { posa: { faccia: faccia('hacker', tt, { bocca: 'mezzo' }), testa: [0.2, 0, 0] }, dopo: { ry: PI / 2, faccia: faccia('hacker', tt, { bocca: 'mezzo' }) } });
+    cammina(pol, sc, [1.5, -4.3], [3.0, -4.3], k0, k1, tt, { posa: { faccia: faccia(pol, tt, { bocca: 'piatta' }) }, dopo: { ry: PI / 2, faccia: faccia(pol, tt, { bocca: 'piatta' }) } });
+    cammina('hacker', sc, [1.2, -3.7], [2.75, -3.7], k0 + 0.1, k1 + 0.1, tt, { posa: { faccia: faccia('hacker', tt, { bocca: 'mezzo' }), testa: [0.2, 0, 0] }, dopo: { ry: PI / 2, faccia: faccia('hacker', tt, { bocca: 'mezzo' }) } });
   });
 
   // ---- 5. la reception: la tessera della camera, accanto un poliziotto (Guè: albergo, reception a x = 8)
@@ -212,7 +231,7 @@ function cap9a() {
 // ============================================================================================================ Cap.9 (parte 2: tribunale, ospedale sicuro, sentenza, rilascio)
 function cap9b(x) {
   const { t, tTrib1 } = x, T15 = H.T0(15), W_ = H.W, H_ = H.H;
-  const tB1b = t.attacco - 0.1, tB2 = t.costato - 0.2, tB3 = t.nel - 0.2, tB3b = t.stabili + 0.38, tB4 = t.alla - 0.1, tB5 = t.ricovero - 0.2, tB5b = t.sicuro - 0.02,
+  const tB1b = t.attacco - 0.1, tB2 = t.costato - 0.2, tB3 = t.nel - 0.2, tB3b = t.stabili + 0.38, tB4 = t.alla - 0.1, tB5 = t.ricovero - 0.2, tB5b = t.sicuro - 0.27,
     tB6 = t.senza - 0.1, tB7 = t.poi, tB7b = t.quattro - 0.15, tB9 = t.sentenza - 0.62, tB9b = t.sette - 0.2, tB10 = t.ma - 0.14, tB10b = t.custodia - 0.04, tB11 = t.rilascio - 0.52, tB11b = t.stesso + 0.14;
   chk('cap9b', { tB1b, tB2, tB3, tB3b, tB4, tB5, tB5b, tB6, tB7, tB7b, tB9, tB9b, tB10, tB10b, tB11, tB11b, T15 });
   const rep = (tt, o = {}) => S.reparto.update(tt, o), zf = () => S.reparto.dim.zf;
@@ -280,10 +299,11 @@ function cap9b(x) {
   }), { dof: 0.5, espo: 0.75, bianco: (tt) => (tt > t.n23 - 0.06 ? 0.45 * Math.exp(-(tt - (t.n23 - 0.06)) * 12) : 0), scuoti: [t.n23 - 0.06, 0.25, 0.005] });
 
   // ---- 10. «quattro giorni dopo l'uscita di GTA 6»: quattro giorni, e l'insegna rosa si accende
-  sh(tB7b, tB9, 'banco_d', C_([0.5, 0.78, 0.95], [0, 0.66, -0.1], 40), C_([-0.3, 0.72, 0.8], [0.0, 0.64, -0.1], 38), io, G('B7b', (tt) => {
+  // la camera sta più lontana e l'insegna «GTA 6» a sinistra, il calendario a destra: alla parola «GTA 6» il «6» non resta più nascosto dal calendario
+  sh(tB7b, tB9, 'banco_d', C_([0.7, 0.8, 1.3], [0.0, 0.66, -0.1], 42), C_([0.1, 0.74, 1.1], [0.05, 0.65, -0.1], 40), io, G('B7b', (tt) => {
     S.banco_d.update(tt, { fondo: 'viola', luce: 0.8, polvere: 1 });
-    const sc = S.banco_d.scene; metti('d_calendario', sc, 0.2, 0.42, 0.05, -0.35, 1.7);
-    const nn = metti('d_neonGta', sc, -0.12, 0.62, -0.25, 0, 1.4); if (nn) nn.accendi((i) => H.tremola(clamp((tt - (t.gta2 - 0.05 + 0.07 * i)) / 0.5), tt, i));
+    const sc = S.banco_d.scene; metti('d_calendario', sc, 0.55, 0.42, 0.05, -0.35, 1.5);
+    const nn = metti('d_neonGta', sc, -0.25, 0.64, -0.3, 0, 1.25); if (nn) nn.accendi((i) => H.tremola(clamp((tt - (t.gta2 - 0.05 + 0.07 * i)) / 0.5), tt, i));
   }), { dof: 0.6, espo: 0.8, post: (ctx, tt) => D.dato(ctx, tt, t.quattro - 0.15, t.luscita + 2.0, { etichetta: 'DOPO', numero: '4', unita: 'GIORNI' }) });
 
   // ---- 11. «una nuova sentenza»: il giudice batte il martello
@@ -313,8 +333,8 @@ function cap9b(x) {
     const z = zf(); rep(tt, { porta: aperta(tt), lock: tt >= t.rilascio ? 'verde' : 'rosso' });
     cammina('hacker', S.reparto.scene, [0.3, z + 0.95], [0.0, z - 0.2], t.rilascio + 0.5, tB11b, tt, { prima: { ry: PI + 0.25, faccia: faccia('hacker', tt, { bocca: 'piatta' }) }, posa: { faccia: faccia('hacker', tt, { bocca: 'sorriso' }) }, dopo: { ry: PI, faccia: faccia('hacker', tt, { bocca: 'sorriso' }) } });
   }));
-  // ---- 16. il corridoio verso la luce: la camera lo segue da dietro, sempre più chiaro, fino al bianco
-  sh(tB11b, T15, 'reparto', C_([0.0, 0.85, -1.25], [0, 0.85, -4.9], 44), C_([0.0, 0.85, -2.75], [0, 0.85, -7.0], 44), lin, G('B11b', (tt) => {
+  // ---- 16. il corridoio verso la luce: la camera, da lontano (da dentro la stanza e poi sulla soglia), lo vede allontanarsi tutto intero verso la luce, sempre più chiaro, fino al bianco
+  sh(tB11b, T15, 'reparto', C_([0.0, 1.05, 0.75], [0, 0.8, -4.0], 46), C_([0.0, 0.98, -0.95], [0, 0.85, -6.5], 44), lin, G('B11b', (tt) => {
     const z = zf(); rep(tt, { porta: 1, lock: 'verde', fondo: 0.32 + 0.68 * sm(tB11b + 0.3, T15 - 0.2, tt) });
     cammina('hacker', S.reparto.scene, [0.0, z - 0.3], [0.0, z - 3.3], tB11b, T15 - 0.1, tt, { posa: { faccia: faccia('hacker', tt, { bocca: 'sorriso' }) }, dopo: { faccia: faccia('hacker', tt, { bocca: 'sorriso' }) } });
   }), { espo: 1.0, bianco: (tt) => sm(tB11b + 0.9, T15 - 0.05, tt) });
@@ -430,7 +450,8 @@ function cap10() {
   } });
 
   // ---- 7. «La sentenza non è ancora arrivata.»: la busta sigillata arriva sul banco; sulla parola «ancora» compare il punto interrogativo
-  sh(tS7, T16, 'banco_d', C_([0.5, 0.62, 0.9], [0.04, 0.44, 0], 38), C_([0.14, 0.52, 0.42], [0.02, 0.43, 0], 32), io, G('S7', (tt) => {
+  // la camera sta in alto e guarda giù sulla busta: da bassa, vicino al bordo del tavolo, la striscia d'ottone riempiva il quadro con un bordo seghettato
+  sh(tS7, T16, 'banco_d', C_([0.34, 0.85, 0.55], [0.04, 0.44, 0.0], 38), C_([0.12, 0.78, 0.36], [0.0, 0.43, 0.0], 32), io, G('S7', (tt) => {
     S.banco_d.update(tt, { fondo: 'viola', luce: 0.9, polvere: 1 });
     const k = E.outCubic(clamp((tt - tS7) / 0.9)); metti('d_busta', S.banco_d.scene, lerp(0.34, 0.0, k), 0.42, 0.0, lerp(-0.5, 0.18, k), 1.5);
   }), { dof: 0.5, espo: 0.8, post: (ctx, tt) => {
@@ -439,10 +460,183 @@ function cap10() {
     D.scritta(ctx, '?', W_ * 0.5, H_ * 0.36, sm(t.ancora, t.ancora + 0.25, tt) * f, { dim: 230, glow: '#FF2A2A' });
   } });
 }
+// ============================================================================================================ Cap.11 e chiusura: aiuti comuni
+// la strada di notte (la usano il lancio, la via degli scandali e la chiusura)
+const notte = (tt, o = {}) => S.strada_d.update(tt, { modo: 'notte', facciataS: 'grattacieli', facciataD: 'negozi', ...o });
+// il negozio del lancio: .apri(k) alza la saracinesca, .luce(k) accende l'interno, insegna(i) → 0…1 per ogni lettera del neon
+const negozio = (tt, { apri = 0, luce = 0, insegna = () => 0, x = -3.5, y = 0.07, z = -4.9, ry = PI / 2 } = {}) => {
+  const n = metti('d_negozio', S.strada_d.scene, x, y, z, ry); if (!n) return null;
+  n.apri(apri); n.luce(luce); n.accendi(insegna); return n;
+};
+// la fila davanti al negozio (la folla in istanze, girata verso la vetrina); si sposta di 15 cm per non entrare nei muri del negozio
+const coda = (tt, o = {}) => { const c = OGG.d_coda; if (!c) return; S.strada_d.scene.add(c); c.visible = true; c.position.set(0.15, 0.07, 0); c.aggiorna(tt, { braccia: 0.12, ondeggia: 0.7, ...o }); };
+// la «via degli scandali»: sei cartelloni (uno per scandalo, ognuno un disegno senza marchi) e in fondo il negozio acceso; accese(i) → 0…1; fine = quanto è acceso il fondo
+const ICONE = [['d_ic0', -1, 2.1, -2.2], ['d_ic1', 1, 2.1, -3.4], ['d_ic2', -1, 2.1, -4.9], ['d_ic3', 1, 2.1, -6.2], ['d_ic4', -1, 2.1, -7.7], ['d_ic5', 1, 2.1, -9.0]];
+function via(tt, { accese = () => 1, fine = 1, tremola = 0 } = {}) {
+  notte(tt, { facciataS: 'negozi', facciataD: 'grattacieli' });
+  const sc = S.strada_d.scene;
+  ICONE.forEach(([n, lato, ax, z], i) => { const o = metti(n, sc, lato * ax, 0.07, z, lato < 0 ? PI / 2 - 0.4 : -PI / 2 + 0.4, 1.55); if (o) o.accendi(accese(i)); });
+  negozio(tt, { x: 0, y: 0, z: -11.5, ry: 0, apri: 1, luce: 0.35 + 0.65 * fine, insegna: (i) => (tremola ? H.tremola(clamp(fine), tt, i) : 0.25 + 0.75 * fine) });
+}
+// il titolo di chiusura: lo stesso di apertura di film.js (IL LATO OSCURO DI / GTA)
+function titoloFine(ctx, tt, t0, t1) {
+  const W_ = H.W, H_ = H.H, k = sm(t0, t0 + 0.5, tt) * (1 - sm(t1 - 0.45, t1, tt)); if (k <= 0) return;
+  const s = 1.1 - 0.1 * E.outCubic(sm(t0, t0 + 0.8, tt));
+  ctx.save(); ctx.globalAlpha = k;
+  const g = ctx.createLinearGradient(0, H_ * 0.18, 0, H_ * 0.66); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, H_ * 0.18, W_, H_ * 0.48);
+  ctx.translate(W_ / 2, H_ * 0.42); ctx.scale(s, s);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.font = M.font(76, 900, 'Sub'); ctx.lineWidth = 16; ctx.strokeStyle = '#0B0B0E'; ctx.strokeText('IL LATO OSCURO DI', 0, -150); ctx.fillStyle = H.GIALLO; ctx.fillText('IL LATO OSCURO DI', 0, -150);
+  ctx.font = M.font(300, 900, 'Sub'); ctx.lineWidth = 34; ctx.strokeText('GTA', 0, 30);
+  ctx.shadowColor = 'rgba(255,210,63,0.55)'; ctx.shadowBlur = 44; ctx.fillStyle = '#FFFFFF'; ctx.fillText('GTA', 0, 30);
+  ctx.restore();
+}
+
 // ============================================================================================================ Cap.11
-function cap11(x) {}
+function cap11() {
+  const T16 = H.T0(16), T17 = H.T0(17), W_ = H.W, H_ = H.H;
+  const t = { // le parole della riga 16 (407,86 → 435,18)
+    il: w('il', 16), n19: w('19', 16), nov: w('novembre', 16), a26: w('2026', 16), dopo: w('dopo', 16), tredici: w('tredici', 16), anni: w('anni', 16), uscito: w('uscito', 16), gta: w('gta', 16),
+    secondo: w('secondo', 16), take: w('take-two', 16), primo: w('primo', 16), giorno: w('giorno', 16), venduto: w('venduto', 16), n379: w('3,79', 16), mil: w('miliardi', 16), dollari: w('dollari', 16),
+    il2: w('il', 16, 1), piu: w('più', 16), grande: w('grande', 16), debutto: w('debutto', 16), storia: w('storia', 16), intr: w('dell\'intrattenimento', 16), dice: w('dice', 16), azienda: w('l\'azienda', 16),
+    altra: w('un\'altra', 16), stima: w('stima', 16), societa: w('società', 16), analisi: w('analisi', 16), parla: w('parla', 16), circa: w('circa', 16), n24: w('2,4', 16), mil2: w('miliardi', 16, 1),
+    resta: w('resta', 16), enorme: w('enorme', 16), ora: w('ora', 16), nessuno: w('nessuno', 16), scandali: w('scandali', 16), fermato: w('fermato', 16), serie: w('serie', 16),
+  };
+  const tK2 = t.dopo - 0.1, tK3 = t.uscito - 0.2, tK4a = t.secondo - 0.1, tK4b = t.venduto - 0.14, tK5a = t.il2 - 0.1, tK5b = t.intr - 0.05, tK6a = t.altra - 0.02, tK6b = t.parla - 0.1, tK7 = t.ora - 0.58;
+  chk('cap11', { ...t, T16, T17, tK2, tK3, tK4a, tK4b, tK5a, tK5b, tK6a, tK6b, tK7 });
+  luogo(t.nov - 0.1, tK6a + 0.05, '19 novembre', '2026');
+  luogo(tK6a + 0.1, T17 - 0.05, 'Dopo il lancio', '2026');
+
+  const uf = (tt, o = {}) => S.ufficio.update(tt, { tanta: false, oro: false, nomi: 0, arredo: true, contratto: [6, 6], ...o });
+  const pod = (tt, o = {}) => S.podio_d.update(tt, { flash: 0.55, alo: 0.1, ...o });
+  const banco = (tt, fondo, luce = 1.0) => S.banco_d.update(tt, { fondo, luce, polvere: 1 });
+  const capo2 = nm('dirigente3', 'dirigente'), portav2 = nm('dirigente4', 'dirigente2'), analista = nm('collega3', 'dev3');
+
+  // ---- 1. «Il 19 novembre 2026,»: il calendario da tavolo gira la pagina del 18 e resta il 19
+  sh(T16, tK2, 'banco_d', C_([0.5, 0.75, 1.3], [0, 0.68, 0], 38), C_([0.25, 0.72, 1.1], [0, 0.68, 0], 38), io, G('K1', (tt) => {
+    banco(tt, 'oro', 0.8);
+    const c = metti('d_calendario19', S.banco_d.scene, 0, 0.42, 0, -0.2, 2.6); if (c) c.volta(Math.max(0.0001, E.outCubic(clamp((tt - (t.n19 - 0.4)) / 0.5))), 18, 11, 2026);
+  }), { dof: 0.5, espo: 0.75, scuoti: [t.n19 + 0.1, 0.22, 0.005] });
+
+  // ---- 2. «dopo tredici anni d'attesa,»: di notte la fila di ragazzi davanti al negozio ancora chiuso; sale «13 ANNI»
+  // la fila: quattro ragazzi di spalle (guardano la vetrina, sul bordo della strada) e due in primo piano girati verso la camera (annoiati, poi in festa)
+  const FAN = ['fan1', 'fan2', 'fan3', 'fan4'].map((n) => nm(n, 'gente_d')), STAR = ['ragazza_fila', 'ragazzo_fila'].map((n) => nm(n, 'gente_e'));
+  const FP = [[-1.6, -4.0], [-1.72, -4.7], [-1.55, -5.4], [-1.7, -6.1]], SP = [[-1.25, -2.5], [-1.75, -3.15]];
+  const fila = (tt, { festa = 0 } = {}) => {
+    FAN.forEach((n, i) => {
+      const [x, z] = FP[i], ry = -PI / 2 + 0.12 * Math.sin(i * 2.1), c = Math.cos(ry), s = Math.sin(ry), loc = (lx, ly, lz) => V(x + lx * c + lz * s, ly, z - lx * s + lz * c);
+      sta(n, S.strada_d.scene, x, festa * 0.05 * Math.abs(Math.sin(tt * 9 + i * 1.7)), z, ry, { faccia: faccia(n, tt, { bocca: festa > 0.3 ? 'sorrisone' : 'sorriso', sopracciglia: 'su' }), guarda: V(-3.2, 0.95 + 0.2 * festa, z),
+        mira: festa > 0.3 ? { S: { p: loc(-0.14, 1.12, 0.06), forma: 'aperta' }, D: { p: loc(0.14, 1.12, 0.06), forma: 'aperta' } } : undefined });
+    });
+    STAR.forEach((n, i) => {
+      const [x, z] = SP[i], ry = Math.atan2(0.6 - x, -1.5 - z), c = Math.cos(ry), s = Math.sin(ry), loc = (lx, ly, lz) => V(x + lx * c + lz * s, ly, z - lx * s + lz * c);
+      sta(n, S.strada_d.scene, x, festa * 0.06 * Math.abs(Math.sin(tt * 8.5 + i * 2.3)), z, ry, { faccia: faccia(n, tt, { bocca: festa > 0.3 ? 'sorrisone' : 'piatta', sopracciglia: festa > 0.3 ? 'su' : 'preoccupate' }), guarda: V(0.6, 0.9 + 0.3 * festa, -1.5),
+        mira: festa > 0.3 ? { S: { p: loc(-0.14, 1.12, 0.06), forma: 'aperta' }, D: { p: loc(0.14, 1.12, 0.06), forma: 'aperta' } } : undefined });
+    });
+  };
+  sh(tK2, tK3, 'strada_d', C_([0.7, 0.62, -0.7], [-3.0, 0.55, -4.7], 56), C_([0.55, 0.58, -2.2], [-3.0, 0.55, -5.0], 52), lin, G('K2', (tt) => {
+    notte(tt, { facciataS: 'negozi' }); negozio(tt, { apri: 0, luce: 0.12 }); coda(tt); fila(tt);
+  }), { post: (ctx, tt) => D.dato(ctx, tt, t.tredici - 0.1, tK3, { etichetta: 'DOPO', numero: String(Math.round(cifra(tt, t.tredici - 0.05, t.anni + 0.05, 0, 13))), unita: 'ANNI' }) });
+
+  // ---- 3. «è uscito GTA 6.»: la saracinesca si alza, l'interno si accende, il neon «GTA 6» si accende lettera per lettera, la fila salta
+  sh(tK3, tK4a, 'strada_d', C_([0.65, 1.4, -0.6], [-3.1, 0.55, -4.9], 54), C_([0.25, 1.15, -2.2], [-3.1, 0.75, -4.9], 50), io, G('K3', (tt) => {
+    const ap = E.outCubic(clamp((tt - t.uscito) / 1.0)), lu = sm(t.uscito, t.uscito + 0.8, tt), fe = sm(t.uscito - 0.05, t.uscito + 0.3, tt);
+    notte(tt, { facciataS: 'negozi' }); negozio(tt, { apri: ap, luce: lu, insegna: (i) => H.tremola(clamp((tt - (t.gta - 0.05 + 0.07 * i)) / 0.5), tt, i) });
+    coda(tt, { salta: 0.9 * fe, braccia: 0.2 + 0.5 * fe }); fila(tt, { festa: fe });
+  }), { bianco: (tt) => (tt > t.gta - 0.05 ? 0.4 * Math.exp(-(tt - (t.gta - 0.05)) * 10) : 0), scuoti: [t.uscito, 0.3, 0.004] });
+
+  // ---- 4. «Secondo Take-Two, nel primo giorno ha venduto»: in ufficio un dirigente sorride; il nome compare sulla parola
+  sh(tK4a, tK4b, 'ufficio', C_([0.8, 1.0, 1.8], [0, 0.65, -1.0], 44), C_([0.4, 0.95, 1.35], [0, 0.65, -1.0], 40), io, G('K4a', (tt) => {
+    uf(tt); const sc = S.ufficio.scene;
+    siede(capo2, sc, 0, -1.0, 0, { faccia: faccia(capo2, tt, { bocca: parla(tt, t.secondo, tK4b, 'sorrisone', 'sorriso'), sopracciglia: 'su' }), guarda: V(0.2, 0.75, 0.8), mira: { D: { p: V(0.2 + 0.05 * Math.sin(tt * 4), 0.66, -0.45), forma: 'aperta' } } }, 0.26);
+  }), { espo: 1.15, post: (ctx, tt) => pill(ctx, capo2, 'Take-Two', t.take - 0.05, tK4b - 0.1, tt) });
+  // «per 3,79 miliardi di dollari»: la torre di banconote sale con il numero, che arriva a 3,79 sulla parola
+  sh(tK4b, tK5a, 'banco_d', C_([1.0, 0.7, 2.0], [0, 0.62, 0], 44), C_([0.55, 1.05, 1.6], [0, 0.8, 0], 42), out, G('K4b', (tt) => {
+    banco(tt, 'oro', 1.1);
+    const tor = metti('d_torre379', S.banco_d.scene, 0, 0.42, 0, 0.2); if (tor) tor.alza(30 * E.outCubic(clamp((tt - t.venduto) / (t.mil - t.venduto))));
+  }), { dof: 0.6, post: (ctx, tt) => D.dato(ctx, tt, t.venduto - 0.05, tK5a, { etichetta: 'NEL PRIMO GIORNO', numero: fmtN(cifra(tt, t.venduto, t.n379 + 0.15, 0, 3.79), 2), unita: 'MILIARDI DI DOLLARI' }) });
+
+  // ---- 5. «Il più grande debutto nella storia»: la coppa d'oro spunta sul tavolo, cadono i coriandoli, la camera gira bassa
+  sh(tK5a, tK5b, 'banco_d', C_([1.0, 0.6, 1.45], [0, 0.72, 0], 40), C_([-0.8, 0.66, 1.35], [0, 0.72, 0], 40), io, G('K5a', (tt) => {
+    banco(tt, 'oro', 1.2); const sc = S.banco_d.scene, s = 1.6 * Math.max(0.001, E.outCubic(clamp((tt - (t.piu - 0.2)) / 0.55)));
+    metti('d_trofeo', sc, 0, 0.42 + 0.05 * s, 0, 0.5 * tt, s);
+    const cf = metti('d_coriandoli', sc, 0, 0.42, 0); if (cf) cf.anima(t.grande - 0.15, tt, { x: 0, z: 0, w: 1.2, h: 1.05 });
+  }), { dof: 0.5, espo: 0.95 });
+  // «dell'intrattenimento, dice l'azienda»: la portavoce di Take-Two al leggio tra i flash dei fotografi
+  sh(tK5b, tK6a, 'podio_d', C_([0.9, 1.9, 5.4], [0, 0.75, -1.3], 34), C_([0.3, 1.75, 4.6], [0, 0.8, -1.3], 30), io, G('K5b', (tt) => {
+    pod(tt);
+    su(portav2, 'podio_d', 'leggio', { faccia: faccia(portav2, tt, { bocca: parla(tt, t.dice - 0.2, t.azienda + 0.45, 'aperta', 'sorriso'), sopracciglia: 'su' }), testa: [0.02, 0, 0],
+      mira: { S: { p: V(-0.2, 0.64, -1.2), forma: 'aperta' }, D: { p: V(0.2, 0.64, -1.2), forma: 'aperta' } } });
+  }), { post: (ctx, tt) => pill(ctx, portav2, 'Take-Two', t.dice - 0.1, tK6a - 0.05, tt) });
+
+  // ---- 6. «Un'altra stima, di una società di analisi,»: un'analista davanti al portatile col grafico a barre che cresce (si guarda da dietro la sua spalla)
+  sh(tK6a, tK6b, 'ufficio', C_([-0.45, 1.0, 1.4], [0, 0.58, -0.4], 42), C_([-0.2, 0.95, 1.05], [0, 0.58, -0.4], 38), io, G('K6a', (tt) => {
+    uf(tt); const sc = S.ufficio.scene;
+    siede(analista, sc, 0.28, 0.2, PI, { faccia: faccia(analista, tt, { bocca: 'piatta', sopracciglia: 'preoccupate' }), guarda: V(0, 0.6, -0.4) }, 0.26);
+    const p = metti('d_portatile', sc, -0.02, 0.42, -0.42, 0, 2.0); if (p) p.schermo(tt, { modo: 'grafico', k: E.outCubic(clamp((tt - tK6a) / 1.8)) });
+  }), { espo: 1.15, post: (ctx, tt) => { const [x, y] = schermo(V(-0.02, 0.82, -0.42)); D.nome(ctx, x, y, 'Società di analisi', sm(t.societa - 0.05, t.societa + 0.25, tt) * (1 - sm(tK6b - 0.3, tK6b - 0.05, tt)), { colore: '#FFFFFF', dim: 46 }); } });
+  // «parla di circa 2,4 miliardi. Resta enorme.»: due torri una accanto all'altra (la più bassa sale col numero); su «Resta» la camera si alza e arretra
+  sh(tK6b, tK7, 'banco_d', C_([1.2, 0.85, 2.45], [0, 0.82, 0], 44), C_([0.5, 1.0, 2.6], [0, 0.82, 0], 44), io, G('K6b', (tt) => {
+    banco(tt, 'oro', 1.1); const sc = S.banco_d.scene;
+    const a = metti('d_torre379', sc, -0.13, 0.42, 0, 0.2), b = metti('d_torre24', sc, 0.13, 0.42, 0, -0.1);
+    if (a) a.alza(30); if (b) b.alza(19 * E.outCubic(clamp((tt - t.parla) / 0.95)));
+  }), { dof: 0.6, camF: (tt) => {
+    const a = io(clamp((tt - tK6b) / (t.resta - 0.1 - tK6b))), r = io(clamp((tt - (t.resta - 0.1)) / 1.2));
+    return { p: V(lerp(1.2, 0.5, a), lerp(0.85, 1.0, a), lerp(2.45, 2.6, a)).lerp(V(0.0, 1.6, 4.2), r), l: V(0, 0.82, 0).lerp(V(0, 0.7, 0), r), f: lerp(44, 50, r) };
+  }, post: (ctx, tt) => {
+    const f = 1 - sm(tK7 - 0.3, tK7, tt), [x1, y1] = schermo(V(-0.13, 1.3, 0)), [x2, y2] = schermo(V(0.17, 1.0, 0));
+    D.nome(ctx, x1, y1, 'Take-Two', sm(tK6b + 0.4, tK6b + 0.7, tt) * f, { colore: '#FFFFFF', dim: 44 });
+    D.nome(ctx, x2, y2, 'Analisti', sm(t.parla - 0.1, t.parla + 0.2, tt) * f, { colore: '#FFFFFF', dim: 44 });
+    D.dato(ctx, tt, t.circa - 0.05, tK7, { etichetta: 'CIRCA', numero: fmtN(cifra(tt, t.circa, t.n24 + 0.15, 0, 2.4), 1), unita: 'MILIARDI' });
+  } });
+
+  // ---- 7. «E per ora nessuno degli scandali di questo video ha fermato la serie.»: una lunga carrellata nella via di notte; i sei cartelloni (uno per scandalo) si accendono
+  // uno dopo l'altro da «scandali»; su «serie» si accende l'insegna rosa in fondo
+  sh(tK7, T17, 'strada_d', C_([0, 0.95, 3.0], [0, 0.95, -10], 50), C_([0, 0.8, -1.8], [0, 1.0, -10.5], 50), lin, G('K7', (tt) => {
+    via(tt, { accese: (i) => H.tremola(clamp((tt - (t.scandali - 0.05 + 0.3 * i)) / 0.4), tt, i + 20), fine: sm(t.serie - 0.1, t.serie + 0.6, tt), tremola: 1 });
+  }));
+}
+
 // ============================================================================================================ chiusura
-function chiusura(x) {}
+function chiusura() {
+  const T17 = H.T0(17), W_ = H.W, H_ = H.H, FINE = 454.006;
+  const u = { questo: w('questo', 17), lato: w('lato', 17), gta: w('gta', 17), quale: w('quale', 17), piu: w('più', 17), scrivilo: w('scrivilo', 17), commenti: w('commenti', 17), videogioco: w('videogioco', 17), prossimo: w('prossimo', 17), video: w('video', 17), iscriviti: w('iscriviti', 17), non: w('non', 17), perderlo: w('perderlo', 17) };
+  const tC2 = u.quale - 0.12, tC3 = u.scrivilo - 0.12, tC4 = u.iscriviti - 0.36, tC5 = u.perderlo + 0.75;
+  chk('chiusura', { ...u, T17, tC2, tC3, tC4, tC5 });
+  const banco = (tt, fondo, luce = 1.0) => S.banco_d.update(tt, { fondo, luce, polvere: 1 });
+  const iscr = (ctx, tt) => D.iscriviti(ctx, tt, u.iscriviti + 0.14, u.non, 449.2, { x: W_ * 0.5, y: H_ * 0.52 });
+
+  // ---- 1. «Questo era il lato oscuro di GTA.»: la carrellata continua nella via accesa; torna il titolo del film
+  sh(T17, tC2, 'strada_d', C_([0, 0.8, -1.8], [0, 1.0, -10.5], 50), C_([0, 0.75, -4.2], [0, 1.05, -11], 48), lin, G('C1', (tt) => { via(tt); }), { post: (ctx, tt) => titoloFine(ctx, tt, T17 + 0.1, tC2 + 0.1) });
+
+  // ---- 2. «Quale storia ti ha colpito di più?»: i sei cartelloni in fila (e un settimo col «?»); la camera li scorre di lato; il «?» si accende su «più»
+  const NOMIC = ['d_ic0', 'd_ic1', 'd_ic2', 'd_ic3', 'd_ic4', 'd_ic5', 'd_icPunto'];
+  // la camera sta lontana dalla fila (2,7 m): da vicino il primo cartellone riempiva mezzo schermo; i vicini escono a sinistra e resta il «?» in fondo
+  sh(tC2, tC3, 'strada_d', C_([0.5, 1.3, -0.9], [-2.15, 1.5, -2.9], 50), C_([0.5, 1.3, -4.4], [-2.15, 1.5, -6.5], 50), lin, G('C2', (tt) => {
+    notte(tt, { facciataS: 'negozi', facciataD: 'grattacieli' }); const sc = S.strada_d.scene;
+    NOMIC.forEach((n, i) => { const o = metti(n, sc, -2.15, 0.07, -2.0 - 0.9 * i, PI / 2 - 0.15, 1.5); if (o) o.accendi(i === 6 ? H.tremola(clamp((tt - (u.piu - 0.1)) / 0.4), tt, 9) : 1); });
+  }));
+
+  // ---- 3. «Scrivilo nei commenti, e dimmi quale videogioco vuoi nel prossimo video.»: cinque scatole di giochi, quella col «?» in mezzo; il fumetto dei commenti scrive
+  // senza il tavolo (il bordo d'ottone a righe finiva in basso nel quadro) e con le scatole in piedi sul pavimento lucido: camera bassa, sfondo oro;
+  // le scatole stanno tra il fumetto dei commenti (fisso a metà schermo) e i sottotitoli, così il «?» in basso sulla scatola in mezzo si legge
+  sh(tC3, tC4, 'banco_d', C_([0.55, 0.4, 1.6], [0, 0.3, 0], 42), C_([-0.4, 0.36, 1.45], [0, 0.31, 0], 40), io, G('C3', (tt) => {
+    // la camera bassa vede solo il fondo del cilindro (in basso il «nero» dello sfondo oro): una tavolozza oro più chiara in basso scalda lo sfondo dietro le scatole
+    S.banco_d.update(tt, { fondo: ['#2A1E06', '#E0B034', '#8A6418'], luce: 1.8, polvere: 1, tavolo: 0 }); const sc = S.banco_d.scene;
+    [['d_sg0', -0.36, 0.1, 0.3], ['d_sg1', -0.18, -0.02, 0.15], ['d_scatolaMistero', 0, 0.02, 0.0], ['d_sg2', 0.18, -0.02, -0.15], ['d_sg3', 0.36, 0.1, -0.3]].forEach(([n, x, z, ry], i) => {
+      metti(n, sc, x, 0.0 + (i === 2 ? 0.012 * Math.sin(tt * 2.2) : 0), z, ry);
+    });
+  }), { dof: 0.5, espo: 1.0, post: (ctx, tt) => {
+    D.commenti(ctx, tt, tC3 + 0.1);
+    D.scritta(ctx, 'PROSSIMO VIDEO?', W_ * 0.5, H_ * 0.27, sm(u.prossimo - 0.05, u.prossimo + 0.25, tt) * (1 - sm(tC4 - 0.3, tC4, tt)), { dim: 84, colore: '#FFD23F' });
+  } });
+
+  // ---- 4. «Iscriviti per non perderlo.»: dall'alto la via accesa con l'insegna in fondo; il like salta, il bottone si preme su «non perderlo»
+  sh(tC4, tC5, 'strada_d', C_([0.8, 2.2, 2.0], [0, 0.8, -9], 50), C_([0.4, 1.9, -0.6], [0, 0.9, -10], 48), io, G('C4', (tt) => { via(tt); }), { post: iscr });
+  // ---- 5. scheda finale: la stessa via, la camera scende piano verso l'insegna fino all'ultimo fotogramma (a destra e in basso restano liberi gli elementi di YouTube)
+  sh(tC5, FINE, 'strada_d', C_([0.4, 1.9, -0.6], [0, 0.9, -10], 48), C_([0.0, 1.2, -3.8], [0, 1.0, -11], 46), io, G('C5', (tt) => { via(tt); }), { post: iscr });
+}
 
 export function inquadrature() {
   const guard = (nome, f) => { try { return f(); } catch (err) { console.error(`cap/d.js ${nome}: ${(err && err.stack) || err}`); } };
