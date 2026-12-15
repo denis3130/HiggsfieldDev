@@ -223,10 +223,10 @@ export function martelletto() {
 export function disco(r = 0.06) {
   const tx = carta((c, w, h) => { c.fillStyle = '#C8CCD4'; c.fillRect(0, 0, w, h); for (let i = 0; i < 360; i += 2) { c.fillStyle = `hsla(${i},90%,70%,0.16)`; c.beginPath(); c.moveTo(w / 2, h / 2); c.arc(w / 2, h / 2, w / 2, (i - 1) * PI / 180, (i + 2) * PI / 180); c.fill(); }
     for (let k = 0; k < 40; k++) { c.strokeStyle = `rgba(255,255,255,${0.04 + 0.05 * rg(k)})`; c.lineWidth = 1; c.beginPath(); c.arc(w / 2, h / 2, w * (0.18 + 0.3 * k / 40), 0, 7); c.stroke(); } }, 512, 512);
-  const g = new THREE.Group(), s = new THREE.Mesh(new THREE.RingGeometry(r * 0.17, r, 64), pbr('#FFFFFF', { map: tx, rough: 0.42, metal: 0.3, env: 0.8, lato: THREE.DoubleSide })); s.rotation.x = -PI / 2; s.castShadow = true;
+  const g = new THREE.Group(), s = new THREE.Mesh(new THREE.RingGeometry(r * 0.17, r, 64), pbr('#FFFFFF', { map: tx, rough: 0.5, metal: 0.15, env: 0.3, lato: THREE.DoubleSide })); s.rotation.x = -PI / 2; s.castShadow = true;
   // mappa le uv del disco in modo che l'arcobaleno giri col disco
   const uv = s.geometry.attributes.uv, pos = s.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + pos.getX(i) / (2 * r), 0.5 + pos.getY(i) / (2 * r));
-  g.add(s); const anello = new THREE.Mesh(new THREE.RingGeometry(r * 0.17, r * 0.27, 40), pbr('#E6E8EE', { rough: 0.5, metal: 0.25, lato: THREE.DoubleSide })); anello.rotation.x = -PI / 2; anello.position.y = 0.0004; g.add(anello);
+  g.add(s); const anello = new THREE.Mesh(new THREE.RingGeometry(r * 0.17, r * 0.27, 40), pbr('#E6E8EE', { rough: 0.55, metal: 0.15, env: 0.3, lato: THREE.DoubleSide })); anello.rotation.x = -PI / 2; anello.position.y = 0.0004; g.add(anello);
   g.disco = s; return g;
 }
 

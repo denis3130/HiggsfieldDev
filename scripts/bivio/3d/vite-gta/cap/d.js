@@ -5,11 +5,11 @@
 import * as H from '../regia.js';
 import {
   SETS as SD, TONO as TD, FILL as FD, ESPO as ED,
-  creaManette, creaTessera, creaScatolone, creaCartellina, creaMegafono, creaCartello, creaBusta, creaValigetta, creaTrofeo, creaCoriandoli, creaSportiva, creaTorreSoldi, creaPortatile,
+  creaManette, creaTessera, creaScatolone, creaCartellina, creaMegafono, creaCartello, creaBusta, creaValigetta, creaTrofeo, creaCoriandoli, creaSportiva, creaTorreSoldi, creaPortatile, creaNegozio, creaIcona,
 } from '../sets/gta_d.js';
-import { setStrada, setBanco, pilaBanconote, banconota, timbro, calendario } from '../sets/gta_a.js';
-import { setTribunale } from '../sets/gta_b.js';
-import { neon } from '../sets/aiuti.js';
+import { setStrada, setBanco, pilaBanconote, banconota, timbro, calendario, scatolaGioco } from '../sets/gta_a.js';
+import { setTribunale, setPodio, TONO as TB, FILL as FB, ESPO as EB } from '../sets/gta_b.js';
+import { neon, folla, postiFolla } from '../sets/aiuti.js';
 import * as CAP_A from './a.js';
 import * as CAP_B from './b.js';
 
@@ -25,14 +25,16 @@ export const SETS = {
   strada_d: async () => S.strada || await setStrada(),
   banco_d: async () => S.banco || await setBanco(),
   tribunale_d: async () => S.tribunale || await setTribunale(),
+  podio_d: async () => S.podio || await setPodio(),
 };
 const da = (m, tab, nome, fb) => (m && m[tab] && m[tab][nome]) || fb;
 export const TONO = { ...TD,
   strada_d: da(CAP_A, 'TONO', 'strada', { ombre: '#10182A', luci: '#FFE4C0', forza: 0.14 }),
   banco_d: da(CAP_A, 'TONO', 'banco', { ombre: '#0A0610', luci: '#FFE0C0', forza: 0.14 }),
-  tribunale_d: da(CAP_B, 'TONO', 'tribunale', { ombre: '#1C1410', luci: '#FFE6BE', forza: 0.1 }) };
-export const FILL = { ...FD, strada_d: da(CAP_A, 'FILL', 'strada', 0.7), banco_d: da(CAP_A, 'FILL', 'banco', 0.5), tribunale_d: da(CAP_B, 'FILL', 'tribunale', 1.5) };
-export const ESPO = { ...ED, strada_d: da(CAP_A, 'ESPO', 'strada', 1.15), banco_d: da(CAP_A, 'ESPO', 'banco', 1.15), tribunale_d: da(CAP_B, 'ESPO', 'tribunale', 1.1) };
+  tribunale_d: da(CAP_B, 'TONO', 'tribunale', { ombre: '#1C1410', luci: '#FFE6BE', forza: 0.1 }),
+  podio_d: TB.podio };
+export const FILL = { ...FD, strada_d: da(CAP_A, 'FILL', 'strada', 0.7), banco_d: da(CAP_A, 'FILL', 'banco', 0.5), tribunale_d: da(CAP_B, 'FILL', 'tribunale', 1.5), podio_d: FB.podio };
+export const ESPO = { ...ED, strada_d: da(CAP_A, 'ESPO', 'strada', 1.15), banco_d: da(CAP_A, 'ESPO', 'banco', 1.15), tribunale_d: da(CAP_B, 'ESPO', 'tribunale', 1.1), podio_d: EB.podio };
 export const GUE = ['albergo', 'ufficio', 'lavoro'];
 export const NOMI = {
   h_lapsus3: ['gente_a', { colori: { maglia: '#22262F', capelli: '#15110E' } }],            // il terzo del gruppo di hacker (felpa scura col cappuccio)
@@ -46,6 +48,16 @@ export async function oggetti() {
   O.d_calendario = calendario(23, 11, 2026);
   O.d_torre5 = creaTorreSoldi(pilaBanconote, 30, 2);                                        // i cinque milioni (Cap.9)
   O.d_neonGta = neon('GTA 6', { colore: '#FF3A8A', alto: 0.2 });                            // l'insegna rosa «GTA 6»
+  // Cap.10: gli otto scatoloni dei licenziati, la cartellina «RISERVATO», il megafono, la busta della sentenza
+  for (let i = 0; i < 8; i++) O['d_sc' + i] = creaScatolone(i % 4);
+  O.d_cartellina = creaCartellina('RISERVATO'); O.d_megafono = creaMegafono(); O.d_busta = creaBusta();
+  // Cap.11: il calendario del 19 novembre, il negozio del lancio, la fila di ragazzi, le torri di soldi, la coppa, i coriandoli, i cartelloni
+  O.d_calendario19 = calendario(19, 11, 2026); O.d_negozio = creaNegozio();
+  O.d_torre379 = creaTorreSoldi(pilaBanconote, 30, 3); O.d_torre24 = creaTorreSoldi(pilaBanconote, 19, 3);
+  O.d_trofeo = creaTrofeo(); O.d_coriandoli = creaCoriandoli(220);
+  ['tazza', 'martello', 'scatolone', 'giornale', 'portatile', 'megafono'].forEach((tp, i) => { O['d_ic' + i] = creaIcona(tp); }); O.d_icPunto = creaIcona('punto');
+  O.d_scatolaMistero = scatolaGioco('#E0407A', { titolo: '?', dim: 2.4 });
+  O.d_coda = await folla(postiFolla(-3.15, -2.05, -6.5, -3.3, 0.36, -3.6, -4.9, 5), { scala: 1.0, telefoni: 0.45, buio: 0.85 });   // la fila davanti al negozio (guarda il negozio)
 }
 // mette un oggetto nel set (scena) alla posizione data e lo accende
 const metti = (n, scena, x, y, z, ry = 0, s = 1) => { const o = OGG[n]; if (!o) return null; scena.add(o); o.visible = true; o.position.set(x, y, z); o.rotation.set(0, ry, 0); o.scale.setScalar(s); return o; };
@@ -308,7 +320,125 @@ function cap9b(x) {
   }), { espo: 1.0, bianco: (tt) => sm(tB11b + 0.9, T15 - 0.05, tt) });
 }
 // ============================================================================================================ Cap.10
-function cap10(x) {}
+function cap10() {
+  const T15 = H.T0(15), T16 = H.T0(16), W_ = H.W, H_ = H.H;
+  const t = { // i tempi delle parole della riga 15 (382,78 → 406,16)
+    ott: w('ottobre', 15), a25: w('2025', 15), rock: w('rockstar', 15), licenzia: w('licenzia', 15), piu: w('più', 15), trenta: w('trenta', 15), dip: w('dipendenti', 15),
+    sec: w('secondo', 15), azienda: w('l\'azienda', 15), avevano: w('avevano', 15), diffuso: w('diffuso', 15), info: w('informazioni', 15), riserv: w('riservate', 15),
+    sec2: w('secondo', 15, 1), sind: w('sindacato', 15), lav: w('lavoratori', 15), video: w('videogiochi', 15), attacco: w('attacco', 15), sind2: w('sindacato', 15, 1), quasi: w('quasi', 15), tutti: w('tutti', 15), iscr: w('iscritti', 15),
+    rock2: w('rockstar', 15, 1), nega: w('nega', 15), glasgow: w('glasgow', 15), trib: w('tribunale', 15), asc: w('ascoltato', 15), due: w('due', 15), vers: w('versioni', 15), meta: w('metà', 15), nov: w('novembre', 15),
+    sent: w('sentenza', 15), non: w('non', 15), ancora: w('ancora', 15), arr: w('arrivata', 15),
+  };
+  const tA2 = t.rock - 0.16, tS3a = t.sec - 0.1, tS3b = t.riserv - 0.31, tS4a = t.sec2 - 0.07, tS4b = t.attacco - 0.35, tS4c = t.quasi - 0.1, tS5 = t.rock2 + 0.04, tS6a = t.glasgow - 0.42, tS6b = t.vers - 0.38, tS7 = t.sent - 0.02;
+  chk('cap10', { ...t, T15, T16, tA2, tS3a, tS3b, tS4a, tS4b, tS4c, tS5, tS6a, tS6b, tS7 });
+  luogo(T15 + 0.15, tS6a - 0.02, 'Regno Unito · ottobre', '2025');
+  luogo(tS6a + 0.02, tS7 + 0.3, 'Glasgow · tribunale', '');
+
+  const stT = (tt, o = {}) => S.strada_d.update(tt, { modo: 'tramonto', facciata: 'grattacieli', ...o });
+  const uf = (tt, o = {}) => S.ufficio.update(tt, { tanta: false, oro: false, nomi: 0, arredo: true, ...o });
+  const pod = (tt, o = {}) => S.podio_d.update(tt, { flash: 0.55, alo: 0.5, ...o });
+  const sind = nm('sindacalista', 'gente_c'), capo = nm('dirigente', 'dirigente3'), e1 = nm('ex_dev1', 'gente_a'), e2 = nm('collega1', 'gente_b'), portavoce = nm('dirigente2', 'dirigente');
+
+  // ---- 1. «Ottobre 2025.»: la strada davanti alla sede al tramonto, due passanti; il bianco del finale di prima si dissolve
+  const pas1 = nm('passante1', 'gente_a'), pas2 = nm('passante2', 'gente_b');
+  sh(T15, tA2, 'strada_d', C_([-0.6, 1.5, 1.2], [0.3, 1.1, -9], 52), C_([0.2, 0.95, -1.5], [0, 1.1, -10], 50), io, G('A1', (tt) => {
+    stT(tt); const sc = S.strada_d.scene;
+    cammina(pas1, sc, [2.55, -9.0], [2.55, -2.2], T15, tA2 + 1.0, tt, { y: 0.07, posa: { faccia: faccia(pas1, tt, { bocca: 'piatta' }) } });
+    cammina(pas2, sc, [-2.25, -1.0], [-2.25, -8.5], T15, tA2 + 1.0, tt, { y: 0.07, posa: { faccia: faccia(pas2, tt, { bocca: 'piatta' }) } });
+  }), { bianco: (tt) => 1 - sm(T15, T15 + 1.1, tt) });
+
+  // ---- 2. «Rockstar licenzia più di trenta dipendenti.»: otto persone escono coi loro scatoloni; la camera arretra davanti a loro
+  const DIP = ['ex_dev1', 'collega1', 'dev1', 'ex_dev2', 'collega2', 'dev2', 'collega3', 'dev3'].map((n, i) => nm(n, ['gente_a', 'gente_b', 'gente_c'][i % 3]));
+  const FILA = [[-0.36, -2.2], [0.36, -2.45], [-0.36, -3.35], [0.36, -3.6], [-0.36, -4.5], [0.36, -4.75], [-0.36, -5.65], [0.36, -5.9]];
+  // un dipendente che cammina da `da` ad `a` (x, z) tra t0 e t1 con lo scatolone tenuto con tutte e due le mani davanti al petto
+  const marcia = (n, sc, da, a, t0, t1, tt, ogg, fase = 0) => {
+    const k = clamp((tt - t0) / (t1 - t0)), px = lerp(da[0], a[0], k), pz = lerp(da[1], a[1], k), ry = Math.atan2(a[0] - da[0], a[1] - da[1]), c = Math.cos(ry), s = Math.sin(ry);
+    const v = clamp(Math.hypot(a[0] - da[0], a[1] - da[1]) / (t1 - t0) / 0.32, 0.7, 1.8), y = dondola(tt, v);
+    const loc = (lx, ly, lz) => V(px + lx * c + lz * s, ly, pz - lx * s + lz * c);
+    sta(n, sc, px, y, pz, ry, { passo: Math.sin(tt * 7 * v + fase), faccia: faccia(n, tt, { bocca: 'triste' }), testa: [0.2, 0, 0], mira: { S: { p: loc(-0.13, 0.5 + y, 0.19), forma: 'aperta' }, D: { p: loc(0.13, 0.5 + y, 0.19), forma: 'aperta' } } });
+    if (ogg) { sc.add(ogg); ogg.visible = true; ogg.position.copy(loc(0, 0.39 + y, 0.2)); ogg.rotation.set(0, ry, 0); }
+  };
+  sh(tA2, tS3a, 'strada_d', C_([0, 0.62, 0.3], [0, 0.55, -2.2], 50), C_([0, 0.62, 2.5], [0, 0.55, 0.0], 50), lin, G('A2', (tt) => {
+    stT(tt); const sc = S.strada_d.scene;
+    DIP.forEach((n, i) => marcia(n, sc, FILA[i], [FILA[i][0], FILA[i][1] + 2.2], tA2, tS3a, tt, OGG['d_sc' + i], i * 1.3));
+  }), { post: (ctx, tt) => {
+    D.nome(ctx, W_ * 0.5, H_ * 0.27, 'Rockstar', sm(t.rock - 0.05, t.rock + 0.3, tt) * (1 - sm(tS3a - 0.35, tS3a - 0.05, tt)), { colore: '#FFFFFF', dim: 56 });
+    D.dato(ctx, tt, t.licenzia - 0.1, tS3a, { etichetta: 'PIÙ DI', numero: String(Math.round(cifra(tt, t.licenzia, t.trenta, 0, 30))), unita: 'DIPENDENTI' });
+  } });
+
+  // ---- 3. «Secondo l'azienda, avevano diffuso informazioni riservate.»: nell'ufficio il capo indica due dipendenti a testa bassa; sulla scrivania la cartellina
+  sh(tS3a, tS3b, 'ufficio', C_([0.35, 1.0, 1.9], [0, 0.55, -0.9], 46), C_([-0.15, 0.95, 1.4], [0, 0.55, -0.9], 44), io, G('S3a', (tt) => {
+    uf(tt, { contratto: [6, 6] }); const sc = S.ufficio.scene;
+    siede(capo, sc, 0, -1.0, 0, { faccia: faccia(capo, tt, { bocca: parla(tt, t.sec + 0.1, tS3b, 'aperta', 'piatta'), sopracciglia: 'giu' }), guarda: V(0, 0.7, 0.55), mira: { D: { p: V(0.16 + 0.04 * Math.sin(tt * 5), 0.6, -0.3), forma: 'indice' } } }, 0.26);
+    sta(e1, sc, -0.38, 0, 0.55, PI, { faccia: faccia(e1, tt, { bocca: 'triste' }), testa: [0.35, 0.1, 0] });
+    sta(e2, sc, 0.34, 0, 0.55, PI, { faccia: faccia(e2, tt, { bocca: 'triste' }), testa: [0.4, -0.1, 0] });
+    metti('d_cartellina', sc, 0.06, 0.42, -0.42, 0.25);
+  }), { espo: 1.15, post: (ctx, tt) => pill(ctx, capo, 'Rockstar', t.sec + 0.05, t.avevano, tt) });
+  // «riservate»: la cartellina in primo piano; il timbro RISERVATO batte sulla parola
+  sh(tS3b, tS4a, 'banco_d', C_([0.22, 0.66, 0.5], [0.0, 0.42, 0.0], 38), C_([0.1, 0.56, 0.36], [0.0, 0.42, 0.0], 34), io, G('S3b', (tt) => {
+    S.banco_d.update(tt, { fondo: 'grigio', luce: 0.7, polvere: 1 });
+    const c = metti('d_cartellina', S.banco_d.scene, 0, 0.42, 0, -0.12, 1.1); if (c) c.stampa(clamp((tt - t.riserv) / 0.28));
+  }), { dof: 0.5, espo: 0.7, scuoti: [t.riserv, 0.22, 0.004] });
+
+  // ---- 4. «Secondo il sindacato dei lavoratori dei videogiochi»: il corteo al tramonto; in primo piano una sindacalista col megafono alla bocca
+  const conMegafono = (tt, sc, x, z, ry, t0, t1) => {
+    const fc = faccia(sind, tt, { bocca: parla(tt, t0, t1, 'aperta', 'piatta'), sopracciglia: 'giu' });
+    sta(sind, sc, x, 0, z, ry, { faccia: fc, testa: [-0.08, 0, 0] });
+    const m = H.bocca3(P[sind]);
+    sta(sind, sc, x, 0, z, ry, { faccia: fc, testa: [-0.08, 0, 0], mira: { D: { p: m.clone().add(V(0, -0.02, 0)), forma: 'pugno' } } });
+    inMano(OGG.d_megafono, sc, P[sind], 'D', { dir: V(Math.sin(ry), 0.12, Math.cos(ry)).normalize() });
+  };
+  sh(tS4a, tS4b, 'strada_d', C_([0.5, 1.0, 3.3], [0, 0.9, -8], 44), C_([0.1, 0.95, 1.1], [0.1, 0.8, -8], 44), io, G('S4a', (tt) => {
+    stT(tt, { folla: 1, cartelli: true }); conMegafono(tt, S.strada_d.scene, 0.35, -0.6, -0.8, t.sec2 + 0.35, tS4b);
+  }), { espo: 1.3, post: (ctx, tt) => pill(ctx, sind, 'Sindacato', t.sind - 0.05, t.attacco - 0.1, tt) });
+  // «è un attacco al sindacato»: il megafono in primo piano sul banco, la scritta ATTACCO batte sulla parola
+  sh(tS4b, tS4c, 'banco_d', C_([0.26, 0.56, 0.62], [0.0, 0.5, 0.0], 38), C_([0.12, 0.52, 0.4], [0.0, 0.5, 0.0], 34), io, G('S4b', (tt) => {
+    S.banco_d.update(tt, { fondo: 'rosso', luce: 1.1, polvere: 1 });
+    const m = metti('d_megafono', S.banco_d.scene, 0.17, 0.46, 0.0, -0.35, 1.7); if (m) m.rotation.set(0, -0.35, 1.3);
+  }), { dof: 0.5, espo: 0.9, scuoti: [t.attacco, 0.3, 0.006], post: (ctx, tt) => D.scritta(ctx, 'ATTACCO', W_ * 0.5, H_ * 0.3, sm(t.attacco - 0.05, t.attacco + 0.2, tt) * (1 - sm(tS4c - 0.3, tS4c, tt)), { dim: 190, glow: '#FF2A2A' }) });
+  // «quasi tutti ne erano iscritti»: dall'alto la folla intera, che salta sulla parola «tutti»
+  sh(tS4c, tS5, 'strada_d', C_([0.0, 2.0, 3.2], [0, 0.6, -8], 50), C_([0.5, 1.5, 0.4], [0, 0.8, -8], 48), io, G('S4c', (tt) => {
+    stT(tt, { folla: 1, cartelli: true, follaSalta: 0.9 * sm(t.tutti - 0.1, t.tutti + 0.25, tt) });
+  }), { post: (ctx, tt) => {
+    D.scritta(ctx, 'QUASI TUTTI', W_ * 0.5, H_ * 0.26, sm(t.quasi, t.quasi + 0.25, tt) * (1 - sm(tS5 - 0.3, tS5, tt)), { dim: 130, glow: '#FFD23F' });
+    D.scritta(ctx, 'ISCRITTI AL SINDACATO', W_ * 0.5, H_ * 0.4, sm(t.iscr - 0.1, t.iscr + 0.2, tt) * (1 - sm(tS5 - 0.3, tS5, tt)), { dim: 66, colore: '#FFFFFF' });
+  } });
+
+  // ---- 5. «Rockstar lo nega.»: una portavoce al leggio scuote la testa tra i flash; croce rossa sulla parola «nega»
+  sh(tS5, tS6a, 'podio_d', C_([1.5, 0.95, 0.6], [0, 0.66, -1.6], 46), C_([0.9, 0.95, 0.9], [0, 0.66, -1.6], 42), io, G('S5', (tt) => {
+    pod(tt);
+    const sc = clamp((tt - (t.rock2 + 0.95)) / 0.2) * (1 - sm(t.nega + 0.4, t.nega + 0.55, tt)), no = Math.sin(tt * 9) * 0.42 * sc;
+    su(portavoce, 'podio_d', 'leggio', { faccia: faccia(portavoce, tt, { bocca: parla(tt, t.rock2, t.nega + 0.3, 'aperta', 'piatta'), sopracciglia: 'giu' }), testa: [0.05, no, 0],
+      mira: { S: { p: V(-0.2 - 0.05 * Math.sin(tt * 8) * sc, 0.62, -1.2), forma: 'aperta' }, D: { p: V(0.2 + 0.05 * Math.sin(tt * 8) * sc, 0.62, -1.2), forma: 'aperta' } } });
+  }), { post: (ctx, tt) => { pill(ctx, portavoce, 'Rockstar', t.rock2 - 0.05, tS6a - 0.1, tt); spunta(ctx, tt, t.nega, tS6a, W_ * 0.74, H_ * 0.36, 150, false); } });
+
+  // ---- 6. «A Glasgow un tribunale ha ascoltato le due versioni fino a metà novembre»: l'aula (tribunale britannico), le due parti ai due tavoli davanti al giudice
+  const parti = (tt) => {
+    const a1 = nm('sindacalista', 'gente_c'), a2 = nm('avvocato', 'gente_a'), b1 = nm('avvocata', 'gente_b'), b2 = nm('dirigente', 'dirigente3');
+    su(a1, 'tribunale_d', 'tavoloA', { seduto: true, faccia: faccia(a1, tt, { bocca: 'piatta' }) });
+    su(a2, 'tribunale_d', 'tavoloA2', { seduto: true, faccia: faccia(a2, tt, { bocca: 'piatta' }) });
+    su(b1, 'tribunale_d', 'tavoloB', { seduto: true, faccia: faccia(b1, tt, { bocca: 'piatta' }) });
+    su(b2, 'tribunale_d', 'tavoloB2', { seduto: true, faccia: faccia(b2, tt, { bocca: 'piatta' }) });
+  };
+  sh(tS6a, tS6b, 'tribunale_d', C_([0, 1.3, 3.6], [0, 0.7, -3.0], 50), C_([0, 1.15, 2.2], [0, 0.75, -3.2], 46), io, G('S6a', (tt) => { uk(tt); giudiceSu(tt); parti(tt); }));
+  sh(tS6b, tS7, 'tribunale_d', C_([0.0, 1.4, -3.1], [0, 0.7, 0.0], 60), C_([0.3, 1.35, -2.7], [0, 0.7, 0.0], 56), io, G('S6b', (tt) => {
+    uk(tt); giudiceSu(tt); parti(tt);
+    ['pubblico1', 'pubblico2', 'pubblico3', 'pubblico4'].forEach((n, i) => { const q = nm(n, 'gente_d'); su(q, 'tribunale_d', 'pubblico' + [1, 3, 7, 9][i], { seduto: true, faccia: faccia(q, tt, { bocca: 'piatta' }) }); });
+  }), { post: (ctx, tt) => {
+    pill(ctx, nm('sindacalista', 'gente_c'), 'Sindacato', t.due - 0.1, t.meta, tt); pill(ctx, nm('avvocata', 'gente_b'), 'Rockstar', t.due + 0.25, t.meta + 0.2, tt);
+    D.scritta(ctx, 'FINO A METÀ NOVEMBRE', W_ * 0.5, H_ * 0.24, sm(t.meta - 0.35, t.meta - 0.1, tt) * (1 - sm(tS7 - 0.3, tS7, tt)), { dim: 74, colore: '#FFD23F' });
+  } });
+
+  // ---- 7. «La sentenza non è ancora arrivata.»: la busta sigillata arriva sul banco; sulla parola «ancora» compare il punto interrogativo
+  sh(tS7, T16, 'banco_d', C_([0.5, 0.62, 0.9], [0.04, 0.44, 0], 38), C_([0.14, 0.52, 0.42], [0.02, 0.43, 0], 32), io, G('S7', (tt) => {
+    S.banco_d.update(tt, { fondo: 'viola', luce: 0.9, polvere: 1 });
+    const k = E.outCubic(clamp((tt - tS7) / 0.9)); metti('d_busta', S.banco_d.scene, lerp(0.34, 0.0, k), 0.42, 0.0, lerp(-0.5, 0.18, k), 1.5);
+  }), { dof: 0.5, espo: 0.8, post: (ctx, tt) => {
+    const f = 1 - sm(T16 - 0.35, T16, tt);
+    D.scritta(ctx, 'SENTENZA', W_ * 0.5, H_ * 0.22, sm(t.sent, t.sent + 0.25, tt) * f, { dim: 84, colore: '#FFD23F' });
+    D.scritta(ctx, '?', W_ * 0.5, H_ * 0.36, sm(t.ancora, t.ancora + 0.25, tt) * f, { dim: 230, glow: '#FF2A2A' });
+  } });
+}
 // ============================================================================================================ Cap.11
 function cap11(x) {}
 // ============================================================================================================ chiusura

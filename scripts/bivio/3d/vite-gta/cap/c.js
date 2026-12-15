@@ -40,18 +40,20 @@ function pagCal(ctx, t, t0, t1, giorno, mese, { x = 1560, y = 420 } = {}) {
     carta(c, -190, -215, 380, 430);
     c.save(); c.beginPath(); c.roundRect(-190, -215, 380, 118, [20, 20, 0, 0]); c.fillStyle = '#D93A2E'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#0B0B0E'; c.stroke(); c.restore();
     c.fillStyle = '#FFFFFF'; c.font = fnt(60); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(mese, 0, -154);
-    c.fillStyle = '#16141C'; c.font = fnt(270); c.fillText(giorno, 0, 48);
+    c.fillStyle = '#16141C';
+    if (Array.isArray(giorno)) { c.font = fnt(84); giorno.forEach((r, i) => c.fillText(r, 0, 48 + (i - (giorno.length - 1) / 2) * 92)); }      // parole al posto del numero (solo quel che dice la voce)
+    else { c.font = fnt(270); c.fillText(giorno, 0, 48); }
     for (const sx of [-110, 110]) { c.fillStyle = '#C8CCD2'; c.strokeStyle = '#0B0B0E'; c.lineWidth = 5; c.beginPath(); c.arc(sx, -218, 16, 0, 7); c.fill(); c.stroke(); }
   });
 }
 // una pagina di calendario di un mese, solo il nome del mese e la griglia (senza numeri)
 const griglia = (c, x0, y0, righe_ = 5, lato = 56, evid = null) => { c.strokeStyle = '#9AA0AA'; c.lineWidth = 3; for (let r = 0; r < righe_; r++) for (let q = 0; q < 7; q++) { if (evid && evid(r, q)) { c.fillStyle = 'rgba(255,210,63,0.75)'; c.fillRect(x0 + q * lato, y0 + r * lato, lato, lato); } c.strokeRect(x0 + q * lato, y0 + r * lato, lato, lato); } };
 function pagMese(ctx, t, t0, t1, mese, { x = 1560, y = 440 } = {}) {
-  pop(ctx, t, t0, t1, x, y, -0.05, 1, (c) => {
+  pop(ctx, t, t0, t1, x, y, -0.05, 1, (c, tt) => {
     carta(c, -215, -205, 430, 410);
     c.save(); c.beginPath(); c.roundRect(-215, -205, 430, 104, [20, 20, 0, 0]); c.fillStyle = '#D93A2E'; c.fill(); c.lineWidth = 8; c.strokeStyle = '#0B0B0E'; c.stroke(); c.restore();
     c.fillStyle = '#FFFFFF'; c.font = fnt(72); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(mese, 0, -152);
-    griglia(c, -196, -80, 5, 56);
+    const n = Math.floor((tt - 0.55) / 0.055); griglia(c, -196, -80, 5, 56, (r, q) => r * 7 + q < n);
   });
 }
 // il confronto tra le due petizioni: due barre (le tre donne e i fan), ognuna col suo numero
@@ -89,8 +91,8 @@ function mail(ctx, t, t0, t1) {
   });
 }
 // il modulo delle ore in più: due caselle; la seconda (OBBLIGATORIO) viene spuntata a tSpunta
-function modulo(ctx, t, t0, t1, tSpunta) {
-  pop(ctx, t, t0, t1, 1440, 470, -0.04, 1, (c) => {
+function modulo(ctx, t, t0, t1, tSpunta, x = 1440) {
+  pop(ctx, t, t0, t1, x, 470, -0.04, 1, (c) => {
     carta(c, -300, -250, 600, 500, '#FBF8EE');
     c.fillStyle = '#16141C'; c.font = fnt(40); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ORE IN PIÙ', 0, -195); c.fillRect(-250, -160, 500, 6);
     for (const [i, txt] of ['FACOLTATIVO', 'OBBLIGATORIO'].entries()) {
@@ -209,24 +211,27 @@ function ufficioN(t, o = {}) {
 export function inquadrature() {
   const w = H.w, FINE = 330.1;
   const LISTA = [];
-  const add = (a, set, A, B, ez, prep, o = {}) => LISTA.push([a, set, A, B, ez || io, prep, o]);
+  // la luce di ogni set (REGIA: luminosità media 45–120, niente metà immagine nera, facce leggibili): espo = esposizione, fill = luce che segue la camera, buio = vignetta (negativo = meno scura)
+  const LUCI = { strada: { espo: 1.5, fill: 2.2, buio: -0.22 }, negozio: { espo: 0.72 }, tv: { espo: 1.6, fill: 1.2, buio: -0.2 }, ny: { espo: 1.5, buio: -0.15 }, sandiego: { espo: 1.45, fill: 1.4, buio: -0.15 },
+    ufficio_notte: { espo: 1.55, fill: 1.6, buio: -0.15 }, camera_hotel: { espo: 1.8, fill: 2.2, buio: -0.15 }, ufficio: { espo: 1.25, fill: 1.2, buio: -0.1 } };
+  const add = (a, set, A, B, ez, prep, o = {}) => LISTA.push([a, set, A, B, ez || io, prep, { ...(LUCI[set] || {}), ...o }]);
   const NEG = S.negozio ? 'negozio' : 'strada';                      // se il negozio del gruppo B non c'è, resta la strada (nessun buco)
   const HOTEL = !!S.camera_hotel;                                      // la camera d'albergo del gruppo D (per il Loop 3); se manca, la casa di notte
   const tTarget = w('Target', 7), tKmart = w('Kmart', 7), tIsc = w('iscriviti', 8), tGiorn = w('giornalista', 9);
 
   // ---------------------------------------------------------------- CAP.5 · Australia, 2014 (194,8 → 218,0)
   luogo(194.62, 218.3, 'Australia', 2014);
-  add(194.62, 'strada', C_([-0.3, 0.95, 3.4], [1.4, 0.8, -9], 44), C_([0.1, 0.95, -0.4], [1.7, 0.8, -9], 44), io, (t) => strada(t));                             // «Nel 2014 il bersaglio fu GTA 5»
-  const LUCE = { espo: 1.5, fill: 2.2, buio: -0.22 };
-  add(198.6, 'strada', C_([-0.6, 1.25, -1.6], [2.85, 0.6, -5.6], 38), C_([0.0, 1.15, -2.4], [2.85, 0.6, -5.6], 36), io, (t) => strada(t), LUCE);                    // «In Australia tre donne…»: il tavolino con le tre donne, dal lato della strada
-  add(201.9, 'strada', C_([0.6, 0.8, -2.2], [2.4, 0.6, -7.2], 44), C_([0.9, 0.8, -3.4], [2.4, 0.6, -7.4], 42), io, (t) => strada(t), LUCE);                           // la coda che firma: tutti in fila, a faccia verso di noi
+  add(194.62, 'strada', C_([-0.3, 0.95, 3.4], [1.4, 0.8, -9], 44), C_([0.9, 0.95, -0.9], [1.9, 0.8, -9], 44), io, (t) => strada(t));                             // «Nel 2014 il bersaglio fu GTA 5»
+  const LUCE = {};
+  add(198.6, 'strada', C_([-0.6, 1.25, -1.6], [2.85, 0.6, -5.6], 38), C_([0.0, 1.15, -2.4], [2.85, 0.6, -5.6], 36), io, (t) => strada(t));                    // «In Australia tre donne…»: il tavolino con le tre donne, dal lato della strada
+  add(201.9, 'strada', C_([0.6, 0.8, -2.2], [2.4, 0.6, -7.2], 44), C_([0.9, 0.8, -3.4], [2.4, 0.6, -7.4], 42), io, (t) => strada(t));                           // la coda che firma: tutti in fila, a faccia verso di noi
   add(205.2, 'strada', C_([-0.8, 1.8, -0.6], [2.4, 0.5, -6.8], 42), C_([0.0, 1.45, -2.2], [2.4, 0.5, -6.8], 40), io, (t) => strada(t),                                // «Raccolse oltre quarantamila firme»
-    { ...LUCE, post: (ctx, t) => D.dato(ctx, t, 205.3, 207.7, { etichetta: 'FIRME', numero: fmtN(cifra(t, 205.4, 207.3, 0, 40000)) + '+' }) });
+    { post: (ctx, t) => D.dato(ctx, t, 205.3, 207.7, { etichetta: 'FIRME', numero: fmtN(cifra(t, 205.4, 207.3, 0, 40000)) + '+' }) });
   add(207.6, NEG, C_([0.6, 1.1, 2.4], [0, 0.7, -3.0], 50), C_([0.2, 1.05, 1.8], [0, 0.7, -3.0], 50), io, (t) => negozio(t, { sgombero: clamp((t - 208.0) / 2.9), cmd1: true }),     // 3 dicembre: Target
     { post: (ctx, t) => { pagCal(ctx, t, 208.05, 211.1, '3', 'DICEMBRE'); pill(ctx, 'commesso', 'Target', tTarget - 0.15, 211.0, t); } });
   add(211.2, NEG, C_([-2.0, 1.0, 1.7], [1.6, 0.7, -1.0], 46), C_([-1.3, 1.0, 1.3], [1.8, 0.7, -1.0], 46), io, (t) => negozio(t, { sgombero: 1, vuoto: clamp((t - 211.4) / 2.2) * 0.8, cmd2: true }),   // il giorno dopo: Kmart
-    { post: (ctx, t) => { pagCal(ctx, t, 211.4, 213.5, '4', 'DICEMBRE'); pill(ctx, 'c_commesso2', 'Kmart', tKmart - 0.15, 213.4, t); } });
-  add(213.5, 'casa', C_([-0.7, 1.0, 1.9], [-1.85, 0.5, -0.7], 44), C_([-1.0, 0.95, 1.6], [-1.85, 0.5, -0.7], 42), io, (t) => {                                    // i fan rispondono con un'altra petizione
+    { post: (ctx, t) => { pagCal(ctx, t, 211.4, 213.5, ['IL', 'GIORNO', 'DOPO'], 'DICEMBRE'); pill(ctx, 'c_commesso2', 'Kmart', tKmart - 0.15, 213.4, t); } });
+  add(213.5, 'casa', C_([-0.7, 1.0, 1.9], [-1.2, 0.5, -0.7], 44), C_([-1.0, 0.95, 1.6], [-1.3, 0.5, -0.7], 42), io, (t) => {                                    // i fan rispondono con un'altra petizione
     kit(t, { sera: 0.0, portatile: 'tavolo_b', schermo: 'sito', titolo: 'PETIZIONE', url: 'www.firma-adesso.net', scrivi: 1 });
     pers('fan2', 'casa', 'tavolo_b', t, { seduto: true, faccia: { bocca: 'sorrisone' } });
     pers('fan4', 'casa', 'tavolo_d', t, { seduto: true, guarda: V(-1.75, 0.45, -0.1), faccia: { bocca: parla(t, 214.0, 217.0, 'aperta', 'sorrisone') } });
@@ -239,9 +244,9 @@ export function inquadrature() {
     kit(t, { sera: 0.7, tv: 'film', portatile: null });
     pers('pubblico1', 'casa', 'divano_s', t, { seduto: true, guarda: guardaTV, faccia: { bocca: 'sorrisone' } });
     pers('pubblico2', 'casa', 'divano_d', t, { seduto: true, guarda: guardaTV, faccia: { bocca: 'sorriso' } });
-  }, panello = (ctx, t) => D.iscriviti(ctx, t, tIsc - 0.75, tIsc + 0.3, 223.7, { x: W * 0.5, y: HH * 0.46 });
-  add(218.4, 'casa', C_([-0.4, 0.9, 0.9], [2.0, 0.45, -0.6], 40), C_([0.0, 0.9, 0.7], [2.0, 0.45, -0.6], 40), io, invito, { post: panello });
-  add(221.4, 'casa', C_([2.6, 0.7, 0.7], [1.1, 0.5, -1.2], 42), C_([2.3, 0.75, 0.9], [1.1, 0.5, -1.2], 42), io, invito, { post: panello });
+  }, panello = (xr, yr = 0.46) => (ctx, t) => D.iscriviti(ctx, t, tIsc - 0.75, tIsc + 0.3, 223.7, { x: W * xr, y: HH * yr });
+  add(218.4, 'casa', C_([-0.4, 0.9, 0.9], [2.0, 0.45, -0.6], 40), C_([0.0, 0.9, 0.7], [2.0, 0.45, -0.6], 40), io, invito, { post: panello(0.52) });
+  add(221.4, 'casa', C_([2.6, 0.7, 0.7], [1.1, 0.5, -1.2], 42), C_([2.3, 0.75, 0.9], [1.1, 0.5, -1.2], 42), io, invito, { post: panello(0.77, 0.72) });
 
   // ---------------------------------------------------------------- LOOP 2 · «la lettera più scomoda non l'ha scritta un giornalista, ma le mogli»
   const letteraAperta = (ctx, t) => lettera(ctx, t, 224.9, 228.4, 1e9, '');
@@ -283,15 +288,15 @@ export function inquadrature() {
     pers('donna_c', 'casa', 'tavolo_d', t, { seduto: true, guarda: V(-1.75, 0.45, -0.1), faccia: { bocca: 'piatta', sopracciglia: 'preoccupate' } });
   }, { post: (ctx, t) => lettera(ctx, t, 240.2, 244.4, w('Spouse', 10) - 0.5, 'Rockstar Spouse') });
   add(243.5, 'sandiego', C_([2.5, 1.0, 7.5], [0, 1.3, 0], 48), C_([1.0, 1.0, 5.4], [0, 1.3, 0], 44), io, (t) => { S.sandiego.update(t); sdPersone(t); });               // «…dipendenti di Rockstar San Diego»
-  add(246.0, 'ufficio_notte', C_([0.0, 1.15, 5.3], [0, 0.75, -1.5], 50), C_([0.5, 1.1, 4.4], [0, 0.75, -1.5], 50), io, (t) => ufficioN(t, { up: { ora: 9 + clamp((t - 246.0) / 3) * 0.5, giorni: 0, lavagna: 0.3, lampade: 1 } }),    // «dal marzo precedente i loro mariti lavorano turni obbligatori»
+  add(246.0, 'ufficio_notte', C_([0.0, 1.15, 5.3], [0, 0.75, -1.5], 50), C_([0.5, 1.1, 4.4], [0, 0.75, -1.5], 50), io, (t) => ufficioN(t, { up: { ora: 9 + clamp((t - 246.0) / 3) * 0.5, giorni: 0, lavagna: 0, lampade: 1 } }),    // «dal marzo precedente i loro mariti lavorano turni obbligatori»
     { post: (ctx, t) => pagMese(ctx, t, 245.5, 249.0, 'MARZO') });
-  add(249.0, 'ufficio_notte', C_([2.0, 1.1, -0.2], [3.4, 1.3, -3.2], 42), C_([2.4, 1.15, -0.6], [3.4, 1.25, -3.2], 40), io, (t) => ufficioN(t, { up: { ora: lerp(9, 21, E.inOutCubic(clamp((t - 249.1) / 1.2))), giorni: clamp(Math.floor((t - 250.1) / 0.2) + 1, 0, 6), lavagna: 1, lampade: 1 } }),   // «di dodici ore, sei giorni su sette»
+  add(249.0, 'ufficio_notte', C_([2.0, 1.1, -0.2], [3.4, 1.3, -3.2], 42), C_([2.4, 1.15, -0.6], [3.4, 1.25, -3.2], 40), io, (t) => ufficioN(t, { up: { ora: lerp(9, 21, E.inOutCubic(clamp((t - 249.1) / 1.2))), giorni: clamp(Math.floor((t - 250.1) / 0.2) + 1, 0, 6), lavagna: clamp((t - 249.2) / 1.3), lampade: 1 }, a: { posto_a1: ['dev1', 'piatta'], posto_a2: ['dev2', 'piatta'], posto_a3: [null] } }),   // «di dodici ore, sei giorni su sette»
     { post: (ctx, t) => { D.dato(ctx, t, 249.1, 250.2, { etichetta: 'TURNI DI', numero: '12 ORE' }); D.dato(ctx, t, 250.2, 251.6, { etichetta: 'A SETTIMANA', numero: '6 GIORNI SU 7' }); } });
-  add(251.4, 'ufficio', C_([1.5, 0.85, 1.6], [0, 0.55, -0.4], 46), C_([0.9, 0.9, 1.7], [0, 0.55, -0.4], 46), io, (t) => {                                          // «E minacciano di rivolgersi a un avvocato»
+  add(251.4, 'ufficio', C_([0.4, 0.95, 1.95], [0, 0.62, -0.55], 46), C_([-0.1, 0.9, 1.65], [0, 0.62, -0.55], 46), io, (t) => {                                          // «E minacciano di rivolgersi a un avvocato»
     S.ufficio.update(t, { tanta: false, nomi: 0, oro: false });
     sed2('avvocato', 'ufficio', 0, -1.0, 0, t, { faccia: { bocca: parla(t, 251.6, 253.7, 'aperta', 'piatta') } });
-    sed2('moglie', 'ufficio', -0.3, 0.2, PI, t, { faccia: { bocca: 'piatta' } });
-    sed2('donna_a', 'ufficio', 0.3, 0.2, PI, t, { faccia: { bocca: 'piatta' } });
+    sed2('moglie', 'ufficio', -0.66, 0.2, PI, t, { faccia: { bocca: 'piatta' } });
+    sed2('donna_a', 'ufficio', 0.66, 0.2, PI, t, { faccia: { bocca: 'piatta' } });
   }, { post: (ctx, t) => pill(ctx, 'avvocato', 'Avvocato', w('avvocato', 10) - 0.2, 254.0, t) });
   add(254.0, 'ufficio', C_([-1.6, 0.9, 1.5], [0, 0.6, -0.9], 44), C_([-1.2, 0.9, 1.25], [0, 0.6, -0.9], 44), io, (t) => {                                           // «Rockstar, in una mail interna, contesta…»
     S.ufficio.update(t, { tanta: false, nomi: 0, oro: false });
@@ -312,38 +317,53 @@ export function inquadrature() {
   // ---------------------------------------------------------------- CAP.7 · New York, ottobre 2018 (265,8 → 295,6)
   luogo(265.4, 296.4, 'New York · ottobre', 2018);
   add(265.4, 'ny', C_([-1.5, 1.2, 5.2], [10, 10, -78], 52), C_([0.5, 1.3, 4.8], [16, 17, -78], 50), io, (t) => S.ny.update(t));                                  // «Ottobre 2018»: lo skyline
+  let tvPronto = false;
   const tvScena = (t, par) => {
     S.tv.update(t);
+    if (!tvPronto) {                                                                   // pedana e pavimento erano quasi neri: li schiarisco (questo set lo usa solo il cap. 7)
+      tvPronto = true;
+      S.tv.scene.children.forEach((o) => {
+        const g = o.isMesh && o.geometry && o.geometry.parameters;
+        if (g && o.geometry.type === 'CylinderGeometry' && g.radiusTop === 1.6) o.material.color.set('#4A5888');
+        if (g && o.geometry.type === 'PlaneGeometry' && g.width === 20) o.material.color.set('#2A3254');
+      });
+      const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const c2 = cv.getContext('2d');       // parete LED con un fondo blu notte invece del nero
+      const g0 = c2.createLinearGradient(0, 0, 0, 512); g0.addColorStop(0, '#1A2858'); g0.addColorStop(1, '#0E1638'); c2.fillStyle = g0; c2.fillRect(0, 0, 1024, 512);
+      for (let i = 0; i < 140; i++) { const x = H.rg(i) * 1024, y = H.rg(i + 5) * 512, r = 6 + 30 * H.rg(i + 9); const g = c2.createRadialGradient(x, y, 0, x, y, r); const col = H.rg(i + 11) > 0.5 ? '120,150,255' : '200,120,255'; g.addColorStop(0, `rgba(${col},${0.35 + 0.4 * H.rg(i + 2)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c2.fillStyle = g; c2.beginPath(); c2.arc(x, y, r, 0, 7); c2.fill(); }
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+      S.tv.scene.children.forEach((o) => { const g = o.isMesh && o.geometry && o.geometry.parameters; if (g && o.geometry.type === 'PlaneGeometry' && g.width === 9 && g.height === 3.4) { o.material.map = tx; o.material.needsUpdate = true; } });
+      (S.tv.sedie || []).forEach((p) => p.traverse((m) => { if (m.isMesh && m.material && m.material.color) m.material.color.lerp(new THREE.Color('#3A4468'), 0.5); }));
+    }
     siede('autore', S.tv.scene, 0.55, 0.0, -0.75, { faccia: faccia('autore', t, { bocca: parla(t, 269.7, 277.9, 'aperta', 'piatta') }) }, 0.35);
     siede('intervistatrice', S.tv.scene, -0.55, 0.0, 0.75, { faccia: faccia('intervistatrice', t, { bocca: 'piatta' }) }, 0.35);
   };
   add(269.4, 'tv', C_([0.0, 0.95, 2.6], [0, 0.5, 0], 44), C_([0.2, 0.9, 2.2], [0, 0.5, 0], 44), io, tvScena, { post: (ctx, t) => pill(ctx, 'autore', 'Dan Houser', w('Dan', 11) - 0.15, 272.4, t) });   // «Dan Houser, tra i fondatori di Rockstar, dice in un'intervista…»
   add(272.7, 'tv', C_([0.3, 0.8, 1.6], [0.45, 0.55, 0], 38), C_([0.55, 0.78, 1.45], [0.45, 0.55, 0], 38), io, tvScena,                                              // «…cento ore a settimana»
-    { post: (ctx, t) => { bolla(ctx, 'autore', '«cento ore a settimana»', w('cento', 11) - 0.15, 277.3, t, { dim: 44, dx: -150 }); D.dato(ctx, t, w('cento', 11) - 0.1, 277.7, { etichetta: 'A SETTIMANA', numero: '100 ORE' }); } });
-  add(275.9, 'tv', C_([0.0, 1.0, 2.9], [0, 0.55, 0], 46), C_([-0.3, 1.05, 3.3], [0, 0.55, 0], 46), io, tvScena,                                                      // «più volte, quell'anno»
+    { espo: 1.25, fill: 0.5, post: (ctx, t) => { bolla(ctx, 'autore', '«cento ore a settimana»', w('cento', 11) - 0.15, 277.3, t, { dim: 44, dx: -150 }); D.dato(ctx, t, w('cento', 11) - 0.1, 277.7, { etichetta: 'A SETTIMANA', numero: '100 ORE' }); } });
+  add(275.9, 'tv', C_([0.0, 1.0, 2.3], [0, 0.55, 0], 46), C_([-0.3, 1.05, 2.5], [0, 0.55, 0], 46), io, tvScena,                                                      // «più volte, quell'anno»
     { post: (ctx, t) => { D.dato(ctx, t, w('cento', 11) - 0.1, 277.7, { etichetta: 'A SETTIMANA', numero: '100 ORE' }); [[560, 300, -0.12], [1330, 360, 0.1], [930, 250, 0.03]].forEach(([x, y, r], i) => D.scritta(ctx, '100 ORE', x, y, clamp((t - (276.5 + i * 0.35)) / 0.3), { dim: 78, colore: GIALLO, ruota: r })); } });
   add(277.9, 'casa', C_([0.35, 1.45, 0.45], [-0.65, 0.5, -2.0], 40), C_([0.1, 1.35, 0.2], [-0.65, 0.55, -2.0], 40), io, (t) => {                                    // «Il web si infuria»
     kit(t, { sera: 0.85, portatile: 'scrivania', schermo: 'commenti', scorri: (t - 277.9) * 260 });
     pers('fan3', 'casa', 'scrivania', t, { seduto: true, faccia: { bocca: 'urlo', sopracciglia: 'giu' } });
   }, { post: (ctx, t) => commentiSu(ctx, t, 278.1, 280.3) });
   const gruppo = (t) => {
-    ufficioN(t, { a: { posto_a1: [null], posto_a2: [null], posto_a3: [null] }, b: { posto_b1: [null], posto_b2: [null], posto_b3: [null] } });
-    [['dev1', -0.62, 'piatta'], ['autore', -0.2, parla(t, 280.6, 284.0, 'aperta', 'piatta')], ['dev2', 0.22, 'piatta'], ['dev3', 0.62, 'piatta']].forEach(([n, x, b]) => per2(n, 'ufficio_notte', x, 0.0, 1.0, 0, t, { faccia: { bocca: b } }));
+    ufficioN(t, { up: { lavagna: 0 }, a: { posto_a1: [null], posto_a2: [null], posto_a3: [null] }, b: { posto_b1: [null], posto_b2: [null], posto_b3: [null] } });
+    [['dev1', -0.62, 'piatta'], ['autore', -0.2, parla(t, 280.6, 284.0, 'aperta', 'piatta')], ['dev2', 0.22, 'piatta'], ['dev3', 0.62, 'piatta']].forEach(([n, x, b]) => per2(n, 'ufficio_notte', x, 0.0, 1.9, 0, t, { faccia: { bocca: b } }));
   };
-  add(280.2, 'ufficio_notte', C_([0.0, 1.0, 4.2], [0, 0.6, 1.0], 46), C_([0.0, 0.95, 3.6], [0, 0.6, 1.0], 46), io, gruppo,                                              // «parlava di un gruppo ristretto, di cui faceva parte»
-    { post: (ctx, t) => cerchioGruppo(ctx, t, w('ristretto', 11) - 0.4, 284.6, [0.0, 0.55, 1.0], 360) });
+  add(280.2, 'ufficio_notte', C_([0.0, 1.0, 5.1], [0, 0.6, 1.9], 46), C_([0.0, 0.95, 4.5], [0, 0.6, 1.9], 46), io, gruppo,                                              // «parlava di un gruppo ristretto, di cui faceva parte»
+    { post: (ctx, t) => cerchioGruppo(ctx, t, w('ristretto', 11) - 0.4, 284.6, [0.0, 0.55, 1.9], 360) });
   add(284.5, 'ufficio_notte', C_([0.5, 0.95, 3.8], [-0.3, 0.6, 0.2], 44), C_([0.1, 0.95, 3.3], [-0.3, 0.6, 0.2], 44), io, (t) => {                                  // «Rockstar assicura che nessuno è obbligato a lavorare così»
-    ufficioN(t, {});
+    ufficioN(t, { up: { lavagna: 0 } });
     per2('dirigente', 'ufficio_notte', -0.5, 0.0, 1.0, 0, t, { faccia: { bocca: parla(t, 284.8, 287.9, 'aperta', 'sorriso') }, mira: { S: mano(-0.78, 0.52, 1.18), D: mano(-0.22, 0.52, 1.18) } });
   });
-  add(288.3, 'ufficio_notte', C_([0.6, 1.0, 3.8], [3.0, 0.6, 1.4], 46), C_([1.6, 1.0, 3.6], [3.4, 0.6, 1.4], 46), io, (t) => {                                      // «Alcuni ex sviluppatori contestano…» e se ne vanno
-    ufficioN(t, { b: { posto_b1: ['collega1', 'piatta'], posto_b2: ['collega2', 'piatta'], posto_b3: [null] } });
-    cammina('ex_dev1', S.ufficio_notte.scene, [2.2, 1.5], [4.05, 1.6], 289.2, 291.8, t, { posa: { faccia: faccia('ex_dev1', t, { bocca: 'piatta', sopracciglia: 'giu' }) } });
-    cammina('ex_dev2', S.ufficio_notte.scene, [2.9, 0.9], [4.05, 1.85], 289.7, 292.0, t, { posa: { faccia: faccia('ex_dev2', t, { bocca: 'piatta', sopracciglia: 'giu' }) } });
-  });
-  add(291.9, 'ufficio_notte', C_([0.5, 1.0, 0.6], [-0.4, 0.65, -2.3], 42), C_([0.2, 1.0, 0.3], [-0.4, 0.65, -2.3], 42), io, (t) => {                                  // «gli straordinari non erano affatto facoltativi»
-    ufficioN(t, { a: { posto_a1: ['dev1', 'triste', 'preoccupate'], posto_a2: ['dev2', 'triste', 'preoccupate'], posto_a3: ['dev3', 'triste', 'preoccupate'] }, b: { posto_b1: [null], posto_b2: [null], posto_b3: [null] } });
-  }, { post: (ctx, t) => modulo(ctx, t, 292.1, 296.8, w('affatto', 11) - 0.2) });
+  add(288.3, 'ufficio_notte', C_([1.2, 1.0, 4.3], [1.9, 0.6, 1.5], 46), C_([2.1, 1.0, 4.1], [2.6, 0.6, 1.5], 46), io, (t) => {                                      // «Alcuni ex sviluppatori contestano…» e se ne vanno
+    ufficioN(t, { up: { lavagna: 0 }, b: { posto_b1: ['collega1', 'piatta'], posto_b2: ['collega2', 'piatta'], posto_b3: [null] } });
+    cammina('ex_dev1', S.ufficio_notte.scene, [0.7, 1.55], [4.2, 1.6], 289.0, 292.0, t, { posa: { faccia: faccia('ex_dev1', t, { bocca: 'piatta', sopracciglia: 'giu' }) } });
+    cammina('ex_dev2', S.ufficio_notte.scene, [-0.1, 1.95], [4.2, 1.9], 289.3, 292.2, t, { posa: { faccia: faccia('ex_dev2', t, { bocca: 'piatta', sopracciglia: 'giu' }) } });
+  }, { espo: 1.8, fill: 3.4 });
+  add(291.9, 'ufficio_notte', C_([0.4, 1.05, 3.3], [-0.6, 0.62, -1.55], 46), C_([0.0, 1.0, 2.7], [-0.6, 0.62, -1.55], 46), io, (t) => {                                  // «gli straordinari non erano affatto facoltativi»
+    ufficioN(t, { up: { lavagna: 0 }, a: { posto_a1: ['dev1', 'triste', 'preoccupate'], posto_a2: ['dev2', 'triste', 'preoccupate'], posto_a3: [null] }, b: { posto_b1: [null], posto_b2: [null], posto_b3: [null] } });
+  }, { post: (ctx, t) => modulo(ctx, t, 292.1, 296.8, w('affatto', 11) - 0.2, 1540) });
 
   // ---------------------------------------------------------------- CAP.8 · New York, 2016 (297,2 → 322,4)
   luogo(296.9, 315.9, 'New York', 2016);
@@ -367,7 +387,7 @@ export function inquadrature() {
     S.ufficio.update(t, { tanta: false, nomi: 0, oro: false, contratto: [-0.5, -0.3] }); pila(t);
     per2('produttore', 'ufficio', 0.95, 0.0, -0.4, -PI / 2, t, { faccia: { bocca: parla(t, 310.5, 313.0, 'aperta', 'piatta'), sopracciglia: 'giu' } });
   }, { post: royalty });
-  add(313.4, 'ufficio', C_([0.0, 1.35, 0.9], [0.0, 0.43, -0.4], 38), C_([0.0, 1.0, 0.9], [0.0, 0.43, -0.4], 38), io, (t) => {                                      // «Take-Two risponde con una controcausa»: due cartelle si scontrano
+  add(313.4, 'ufficio', C_([0.0, 1.3, 2.3], [0.0, 0.8, -0.4], 40), C_([0.0, 1.1, 1.95], [0.0, 0.8, -0.4], 38), io, (t) => {                                      // «Take-Two risponde con una controcausa»: due cartelle si scontrano
     S.ufficio.update(t, { tanta: false, nomi: 0, oro: false, contratto: [0.0, 0.2] });
     const k = clamp((t - 313.6) / 0.75), sc = S.ufficio.scene;
     [[OGG.c_cartella1, -1], [OGG.c_cartella2, 1]].forEach(([c, s]) => { sc.add(c); c.visible = true; c.position.set(s * lerp(0.62, 0.11, E.inCubic(k)), 0.452, -0.4); c.rotation.y = s * (1 - k) * 0.15 + PI / 2; });
@@ -395,9 +415,9 @@ export function inquadrature() {
   };
   const SET3 = HOTEL ? 'camera_hotel' : 'casa';
   add(322.9, SET3, HOTEL ? C_([0.5, 1.1, 0.6], [-1.0, 0.55, -1.0], 54) : C_([0.4, 1.4, 0.5], [-0.65, 0.5, -2.0], 42), HOTEL ? C_([-0.1, 1.0, 0.1], [-0.95, 0.5, -1.05], 48) : C_([0.1, 1.3, 0.2], [-0.65, 0.55, -2.0], 42), io, hackerStanza,
-    HOTEL ? { espo: 1.25, fill: 1.7 } : {});
+    {});
   add(324.9, SET3, HOTEL ? C_([-0.1, 1.0, 0.1], [-0.95, 0.5, -1.05], 48) : C_([0.1, 1.3, 0.2], [-0.65, 0.55, -2.0], 42), HOTEL ? C_([-0.3, 0.95, -0.15], [-0.95, 0.5, -1.05], 42) : C_([-0.2, 0.9, -0.3], [-0.65, 0.55, -2.0], 36), io, hackerStanza,
-    { ...(HOTEL ? { espo: 1.25, fill: 1.7 } : {}), post: (ctx, t) => { calFlip(ctx, t, 325.0, 329.9, w('poche', 13) - 0.1); } });
+    { post: (ctx, t) => { calFlip(ctx, t, 325.0, 329.9, w('poche', 13) - 0.1); } });
 
   // ---------------------------------------------------------------- registra: ogni inquadratura vale fino all'inizio della seguente (nessun buco)
   LISTA.sort((x, y) => x[0] - y[0]).forEach(([a, set, A, B, ez, prep, o], i) => sh(a, i + 1 < LISTA.length ? LISTA[i + 1][0] : FINE, set, A, B, ez, (t, k) => prep(t, k), o));

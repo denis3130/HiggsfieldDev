@@ -363,6 +363,7 @@ export async function setTribunale() {
 // (silhouette scure con le macchine alzate): i flash si accendono con update(t, { flash: numero | fn(t) → 0..1, vuoto: true | false, luce: 1 }).
 //   flash: 0 = niente · 1 = raffica continua (si può dare una funzione del tempo per l'inviluppo)
 //   vuoto: leggio vuoto (niente fogli né bicchiere, microfoni spenti: «nessun commento»)
+//   chiave: moltiplicatore del faro che cade su chi parla (1 = normale; 0,3 per un puparello dalla pelle molto chiara, che altrimenti si brucia)
 //   alo: 0…1 quanto si vedono gli aloni dei flash (1 = controcampo sulla folla; 0,1 = campo largo dalle spalle dei fotografi: lì i flash si vedono solo come luce sul leggio)
 // Misure: pedana x −4…4 · z −2,6…4 · fondale a z = −2,6 alto 2,8 · leggio a z = −1,3 (altezza 0,52) · la folla dei fotografi sta a z 1,6…3,4 (guarda il leggio: dalle sue spalle si fa il campo largo con le silhouette, la macchina sta a z ≥ 4).
 // Il pupazzetto sta DIETRO il leggio (ancora «leggio», z = −1,58, guarda +z): fuori dal leggio si vedono testa e spalle.
@@ -438,7 +439,7 @@ export async function setPodio() {
   const lampo = punto(sc, 0xFFFFFF, 0, 8, [0, 1.3, 1.0]);
   const polv = polvere(160, [-2.5, 0.1, -2.2], [2.5, 2.8, 2.2], { colore: '#CFE0FF', dim: 0.012, opacita: 0.3, vel: 0.02 }); sc.add(polv);
   const KC = chiave.intensity;
-  function update(t, { flash = 0, vuoto = false, luce: kl = 1, alo = 1 } = {}) {
+  function update(t, { flash = 0, vuoto = false, luce: kl = 1, alo = 1, chiave: kc = 1 } = {}) {
     const k0 = clamp(typeof flash === 'function' ? flash(t) : flash);
     const raff = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(t * 3.1 + 1.0), 2);                  // i fotografi scattano a raffiche: onde di flash, poi quasi niente
     const k = clamp(k0 * (0.35 + 0.65 * raff) * 1.25);
@@ -451,7 +452,7 @@ export async function setPodio() {
       a.visible = on && alo > 0.01; if (on) { a.material.opacity = 0.85 * v * alo; a.scale.setScalar(0.2 + 0.32 * v); somma += v; }
     });
     lampo.intensity = Math.min(1.6, somma * 0.5) * kl;
-    chiave.intensity = KC * kl; fondoL.intensity = 40 * kl; hemi.intensity = 0.5 * kl; spandi.intensity = 22 * kl;
+    chiave.intensity = KC * kl * kc; fondoL.intensity = 40 * kl; hemi.intensity = 0.5 * kl; spandi.intensity = 22 * kl;
     gente.aggiorna(t, { salta: 0, braccia: 0.7 * k0 + 0.25, telefoni: 0.0, ondeggia: 0.3 + k0 });
     polv.aggiorna(t);
   }
@@ -768,21 +769,29 @@ export function cuffie({ colore = '#1C1C22' } = {}) {
   g.larg = 0.13; g.alto = 0.084; return g;
 }
 
-// la fondina vuota: cuoio marrone, la fessura scura in alto, la linguetta aperta e il passante per la cintura
-export function fondina({ colore = '#7A4A26' } = {}) {
-  const g = new THREE.Group(), cuoio = MT.pelle(colore, 4), scuro = pbr('#0B0807', { rough: 0.9 }), cucito = pbr('#C8A870', { rough: 0.8 }), ot = MT.ottone('#B8B8C0');
-  const corpo = solido(rettTondo(0.056, 0.104, 0.014), 0.03, cuoio, { bevel: 0.0025 }); corpo.position.y = 0.052; g.add(corpo);
-  const fessura = bx(g, 0.04, 0.006, 0.02, scuro, 0, 0.1, 0.0, { ombra: false });
-  bx(g, 0.05, 0.004, 0.0035, cucito, 0, 0.075, 0.0188, { ombra: false }); for (const sx of [-0.0245, 0.0245]) bx(g, 0.0032, 0.09, 0.0035, cucito, sx, 0.052, 0.0188, { ombra: false });
-  const pass = bx(g, 0.04, 0.05, 0.008, cuoio, 0, 0.06, -0.0205); void pass;
-  const lin = bx(g, 0.044, 0.05, 0.004, cuoio, 0, 0.094, 0.026, { rx: -0.55 }); lin.position.set(0, 0.1, 0.034);
-  const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 12), ot); bot.rotation.x = PI / 2 - 0.55; bot.position.set(0, 0.084, 0.047); g.add(bot);
-  void fessura; g.larg = 0.06; g.alto = 0.105; return g;
+// la fondina vuota: sagoma a «Γ» (il fodero lungo e stretto che scende, l'alloggiamento dell'impugnatura che sporge in alto), cuoio marrone con le cuciture,
+// la bocca scura in cima (vuota), la linguetta col bottone d'ottone e un pezzo di cinturone nero dietro; sta in piedi (guarda +z)
+export function fondina({ colore = '#8A5A2E' } = {}) {
+  const g = new THREE.Group(), cuoio = MT.pelle(colore, 4), scuro = pbr('#0B0807', { rough: 0.9 }), cucito = pbr('#D8BC84', { rough: 0.8 }), ot = MT.ottone('#C9A24A'), nero = pbr('#17151A', { rough: 0.55, env: 0.25 });
+  const L = new THREE.Shape();
+  L.moveTo(-0.04, 0.012); L.quadraticCurveTo(-0.04, 0, -0.028, 0); L.lineTo(-0.012, 0); L.quadraticCurveTo(0.0, 0, 0.0, 0.012); L.lineTo(0.0, 0.07); L.lineTo(0.044, 0.07);
+  L.quadraticCurveTo(0.056, 0.07, 0.056, 0.082); L.lineTo(0.056, 0.114); L.quadraticCurveTo(0.056, 0.128, 0.042, 0.128); L.lineTo(-0.028, 0.128); L.quadraticCurveTo(-0.04, 0.128, -0.04, 0.116); L.lineTo(-0.04, 0.012);
+  const corpo = solido(L, 0.03, cuoio, { bevel: 0.003 }); corpo.position.y = 0; g.add(corpo);
+  // cinturone nero dietro l'alloggiamento (con due ribattini)
+  const cint = bx(g, 0.2, 0.034, 0.008, nero, 0.008, 0.1, -0.022, { ombra: true }); void cint; for (const sx of [-0.07, 0.09]) cil(g, 0.0045, 0.0045, 0.003, ot, sx, 0.1, -0.0175, { rx: PI / 2, seg: 10 });
+  // la bocca scura in cima: la fessura vuota
+  bx(g, 0.07, 0.003, 0.02, scuro, 0.011, 0.1285, 0.0, { ombra: false });
+  // cuciture lungo il fodero e sull'alloggiamento (davanti)
+  for (const sx of [-0.0325, -0.0075]) bx(g, 0.003, 0.05, 0.003, cucito, sx, 0.034, 0.0165, { ombra: false });
+  bx(g, 0.084, 0.003, 0.003, cucito, 0.008, 0.078, 0.0165, { ombra: false });
+  // la linguetta di sicurezza sul davanti, col bottone a pressione
+  bx(g, 0.1, 0.016, 0.005, cuoio, 0.008, 0.108, 0.0175, { ombra: true }); const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0065, 0.004, 14), ot); bot.rotation.x = PI / 2; bot.position.set(0.034, 0.108, 0.021); bot.castShadow = true; g.add(bot);
+  g.larg = 0.1; g.alto = 0.13; return g;
 }
 
 // il registratore a cassette: g.gira(t, on) fa girare le due bobine; la lucina rossa lampeggia quando on
 export function registratore() {
-  const g = new THREE.Group(), arg = pbr('#A4A8B0', { rough: 0.38, metal: 0.55, env: 0.7 }), nero = pbr('#0D0D10', { rough: 0.5 }), grigio = pbr('#33353C', { rough: 0.55, metal: 0.3 });
+  const g = new THREE.Group(), arg = pbr('#5E626C', { rough: 0.45, metal: 0.5, env: 0.35 }), nero = pbr('#0D0D10', { rough: 0.5 }), grigio = pbr('#33353C', { rough: 0.55, metal: 0.3 });
   bx(g, 0.17, 0.042, 0.1, arg, 0, 0.021, 0); bx(g, 0.1, 0.002, 0.056, nero, -0.018, 0.0425, -0.012, { ombra: false });
   const fin = new THREE.Mesh(new THREE.PlaneGeometry(0.092, 0.05), pbr('#1D2A30', { rough: 0.1, metal: 0.2, env: 1.0, trasp: 0.4 })); fin.rotation.x = -PI / 2; fin.position.set(-0.018, 0.0446, -0.012); g.add(fin);
   const bob = []; for (const sx of [-1, 1]) { const b = new THREE.Group(); b.position.set(-0.018 + sx * 0.024, 0.0452, -0.012); g.add(b);
@@ -863,7 +872,7 @@ export function foglio({ titolo = '', sotto = '', larg = 0.15, prof = 0.21, sigi
 
 // le manette (manette d'acciaio, a terra sul tavolo): due anelli aperti con la serratura e tre maglie di catena in mezzo
 export function manette() {
-  const g = new THREE.Group(), cr = pbr('#B4B8C0', { rough: 0.38, metal: 0.62, env: 0.55 }), scuro = pbr('#2A2C32', { rough: 0.5, metal: 0.6 });
+  const g = new THREE.Group(), cr = pbr('#6E737C', { rough: 0.42, metal: 0.68, env: 0.28 }), scuro = pbr('#1E2026', { rough: 0.5, metal: 0.6 });
   for (const [sx, ry] of [[-1, 0.6], [1, -0.5]]) { const c = new THREE.Group(); c.position.set(sx * 0.047, 0.0045, 0); c.rotation.y = ry; g.add(c);
     const an = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0048, 10, 28, PI * 1.75), cr); an.rotation.x = -PI / 2; an.position.y = 0; an.castShadow = true; c.add(an);
     bx(c, 0.017, 0.011, 0.013, cr, 0.0235 * 0 + 0.0, 0.0, -0.024 - 0.001, { ombra: true }); const d = bx(c, 0.006, 0.012, 0.004, scuro, 0.0, 0.0, -0.0328, { ombra: false }); void d; }

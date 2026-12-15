@@ -490,14 +490,77 @@ export function creaPortatile() {
   const lid = new THREE.Group(); lid.position.set(0, 0.012, -0.09); lid.rotation.x = -0.32; g.add(lid);
   lid.add(box(0.28, 0.185, 0.008, cas, { y: 0.0925 }));
   const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.165), mt); sc.position.set(0, 0.0925, 0.0045); lid.add(sc);
-  g.schermo = (t, { modo = 'codice' } = {}) => {
+  g.schermo = (t, { modo = 'codice', k = 1 } = {}) => {
     mt.color.setScalar(modo === 'spento' ? 0.05 : 1.3);
-    if (modo === 'codice') tx.ridisegna('c' + Math.floor(t * 12), (c, w, h) => righeCodice(c, w, h, t, { vel: 4, righe: 10, col: '#5CFF9A' }));
+    if (modo === 'grafico') tx.ridisegna('g' + Math.round(clamp(k) * 24), (c, w, h) => {          // un grafico a barre che cresce (k 0…1); l'ultima barra è gialla
+      c.fillStyle = '#0C1624'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(160,190,230,0.3)'; c.lineWidth = 2;
+      for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(14, h * (0.16 + 0.17 * i)); c.lineTo(w - 14, h * (0.16 + 0.17 * i)); c.stroke(); }
+      const vals = [0.3, 0.46, 0.38, 0.62, 0.84], bw = (w - 52) / 5;
+      vals.forEach((v, i) => { const bh = h * 0.7 * v * clamp(k * 1.15 - i * 0.07); c.fillStyle = i === 4 ? '#FFD23F' : '#3AB8FF'; c.fillRect(26 + i * bw, h * 0.88 - bh, bw - 12, bh); }); });
+    else if (modo === 'codice') tx.ridisegna('c' + Math.floor(t * 12), (c, w, h) => righeCodice(c, w, h, t, { vel: 4, righe: 10, col: '#5CFF9A' }));
     else if (modo === 'allarme') tx.ridisegna('a' + Math.floor(t * 6) % 2, (c, w, h) => { const on = Math.floor(t * 6) % 2; c.fillStyle = on ? '#4A0A0E' : '#1A0508'; c.fillRect(0, 0, w, h); righeCodice(c, w, h, t, { vel: 6, righe: 10, col: '#FF5A5A', fondo: 'rgba(0,0,0,0)', a0: 0.25 });
       c.fillStyle = '#FF2A2A'; c.font = M.font(h * 0.16, 900, 'Sub'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALLARME', w / 2, h * 0.5); });
     else tx.ridisegna('s', (c, w, h) => { c.fillStyle = '#05060A'; c.fillRect(0, 0, w, h); });
   };
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.schermo(0, { modo: 'codice' }); return g;
+}
+
+// ------------------------------------------------------------------ il negozio del lancio (Cap.11)
+// Costruito con la facciata verso +z (il muro di dietro sta a z = 0): sul marciapiede sinistro si gira di PI/2 (ry) e guarda la strada. Larghezza 3,3 (x ±1,65), altezza 1,55, profondità 0,42.
+// .apri(k) alza la saracinesca (0 chiusa … 1 aperta) · .luce(k) accende l'interno e il bagliore sul marciapiede · .accendi(fn) accende le lettere del neon «GTA 6» sopra la vetrina
+export function creaNegozio() {
+  const g = new THREE.Group(), L = 3.3, A = 1.55, Pz = 0.42, scuro = pbr('#15161B', { rough: 0.7, metal: 0.2, env: 0.3 }), cornice = pbr('#2B2D35', { rough: 0.45, metal: 0.5, env: 0.7 });
+  const txFondo = carta((c, w, h) => {                                   // scaffali con scatole colorate (nessuna scritta, nessun marchio)
+    const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6A4528'); gr.addColorStop(1, '#33200F'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    const cols = ['#E0407A', '#3AA8E0', '#F2C230', '#5CC46A', '#9A5CE0', '#E8E4D4', '#E0703A'], rh = (h - 36) / 4;
+    for (let r = 0; r < 4; r++) { const y = 18 + r * rh; c.fillStyle = '#1A1008'; c.fillRect(0, y + rh - 10, w, 10);
+      for (let x = 14, i = 0; x < w - 50; i++) { const bw = 38 + 14 * rg(r * 17 + i), bh = rh - 22 - 8 * rg(r * 5 + i * 3); c.fillStyle = cols[Math.floor(rg(r * 31 + i * 7) * cols.length)]; c.fillRect(x, y + rh - 10 - bh, bw, bh); c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x, y + rh - 10 - bh, bw, 6); x += bw + 8; } }
+  }, 1024, 400);
+  const mFondo = new THREE.MeshBasicMaterial({ map: txFondo }), mPav = new THREE.MeshBasicMaterial({ color: '#7A4A26' }), mSof = new THREE.MeshBasicMaterial({ color: '#FFD8A0' });
+  const fondo = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.4, 1.0), mFondo); fondo.position.set(0, 0.6, 0.03); g.add(fondo);
+  const pav = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.4, Pz - 0.04), mPav); pav.rotation.x = -PI / 2; pav.position.set(0, 0.1, Pz / 2); g.add(pav);
+  const sof = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.4, Pz - 0.04), mSof); sof.rotation.x = PI / 2; sof.position.set(0, 1.12, Pz / 2); g.add(sof);
+  for (const s of [-1, 1]) g.add(box(0.2, A, Pz, scuro, { x: s * (L / 2 - 0.1), y: A / 2, z: Pz / 2 }));
+  g.add(box(L, A - 1.12, Pz, scuro, { y: (1.12 + A) / 2, z: Pz / 2 })); g.add(box(L, 0.1, Pz, cornice, { y: 0.05, z: Pz / 2 }));
+  const txSar = carta((c, w, h) => { c.fillStyle = '#8A9098'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 10) { c.fillStyle = y % 20 ? '#6A7078' : '#A8AEB6'; c.fillRect(0, y, w, 6); } }, 256, 256);
+  const sar = new THREE.Group(); sar.position.set(0, 1.12, Pz + 0.012); g.add(sar);
+  const lam = new THREE.Mesh(new THREE.BoxGeometry(L - 0.4, 1.02, 0.02), pbr('#FFFFFF', { map: txSar, rough: 0.5, metal: 0.6, env: 0.8 })); lam.position.y = -0.51; lam.castShadow = true; sar.add(lam);
+  const ins = neon('GTA 6', { colore: '#FF3A8A', alto: 0.3 }); ins.position.set(0, 1.335, Pz + 0.03); g.add(ins); g.insegna = ins;
+  const txGl = carta((c, w, h) => { const gr = c.createRadialGradient(w / 2, 0, 4, w / 2, 0, w * 0.5); gr.addColorStop(0, 'rgba(255,205,140,0.95)'); gr.addColorStop(1, 'rgba(255,160,90,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }, 256, 128);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.1, 1.5), new THREE.MeshBasicMaterial({ map: txGl, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0 }));
+  glow.rotation.x = -PI / 2; glow.position.set(0, 0.012, Pz + 0.75); g.add(glow);
+  g.apri = (k) => { sar.visible = k < 0.995; sar.scale.y = Math.max(0.001, 1 - clamp(k)); };
+  g.luce = (k) => { k = clamp(k); mFondo.color.setScalar(0.1 + 1.25 * k); mPav.color.set('#7A4A26').multiplyScalar(0.2 + 1.2 * k); mSof.color.set('#FFD8A0').multiplyScalar(0.1 + 1.3 * k); glow.material.opacity = 0.85 * k; glow.visible = k > 0.01; };
+  g.accendi = (fn) => ins.accendi(fn);
+  g.apri(0); g.luce(0); g.traverse((o) => { if (o.isMesh) o.receiveShadow = true; }); return g;
+}
+
+// ------------------------------------------------------------------ cartelloni luminosi da strada con un disegno (gli «scandali» che si riaccendono; la fila di icone della chiusura)
+const DIS_ICONA = {
+  tazza: (c) => { c.beginPath(); c.moveTo(-62, -28); c.lineTo(62, -28); c.lineTo(50, 52); c.quadraticCurveTo(0, 82, -50, 52); c.closePath(); c.fill(); c.beginPath(); c.arc(70, 8, 26, -1.25, 1.3); c.stroke();
+    for (const x of [-26, 4, 34]) { c.beginPath(); c.moveTo(x, -42); c.bezierCurveTo(x - 18, -62, x + 16, -72, x - 2, -96); c.stroke(); } },
+  martello: (c) => { c.save(); c.rotate(-0.6); c.fillRect(-62, -78, 124, 54); c.fillRect(-9, -26, 18, 108); c.restore(); c.fillRect(-88, 70, 176, 20); },
+  portatile: (c) => { c.strokeRect(-72, -66, 144, 100); c.fillRect(-100, 46, 200, 18); c.lineWidth = 9; for (const [y, ww] of [[-44, 70], [-22, 100], [0, 50], [20, 84]]) { c.beginPath(); c.moveTo(-58, y); c.lineTo(-58 + ww, y); c.stroke(); } },
+  scatolone: (c) => { c.fillRect(-72, -14, 144, 86); c.beginPath(); c.moveTo(-72, -14); c.lineTo(-92, -58); c.lineTo(-6, -40); c.lineTo(-6, -14); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(72, -14); c.lineTo(92, -58); c.lineTo(6, -40); c.lineTo(6, -14); c.closePath(); c.fill(); c.fillStyle = 'rgba(0,0,0,0.28)'; c.fillRect(-14, -14, 28, 86); },
+  megafono: (c) => { c.beginPath(); c.moveTo(-66, -22); c.lineTo(46, -70); c.lineTo(46, 70); c.lineTo(-66, 22); c.closePath(); c.fill(); c.fillRect(-98, -24, 36, 48); c.fillRect(-64, 24, 26, 56);
+    c.lineWidth = 11; c.beginPath(); c.arc(56, 0, 44, -0.95, 0.95); c.stroke(); c.beginPath(); c.arc(56, 0, 76, -0.85, 0.85); c.stroke(); },
+  giornale: (c) => { c.fillRect(-76, -86, 152, 172); c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(-62, -72, 124, 30); c.fillRect(-62, -28, 54, 44); for (const y of [-28, -12, 4]) c.fillRect(2, y, 60, 7); for (const y of [30, 46, 62]) c.fillRect(-62, y, 124, 7); },
+  punto: (c) => { c.font = M.font(210, 900, 'Sub'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, 10); },
+};
+// tipo: 'tazza' | 'martello' | 'portatile' | 'scatolone' | 'megafono' | 'giornale' | 'punto'; il disegno sta a 1,0 m dal piede del palo (largo 0,56): .accendi(k) 0 spento … 1 acceso
+export function creaIcona(tipo = 'tazza') {
+  const g = new THREE.Group(), SF = { tazza: '#B8683A', martello: '#2A5AA8', portatile: '#1F9A5A', scatolone: '#D98A2A', megafono: '#C8282C', giornale: '#6A6458', punto: '#6A3AB8' }, bg = SF[tipo] || '#555555', dim = 0.56;
+  const tx = carta((c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 12, w / 2, h / 2, w * 0.72); gr.addColorStop(0, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(0,0,0,0.38)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.save(); c.translate(w / 2, h / 2); c.fillStyle = '#FFFFFF'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 14; c.lineJoin = 'round'; c.lineCap = 'round'; (DIS_ICONA[tipo] || DIS_ICONA.punto)(c); c.restore(); }, 256, 256);
+  const mat = new THREE.MeshBasicMaterial({ map: tx });
+  g.add(box(dim + 0.06, dim + 0.06, 0.035, pbr('#101014', { rough: 0.5, metal: 0.4, env: 0.5 }), { y: 1.0 }));
+  const fc = new THREE.Mesh(new THREE.PlaneGeometry(dim, dim), mat); fc.position.set(0, 1.0, 0.0195); g.add(fc);
+  const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.72, 10), pbr('#2A2C32', { rough: 0.5, metal: 0.5 })); palo.position.y = 0.36; g.add(palo);
+  const txAl = carta((c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }, 128, 128);
+  const alo = new THREE.Mesh(new THREE.PlaneGeometry(dim * 2.2, dim * 2.2), new THREE.MeshBasicMaterial({ map: txAl, color: bg, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0 })); alo.position.set(0, 1.0, 0.04); g.add(alo);
+  g.accendi = (k) => { k = clamp(k); mat.color.setScalar(0.1 + 1.45 * k); alo.material.opacity = 0.8 * k; alo.visible = k > 0.01; };
+  g.accendi(0); return g;
 }
 
 // ------------------------------------------------------------------ i set e le tabelle di luce (le raccoglie cap/d.js)

@@ -107,11 +107,13 @@ export async function oggetti() {
   O.b_cart = SB.cartella('INDAGINE'); O.b_timbA = SA.timbro('ARCHIVIATA', { larg: 0.1 }); O.b_ban = SA.banconota();
   O.b_impA = impronta(O.b_timbA);
   // cap. 4
-  O.b_man = SB.manette(); O.b_chi = SB.chiavi(); O.b_fon = SB.fondina(); O.b_ber1 = SB.berretto(); O.b_ber2 = SB.berretto(); O.b_cuf = SB.cuffie();
+  O.b_man = SB.manette(); O.b_chi = SB.chiavi(); O.b_fon = SB.fondina({ colore: '#B98A52' }); O.b_ber1 = SB.berretto(); O.b_ber2 = SB.berretto(); O.b_cuf = SB.cuffie({ colore: '#4A4E64' });
   O.b_can1 = SB.candela({ seme: 1 }); O.b_can2 = SB.candela({ seme: 2, alta: 0.06 }); O.b_can3 = SB.candela({ seme: 3, alta: 0.08 });
   O.b_mart = SA.martelletto(); O.b_reg = SB.registratore(); O.b_tax = SB.insegnaTaxi();
   O.b_fog2 = SB.foglio({ titolo: 'LEGGE', sotto: '', righe: 10, seme: 7 }); O.b_timbB = SA.timbro('ANNULLATA', { larg: 0.11 });
   O.b_pan = SA.pannello(0.7, 0.4, { sfondo: '#101420', cornice: '#C9A24E', px: 1024 });
+  O.b_acc = SB.cartella('ACCUSE', { colore: '#C4513E' }); O.b_impB = impronta(O.b_timbB);
+  O.b_stu1 = SB.cartella('STUDI', { colore: '#4F7CAC' }); O.b_stu2 = SB.cartella('STUDI', { colore: '#5B8E6A' }); O.b_stu3 = SB.cartella('STUDI', { colore: '#B58A4A' });
 }
 
 // ------------------------------------------------------------------ i tempi dalle parole (riga 5 = Cap.3, riga 6 = Cap.4)
@@ -136,11 +138,11 @@ export function eventi() {
     rimette: r5('rimette', 0, 130.78), vendita: r5('vendita', 0, 131.42), versione: r5('versione', 0, 131.94), senza2: r5('senza', 1, 132.38), codice2: r5('codice', 1, 132.98),
     indag2: r5("L'indagine", 0, 133.60), finisce: r5('finisce', 0, 134.48), y2006: r5('2006', 0, 135.20), senza3: r5('senza', 2, 136.28), multa: r5('multa', 0, 136.48), fine5: H.F(5),
     // riga 6
-    poi: r6('Poi', 0, 138.56), gravi: r6('gravi', 0, 140.18),
+    poi: r6('Poi', 0, 138.56), accuse: r6('accuse', 0, 139.64), gravi: r6('gravi', 0, 140.18),
     y2003: r6('2003', 0, 141.24), alabama: r6('Alabama', 0, 142.18), arrestata: r6('arrestata', 0, 143.44), furto: r6('furto', 0, 144.30), dauto: r6("d'auto", 0, 144.58),
     impossesso: r6('impossessò', 0, 145.24), pistola: r6('pistola', 0, 146.06), agente: r6('agente', 0, 146.72), uccise: r6('uccise', 0, 147.38), due: r6('due', 0, 147.80),
     poliziotti: r6('poliziotti', 0, 148.10), persona2: r6('persona', 1, 149.12), centralino: r6('centralino', 0, 149.68),
-    condanna: r6('condanna', 0, 150.82), morte: r6('morte', 0, 152.10),
+    condanna: r6('condanna', 0, 150.82), pena: r6('pena', 0, 151.76), morte: r6('morte', 0, 152.10),
     avvocati: r6('avvocati', 0, 153.24), gioco1: r6('gioco', 0, 155.08), ruolo: r6('ruolo', 0, 156.10), giudice1: r6('giudice', 0, 157.04), non2: r6('non', 0, 157.46), permise: r6('permise', 0, 157.90),
     famiglie: r6('famiglie', 0, 158.88), vittime: r6('vittime', 0, 159.46), causa1: r6('causa', 0, 160.42), produceva: r6('produceva', 0, 161.02), vendeva: r6('vendeva', 0, 161.78), gioco2: r6('gioco', 1, 162.28),
     y2008: r6('2008', 0, 163.28), bangkok: r6('Bangkok', 0, 164.30), confesso: r6('confessò', 0, 165.48), rapinato: r6('rapinato', 0, 166.28), ucciso: r6('ucciso', 0, 167.00), tassista: r6('tassista', 0, 167.52),
@@ -249,7 +251,7 @@ function cap3() {
   });
   // 15 — Hillary Clinton, allora in Senato, chiede un'indagine federale
   SH(EV.hillary - 0.1, EV.take2 - 0.1, 'podio', C_([-0.4, 1.6, 4.4], [0, 0.85, -1.5], 21), C_([-0.12, 1.55, 4.0], [0, 0.85, -1.5], 18), io, (t) => {
-    S.podio.update(t, { flash: (tt) => (hash(tt * 4, 5) > 0.7 ? 0.4 : 0.05), alo: 0.1 });
+    S.podio.update(t, { flash: (tt) => (hash(tt * 4, 5) > 0.7 ? 0.4 : 0.05), alo: 0.1, chiave: 0.3 });
     su('senatrice', 'podio', 'leggio', { faccia: PARLA('senatrice', t, EV.hillary, EV.federale + 0.3) });
   }, { post: (ctx, t) => {
     pill(ctx, 'senatrice', 'Hillary Clinton', EV.hillary, EV.chiede, t);
@@ -285,9 +287,194 @@ function cap3() {
 }
 
 // ================================================================== CAP. 4 — Alabama, Bangkok, Corte Suprema (138,4 → 194,75 s)
+// Niente vittime, niente armi puntate, niente pena mostrata: solo simboli (manette, chiavi, fondina vuota, berretti con la candela, il martelletto, le cartelle, i fogli).
+const kMart = (t, T, D = 1.2) => (t - (T - 0.5 * D)) / D;                               // il martello del tribunale: il primo colpo cade a T (il secondo a T + 0,19)
+// una candela sul banco: compare a t0 e si accende subito dopo
+const candelaSu = (nome, x, z, t, t0, s = 2.0) => { const g = mett(nome, 'banco_b', x, 0.42, z, 0, { s }); pop(g, t, t0, 0.3, s); g.fiamma(t, K(t, t0 + 0.1, t0 + 0.4)); return g; };
+// il grafico di «correlazione»: due curve che salgono insieme (k = quanto è disegnato, 0…1); niente testo, solo un pallino con l'icona in cima a ogni curva
+function grafico(c, w, h, k) {
+  c.fillStyle = '#0E1220'; c.fillRect(0, 0, w, h);
+  const x0 = 80, x1 = w - 80, y0 = h - 70, y1 = 70;
+  c.strokeStyle = 'rgba(255,255,255,0.13)'; c.lineWidth = 2;
+  for (let i = 0; i <= 5; i++) { const y = lerp(y0, y1, i / 5); c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); }
+  for (let i = 0; i <= 8; i++) { const x = lerp(x0, x1, i / 8); c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 6; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x0, y1 - 14); c.lineTo(x0, y0); c.lineTo(x1 + 14, y0); c.stroke();
+  const FA = (u) => 0.1 + 0.74 * Math.pow(u, 1.25) + 0.04 * Math.sin(u * 16), FB = (u) => 0.0 + 0.66 * Math.pow(u, 1.1) + 0.05 * Math.sin(u * 14 + 0.9);
+  [[FA, '#FFD23F', 0], [FB, '#E62117', 1]].forEach(([f, col, ic]) => {
+    const n = Math.max(2, Math.round(44 * k)); c.strokeStyle = col; c.lineWidth = 10; c.beginPath();
+    for (let i = 0; i <= n; i++) { const u = k * i / n, x = lerp(x0, x1, u), y = lerp(y0, y1, f(u)); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
+    if (k > 0.02) { const x = lerp(x0, x1, k), y = lerp(y0, y1, f(k)); c.fillStyle = '#FFFFFF'; c.strokeStyle = col; c.lineWidth = 8; c.beginPath(); c.arc(x, y, 36, 0, 7); c.fill(); c.stroke();
+      c.save(); c.translate(x, y); if (ic === 0) icoGamepad(c, 0.34); else { c.fillStyle = col; c.font = FNT(50); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', 0, 3); } c.restore(); }
+  });
+}
+// il segno «diverso da» (≠) disegnato a mano, rosso col contorno scuro
+function diverso(ctx, x, y, k, s = 1) {
+  if (k <= 0) return; ctx.save(); ctx.translate(x, y); const sc = EA.outBack(clamp(k)) * s; ctx.scale(sc, sc); ctx.globalAlpha = clamp(k * 1.5); ctx.lineCap = 'round';
+  const tratti = () => { ctx.beginPath(); ctx.moveTo(-50, -24); ctx.lineTo(50, -24); ctx.moveTo(-50, 24); ctx.lineTo(50, 24); ctx.moveTo(-28, 70); ctx.lineTo(28, -70); };
+  ctx.strokeStyle = '#0B0B0E'; ctx.lineWidth = 36; tratti(); ctx.stroke(); ctx.strokeStyle = '#E62117'; ctx.lineWidth = 20; tratti(); ctx.stroke(); ctx.restore();
+}
+// «CORRELAZIONE ≠ CAUSA»: tre pezzi che arrivano sulle parole e restano fino a `fine`
+function equazione(ctx, t, fine) {
+  const dim = 100; ctx.save(); ctx.font = FNT(dim); const w1 = ctx.measureText('CORRELAZIONE').width, w3 = ctx.measureText('CAUSA').width; ctx.restore();
+  const w2 = 130, gap = 40, x0 = 960 - (w1 + w2 + w3 + 2 * gap) / 2, y = 212, fade = 1 - sm(fine - 0.3, fine, t);
+  GR(ctx, 'CORRELAZIONE', x0 + w1 / 2, y, t, EV.correl - 0.05, fine, { dim, colore: '#FFD23F' });
+  diverso(ctx, x0 + w1 + gap + w2 / 2, y, sm(EV.non3 - 0.05, EV.non3 + 0.2, t) * fade, 0.85);
+  GR(ctx, 'CAUSA', x0 + w1 + w2 + 2 * gap + w3 / 2, y, t, EV.causa2 - 0.05, fine, { dim, colore: '#FFFFFF' });
+}
+const GIUDICI = ['giudice', 'giudice2', 'giudice3', 'giudice4', 'giudice5', 'giudice6', 'giudice7', 'giudice8', 'giudice9'];
+const ALZANO = [0, 2, 3, 4, 5, 6, 8];                                                    // i sette che alzano la mano (gli altri due, il 1 e il 7, no)
+
 function cap4() {
-  // (in costruzione: per ora la polvere sul tavolo fino alla fine)
-  SH(EV.c4, H.T0(7), 'banco_b', C_([0, 0.8, 1.05], [0, 0.45, 0], 36), C_([0, 0.7, 0.9], [0, 0.45, 0], 36), io, (t) => { banco(t, { fondo: 'rosso' }); });
+  H.luogo(140.92, 148.2, 'Alabama', 2003); H.luogo(163.0, 168.6, 'Bangkok', 2008); H.luogo(178.06, 182.9, 'Washington', 2011);
+  const t1 = EV.c4, t2 = EV.y2003 - 0.34, t3 = EV.arrestata - 0.24, t4 = EV.pistola - 0.5, t5 = EV.uccise - 0.2, t6 = EV.persona2 - 0.2, t7 = EV.condanna - 0.3, t8 = EV.morte + 0.45, t8b = EV.gioco1 - 0.53,
+    t9 = EV.giudice1 - 0.55, t10 = EV.famiglie - 0.28, t11 = EV.produceva - 0.32, t12 = EV.y2008 - 0.38, t13 = EV.confesso - 0.03, t14 = EV.disse - 0.06, t14b = EV.facile - 0.5,
+    t15 = EV.distributore - 0.48, t15b = EV.negozi - 0.6, t16 = EV.rock3 - 0.16, t17 = EV.y2011 - 0.38, t18 = EV.annullo - 0.14, t19 = EV.vietava - 0.3, t20 = EV.sette - 0.15,
+    t21 = EV.studi - 0.2, t22 = EV.correl - 0.05, t23 = EV.causa2 - 0.11, tF = EV.fine;
+  // 1 — «Poi arrivarono accuse più gravi»: la cartella rossa «ACCUSE» e il martelletto che batte sulla parola «gravi»
+  SH(t1, t2, 'banco_b', BC(0.03, 0.56, 0.04, 0.95, 0.26, 38, 0.1, 0), BC(0.03, 0.54, 0.04, 0.8, 0.28, 38, -0.05, 0), io, (t) => {
+    banco(t, { fondo: 'rosso', luce: 0.85 });
+    pop(mett('b_acc', 'banco_b', -0.1, 0.42, 0.1, 0.14, { s: 1.5 }), t, EV.accuse - 0.05, 0.3, 1.5);
+    mett('b_mart', 'banco_b', 0.17, 0.42, 0.0, 0, { s: 1.1 }).batti(K(t, EV.gravi - 0.42, EV.gravi + 0.04));
+  }, { dof: 0.9, scuoti: [EV.gravi + 0.04, 0.4, 0.012] });
+  // 2 — Alabama, 2003: la strada di notte, l'auto della polizia coi lampeggianti
+  SH(t2, t3, 'strada_b', C_([-0.9, 0.8, 3.2], [0.5, 0.85, -9], 42), C_([-0.4, 0.75, 1.0], [0.7, 0.85, -9], 42), io, (t) => {
+    S.strada_b.update(t, { modo: 'notte', polizia: { p: [1.05, -4.6], ry: 0 }, civile: { p: [-1.0, -16], ry: 0 } });
+  });
+  // 3 — una persona arrestata per un furto d'auto: le manette e le chiavi di un'auto
+  SH(t3, t4, 'banco_b', BC(0.04, 0.43, 0.04, 0.8, 0.38, 36, 0.12, 0.04), BC(0.04, 0.43, 0.04, 0.66, 0.4, 36, -0.1, 0.04), io, (t) => {
+    banco(t, { fondo: 'notte', luce: 0.6 });
+    pop(mett('b_man', 'banco_b', -0.11, 0.42, 0.06, 0.25, { s: 2.2 }), t, EV.arrestata - 0.05, 0.3, 2.2);
+    pop(mett('b_chi', 'banco_b', 0.2, 0.42, -0.02, -0.5, { s: 2.2 }), t, EV.furto - 0.05, 0.3, 2.2);
+  }, { dof: 0.9 });
+  // 4 — si impossessò della pistola di un agente: la fondina, vuota (nessuna arma)
+  SH(t4, t5, 'banco_b', BC(0, 0.6, 0.02, 1.1, 0.3, 36, 0.4, 0), BC(0, 0.6, 0.02, 0.92, 0.3, 36, -0.12, 0), io, (t) => {
+    banco(t, { fondo: 'bordo', luce: 1.0 });
+    pop(mett('b_fon', 'banco_b', 0.0, 0.42, 0.02, 0.0, { s: 2.3 }), t, EV.pistola - 0.12, 0.3, 2.3);
+  }, { dof: 0.9 });
+  // 5 — uccise due poliziotti: due berretti, ognuno con la sua candela
+  SH(t5, t6, 'banco_b', BC(0, 0.5, 0.05, 0.96, 0.3, 36, 0, 0.03), BC(0, 0.5, 0.05, 0.82, 0.28, 36, 0, 0.03), io, (t) => {
+    banco(t, { fondo: 'bordo', luce: 0.75 });
+    [['b_ber1', 'b_can1', -0.19, 0.3, EV.uccise], ['b_ber2', 'b_can2', 0.19, -0.3, EV.due]].forEach(([b, c, x, ry, t0]) => { pop(mett(b, 'banco_b', x, 0.42, -0.04, ry, { s: 2.3 }), t, t0 - 0.08, 0.3, 2.3); candelaSu(c, x * 2.1, 0.14, t, t0 + 0.1, 1.5); });
+  }, { dof: 0.9 });
+  // 6 — e la persona al centralino: le cuffie e una terza candela, la camera si allontana
+  SH(t6, t7, 'banco_b', BC(0.04, 0.5, 0.04, 0.7, 0.3, 36, -0.1, 0.03), BC(0.06, 0.52, 0.04, 0.98, 0.28, 36, 0.06, 0.03), io, (t) => {
+    banco(t, { fondo: 'notte', luce: 0.6 });
+    pop(mett('b_cuf', 'banco_b', -0.04, 0.42, 0.02, 0.15, { s: 2.4 }), t, EV.persona2 - 0.1, 0.3, 2.4); candelaSu('b_can3', 0.2, 0.1, t, EV.centralino - 0.2);
+  }, { dof: 0.9 });
+  // 7 — «La condanna fu la pena di morte»: il giudice batte il martelletto sulla parola «morte» (nessuna immagine della pena)
+  SH(t7, t8, 'tribunale', C_([-0.6, 1.15, -1.5], [-0.1, 0.98, -3.9], 34), C_([-0.3, 1.2, -1.9], [-0.05, 1.0, -3.9], 32), io, (t) => {
+    const k = kMart(t, EV.morte); S.tribunale.update(t, { stile: 'usa', martello: k, luce: 0.62 });
+    su('giudice', 'tribunale', 'giudice', { seduto: true, faccia: FC('giudice', t, { bocca: 'piatta', sopracciglia: 'giu' }), mira: { S: { p: S.tribunale.martelloMano(k), forma: 'pugno' } } });
+  }, { scuoti: [EV.morte, 0.4, 0.01], post: (ctx, t) => GR(ctx, 'PENA DI MORTE', 960, 225, t, EV.pena - 0.05, t8 - 0.05, { dim: 110, colore: '#E62117' }) });
+  // 8 — «I suoi avvocati…»: l'avvocato al leggio, visto di spalle, davanti al giudice
+  SH(t8, t8b, 'tribunale', C_([0.9, 1.05, 1.0], [0, 0.8, -3.5], 40), C_([0.6, 1.0, 0.2], [0, 0.82, -3.5], 38), io, (t) => {
+    S.tribunale.update(t, { stile: 'usa', luce: 0.8 });
+    su('avvocato', 'tribunale', 'leggio', { faccia: PARLA('avvocato', t, EV.avvocati - 0.1, t8b) });
+    su('avvocata', 'tribunale', 'tavoloA2', { seduto: true, faccia: FC('avvocata', t, { bocca: 'piatta' }) });
+    su('giudice', 'tribunale', 'giudice', { seduto: true, faccia: FC('giudice', t, { bocca: 'piatta', sopracciglia: 'giu' }) });
+  }, { post: (ctx, t) => pill(ctx, 'avvocato', 'Avvocati', EV.avvocati - 0.1, t8b - 0.05, t) });
+  // 8b — «volevano sostenere che il gioco avesse avuto un ruolo»: l'avvocato in faccia, il fumetto col joystick
+  SH(t8b, t9, 'tribunale', C_([-0.55, 1.0, -3.0], [0, 0.88, -1.4], 40), C_([-0.25, 0.98, -2.7], [0, 0.88, -1.4], 38), io, (t) => {
+    S.tribunale.update(t, { stile: 'usa', luce: 0.85 });
+    su('avvocato', 'tribunale', 'leggio', { faccia: PARLA('avvocato', t, t8b, t9 - 0.1) });
+  }, { post: (ctx, t) => { const s = sopraTesta('avvocato'); if (s) fumettoTra(ctx, t, EV.gioco1 - 0.1, t9 - 0.1, s[0] + 250, s[1] - 90, (c, k) => icoGamepad(c, k * 1.05), { coda: -1 }); } });
+  // 9 — «ma il giudice non lo permise»: la mano alzata (stop) e il martelletto sulla parola «permise»
+  SH(t9, t10, 'tribunale', C_([0.5, 1.1, -1.0], [0, 0.95, -4.0], 38), C_([0.1, 1.1, -1.6], [0, 0.95, -4.0], 36), io, (t) => {
+    const k = kMart(t, EV.permise), alza = K(t, EV.non2 - 0.1, EV.non2 + 0.25); S.tribunale.update(t, { stile: 'usa', martello: k, luce: 0.85 });
+    su('giudice', 'tribunale', 'giudice', { seduto: true, faccia: PARLA('giudice', t, EV.giudice1, EV.permise - 0.1, 'aperta', { sopracciglia: 'giu' }), mira: { S: { p: S.tribunale.martelloMano(k), forma: 'pugno' }, D: { p: V(0.3, lerp(0.8, 1.2, EA.outCubic(alza)), -3.75), forma: 'aperta' } } });
+  }, { scuoti: [EV.permise, 0.35, 0.008], post: (ctx, t) => { const s = sopraTesta('giudice'); if (s) fumettoTra(ctx, t, EV.non2 - 0.05, t10 - 0.1, s[0] - 260, s[1] - 40, (c, k) => { icoGamepad(c, k * 0.85); icoVieta(c, k * 1.0); }, { coda: 1, w: 220 }); } });
+  // 10 — «Le famiglie delle vittime fecero causa…»: quattro persone in nero tra il pubblico, viste dal davanti (le vittime non si vedono)
+  SH(t10, t11, 'tribunale', C_([-0.4, 1.0, -0.2], [-1.9, 0.62, 1.4], 46), C_([-0.9, 1.0, -0.1], [-1.9, 0.62, 1.4], 44), io, (t) => {
+    S.tribunale.update(t, { stile: 'usa', luce: 0.8 });
+    ['b_fam1', 'b_fam2', 'b_fam3', 'b_fam4'].forEach((n, i) => su(n, 'tribunale', 'pubblico' + (i + 1), { seduto: true, faccia: FC(n, t, { bocca: 'triste', sopracciglia: 'preoccupate' }) }));
+  }, { post: (ctx, t) => pill(ctx, 'b_fam3', 'Famiglie', EV.famiglie, EV.causa1 + 0.3, t) });
+  // 11 — «…a chi produceva e vendeva il gioco»: il produttore e il commesso al tavolo, la scatola «GIOCO» davanti a loro
+  SH(t11, t12, 'tribunale', C_([0.2, 1.05, -2.5], [1.45, 0.55, -0.6], 44), C_([0.8, 1.0, -2.1], [1.45, 0.55, -0.6], 42), io, (t) => {
+    S.tribunale.update(t, { stile: 'usa', luce: 0.9 });
+    su('produttore', 'tribunale', 'tavoloB', { seduto: true, faccia: FC('produttore', t, { bocca: 'piatta' }) });
+    su('commesso', 'tribunale', 'tavoloB2', { seduto: true, faccia: FC('commesso', t, { bocca: 'piatta' }) });
+    mett('b_scat1', 'tribunale', 1.45, 0.42, -0.95, PI + 0.1, { s: 1.2 });
+  }, { post: (ctx, t) => { pill(ctx, 'produttore', 'Produttore', EV.produceva - 0.05, EV.vendeva + 0.3, t); pill(ctx, 'commesso', 'Negozio', EV.vendeva - 0.05, t12 - 0.1, t); } });
+  // 12 — Bangkok, 2008: un taxi al tramonto
+  SH(t12, t13, 'strada_b', C_([0.9, 0.75, 1.5], [-0.7, 0.8, -6], 38), C_([0.3, 0.7, -0.6], [-0.7, 0.8, -5.5], 36), io, (t) => {
+    S.strada_b.update(t, { modo: 'tramonto', taxi: { p: [-0.7, -5.5], ry: 0 } });
+  });
+  // 13 — qualcuno confessò di aver rapinato e ucciso un tassista: il registratore che gira, le banconote, l'insegna del taxi (nessuna vittima)
+  SH(t13, t14, 'banco_b', BC(0.0, 0.46, 0.0, 0.86, 0.34, 36, -0.12, 0.04), BC(0.0, 0.47, 0.02, 0.72, 0.3, 36, 0.14, 0.04), io, (t) => {
+    banco(t, { fondo: 'notte', luce: 0.7 });
+    mett('b_reg', 'banco_b', -0.12, 0.42, 0.08, 0.2, { s: 2.0 }).gira(t, t > EV.confesso ? 1 : 0);
+    pop(mett('b_ban', 'banco_b', 0.24, 0.4215, 0.12, 0, { s: 1.8, rx: -PI / 2, rz: 0.5 }), t, EV.rapinato - 0.05, 0.3, 1.8);
+    pop(mett('b_tax', 'banco_b', 0.14, 0.42, -0.27, 0, { s: 1.6 }), t, EV.tassista - 0.12, 0.35, 1.6);
+  }, { dof: 0.9 });
+  // 14 — «Disse alla polizia di voler vedere…»: l'interrogatorio
+  SH(t14, t14b, 'ufficio', C_([0.9, 0.95, 1.6], [0, 0.6, -0.8], 44), C_([0.55, 0.92, 1.3], [0, 0.6, -0.8], 42), io, (t) => {
+    S.ufficio.update(t, { tanta: false, oro: false, nomi: 0, arredo: true });
+    siede('poliziotto', S.ufficio.scene, 0, -1.0, 0, { faccia: FC('poliziotto', t, { bocca: 'piatta', sopracciglia: 'giu' }) }, 0.26);
+    siede('gente_c', S.ufficio.scene, -0.3, 0.2, PI, { faccia: PARLA('gente_c', t, EV.disse, t14b) }, 0.26);
+    mett('b_cart', 'ufficio', 0.12, 0.42, -0.45, 0.3);
+  });
+  // 14b — «…se fosse facile come nel gioco»: di profilo, il pensiero col joystick
+  SH(t14b, t15, 'ufficio', C_([1.4, 0.9, -0.5], [-0.05, 0.7, -0.4], 44), C_([1.1, 0.88, -0.45], [-0.05, 0.7, -0.4], 42), io, (t) => {
+    S.ufficio.update(t, { tanta: false, oro: false, nomi: 0, arredo: true });
+    siede('poliziotto', S.ufficio.scene, 0, -1.0, 0, { faccia: FC('poliziotto', t, { bocca: 'piatta', sopracciglia: 'giu' }) }, 0.26);
+    siede('gente_c', S.ufficio.scene, -0.3, 0.2, PI, { faccia: PARLA('gente_c', t, t14b, EV.gioco3 + 0.4) }, 0.26);
+    mett('b_cart', 'ufficio', 0.12, 0.42, -0.45, 0.3);
+  }, { post: (ctx, t) => { const s = sopraTesta('gente_c'); if (s) fumettoTra(ctx, t, EV.gioco3 - 0.3, t15 - 0.05, s[0] + 120, s[1] - 100, (c, k) => icoGamepad(c, k * 1.05), { pensiero: true, coda: -1 }); } });
+  // 15 — il distributore ritirò «GTA 4»: gli scatoloni escono dallo scaffale e riempiono il carrello
+  SH(t15, t15b, 'negozio', C_([-0.5, 1.0, 1.4], [-0.4, 0.7, -2.4], 50), C_([-0.2, 0.95, 0.7], [-0.5, 0.7, -2.4], 48), io, (t) => {
+    S.negozio.update(t, { sgombero: EA.inOutCubic(K(t, EV.ritiro, EV.thai)), gta: 1 });
+    su('commesso', 'negozio', 'cassa', { faccia: faccia('commesso', t, { bocca: 'triste' }) });
+  }, { post: (ctx, t) => { PILLOLA(ctx, 'Distributore', [-1.3, 1.05, -2.1], EV.distributore, EV.gta4 - 0.1, t); PILLOLA(ctx, 'GTA 4', [0, 1.62, -2.4], EV.gta4 - 0.05, t15b + 0.1, t, { colore: '#FFD23F' }); } });
+  // 15b — …dai negozi thailandesi: il carrello pieno
+  SH(t15b, t16, 'negozio', C_([-2.4, 0.8, 0.2], [-1.3, 0.5, -2.0], 44), C_([-1.9, 0.75, -0.4], [-1.3, 0.5, -2.0], 42), io, (t) => {
+    S.negozio.update(t, { sgombero: EA.inOutCubic(K(t, EV.ritiro, EV.thai)), gta: 1 });
+  }, { post: (ctx, t) => PILLOLA(ctx, 'Thailandia', [-1.3, 0.62, -2.0], EV.thai - 0.05, t16 - 0.05, t) });
+  // 16 — «Rockstar non commentò»: il leggio vuoto davanti ai fotografi
+  SH(t16, t17, 'podio', C_([0.35, 0.78, -1.95], [0, 0.8, 2.4], 36), C_([-0.1, 0.78, -1.8], [0, 0.8, 2.4], 36), io, (t) => {
+    S.podio.update(t, { vuoto: true, flash: 0.9, luce: 2.2 });
+  }, { dof: 0.4, post: (ctx, t) => { const k = sm(EV.rock3 - 0.05, EV.rock3 + 0.35, t) * (1 - sm(t17 - 0.35, t17 - 0.1, t)); D.nome(ctx, 960, 380, 'Rockstar', k, { dim: 42 }); } });
+  // 17 — Washington, 2011: la Corte Suprema, la gru sale lungo la facciata
+  SH(t17, t18, 'corte', C_([0.4, 0.5, 8], [0, 3.6, -0.5], 42), C_([0, 1.9, 6.6], [0, 3.9, -0.5], 42), io, (t) => {
+    S.corte.update(t, { ora: 'giorno', folla: 0 });
+  }, { post: (ctx, t) => { const k = sm(EV.corte, EV.corte + 0.4, t) * (1 - sm(t18 - 0.4, t18 - 0.15, t)); D.nome(ctx, 960, 700, 'Corte Suprema', k, { dim: 46 }); } });
+  // 18 — annullò una legge della California: il foglio «LEGGE» e il timbro «ANNULLATA»
+  SH(t18, t19, 'banco_b', BC(0, 0.43, 0.12, 1.0, 0.9, 36, 0.05, 0), BC(0, 0.43, 0.12, 0.88, 0.95, 34, -0.05, 0), io, (t) => {
+    banco(t, { fondo: 'ghiaccio', luce: 0.7 });
+    mett('b_fog2', 'banco_b', 0, 0.42, 0.1, 0.06, { s: 1.3 });
+    const kk = K(t, EV.annullo - 0.18, EV.annullo + 0.12) * (1 - K(t, EV.annullo + 0.62, EV.annullo + 1.1));
+    const tb = mett('b_timbB', 'banco_b', 0.0, 0.4208, 0.158, 0.06, { s: 1.3 }); tb.premi(kk); tb.visible = t < EV.annullo + 0.75;
+    mett('b_impB', 'banco_b', 0.0, 0.4226, 0.165, 0.06, { s: 1.3 }).visible = t > EV.annullo + 0.14;
+  }, { dof: 0.9, post: (ctx, t) => GR(ctx, 'CALIFORNIA', 960, 270, t, EV.california - 0.05, t19 - 0.1, { dim: 120, colore: '#FFFFFF' }) });
+  // 19 — «…che vietava di vendere ai minori i videogiochi violenti»: il commesso rifiuta di vendere a un ragazzino, il fumetto col divieto
+  SH(t19, t20, 'negozio', C_([-0.3, 0.95, -0.3], [2.2, 0.55, -0.45], 48), C_([0.4, 0.9, -0.3], [2.2, 0.55, -0.45], 44), io, (t) => {
+    S.negozio.update(t, { sgombero: 0, gta: 1 });
+    su('commesso', 'negozio', 'cassa', { faccia: faccia('commesso', t, { bocca: 'piatta', sopracciglia: 'giu' }) });
+    su('bullo2', 'negozio', 'bancone', { faccia: FC('bullo2', t, { bocca: 'triste' }) });
+  }, { post: (ctx, t) => { const s = sopraTesta('commesso'); if (s) fumettoTra(ctx, t, EV.vietava - 0.1, EV.violenti + 0.5, s[0] - 40, s[1] - 90, (c, k) => { icoGamepad(c, k * 0.85); icoVieta(c, k * 1.0); }, { coda: 1, w: 230 }); } });
+  // 20 — «Sette giudici su nove»: la Corte Suprema, sette mani si alzano una dopo l'altra
+  SH(t20, t21, 'tribunale', C_([-0.8, 1.3, 0.4], [0.1, 0.95, -3.6], 46), C_([0.1, 1.35, -0.4], [0, 1.0, -3.6], 44), io, (t) => {
+    S.tribunale.update(t, { stile: 'usa', corte9: true, luce: 0.9 });
+    GIUDICI.forEach((n, i) => {
+      const a = S.tribunale.ancore['corte' + i], [x, y, z] = a.p, ry = a.ry, q = ALZANO.indexOf(i), k = q < 0 ? 0 : K(t, EV.sette + 0.17 * q, EV.sette + 0.17 * q + 0.3);
+      const p = V(x + Math.cos(ry) * 0.13 + Math.sin(ry) * 0.06, y + lerp(0.26, 0.7, EA.outCubic(k)), z - Math.sin(ry) * 0.13 + Math.cos(ry) * 0.06);
+      su(n, 'tribunale', 'corte' + i, { seduto: true, faccia: FC(n, t, q < 0 ? { bocca: 'piatta', sopracciglia: 'giu' } : { bocca: 'piatta' }), ...(k > 0 ? { mira: { D: { p, forma: 'aperta' } } } : {}) });
+    });
+  }, { post: (ctx, t) => { GR(ctx, '7', 960, 250, t, EV.sette - 0.05, EV.nove - 0.1, { dim: 200, colore: '#FFD23F', glow: 'rgba(255,210,63,0.7)' }); GR(ctx, '7 SU 9', 960, 250, t, EV.nove - 0.05, t21 - 0.05, { dim: 170, colore: '#FFD23F', glow: 'rgba(255,210,63,0.7)' }); } });
+  // 21 — «…per loro gli studi mostravano al massimo…»: le cartelle degli studi e la lente
+  SH(t21, t22, 'banco_b', BC(0, 0.47, 0.06, 0.95, 0.34, 36, 0.1, 0.05), BC(0, 0.47, 0.06, 0.8, 0.36, 36, -0.08, 0.05), io, (t) => {
+    banco(t, { fondo: 'notte', luce: 0.75 });
+    [['b_stu1', -0.2, 0.25, EV.studi - 0.1], ['b_stu2', 0.0, 0.0, EV.studi + 0.12], ['b_stu3', 0.2, -0.25, EV.studi + 0.34]].forEach(([n, x, ry, t0]) => pop(mett(n, 'banco_b', x, 0.42, 0.06 - Math.abs(x) * 0.15, ry, { s: 1.4 }), t, t0, 0.3, 1.4));
+  }, { dof: 0.9, post: (ctx, t) => fumettoTra(ctx, t, EV.studi, t22 - 0.05, 1010, 330, (c, k) => icoLente(c, k * 1.1), { coda: -1, w: 200 }) });
+  // 22 — una correlazione: il grafico, le due curve salgono insieme
+  SH(t22, t23, 'banco_b', BC(0, 0.65, -0.05, 1.5, 0.18, 36, 0.06, -0.05), BC(0, 0.65, -0.05, 1.36, 0.17, 36, -0.04, -0.05), io, (t) => {
+    banco(t, { fondo: 'notte', luce: 0.5 });
+    const k = K(t, EV.correl, EV.non3 + 0.2); mett('b_pan', 'banco_b', 0, 0.65, -0.05, 0).disegna('g' + Math.round(k * 36), (c, w, h) => grafico(c, w, h, k));
+  }, { dof: 0.9, post: (ctx, t) => equazione(ctx, t, tF) });
+  // 23 — «…non un rapporto di causa»: ≠, la camera si allontana; resta la scritta fino alla fine del capitolo
+  SH(t23, tF, 'banco_b', BC(0, 0.65, -0.05, 1.36, 0.17, 36, -0.04, -0.05), BC(0, 0.65, -0.05, 1.7, 0.2, 36, 0.08, -0.05), io, (t) => {
+    banco(t, { fondo: 'notte', luce: 0.5 });
+    mett('b_pan', 'banco_b', 0, 0.65, -0.05, 0).disegna('g' + 36, (c, w, h) => grafico(c, w, h, 1));
+  }, { dof: 0.9, post: (ctx, t) => equazione(ctx, t, tF) });
 }
 
 export function inquadrature() { cap3(); cap4(); }

@@ -116,3 +116,50 @@ Tutti sono `THREE.Group` posati con la base a y = 0 (il «fondo» dell'oggetto, 
 | `scrittaIn(ctx, testo, x, y, w, h, opz)` · `righe` · `luci` · `punto` | utilità di canvas e di luci | |
 
 Nessun marchio, nessuna copertina, nessuna schermata di gioco: tutte le texture sono disegnate col codice.
+
+
+---
+
+## `hotel` — la camera della chiavetta (solo gruppo A: `SETS.hotel` in `cap/a.js`)
+
+Camera d'albergo di notte, piccola (x ±1,8 · z da −1,4 a 1,2 · alta 1,9): carta da parati a righe viola, moquette, letto a sinistra con i cuscini, tende rosse e finestra sul fondo con la città che brilla, mobile basso con la TV a destra e una lampada accesa. Nel film: `FILL 0,3`, `ESPO 1,5` (è buia di proposito).
+`H.S.hotel.update(t, { polizia, tv, tvK, lampada, buio })`
+| opzione | valori | effetto |
+|---|---|---|
+| `polizia` | 0…1 | lampeggio rosso/blu della polizia da fuori (luci vere + tende che si accendono). **A 1 abbaglia la faccia: usare 0,33** |
+| `tv` | `'codice'` (predefinito: l'elenco dei file che si trasferiscono) · `'bianco'` · `'buio'` (TV spenta) · `'nessuno'` (schermo nascosto) | cosa mostra la TV |
+| `tvK` | 0…1 | luminosità della TV |
+| `lampada` | 0…1+ | la lampada sul mobile |
+| `buio` | 0…1 | 1 normale; 0 = tutto spento (resta solo la polizia) |
+
+Ancore: `letto_bordo [-1,0.26,-0.22]` (ry π: seduti sul bordo del letto, guardano la TV) · `letto_bordo_s [-1.35,…]` · `letto_cuscini [-1.5,0.3,0.15]` (ry π/2) · `tv_davanti [0.4,0,-0.5]` (ry π) · `finestra [-0.95,0,-1]` (ry π) · `porta [1.45,0,0.55]` (ry −π/2) · `centro [0,0,0.2]`. Oggetti del set: `H.S.hotel.tv / chiavetta / schermo / rossa / blu`.
+Inquadratura che funziona (il ragazzo che si volta verso la polizia, luce rossa sulla faccia): `C_([-0.05,0.92,-0.95],[-1,0.7,-0.2],52)` → `C_([-0.25,0.9,-0.85],[-1,0.7,-0.25],48)` con `polizia: 0.33`.
+
+## `studio97` — lo studio di Dundee, 1997 (solo gruppo A: `SETS.studio97`)
+
+Stanza d'ufficio (x ±2,0 · z da −1,6 a 1,4 · alta 2,0): pareti a intonaco chiaro, moquette grigia neutra, finestra sul fondo (x da −0,5 a 0,9, con la pioggia e i tetti), mappa «LA CITTÀ» e orologio sul fondo, lavagna col cartello «POLIZIA» e uno schema sulla parete sinistra, scaffale con le scatole dei giochi sulla parete destra (4 ripiani), tre scrivanie di legno chiaro (x −1,35 / −0,35 / 0,65, piano a 0,42) con un computer a tubo ciascuna e tre sedie azzurre, un tavolo scuro a destra con un vaso e due tazze. Nel film: `FILL 0,5`, `ESPO 1,25`.
+`H.S.studio97.update(t, { luce, monitor })`: `luce` 0…1+ (neon e luce della finestra), `monitor` 0/1 (schermi accesi: il codice scorre, uno mostra un gioco visto dall'alto con le auto che scappano).
+Ancore: `sedia1 / sedia2 / sedia3` (`[x,0.26,-0.75]`, ry π: seduti alla scrivania, di spalle alla camera) · `sedia1_fronte / …2_fronte / …3_fronte` (ry 0: seduti rivolti alla camera) · `lavagna [-1.45,0,-0.1]` (ry π/2) · `tavolo [0.8,0,0.1]` (ry π/2) · `centro [0,0,0.6]` · `scaffale [1.55,0,0.5]` (ry π/2).
+Sviluppatori che scrivono: `H.su('a_dev1','studio97','sedia1',{ seduto: true, mira: { S: {p, forma}, D: {p, forma} } })` con le mani sulla tastiera (vedi `dev()` in `cap/a.js`). Camere provate (tutte buone): larga `C_([0.1,1.0,2.3],[0,0.75,-1.4],50)`, dall'alto `C_([0,1.7,1.3],[0,0.5,-1],58)`, bassa di lato `C_([-0.95,0.5,-0.2],[-0.4,0.35,-0.8],52)`.
+
+## `lord` — la Camera dei Lord (solo gruppo A: `SETS.lord`)
+
+Aula (x ±2,8 · z da −3,4 a 2,8 · alta 2,6): pannelli di quercia scura, vetrate a quadretti colorati con una corona, tre file di panche di pelle rossa per lato su gradini, il woolsack (sacco di lana rosso), il trono in fondo, un tavolo, lampadari a candele con la fiamma che oscilla, fasci di luce e polvere. Nel film: `FILL 0,4`, `ESPO 1,2`.
+`H.S.lord.update(t, { luce, polvere, raggi })`: `luce` 0…1+, `polvere` 0/1, `raggi` 0…1 (i fasci dalle vetrate).
+Ancore: `centro [0,0,0.6]` · `woolsack [0,0.26,-1.95]` (seduti, ry 0) · `trono [0,0.34,-2.85]` · `tavolo [0,0,-0.85]` · `tavolo_davanti [0,0,0]` (ry π) · `corridoio_in_fondo [0,0,0.4]` (ry π) · `corridoio_vicino [0,0,1.6]` (ry π). Panche: `sx{k}_{i}` e `dx{k}_{i}` (k = fila 0…2 dal corridoio verso il muro, i = posto 0…9 dal fondo al fronte; `sx` sta a −x con ry π/2, `dx` a +x con ry −π/2; x = ±(1,2 + 0,58·k), z = −2,1 + 0,44·i, gradino y = 0,14·k): seduti a y = gradino + 0,26; con il suffisso `_su` (`sx1_4_su`) è lo stesso posto ma in piedi, coi piedi sul gradino.
+Un lord che si alza a parlare si vede in faccia con la camera dal lato del presidente: `C_([0.9,0.95,-1.3],[-1.2,0.75,-0.3],36)` → `C_([0.7,0.9,-1],[-1.2,0.75,-0.3],34)`.
+
+## Altri oggetti (gruppo A, in `sets/gta_a.js`, stesse regole degli altri: base a y = 0)
+| funzione | cosa | metodi |
+|---|---|---|
+| `cartella(testo = 'CAUSA', { colore, larg, lung })` | cartella di cartone con l'etichetta, sul tavolo | `g.larg`, `g.lung` (un timbro premuto sopra lascia l'impronta a y ≈ 0,0105) |
+| `scatoloneLicenziato()` | lo scatolone di chi se ne va: cartone aperto con una tazza, una pianta e una cornice che sporgono | |
+| `piedistallo()` | piedistallo nero lucido con l'anello d'oro, per un solo oggetto in luce forte (cima a y = 0,5) | |
+| `bottoneRosso()` | il bottone rosso con la cupola lucida (cima a y ≈ 0,05 sul tavolo, scala 1,2 nel film) | `g.premi(k)` 0 = su … 1 = giù · `g.luce(k)` lo fa brillare |
+| `leggio()` | leggio di legno col piano inclinato | |
+Pugno sul bottone: il pupazzo dev'essere vicino (`dz: 0.08` dietro il tavolo, bottone a z = −0,4) e la mano mira a `TAV + 0,05`: da più lontano il braccio non arriva e il pugno resta in aria.
+
+## Lezioni sulle luci (15/12), valgono per tutti i set
+- Un metallo o un oggetto lucido che guarda la camera nell'angolo di riflessione di una luce dà valori HDR enormi, e il bagliore (soglia 1,0) mangia l'inquadratura (il disco bianco a tutto schermo). Si evita con `rough ≥ 0,45` e `metal < 0,2` (con `metal ≥ 0,2` `pbr()` aggiunge la luce d'ambiente dei metalli). `disco()` ora è così; le cornici di `pannello()` hanno `rough 0,5`; le scatole del muro del banco `rough 0,55`.
+- `banco` con `muro > 0`: un faro stretto (`luceMuro`, cono 0,42, intensità 60) illumina il muro dall'alto; prima inondava il tavolo e bruciava i giornali.
+- Luci della polizia sull'hotel: a 1 bruciano la faccia, usare 0,33.
