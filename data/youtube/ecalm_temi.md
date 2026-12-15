@@ -32,7 +32,7 @@ I numeri sono quelli di vidIQ del 15/12/2026 (non ricontrollati su YouTube). «B
 - «Age Of Famous Celebrities If They Were Still Alive Right Now» — 750.100 · 196x · canale 2K · 6:47 (inglese)
 - «What If Humans Lived for 1,000 Years?» — 1,1 milioni · 18x · 7,2K · 8:44 (inglese)
 - «E Se Ci Fossimo Evoluti dai Neanderthal? Come Sarebbe Oggi l'Umanità?» — 58.600 · 4,3x · 504 iscritti · 20:18 (italiano, AI-labeled)
-- «THE KANG DINASTY: ecco COME sarebbe stato!» — 36.800 · 74x · 679 · 14:07
+- «THE KANG DINASTY: ecco COME sarebbe stato!» — 36.800 · 74x · 679 · 14:07 (è un «e se» sui film Marvel, non storia né scienza: conta solo come prova che la domanda «e se» funziona)
 - È l'unico filone vicino a «E se fossi nato come…»: la domanda «e se» funziona, la persona famosa non l'ho trovata.
 
 ### Possibili, ma non pupazzetti o poco adatti
