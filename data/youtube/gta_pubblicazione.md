@@ -3,9 +3,9 @@
 Il video (7:34, 16:9) è il passo 4 del sistema di E'Calm; qui c'è tutto quello che serve per i passi 5 e 6 (titolo, miniatura, descrizione, tag, caricamento).
 **Dove e quando pubblicarlo lo decide l'utente.** Da ricontrollare il giorno della pubblicazione: la sentenza di Glasgow sui licenziamenti (nel video è «non ancora arrivata») e le cifre di GTA 6.
 
-## Titolo (scelto tra tre; il primo è quello consigliato)
-1. **Il lato oscuro di GTA: scandali, cause e licenziamenti (1997–2026)** — 66 caratteri, dice cosa c'è dentro e copre tutto l'arco del video.
-2. Il lato oscuro di GTA: dagli scandali del 1997 a GTA 6 — più corto, aggancia la ricerca «GTA 6».
+## Titolo (scelto tra tre; il primo è quello consigliato dal 16/12, dopo la ricerca vidIQ)
+1. **Il lato oscuro di GTA: dagli scandali del 1997 a GTA 6** — 54 caratteri (si legge intero anche sul telefono), ha dentro le due ricerche più grosse in Italia («GTA» e «GTA 6», vedi i dati sotto) ed è vero: il video va dal 1997 al debutto di GTA 6.
+2. Il lato oscuro di GTA: scandali, cause e licenziamenti (1997–2026) — 66 caratteri, dice meglio cosa c'è dentro ma sui telefoni si taglia dopo «licenziamenti».
 3. GTA e tutto quello che non ti hanno mai raccontato — scartato: promette un segreto che il video non ha («non ti hanno mai raccontato» sarebbe falso, sono fatti pubblici).
 
 ## Nome del file prima del caricamento (regola di E'Calm: una parola chiave nel nome)
@@ -45,8 +45,29 @@ Suoni e musiche: registrazioni libere CC0 (pubblico dominio) tratte da Freesound
 #GTA #GTA6 #RockstarGames
 ```
 
-## Tag (senza ricerca vidIQ: la ricerca da 5 crediti aspetta l'ok dell'utente; sostituire con le parole chiave migliori se la fa)
-gta, gta 6, grand theft auto, grand theft auto 6, rockstar games, take-two, lato oscuro di gta, scandali gta, hot coffee, san andreas, vice city, gta 5, red dead redemption 2, dan houser, leslie benzies, storia di gta, curiosità videogiochi, retroscena videogiochi, hacker gta 6, licenziamenti rockstar, cause legali videogiochi, controversie videogiochi
+## Tag (rifatti il 16/12 con la ricerca vidIQ su «gta» in Italia: 26 tag, circa 400 caratteri su 500 consentiti)
+gta 6, gta, gta vi, gta6, grand theft auto, grand theft auto 6, rockstar games, rockstar, gta 5, gta v, vice city, san andreas, hot coffee, red dead redemption 2, take-two, lato oscuro di gta, scandali gta, storia di gta, dan houser, leslie benzies, hacker gta 6, licenziamenti rockstar, cause legali videogiochi, controversie videogiochi, retroscena videogiochi, curiosità videogiochi
+
+Lasciate fuori di proposito le ricerche grosse che col video non c'entrano («gta 6 gameplay», «gta 6 trailer», «gta 6 lucia», «gta 6 jason», «gta shorts», asmr…): mettere tag che non descrivono il video è scorretto per YouTube (metadati ingannevoli) e può costare caro al canale.
+
+## Dati vidIQ (ricerca del 16/12, 5 crediti, saldo 1.792)
+Stime di vidIQ per l'Italia (ricerche al mese su YouTube) e difficoltà da 0 a 100; il calo è il confronto con il periodo prima.
+
+| ricerca | in Italia | difficoltà | calo |
+|---|---|---|---|
+| gta | circa 4,3 milioni | 68 | −48% |
+| gta 6 | circa 3,3 milioni | 70 | −51% |
+| gta6 | circa 709 mila | 48 | −52% |
+| gta 5 | circa 575 mila | 66 | −45% |
+| gta vi | circa 570 mila | 54 | −53% |
+| vice city | circa 155 mila | 56 | −47% |
+| gta v | circa 152 mila | 55 | −47% |
+| rockstar | circa 113 mila | 75 | −43% |
+| grand theft auto | circa 61 mila | 69 | −57% |
+| rockstar games | circa 57 mila | 70 | −65% |
+| grand theft auto 6 | circa 31 mila | 55 | −65% |
+
+Come leggerli: la richiesta è enorme ma la difficoltà è medio-alta (48–75), quindi per un canale nuovo le ricerche «gta» da sole non bastano: il video deve farsi trovare anche dai consigliati e dal titolo. E la domanda sta scendendo di circa la metà rispetto al periodo prima (la mia lettura: il picco era l'uscita di GTA 6, il 19/11, e ora cala): più si aspetta a pubblicare, meno ricerche ci sono. Le cifre sono stime di vidIQ, non misure di YouTube.
 
 ## Impostazioni di caricamento (i passi del video di E'Calm, adattati)
 - Categoria: Intrattenimento (E'Calm: «Istruzione o Intrattenimento»).

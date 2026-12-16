@@ -1,11 +1,11 @@
-# Canale nuovo e primo video: i passi per te (15/12/2026)
+# Canale nuovo e primo video: i passi per te (aggiornato il 16/12/2026)
 
 Sono i passi dei due video di E'Calm (impostazione del canale e caricamento), adattati al nostro video «Il lato oscuro di GTA». Quelli con **[tu]** si fanno solo dal tuo account Google/YouTube; quelli con **[io]** li preparo io.
 
 ## Prima di aprire il canale
 1. **[tu]** Account Google: myaccount.google.com → Sicurezza → verifica in due passaggi (password, poi il numero di telefono).
-2. **[tu]** Scegli il nome del canale tra i dieci che ti ho proposto (Scena Tagliata, Fuori Campo, Retroscena Nero, Archivio Ombra, Il Fascicolo, Dietro il Sipario, Dossier Oscuro, Nero su Nero, Sotto la Superficie, Cronache dal Buio). Controlla che il nome e l'handle (@nome) siano liberi.
-3. **[io]** Appena scegli: logo 800×800, banner 2560×1440 (`scripts/youtube/canale_grafica.py`) e le dieci descrizioni tra cui scegliere.
+2. **[tu]** Il nome del canale. Controllato su YouTube il 16/12 (la pagina @handle esiste = occupato): **liberi solo «Scena Tagliata» (@scenatagliata) e «Retroscena Nero» (@retroscenanero)**; occupati gli altri otto, tra cui «Archivio Ombra» (@archivioombra e altri cinque canali con lo stesso nome, più due simili: tutti piccoli, da 1 a 86 iscritti, quasi tutti di horror e misteri) e, nella stessa nicchia, «Il Fascicolo» e «Dossier Oscuro». Il nome libero consigliato è **Retroscena Nero**. Un handle libero ora può essere preso da altri prima che tu crei il canale: quando lo crei, controlla di nuovo.
+3. **[io]** Fatto per «Retroscena Nero» e per «Archivio Ombra»: logo 800×800 e banner 2560×1440 (`scripts/youtube/canale_grafica.py`, file già mandati) e le dieci descrizioni tra cui scegliere (`scripts/youtube/canale_descrizioni.py`, in `data/youtube/`). Per un altro nome bastano due minuti.
 
 ## Aprire il canale
 4. **[tu]** YouTube → icona del profilo → Cambia account → Vedi tutti i canali → Crea un canale. Nome e handle quelli scelti.
@@ -26,4 +26,4 @@ Sono i passi dei due video di E'Calm (impostazione del canale e caricamento), ad
 ## Cose da sapere
 - È probabile la **pubblicità limitata** (icona gialla) perché si parla di violenza e omicidi: non è un divieto.
 - Il rischio più grosso è la regola di YouTube sui contenuti «inauthentic» (voce sintetica, formato ripetuto): non è detto che il canale venga monetizzato. Leggi tu la pagina ufficiale prima di contarci.
-- Le parole chiave migliori per i tag si trovano con una ricerca vidIQ da 5 crediti: **[io]** la faccio solo se mi dai l'ok.
+- La ricerca vidIQ su «gta» in Italia è fatta (5 crediti, il 16/12): titolo consigliato e 26 tag nuovi sono in `gta_pubblicazione.md`, con la tabella dei dati. La richiesta è enorme ma cala di circa la metà rispetto al periodo prima: conviene pubblicare presto.
