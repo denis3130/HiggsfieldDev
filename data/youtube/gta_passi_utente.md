@@ -11,14 +11,14 @@ Il kit per «Retroscena Nero» (logo, banner, descrizioni in `canale_retroscena_
 
 ## Prima di tutto
 1. **[tu]** Verifica in due passaggi sull'account Google (se è già attiva, salta): myaccount.google.com → Sicurezza → Verifica in due passaggi (password, poi il numero di telefono).
-2. **[io]** Pronti: logo 800×800, banner 2560×1440, filigrana 300×300, descrizione e parole chiave (qui sotto). I file immagine te li ho mandati: `stacappella logo.png`, `stacappella banner.png` e la filigrana `retroscena nero filigrana.png` (è un pulsante «ISCRIVITI» senza nessun nome dentro, quindi va bene per qualsiasi canale). I file `retroscena nero logo.png` e `retroscena nero banner.png` ignorali: hanno scritto l'altro nome.
+2. **[io]** Pronti: logo 800×800, banner 2560×1440, filigrana 300×300, descrizione e parole chiave (qui sotto). I file immagine te li ho mandati: `stacappella logo 2.png`, `stacappella banner 2.jpg` (la versione più ricca del 16/12, con le scene del nostro video; la versione semplice, `stacappella logo.png` e `stacappella banner.png`, ignorala) e la filigrana `retroscena nero filigrana.png` (è un pulsante «ISCRIVITI» senza nessun nome dentro, quindi va bene per qualsiasi canale). I file `retroscena nero logo.png` e `retroscena nero banner.png` ignorali: hanno scritto l'altro nome.
 
 ## Il canale e l'immagine (secondo video, «Canale e immagine»)
 3. Il canale esiste già: non serve crearlo (nel video qui lo si crea, per noi no).
 4. Niente da fare: la schermata «Verifica» → «Costruisci la cronologia mentre cresci» compare solo creando un canale nuovo.
 5. **[tu]** YouTube Studio → Personalizzazione → scheda **Branding** (in alcuni Studio le schede sono unite e si chiamano «Profilo»):
-   - Immagine del profilo: `stacappella logo.png` (800×800)
-   - Immagine banner: `stacappella banner.png` (2560×1440)
+   - Immagine del profilo: `stacappella logo 2.png` (800×800)
+   - Immagine banner: `stacappella banner 2.jpg` (2560×1440, 1,5 MB: il limite di YouTube è 6 MB)
    - Filigrana del video: `retroscena nero filigrana.png` (quadrata, sfondo trasparente, sotto 1 MB), tempo di visualizzazione **tutto il video** (E'Calm fa così)
    - Clicca **Pubblica** (in alto a destra): senza, non si salva niente.
    - Se il canale ha già un logo e un banner che ti piacciono, puoi tenere quelli: la bozza del video non cambia.
