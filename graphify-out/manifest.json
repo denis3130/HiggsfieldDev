@@ -1,0 +1,2504 @@
+{
+  ".github/workflows/clipper.yml": {
+    "mtime": 1797450857.8412013,
+    "seen": 1797450888.6025712,
+    "ast_hash": "abb17df5546389e970ffb68df70d95d2",
+    "semantic_hash": ""
+  },
+  "clipper/__init__.py": {
+    "mtime": 1797450857.8412013,
+    "seen": 1797450888.6025794,
+    "ast_hash": "792c30449a68228754b4c2b80b44288c",
+    "semantic_hash": ""
+  },
+  "clipper/__main__.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025827,
+    "ast_hash": "d522aceb9221c8027f7b54c680f22679",
+    "semantic_hash": ""
+  },
+  "clipper/config.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.602585,
+    "ast_hash": "b10fb932aca6476a7ecfc46b895d1153",
+    "semantic_hash": ""
+  },
+  "clipper/dedupe.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025865,
+    "ast_hash": "fca3ebf3639ad7cbe394e4ea26cb4647",
+    "semantic_hash": ""
+  },
+  "clipper/llm.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.602588,
+    "ast_hash": "80a8e3404d34bc7f304b412cdd67d45d",
+    "semantic_hash": ""
+  },
+  "clipper/media.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025894,
+    "ast_hash": "718da50dfe03c7722c4a1c7007692d21",
+    "semantic_hash": ""
+  },
+  "clipper/models.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025908,
+    "ast_hash": "097d61a5c2c16a6c876e5d6695697ae3",
+    "semantic_hash": ""
+  },
+  "clipper/pipeline.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.602592,
+    "ast_hash": "a02ed7e8e922f1b50b0a1ce7b8ca03bf",
+    "semantic_hash": ""
+  },
+  "clipper/render.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025932,
+    "ast_hash": "82ac227b3a8446841cc9bf4deda51a9b",
+    "semantic_hash": ""
+  },
+  "clipper/rights.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025946,
+    "ast_hash": "10b148b471e9c4a8581e917ad2b04acd",
+    "semantic_hash": ""
+  },
+  "clipper/state.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025965,
+    "ast_hash": "65a94272919254548fbff9e55451ec36",
+    "semantic_hash": ""
+  },
+  "clipper/transcribe.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.602598,
+    "ast_hash": "73da5a55b61dbb222bda0004681e0b24",
+    "semantic_hash": ""
+  },
+  "clipper/twitch.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025987,
+    "ast_hash": "bcf3ad07e37ac79d7d89c88447c4555e",
+    "semantic_hash": ""
+  },
+  "clipper/youtube_discovery.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6025999,
+    "ast_hash": "a9eb819a7be68930db24cee32dd3f5d2",
+    "semantic_hash": ""
+  },
+  "clipper/youtube_upload.py": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.602601,
+    "ast_hash": "c9ec67c56c900e19ffffa6e955d24125",
+    "semantic_hash": ""
+  },
+  "config/config.yaml": {
+    "mtime": 1797450857.8420048,
+    "seen": 1797450888.6026022,
+    "ast_hash": "e64ed00bb658cd2f5de83b336d14b24a",
+    "semantic_hash": ""
+  },
+  "config/rights.yaml": {
+    "mtime": 1797450857.8426042,
+    "seen": 1797450888.6026034,
+    "ast_hash": "8cef76e300c15e8767fc5433933bb318",
+    "semantic_hash": ""
+  },
+  "data/guide/auto.json": {
+    "mtime": 1797450857.84266,
+    "seen": 1797450888.602605,
+    "ast_hash": "c75c65a415207b6dce670e278a5dd50a",
+    "semantic_hash": ""
+  },
+  "data/guide/dettagli.json": {
+    "mtime": 1797450857.842696,
+    "seen": 1797450888.6026063,
+    "ast_hash": "be54c4793a8fc7febf81a9147850d261",
+    "semantic_hash": ""
+  },
+  "data/guide/polizia.json": {
+    "mtime": 1797450857.842696,
+    "seen": 1797450888.6026073,
+    "ast_hash": "1d3332cd93c75a0fae1d08ca7575f429",
+    "semantic_hash": ""
+  },
+  "data/guide/soldi.json": {
+    "mtime": 1797450857.842696,
+    "seen": 1797450888.602609,
+    "ast_hash": "7e65092e4f4f641685f2d259df5bd594",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/episodio.json": {
+    "mtime": 1797450857.8429716,
+    "seen": 1797450888.6026106,
+    "ast_hash": "d8427f6d37d77e03a31eeee2e83e81d0",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/lavori.json": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.6026123,
+    "ast_hash": "7182ba36067fa3cc4032c26ed1242af2",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/licenze_suoni.json": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.602616,
+    "ast_hash": "b3e5e940b35a07ebf74da1ce2dc8c976",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/parole.json": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.6026173,
+    "ast_hash": "57b4cd451aca7054d4655e4945e4631c",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/tempi.json": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.6026187,
+    "ast_hash": "6ed3ad3c8d7976e5eb448f7aa87698f8",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep1/episodio.json": {
+    "mtime": 1797450857.8521502,
+    "seen": 1797450888.60262,
+    "ast_hash": "f31a15a55fbfca40246596d05ea97b38",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep2/episodio.json": {
+    "mtime": 1797450857.8521502,
+    "seen": 1797450888.602621,
+    "ast_hash": "6badaf2a0a7ea44a03d3f7f8e5c20e43",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep2/episodio_v1_bocciato.json": {
+    "mtime": 1797450857.8522766,
+    "seen": 1797450888.6026225,
+    "ast_hash": "294a789bb022ce918aaa0a7edb07874e",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep2/montaggio_voce.json": {
+    "mtime": 1797450857.8522766,
+    "seen": 1797450888.6026235,
+    "ast_hash": "37ddf563160c5a9702d1179f5dcfe4b0",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep3/episodio.json": {
+    "mtime": 1797450857.8522766,
+    "seen": 1797450888.6026247,
+    "ast_hash": "456f799665870839ef2dcbe30b1487bc",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep3/montaggio_voce.json": {
+    "mtime": 1797450857.8524187,
+    "seen": 1797450888.6026263,
+    "ast_hash": "f6b438a8ba54aa6bd2162c763981503a",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep4/episodio.json": {
+    "mtime": 1797450857.8524187,
+    "seen": 1797450888.6026273,
+    "ast_hash": "427cbe66f5289802bbed961015f212cd",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep4/montaggio_voce.json": {
+    "mtime": 1797450857.8526049,
+    "seen": 1797450888.6026285,
+    "ast_hash": "62e38b68de3197158f940ca5115c483f",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep5/episodio.json": {
+    "mtime": 1797450857.8526049,
+    "seen": 1797450888.6026294,
+    "ast_hash": "227c8e6bcf0c63ee58b9dcd32c0c044a",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep5/montaggio_voce.json": {
+    "mtime": 1797450857.8527098,
+    "seen": 1797450888.6026304,
+    "ast_hash": "48fa258a988f312c5c9e5154646d08a1",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep5/voce_frasi_intere.json": {
+    "mtime": 1797450857.8527098,
+    "seen": 1797450888.602632,
+    "ast_hash": "0414cb459f613c508864ada3ce44b9d7",
+    "semantic_hash": ""
+  },
+  "data/horror/la_gabbia/ep1/episodio.json": {
+    "mtime": 1797450857.8528078,
+    "seen": 1797450888.602633,
+    "ast_hash": "37a8446fff03c49b437d9c4e977e1a2a",
+    "semantic_hash": ""
+  },
+  "data/horror/pubblicazioni.json": {
+    "mtime": 1797450857.8529027,
+    "seen": 1797450888.6026342,
+    "ast_hash": "7cb2235eb7fa78cbd4181233b8387aef",
+    "semantic_hash": ""
+  },
+  "data/horror/sessioni.json": {
+    "mtime": 1797450857.8529027,
+    "seen": 1797450888.602639,
+    "ast_hash": "5f7e3ea66a3a85e7e43123c5a05084b6",
+    "semantic_hash": ""
+  },
+  "data/shorts_pubblicati.json": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6026402,
+    "ast_hash": "ca8cfbd0d3ae51ac27262776a3796e20",
+    "semantic_hash": ""
+  },
+  "data/shorts_spec/aereo.json": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.602641,
+    "ast_hash": "b3b303e9f33a91abb3b6aed53c4f0df1",
+    "semantic_hash": ""
+  },
+  "data/shorts_spec/barbiere.json": {
+    "mtime": 1797450857.8572624,
+    "seen": 1797450888.602644,
+    "ast_hash": "2bde6b61faace58ad99581d2294cd008",
+    "semantic_hash": ""
+  },
+  "data/shorts_spec/selfie.json": {
+    "mtime": 1797450857.8572624,
+    "seen": 1797450888.602645,
+    "ast_hash": "ab6a59a8e5f3ce4a40ce7b2c78af5761",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/analizza_suono.py": {
+    "mtime": 1797450857.8587735,
+    "seen": 1797450888.6026464,
+    "ast_hash": "60e8e137e1203d01eed3c9fb85d9f26d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/bocca.py": {
+    "mtime": 1797450857.8587735,
+    "seen": 1797450888.6026473,
+    "ast_hash": "5f7fca8a76fdf6f5693fe4359f289d8c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/beats.json": {
+    "mtime": 1797450857.8587735,
+    "seen": 1797450888.6026485,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/film.js": {
+    "mtime": 1797450857.8588831,
+    "seen": 1797450888.60265,
+    "ast_hash": "24477465a60fa16661aca91b8a95ead1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/film.json": {
+    "mtime": 1797450857.8588831,
+    "seen": 1797450888.6026511,
+    "ast_hash": "b4573c1f02ecf16e2b2b9085dce599d2",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/lib/gl.js": {
+    "mtime": 1797450857.8611276,
+    "seen": 1797450888.602652,
+    "ast_hash": "290c551547a1b75a63c8bb713f21c8b7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/lib/motion.js": {
+    "mtime": 1797450857.8633285,
+    "seen": 1797450888.6026537,
+    "ast_hash": "25f02095bf68500903e5c69a65053c8d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/ada_set.js": {
+    "mtime": 1797450857.8633285,
+    "seen": 1797450888.602655,
+    "ast_hash": "a1b9de78258ba9bcb825ab84981f1440",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/adulti.js": {
+    "mtime": 1797450857.8635821,
+    "seen": 1797450888.6026564,
+    "ast_hash": "379c773082aca21f86bfc9df93866ad8",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/auto_mesh.js": {
+    "mtime": 1797450857.8635821,
+    "seen": 1797450888.6026573,
+    "ast_hash": "8882ebc1769406f3333bd56e9a85b083",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/balcone.js": {
+    "mtime": 1797450857.8635821,
+    "seen": 1797450888.6026585,
+    "ast_hash": "8092b305ac6adcbf82ffcf9cb2e3ab58",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/cantina.js": {
+    "mtime": 1797450857.8635821,
+    "seen": 1797450888.60266,
+    "ast_hash": "cd85331f8b9224ac7362885bdc002809",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/caserma.js": {
+    "mtime": 1797450857.8635821,
+    "seen": 1797450888.602661,
+    "ast_hash": "82e8149ccad7732b49535fe60ff692a3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/cast.js": {
+    "mtime": 1797450857.8635821,
+    "seen": 1797450888.6026618,
+    "ast_hash": "039685d8f6347afb69cdbea9bc304bfc",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/converti_corpo.py": {
+    "mtime": 1797450857.8650908,
+    "seen": 1797450888.6026633,
+    "ast_hash": "316efed7eb328c0202e32200c42ec42c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/elena.json": {
+    "mtime": 1797450857.8686347,
+    "seen": 1797450888.6026642,
+    "ast_hash": "41c55700bdcd2f61ebe03dd2f98e7a06",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/ispettore.json": {
+    "mtime": 1797450857.8766348,
+    "seen": 1797450888.6026657,
+    "ast_hash": "c48ad6a761ee9b6f52131e7884203360",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/maglia.py": {
+    "mtime": 1797450857.8766348,
+    "seen": 1797450888.6026673,
+    "ast_hash": "c9f0bad1c23f80dfa036aaa48e2cc77a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/mh.py": {
+    "mtime": 1797450857.8766348,
+    "seen": 1797450888.6026685,
+    "ast_hash": "19f03bbb9a3bfe6b4009563f601d7b90",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/pittura.py": {
+    "mtime": 1797450857.8766348,
+    "seen": 1797450888.6026697,
+    "ast_hash": "113a2a90e2568b082e762cee08cb1f52",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/testimone.json": {
+    "mtime": 1797450857.8926349,
+    "seen": 1797450888.6026711,
+    "ast_hash": "fdef657d9c085fa92915d919ee7dcab2",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpo_mesh.js": {
+    "mtime": 1797450857.9006348,
+    "seen": 1797450888.602672,
+    "ast_hash": "1d030e5729825fccff398d99e3009a9b",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/cucina3.js": {
+    "mtime": 1797450857.9006348,
+    "seen": 1797450888.602673,
+    "ast_hash": "82dcd0a1259eda98e0c5a1ecc77c0c68",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/esterno_set.js": {
+    "mtime": 1797450857.9006348,
+    "seen": 1797450888.6026745,
+    "ast_hash": "ce01154d1b6e949e882c742bccbb2981",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/gabbia.js": {
+    "mtime": 1797450857.9006348,
+    "seen": 1797450888.6026752,
+    "ast_hash": "b10f0c03abb98ef356245d001fbc66fd",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/mani/converti.py": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.6026764,
+    "ast_hash": "38298b146c6489b9e38f79e454a08e84",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/mani/mano_destra.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.6026778,
+    "ast_hash": "59c48c0b382cf454a2963d4ab12bd10b",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/mano_mesh.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.6026785,
+    "ast_hash": "6901519b3d2b448d12d850b77d7ca593",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/ponte.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.6026795,
+    "ast_hash": "6d04f2b79a792486c39d51886ec87aa7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/portico.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.602681,
+    "ast_hash": "b9b5e83ed3c3d3669512131bfc33fe8c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/prese.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.602682,
+    "ast_hash": "49ddfb28e5229eba4c424d88488123c2",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/pupazzi.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.602683,
+    "ast_hash": "4fa9a208625baa990ba184d7c1ccf221",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/scala.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.6026843,
+    "ast_hash": "08be26bd06896cc9db9e5b1dbedee583",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/stile.js": {
+    "mtime": 1797450857.9038706,
+    "seen": 1797450888.602685,
+    "ast_hash": "b98faceddfcfc2f9d5397151b9d44c5d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/testimone_set.js": {
+    "mtime": 1797450857.9046347,
+    "seen": 1797450888.6026862,
+    "ast_hash": "0307cf0ae080cd20d7322150964a9178",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/vuoto.js": {
+    "mtime": 1797450857.9046347,
+    "seen": 1797450888.6026876,
+    "ast_hash": "7649141052865df11a79604949f67f60",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast2/beats.json": {
+    "mtime": 1797450857.9046347,
+    "seen": 1797450888.6026888,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast2/film.js": {
+    "mtime": 1797450857.9063153,
+    "seen": 1797450888.6026897,
+    "ast_hash": "447df3fc34417307e9b38f9ec860eb64",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast2/film.json": {
+    "mtime": 1797450857.9063153,
+    "seen": 1797450888.6026912,
+    "ast_hash": "0fd3fbdb88f3539e8ccc77e4db154138",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast4/beats.json": {
+    "mtime": 1797450857.9063153,
+    "seen": 1797450888.6026921,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast4/film.js": {
+    "mtime": 1797450857.906435,
+    "seen": 1797450888.6026933,
+    "ast_hash": "920b9c6e801b1f45fefd39a92f6eff10",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast4/film.json": {
+    "mtime": 1797450857.906435,
+    "seen": 1797450888.6026962,
+    "ast_hash": "adf5da85bfc784c8f5e086a9c36900ef",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/assets/bocca.json": {
+    "mtime": 1797450857.9064903,
+    "seen": 1797450888.6026974,
+    "ast_hash": "93f2682d4b3844eb146d8fb95762c01a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/assets/parole.json": {
+    "mtime": 1797450857.9065163,
+    "seen": 1797450888.6026988,
+    "ast_hash": "1f7aee86576488002fe8a50d180580d0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/beats.json": {
+    "mtime": 1797450857.9065163,
+    "seen": 1797450888.6027002,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/film.js": {
+    "mtime": 1797450857.9065163,
+    "seen": 1797450888.6027021,
+    "ast_hash": "2a11222bf817702dbc3545fdfbedb805",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/film.json": {
+    "mtime": 1797450857.9065163,
+    "seen": 1797450888.6027074,
+    "ast_hash": "3844bb6ddba64c84a2fb83b1aef55c91",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/lib/gl.js": {
+    "mtime": 1797450857.9087186,
+    "seen": 1797450888.6027093,
+    "ast_hash": "290c551547a1b75a63c8bb713f21c8b7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/lib/motion.js": {
+    "mtime": 1797450857.9108932,
+    "seen": 1797450888.6027112,
+    "ast_hash": "25f02095bf68500903e5c69a65053c8d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/sets/cucina.js": {
+    "mtime": 1797450857.9108932,
+    "seen": 1797450888.602713,
+    "ast_hash": "84330e34d4944efc64b6d94d2ea16720",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/sets/personaggi.js": {
+    "mtime": 1797450857.9111202,
+    "seen": 1797450888.6027145,
+    "ast_hash": "f65850123806ebfc32552d3e2b3be969",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena3/assets/bocca.json": {
+    "mtime": 1797450857.9112713,
+    "seen": 1797450888.6027164,
+    "ast_hash": "93f2682d4b3844eb146d8fb95762c01a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena3/assets/parole.json": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.602718,
+    "ast_hash": "1f7aee86576488002fe8a50d180580d0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena3/beats.json": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027198,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena3/film.js": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027217,
+    "ast_hash": "f8a163df035a8780e9fe442c3c3715a1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena3/film.json": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027234,
+    "ast_hash": "3844bb6ddba64c84a2fb83b1aef55c91",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cerca_suoni.py": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027248,
+    "ast_hash": "e14faef3fc74014662aadc1f9d88d54b",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/confini.py": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027267,
+    "ast_hash": "2d7b561d890b2948c57d9ce83503561a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/confronta_righe.py": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027284,
+    "ast_hash": "e7220a070ee471b5fec015481dc2af25",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/controlla_voce.py": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027305,
+    "ast_hash": "65dfe9881a26c03c11e51a287b36016c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/coppie.py": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027322,
+    "ast_hash": "41ce0e3a440f2c550605f85d148de61c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cuci_voce.py": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027339,
+    "ast_hash": "dc8289c2dfc8a67be82740367d6d2ad1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/dove_diff.py": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6027358,
+    "ast_hash": "574b66290eda7cb48a6d01b0f498f27f",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/assets/parole.json": {
+    "mtime": 1797450857.9116316,
+    "seen": 1797450888.6027372,
+    "ast_hash": "a3d6dae993e6ca2de053f2788584a967",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/beats.json": {
+    "mtime": 1797450857.9116316,
+    "seen": 1797450888.6027386,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/film.js": {
+    "mtime": 1797450857.9116316,
+    "seen": 1797450888.6027403,
+    "ast_hash": "b0aca75adcb13d144b887c59b163cb91",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/film.json": {
+    "mtime": 1797450857.9116316,
+    "seen": 1797450888.602742,
+    "ast_hash": "1d1408ac9a53369f63ff23e52052808a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/lib/gl.js": {
+    "mtime": 1797450857.9139001,
+    "seen": 1797450888.602744,
+    "ast_hash": "290c551547a1b75a63c8bb713f21c8b7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/lib/motion.js": {
+    "mtime": 1797450857.9163365,
+    "seen": 1797450888.6027458,
+    "ast_hash": "25f02095bf68500903e5c69a65053c8d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/sets/bosco.js": {
+    "mtime": 1797450857.9163365,
+    "seen": 1797450888.6027474,
+    "ast_hash": "bdbc09ddd8c09d20f2df2beb3b73da32",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/assets/bocca.json": {
+    "mtime": 1797450857.9166338,
+    "seen": 1797450888.6027493,
+    "ast_hash": "3df140eba54d37225ae2cd92e737d7d1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/assets/parole.json": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.602751,
+    "ast_hash": "0fef219b644e25d20a51ddfea81ef643",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/beats.json": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.6027527,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/film.js": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.6027546,
+    "ast_hash": "78e674bdb890518a4b8a37f72ec1a5ac",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/film.json": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.6027563,
+    "ast_hash": "f9a14b5702baed1f8f31cb994751ad88",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/mix.py": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.6027584,
+    "ast_hash": "75f37fba81c93e3ffc34b59268cddc88",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/musica.json": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.6027606,
+    "ast_hash": "93e76fb033fbf190f73c5ed38256bc96",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/musica_proposte.json": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.6027622,
+    "ast_hash": "17c1a638c8e13bfca9a342e9049a16c6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1_creepy/film.json": {
+    "mtime": 1797450857.9175253,
+    "seen": 1797450888.6027641,
+    "ast_hash": "f9a14b5702baed1f8f31cb994751ad88",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1_dbg/film.json": {
+    "mtime": 1797450857.9175253,
+    "seen": 1797450888.6027656,
+    "ast_hash": "b19e058418605e7b0f1c64087b82f84f",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1_dbg2/film.json": {
+    "mtime": 1797450857.9175253,
+    "seen": 1797450888.6027713,
+    "ast_hash": "3b5abc2c3aaa6b4588c9290443fd9757",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/assets/bocca.json": {
+    "mtime": 1797450857.9176142,
+    "seen": 1797450888.6027734,
+    "ast_hash": "b7dee44f566f704593b5151fab56330c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/assets/parole.json": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.6027753,
+    "ast_hash": "e9ecf67ab454577bd0abe533e9fbb4f6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/beats.json": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.602777,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/film.js": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.602779,
+    "ast_hash": "b0ec6f86964bb44674de4a6ebdbe449b",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/film.json": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.6027808,
+    "ast_hash": "93ad6c4611f475d5b7d4da384baabe7c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/mix.py": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.602783,
+    "ast_hash": "ca2aa336f7d858e34cef43f134dc615d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/musica.json": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.6027849,
+    "ast_hash": "56ccd0c3161416943a9520ac0d3bc915",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2_dbg/film.json": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.6027863,
+    "ast_hash": "9a951b1235ce6545f663167cb558f34f",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/assets/bocca.json": {
+    "mtime": 1797450857.9187353,
+    "seen": 1797450888.6027913,
+    "ast_hash": "0c184ff6a182a901b7b2150ffbd9853f",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/assets/parole.json": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.602793,
+    "ast_hash": "0ca268055f9e11042474a6b6bebda4d3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/beats.json": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.6027944,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/film.js": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.6027958,
+    "ast_hash": "24fe4ed52b0ff40d2be893f82abfea18",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/film.json": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.6027968,
+    "ast_hash": "bf9509085f667a045a74fe1dfdc80596",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/mix.py": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.6027975,
+    "ast_hash": "f63eb7e6f53b9a4004a9a5dc37105d32",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/musica.json": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.6027987,
+    "ast_hash": "56ccd0c3161416943a9520ac0d3bc915",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/tempi.py": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.6028,
+    "ast_hash": "351afc96c3b1745a82bfbfc19e588638",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/assets/bocca.json": {
+    "mtime": 1797450857.9192266,
+    "seen": 1797450888.6028008,
+    "ast_hash": "fd11873215a470103a67040a54ce9266",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/assets/parole.json": {
+    "mtime": 1797450857.9192808,
+    "seen": 1797450888.602802,
+    "ast_hash": "2cc6769017406bdfbfa7364f86d20e26",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/beats.json": {
+    "mtime": 1797450857.9192808,
+    "seen": 1797450888.602803,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/film.js": {
+    "mtime": 1797450857.9192808,
+    "seen": 1797450888.602804,
+    "ast_hash": "fb2d760fe50976733c8b082101cd57a3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/film.json": {
+    "mtime": 1797450857.9192808,
+    "seen": 1797450888.602805,
+    "ast_hash": "4bc56fcf7601c58348392f078327df03",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/mix.py": {
+    "mtime": 1797450857.9192808,
+    "seen": 1797450888.602806,
+    "ast_hash": "befe580964aa269aca13c1c9a869c463",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/musica.json": {
+    "mtime": 1797450857.9192808,
+    "seen": 1797450888.602807,
+    "ast_hash": "56ccd0c3161416943a9520ac0d3bc915",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/assets/bocca.json": {
+    "mtime": 1797450857.9201536,
+    "seen": 1797450888.6028087,
+    "ast_hash": "c442f33619d2b7b8f71b728bab5f6a03",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/assets/parole.json": {
+    "mtime": 1797450857.9201975,
+    "seen": 1797450888.60281,
+    "ast_hash": "3a4f55bd8bcd7dfa74f7fd4e39b80406",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/beats.json": {
+    "mtime": 1797450857.9201975,
+    "seen": 1797450888.602811,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/film.js": {
+    "mtime": 1797450857.9201975,
+    "seen": 1797450888.602812,
+    "ast_hash": "464f4ace845568e7361da0b432c9e65c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/film.json": {
+    "mtime": 1797450857.9201975,
+    "seen": 1797450888.6028132,
+    "ast_hash": "56d6c767bd91e53ce535151ca4e49dee",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/mix.py": {
+    "mtime": 1797450857.9201975,
+    "seen": 1797450888.6028142,
+    "ast_hash": "ea1614c969e1aced549ed7dc78780b0c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/musica.json": {
+    "mtime": 1797450857.9201975,
+    "seen": 1797450888.6028156,
+    "ast_hash": "56ccd0c3161416943a9520ac0d3bc915",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/assets/bocca.json": {
+    "mtime": 1797450857.9206035,
+    "seen": 1797450888.602817,
+    "ast_hash": "d044d0bb5bd1a6bf2da34b2de7081c01",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/assets/parole.json": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.602818,
+    "ast_hash": "244ae966cd22e50d4262e66ce9ed86b6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/beats.json": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.602819,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/film.js": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.6028204,
+    "ast_hash": "548000939da5e0a12f7c616ddf1b4b7e",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/film.json": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.6028214,
+    "ast_hash": "49c16ebfde8934713f4cdaf0c6979ee3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/mix.py": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.6028225,
+    "ast_hash": "bca8dd991eea2839d272a5586f70cc7d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/musica.json": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.6028237,
+    "ast_hash": "756dfc6ddafb386fae0133cb77c12e22",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/livelli.py": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.602825,
+    "ast_hash": "322740101e30b542520c321c6a944789",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/lufs_tratti.py": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.6028259,
+    "ast_hash": "1e291b6d0e3d45d6f7712bf0dc038ad9",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/assets/bocca.json": {
+    "mtime": 1797450857.9210818,
+    "seen": 1797450888.6028273,
+    "ast_hash": "b8676807c6265341bb731efafd77ad39",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/assets/parole.json": {
+    "mtime": 1797450857.9211063,
+    "seen": 1797450888.6028285,
+    "ast_hash": "a54dae9d47185124167d44e3552d4512",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/beats.json": {
+    "mtime": 1797450857.9211063,
+    "seen": 1797450888.6028302,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/film.js": {
+    "mtime": 1797450857.9211063,
+    "seen": 1797450888.6028311,
+    "ast_hash": "a6c896ec317b0c4ece18701b17bbb39b",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/film.json": {
+    "mtime": 1797450857.9211063,
+    "seen": 1797450888.602832,
+    "ast_hash": "73a6119453a88ed02cd543ace06d0bb6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/lib/gl.js": {
+    "mtime": 1797450857.9235003,
+    "seen": 1797450888.6028333,
+    "ast_hash": "290c551547a1b75a63c8bb713f21c8b7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/lib/motion.js": {
+    "mtime": 1797450857.925644,
+    "seen": 1797450888.602839,
+    "ast_hash": "25f02095bf68500903e5c69a65053c8d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/sets/casa.js": {
+    "mtime": 1797450857.925644,
+    "seen": 1797450888.60284,
+    "ast_hash": "0cd79ef7f4b998a941be83e9a846fff3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/sets/nonna.js": {
+    "mtime": 1797450857.9258823,
+    "seen": 1797450888.6028411,
+    "ast_hash": "97b334e8f637d118db1e336276edc6ed",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/sets/personaggi.js": {
+    "mtime": 1797450857.9258823,
+    "seen": 1797450888.602842,
+    "ast_hash": "0f8386d2c81ab22bb41d45e5e8c993c1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/package.json": {
+    "mtime": 1797450857.9258823,
+    "seen": 1797450888.602843,
+    "ast_hash": "fa5bdd17043de5a9f5a89e782f21e115",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/beats.json": {
+    "mtime": 1797450857.9258823,
+    "seen": 1797450888.6028445,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/film.js": {
+    "mtime": 1797450857.9262092,
+    "seen": 1797450888.6028454,
+    "ast_hash": "27380f2cd5ea8ec43521c40e017d95f7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/film.json": {
+    "mtime": 1797450857.9262092,
+    "seen": 1797450888.6028464,
+    "ast_hash": "151a1c2ef84578b956350ddc008400d1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/lib/gl.js": {
+    "mtime": 1797450857.928635,
+    "seen": 1797450888.602875,
+    "ast_hash": "290c551547a1b75a63c8bb713f21c8b7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/lib/motion.js": {
+    "mtime": 1797450857.930525,
+    "seen": 1797450888.602879,
+    "ast_hash": "25f02095bf68500903e5c69a65053c8d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/sets/cucina.js": {
+    "mtime": 1797450857.930525,
+    "seen": 1797450888.602882,
+    "ast_hash": "9011a19a56f76baf9a14f881440a6cde",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/sets/personaggi.js": {
+    "mtime": 1797450857.9306734,
+    "seen": 1797450888.602884,
+    "ast_hash": "0f8386d2c81ab22bb41d45e5e8c993c1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prepara_voce.py": {
+    "mtime": 1797450857.9306734,
+    "seen": 1797450888.6028867,
+    "ast_hash": "f0e665df72836aff07d0e291e7de4f37",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ada/beats.json": {
+    "mtime": 1797450857.9306734,
+    "seen": 1797450888.602888,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ada/film.js": {
+    "mtime": 1797450857.9307773,
+    "seen": 1797450888.6028903,
+    "ast_hash": "d14c638a1438a2c9cc207a70ecc00fb7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ada/film.json": {
+    "mtime": 1797450857.9307773,
+    "seen": 1797450888.6028917,
+    "ast_hash": "97cfed4e86c49134c9c9c244f4dde9bf",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_auto/film.js": {
+    "mtime": 1797450857.9307773,
+    "seen": 1797450888.6028938,
+    "ast_hash": "69ae1b1ffd2880605e555d827d1d4db6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_auto/film.json": {
+    "mtime": 1797450857.9309363,
+    "seen": 1797450888.602895,
+    "ast_hash": "bfda79d7f1fa92bbb4efd65f2fed2851",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_balcone/beats.json": {
+    "mtime": 1797450857.9309363,
+    "seen": 1797450888.6028962,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_balcone/film.js": {
+    "mtime": 1797450857.9309738,
+    "seen": 1797450888.6028972,
+    "ast_hash": "0a058e93c6acfedb6f3935e55b35e786",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_balcone/film.json": {
+    "mtime": 1797450857.9309738,
+    "seen": 1797450888.6028981,
+    "ast_hash": "ee48b76a27b275cc42b6bb854a1eb5bd",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_carta/beats.json": {
+    "mtime": 1797450857.9309738,
+    "seen": 1797450888.6028996,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_carta/film.js": {
+    "mtime": 1797450857.9310951,
+    "seen": 1797450888.6029007,
+    "ast_hash": "098696b712c742ff27ad057af78c22e1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_carta/film.json": {
+    "mtime": 1797450857.9310951,
+    "seen": 1797450888.602902,
+    "ast_hash": "8e794eece9fcaa0ef176702e6024afb8",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_caserma/beats.json": {
+    "mtime": 1797450857.9310951,
+    "seen": 1797450888.6029031,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_caserma/film.js": {
+    "mtime": 1797450857.9311957,
+    "seen": 1797450888.602904,
+    "ast_hash": "f4ac6326d7a5ef0f6b83381335a1cbfa",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_caserma/film.json": {
+    "mtime": 1797450857.9311957,
+    "seen": 1797450888.602905,
+    "ast_hash": "0d14910373b3a840c5886d1d53336654",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_corpo/beats.json": {
+    "mtime": 1797450857.9311957,
+    "seen": 1797450888.6029062,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_corpo/film.js": {
+    "mtime": 1797450857.9312737,
+    "seen": 1797450888.6029074,
+    "ast_hash": "19892c7530579bcee30ad98a16a6c63b",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_corpo/film.json": {
+    "mtime": 1797450857.9312737,
+    "seen": 1797450888.6029086,
+    "ast_hash": "abab9e7805748dca67867e9802009059",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_elena/film.json": {
+    "mtime": 1797450857.9312737,
+    "seen": 1797450888.6029098,
+    "ast_hash": "75fe6139817baab160f435f1c9f63c6f",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep3/beats.json": {
+    "mtime": 1797450857.9312737,
+    "seen": 1797450888.602911,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep3/film.js": {
+    "mtime": 1797450857.9314253,
+    "seen": 1797450888.6029122,
+    "ast_hash": "fcefa474bbd4226517ddd748636373af",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep3/film.json": {
+    "mtime": 1797450857.9314253,
+    "seen": 1797450888.6029134,
+    "ast_hash": "47c286869f370f275751e821b065d354",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep4/beats.json": {
+    "mtime": 1797450857.9314253,
+    "seen": 1797450888.6029146,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep4/film.js": {
+    "mtime": 1797450857.931531,
+    "seen": 1797450888.6029155,
+    "ast_hash": "ae73e7ec1c19a280ba855c4b89763231",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep4/film.json": {
+    "mtime": 1797450857.931531,
+    "seen": 1797450888.602917,
+    "ast_hash": "c03fc5b3a96a306902488c6da50a05c8",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_gabbia/beats.json": {
+    "mtime": 1797450857.931531,
+    "seen": 1797450888.6029181,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_gabbia/film.js": {
+    "mtime": 1797450857.9316118,
+    "seen": 1797450888.6029189,
+    "ast_hash": "21fb98bc0e31c79bc4428ace55bbf161",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_gabbia/film.json": {
+    "mtime": 1797450857.9316118,
+    "seen": 1797450888.6029198,
+    "ast_hash": "d2f46bffc2c5dfd094657095be69ba11",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ispettore/film.json": {
+    "mtime": 1797450857.9316118,
+    "seen": 1797450888.6029212,
+    "ast_hash": "1775b3aaf715ef20f02497d27718886c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mano/beats.json": {
+    "mtime": 1797450857.9316118,
+    "seen": 1797450888.6029222,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mano/film.js": {
+    "mtime": 1797450857.931706,
+    "seen": 1797450888.6029232,
+    "ast_hash": "707239c799dd7dfc1685fdd9c9a8b8f7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mano/film.json": {
+    "mtime": 1797450857.931706,
+    "seen": 1797450888.6029243,
+    "ast_hash": "d8f9a7ba4b898c1d91a4bb0de107e6d8",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mesh/beats.json": {
+    "mtime": 1797450857.931706,
+    "seen": 1797450888.6029255,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mesh/film.js": {
+    "mtime": 1797450857.9317887,
+    "seen": 1797450888.6029265,
+    "ast_hash": "d220490b54201c263249d96cd39f3590",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mesh/film.json": {
+    "mtime": 1797450857.9317887,
+    "seen": 1797450888.6029277,
+    "ast_hash": "cf4e4068aea11d3b0bfc045128a58aa2",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_set2/beats.json": {
+    "mtime": 1797450857.9317887,
+    "seen": 1797450888.6029322,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_set2/film.js": {
+    "mtime": 1797450857.9319124,
+    "seen": 1797450888.6029334,
+    "ast_hash": "930695de16538432e659f5c746f386f0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_set2/film.json": {
+    "mtime": 1797450857.9319124,
+    "seen": 1797450888.6029346,
+    "ast_hash": "5b41095af52d2fe8acea4dd2abc188b7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_voce_onde/linea_del_tono.py": {
+    "mtime": 1797450857.9319124,
+    "seen": 1797450888.6029356,
+    "ast_hash": "f6042350bdfc78d90f6a94b56693664c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_vuoto/beats.json": {
+    "mtime": 1797450857.9319124,
+    "seen": 1797450888.6029365,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_vuoto/film.js": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029377,
+    "ast_hash": "23e74849bbe2c526768935fe21f0e7f3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_vuoto/film.json": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029396,
+    "ast_hash": "ff4a3afbe7ef2b958ff2ab340fc90337",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/provini.py": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029406,
+    "ast_hash": "de10769ba95569e20a6cc6017606c444",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/rimetti_voce.py": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029422,
+    "ast_hash": "4d55185faff5183b19b55e3b578bbe66",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ripara_tempi.py": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029437,
+    "ast_hash": "474f624ef137b27521c9b24a1a84251c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/scatti.py": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029456,
+    "ast_hash": "09d64d6db318911a519cfa6e47ad7eb4",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/scheda_adulti.py": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029472,
+    "ast_hash": "3d9a0ac8126328ffdf35be995899c4d5",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/scheda_corpi.py": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6029499,
+    "ast_hash": "b7669515f9b0395693630a6d7303598d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/scheda_moglie/film.js": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.602951,
+    "ast_hash": "5189f5a8feb9c62e4c0209ef9ec173a9",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/scheda_moglie/film.json": {
+    "mtime": 1797450857.9323442,
+    "seen": 1797450888.6029525,
+    "ast_hash": "a2faf2e8052ee1781660622584999354",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/spioncino/assets/bocca.json": {
+    "mtime": 1797450857.9323692,
+    "seen": 1797450888.6029537,
+    "ast_hash": "dd8dc1525a60d84605e944f18bd00512",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/spioncino/assets/parole.json": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.602955,
+    "ast_hash": "8d0d814b53555fc3cfcee13af419dbb8",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/spioncino/beats.json": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.602956,
+    "ast_hash": "11f8fbee32224fb3baf0f51a73e69156",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/spioncino/film.js": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.6029572,
+    "ast_hash": "1a9959c5062c1c954489e09ffec5badc",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/spioncino/film.json": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.6029587,
+    "ast_hash": "2671512515a29e65aa3fff9c9d9d3eb3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/spioncino/mix.sh": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.6029596,
+    "ast_hash": "607a1d4c7bffb69f4b551537c2eaea51",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/taglia_frase.py": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.6029606,
+    "ast_hash": "2abd955239bb7ea42cb2fd53e6488d94",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/tempi.cjs": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.602962,
+    "ast_hash": "5cdf6a249cc6ed7bcd96998e3a5fd113",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/voce_esterna.py": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.602963,
+    "ast_hash": "932e7fff8e40e27036dbcd45c2592d8c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/flux_locale.py": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.6029644,
+    "ast_hash": "1ff9e157cc0f99d0d063fe785606aa5d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/ltx_video.py": {
+    "mtime": 1797450857.944635,
+    "seen": 1797450888.6029656,
+    "ast_hash": "001d05c0a532b98224c41da6d5f31623",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/monta.py": {
+    "mtime": 1797450857.944635,
+    "seen": 1797450888.6029668,
+    "ast_hash": "fc952ae5034deb3f6d9d144b96147018",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/musica/licenze_musica.json": {
+    "mtime": 1797450857.9966347,
+    "seen": 1797450888.6029677,
+    "ast_hash": "98fe2bab012080a5c32e4ee68e22abd3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/licenze_suoni.json": {
+    "mtime": 1797450858.0966349,
+    "seen": 1797450888.602969,
+    "ast_hash": "1032d5e1a21e6c51de6dd23035b339c3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/voce.py": {
+    "mtime": 1797450858.1726348,
+    "seen": 1797450888.6029706,
+    "ast_hash": "07505e29abf200d58a991858c083f37b",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/voce_chatterbox.py": {
+    "mtime": 1797450858.1726348,
+    "seen": 1797450888.6029718,
+    "ast_hash": "4e24e9cce28d7e9cbebb6ff1bc210057",
+    "semantic_hash": ""
+  },
+  "scripts/foglio_webcam.py": {
+    "mtime": 1797450858.1766348,
+    "seen": 1797450888.602973,
+    "ast_hash": "80c8b7be03aebf4de8ddd230fb518683",
+    "semantic_hash": ""
+  },
+  "scripts/guida_short.py": {
+    "mtime": 1797450858.1766348,
+    "seen": 1797450888.602974,
+    "ast_hash": "caa84590c6e231c36b40ac02a1f1da50",
+    "semantic_hash": ""
+  },
+  "scripts/stack_short.py": {
+    "mtime": 1797450858.1766348,
+    "seen": 1797450888.602975,
+    "ast_hash": "bdb00a3b9a5c476207b67e48e832db4a",
+    "semantic_hash": ""
+  },
+  "scripts/suoni_cc0/licenze.json": {
+    "mtime": 1797450858.184635,
+    "seen": 1797450888.602976,
+    "ast_hash": "417f58bdc28f8ea4afd9c699e5c500ba",
+    "semantic_hash": ""
+  },
+  "scripts/youtube_auth.py": {
+    "mtime": 1797450858.184635,
+    "seen": 1797450888.602977,
+    "ast_hash": "23cd52553bddc750c3f18bd958f70cca",
+    "semantic_hash": ""
+  },
+  "tests/test_core.py": {
+    "mtime": 1797450858.184635,
+    "seen": 1797450888.602978,
+    "ast_hash": "796d66ddd349ec2e95d22d0709de6498",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797450857.8412013,
+    "seen": 1797450888.6029792,
+    "ast_hash": "c5973266e1db226b3b2217e737130326",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797450857.8412013,
+    "seen": 1797450888.6029801,
+    "ast_hash": "0f573f0361d9a3335d26940eac531721",
+    "semantic_hash": ""
+  },
+  "data/horror/FORMATO_STORIA.md": {
+    "mtime": 1797450857.842696,
+    "seen": 1797450888.602981,
+    "ast_hash": "ac23532e67391172706ad34cf9128569",
+    "semantic_hash": ""
+  },
+  "data/horror/PRODUZIONE.md": {
+    "mtime": 1797450857.8429716,
+    "seen": 1797450888.6029823,
+    "ast_hash": "2fedb59f44229b0bdd3b7e346cbb8776",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep3/montaggio_voce_onde.txt": {
+    "mtime": 1797450857.8524187,
+    "seen": 1797450888.6029837,
+    "ast_hash": "597c74d9f0c5b2d12a3ebdda74efe381",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep3/testo_voce_onde.txt": {
+    "mtime": 1797450857.8524187,
+    "seen": 1797450888.6029847,
+    "ast_hash": "0660b91c75792e11799e9dfdf85efdba",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep4/testo_voce_onde.txt": {
+    "mtime": 1797450857.8526049,
+    "seen": 1797450888.602986,
+    "ast_hash": "3efa418cfa566709b9b60d6133343bb1",
+    "semantic_hash": ""
+  },
+  "data/horror/il_testimone/ep5/testo_voce_onde.txt": {
+    "mtime": 1797450857.8527098,
+    "seen": 1797450888.602987,
+    "ast_hash": "c9f6415184fb8bef00bdc140a09a0233",
+    "semantic_hash": ""
+  },
+  "data/horror/la_gabbia/ep1/testo_voce.txt": {
+    "mtime": 1797450857.8529027,
+    "seen": 1797450888.602988,
+    "ast_hash": "6e35f952d26694bca9d7fda72a35c3a8",
+    "semantic_hash": ""
+  },
+  "data/horror/storia1_la_voce_nel_bosco.md": {
+    "mtime": 1797450857.8529027,
+    "seen": 1797450888.602989,
+    "ast_hash": "d028807816fec71b34245deff30731ae",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/01_la_voce_nel_bosco.md": {
+    "mtime": 1797450857.8529027,
+    "seen": 1797450888.6029904,
+    "ast_hash": "75ff3c068c817e221d9da522ceb0b935",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/02_nono_piano.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6029913,
+    "ast_hash": "35fada0ece23bb083bf8d2c83ae2705c",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/03_ultima_corsa.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6029956,
+    "ast_hash": "f0a9f728478ce53f71886d39d51a4b88",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/04_reparto_7.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6029968,
+    "ast_hash": "74e27e143440140a1b2e13f22b919f4a",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/05_uscita_13.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6029978,
+    "ast_hash": "ec441de60db144f73067146779e30456",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/06_paese_che_dorme.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.602999,
+    "ast_hash": "651093dd52171df1b15520fff9f2c1cc",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/07_baby_monitor.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6030002,
+    "ast_hash": "9a2752d90c4f76fe0206b25b6486bbca",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/08_il_bunker.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6030014,
+    "ast_hash": "6b1e318ce358069bd3c539fde2709353",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/09_segnale.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6030025,
+    "ast_hash": "58f94d99ce19940b88281ce03c2e07d2",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/10_casa_della_nonna.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.603004,
+    "ast_hash": "082910152d1fee7cd0c7d701362291d3",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/11_il_traghetto.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6030052,
+    "ast_hash": "85abf9befd65fcaf9bfd45fbeda9059a",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/12_la_nonna.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6030061,
+    "ast_hash": "54f0d467075c7886b36da4571c89f459",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/13_il_testimone.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6030076,
+    "ast_hash": "1a6b889313c095727457ccd4646851a0",
+    "semantic_hash": ""
+  },
+  "data/horror/storie/14_la_gabbia.md": {
+    "mtime": 1797450857.8534129,
+    "seen": 1797450888.6030085,
+    "ast_hash": "a746ccc0126188c1f0f6b71537a22950",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1797450857.8572624,
+    "seen": 1797450888.6030097,
+    "ast_hash": "38f6031402cb1531fd5fbfdbea985224",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/LEGGIMI.md": {
+    "mtime": 1797450857.8573408,
+    "seen": 1797450888.603011,
+    "ast_hash": "1cbd05755ccbfe04423e68a84f966a22",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/index.html": {
+    "mtime": 1797450857.8611276,
+    "seen": 1797450888.6030118,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/LICENZE.md": {
+    "mtime": 1797450857.8635821,
+    "seen": 1797450888.6030128,
+    "ast_hash": "bd626534e7980ffeb15493d1f11eb028",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/mani/LICENZA_MIT.md": {
+    "mtime": 1797450857.9006348,
+    "seen": 1797450888.6030142,
+    "ast_hash": "7e3c073eab02a1b8568dd5f24a2cb00c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast2/index.html": {
+    "mtime": 1797450857.9063153,
+    "seen": 1797450888.6030152,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast4/index.html": {
+    "mtime": 1797450857.906435,
+    "seen": 1797450888.6030161,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena-prova/index.html": {
+    "mtime": 1797450857.9087186,
+    "seen": 1797450888.6030173,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cena3/index.html": {
+    "mtime": 1797450857.9113007,
+    "seen": 1797450888.6030183,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1-prova/index.html": {
+    "mtime": 1797450857.9139001,
+    "seen": 1797450888.6030192,
+    "ast_hash": "1d584843d7abf11528e9a5cf1d6aad86",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep1/index.html": {
+    "mtime": 1797450857.9166722,
+    "seen": 1797450888.6030202,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep2/index.html": {
+    "mtime": 1797450857.9176583,
+    "seen": 1797450888.6030214,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep3/index.html": {
+    "mtime": 1797450857.9187841,
+    "seen": 1797450888.603022,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep4/index.html": {
+    "mtime": 1797450857.9192808,
+    "seen": 1797450888.603023,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/ep5/index.html": {
+    "mtime": 1797450857.9201975,
+    "seen": 1797450888.6030245,
+    "ast_hash": "4b12040efd6af29d0a17a84c105f88f1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/gabbia/index.html": {
+    "mtime": 1797450857.9206374,
+    "seen": 1797450888.6030254,
+    "ast_hash": "019fa8d1c44ca50fc1d25382ced51d8a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/nonna-porta/index.html": {
+    "mtime": 1797450857.9235003,
+    "seen": 1797450888.6030269,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/personaggi/index.html": {
+    "mtime": 1797450857.928635,
+    "seen": 1797450888.603028,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ada/index.html": {
+    "mtime": 1797450857.9307773,
+    "seen": 1797450888.603029,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_balcone/index.html": {
+    "mtime": 1797450857.9309738,
+    "seen": 1797450888.60303,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_carta/index.html": {
+    "mtime": 1797450857.9310951,
+    "seen": 1797450888.6030312,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_caserma/index.html": {
+    "mtime": 1797450857.9311957,
+    "seen": 1797450888.603035,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_corpo/index.html": {
+    "mtime": 1797450857.9312737,
+    "seen": 1797450888.6030364,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep3/index.html": {
+    "mtime": 1797450857.9314253,
+    "seen": 1797450888.6030374,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_ep4/index.html": {
+    "mtime": 1797450857.931531,
+    "seen": 1797450888.6030385,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_gabbia/index.html": {
+    "mtime": 1797450857.9316118,
+    "seen": 1797450888.6030397,
+    "ast_hash": "019fa8d1c44ca50fc1d25382ced51d8a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mano/index.html": {
+    "mtime": 1797450857.931706,
+    "seen": 1797450888.6030407,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_mesh/index.html": {
+    "mtime": 1797450857.9317887,
+    "seen": 1797450888.6030416,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_set2/index.html": {
+    "mtime": 1797450857.9319124,
+    "seen": 1797450888.6030426,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/prova_vuoto/index.html": {
+    "mtime": 1797450857.9320612,
+    "seen": 1797450888.6030438,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/spioncino/index.html": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.6030447,
+    "ast_hash": "0acbbb25378253f3428bf10c47dbeee0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/LICENZA_CARATTERI.txt": {
+    "mtime": 1797450857.9323938,
+    "seen": 1797450888.6030457,
+    "ast_hash": "cf25ded5ee147ad6318e29a6c2b433a6",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s01_chiome.png": {
+    "mtime": 1797450857.843142,
+    "seen": 1797450888.6030467,
+    "ast_hash": "ad1587878fab952b0d45c041a4c4f31a",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s02_radura.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.6030478,
+    "ast_hash": "629c967d3375b9c5a37da1b7143b0c39",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s03_gamba.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.603049,
+    "ast_hash": "329af4527aa14ca0fcc1b343f7f7fbe1",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s03_gamba_v1.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.60305,
+    "ast_hash": "3bbd36c1d0da4858383383844ec73d26",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s04_scarpone.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.603051,
+    "ast_hash": "a8a8a7e1086bc1f7d629066e84a53bda",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s05_nodo.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.6030521,
+    "ast_hash": "9549188ea0497982d8f4c700d0ba7460",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s06_grido.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.6030533,
+    "ast_hash": "96bb4c1a02082aa6562adf14ae0a3bf9",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s07_bosco_fermo.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.6030543,
+    "ast_hash": "ec20a68dd35e427078c4c6f16f04f233",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s08_tronchi_bocca.png": {
+    "mtime": 1797450857.844864,
+    "seen": 1797450888.6030557,
+    "ast_hash": "d6e823f64da665a4a595b0fbd87432a7",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s09_telefono_mano.png": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.6030567,
+    "ast_hash": "74e872f5da264c76c0c0c2c69b449dc9",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s11_cavita_fiato.png": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.6030579,
+    "ast_hash": "e18da4b06f92be244650cafa25a97900",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s12_luce_buio.png": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.603059,
+    "ast_hash": "d315fc21d428cad46783647b0b3cec96",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/s13_chiarore.png": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.6030602,
+    "ast_hash": "0b2a78be000e550404a9dbd330e2aa2d",
+    "semantic_hash": ""
+  },
+  "data/horror/ep1_voce_nel_bosco/img/sB_tronco.png": {
+    "mtime": 1797450857.8486347,
+    "seen": 1797450888.6030612,
+    "ast_hash": "071017773cb87130e8da92cc28932e82",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/elena_borsa.png": {
+    "mtime": 1797450857.8926349,
+    "seen": 1797450888.6030626,
+    "ast_hash": "c41fda110362e2ed7728534cac7ee6ca",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/elena_male_elegantsuit01.png": {
+    "mtime": 1797450857.8948722,
+    "seen": 1797450888.6030636,
+    "ast_hash": "66e3f510ef35e3952665603f2c6fed5a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/elena_shoes03.png": {
+    "mtime": 1797450857.8948722,
+    "seen": 1797450888.6030645,
+    "ast_hash": "7a26a2ebeaae00879cbcc101fa2f9916",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/ispettore_male_elegantsuit01.png": {
+    "mtime": 1797450857.8966348,
+    "seen": 1797450888.6030655,
+    "ast_hash": "020a4e2b20c43d0c5ce1a72df61e0b76",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/ispettore_shoes03.png": {
+    "mtime": 1797450857.8966348,
+    "seen": 1797450888.603067,
+    "ast_hash": "e99575425495ae6b4f066f410021b755",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/male_casualsuit06_normal.png": {
+    "mtime": 1797450857.8966348,
+    "seen": 1797450888.6030679,
+    "ast_hash": "d213a1ece78e64bd4a9bac12668bd789",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/testimone_male_casualsuit06.png": {
+    "mtime": 1797450857.8966348,
+    "seen": 1797450888.603069,
+    "ast_hash": "e749789b25dcea0cb17411ddb175b276",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/3d/cast/sets/corpi/tex/testimone_shoes05.png": {
+    "mtime": 1797450857.9006348,
+    "seen": 1797450888.6030703,
+    "ast_hash": "4443a53e11faff32f4443a02c9e406f4",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/musica/accordi_scuri.mp3": {
+    "mtime": 1797450857.964635,
+    "seen": 1797450888.6030712,
+    "ast_hash": "b25bd309800cdecd201847f7886f0fe6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/musica/archi_tensione.mp3": {
+    "mtime": 1797450857.9966347,
+    "seen": 1797450888.6030722,
+    "ast_hash": "04fbfcb10d10e2b5a4a995c182045640",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/musica/piano_inquietante.mp3": {
+    "mtime": 1797450858.020635,
+    "seen": 1797450888.6030738,
+    "ast_hash": "dc631b69fa176c7e4f62e83ce3a3f32c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/accendino.mp3": {
+    "mtime": 1797450858.020635,
+    "seen": 1797450888.6030748,
+    "ast_hash": "7813e9a3ce1c3a08645db498460d037e",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/accendino_apre.mp3": {
+    "mtime": 1797450858.0243716,
+    "seen": 1797450888.6030757,
+    "ast_hash": "ef10deebf9527faeb16f2e13744f3871",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/amb_bosco.mp3": {
+    "mtime": 1797450858.0286348,
+    "seen": 1797450888.6030767,
+    "ast_hash": "7ed503edaa989e30dae3fb12320f620a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/amb_slow.mp3": {
+    "mtime": 1797450858.036635,
+    "seen": 1797450888.6030777,
+    "ast_hash": "f7c9aa3e581ba0ae2a72e48551d88117",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/anello_tubo.mp3": {
+    "mtime": 1797450858.0406349,
+    "seen": 1797450888.6030786,
+    "ast_hash": "1c3ad33cb2a5352a097c6122155a1cef",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/ascensore.mp3": {
+    "mtime": 1797450858.0446348,
+    "seen": 1797450888.6030798,
+    "ast_hash": "c33a9f8d326579a92e76d4f104f35095",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/ascensore_ding.mp3": {
+    "mtime": 1797450858.0446348,
+    "seen": 1797450888.6030836,
+    "ast_hash": "1c12b26432c2a780b40bb12d7d0510af",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/auto_arriva.mp3": {
+    "mtime": 1797450858.0446348,
+    "seen": 1797450888.6030846,
+    "ast_hash": "04473d06c9ed9bfbc6915da1f144ce16",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/auto_parte.mp3": {
+    "mtime": 1797450858.0486348,
+    "seen": 1797450888.6030855,
+    "ast_hash": "9319afb6e977cfdd1ea4898b97f9ad8d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/auto_passa.mp3": {
+    "mtime": 1797450858.0486348,
+    "seen": 1797450888.6030867,
+    "ast_hash": "14c80049a4cc66c6cb30e0cf604df766",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/baule.mp3": {
+    "mtime": 1797450858.0486348,
+    "seen": 1797450888.6030877,
+    "ast_hash": "947e00d50cef969451cf485c6a5ec128",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/bussata.mp3": {
+    "mtime": 1797450858.0486348,
+    "seen": 1797450888.6030886,
+    "ast_hash": "620d17b5d50d15f0c08105a1d4358717",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/caldaia.mp3": {
+    "mtime": 1797450858.056635,
+    "seen": 1797450888.6030896,
+    "ast_hash": "41fd3f781c10448e46f7837f1b449cc3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/campanello.mp3": {
+    "mtime": 1797450858.056635,
+    "seen": 1797450888.6030908,
+    "ast_hash": "d69364bfe19dbb8fbbc7fbe2e2ada8b1",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/cancello_ascensore.mp3": {
+    "mtime": 1797450858.056635,
+    "seen": 1797450888.6030917,
+    "ast_hash": "46c8c9af8807844e7ed7fb0edae6d685",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/cantina_amb.mp3": {
+    "mtime": 1797450858.0646348,
+    "seen": 1797450888.6030924,
+    "ast_hash": "a80397116268a1c421560fe88e0deec0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/cartone.mp3": {
+    "mtime": 1797450858.0686347,
+    "seen": 1797450888.6030934,
+    "ast_hash": "8b7ba3df0098cbe01054adc99f707acb",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/cassetta.mp3": {
+    "mtime": 1797450858.0726347,
+    "seen": 1797450888.6030946,
+    "ast_hash": "0e5a120ec13a467fd59355a35af5830d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/catena.mp3": {
+    "mtime": 1797450858.0726347,
+    "seen": 1797450888.6030955,
+    "ast_hash": "ca4b9df6e36c3f31f589d57824565b79",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/catenella.mp3": {
+    "mtime": 1797450858.0726347,
+    "seen": 1797450888.6030965,
+    "ast_hash": "c186dc645ccbad84fa7d7b80b68b7a1a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/chiavi.mp3": {
+    "mtime": 1797450858.0726347,
+    "seen": 1797450888.6030977,
+    "ast_hash": "1accab0039601a03fe18a370f2e37cff",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/chiavi_porta.mp3": {
+    "mtime": 1797450858.0726347,
+    "seen": 1797450888.6030984,
+    "ast_hash": "533448538769b234fd5a110884e51b31",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/colpo.mp3": {
+    "mtime": 1797450858.0726347,
+    "seen": 1797450888.6030996,
+    "ast_hash": "3f1882d0980dbe1a7dae107ab80349fa",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/corsa_scale.mp3": {
+    "mtime": 1797450858.0726347,
+    "seen": 1797450888.6031008,
+    "ast_hash": "bd43192fd80d6ae53192731f7002772e",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/corsa_strada.mp3": {
+    "mtime": 1797450858.076635,
+    "seen": 1797450888.6031017,
+    "ast_hash": "bc8275a309bc0db09a357e20c06b687c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/finestra.mp3": {
+    "mtime": 1797450858.076635,
+    "seen": 1797450888.6031027,
+    "ast_hash": "8a18a1f8eba842667ee4575335964e49",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/fiume.mp3": {
+    "mtime": 1797450858.0806348,
+    "seen": 1797450888.6031036,
+    "ast_hash": "24506c8a5842e870c097fcf5689a5f4a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/foglie.mp3": {
+    "mtime": 1797450858.0846348,
+    "seen": 1797450888.6031048,
+    "ast_hash": "cf51f424624b4a6b3bb836ad66d8d621",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/fuoco.mp3": {
+    "mtime": 1797450858.092635,
+    "seen": 1797450888.6031058,
+    "ast_hash": "be21fb0eaf9acb4ec92217a582d25fa7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/gocce.mp3": {
+    "mtime": 1797450858.092635,
+    "seen": 1797450888.6031067,
+    "ast_hash": "5f58ae20122e3cda17514ce85d10498a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/grido.mp3": {
+    "mtime": 1797450858.092635,
+    "seen": 1797450888.6031077,
+    "ast_hash": "a9c0fa5cd2f7e7a1d82ae28e058f7e5f",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/guanti_snap.mp3": {
+    "mtime": 1797450858.092635,
+    "seen": 1797450888.6031086,
+    "ast_hash": "aea053aac83088ecfa318525f58b25e7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/heart60.mp3": {
+    "mtime": 1797450858.092635,
+    "seen": 1797450888.6031096,
+    "ast_hash": "a8c4c002cbee95553266aa22fd797c8a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/interruttore.mp3": {
+    "mtime": 1797450858.092635,
+    "seen": 1797450888.6031106,
+    "ast_hash": "dc3757d633df6c976a3875c09508fcb0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/legno.mp3": {
+    "mtime": 1797450858.0966349,
+    "seen": 1797450888.6031117,
+    "ast_hash": "f5521e7f3a36d4ddbf1461ae91de36bc",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/manette.mp3": {
+    "mtime": 1797450858.0966349,
+    "seen": 1797450888.6031127,
+    "ast_hash": "91a51a3e924f3b2388bc3c723f9dfe0d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/maniglia.mp3": {
+    "mtime": 1797450858.0966349,
+    "seen": 1797450888.6031137,
+    "ast_hash": "3635cae8cd8d9427cc436aaa3e841734",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/maniglia_finestra.mp3": {
+    "mtime": 1797450858.0966349,
+    "seen": 1797450888.6031148,
+    "ast_hash": "f93f1b785af067381cf58b5ee33ee1bf",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/neon.mp3": {
+    "mtime": 1797450858.0966349,
+    "seen": 1797450888.6031158,
+    "ast_hash": "496814ab5a9e0d0081475f1c1c69fc94",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/notifica.mp3": {
+    "mtime": 1797450858.0966349,
+    "seen": 1797450888.6031168,
+    "ast_hash": "75902399e68a14f3cf487a666baebb06",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/passi_bagnati.mp3": {
+    "mtime": 1797450858.1006348,
+    "seen": 1797450888.603118,
+    "ast_hash": "e664f76cd03a6729693ebc5d0b64fb22",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/passi_bimba.mp3": {
+    "mtime": 1797450858.1046348,
+    "seen": 1797450888.603119,
+    "ast_hash": "54bb752cb21dcec2881a3af7bf177088",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/passi_ghiaia.mp3": {
+    "mtime": 1797450858.1086347,
+    "seen": 1797450888.6031199,
+    "ast_hash": "baff8c9e76238044b7957bc05954e591",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/passi_piastrelle.mp3": {
+    "mtime": 1797450858.112635,
+    "seen": 1797450888.6031206,
+    "ast_hash": "4c58ce1f6f12bdb8936e3dd9a9defc1d",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/passi_sopra.mp3": {
+    "mtime": 1797450858.1166348,
+    "seen": 1797450888.6031218,
+    "ast_hash": "d270e4846aa53f72ad3c518cad5299c4",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/passi_vicino.mp3": {
+    "mtime": 1797450858.1206348,
+    "seen": 1797450888.6031227,
+    "ast_hash": "50b664f49a2c36026fa52170c51f7588",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/pendolo_tic.mp3": {
+    "mtime": 1797450858.1206348,
+    "seen": 1797450888.6031237,
+    "ast_hash": "137c5fc95452c6704cf7546f9a875b42",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/penna.mp3": {
+    "mtime": 1797450858.1206348,
+    "seen": 1797450888.6031244,
+    "ast_hash": "f4b58010124c65c257d1abd4257c34bd",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/phone_table.mp3": {
+    "mtime": 1797450858.1246347,
+    "seen": 1797450888.6031256,
+    "ast_hash": "d808d1b7937791ca2b7fcf8db004d005",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/pioggia_finestra.mp3": {
+    "mtime": 1797450858.1246347,
+    "seen": 1797450888.6031265,
+    "ast_hash": "e3566e9c8af34126498a207d2fb49ae6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/pioggia_notte.mp3": {
+    "mtime": 1797450858.1366348,
+    "seen": 1797450888.6031275,
+    "ast_hash": "9a13e59db6591888dc8500237c8668a0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/pioggia_vento.mp3": {
+    "mtime": 1797450858.1406348,
+    "seen": 1797450888.6031287,
+    "ast_hash": "fe083af9d703dc85768bb68e8e57da84",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/ponte_pioggia.mp3": {
+    "mtime": 1797450858.1446347,
+    "seen": 1797450888.6031296,
+    "ast_hash": "f11d0420d858b54877aa2dc2fdec47cc",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/porta_cigola.mp3": {
+    "mtime": 1797450858.148635,
+    "seen": 1797450888.6031306,
+    "ast_hash": "4d7559589863c1aa3cd2742d6e3675cd",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/radio_bip.mp3": {
+    "mtime": 1797450858.148635,
+    "seen": 1797450888.6031315,
+    "ast_hash": "b46d28de5d5a79d4c82ccfaebfa97250",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/respiro.mp3": {
+    "mtime": 1797450858.148635,
+    "seen": 1797450888.6031325,
+    "ast_hash": "69c214d7dc82e7874990aab3b9ef3a55",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/ringhiera.mp3": {
+    "mtime": 1797450858.148635,
+    "seen": 1797450888.6031334,
+    "ast_hash": "b1423178cf164b6c96014592f0b4df23",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/rise_long.mp3": {
+    "mtime": 1797450858.1526349,
+    "seen": 1797450888.6031344,
+    "ast_hash": "c5f2b058cdc83e863f008048adb1422a",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/riser.mp3": {
+    "mtime": 1797450858.1566348,
+    "seen": 1797450888.6031353,
+    "ast_hash": "cb262ede8a70eaeeb5bed443ca55f7df",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/scala_legno.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031363,
+    "ast_hash": "750f5feee23971680492b3edd46657ac",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/scivolata.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031373,
+    "ast_hash": "93981df079241884983ecd0ccfc9d643",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/scricchiolio.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031382,
+    "ast_hash": "f11fd6e08d61685c4580e3a66845d2ce",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/serratura.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031394,
+    "ast_hash": "a4328e71bd105e60eacc199adf58ac61",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/sportello.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031404,
+    "ast_hash": "180aa98db54c28226d611fc699ec2f00",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/squillo.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031413,
+    "ast_hash": "9c58b34c454619c8373acb8bca2be4bd",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/stoffa.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031427,
+    "ast_hash": "291ed32224b69bfc105768eac942b5ca",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/taccuino.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031437,
+    "ast_hash": "ca8b22c55a443a2050fb7506447d96d5",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/taser.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031444,
+    "ast_hash": "855ed11872b7a331cabcbedf6276c549",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/tastiera.mp3": {
+    "mtime": 1797450858.1606348,
+    "seen": 1797450888.6031454,
+    "ast_hash": "291be69e4f5f0ac2a1851825de8210b6",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/tazzine.mp3": {
+    "mtime": 1797450858.1646347,
+    "seen": 1797450888.6031466,
+    "ast_hash": "4e6e58eaa160508706bf9f5f68ccb1f7",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/tazzine_tremano.mp3": {
+    "mtime": 1797450858.1646347,
+    "seen": 1797450888.6031477,
+    "ast_hash": "9fdb21bd964ea054c95bdc81dc71043f",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/telefono_squilla.mp3": {
+    "mtime": 1797450858.168635,
+    "seen": 1797450888.6031487,
+    "ast_hash": "602c8d956d4151772b4fb6a9200885a3",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/tonfo.mp3": {
+    "mtime": 1797450858.168635,
+    "seen": 1797450888.60315,
+    "ast_hash": "0cc40f2fda952a6b5d2414d2e92ba4e9",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/torcia_click.mp3": {
+    "mtime": 1797450858.168635,
+    "seen": 1797450888.6031508,
+    "ast_hash": "d8de19043018ba945b4f98795ce7d5fc",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/tuono.mp3": {
+    "mtime": 1797450858.1726348,
+    "seen": 1797450888.6031516,
+    "ast_hash": "169015d2519e01f458bac8f37d4b2cc2",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/vento.mp3": {
+    "mtime": 1797450858.1726348,
+    "seen": 1797450888.6031528,
+    "ast_hash": "51d3a56fd40433d9c28553581025232c",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/vetro.mp3": {
+    "mtime": 1797450858.1726348,
+    "seen": 1797450888.6031537,
+    "ast_hash": "5be552bb7151c53a14d7f31dcb1dd1c8",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/sfx/vetro_schegge.mp3": {
+    "mtime": 1797450858.1726348,
+    "seen": 1797450888.6031547,
+    "ast_hash": "9c0df433dae233a6a76f2e565b6133f0",
+    "semantic_hash": ""
+  },
+  "scripts/bivio/voci/narratore.wav": {
+    "mtime": 1797450858.1766348,
+    "seen": 1797450888.6031556,
+    "ast_hash": "3fa9e68c96eac4de411c1bc0a6ed19d9",
+    "semantic_hash": ""
+  },
+  "scripts/suoni_cc0/base_hiphop.mp3": {
+    "mtime": 1797450858.184635,
+    "seen": 1797450888.6031566,
+    "ast_hash": "caff896c8b78b5b4aa483c2e3902ec04",
+    "semantic_hash": ""
+  },
+  "scripts/suoni_cc0/whoosh.mp3": {
+    "mtime": 1797450858.184635,
+    "seen": 1797450888.6031575,
+    "ast_hash": "61a341fa56115fb361682d4a607eba5c",
+    "semantic_hash": ""
+  }
+}
