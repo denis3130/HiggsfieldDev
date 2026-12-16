@@ -1,5 +1,5 @@
 # canale_grafica.py "Nome del canale" ["frase sotto il nome"] [cartella_uscita]
-# Logo 800×800 e banner 2560×1440 (la parte che si vede su tutti gli schermi è il rettangolo centrale 1546×423) per un canale nuovo.
+# Logo 800×800, banner 2560×1440 (la parte che si vede su tutti gli schermi è il rettangolo centrale 1546×423) e filigrana 300×300 «ISCRIVITI» per un canale nuovo.
 # Solo scritte e forme disegnate qui: niente loghi, marchi, volti o immagini di terzi. Colori e font sono quelli dei video (nero #0B0B0E,
 # giallo #FFD23F, Figtree 800), così canale e video si riconoscono. Il nome lo sceglie l'utente; qui si legge solo da riga di comando.
 import sys, os, math, random
@@ -71,4 +71,25 @@ ban.save(os.path.join(OUT, 'banner_2560x1440.png'))
 # l'anteprima con il rettangolo di sicurezza (per controllare che le scritte ci stiano dentro: non va caricata)
 chk = ban.copy(); ImageDraw.Draw(chk).rectangle([sx, sy, sx + 1546, sy + 423], outline=(255, 0, 80), width=6)
 chk.resize((1280, 720), Image.LANCZOS).save(os.path.join(OUT, 'banner_controllo.png'))
-print('logo e banner in', OUT)
+
+# ---- filigrana del video 300×300 (Studio → Personalizzazione → Branding → Filigrana del video: quadrata, PNG con sfondo trasparente, sotto 1 MB)
+# Un pulsante «ISCRIVITI» con la campanella disegnato qui (niente logo di YouTube): giallo del canale col bordo nero, si legge su scene chiare e scure.
+F = 300
+fil = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+bw, bh = 284, 230
+x0, y0 = (F - bw) // 2, (F - bh) // 2
+om = Image.new('RGBA', (F, F), (0, 0, 0, 0))
+ImageDraw.Draw(om).rounded_rectangle([x0 + 3, y0 + 8, x0 + bw + 3, y0 + bh + 8], radius=46, fill=(0, 0, 0, 150))
+fil = Image.alpha_composite(fil, om.filter(ImageFilter.GaussianBlur(6)))
+df = ImageDraw.Draw(fil)
+N4 = NERO + (255,)
+df.rounded_rectangle([x0, y0, x0 + bw, y0 + bh], radius=46, fill=GIALLO + (255,), outline=N4, width=6)
+cx, cy = F // 2, 106
+df.ellipse([cx - 27, cy - 36, cx + 27, cy + 18], fill=N4)                                    # la cupola della campanella
+df.polygon([(cx - 27, cy - 4), (cx + 27, cy - 4), (cx + 38, cy + 28), (cx - 38, cy + 28)], fill=N4)
+df.rounded_rectangle([cx - 42, cy + 24, cx + 42, cy + 36], radius=6, fill=N4)                # il bordo
+df.ellipse([cx - 10, cy + 36, cx + 10, cy + 54], fill=N4)                                    # il battaglio
+df.ellipse([cx - 6, cy - 46, cx + 6, cy - 34], fill=N4)                                      # il gancio
+df.text((cx, 210), 'ISCRIVITI', font=ImageFont.truetype(FONT, adatta('ISCRIVITI', 250, 80)), anchor='mm', fill=N4)
+fil.save(os.path.join(OUT, 'filigrana_iscriviti.png'))
+print('logo, banner e filigrana in', OUT)
