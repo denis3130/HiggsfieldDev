@@ -6,6 +6,15 @@ intero di giri). Render: `scripts/stock/render_loop.sh loop-pioggia <variante> 4
 `scripts/stock/verifica_loop.py video.mp4`. Tre varianti: `calda` (strada di notte), `alba` (ora blu), `neon` (città al neon blu e viola).
 Nessun file esterno, nessuna foto, nessun suono: tutto disegnato col codice, quindi nessun diritto di terzi.
 
+Stato al 16/12 alle 23:03: i tre file 4K sono pronti e consegnati all'utente (stanno solo nella cartella di lavoro `out/stock/`, non nel
+repository perché pesano 38–40 MB l'uno; si rifanno in 14–20 minuti a clip con `render_loop.sh`).
+| File | Dimensione | Giro (1,25 è la soglia) |
+|---|---|---|
+| `loop-pioggia_calda_4k.mp4` | 40,4 MB (16,2 Mbit/s) | 1,18 |
+| `loop-pioggia_alba_4k.mp4` | 39,3 MB (15,7 Mbit/s) | 1,05 |
+| `loop-pioggia_neon_4k.mp4` | 37,6 MB (15,0 Mbit/s) | 1,03 |
+Tutti: H.264 High, yuv420p, 3840×2160, 30 fps, 600 fotogrammi, 20,000 secondi, senza audio, bt709.
+
 ## Regole che contano (ricerca del 16/12)
 - Adobe Stock accetta video da 5 a 60 secondi, almeno 1920×1080, fino al 4K; MOV, MPG o MP4.
 - Dichiarazione IA: Adobe ammette i video fatti con IA se si mette la spunta «Created with generative AI tools». Un esperto della community Adobe
