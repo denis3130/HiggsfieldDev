@@ -11,7 +11,7 @@ Il video (7:34, 16:9) è il passo 4 del sistema di E'Calm; qui c'è tutto quello
 ## Nome del file prima del caricamento (regola di E'Calm: una parola chiave nel nome)
 `lato oscuro di gta.mp4`
 
-## Descrizione (da incollare; i tempi dei capitoli sono controllati sul video finito: ognuno parte da meno di un secondo prima del cambio di scena)
+## Descrizione (la stessa della bozza vidIQ del 16/12; senza il percorso interno del file delle licenze, che agli spettatori non serve; da incollare; i tempi dei capitoli sono controllati sul video finito: ognuno parte da meno di un secondo prima del cambio di scena)
 ```
 Dal 1997 a GTA 6: gli scandali, le cause e i licenziamenti che hanno accompagnato Grand Theft Auto, raccontati con fatti documentati e senza immagini violente.
 
@@ -40,7 +40,7 @@ NOTE
 Animazioni 3D create al computer e voce sintetica (AI). Video indipendente, non affiliato a Rockstar Games né a Take-Two Interactive; «Grand Theft Auto» e «GTA» sono marchi dei rispettivi proprietari, citati a scopo di cronaca. Nessuna immagine, musica o logo dei giochi è usato nel video.
 
 MUSICA E SUONI
-Suoni e musiche: registrazioni libere CC0 (pubblico dominio) tratte da Freesound.org; nessun credito obbligatorio (elenco di autori e pagine in scripts/bivio/3d/vite-gta/audio/licenze.json). Voce sintetica (AI).
+Suoni e musiche: registrazioni libere CC0 (pubblico dominio) tratte da Freesound.org; nessun credito obbligatorio. Voce sintetica (AI).
 
 #GTA #GTA6 #RockstarGames
 ```
