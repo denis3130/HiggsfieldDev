@@ -1,32 +1,37 @@
-# Canale e primo video: i passi per te (aggiornato il 16/12/2026 in serata)
+# Canale e primo video: i passi per te (aggiornato il 16/12/2026 alle 20:56)
 
 Sono i passi dei due video di E'Calm (impostazione del canale e caricamento), nello stesso ordine, adattati al nostro video «Il lato oscuro di GTA». Quelli con **[tu]** si fanno solo dal tuo account Google/YouTube; quelli con **[io]** li preparo o li controllo io. Si fa tutto più comodo da computer (studio.youtube.com).
 
 I nomi dei menu sono quelli italiani che conosco: se nel tuo Studio hanno un'altra etichetta, cerca la voce più simile (YouTube li rinomina ogni tanto).
 
 ## Il nome
-Il canale è quello che hai già: **stacappella** (@stacappellaqv). Il 16/12 sera hai deciso di tenere il nome («teniamo il nome stacappella»): niente rinomina e niente canale nuovo. Il canale è già collegato a vidIQ e la bozza del video è pronta lì (non pubblicata).
+Il canale è quello che hai già (@stacappellaqv, 96 iscritti, già collegato a vidIQ: la bozza del video è pronta lì, non pubblicata). Il 16/12 sera, dopo aver tenuto «stacappella», hai scritto «cambiamo il nome in curious dud»: si **rinomina il canale che c'è**, niente canale nuovo. Gli iscritti restano.
 
-Il kit per «Retroscena Nero» (logo, banner, descrizioni in `canale_retroscena_nero_descrizioni.md`) resta in archivio: se un giorno cambi idea lo riprendiamo, ma prima si controlla che l'handle sia libero.
+Controllato su YouTube il 16/12 alle 20:54, da fuori:
+- L'handle **@curiousdud è occupato** da un altro canale che si chiama «CuriousDud 🧠» (in inglese, «curiosità che non sapevi»: pochissimi video, da 1 a 33 visualizzazioni). Il nome si può usare lo stesso (YouTube non vieta nomi uguali), ma con un altro handle.
+- Liberi da fuori, e Studio te lo conferma quando li scrivi: **@curious.dud**, **@curious_dud**, **@curious-dud**. L'handle è facoltativo: se non vuoi cambiarlo resta @stacappellaqv e il video non cambia.
+- Se volevi scrivere «dude» (amico) e non «dud» (in inglese: una cosa che non funziona, un flop): «Curious Dude» lo usano già una decina di canali e @curiousdude è occupato. Dimmelo e rifaccio logo, banner e descrizione in pochi secondi.
+
+Il kit per «Retroscena Nero» (`canale_retroscena_nero_descrizioni.md`) e quello per «stacappella» (`canale_stacappella_descrizioni.md`) restano in archivio.
 
 ## Prima di tutto
 1. **[tu]** Verifica in due passaggi sull'account Google (se è già attiva, salta): myaccount.google.com → Sicurezza → Verifica in due passaggi (password, poi il numero di telefono).
-2. **[io]** Pronti: logo 800×800, banner 2560×1440, filigrana 300×300, descrizione e parole chiave (qui sotto). I file immagine te li ho mandati: `stacappella logo 2.png`, `stacappella banner 2.jpg` (la versione più ricca del 16/12, con le scene del nostro video; la versione semplice, `stacappella logo.png` e `stacappella banner.png`, ignorala) e la filigrana `retroscena nero filigrana.png` (è un pulsante «ISCRIVITI» senza nessun nome dentro, quindi va bene per qualsiasi canale). I file `retroscena nero logo.png` e `retroscena nero banner.png` ignorali: hanno scritto l'altro nome.
+2. **[io]** Pronti: logo 800×800, banner 2560×1440, filigrana 300×300, descrizione e parole chiave (qui sotto). I file immagine te li ho mandati: `curious dud logo.png`, `curious dud banner.jpg` (grafica ricca con le scene del nostro video) e la filigrana `retroscena nero filigrana.png` (è un pulsante «ISCRIVITI» senza nessun nome dentro, quindi va bene per qualsiasi canale). Gli altri file che ti ho mandato prima (`stacappella logo.png`, `stacappella banner.png`, `stacappella logo 2.png`, `stacappella banner 2.jpg`, `retroscena nero logo.png`, `retroscena nero banner.png`) ignorali: hanno scritto un altro nome.
 
 ## Il canale e l'immagine (secondo video, «Canale e immagine»)
 3. Il canale esiste già: non serve crearlo (nel video qui lo si crea, per noi no).
 4. Niente da fare: la schermata «Verifica» → «Costruisci la cronologia mentre cresci» compare solo creando un canale nuovo.
 5. **[tu]** YouTube Studio → Personalizzazione → scheda **Branding** (in alcuni Studio le schede sono unite e si chiamano «Profilo»):
-   - Immagine del profilo: `stacappella logo 2.png` (800×800)
-   - Immagine banner: `stacappella banner 2.jpg` (2560×1440, 1,5 MB: il limite di YouTube è 6 MB)
+   - Immagine del profilo: `curious dud logo.png` (800×800)
+   - Immagine banner: `curious dud banner.jpg` (2560×1440, 1,5 MB: il limite di YouTube è 6 MB)
    - Filigrana del video: `retroscena nero filigrana.png` (quadrata, sfondo trasparente, sotto 1 MB), tempo di visualizzazione **tutto il video** (E'Calm fa così)
    - Clicca **Pubblica** (in alto a destra): senza, non si salva niente.
    - Se il canale ha già un logo e un banner che ti piacciono, puoi tenere quelli: la bozza del video non cambia.
 6. **[tu]** Stessa pagina, scheda **Informazioni di base**:
-   - Nome e handle: lasciali come sono (stacappella, @stacappellaqv).
-   - Descrizione (copia e incolla, 360 caratteri; le altre nove versioni sono in `canale_stacappella_descrizioni.md`):
+   - Nome: cambialo in **curious dud** (accanto al nome c'è la matita). Handle: facoltativo, per esempio @curious.dud (se Studio dice che non è libero, lascia @stacappellaqv: per il video non cambia niente).
+   - Descrizione (copia e incolla, 360 caratteri; le altre nove versioni sono in `canale_curious_dud_descrizioni.md`):
      ```
-     stacappella racconta il lato oscuro di videogiochi, film e cultura pop: scandali, cause legali e vicende dietro le quinte che hanno segnato le storie che amiamo. Solo fatti documentati da fonti pubbliche, senza immagini violente. Animazioni 3D create al computer e voce sintetica (AI). Iscriviti e scrivi nei commenti di cosa vuoi che parli nel prossimo video.
+     curious dud racconta il lato oscuro di videogiochi, film e cultura pop: scandali, cause legali e vicende dietro le quinte che hanno segnato le storie che amiamo. Solo fatti documentati da fonti pubbliche, senza immagini violente. Animazioni 3D create al computer e voce sintetica (AI). Iscriviti e scrivi nei commenti di cosa vuoi che parli nel prossimo video.
      ```
    - Informazioni di contatto → email: un'email di lavoro, diversa da quella con cui accedi (chi la chiede la può vedere, quindi non la personale).
    - Clicca di nuovo **Pubblica**.
@@ -56,6 +61,6 @@ Il kit per «Retroscena Nero» (logo, banner, descrizioni in `canale_retroscena_
 ## Cose da sapere
 - È probabile la **pubblicità limitata** (icona gialla) perché si parla di violenza e omicidi: non è un divieto.
 - Il rischio più grosso è la regola di YouTube sui contenuti «inauthentic» (voce sintetica, formato ripetuto): non è detto che il canale venga monetizzato. Leggi tu la pagina ufficiale prima di contarci.
-- **Il video va sul canale che hai già (stacappella)**, non su uno nuovo: i numeri si sommano a quelli di prima. Un video andato male non penalizza gli altri (lo dice YouTube); i rischi veri sono gli avvisi (copyright e regole) e la regola «inauthentic». Se un canale viene chiuso (tre avvisi o una violazione molto grave), la guida di YouTube sulle chiusure dice che il divieto di usare, avere o creare altri canali vale per quelli che hai già e per quelli nuovi: per questo il video non mostra violenza e usa solo fatti documentati. Un account Google separato isolerebbe del tutto, ma costa più fatica (altro numero di telefono, altre verifiche).
+- **Il video va sul canale che hai già (quello che con la rinomina diventa curious dud)**, non su uno nuovo: i numeri si sommano a quelli di prima. Un video andato male non penalizza gli altri (lo dice YouTube); i rischi veri sono gli avvisi (copyright e regole) e la regola «inauthentic». Se un canale viene chiuso (tre avvisi o una violazione molto grave), la guida di YouTube sulle chiusure dice che il divieto di usare, avere o creare altri canali vale per quelli che hai già e per quelli nuovi: per questo il video non mostra violenza e usa solo fatti documentati. Un account Google separato isolerebbe del tutto, ma costa più fatica (altro numero di telefono, altre verifiche).
 - La ricerca vidIQ su «gta» in Italia è fatta (5 crediti, il 16/12): titolo consigliato e 26 tag nuovi sono in `gta_pubblicazione.md`, con la tabella dei dati. La richiesta è enorme ma cala di circa la metà rispetto al periodo prima: conviene pubblicare presto.
 - Il canale è collegato a vidIQ (16/12 sera) e la bozza è pronta: titolo, descrizione con i 13 capitoli, 26 tag, categoria Intrattenimento, non in elenco, miniatura e video. Si pubblica solo quando scrivi «pubblica». Questo cambia un passo del video di E'Calm (lui carica a mano da Studio, qui il caricamento parte da vidIQ), come hai chiesto («io voglio che mi imposti tutto tu»).
