@@ -21,7 +21,7 @@ Sono i passi dei due video di E'Calm (impostazione del canale e caricamento), ad
 12. **[tu]** Miniatura: il file JPG che ti mando (1280×720, sotto i 2 MB).
 13. **[tu]** Sotto «Mostra altro»: alla domanda sui contenuti alterati o sintetici rispondi **Sì** (voce sintetica e animazioni al computer; è la risposta giusta e non penalizza il canale). Categoria: Intrattenimento. Lingua: italiano. **Non destinato ai bambini.**
 14. **[tu]** Visibilità «Non in elenco» → Salva. Poi YouTube Studio → Lingue: aspetta che traduzioni e doppiaggi automatici siano pronti e solo dopo rendilo **Pubblico**.
-15. **[tu]** Prima di renderlo pubblico ricontrolla due cose che possono cambiare: la sentenza di Glasgow (nel video è «non ancora arrivata») e le cifre di GTA 6.
+15. **[io]** Prima che tu lo renda pubblico ricontrollo due cose che possono cambiare: la sentenza di Glasgow (nel video è «non ancora arrivata») e le cifre di GTA 6. Ultimo controllo il 16/12 alle 13:30: la sentenza non è ancora uscita (udienze finite a novembre, verdetto in attesa) e la cifra è la stessa (3,79 miliardi secondo Take-Two; il video cita già anche la stima più bassa, circa 2,4). Dimmi il giorno in cui pubblichi e lo rifaccio.
 
 ## Cose da sapere
 - È probabile la **pubblicità limitata** (icona gialla) perché si parla di violenza e omicidi: non è un divieto.
