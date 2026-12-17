@@ -63,3 +63,26 @@ Voce (chi, che tono), musica, effetti sonori, durata dello Short, numero e durat
 Saldo Higgsfield 283,45: quindi 3–4 Short, se non si rifanno troppe clip. vidIQ ha 1.787 crediti che si rinnovano ogni mese (2.000): con MiniMax H3 (30 a clip, circa 330 a Short) ne escono 5 Short e Higgsfield serve solo per immagini e voce.
 
 **Errore da non ripetere:** la mia prima stima del 17/12 («uno Short circa 20–35 crediti, animazioni col codice gratis») era sbagliata: valeva solo per immagini ferme animate col codice, e lui ha detto che il video è tutto animato.
+
+## Prova fatta il 17/12 (dopo il suo «ok prova a farlo da solo»: circa 12 crediti, tetto 15)
+
+Scena originale nostra, non del canale Spiegorama: una bambina coi capelli rossi a trecce, occhiali tondi grossi, lentiggini, cardigan senape con le toppe ai gomiti, sciarpa verde di lana lunghissima e zoccoli di legno, inginocchiata davanti al camino che soffia sulla brace, in una cucina rustica italiana all'alba (aglio e salame appesi alle travi, pentola di rame col vapore, gatto che dorme sulla sedia, candela, finestra con luce blu).
+
+| Passo | Modello | Crediti |
+|---|---|---|
+| Illustrazione 9:16 (752×1344) | `gpt_image_2_6`, `use_case: illustration` | 1 |
+| Clip 5 s, 716×1280, 24 fps, muta | `kling3_0`, `mode: std`, `sound: off` | 6,25 |
+| Clip 6 s (5,9 s reali), 768×1372, 24 fps | `minimax_hailuo`, `variant: minimax-2.3-fast`, `resolution: 768` | 4 |
+| **Totale** | | **11,25** (saldo Higgsfield da 283,45 a 272,2) |
+
+Le clip si fanno passando il job dell'immagine come `medias: [{value: <job_id>, role: "start_image"}]`; il preventivo con `estimate_video_cost` coincide con quello speso. Prompt dell'immagine: fumetto europeo a inchiostro, contorni neri spessi, tratteggio, colori caldi, personaggio a figura intera, «empty space in the bottom third» per i sottotitoli, «no text». Prompt delle clip: la bambina respira e soffia sulla brace con scintille, fiamme e luce che danzano sul muro, vapore dalla pentola, il gatto respira e muove la coda, la candela sfarfalla, lenta spinta in avanti della camera, «keep the exact comic-book ink illustration look… not a realistic photo style, no camera shake, no text».
+
+Come sono venute (guardate a fotogrammi, non ancora giudicate da lui):
+- Entrambe mantengono lo stile a fumetto, i colori e il viso della bambina dall'inizio alla fine, senza deformazioni.
+- Kling 3.0 muove di più: soffio con una striscia di scintille ben visibile, vapore, fiamme; spostamento medio tra fotogrammi 1,18 (picco 2,61).
+- Hailuo 2.3 fast è più sottile (soffio piccolo, movimento medio 0,94, picco 1,46) ma costa 4 invece di 6,25 e dura un secondo in più.
+- Rispetto ai fermi immagine di Spiegorama l'illustrazione è più «dipinta» (contorni più sottili, sfumature morbide): per avvicinarsi si può chiedere nel prompt contorni neri più spessi, colori piatti da cartone e più tratteggio; da provare solo con un nuovo ok (1 credito a immagine).
+
+I file stanno nella cartella di lavoro (`scratchpad/prova_short/`), non nel repository.
+
+Cosa manca prima di uno Short intero: il suo giudizio sulla prova; quante clip e di quanti secondi ha l'originale, che voce e che musica usa (10 crediti vidIQ con `vidiq_watch_shortform_content`, da chiedere con ok); poi copione, personaggio fisso in tutte le scene, preventivo a voce alta con tetto.
