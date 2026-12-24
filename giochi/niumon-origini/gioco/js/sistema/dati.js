@@ -41,6 +41,11 @@ export const MATERIALI = {
 // "umano: true" vuol dire che si muove con i movimenti registrati del protagonista
 export const MOSTRI = {
   eco:        { nome: 'Eco', dice: 'Ha la tua faccia. Impara mentre ti guarda.', rango: 'E', umano: true, modello: 'eroe_vero', spettro: true, spada: true, scala: 1, vita: 230, tenuta: 60, danno: 12, esp: 90, raggio: 0.34, alto: 1.78, passo: 3.6, premio: { cristallo: 2 } },
+  // i Caduti: Portatori rimasti dentro un varco. Hanno il corpo di chi erano, ombra e una maschera bianca
+  vuoto:      { nome: 'Volto Vuoto', dice: 'Era un Portatore. Ha lasciato qui la faccia.', rango: 'E', umano: true, modello: 'eroe_vero', spettro: true, maschera: true, colore: '#7a5cff', scala: 1, vita: 88, tenuta: 30, danno: 10, esp: 26, premio: { maschera: 0.5, vetro: 0.45, cristallo: 0.35 } },
+  guizzo:     { nome: 'Guizzo', dice: 'Lo vedi dopo che ti ha tagliato.', rango: 'E', umano: true, modello: 'eroe_vero', spettro: true, maschera: true, colore: '#2fe0b4', scala: 0.93, vita: 66, tenuta: 24, danno: 8, esp: 30, premio: { vetro: 0.7, cristallo: 0.4 } },
+  boia:       { nome: 'Boia Muto', dice: 'Conta fino a tre. Poi cade la lama.', rango: 'E', umano: true, modello: 'eroe_vero', spettro: true, maschera: true, colore: '#ff4326', scala: 1.27, vita: 205, tenuta: 78, danno: 19, esp: 62, peso: 2.2, premio: { basalto: 0.8, anello: 0.6, cristallo: 0.6 } },
+  primo:      { nome: 'Il Primo Portatore', dice: 'È entrato prima di tutti. Nessuno gli ha detto come si esce.', rango: 'E', boss: true, umano: true, modello: 'eroe_vero', spettro: true, maschera: true, colore: '#ffb53a', scala: 1.52, vita: 920, tenuta: 170, danno: 20, esp: 330, peso: 5, premio: { porcellana: 3, oro: 2, cristallo: 4 } },
   scheggia:   { nome: 'Scheggia', dice: 'Sola scappa. In quattro no.', rango: 'E', vita: 58, tenuta: 22, danno: 9, esp: 16, premio: { vetro: 0.6, maschera: 0.3, cristallo: 0.25 } },
   mietitrice: { nome: 'Mietitrice', dice: 'Non si muove. Poi sei già tagliato.', rango: 'D', vita: 150, tenuta: 46, danno: 17, esp: 44, premio: { vetro: 0.7, cristallo: 0.5 } },
   frana:      { nome: 'Frana', dice: 'Le catene non servivano a fermarla. Servivano ad avvisare.', rango: 'E', vita: 260, tenuta: 95, danno: 22, esp: 60, premio: { basalto: 1, anello: 0.8, cristallo: 0.6 } },

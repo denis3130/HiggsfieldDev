@@ -1,0 +1,52 @@
+// Luci che hanno una forma: il varco, la mezzaluna che si stacca dalla lama, la fiamma di chi e' caduto, la colonna del Giudizio.
+import * as THREE from '../../vendor/three.module.min.js';
+import { materiale, TRASPARENTE, FRAG_PROF } from '../motore/comune.js';
+const V = (c) => new THREE.Vector3(...c), P2 = 'in vec3 position; in vec2 uv; out vec2 vU; out vec3 vP; void main() { vU = uv; vec4 p = modelMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }';
+// sempre girato verso chi guarda, ma dritto in piedi
+const DRITTO = 'in vec3 position; in vec2 uv; out vec2 vU; out vec3 vP; void main() { vU = uv; vec3 c = vec3(modelMatrix[3]), a = normalize(vec3(uOcchio.x - c.x, 0.0, uOcchio.z - c.z)), r = vec3(a.z, 0.0, -a.x); vec2 s = vec2(length(vec3(modelMatrix[0])), length(vec3(modelMatrix[1]))); vP = c + r * position.x * s.x + vec3(0.0, 1.0, 0.0) * position.y * s.y; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }';
+const nuovo = (geo, vert, frag, u, ordine = 20) => { const m = new THREE.Mesh(geo, materiale({ nome: 'luce', vert, frag: FRAG_PROF + 'const float PG = 3.14159265; ' + frag, uniforms: u, lato: THREE.DoubleSide, ...TRASPARENTE })); m.frustumCulled = false; m.renderOrder = ordine; return m; };
+const MORBIDO = 'if (PASSATA_OMBRA) discard; float dav = profSotto() - profMia(); if (dav < -0.02) discard; ';
+
+// ---------- il varco: uno strappo nell'aria, con dentro un altro posto che gira ----------
+const VF = `uniform float uApre, uInst; uniform vec3 uC; in vec2 vU; in vec3 vP;
+void main() { ${MORBIDO}
+  vec2 p = (vU - 0.5) * 2.0; p.x *= 1.02; float a = atan(p.y, p.x), t = uTempo, gi = a / (2.0 * PG);
+  float n1 = rum(vec2(gi * 2.0 + t * 0.012, t * 0.05)).r, n2 = rum(vec2(gi * 7.0 - t * 0.03, t * 0.11 + 0.4)).a, orlo = 0.74 + (n1 - 0.5) * 0.16 + (n2 - 0.5) * 0.09 * (1.0 + uInst); orlo *= uApre; float r = length(p), d = r - orlo;
+  // dentro: un vortice profondo; piu' ci si avvicina al centro piu' e' lontano
+  float q = clamp(r / max(orlo, 0.01), 0.0, 1.0), gira = a + 2.6 / (q + 0.28) - t * 0.55, v1 = rum(vec2(gira / (2.0 * PG) * 2.0, 0.16 / (q + 0.16) + t * 0.05)).r, v2 = rum(vec2(gira / (2.0 * PG) * 5.0 + 0.3, 0.42 / (q + 0.2) + t * 0.11)).a, filo = smoothstep(0.52, 0.80, v1 * 0.68 + v2 * 0.42);
+  vec3 dentro = mix(vec3(0.004, 0.007, 0.020), uC * 0.20, smoothstep(0.0, 1.0, q)) + uC * filo * (0.16 + 0.95 * q * q) + vec3(0.65, 0.85, 1.0) * pow(filo, 4.0) * q * 0.75; dentro += uC * 0.5 * exp(-q * 9.0);
+  float si = smoothstep(0.012, -0.018, d), bordo = exp(-abs(d) * 34.0), alone = exp(-max(0.0, d) * 7.0) * (1.0 - si), ling = smoothstep(0.40, 0.95, rum(vec2(gi * 9.0, r * 0.35 - t * 0.30)).r) * exp(-max(0.0, d) * 11.0) * (1.0 - si), ful = smoothstep(0.985, 1.0, 1.0 - abs(rum(vec2(gi * 3.0 + floor(t * 9.0) * 0.17, r * 0.5)).r - 0.5) * 2.0) * smoothstep(0.30, 0.0, abs(d)) * step(0.45, fract(t * 1.7 + n1));
+  vec3 c = dentro * si + (uC * 1.7 + vec3(0.55, 0.75, 1.0)) * bordo * 1.35 + uC * alone * 0.34 + uC * ling * 1.1 + vec3(0.8, 0.93, 1.0) * ful * 1.6; float al = si * 0.985 + (1.0 - si) * (bordo * 0.55 + alone * 0.10); float fin = smoothstep(1.0, 0.9, max(abs(vU.x - 0.5), abs(vU.y - 0.5)) * 2.0) * smoothstep(-0.02, 0.35, dav + 0.02); oCol = vec4(c * fin * smoothstep(0.0, 0.08, uApre), al * fin * smoothstep(0.0, 0.08, uApre)); }`;
+export class LuceVarco {
+  constructor(scena, colore = [0.10, 0.42, 1.0]) { this.u = { uApre: { value: 0 }, uInst: { value: 0 }, uC: { value: V(colore) } }; this.m = nuovo(new THREE.PlaneGeometry(1, 1), P2, VF, this.u, 18); scena.add(this.m); }
+  metti(p, giro, l = 3.7, h = 4.9) { this.m.position.set(p.x, p.y + h * 0.40, p.z); this.m.rotation.set(0, giro, 0); this.m.scale.set(l, h, 1); this.m.updateMatrixWorld(); }
+  butta() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
+}
+// ---------- la mezzaluna ----------
+const MF = `uniform float uVita, uGiu; uniform vec3 uC; in vec2 vU; in vec3 vP;
+void main() { ${MORBIDO} vec2 p = (vU - 0.5) * 2.0; float r1 = length(p - vec2(0.0, -0.55)), r2 = length(p - vec2(0.0, -0.86)), d = max(r1 - 1.36, 1.42 - r2), l = smoothstep(0.0, 0.42, 1.0 - abs(p.x)); float filo = exp(-abs(r1 - 1.36) * 46.0), corpo = smoothstep(0.02, -0.20, d) * smoothstep(1.02, 1.36, r1), n = rum(vec2(p.x * 0.35, r1 * 0.6 - uTempo * 1.6)).r, coda = smoothstep(1.36, 0.55, r1) * smoothstep(0.45, 0.9, n) * step(r1, 1.36) * 0.35;
+  float a = (filo * 1.4 + corpo * (0.35 + 0.6 * n) + coda * smoothstep(0.9, 1.3, r1)) * l * uVita * smoothstep(0.0, 0.25, dav + 0.05); oCol = vec4((mix(uC, vec3(0.86, 0.95, 1.0), clamp(filo, 0.0, 1.0)) * 2.1) * a, a * 0.30); }`;
+export class Mezzaluna {
+  constructor(scena, colore, l = 2.5) { this.u = { uVita: { value: 1 }, uGiu: { value: 0 }, uC: { value: V(colore) } }; this.m = nuovo(new THREE.PlaneGeometry(1, 1), P2, MF, this.u, 28); this.l = l; scena.add(this.m); }
+  // la luna sta quasi piatta, col taglio avanti, inclinata come il fendente
+  passo(q) { const k = Math.min(1, q.t / 0.08), v = 1 - Math.max(0, (q.t / q.vita - 0.72) / 0.28), m = this.m; m.position.copy(q.p); m.rotation.set(-Math.PI / 2 + 0.16, 0, 0, 'YXZ'); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(q.v.x, q.v.z) + Math.PI; m.rotation.x = -Math.PI / 2 + 0.12; m.rotation.z = q.piega || 0; m.scale.set(this.l * (0.6 + 0.4 * k), this.l * 0.62 * (0.6 + 0.4 * k), 1); m.updateMatrixWorld(); this.u.uVita.value = k * v; }
+  butta() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
+}
+// ---------- la fiamma di chi e' caduto ----------
+const FF = `uniform float uVita, uCarica; uniform vec3 uC; in vec2 vU; in vec3 vP;
+void main() { ${MORBIDO} vec2 p = vec2((vU.x - 0.5) * 2.0, vU.y); float t = uTempo, n = rum(vec2(p.x * 0.16 + 0.2, p.y * 0.22 - t * 0.34)).r, m = rum(vec2(p.x * 0.4, p.y * 0.5 - t * 0.62)).a; p.x += (n - 0.5) * 0.62 * p.y + (m - 0.5) * 0.20 * p.y; float l = 0.50 * pow(max(0.0, 1.0 - p.y), 0.72) * smoothstep(0.0, 0.16, p.y + 0.03), d = abs(p.x) / max(0.02, l), f = smoothstep(1.0, 0.25, d) * smoothstep(1.0, 0.55, p.y + (m - 0.5) * 0.35);
+  float cu = smoothstep(0.75, 0.0, d) * smoothstep(0.62, 0.05, p.y), al = exp(-length(vec2(p.x * 1.1, (p.y - 0.22) * 1.5)) * 3.6); vec3 c = uC * 1.5 * f + mix(vec3(0.004, 0.01, 0.03), vec3(0.75, 0.93, 1.0) * 2.2, uCarica) * cu * f + uC * al * (0.22 + 0.5 * uCarica); float a = max(f * 0.72, al * 0.12) * uVita * smoothstep(0.0, 0.3, dav + 0.08); oCol = vec4(c * uVita * smoothstep(0.0, 0.3, dav + 0.08), a); }`;
+export class Fiamma {
+  constructor(scena, colore, s = 1) { this.u = { uVita: { value: 0 }, uCarica: { value: 0 }, uC: { value: V(colore) } }; this.m = nuovo(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), DRITTO, FF, this.u, 22); this.s = s; this.m.scale.set(1.25 * s, 1.75 * s, 1); scena.add(this.m); }
+  metti(p) { this.p = p; this.m.position.set(p.x, p.y - 0.03, p.z); this.m.updateMatrixWorld(); }
+  butta() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
+}
+// ---------- la colonna di luce ----------
+const CF = `uniform float uK; uniform vec3 uC; in vec2 vU; in vec3 vP;
+void main() { ${MORBIDO} float x = abs(vU.x - 0.5) * 2.0, k = uK, su = smoothstep(0.0, 0.12, k), giu = 1.0 - smoothstep(0.35, 1.0, k), w = mix(0.75, 0.10, smoothstep(0.1, 1.0, k)), n = rum(vec2(vU.x * 0.7, vU.y * 0.9 + uTempo * 1.7)).r, cuore = smoothstep(w * 0.55, w * 0.10, x), corpo = smoothstep(w, w * 0.2, x) * (0.45 + 0.8 * n); float a = (cuore * 1.3 + corpo * 0.7) * su * giu * smoothstep(1.0, 0.55, vU.y) * smoothstep(0.0, 0.35, dav + 0.05); oCol = vec4(mix(uC * 1.8, vec3(0.9, 0.97, 1.0) * 2.2, cuore) * a, a * 0.4); }`;
+export class Colonna {
+  constructor(scena, colore, r = 1.2, h = 9, dura = 0.7) { this.u = { uK: { value: 0 }, uC: { value: V(colore) } }; this.m = nuovo(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), DRITTO, CF, this.u, 26); this.m.scale.set(r * 2, h, 1); this.t = 0; this.dura = dura; scena.add(this.m); }
+  metti(p) { this.m.position.copy(p); this.m.updateMatrixWorld(); return this; }
+  aggiorna(dt) { this.t += dt; this.u.uK.value = Math.min(1, this.t / this.dura); if (this.t > this.dura) { this.butta(); return false; } return true; }
+  butta() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
+}

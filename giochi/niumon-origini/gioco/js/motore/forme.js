@@ -59,6 +59,7 @@ const SFRAG = `in vec3 vP, vC, vL, vS; void main() { if (PASSATA_OMBRA) { oCol =
 const MAXS = 56;
 class Mucchio {
   constructor(scena, geo, defines) {
+    this.terra = (x, z) => Math.max(altezza(x, z), -0.1);
     const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', geo.attributes.position); if (geo.index) g.setIndex(geo.index); this.at = ['iP', 'iQ', 'iC'].map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAXS * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; }); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); g.instanceCount = 0;
     this.m = new THREE.Mesh(g, materiale({ nome: 'solidi', vert: SVERT, frag: SFRAG, defines, lato: THREE.DoubleSide })); this.m.frustumCulled = false; this.m.visible = false; this.m.layers.enable(1); scena.add(this.m); this.p = []; this.libere = Array.from({ length: MAXS }, () => ({}));
   }
@@ -68,7 +69,7 @@ class Mucchio {
   }
   aggiorna(dt) {
     const L = this.p, [P, Q, C] = this.at; let n = 0; for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; q.t += dt; if (q.t >= q.vita) { L[i] = L[L.length - 1]; L.pop(); q.agg = null; this.libere.push(q); } }
-    for (const q of L) { if (q.t < 0) continue; const k = q.t / q.vita; let s = q.s; if (q.modo === 0) { if (q.aria) { const f = Math.exp(-q.aria * dt); q.vx *= f; q.vy *= f; q.vz *= f; } q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.ang += q.va * dt; const h = Math.max(altezza(q.x, q.z), -0.1) + q.s * 0.35; if (q.y < h && q.vy < 0) { q.y = h; q.vy *= -0.34; q.vx *= 0.6; q.vz *= 0.6; q.va *= 0.5; } s *= k > 0.75 ? (1 - k) / 0.25 : 1; } else if (q.modo === 1) { const su = q.t < 0.11 ? 1 - (1 - q.t / 0.11) ** 3 * 1 : k > 0.68 ? 1 - ((k - 0.68) / 0.32) ** 2 : 1 + 0.10 * Math.exp(-(q.t - 0.11) * 14) * Math.cos((q.t - 0.11) * 34); q.y = q.y0 - q.s * q.alto * 1.05 * (1 - su); } else { q.ang += q.va * dt; q.agg?.(q, k, dt); s = q.s; }
+    for (const q of L) { if (q.t < 0) continue; const k = q.t / q.vita; let s = q.s; if (q.modo === 0) { if (q.aria) { const f = Math.exp(-q.aria * dt); q.vx *= f; q.vy *= f; q.vz *= f; } q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.ang += q.va * dt; const h = this.terra(q.x, q.z) + q.s * 0.35; if (q.y < h && q.vy < 0) { q.y = h; q.vy *= -0.34; q.vx *= 0.6; q.vz *= 0.6; q.va *= 0.5; } s *= k > 0.75 ? (1 - k) / 0.25 : 1; } else if (q.modo === 1) { const su = q.t < 0.11 ? 1 - (1 - q.t / 0.11) ** 3 * 1 : k > 0.68 ? 1 - ((k - 0.68) / 0.32) ** 2 : 1 + 0.10 * Math.exp(-(q.t - 0.11) * 14) * Math.cos((q.t - 0.11) * 34); q.y = q.y0 - q.s * q.alto * 1.05 * (1 - su); } else { q.ang += q.va * dt; q.agg?.(q, k, dt); s = q.s; }
       const j = n * 4, sn = Math.sin(q.ang / 2), A = P.array, B = Q.array, D = C.array; A[j] = q.x; A[j + 1] = q.y; A[j + 2] = q.z; A[j + 3] = s; B[j] = q.ax * sn; B[j + 1] = q.ay * sn; B[j + 2] = q.az * sn; B[j + 3] = Math.cos(q.ang / 2); D[j] = q.r * q.c; D[j + 1] = q.gg * q.c; D[j + 2] = q.b * q.c; D[j + 3] = q.alto; n++; }
     this.g.instanceCount = n; this.m.visible = n > 0; if (n) for (const a of this.at) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }
   }

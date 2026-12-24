@@ -15,7 +15,7 @@ export const REGOLE = {
   velAttacco: { perPunto: 0.007, massimo: 1.32 },
   spirito: { perPunto: 0.026 },                  // quanto crescono le abilita'
 
-  passo: { cammina: 1.55, corre: 4.79, scatta: 6.7, basso: 1.6, guardia: 1.6, prende: 11, frena: 15, gira: 13, giraAttacco: 16 },
+  passo: { cammina: 1.55, corre: 4.79, scatta: 6.7, basso: 1.6, guardia: 1.6, prende: 21, frena: 26, gira: 14, giraAttacco: 18 },
   salto: { gravita: 22, cadutaMale: 15 },
   schivata: { perfetta: 0.22, perPercezione: 0.002, istante: 1.05, lento: 0.22, coda: 0.24 },
   parata: { perfetta: 0.19, perPercezione: 0.002, protegge: 0.82, arco: 1.25, tenuta: 34 },
@@ -33,6 +33,8 @@ export const REGOLE = {
     esecuzione:     { danno: 4.20, tenuta: 0,  spinta: 4.0, fermo: 0.160, scossa: 0.40, atterra: true },
     risposta:       { danno: 2.00, tenuta: 22, spinta: 1.6, fermo: 0.100, scossa: 0.20 },
   },
+  // quanto crescono i mostri a ogni livello sopra il primo
+  cresce: { vita: 0.17, danno: 0.085, tenuta: 0.03, esp: 0.14 },
   avanza: { massimo: 2.6, ferma: 1.15 },          // quanto un attacco puo' cercare il bersaglio, e a che distanza si ferma
 
   tenuta: { ripresa: 6, dopo: 2.6, aperto: 3.2, danni: 1.45 },
