@@ -142,3 +142,34 @@ def ammorbida(M, app, giu=6, su=4):
         if su: ponte(i0 + m - 1, su)
         gamba2(M, l, np.concatenate([o, o[:1]]))
     return M
+def stacca(M, vel, app, pend=.34, alto=.02):
+    """in volo la suola si alza subito: piu' il piede e' lontano da dove poggiava (o poggera'), piu' deve stare su; cosi' la punta non striscia allo stacco e all'arrivo"""
+    n = M.T - 1; V = np.array([-vel[1], 0, vel[0]]); tt = np.arange(3 * n)[:, None] / M.fps
+    for l, (i0, m) in app.items():
+        t, p = suole(M, l); w = 1 / (1 + np.exp(-(t[:n, 1] - p[:n, 1]) / .006)); h = np.minimum(t[:n, 1], p[:n, 1]); T3 = np.concatenate([t[:n]] * 3) + V * tt; P3 = np.concatenate([p[:n]] * 3) + V * tt; a, b = n + i0, n + i0 + m - 1     # nel mondo, tre giri
+        g = np.zeros(n)
+        for j in range(1, n - m + 1):
+            k = b + j; via = min(np.linalg.norm((P3[k] - P3[b])[[0, 2]]), np.linalg.norm((T3[k] - T3[b])[[0, 2]])); k2 = n + i0 + n; ar = min(np.linalg.norm((P3[min(k, 3 * n - 1)] - P3[min(k2, 3 * n - 1)])[[0, 2]]), np.linalg.norm((T3[min(k, 3 * n - 1)] - T3[min(k2, 3 * n - 1)])[[0, 2]])); g[k % n] = max(0, min(alto, pend * min(via, ar)) - h[k % n])
+        s = gaussian_filter1d(np.maximum.reduce([g, np.roll(g, 1), np.roll(g, -1)]), 1.3, mode='wrap'); R, P = M.mondo(); d = np.zeros((M.T, 3)); d[:n, 1] = s; d[n] = d[0]; gamba2(M, l, P[LATO[l] + 'Foot'] + d)
+    return M
+def corsa(M, vel, st, quota, onda, basso, volo, giro, zc=.30, largo=.105, giro_x=.02, punta=7., tocco=.55, stacco=55., tacco=(-6., .10, .52)):
+    """gambe e altezza del bacino della corsa rifatte da capo (revisore), uguali per i due lati e sfasate di mezzo ciclo; M parte dal contatto sinistro.
+    st = frazione d'appoggio; bacino = quota - onda*cos(2 giri) col minimo alla fase `basso` (meta' appoggio); in appoggio l'avampiede (o il tallone, all'arrivo) scorre ESATTAMENTE a -vel;
+    volo = [(u 0..1 del volo, z dell'anca, y della caviglia)], giro = [(u, gradi: + punta in giu')]; zc = caviglia davanti all'anca al contatto; tocco = velocita' verticale d'arrivo (m/s);
+    tacco = (gradi all'arrivo, frazione d'appoggio in cui il piede e' piatto, frazione in cui il tallone comincia a staccarsi); stacco = gradi allo stacco"""
+    from scipy.interpolate import make_interp_spline
+    n = M.T - 1; f = np.arange(n + 1) / n; D = n / M.fps; M.p[:, 1] = quota - onda * np.cos(2 * TAU * (f - basso)); z0 = M.p[:-1, 2].mean()
+    for l, f0, sg in (('S', 0., 1), ('D', .5, -1)):
+        L_ = LATO[l]; fc, ft = PB[L_ + 'Foot'], PB[L_ + 'ToeBase']; a = ft - fc; an0 = math.atan2(a[0], a[2]); G = Ry(sg * math.radians(punta) - an0); tal = np.array([0, -fc[1], -.055]); ph = (f - f0) % 1.; ph[np.abs(ph - 1) < 1e-9] = 0.
+        def stai(p):
+            """caviglia e giro del piede in appoggio alla fase p (array)"""
+            u = p / st; th = tacco[0] * (1 - lisciap(u / tacco[1])) + stacco * np.clip((u - tacco[2]) / (1 - tacco[2]), 0, None) ** 1.6; c0 = np.array([sg * largo, fc[1], z0 + zc]); s_ = np.stack([0 * p, 0 * p, -vel * D * p], -1); R_ = G @ Rx(np.radians(th)); q = np.where((th < 0)[:, None], c0 + ap(np.tile(G, (len(p), 1, 1)), tal) - ap(R_, tal), c0 + ap(np.tile(G, (len(p), 1, 1)), a) - ap(R_, a)); return q + s_, th
+        e = 1e-3; q1, t1 = stai(np.array([st - e, st])); q0, t0 = stai(np.array([0., e])); v1, v0 = (q1[1] - q1[0]) / e, (q0[1] - q0[0]) / e; v0[1] = -tocco * D; W = 1 - st
+        ks = [0.] + [k[0] for k in volo] + [1.]; Z = [q1[1, 2]] + [z0 + k[1] for k in volo] + [q0[0, 2]]; Y = [q1[1, 1]] + [k[2] for k in volo] + [q0[0, 1]]; sp = lambda y, a_, b_: make_interp_spline(ks, y, k=3, bc_type=([(1, a_ * W)], [(1, b_ * W)])); sz, sy = sp(Z, v1[2], v0[2]), sp(Y, v1[1], v0[1])
+        kt = [0.] + [k[0] for k in giro] + [1.]; st_ = make_interp_spline(kt, [t1[1]] + [k[1] for k in giro] + [t0[0]], k=3, bc_type=([(1, (t1[1] - t1[0]) / e * W)], [(1, 0.)])); su = ph < st; u = np.clip((ph - st) / W, 0, 1); qa, ta = stai(np.where(su, ph, 0.)); q = np.where(su[:, None], qa, np.stack([sg * (largo + giro_x * np.sin(np.pi * u) ** 2), sy(u), sz(u)], -1)); th = np.where(su, ta, st_(u))
+        q[-1] = q[0]; th[-1] = th[0]; Rf = G @ Rx(np.radians(th)) @ RB[L_ + 'Foot']; tt = np.where(su, np.minimum(th, 0), th * lisciap(u / .22) - 14 * np.sin(np.pi * np.clip(u / .30, 0, 1)) * 0); Rt = G @ Rx(np.radians(tt)) @ RB[L_ + 'ToeBase']; gamba2(M, l, q, Rf, Rt)
+    M.app = {'S': (0, int(round(st * n))), 'D': (n // 2, int(round(st * n)))}; M.ev = dict(passi=[[0., 'S'], [round(D / 2, 3), 'D']]); M.loop = True; return M
+def busto(M, bacino, petto, testa):
+    """gira bacino, petto e testa secondo tre funzioni della fase f -> (imb, incl, piega) in gradi nel mondo: oscillazioni piccole e scelte, cosi' la spalla coi ceri resta ferma. Le gambe si rifanno dopo (corsa)"""
+    f = (np.arange(M.T) / (M.T - 1)) % 1.; g = lambda q: Rang(np.stack([np.broadcast_to(np.asarray(v, float), f.shape) for v in q(f)], 1)); B_, S_, H_ = g(bacino), g(petto), g(testa); D = np.swapaxes(B_, -1, -2) @ S_; hh = np.swapaxes(S_, -1, -2) @ H_
+    W = {'Hips': B_, 'Spine02': B_ @ _frazione(D, .42), 'Spine01': B_ @ _frazione(D, .74), 'Spine': S_, 'neck': S_ @ _frazione(hh, .45), 'Head': H_}; M.da_mondo({k: v @ RB[k] for k, v in W.items()}, list(W)); return M

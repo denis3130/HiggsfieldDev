@@ -2,9 +2,8 @@ f='anim/mosse_pesanti.py'; s=open(f).read()
 def r(a,b):
     global s
     assert s.count(a)>=1,a; s=s.replace(a,b)
-r("def in_aria(",'''def infilza(K, punto, peso):
-    """nel tratto in cui peso=1 la lama passa sempre per un punto fisso rispetto alla radice (il nemico trafitto: x destra, y, z avanti): la mano si muove, la ferita no"""
-    x, T = K.x, len(K.x); M = K._corpo(x, T); R, P = M.mondo(); RP = R['Spine'] @ RB['Spine'].T; C = P['Spine'] + ap(RP, OP - PB['Spine']) + ap(RP, punti(K.M, x, (.20, .14, 0)) * FL); d = ap(np.swapaxes(RP, -1, -2), nz(g3(punto) + M.radice - C)) * FL; w = num(peso, x); K.L = nz(sfera(K.L, x) * (1 - w) + d * w); return K
-def in_aria(''')
-r("    return fine(K.costruisci(), strike=[1.09","    infilza(K, (0, .74, 1.36), [(0, 0), (.36, 0), (.44, 1), (1.07, 1), (1.14, 0), (D, 0)])\n    return fine(K.costruisci(), strike=[1.09")
+r("spess=.030, fermo=None):","spess=.030, fermo=None, lascia=None):")
+r("b = M.copia(); q = M.copia(); q._due_ossa('LeftArm'","\n    if lascia is not None: j = int(round(lascia * M.fps)); O = P['Spine']; W[j:] = O[j:] + ap(Rt[j:], Rt[j].T @ (W[j] - O[j])); Rm[j:] = Rt[j:] @ (Rt[j].T @ Rm[j])                 # poi la mano resta aperta davanti al petto: la lama se ne va da sola\n    b = M.copia(); q = M.copia(); q._due_ossa('LeftArm'")
+r("(.135, 1), (.23, 0), (D, 0)], fermo=.0833)","(.14, 1), (.27, 0), (D, 0)], fermo=.0833, lascia=.1333)")
+r("(.42, (.05, -.16, .53)), (.50, (.03, -.18, .54))","(.43, (.05, -.17, .49)), (.51, (.04, -.19, .50))"); r("(.64, (.06, -.17, .47)), (.70, (.03, -.18, .54))","(.63, (.06, -.17, .44)), (.71, (.04, -.19, .50))")
 open(f,'w').write(s)

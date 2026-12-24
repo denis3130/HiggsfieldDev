@@ -71,9 +71,9 @@ def cosciale():
     c = gamba(); us = np.r_[-70, -55, -39, -24, -11, 0, 11, 24, 38, 52, 66, 80.]; su = lambda a: curva([-70, -40, 0, 45, 80, 128], [.812, .836, .848, .868, .884, .880])(a); giu = lambda a: curva([-70, 0, 80, 128], [.594, .614, .594, .604])(a)
     vs = np.r_[0, .16, .36, .58, .765, .803, .828, .853, .92, 1]; U, V = gr(us, vs); t0, t1 = tz(giu(U)), tz(su(U)); T_ = t0 + (t1 - t0) * V; h = rad(U)
     arr = np.interp(vs, [.803, .828, .853], [0, 1, 0], 0, 0)[:, None]                    # costola d'arresto a 4 cm dal bordo
-    g = .0125 + .0035 * campana(V, .45, .3) + .0092 * spigolo(U, 0, 34) ** 1.4 * liscio(V, .82, .74) + .0062 * arr * liscio(np.abs(U - 5), 78, 55) + .0050 * liscio(V, .90, 1); p = lamina(c.punto(h, T_, c.raggio(h, T_) + g), 'su sx dx', dict(su=.0040, sx=.0024), fuori=gi, nome='gam_cosciale').osso('LeftUpLeg')
+    g = .0125 + .0035 * campana(V, .45, .3) + .0110 * spigolo(U, 0, 30) ** 1.25 * liscio(V, .82, .74) * (.30 + .70 * liscio(V, .14, .40)) + .0062 * arr * liscio(np.abs(U - 5), 78, 55) + .0050 * liscio(V, .90, 1); p = lamina(c.punto(h, T_, c.raggio(h, T_) + g), 'su sx dx', dict(su=.0040, sx=.0024), fuori=gi, nome='gam_cosciale').osso('LeftUpLeg')
     T = tela.Tela(p, passo=.0005); y1 = p.metri[..., 1].max(); xs, xd = p.metri[..., 0].min(1), p.metri[..., 0].max(1); yy = p.metri[..., 1].mean(1); lx = lambda y, s, d: np.interp(y, yy, xs if s < 0 else xd) - s * d
-    for s in (-1, 1): T.linea([(s * .016, y1 * .06), (s * .022, y1 * .45), (s * .027, y1 * .72)], .0052, -.00060)
+    for s in (-1, 1): T.linea([(s * .016, y1 * .06), (s * .022, y1 * .45), (s * .027, y1 * .72)], .0058, .00110)
     T.linea([(lx(y, -1, .010), y) for y in np.linspace(.01, y1 * .78, 12)], .0020, -.0005); [T.ribattino(lx(y1 * k, -1, .013), y1 * k, .0042, mat='ottone') for k in (.20, .62)]; [T.ribattino(x, y1 * .93 + .1 * abs(x), .0036, mat='ottone') for x in (-.05, 0, .05)]; o = [p]
     # sportello laterale: appoggia sopra il bordo della piastra, due cerniere
     us = np.r_[73, 86, 99, 111, 120, 126.]; vs = np.r_[0, .10, .5, .90, 1]; U, V = gr(us, vs); e = np.interp(us, [73, 99, 111, 120, 126], [0, 0, .004, .013, .034])[None]; t0, t1 = tz(giu(U) + .010 + e), tz(su(U) - .030 - e); T_ = t0 + (t1 - t0) * V; h = rad(U); p2 = lamina(c.punto(h, T_, c.raggio(h, T_) + .0165 + .003 * campana(V, .5, .3)), 'su giu sx dx', dict(su=.0026, giu=.0026, dx=.0026), fuori=gi, mat_orlo='acciaio_scuro', nome='gam_sportello').osso('LeftUpLeg'); T = tela.Tela(p2, passo=.0005); w = p2.metri[..., 0]; H = p2.metri[..., 1].max(); T.linea([(w.min() + .010, .012), (w.max() - .010, .016), (w.max() - .010, H - .016), (w.min() + .010, H - .012)], .0020, -.0008, chiusa=True); o.append(p2)
@@ -88,7 +88,7 @@ def ginocchiello():
     # lame fisse: quella sopra sta sulla coscia, quella sotto sulla gamba; la coppa (mezza piega) ci scorre sopra
     us = np.r_[-93, -76, -56, -37, -18, 0, 18, 37, 56, 76, 93.]; vs = np.r_[0, .30, .65, 1]; U, V = gr(us, vs); fi = .0032 * liscio(np.abs(U), 74, 93); s = np.cos(rad(np.clip(np.abs(U), 0, 90))); pu = np.exp(-np.abs(U / 17) ** 1.5); h = rad(U)
     t0, t1 = TK - .030 - .045 * s ** .8 - .009 * pu, TK + .002 + .034 * s ** .8; T_ = t0 + (t1 - t0) * V; p = lamina(c.punto(h, T_, c.raggio(h, T_) + .0100 - fi + (.0078 - .0055 * liscio(V, 0, .7)) * s ** .5 + .0050 * campana(U, 0, 14)), 'giu', dict(giu=.0028), fuori=gi, mat_orlo='acciaio_scuro', nome='gam_lama_su'); T = tela.Tela(p); [T.ribattino(x, .012, .0030, mat='ottone') for x in (-.055, .055)]; o.append(p.osso('LeftUpLeg'))
-    t0, t1 = TK - .002 - .030 * s ** .8, TK + .046 + .044 * s ** .8 + .016 * np.exp(-np.abs(U / 24) ** 1.5); T_ = t0 + (t1 - t0) * V; p = lamina(c.punto(h, T_, c.raggio(h, T_) + .0090 - fi + .0100 * liscio(V, .25, .85) * s ** .5 + .0035 * liscio(V, .3, .9) * (1 - s) + .0060 * campana(U, 0, 14) * V), 'su', dict(su=.0028), fuori=gi, mat_orlo='acciaio_scuro', nome='gam_lama_giu'); T = tela.Tela(p); y1 = p.metri[..., 1].max(); [T.ribattino(x, y1 - .034, .0030, mat='ottone') for x in (-.046, .046)]; o.append(p.osso('LeftLeg'))
+    t0, t1 = TK - .002 - .030 * s ** .8, TK + .046 + .044 * s ** .8 + .016 * np.exp(-np.abs(U / 24) ** 1.5); T_ = t0 + (t1 - t0) * V; p = lamina(c.punto(h, T_, c.raggio(h, T_) + .0090 - fi * (1 + 1.1 * (U > 0)) + .0100 * liscio(V, .25, .85) * s ** .5 + .0035 * liscio(V, .3, .9) * (1 - s) + .0060 * campana(U, 0, 14) * V), 'su', dict(su=.0028), fuori=gi, mat_orlo='acciaio_scuro', nome='gam_lama_giu'); T = tela.Tela(p); y1 = p.metri[..., 1].max(); [T.ribattino(x, y1 - .034, .0030, mat='ottone') for x in (-.046, .046)]; o.append(p.osso('LeftLeg'))
     return o, coppa()
 def coppa():
     """coppa con cresta e ala esterna in una superficie sola"""
@@ -212,7 +212,7 @@ def disegna_coppa(p, dx):
     for k in (-.80, -.46, .46, .80): u = np.linspace(.10, .90, 10); T.linea([(x1 + (x2 - x1) * a, ym + k * a ** .8 * .050) for a in u], .0052, .0012)          # costole a ventaglio, a sbalzo
     d = np.sqrt(((T.X - xm) / .036) ** 2 + ((T.Y - ym + .004) / .042) ** 2); m = macchie(T, 60, 3, 12)
     if dx:
-        k = liscio(1.30 - d - .6 * (m - .5), .05, .70); T.maschera('lama', k * .45); T.colore((.90, .875, .82), k * .80); T.alza(-.0006 * np.exp(-(((T.X - xm - .016) / .016) ** 2 + ((T.Y - ym - .016) / .012) ** 2)))
+        k = liscio(1.30 - d - .6 * (m - .5), .05, .70); T.maschera('lama', k * .45); T.colore((.90, .875, .82), k * .80)
         for i in range(34): x0, y0 = xm + g.normal(0, .016), ym - .006 + g.normal(0, .018); l = g.uniform(.008, .026); T.linea([(x0 - l / 2, y0 + g.normal(0, .001)), (x0 + l / 2, y0 + g.normal(0, .002))], .0006, -.00013)
     else:
         for i in range(5): x0, y0 = xm + g.normal(0, .024), ym + g.normal(0, .024); l = g.uniform(.014, .036); T.linea([(x0 - l / 2, y0 + l * .35), (x0 + l / 2, y0 - l * .35)], .0008, -.0003)

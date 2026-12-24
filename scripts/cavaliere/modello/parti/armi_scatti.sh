@@ -1,0 +1,8 @@
+#!/bin/bash
+# armi_scatti.sh <modello in gioco/assets> <prefisso>: le stesse viste ogni volta, per confrontare prima e dopo
+cd ../cav; export MODELLI=$1; P=$2
+v='"visiera":true'
+A='[["z_dietro",{"az":3.14,"dist":1.7,"alto":1.0,'$v'}],["z_fianco_sx",{"az":1.57,"dist":1.7,"alto":0.95,'$v'}],["z_34sx",{"az":2.4,"dist":1.7,"alto":0.95,'$v'}],["z_fronte",{"az":0,"dist":1.6,"alto":1.0,'$v'}],["z_fianco_dx",{"az":-1.57,"dist":1.7,"alto":1.0,'$v'}],["z_34dx",{"az":-2.4,"dist":1.7,"alto":1.0,'$v'}],["i_dietro",{"az":3.14,"dist":3.0,"alto":1.05,'$v'}]]'
+B='[["g_dietro",{"az":3.14,"dist":3.0,"alto":1.0,'$v',"mossa":"Guardia","t":1.0}],["g_sx",{"az":1.57,"dist":3.0,"alto":1.0,'$v',"mossa":"Guardia","t":1.0}],["g_34",{"az":2.6,"dist":2.0,"alto":0.95,'$v',"mossa":"Guardia","t":1.0}],["g_34dx",{"az":-2.6,"dist":2.0,"alto":0.95,'$v',"mossa":"Guardia","t":1.0}],["r_dietro",{"az":3.14,"dist":2.4,"alto":1.0,'$v',"mossa":"Run","t":0.95}],["r_sx",{"az":1.57,"dist":2.4,"alto":1.0,'$v',"mossa":"Run","t":0.95}],["r_34",{"az":2.4,"dist":2.4,"alto":1.0,'$v',"mossa":"Run","t":1.3}]]'
+C='[["h_sx",{"az":1.2,"dist":2.4,"alto":0.8,'$v',"mossa":"H","t":0.75}],["h_fronte",{"az":0.3,"dist":2.4,"alto":0.8,'$v',"mossa":"H","t":0.85}],["h_dietro",{"az":2.9,"dist":2.4,"alto":0.8,'$v',"mossa":"H","t":0.8}],["ri_fronte",{"az":0.4,"dist":2.4,"alto":0.7,'$v',"mossa":"RestIn","t":1.4}],["ri_sx",{"az":1.57,"dist":2.4,"alto":0.7,'$v',"mossa":"RestIn","t":1.4}],["ri_dietro",{"az":2.9,"dist":2.4,"alto":0.7,'$v',"mossa":"RestIn","t":1.4}],["d_sx",{"az":2.2,"dist":2.8,"alto":0.5,'$v',"mossa":"Dead","t":3.4}]]'
+for g in ${3:-A B C}; do case $g in A) e="$A";; B) e="$B";; C) e="$C";; esac; banco/turno.sh node pubblica/foto_def.mjs sito_def ${P} "$e" 700 900 1 & done; wait

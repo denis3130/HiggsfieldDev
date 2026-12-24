@@ -8,12 +8,15 @@ import { caricaStampi, Personaggio } from './personaggio.js';
 import { Combattimento } from './combattimento.js';
 import { Giocatore } from './giocatore.js';
 import { Nemico } from './nemico.js';
+import { mettiCrediti } from './crediti.js';
 import { Interfaccia } from './ui.js';
 import { Guarda } from './guarda.js';
 import { Post } from './post.js';
+import { creaArena } from './arena.js';
+import { creaEffetti } from './effetti.js';
+import { creaSuoni } from './suoni.js';
 
 const P = new URLSearchParams(location.search), PROVA = P.has('prova'), CHIAVE = 'ultimo-cero-1';
-const MODULI = document.documentElement.dataset;             // le pagine di prova possono indicare moduli finti
 const $ = (s) => document.querySelector(s);
 
 // ---------- preferenze ----------
@@ -45,25 +48,25 @@ function posti(quanti, da) {
 }
 function ondata(n) { M.ondata = n; const O = CONFIG.nemici.ondate[n]; if (!O) return; const da = CONFIG.nemici.ondate.slice(0, n).flat().length; posti(O.length, da).forEach((p, i) => M.nemici.push(new Nemico(M, M.stampi.spento, O[i], p))); }
 function togliNemici() { for (const n of M.nemici) n.libera(); M.nemici = []; M.attesaOndata = -1; }
-M.caduto = (n) => { const g = M.giocatore; g.haUcciso(); if (!M.nemici.some((e) => e.vivo)) M.attesaOndata = CONFIG.nemici.attesaOndata; };
+M.caduto = (n) => { const g = M.giocatore; g.haUcciso(n); if (!M.nemici.some((e) => e.vivo)) M.attesaOndata = CONFIG.nemici.attesaOndata; };
 function passoOndate(dt) {
   if (M.attesaOndata < 0 || (M.attesaOndata -= dt) > 0) return; M.attesaOndata = -1;
-  if (CONFIG.nemici.ondate[M.ondata + 1]) { ondata(M.ondata + 1); for (const n of M.nemici) if (n.stato === 'nasce') M.suoni.suona('nemico_avviso', { pos: n.pos, vol: 0.6 }); } else { M.ondata = -1; if (M.arena.liberazione) M.arena.liberazione(); ui.luogo('Il chiostro tace'); }
+  if (CONFIG.nemici.ondate[M.ondata + 1]) { ondata(M.ondata + 1); for (const n of M.nemici) if (n.stato === 'nasce') M.suoni.suona('nemico_avviso', { pos: n.pos, vol: 0.6 }); } else { M.ondata = -1; ui.luogo('Il chiostro tace', 3.4); poi(4, () => ui.avviso('Riposa alla lanterna e torneranno', 3.5)); }
 }
 const poi = (sec, f) => attese.push([M.tempo + sec, f]);      // appuntamenti nel tempo del gioco
 
 // ---------- lanterna, morte, ritorno ----------
 M.riposa = () => {
   const L = M.arena.lanterna; if (!L.accesa) L.accendi(); M.suoni.suona('lanterna', { pos: L.pos }); ui.luogo('La luce ritorna');
-  poi(0.8, () => { togliNemici(); ondata(0); M.giocatore.vita = CONFIG.giocatore.vita; M.giocatore.recupero = 0; }); for (let i = 1; i <= 3; i++) poi(0.5 + i * 0.35, () => M.giocatore.accendiCero());
+  poi(0.8, () => { togliNemici(); ondata(0); M.giocatore.vita = CONFIG.giocatore.vita; M.giocatore.recupero = 0; }); for (let i = 1; i <= 3; i++) poi(0.7 + i * 0.32, () => M.giocatore.rendiFiala());
 };
-M.morto = () => { const D = CONFIG.giocatore.morte; poi(D.buio, () => ui.buio(1, 1.6)); poi(D.scritta, () => ui.fine(true)); poi(D.ritorno, ritorna); };
+M.morto = () => { const D = CONFIG.giocatore.morte, fine = M.giocatore.dati('Dead').durata; poi(fine + D.buio, () => ui.buio(1, 1.6)); poi(fine + D.scritta, () => ui.fine(true)); poi(fine + D.ritorno, ritorna); };
 function ritorna() { ui.fine(false); togliNemici(); M.giocatore.rinasci(M.arena.partenza); M.camera.dietro(M.giocatore.ry, true); ondata(0); ui.buio(0, 1.1); M.suoni.battito(false); }
 
 // ---------- stati ----------
 function vai(s) {
   const prima = M.stato; if (prima === 'guarda' && s !== 'guarda') guarda.esci(); M.stato = s; ui.mostra(s); M.comandi.attivo = s === 'gioco'; M.comandi.lascia(); M.comandi.prendiEventi();
-  if (s !== 'gioco') M.comandi.libera(); if (s === 'guarda') guarda.entra();
+  if (s !== 'gioco') M.comandi.libera(); if (s === 'titolo' || s === 'guarda') ui.guarisci(); if (s === 'guarda') guarda.entra();
   M.camera.regia = s === 'titolo' ? regiaTitolo : s === 'guarda' ? (c, dt) => guarda.camera(c, dt) : null;
   if (s === 'gioco' && prima === 'titolo') { M.camera.dietro(M.giocatore.ry, true); M.giocatore.alzati(0.9); ui.luogo('Chiostro degli Spenti'); } if (s === 'titolo') preparaTitolo();
   M.pausaDa = performance.now(); misura(); const f = document.querySelector(`#${s} nav button`); if (f && M.comandi.mezzo !== 'tocco') f.focus({ preventScroll: true });
@@ -108,9 +111,9 @@ function passo(dt) {
 }
 function aggiorna(dt, disegna = true) {
   M.comandi.aggiorna(dt, CONFIG.aggancio); eventi(); const C = CONFIG.passo; resto = Math.min(resto + dt, C * CONFIG.massimoPassi); while (resto >= C - 1e-6) { passo(C); resto -= C; }
-  if (!disegna) return; const alfa = limita(resto / C, 0, 1), viva = M.stato !== 'pausa', dv = viva ? dt : 0, g = M.giocatore, a = ferma ? 1 : alfa;
+  if (M.stato === 'gioco') ui.passa(dt); if (!disegna) return; const alfa = limita(resto / C, 0, 1), viva = M.stato !== 'pausa', dv = viva ? dt : 0, g = M.giocatore, a = ferma ? 1 : alfa;
   // dopo il fermo immagine la logica è ferma ma la camera e gli effetti continuano
-  g.p.disegna(a, dv); g.cotta(dv); if (M.stato === 'gioco' || M.stato === 'pausa') for (const n of M.nemici) n.p.disegna(a, dv);
+  g.p.disegna(a, dv); if (M.stato === 'gioco' || M.stato === 'pausa') for (const n of M.nemici) n.p.disegna(a, dv);
   M.camera.aggiorna(dt, viva ? M.comandi.prendiSguardo() : [0, 0], g, M.arena, g.bersaglio); if (viva) { M.arena.aggiorna(dt, M.tempo, g.p.radice.position); M.effetti.aggiorna(dt, M.camera.cam); }
   M.suoni.ascolta(M.camera.cam);
   if (M.stato === 'gioco') { ui.aggiorna(dt, g, M.camera.cam); const L = M.arena.lanterna.pos; ui.invito(g.stato === 'libero' && Math.hypot(L.x - g.pos.x, L.z - g.pos.z) < 2.4 ? 'Riposa alla lanterna' : ''); const b = g.vivo && g.vita < CONFIG.giocatore.vita * CONFIG.giocatore.pocaVita; if (b !== M.batte) { M.batte = b; M.suoni.battito(b); } }
@@ -126,22 +129,23 @@ async function avvia() {
   M.scena = new THREE.Scene(); M.comandi = new Comandi(tela); M.camera = new Camera(new THREE.PerspectiveCamera(52, 1, 0.08, 160)); post = M.post = new Post(r); M.comandi.sensibile = scelte.sensibile / 100;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) M.camera.riduciScossa = 0.8;
   const q = P.get('qualita') || scelte.qualita || (M.comandi.mezzo === 'tocco' ? 'media' : 'alta'), base = ''; metti(CONFIG.resa[q] ? q : 'alta');
-  const da = (x, d) => import(new URL(MODULI[x] || d, document.baseURI).href), [A, E, S] = await Promise.all([da('arena', 'js/arena.js'), da('effetti', 'js/effetti.js'), da('suoni', 'js/suoni.js')]);
-  const stampi = caricaStampi({ base, quali: P.get('modelli') || '', qualita, anisotropia: Math.min(8, r.capabilities.getMaxAnisotropy()), avanza: (k) => ui.carica(k) });
-  M.suoni = S.creaSuoni({ base }); M.suoni.volume(scelte.volume / 100); M.arena = await A.creaArena({ THREE, scena: M.scena, renderer: r, qualita, base }); ui.carica(0.34); M.stampi = await stampi; ui.carica(0.67);
+  let pronti = 0; const unoFatto = () => ui.carica(++pronti / 3);      // una fiala per ogni parte caricata
+  const stampi = caricaStampi({ base, quali: P.get('modelli') || '', qualita, anisotropia: Math.min(8, r.capabilities.getMaxAnisotropy()), avanza: unoFatto });
+  M.suoni = creaSuoni({ base }); M.suoni.volume(scelte.volume / 100); M.arena = await creaArena({ THREE, scena: M.scena, renderer: r, qualita, base }); unoFatto(); M.stampi = await stampi;
   if (!M.scena.environment && M.arena.ambiente) M.scena.environment = M.arena.ambiente;
-  const giaIn = new Set(M.scena.children); M.effetti = E.creaEffetti({ THREE, scena: M.scena, camera: M.camera.cam, renderer: r, qualita, base }); if (M.effetti.imposta) M.effetti.imposta({ suolo: M.arena.suolo }); M.combat = new Combattimento(M);
+  const giaIn = new Set(M.scena.children); M.effetti = creaEffetti({ THREE, scena: M.scena, camera: M.camera.cam, renderer: r, qualita, base }); M.effetti.imposta({ suolo: M.arena.suolo }); M.combat = new Combattimento(M);
   const pers = new Personaggio(M.stampi.cavaliere); M.scena.add(pers.radice); M.giocatore = new Giocatore(M, pers);
-  M.fxOggetti = M.scena.children.filter((o) => !giaIn.has(o) && o !== pers.radice);      // fiamme e scie seguono il personaggio anche in «Guarda»
+  M.fxOggetti = M.scena.children.filter((o) => !giaIn.has(o) && o !== pers.radice);      // fuoco, scie e lume seguono il personaggio anche in «Guarda»
   guarda = M.guarda = new Guarda(M, () => voci.indietro()); metti(qualita);
   M.comandi.collegaTocco($('#tocco')); M.comandi.suMezzo = (m) => { ui.mezzo(m, M.comandi); misura(); }; ui.mezzo(M.comandi.mezzo, M.comandi);
+  mettiCrediti($('#crediti'));
   document.querySelectorAll('[data-voce]').forEach((b) => { if (voci[b.dataset.voce] && b.dataset.voce !== 'indietro') b.addEventListener('click', voci[b.dataset.voce]); });
   $('#volume').value = scelte.volume; $('#volume').addEventListener('input', (e) => { scelte.volume = +e.target.value; M.suoni.volume(scelte.volume / 100); salva(); }); $('#sensibile').value = scelte.sensibile; $('#sensibile').addEventListener('input', (e) => { scelte.sensibile = +e.target.value; M.comandi.sensibile = scelte.sensibile / 100; salva(); });
   document.querySelectorAll('#qualita button').forEach((b) => b.addEventListener('click', () => metti(b.dataset.q, true)));
   addEventListener('resize', misura); document.addEventListener('visibilitychange', () => { if (document.hidden && M.stato === 'gioco' && M.giocatore.vivo && !PROVA) vai('pausa'); });
   vai('titolo'); aggiorna(0.016, false); M.giocatore.p.disegna(1, 0.016); for (const n of M.nemici) n.p.disegna(1, 0.016);
   try { await r.compileAsync(M.scena, M.camera.cam); } catch { /* si compila al primo fotogramma */ }
-  ui.carica(1); if (PROVA) vai('gioco'); document.body.classList.remove('carica'); ui.pronto(); window.PROVA.pronto = true; prima = performance.now(); requestAnimationFrame(giraCiclo);
+  if (PROVA) vai('gioco'); document.body.classList.remove('carica'); ui.pronto(); window.PROVA.pronto = true; prima = performance.now(); requestAnimationFrame(giraCiclo);
 }
 
 // ---------- appiglio per le prove ----------
@@ -149,7 +153,7 @@ const rilasci = [];
 window.PROVA = {
   pronto: false, mondo: M, THREE,
   ferma() { ferma = true; resto = 0; }, riparti() { ferma = false; prima = performance.now(); },
-  passo(dt = CONFIG.passo, disegna = true) { const n = Math.max(1, Math.round(dt / CONFIG.passo)); for (let i = 0; i < n; i++) { for (let k = rilasci.length - 1; k >= 0; k--) if ((rilasci[k][1] -= CONFIG.passo) <= 0) { M.comandi.premi(rilasci[k][0], false); rilasci.splice(k, 1); } aggiorna(CONFIG.passo, disegna && i === n - 1); if (!(disegna && i === n - 1)) { M.giocatore.p.disegna(1, CONFIG.passo); M.camera.aggiorna(CONFIG.passo, M.comandi.prendiSguardo(), M.giocatore, M.arena, M.giocatore.bersaglio); if (M.stato !== 'pausa') M.effetti.aggiorna(CONFIG.passo, M.camera.cam); } } },
+  passo(dt = CONFIG.passo, disegna = true) { const n = Math.max(1, Math.round(dt / CONFIG.passo)); for (let i = 0; i < n; i++) { for (let k = rilasci.length - 1; k >= 0; k--) if ((rilasci[k][1] -= CONFIG.passo) <= 0) { M.comandi.premi(rilasci[k][0], false); rilasci.splice(k, 1); } aggiorna(CONFIG.passo, disegna && i === n - 1); if (!(disegna && i === n - 1)) { M.giocatore.p.disegna(1, CONFIG.passo); if (M.stato === 'gioco') for (const e of M.nemici) e.p.disegna(1, CONFIG.passo); M.camera.aggiorna(CONFIG.passo, M.comandi.prendiSguardo(), M.giocatore, M.arena, M.giocatore.bersaglio); if (M.stato !== 'pausa') M.effetti.aggiorna(CONFIG.passo, M.camera.cam); } } },
   premi(a, sec = 0.05) { M.comandi.premi(a, true); rilasci.push([a, sec]); },
   scena(n) { if (n === 'combattimento') { vai('gioco'); } else vai(n); },
   imposta(o) {
@@ -157,12 +161,12 @@ window.PROVA = {
     if (o.nemici) { togliNemici(); for (const e of o.nemici) { const n = new Nemico(M, M.stampi.spento, e.tipo || 'spento', { x: e.x, z: e.z, ry: e.ry || 0 }); n.p.uniformi.cenere.value = 0; n.vai('vaga'); if (e.vita) n.vita = e.vita; n.attesa = e.fermo ? 1e9 : 1; n.addestra = !!e.fermo; if (e.caccia) n.avvista(); M.nemici.push(n); } }
     // occhio esterno: [azimut e quota in gradi, distanza] attorno al giocatore, o null per la camera del gioco
     if (o.occhio !== undefined) M.camera.regia = o.occhio && ((c) => { const [az, el, d, h = 1] = o.occhio, A = (az * Math.PI) / 180, E = (el * Math.PI) / 180, q = g.p.radice.position; c.clearViewOffset(); c.fov = 32; c.updateProjectionMatrix(); c.position.set(q.x + Math.sin(A) * Math.cos(E) * d, q.y + h + Math.sin(E) * d, q.z + Math.cos(A) * Math.cos(E) * d); c.lookAt(q.x, q.y + h, q.z); });
-    const p = o.giocatore; if (p) { if (p.x !== undefined) { if (p.ry !== undefined) g.ry = p.ry; g.p.metti(p.x, M.arena.suolo(p.x, p.z), p.z, g.ry); M.camera.nuova = true; } for (const k of ['vita', 'resistenza', 'recupero']) if (p[k] !== undefined) g[k] = p[k]; if (p.ceri !== undefined) g.mettiCeri(p.ceri); if (p.lama) g.accendiLama(); }
+    const p = o.giocatore; if (p) { if (p.x !== undefined) { if (p.ry !== undefined) g.ry = p.ry; g.p.metti(p.x, M.arena.suolo(p.x, p.z), p.z, g.ry); M.camera.nuova = true; } for (const k of ['vita', 'resistenza', 'recupero']) if (p[k] !== undefined) g[k] = p[k]; if (p.fiale !== undefined) g.mettiFiale(p.fiale); if (p.lama) g.accendiLama(); }
   },
   nemico(i, ordine) { const n = M.nemici[i]; n.scelto = ordine; n.inCaccia = true; n.addestra = false; n._parti(); },
   stato() {
     const g = M.giocatore, f = (x) => Math.round(x * 1000) / 1000, D = post.attiva ? { chiamate: post.chiamate, triangoli: post.tri } : { chiamate: M.renderer.info.render.calls, triangoli: M.renderer.info.render.triangles };
-    return { scena: M.stato, tempo: f(M.tempo), ondata: M.ondata, giocatore: { x: f(g.pos.x), z: f(g.pos.z), y: f(g.pos.y), ry: f(g.ry), v: f(g.vel.length()), vita: f(g.vita), recupero: f(g.recupero), resistenza: f(g.resistenza), ceri: g.ceri, lama: f(g.lama), stato: g.stato, mossa: g.mossa && g.mossa.nome, t: f(g.t), corre: g.corre, visiera: f(g.p.visiera), agganciato: g.bersaglio ? M.nemici.indexOf(g.bersaglio) : -1, carica: f(g.ultimaCarica || 0) }, nemici: M.nemici.map((n) => ({ x: f(n.pos.x), z: f(n.pos.z), vita: f(n.vita), stato: n.stato, mossa: n.mossa && n.mossa.nome, t: f(n.t), equilibrio: f(n.equilibrio), distanza: f(g.distanza(n)) })), colpi: M.combat.registro.slice(-12), disegno: { ...D, pixel: M.renderer.getPixelRatio(), qualita }, camera: { giro: f(M.camera.giro), dist: f(M.camera.dist) } };
+    return { scena: M.stato, tempo: f(M.tempo), ondata: M.ondata, giocatore: { x: f(g.pos.x), z: f(g.pos.z), y: f(g.pos.y), ry: f(g.ry), v: f(g.vel.length()), vita: f(g.vita), recupero: f(g.recupero), resistenza: f(g.resistenza), fiale: g.fiale, inMano: g.inMano, lama: f(g.lama), stato: g.stato, mossa: g.mossa && g.mossa.nome, t: f(g.t), corre: g.corre, visiera: f(g.p.visiera), agganciato: g.bersaglio ? M.nemici.indexOf(g.bersaglio) : -1, carica: f(g.ultimaCarica || 0) }, nemici: M.nemici.map((n) => ({ x: f(n.pos.x), z: f(n.pos.z), vita: f(n.vita), stato: n.stato, mossa: n.mossa && n.mossa.nome, t: f(n.t), equilibrio: f(n.equilibrio), distanza: f(g.distanza(n)) })), colpi: M.combat.registro.slice(-12), disegno: { ...D, pixel: M.renderer.getPixelRatio(), qualita }, camera: { giro: f(M.camera.giro), dist: f(M.camera.dist) } };
   },
 };
-avvia().catch((e) => { console.error(e); ui.errore('I ceri non si accendono. Ricarica la pagina.'); });
+avvia().catch((e) => { console.error(e); ui.errore('Il chiostro non si apre. Ricarica la pagina.'); });

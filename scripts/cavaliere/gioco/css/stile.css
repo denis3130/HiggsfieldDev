@@ -23,16 +23,17 @@ svg .fine { opacity: .55; stroke-width: 1.5; }
 #buio { background: var(--inchiostro); opacity: 0; transition: opacity 1.2s ease; }
 .carica #buio { opacity: 1; }
 
-/* ---------- ceri disegnati ---------- */
-.ceri { display: flex; gap: 3px; }
-.ceri svg { width: 20px; height: 44px; stroke-width: 1; }
-.cera { fill: color-mix(in srgb, var(--cera) 78%, #000); stroke: rgba(0, 0, 0, .5); }
-.colata { stroke: rgba(70, 48, 22, .55); stroke-width: 1.2; }
-.stoppino { stroke: #1a120b; stroke-width: 1.5; }
-.alone { fill: rgba(232, 128, 48, .5); stroke: none; }
-.fiamma { fill: #ffe2a6; stroke: none; }
-.alone, .fiamma { opacity: var(--accesa, 0); transform: scaleY(calc(.3 + .7 * var(--accesa, 0))); transform-origin: 10px 20.5px; transition: opacity .45s, transform .45s; }
-.ceri .acceso { --accesa: 1; filter: drop-shadow(0 0 5px rgba(232, 138, 58, .55)); }
+/* ---------- fiale disegnate ---------- */
+.fiale { display: flex; gap: 2px; }
+.fiale svg { width: 20px; height: 44px; stroke-width: 1; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.vetro { fill: rgba(150, 165, 172, .16); stroke: rgba(221, 210, 189, .62); }
+.sorso { fill: #b4632a; stroke: none; }
+.pelo { stroke: #ffc981; stroke-width: 1.4; }
+.sorso, .pelo { transform: translateY(calc(17px * (1 - var(--colma, 0)))); opacity: var(--colma, 0); transition: transform .5s, opacity .3s .1s; }
+.lustro { stroke: rgba(255, 244, 222, .6); stroke-width: 1.3; }
+.ghiera { fill: #a3814f; stroke: rgba(0, 0, 0, .55); }
+.tappo { fill: #7d6243; stroke: rgba(0, 0, 0, .55); }
+.fiale .colma { --colma: 1; }
 
 /* ---------- barra di stato ---------- */
 .stato { position: fixed; top: calc(14px + var(--su)); left: calc(14px + var(--sx)); display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
@@ -60,9 +61,10 @@ svg .fine { opacity: .55; stroke-width: 1.5; }
 #mirino { position: fixed; left: 0; top: 0; opacity: 0; transition: opacity .15s; pointer-events: none; will-change: transform; }
 #mirino::before { content: ""; position: absolute; width: 8px; height: 8px; margin: -4px; transform: rotate(45deg); background: #fff3dc; box-shadow: 0 0 9px 1px rgba(255, 190, 110, .9), 0 0 0 1px rgba(20, 12, 4, .5); }
 #mirino.vivo { opacity: .95; }
+.a-terra #mirino { opacity: 0; transition: none; }      /* chi è caduto non mira più: sparisce subito, non mentre la camera gira */
 #avviso, #luogo { position: fixed; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; transition: opacity .35s; text-shadow: 0 1px 6px #000, 0 0 16px rgba(0, 0, 0, .8); }
 #avviso { top: 24%; font-size: 18px; width: max-content; max-width: 84vw; }
-#luogo { top: 30%; font-size: clamp(26px, 6.5vw, 44px); width: max-content; max-width: 88vw; transition: opacity 1.4s; text-wrap: balance; }
+#luogo { top: 17%; font-size: clamp(26px, 6.5vw, 44px); width: max-content; max-width: 88vw; transition: opacity 1.4s; text-wrap: balance; }
 #avviso.vivo, #luogo.vivo { opacity: 1; }
 
 /* ---------- tocco ---------- */
@@ -71,7 +73,7 @@ svg .fine { opacity: .55; stroke-width: 1.5; }
 #tocco > button:not(#invito), .leva { display: none; }
 .a-tocco #tocco > button:not(#invito) { display: grid; }
 #tocco > button { position: absolute; place-items: center; width: 58px; height: 58px; border-radius: 50%; color: var(--osso); touch-action: none;
-  background: radial-gradient(circle at 50% 38%, rgba(34, 40, 48, .5), rgba(8, 11, 15, .62)); box-shadow: inset 0 0 0 1px rgba(221, 210, 189, .34), 0 2px 10px rgba(0, 0, 0, .35); transition: transform .08s, color .1s; }
+  background: radial-gradient(circle at 50% 38%, rgba(34, 40, 48, .5), rgba(8, 11, 15, .62)); box-shadow: inset 0 0 0 1px rgba(221, 210, 189, .34), 0 2px 10px rgba(0, 0, 0, .35); transition: transform .08s, color .1s, opacity .6s; }
 #tocco > button > svg { width: 56%; height: 56%; pointer-events: none; }
 #tocco > button::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--brace); opacity: 0; transform: scale(.82); transition: opacity .28s, transform .28s; }
 #tocco > button.premuto { transform: scale(.92); color: #fff3dc; }
@@ -125,8 +127,8 @@ nav button::before { content: ""; position: absolute; left: 0; top: 50%; width: 
 nav button:hover, nav button:focus-visible { color: #fff3dc; }
 nav button:hover::before, nav button:focus-visible::before, nav button:first-child::before { transform: scale(1); }
 nav:hover button:not(:hover)::before { transform: scale(0); }
-@media (min-width: 760px) { #titolo { background: linear-gradient(75deg, rgba(5, 7, 10, .86), rgba(5, 7, 10, .3) 38%, transparent 58%); } .insegna { padding-left: calc(6vw + var(--sx)); padding-bottom: calc(8vh + var(--giu)); } }
-@media (orientation: landscape) and (max-height: 460px) { #luogo { top: 21%; } #titolo h1 { font-size: 54px; } .motto { margin: 8px 0 8px; } nav button { min-height: 44px; } .insegna { padding-bottom: calc(14px + var(--giu)); } }
+@media (min-width: 760px) { #titolo h1 { font-size: clamp(46px, 8.1vw, 104px); } #titolo { background: linear-gradient(75deg, rgba(5, 7, 10, .86), rgba(5, 7, 10, .3) 38%, transparent 58%); } .insegna { padding-left: calc(6vw + var(--sx)); padding-bottom: calc(8vh + var(--giu)); } }
+@media (orientation: landscape) and (max-height: 460px) { #luogo { top: 16%; font-size: 30px; } #titolo h1 { font-size: 54px; } .motto { margin: 8px 0 8px; } nav button { min-height: 44px; } .insegna { padding-bottom: calc(14px + var(--giu)); } }
 
 /* ---------- pausa ---------- */
 .pannello { position: fixed; inset: 0; overflow-y: auto; background: rgba(5, 7, 10, .84); touch-action: pan-y; }
@@ -163,3 +165,13 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
   .regolazioni, .mosse { flex-wrap: wrap; overflow: visible; padding: 6px 0; } .conto { padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } #fine i { animation-duration: 3.6s !important; } }
+
+/* ---------- crediti ---------- */
+#crediti { font-size: 14px; line-height: 1.5; color: var(--osso-spento); }
+#crediti p { margin: 8px 0; }
+#crediti ul { margin: 0; padding-left: 18px; }
+#crediti a { color: var(--cera); }
+
+/* ---------- chi cade non ha più niente da guardare in cima allo schermo ---------- */
+#hud { transition: opacity .8s; }
+.a-terra #hud, .a-terra #tocco > button, .a-terra .leva { opacity: 0; }

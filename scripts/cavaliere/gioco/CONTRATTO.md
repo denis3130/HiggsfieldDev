@@ -1,5 +1,7 @@
 # Prova giocabile de «L'Ultimo Cero»: contratto tra i moduli
 
+> **Dal 24/12 sera niente candele addosso al cavaliere** (richiesta dell'utente: «togli le candele dalla spalla»). Le tre cariche sono FIALE sul cinturone. Dove qui sotto si leggono ancora ceri, `fiammella`, `luceCeri`, nodi `Cero1..3` o `A_luce.webp`, vale la sezione «Fiale» in fondo.
+
 Cartella del gioco: `../cav/gioco/`. Server già acceso: `http://localhost:8123/gioco/` (radice = `cav/`; se non risponde: `cd cav && node banco/server.mjs . 8123 &`).
 Three.js r188 in `gioco/tre/` (`three.module.min.js`, `three.core.min.js`). Addon che servono: copiarli da `banco/package/examples/jsm/` in `gioco/tre/` cambiando gli import in `./three.module.min.js`. Moduli ES, niente build, niente librerie esterne, niente CDN.
 
@@ -69,3 +71,10 @@ Dal titolo: il personaggio su un piedistallo di pietra, orbita e zoom a due dita
 5. **Versioni leggere**: `cavaliere_leggero.json` e `spento_leggero.json` (circa 45% dei triangoli, stesse ossa e texture, senza clip: le clip si prendono dal modello pieno) e texture `*_m.webp` a metà lato. Pieno solo per il cavaliere con qualità alta; leggero per nemici sempre e per il cavaliere con qualità media o bassa.
 6. **Contorno freddo**: sul cavaliere e sui nemici un filo di luce ai bordi `#9FB4CA` (potenza 3, forza 0,5, più forte verso l'alto) così non spariscono nel buio.
 7. Regole di gioco dalla giuria (`modello/SCHEDA.md`, capitoli «Meccanica» e «Mosse»): tocco breve sul tasto Candela = cura (consuma il cero più basso acceso), tenuto oltre 0,30 s = lama accesa 20 s; a vita piena o a lama già accesa non consuma; colpito prima dell'effetto non consuma; con 0 ceri il primo nemico ucciso ne riaccende uno; con la lama accesa ogni nemico ucciso ne riaccende uno, massimo 2 per accensione.
+
+## Fiale (24/12 sera, al posto dei tre ceri: VINCE su tutto quello che c'è sopra)
+- **Regole**: 3 fiale. Tocco breve = ne beve una e torna mezza barra di vita, in 0,7 s da `effetto`; tenuto oltre 0,30 s (o tasto lama) = la rompe sulla lama e la spada arde 20 s, +50% di danno. Colpito prima di `effetto` la fiala torna al cinturone. Un nemico finito con la lama accesa ne riempie una (due al massimo per accensione); a mani vuote il primo caduto ne riempie una: una brace vola dal suo petto alla fondina. La lanterna le riempie tutte.
+- **Ossa**: `Fiala1..3` (nella fondina, figlie di `Hips`), `FialaMano` (figlia di `LeftHand`). Il gioco le mostra o le nasconde con la scala. Si prende per prima quella di mezzo.
+- **Tempi nel json**: `Cura` = `prende`, `visiera: [su, giù]`, `effetto`, `lascia`, `cancel`; `Accendi` = `prende`, `rompe`, `fuoco: [[t, quota]]` (il fuoco segue la mano dalla guardia alla punta), `effetto` (mano alla punta), `strike`, `cancel`, `catena`.
+- **Effetti**: `accompagna(dove, {forza, colore})`, `vetro(p, dir, {quanto, gocce})`, `getta(p, v, fine)`; tolti `fiammella` e `luceCeri`. **Suoni**: `fiala_prendi`, `fiala_stappa`, `fiala_bevi`, `fiala_rompi`, `fiala_terra`; tolto `cero_spegni`.
+- **Risposta alla parata**: `Riposte` ed `E_Riposte` vanno allo stesso passo (`_trafitto` in `nemico.js`): la lama entra a `affondo`, esce a `strike`; chi muore finisce in ginocchio e cade da lì, chi resta vivo si tira su con `E_Rialza`.

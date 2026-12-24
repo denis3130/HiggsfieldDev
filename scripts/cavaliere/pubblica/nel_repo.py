@@ -2,8 +2,8 @@
 # Con «finale» copia anche i file pronti del gioco (gioco/assets) e le mosse (ws/mosse). Le prove usa e getta degli agenti restano fuori.
 import os, re, sys, shutil, filecmp
 CAV = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); REPO = '/home/user/HiggsfieldDev/scripts/cavaliere'; FIN = 'finale' in sys.argv
-TESTI = ('.py', '.js', '.mjs', '.md', '.html', '.css', '.sh'); VIA = re.compile(r'(__pycache__|node_modules|/package/|pubblica/sito|pubblica/elenco|SCHEDA_grezza|/prova_|/p_|\.log$|\.tgz$|_dbg\.py|gioco/assets/(bozza|prova_|_))')
-def pulisci(t): return re.sub(r'\bDenis\b', "l'utente", t).replace("all'utente", "all'utente").replace("dell'utente", "dell'utente").replace("dall'utente", "dall'utente").replace('../', '../')
+TESTI = ('.py', '.js', '.mjs', '.md', '.html', '.css', '.sh'); VIA = re.compile(r'(__pycache__|node_modules|/package/|pubblica/sito|pubblica/elenco|SCHEDA_grezza|/prova_|/p_|\.log$|\.tgz$|_dbg\.py|gioco/assets/(bozza|prova_|anteprima|cav_def|_)|_repo\.md$|_mio|/mio_)')
+def pulisci(t): return re.sub(r'(?i)\bd[e]nis\b', "l'utente", t).replace("all'utente", "all'utente").replace("dell'utente", "dell'utente").replace("dall'utente", "dall'utente").replace('../', '../')
 visti = set(); n = b = 0
 for d in ('modello', 'anim', 'banco', 'gioco', 'pubblica') + (('ws/mosse',) if FIN else ()):
     for r, _, F in os.walk(os.path.join(CAV, d)):

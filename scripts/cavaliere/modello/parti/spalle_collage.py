@@ -1,0 +1,2 @@
+import cv2, numpy as np, sys, os
+os.chdir('../cav/prove'); q = sys.argv[1]; a = [cv2.imread(f'{q}_{n}.png') for n in ('dietro', 'guardia', 'davanti', 'vicino', 'fianco', 'petto')]; cv2.imwrite(f'{q}_figure.png', np.hstack(a[:3])); cv2.imwrite(f'{q}_vicine.png', np.hstack([x[60:660] for x in a[3:]])); z = cv2.resize(a[0][90:330, 190:430], (900, 900), interpolation=cv2.INTER_CUBIC); w = cv2.resize(a[1][130:370, 180:420], (900, 900), interpolation=cv2.INTER_CUBIC); cv2.imwrite(f'{q}_zoom.png', np.hstack([z, w]))

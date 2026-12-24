@@ -1,4 +1,4 @@
-// Personaggio: carica modello e mosse, mescola le clip, aggiunge a mano testa, respiro, visiera, peso; ceri e spada.
+// Personaggio: carica modello e mosse, mescola le clip, aggiunge a mano testa, respiro, visiera, peso; fiale e spada.
 // Uno Stampo (modello, clip, tempi) serve per tutte le istanze: geometrie e texture si condividono, le ossa no.
 import * as THREE from '../tre/three.module.min.js';
 import { GLTFLoader } from '../tre/GLTFLoader.js';
@@ -6,8 +6,9 @@ import { clone as clonaPelle } from '../tre/SkeletonUtils.js';
 import { CONFIG } from './config.js';
 import { limita, liscia, misto, smorza, giro, verso } from './util.js';
 import { Molle } from './molle.js';
+import { Viso } from './viso.js';
 
-const ANDATURE = ['Idle', 'Guardia', 'Walk', 'Run', 'Sprint', 'WalkBack', 'StrafeL', 'StrafeR', 'E_Idle', 'E_Guardia', 'E_Walk'];
+const ANDATURE = ['Idle', 'Guardia', 'Walk', 'Run', 'Sprint', 'WalkBack', 'StrafeL', 'StrafeR', 'E_Idle', 'E_Guardia', 'E_Walk', 'E_Run', 'E_WalkBack', 'E_StrafeL', 'E_StrafeR'];
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const _v = V(), _w = V(), _q = Q(), _q2 = Q(), _e = new THREE.Euler(), IDENTITA = Q(), AVANTI = new THREE.Vector3(0, 0, 1);
 
@@ -31,7 +32,7 @@ async function leggiModello(url) {
   const r = await prendi(url), buf = url.endsWith('.glb') ? await r.arrayBuffer() : inGLB(await r.json());
   return new GLTFLoader().parseAsync(buf, '');
 }
-// FoglioA -> A_colore, A_orm (occlusione, ruvidità, metallo), A_normale, A_luce (solo se il materiale emette); coda '_m' = metà lato
+// FoglioA -> A_colore, A_orm (occlusione, ruvidità, metallo), A_normale; coda '_m' = metà lato
 async function vesti(radice, cartella, anisotropia, coda) {
   const carica = new THREE.TextureLoader(), fatti = new Map(), attese = [];
   radice.traverse((o) => {
@@ -43,8 +44,7 @@ async function vesti(radice, cartella, anisotropia, coda) {
     prendiTex('colore', true, (t) => { m.map = t; m.color.set(0xffffff); });
     prendiTex('orm', false, (t) => { m.aoMap = m.roughnessMap = m.metalnessMap = t; });
     prendiTex('normale', false, (t) => { m.normalMap = t; });
-    // luce dei ceri cotta: R, G, B = quanto ogni punto è illuminato dal cero 1, 2, 3 (non è un colore)
-    if (m.emissive.r + m.emissive.g + m.emissive.b > 0) { m.emissive.set(0); prendiTex('luce', false, (t) => { m.userData.luce = t; }); }
+    m.emissive.set(0);
   });
   await Promise.all(attese);
 }
@@ -72,31 +72,35 @@ function analizza(radice, clip, mosse) {
   return esito;
 }
 
-// leggero: geometria al 45% (le clip restano quelle del modello pieno); piccole: texture a metà lato
-async function creaStampo(d, anisotropia, riserva, leggero, piccole) {
-  const [g, lieve, mosse] = await Promise.all([leggiModello(d.modello), leggero && d.texture ? leggiModello(d.modello.replace(/\.json$/, '_leggero.json')).catch(() => null) : null, prendi(d.mosse).then((r) => r.json())]);
-  if (lieve) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); g.scene = lieve.scene; }
+// leggero: geometria al 45%, di solito con le clip già dentro; se mancano si prendono dal modello pieno. piccole: texture a metà lato
+export async function creaStampo(d, anisotropia, leggero = false, piccole = false) {
+  const lettura = prendi(d.mosse).then((r) => r.json()), lieve = leggero ? await leggiModello(d.modello.replace(/\.json$/, '_leggero.json')).catch(() => null) : null;
+  const g = lieve && lieve.animations.length ? lieve : await leggiModello(d.modello), mosse = await lettura;
+  if (lieve && lieve !== g) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); g.scene = lieve.scene; }
   if (d.texture) await vesti(g.scene, d.texture, anisotropia, piccole ? '_m' : '');
-  const clip = new Map(riserva ? riserva.clip : []); for (const c of g.animations) clip.set(c.name, c);
-  const tutte = { ...(riserva ? riserva.mosse : {}), ...mosse };
+  const clip = new Map(g.animations.map((c) => [c.name, c]));
   g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
-  return { scena: g.scene, clip, mosse: tutte, analisi: analizza(g.scene, clip, tutte) };
+  return { scena: g.scene, clip, mosse, analisi: analizza(g.scene, clip, mosse) };
 }
+// clip che un modello non ha: si prendono da un altro con lo stesso scheletro
+// (le tracce delle ossa che `s` non ha, come le fiale nel nemico, si lasciano fuori)
+function completaClip(s, da) { const ossa = new Set(); s.scena.traverse((o) => ossa.add(o.name)); const sua = (k) => ossa.has(k.name.slice(0, k.name.lastIndexOf('.')));
+  for (const [n, c] of da.clip) if (!s.clip.has(n)) { s.clip.set(n, c.tracks.every(sua) ? c : new THREE.AnimationClip(n, c.duration, c.tracks.filter(sua))); if (da.mosse[n]) s.mosse[n] = da.mosse[n]; if (da.analisi[n]) s.analisi[n] = da.analisi[n]; } }
 
-// quali: '' = i definitivi, o i provvisori se mancano; il nome di una cartella di assets carica quella (es. una bozza)
+const SERVONO = ['Idle', 'Guardia', 'Walk', 'Run', 'Sprint', 'WalkBack', 'StrafeL', 'StrafeR', 'L1', 'L2', 'L3', 'H', 'RunAtk', 'RollAtk', 'Riposte', 'Parry', 'Roll', 'Backstep', 'Cura', 'Accendi', 'Hit', 'Knockdown', 'GetUp', 'Rest', 'Dead'];
+// quali: '' = assets/cavaliere e assets/spento, col manichino al posto di quello che manca; 'definitivi' = niente ripiego;
+// 'manichino' = solo il manichino; il nome di un'altra cartella di assets = quel modello al posto del cavaliere
 export async function caricaStampi({ base = '', quali = '', anisotropia = 4, qualita = 'alta', avanza = () => {} }) {
-  const M = CONFIG.modelli, piena = qualita === 'alta', bozza = !['', 'provvisori', 'definitivi'].includes(quali) && /^\w+$/.test(quali) ? quali : '', via = (d) => ({ ...d, modello: base + d.modello, mosse: base + d.mosse, texture: d.texture && base + d.texture });
-  let cavaliere = null, spento = null, provvisorio = false;
-  if (bozza) { const p = await creaStampo(via(M.provvisori.cavaliere), anisotropia), c = `assets/${bozza}/`; cavaliere = await creaStampo(via({ modello: `${c}${bozza}.json`, mosse: `${c}mosse.json`, texture: c }), anisotropia, p, !piena, !piena); spento = { ...p, scuro: true }; provvisorio = true; }
-  else if (quali !== 'provvisori') try { cavaliere = await creaStampo(via(M.definitivi.cavaliere), anisotropia, null, !piena, !piena); } catch (e) { if (quali === 'definitivi') throw e; }
-  if (!cavaliere) { cavaliere = await creaStampo(via(M.provvisori.cavaliere), anisotropia); provvisorio = true; }
-  avanza(0.6);
-  if (!spento && quali !== 'provvisori') try { spento = await creaStampo(via(M.definitivi.spento), anisotropia, cavaliere, true, !piena); } catch (e) { if (quali === 'definitivi') throw e; }
-  if (!spento) spento = { ...cavaliere, scena: clonaPelle(cavaliere.scena), scuro: true };
-  // pezzi di ripiego finché il modello non porta con sé spada, ceri e mantello
-  const manca = (s) => !['Spada', 'Arma'].some((n) => s.scena.getObjectByName(n));
-  if (manca(cavaliere) || manca(spento)) { const P = await import('../strumenti/motore/provvisori.js'); if (manca(cavaliere)) P.completa(cavaliere.scena, true); if (manca(spento)) P.completa(spento.scena, false); }
-  return { cavaliere, spento, provvisorio };
+  const piena = qualita === 'alta', nome = /^\w+$/.test(quali) && quali !== 'definitivi' ? quali : 'cavaliere';
+  const prova = async (n, leggero) => {
+    if (nome === 'manichino') return null; const c = `${base}assets/${n}/`;
+    try { return await creaStampo({ modello: `${c}${n}.json`, mosse: `${c}mosse.json`, texture: c }, anisotropia, leggero, !piena); } catch (e) { if (quali === 'definitivi') throw e; return null; }
+  };
+  const passo = (x) => { avanza(); return x; };
+  let [cavaliere, spento] = await Promise.all([prova(nome, !piena).then(passo), prova('spento', true).then(passo)]), manichino = false;
+  if (!cavaliere || SERVONO.some((n) => !cavaliere.clip.has(n))) { const R = await (await import('./prove_ripiego.js')).manichino(base, anisotropia); manichino = !cavaliere; if (cavaliere) completaClip(cavaliere, R); else cavaliere = R; }
+  if (spento) completaClip(spento, cavaliere); else spento = { ...cavaliere, scena: clonaPelle(cavaliere.scena), scuro: true };      // nemico di ripiego: lo stesso corpo, scuro
+  return { cavaliere, spento, manichino };
 }
 
 // ---------- mescolatore ----------
@@ -135,8 +139,9 @@ class Animatore {
     if (nemico) {
       const cam = M.E_Walk.vel, m = limita(v / (cam * 0.6), 0, 1), lato = Math.abs(l) / (v + 1e-6);
       if (m < 1) { const g = guardia && this.st.clip.has('E_Guardia') ? guardia : 0; P.E_Guardia = (1 - m) * g; P.E_Idle = (1 - m) * (1 - g); }
-      metti('E_Walk', m * (1 - lato) * (f >= 0 ? 1 : 0), 1, 0); metti('WalkBack', m * (1 - lato) * (f < 0 ? 1 : 0), -1, 0);
-      metti(l > 0 ? 'StrafeL' : 'StrafeR', m * lato, 0, Math.sign(l));
+      const sua = (n) => (this.st.clip.has('E_' + n) ? 'E_' + n : n), corre = this.st.clip.has('E_Run') ? limita((v - cam) / (M.E_Run.vel - cam), 0, 1) : 0, wf = m * (1 - lato);
+      if (f >= 0) { metti('E_Walk', wf * (1 - corre), 1, 0); metti('E_Run', wf * corre, 1, 0); } else metti(sua('WalkBack'), wf, -1, 0);
+      metti(sua(l > 0 ? 'StrafeL' : 'StrafeR'), m * lato, 0, Math.sign(l));
     } else {
       const wa = M.Walk.vel, ru = M.Run.vel, sp = M.Sprint.vel, m = limita(v / (wa * 0.75), 0, 1);
       if (m < 1) { P.Guardia = (1 - m) * guardia; P.Idle = (1 - m) * (1 - guardia); }
@@ -186,18 +191,16 @@ class Animatore {
   }
 }
 
-// ---------- luce ai bordi, luce cotta dei ceri, e cenere: il nemico si disfa (o si ricompone) bruciando ai bordi ----------
-const BORDO = `{ float b = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.) * freddo; vec3 su = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
+// ---------- luce ai bordi, e cenere: il nemico si disfa (o si ricompone) bruciando ai bordi ----------
+// meno su stoffa e cuoio, spenta negli incavi e sulle strisce larghe un pixel (orli delle piastre, cinture): lì diventava un contorno disegnato
+const BORDO = `{ float b = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.) * mix(.35, 1., metalnessFactor) * (1. - smoothstep(.10, .50, length(fwidth(vNormal)))); vec3 su = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
+#ifdef USE_AOMAP
+  { float o = texture2D(aoMap, vAoMapUv).r; b *= o * o; }
+#endif
   totalEmissiveRadiance += vec3(.347, .456, .604) * .5 * b * mix(.3, 1., clamp(dot(normal, su) * .5 + .5, 0., 1.)); }`;
-function conCeri(m, u) {
-  const luce = m.userData.luce;
-  m.onBeforeCompile = (s) => {
-    s.uniforms.uCeri = u.ceri; if (luce) s.uniforms.tLuce = { value: luce };
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uCeri; ${luce ? 'uniform sampler2D tLuce;' : ''}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat freddo = 1.;${luce ? `
-{ float k = dot(texture2D(tLuce, vMapUv).rgb, uCeri); freddo = 1. - smoothstep(.05, .45, k); totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(1., .42, .12), vec3(1., .72, .38), clamp(k, 0., 1.)) * k * ${CONFIG.ceri.cotta.toFixed(2)}; }` : ''}\n${BORDO}`);
-  };
-  m.customProgramCacheKey = () => (luce ? 'ceri' : 'bordo'); return m;
+function conBordo(m) {
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${BORDO}`); };
+  m.customProgramCacheKey = () => 'bordo'; return m;
 }
 function conCenere(m, u) {
   m.onBeforeCompile = (s) => {
@@ -209,7 +212,7 @@ float cas(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.5
 float nuv(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(mix(cas(i),cas(i+vec3(1,0,0)),f.x),mix(cas(i+vec3(0,1,0)),cas(i+vec3(1,1,0)),f.x),f.y),mix(mix(cas(i+vec3(0,0,1)),cas(i+vec3(1,0,1)),f.x),mix(cas(i+vec3(0,1,1)),cas(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-float freddo = 1.; ${BORDO}
+${BORDO}
 if (uCenere > 0.) {
   float n = nuv(vOgg * 9.) * .6 + nuv(vOgg * 27.) * .3 + (1. - clamp(vOgg.y / 1.9, 0., 1.)) * .1 + .02;
   float r = n - uCenere * 1.06; if (r < 0.) discard;
@@ -225,19 +228,19 @@ export class Personaggio {
   constructor(stampo, { nemico = false, scala = 1 } = {}) {
     this.stampo = stampo; this.nemico = nemico; this.scala = scala;
     this.radice = new THREE.Group(); this.corpo = clonaPelle(stampo.scena); this.radice.add(this.corpo); this.radice.scale.setScalar(scala);
-    this.uniformi = { cenere: { value: 0 }, colpo: { value: 0 }, ceri: { value: V() } };
+    this.uniformi = { cenere: { value: 0 }, colpo: { value: 0 } };
     this.maglie = []; const nuovi = new Map();
     this.corpo.traverse((o) => {
       if (!o.isMesh) return; this.maglie.push(o);
-      if (!nuovi.has(o.material)) { const l = o.material.userData.luce; o.material.userData = {}; const m = o.material.clone(); o.material.userData = { luce: l }; m.userData.luce = l; if (nemico && stampo.scuro) { m.color.multiplyScalar(0.13); m.roughness = 0.62; m.metalness = Math.max(m.metalness, 0.25); } nuovi.set(o.material, nemico ? conCenere(m, this.uniformi) : conCeri(m, this.uniformi)); }
+      if (!nuovi.has(o.material)) { const m = o.material.clone(); if (nemico && stampo.scuro) { m.color.multiplyScalar(0.13); m.roughness = 0.62; m.metalness = Math.max(m.metalness, 0.25); } nuovi.set(o.material, nemico ? conCenere(m, this.uniformi) : conBordo(m)); }
       o.material = nuovi.get(o.material);
     });
     this.materiali = [...nuovi.values()];
     this.o = {}; this.corpo.traverse((x) => { this.o[x.name] = x; });
-    this.spada = this.o.Spada || this.o.Arma || this.o.PresaD;      // animata: nella cura passa alla mano sinistra
-    this.ceri = [3, 2, 1].map((i) => this.o['Cero' + i]).filter(Boolean);      // si spende dall'ultimo: Cero1 è il più basso
+    this.spada = this.o.Spada || this.o.Arma || this.o.PresaD;      // animata: la presa cambia da una mossa all'altra
+    this.fiale = [1, 3, 2].map((i) => this.o['Fiala' + i]).filter(Boolean); this.fialaMano = this.o.FialaMano;      // si prende dall'ultima: quella di mezzo
     this.anim = new Animatore(this.corpo, stampo);
-    this.molle = new Molle(this.corpo, this.o, this.radice);
+    this.molle = new Molle(this.corpo, this.o, this.radice); this.viso = new Viso(this.o); this.occhiChiusi = 0;
     // ossa ritoccate a mano dopo le clip: prima di ogni posa tornano com'erano, se no il ritocco si somma
     this.ritocca = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'Visiera', 'LeftShoulder', 'RightShoulder'].map((n) => this.o[n]).filter(Boolean).map((b) => ({ b, q: b.quaternion.clone(), riposo: b.quaternion.clone() }));
     this.pos = V(); this.posP = V(); this.ry = 0; this.ryP = 0;
@@ -248,6 +251,8 @@ export class Personaggio {
   }
   metti(x, y, z, ry) { this.pos.set(x, y, z); this.posP.copy(this.pos); this.ry = this.ryP = ry; this.molle.azzera(); }
   inizioPasso() { this.posP.copy(this.pos); this.ryP = this.ry; this.anim.inizioPasso(); }
+  // un pezzo intero su un osso solo si nasconde rimpicciolendo l'osso
+  mostra(osso, si) { if (osso) osso.scale.setScalar(si ? 1 : 1e-4); }
   // spinta sul busto quando lo colpiscono (nel riferimento del corpo)
   scossone(dir, forza) { const c = Math.cos(this.ry), s = Math.sin(this.ry); this.botta.vx += (dir.x * s + dir.z * c) * forza; this.botta.vz += (dir.x * c - dir.z * s) * forza; }
 
@@ -295,7 +300,7 @@ export class Personaggio {
   // punto lungo la lama, y metri dal pugno
   suLama(y, out) { return out.set(0, y, 0).applyMatrix4(this.spada.matrixWorld); }
   punto(nome, out) { const x = this.o[nome]; return x ? out.setFromMatrixPosition(x.matrixWorld) : out.copy(this.pos).setY(this.pos.y + 1.2); }
-  disegna(alfa, dt) { this._posa(alfa, dt); this.molle.aggiorna(dt, this.radice); }
+  disegna(alfa, dt) { this._posa(alfa, dt); if (this.visiera < 0.9) this.viso.aggiorna(dt, this.occhiChiusi); this.molle.aggiorna(dt, this.radice); }
   triangoli() { let n = 0; for (const m of this.maglie) if (m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; return n; }
   // geometrie e texture sono dello stampo, qui si liberano solo i materiali e lo scheletro di questa istanza
   libera() { this.radice.removeFromParent(); for (const m of this.materiali) m.dispose(); for (const m of this.maglie) if (m.skeleton) m.skeleton.dispose(); this.anim.mix.stopAllAction(); }

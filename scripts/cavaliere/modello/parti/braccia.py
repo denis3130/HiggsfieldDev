@@ -28,7 +28,7 @@ def guanto(tri=1530):
     for i in range(3): k = np.where(dit > .3, .35, .15)[:, None]; V = V + k * (med(V) - V); V = V - k * 1.02 * (med(V) - V)
     T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); p = L.da_maglia(V, T, 'cuoio', 'bra_guanto', facce=tri)
     from scipy.spatial import cKDTree
-    dd, i = cKDTree(V).query(p.V, k=5); w = 1 / (dd + 2e-4); w /= w.sum(1, keepdims=True); p.pesi(**{k: (x[i] * w).sum(1) for k, x in W.items()}); s = sum(p.W.values()); p.W = {k: x / s for k, x in p.W.items()}; p.angolo = 180; p.densita = 1.4; _G = p; return p
+    dd, i = cKDTree(V).query(p.V, k=5); w = 1 / (dd + 2e-4); w /= w.sum(1, keepdims=True); p.pesi(**{k: (x[i] * w).sum(1) for k, x in W.items()}); K = list(p.W); m4 = np.stack([p.W[k] for k in K]); m4 = m4 * (m4 >= np.sort(m4, 0)[-4]); m4 = m4 / m4.sum(0); p.W = dict(zip(K, m4)); p.angolo = 180; p.densita = 1.4; _G = p; return p
 
 # ------------------------------------------------------------------ attrezzi leggeri (pochi triangoli)
 def foglia(P, sp=.0012, fuori=None, mat='acciaio', nome='', lati=('giu', 'su', 'sx', 'dx'), dentro=0):
@@ -106,7 +106,7 @@ def dorso():
     q = _colonne(); vs = np.array([0, .16, .40, .64, .82, .93, 1.]); f = np.radians([90, 78, 60]); wi, we = np.interp(vs, [0, .3, .65, 1], [.0315, .0335, .0385, .0425]), np.interp(vs, [0, .3, .65, 1], [.0325, .0390, .0490, .0545]); P = []
     fr = lambda x: np.interp(x, np.r_[-.046, KX, .058], np.r_[KY[0] - .014, KY, KY[3] - .012]) + .0030 - .0055 * (1 - sum(np.exp(-((x - k) / .0085) ** 2) for k in KX)).clip(0, 1)
     for v, a, b in zip(vs, wi, we):
-        sc = np.where(q < 0, (a - .0062) / (.0425 - .0062), (b - .0062) / (.0545 - .0062)); x = np.r_[-a * np.sin(f), q * sc, b * np.sin(f[::-1])]; dr = np.r_[np.interp(v, [0, .3, .75, 1], [.010, .0045, .0055, .0115]) * (1 - np.cos(f)) ** 1.5, 0 * q, .0175 * (1 - np.cos(f[::-1])) ** 1.5]; xk = np.r_[-.0425 * np.sin(f), q, .0545 * np.sin(f[::-1])]; y = -.004 + (fr(xk) + .004) * v; h = dorsale(np.clip(x, -a + .006, b - .007), y) + .0040 + .0016 * (1 - v)
+        sc = np.where(q < 0, (a - .0062) / (.0425 - .0062), (b - .0062) / (.0545 - .0062)); x = np.r_[-a * np.sin(f), q * sc, b * np.sin(f[::-1])]; dr = np.r_[np.interp(v, [0, .3, .75, 1], [.010, .0045, .0040, .0060]) * (1 - np.cos(f)) ** 1.5, 0 * q, .0175 * (1 - np.cos(f[::-1])) ** 1.5]; xk = np.r_[-.0425 * np.sin(f), q, .0545 * np.sin(f[::-1])]; y = -.004 + (fr(xk) + .004) * v; h = dorsale(np.clip(x, -a + .006, b - .007), y) + .0040 + .0016 * (1 - v)
         kn = sum(np.exp(-((xk - k) / .0070) ** 2) for k in KX); h = h + .0030 * liscio(v, .55, .95) * kn - .0012 * liscio(v, .2, .7) * (1 - kn).clip(0, 1); P.append(mano(x, y, -h + dr))
     p = foglia(np.array(P), .0020, fuori=lambda P: mano(0, .05, .03), nome='bra_dorso', lati=('su', 'sx', 'dx')); p.angolo = 50; p.densita = 1.4; return p.osso('LeftHand')
 def nocche():
@@ -173,7 +173,7 @@ def coppa(sin=True):
     P = P + (w * .0040 * np.logaddexp(0, (.0580 - x) / .0040))[..., None] * g_x                              # l'ala resta staccata dai due cannoni che le girano sotto
     p = piastra(P, orlo=.0027, interno=1.0, fuori=lambda P: g_j - g_x * .02, nome='bra_coppa'); togli(p, lambda c, t: (t == 2) & ((c - g_j) @ g_x < .046)); p.angolo = 50; p.densita = 1.25; return p.osso('LeftGomito')
 def lama_gomito(su=True):
-    s = -1 if su else 1; al = np.linspace(-1, 1, 11); x = .0515 * np.sin(al * rad(78)) + .001; b = rad(22.2); f0, f1 = rad(-4), rad(50); V = np.array([0, .5, .85, 1.]); P = np.zeros((4, 11, 3))
+    s = -1 if su else 1; al = np.linspace(-1, 1, 11); x = .0470 * np.sin(al * rad(78)) + .001; b = rad(22.2); f0, f1 = rad(-4), rad(50); V = np.array([0, .5, .85, 1.]); P = np.zeros((4, 11, 3))
     for j, q in enumerate(V): fl = .0115 * np.exp(-(np.abs(al) / .24) ** 1.5) * q; fi = s * (b + f0 + (f1 - f0) * q * (1 - .20 * np.abs(al) ** 3)) ; r = profilo(x, .0605, .0530) + .0010 * q; Q = gom(x, r + 0 * fi, fi); P[j] = Q + (s * fl)[:, None] * nz(-np.sin(fi)[:, None] * g_e + np.cos(fi)[:, None] * g_d)
     p = foglia(P, .0020, fuori=lambda P: g_j, lati=('su', 'sx', 'dx'), nome='bra_lama_' + ('su' if su else 'giu')); p.angolo = 50; T = tela.Tela(p); ym = p.UV[:, 1].max(); return p.osso('LeftArm' if su else 'LeftForeArm')
 def perni(sin=True):
@@ -198,7 +198,7 @@ def cannone_basso():
 # ------------------------------------------------------------------ manica del farsetto
 def manica():
     c = L.Condotto([J('LeftArm') - nz(_u) * .035, J('LeftArm'), g_j, J('LeftHand')], [.74, 0, .67], 'braccio', piega=.22, rmax=.15); s0 = .0; Lb = M.BR.L + .035; ts = np.r_[0, .018, .038, .060, .085, .115, .155, .200, np.linspace(Lb - .070, Lb + .070, 9), Lb + .10]; nu = 18; th, t = gr(np.arange(nu) / nu * 2 * np.pi, ts); r = np.minimum(c.raggio(th, t), .078) + .0052 + .003 * campana(t, .02, .04); p = L.piastra(c.punto(th, t, r), sp=.003, orlo=0, interno=0, chiuso_u=True, fuori=c.asse, mat='lino', nome='bra_manica'); togli(p, lambda c, t: t > 0); F0 = p.F; p.foglio = 'B'; p.angolo = 180; p.densita = .8
-    W = L.pesi_dal_corpo(p.V, ['LeftArm', 'LeftForeArm', 'LeftHand', 'LeftShoulder', 'Spine'], liscia=2, F=p.F); W['LeftForeArm'] = W.get('LeftForeArm', 0) + W.pop('LeftHand', 0); p.W = W; T = tela.Tela(p, passo=.0006); from scipy.interpolate import LinearNDInterpolator; ini = np.cumsum([0] + [len(f) for f in p.F]); uv = p.UV; col = np.array([v % nu for f in F0 for v in f], float); fr = np.repeat([max(v % nu for v in f) - min(v % nu for v in f) > 2 for f in F0], [len(f) for f in F0]); col = np.where(fr & (col < 2), col + nu, col); _, un = np.unique(np.round(uv, 6), axis=0, return_index=True); gx, gy = np.meshgrid(np.linspace(T.x0, T.x1, 160), np.linspace(T.y0, T.y1, 160)); q = LinearNDInterpolator(uv[un], col[un])(gx, gy); import cv2; from scipy.ndimage import distance_transform_edt as edt; i = edt(np.isnan(q), return_distances=False, return_indices=True); q = cv2.resize(q[i[0], i[1]].astype(np.float32), (T.w, T.h), interpolation=cv2.INTER_LINEAR); f = (q / nu * 14) % 1; T.H += (.0024 * np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1))).astype(np.float32); return [p]
+    W = L.pesi_dal_corpo(p.V, ['LeftArm', 'LeftForeArm', 'LeftHand', 'LeftShoulder', 'Spine'], liscia=2, F=p.F); W['LeftForeArm'] = W.get('LeftForeArm', 0) + W.pop('LeftHand', 0); K = list(W); m4 = np.stack([W[k] for k in K]); m4 = m4 * (m4 >= np.sort(m4, 0)[-4]); m4 = m4 / m4.sum(0); W = dict(zip(K, m4)); p.W = W; T = tela.Tela(p, passo=.0006); from scipy.interpolate import LinearNDInterpolator; ini = np.cumsum([0] + [len(f) for f in p.F]); uv = p.UV; col = np.array([v % nu for f in F0 for v in f], float); fr = np.repeat([max(v % nu for v in f) - min(v % nu for v in f) > 2 for f in F0], [len(f) for f in F0]); col = np.where(fr & (col < 2), col + nu, col); _, un = np.unique(np.round(uv, 6), axis=0, return_index=True); gx, gy = np.meshgrid(np.linspace(T.x0, T.x1, 160), np.linspace(T.y0, T.y1, 160)); q = LinearNDInterpolator(uv[un], col[un])(gx, gy); import cv2; from scipy.ndimage import distance_transform_edt as edt; i = edt(np.isnan(q), return_distances=False, return_indices=True); q = cv2.resize(q[i[0], i[1]].astype(np.float32), (T.w, T.h), interpolation=cv2.INTER_LINEAR); f = (q / nu * 14) % 1; T.H += (.0024 * np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1))).astype(np.float32); return [p]
 
 # ------------------------------------------------------------------ disegni (Tela): righe, ribattini, cerniere, cuciture, usura
 def punti(p, u, v):
@@ -223,7 +223,7 @@ def disegna_guanto(p, sin):
     # dove tocca il manico quando stringe: cuoio lucido
     dj = json.load(open(os.path.join(os.path.dirname(os.path.dirname(QUI)), 'ws/presa.json')))['dita']; h = m.manico(V)
     for d in DITA: idx, Q, _ = m.posa(d, [dj[f'LeftHand{d}{k}'] for k in (1, 2, 3)]); h[idx] = m.manico(Q)
-    from lamiera import liscio as ls; co = ls(h, .0085, .0015) * (V[:, 2] > .004); co = at(co); import dipingi as DP; ru = DP.rumore(P.reshape(-1, 3), 60, 3, 5).reshape(co.shape); fo = 1.0 if not sin else .55; T.maschera('cuoio_chiaro', fo * np.clip(ls(co + .7 * (ru - .5), .30, .80), 0, 1) * .85)
+    from lamiera import liscio as ls; co = ls(h, .0085, .0015) * (V[:, 2] > .004); co = at(co); import dipingi as DP; ru = DP.rumore(P.reshape(-1, 3), 60, 3, 5).reshape(co.shape); T.maschera('cuoio_chiaro', np.clip(ls(co + .7 * (ru - .5), .30, .80), 0, 1) * .85)
     # pieghe del cuoio dietro le giunture e ai lati delle dita
     for d in DITA:
         C = [(SC.b2g(x) - m.o) @ m.H for x in COL(d)]
@@ -239,9 +239,6 @@ def disegna_guanto(p, sin):
         s0 = np.where(~buo)[0]; c = np.roll(c, -s0[0], 0) if len(s0) else c; buo = np.roll(buo, -s0[0]) if len(s0) else buo; e = np.flatnonzero(np.diff(np.r_[0, buo.astype(int), 0]))
         for a, b in zip(e[::2], e[1::2]):
             if b - a > 25: q = c[a:b:5].astype(float); T.cucitura(np.stack([T.x0 + (q[:, 0] + .5) * T.passo, T.y0 + (q[:, 1] + .5) * T.passo], 1), .0046, .0031, .00050, mat='corda')
-    if sin:                                                        # la mano che spegne le fiamme: palmo bruciato, polpastrelli incerati
-        r = np.hypot((x - .000) / .030, (y - .062) / .034) + .55 * (ru - .5); T.maschera('fuliggine', .50 * ls(r, 1.10, .35) * ls(z, .004, .014))
-        for d in ('Thumb', 'Index'): c = (SC.b2g(COL(d)[3]) - m.o) @ m.H; T.maschera('cera', .7 * ls(np.linalg.norm(P - c, axis=-1) + .010 * (ru - .5), .014, .007) * ls(ru, .47, .56))
     return p
 def disegna(pz, sin):
     d = {p.nome: p for p in pz}; ga = lambda n: d.get(n)
@@ -255,9 +252,6 @@ def disegna(pz, sin):
             y = float(np.interp(t - .050, [0, M.AV.L - .070], [ry[0], ry[-1]])); 
             for q in (-1, 1): L_ = T.dentro([(x0 + q * .0025, y - .013), (x0 + q * .0135, y - .010), (x0 + q * .0165, y), (x0 + q * .0135, y + .010), (x0 + q * .0025, y + .013)]); T.rilievo(L_, .0010, .0003, 'ottone'); [T.ribattino(x0 + q * .0095, y + z, .0022, .0009, mat='ferro') for z in (-.0062, .0062)]
         T.linea([(x0, ry[0] + .004), (x0, ry[-1])], .0013, -.0010); graffi(T, 15 if sin else 4, 3 if sin else 8, (-.075, .02, .07, .17))
-        if sin:
-            import dipingi as DP; xy = np.stack([T.X.ravel(), T.Y.ravel(), 0 * T.X.ravel()], 1); ru = (DP.rumore(xy, 150, 2, 9) - .5).reshape(T.X.shape)
-            for x, y, r, l in ((-.020, .034, .0046, .016), (.017, .046, .0036, .010), (-.034, .058, .0030, .006)): ds = np.hypot((T.X - x) / r, (T.Y - y) / (r * 1.15)); d2 = np.hypot((T.X - x - .001 * np.sin(T.Y * 300)) / (r * .42), np.clip(np.abs(T.Y - y - l * .55) - l * .55, 0, 1) / (r * .5)); ds = np.minimum(ds, d2) + 1.1 * ru; m = np.clip((1.05 - ds) / .22, 0, 1); T.H += (.0011 * np.sqrt(np.clip(1.05 - ds, 0, 1))).astype(np.float32); T.maschera('cera', m)
     if ga('bra_cannone_alto'):
         p = d['bra_cannone_alto']; T = tela.Tela(p, passo=.0004); W = lambda u, v: punti(p, u, v); u = np.linspace(.02, .98, 40)
         for v, l in ((.10, .0012), (.14, .0016), (.90, .0016), (.94, .0012)): T.linea(W(u, v + 0 * u), l, -.0006)

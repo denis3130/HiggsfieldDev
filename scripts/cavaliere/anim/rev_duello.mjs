@@ -1,0 +1,24 @@
+// rev_duello.mjs (animatore revisore): parata e risposta nel gioco vero, con le bozze. MODELLI=.. NEMICO=.. node anim/rev_duello.mjs <prefisso> [vita del nemico] [istante della parata] [attesa prima della risposta]
+//   -> prove/<prefisso>_risposta.jpg : tre righe per vista (di lato dal fianco sinistro del giocatore, camera del gioco)
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const require = createRequire('/opt/node22/lib/node_modules/'), pw = require('playwright');
+const [, , pre, vita = 500, tp = 0.72, att = 0.45] = process.argv, S = process.env.SITO || '../cav/gioco', AS = '../cav/gioco/assets';
+const TIPI = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', mp3: 'audio/mpeg' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(S, u === '/' ? 'index.html' : u); for (const [n, v] of [['cavaliere', process.env.MODELLI], ['spento', process.env.NEMICO]]) if (v && u.startsWith(`/assets/${n}/`)) f = path.resolve(AS, v, u.split('/').pop().replace(n, v)); if (!fs.existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TIPI[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+await new Promise((ok) => srv.listen(0, ok));
+const L = +(process.env.LATO || 380), A = +(process.env.ALTEZZA || 330), N = +(process.env.N || 20), DT = +(process.env.DT || 0.11), b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: L, height: A } })).newPage(), err = [];
+p.on('pageerror', (e) => err.push('eccezione: ' + e.message)); const t0 = Date.now();
+await p.goto(`http://localhost:${srv.address().port}/?prova=1&qualita=bassa`); await p.waitForFunction(() => window.PROVA && window.PROVA.pronto, null, { timeout: 100000 }).catch(() => err.push('NON PRONTO')); await p.evaluate(() => { PROVA.ferma(); const s = document.createElement('style'); s.textContent = '.ui, #ui, #barre, #toc { visibility: hidden !important; }'; document.head.append(s); });
+const giro = async (occhio, nome) => {
+  const F = []; await p.evaluate(([v, o]) => { PROVA.imposta({ seme: 7, lascia: true, giocatore: { x: 0, z: 2, ry: Math.PI, vita: 100, resistenza: 100 }, nemici: [{ x: 0, z: 0.35, ry: 0, fermo: true, vita: +v }], camera: { giro: 0, alto: 0.2 }, occhio: null }); PROVA.passo(0.4, false); PROVA.premi('aggancio'); PROVA.passo(0.8, false); PROVA.imposta({ occhio: o }); PROVA.nemico(0, 'E_Atk1'); }, [vita, occhio]);
+  let t = 0, fatto = false, tr = -1;
+  await p.evaluate((q) => { PROVA.passo(q, false); PROVA.premi('parata'); }, +tp); t += +tp;
+  for (let i = 0; i < 40 && !fatto; i++) { await p.evaluate(() => PROVA.passo(1 / 60, false)); t += 1 / 60; fatto = await p.evaluate(() => PROVA.stato().nemici[0].mossa === 'E_Stagger'); }
+  console.log(nome, 'parata', fatto, t.toFixed(2), JSON.stringify(await p.evaluate(() => { const s = PROVA.stato(); return [s.giocatore.stato, s.giocatore.mossa, s.nemici[0]]; })));
+  await p.evaluate((q) => { PROVA.passo(q, false); PROVA.premi('leggero'); PROVA.passo(1 / 60, false); }, +att);
+  for (let i = 0; i < N; i++) { await p.evaluate((d) => PROVA.passo(d, true), i ? DT : 1 / 60); const s = await p.evaluate(() => { const s = PROVA.stato(); return `${s.giocatore.mossa} ${s.giocatore.t.toFixed(2)} / ${s.nemici[0] ? s.nemici[0].mossa + ' ' + s.nemici[0].t.toFixed(2) : '-'}`; }); F.push([(await p.screenshot({ type: 'jpeg', quality: 88 })).toString('base64'), s]); }
+  return F;
+};
+const viste = process.env.VISTE ? JSON.parse(process.env.VISTE) : [[[90, 6, 4.4, 0.85], 'lato'], [null, 'gioco']], tutti = []; for (const [o, n] of viste) tutti.push(await giro(o, n));
+const q = await (await b.newContext({ viewport: { width: 100, height: 100 } })).newPage(); const url = await q.evaluate(async ([T, L, A]) => { const C = 5, R = Math.ceil(T[0].length / C), c = document.createElement('canvas'); c.width = L * C; c.height = A * R * T.length; const x = c.getContext('2d'); let k = 0; for (const F of T) { let i = 0; for (const [d, s] of F) { const im = new Image(); im.src = 'data:image/jpeg;base64,' + d; await im.decode(); const X = (i % C) * L, Y = (k * R + Math.floor(i / C)) * A; x.drawImage(im, X, Y); x.fillStyle = '#ffd080'; x.font = '13px sans-serif'; x.fillText(s, X + 6, Y + 16); i++; } k++; } return c.toDataURL('image/jpeg', 0.88); }, [tutti, L, A]);
+fs.writeFileSync(`prove/${pre}_risposta.jpg`, Buffer.from(url.split(',')[1], 'base64')); console.log('fatto', ((Date.now() - t0) / 1000).toFixed(0), 's, errori', err.length, err.slice(0, 3)); await b.close(); srv.close();

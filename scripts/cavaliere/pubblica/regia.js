@@ -11,7 +11,7 @@ const ritratto = {
   inizia(P, R) { P.imposta({ seme: 5 }); P.scena('guarda'); const G = P.mondo.guarda; G.metti({ luce: 'studio', giro: false, visiera: false }); G.gira = false; document.querySelectorAll('#guarda, .ui').forEach((e) => { e.style.visibility = 'hidden'; }); this.G = G; const [az, el, dist, alto] = giro(RITRATTO, 0); Object.assign(G, { az, el, dist, alto }); Object.assign(G.vuole, { az, el, dist, alto }); for (let i = 0; i < 24; i++) P.passo(1 / 30, false); R.eventi.length = 0; },
   passo(t, P, R) {
     const G = this.G, [az, el, dist, alto] = giro(RITRATTO, t); Object.assign(G, { az, el, dist, alto }); Object.assign(G.vuole, { az, el, dist, alto });
-    quando(t, R, 3.0, 'vis', () => G.metti({ visiera: true })); quando(t, R, 13.2, 'lama', () => { G.suona('Accendi'); }); quando(t, R, 13.9, 'fuoco', () => G.metti({ lama: true }));
+    quando(t, R, 3.0, 'vis', () => G.metti({ visiera: true })); quando(t, R, 13.2, 'lama', () => { G.suona('Accendi'); }); quando(t, R, 14.2, 'fuoco', () => G.metti({ lama: true }));
   },
 };
 

@@ -62,6 +62,7 @@ export class Comandi {
       premuto = -1;
     });
     addEventListener('mousemove', (e) => {
+      if (Math.abs(e.movementX) + Math.abs(e.movementY) > 400) return;      // alcuni browser, quando prendono il puntatore, mandano un salto finto
       if (this.preso) { this._guarda(e.movementX * 0.0023, e.movementY * 0.0023, true); return; }
       if (premuto < 0) return;
       if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 6) trascina = true;

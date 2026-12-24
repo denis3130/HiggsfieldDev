@@ -2,7 +2,7 @@ import sys,os; sys.path.insert(0,'../cav/modello')
 import numpy as np, parti_io as IO
 from raggi import Raggi
 from vedi import triangoli
-pz=IO.altri('elmo')
+pz=[p for p in IO.altri('elmo') if not p.nome.startswith(('arm_', 'vis_', 'man_'))]
 def mk(f):
     V,F,o=[],[],0; nn=[]
     for p in pz:

@@ -1,11 +1,11 @@
-# cera.py: la spalla sinistra dello Spento, un cumulo di cera morta con sei mozziconi storti, colate lungo il braccio fino al gomito.
+# cera.py: la spalla sinistra dello Spento, un cumulo di cera morta, colate lungo il braccio fino al gomito.
 from base import *
 import pickle, parti_io as IO, misure as M, testa as TE
 from scipy.ndimage import gaussian_filter
 A = M.G('LeftArm'); a_ = nz(M.G('LeftForeArm') - A)
 # base (x,y,z), inclinazione (dx,dy), altezza, raggio, rotto
-CERI = [((.170, .052, 1.560), (.10, .10), .105, .0215), ((.222, .078, 1.556), (.34, .30), .062, .0230), ((.224, .018, 1.572), (-.22, -.16), .078, .0195), ((.277, .040, 1.548), (.46, .05), .060, .0215), ((.268, -.022, 1.545), (.22, -.46), .040, .0190), ((.318, .010, 1.512), (.95, -.15), .044, .0175)]
-def costruisci(tri=3500, passo=.0024):
+CERI = []      # niente mozziconi sulla spalla (24/12: l'utente non vuole candele addosso): resta solo la cera morta, colata e rappresa
+def costruisci(tri=2800, passo=.0024):
     G = Griglia(np.array([.095, -.150, 1.225]), np.array([.455, .165, 1.680]), passo); lame = [p for p in IO.leggi('spalle') if p.nome in ('spa_lama1', 'spa_lama2', 'spa_lama3')] + [p for p in IO.leggi('braccia') if p.nome in ('bra_cannone_alto', 'bra_manica')]; VV, FF, o = [], [], 0
     from vedi import triangoli
     for p in lame: T, _, f = triangoli(p); T = T[p.tipo[f] == 0]; VV.append(p.V); FF.append(T + o); o += len(p.V)
@@ -42,7 +42,9 @@ def costruisci(tri=3500, passo=.0024):
     for k in range(3): i = [slice(None)] * 3; i[k] = [0, -1]; G.d[tuple(i)] = .02
     V, F = G.maglia(); c = fili(V, F); k = np.bincount(c); F = F[c[F[:, 0]] == k.argmax()]; V, F = pulisci(V, F); vi = visibili(V, F, [(np.concatenate(VV), np.concatenate(FF))], raggi=32, dist=.25)
     for _ in range(2): vv = np.zeros(len(V), bool); vv[F[vi].reshape(-1)] = True; vi = vi | vv[F].any(1)
-    V, F = pulisci(V, F[vi]); V = liscia(V, F, 2); V, F = riduci(V, F, tri); p = L.da_maglia(V, F, 'cera_morta', 'spc_spalla'); s = (p.V - A) @ a_; q = [1 - liscio(s, .045, .095), 0, 0, 0]; q[3] = liscio(s, .135, .185); q[2] = liscio(s, .090, .140) - q[3]; q[1] = 1 - q[0] - q[2] - q[3]; p.pesi(LeftSpallaccio=q[0], LeftLama1=q[1].clip(0), LeftLama2=q[2].clip(0), LeftLama3=q[3]); p.angolo = 75; p.densita = 1.25; p.foglio = 'A'; w = L.unisci(st, 'spc_stoppini'); w.foglio = 'A'; w.densita = .8; return [p, w]
+    V, F = pulisci(V, F[vi]); V = liscia(V, F, 2); V, F = riduci(V, F, tri); p = da_maglia_larga(V, F, 'cera_morta', 'spc_spalla'); s = (p.V - A) @ a_; q = [1 - liscio(s, .045, .095), 0, 0, 0]; q[3] = liscio(s, .135, .185); q[2] = liscio(s, .090, .140) - q[3]; q[1] = 1 - q[0] - q[2] - q[3]; p.pesi(LeftSpallaccio=q[0], LeftLama1=q[1].clip(0), LeftLama2=q[2].clip(0), LeftLama3=q[3]); p.angolo = 75; p.densita = 1.25; p.foglio = 'A'
+    if not st: return [p]
+    w = L.unisci(st, 'spc_stoppini'); w.foglio = 'A'; w.densita = .8; return [p, w]
 if __name__ == '__main__':
     import time; t = time.time(); pz = costruisci(); pickle.dump(pz, open(os.path.join(WS, 'cera.pkl'), 'wb')); print([(p.nome, p.tri()) for p in pz], time.time() - t)
     from vedi import vedi; al = [p for n in ('busto', 'braccia', 'spalle') for p in IO.leggi(n) if not any(k in p.nome for k in ('vassoio', 'corona', 'ventola', 'cer', 'monch', 'stopp', 'perno', 'bretella'))]; f = os.path.join(WS, 'sudario.pkl'); al += pickle.load(open(f, 'rb')) + pickle.load(open(os.path.join(WS, 'testa.pkl'), 'rb')); c = (.22, 0, 1.45); vedi(pz + al, 'prove/spento_cera.png', [dict(az=a, el=e, centro=c, alto=.62, nome=str(a)) for a, e in ((0, 5), (45, 10), (90, 5), (150, 15), (200, 10))], corpo=False, w=400, h=520)

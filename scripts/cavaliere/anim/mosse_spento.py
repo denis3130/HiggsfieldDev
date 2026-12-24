@@ -5,12 +5,30 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chiavi import *
 import chiavi as CH
 PUNTA, SUOLO = 1.05, .022
+QG = .095                                                                                 # quota del ginocchio quando la ginocchiera poggia a terra (come in Rest e Dead del cavaliere)
 def Kp(P): """petto -> corpo, negli assi delle chiavi"""; F = np.diag(FL); return F @ Rang(np.asarray(P, float)) @ F
 def nel_petto(P, v): """direzione detta negli assi del corpo dritto -> assi del petto girato di P"""; return tuple(np.round(Kp(P).T @ nz(np.asarray(v, float)), 4))
 def mano_petto(P, v): """mano detta come vettore dalla spalla destra negli assi del corpo -> M"""; return tuple(np.round(Kp(P).T @ np.asarray(v, float) + np.array([.20, .14, 0]), 4))
 class KS(Chiavi):
-    def __init__(s, dur, fps=60): super().__init__(dur, fps); s.Mm = s.Lm = None; s.terra = [(0, 0)]; s.suolo = True; s.passi_sotto = True
-    def _corpo(s, x, T): M = super()._corpo(x, T); return M.liscia(['LeftToeBase', 'RightToeBase'], .035)
+    def __init__(s, dur, fps=60): super().__init__(dur, fps); s.Mm = s.Lm = None; s.terra = [(0, 0)]; s.suolo = True; s.passi_sotto = True; s.manoS = [(0, .4)]; s.mira = (0, 1.35, 3.0); s.polo['D'] = (.55, -.80, -.30); s.ginocchia = None              # non i valori della guardia del cavaliere
+    def _piede(s, l, x):
+        """come chiavi._piede, ma il piede arriva quasi fermo (prima strisciava 3-9 cm sfiorando terra) e rolla secondo la direzione: in avanti tocca di tallone, all'indietro di punta, di lato piatto. `alto` anche a lista, un valore per volo"""
+        A = s.piedi[l]; T = len(x); q = np.zeros((T, 3)); an, ta, on = np.zeros(T), np.zeros(T), np.zeros(T); sm = lambda u: (lambda v: v * v * (3 - 2 * v))(np.clip(u, 0, 1)); al = s.solleva.get(l); coda = 0.
+        for i, (t0, t1, px, pz_, a, *r) in enumerate(A):
+            m = (x >= t0 - 1e-6) & (x <= t1 + 1e-6); q[m] = (-px, 0, pz_); an[m] = a; ta[m] = (r[0] if r else 0) + coda * np.exp(-(np.maximum(0, x[m] - t0) / .045) ** 1.4); on[m] = 1; coda = 0.
+            if i + 1 == len(A): break
+            n0, n1, qx, qz, b, *r2 = A[i + 1]; m = (x > t1 + 1e-6) & (x < n0 - 1e-6); u = (x[m] - t1) / (n0 - t1); e = sm((u - .06) / .88); d = math.hypot(qx - px, qz - pz_); h = (al[i] if isinstance(al, (list, tuple)) else al) or np.clip(.035 + .10 * d, .03, .11)
+            k0, k1 = (r[0] if r else 0), (r2[0] if r2 else 0); av = 0 if d < .02 else ((qx - px) * math.sin(math.radians(a)) + (qz - pz_) * math.cos(math.radians(a))) / d; g = min(1, d / .45) * (max(k0, k1) < 40); su, giu_ = g * (32 * max(av, 0) + 12 * (1 - abs(av)) - 8 * max(-av, 0)), g * (-15 * max(av, 0) + 20 * max(-av, 0)); coda = .7 * giu_
+            q[m] = np.stack([-(px + (qx - px) * e), h * (1 - np.abs(2 * u - 1) ** (2 + 2 * np.clip((.06 - h) / .03, 0, 1))) * (1 - .1 * u), pz_ + (qz - pz_) * e], 1); an[m] = a + (b - a) * sm(u); ta[m] = k0 * (1 - u) + k1 * u + su * np.sin(np.pi * np.clip(u * 1.7, 0, 1)) + coda * sm((u - .5) / .4)
+        return q, an, on, ta
+    def _corpo(s, x, T):
+        M = super()._corpo(x, T)
+        if s.ginocchia:                                                                  # ginocchia che poggiano davvero: il bacino scende o sale finche' il ginocchio sta a terra (peso 0..1 per lato)
+            w = {l: np.clip(num(k, x)[:, 0], 0, 1) for l, k in s.ginocchia.items()}; pf = {l: s._piede(l, x) for l in 'SD'}; y0 = None; W = sum(w.values()) + 1e-6
+            for _ in range(6):
+                P = M.mondo()[1]; y = {l: P[LATO[l] + 'Leg'][:, 1] for l in w}; y0 = y0 or {l: v.copy() for l, v in y.items()}; dy = sum(w[l] * (y0[l] * (1 - w[l]) + QG * w[l] - y[l]) for l in w) / W; M.p[:, 1] += gaussian_filter1d(dy, 1.2, mode='nearest')
+                for l in 'SD': s._gamba(M, l, *pf[l])
+        return M.liscia(['LeftToeBase', 'RightToeBase'], .035)
     def _braccia(s, M, x, T, posto):
         R, P = M.mondo(); RP = R['Spine'] @ RB['Spine'].T; O = P['Spine'] + ap(RP, OP - PB['Spine']); giu = lambda v: ap(np.swapaxes(RP, -1, -2), v) * FL; m0, l0 = s.M, s.L
         if s.Mm is not None: s.M = giu(punti([(k[0], np.array(k[1]) , *k[2:]) for k in s.Mm], x, (0, 0, 0)) * FL) + np.array([.20, .14, 0])
@@ -52,7 +70,7 @@ def idle(dur=4.0):
     K = KS(dur); x = np.linspace(-dur / 4, dur * 1.25, 49); a, b, c, d = seno(1, 1, dur), seno(1, 1, dur, -.7), seno(1, 2, dur, .4), seno(1, 1, dur, -1.3)
     K.B = [(t, (-6 + 1.5 * a(t), 7 + 1. * b(t), 4 + 1.8 * a(t), -8 - .6 * c(t))) for t in x]; K.P = [(t, (11 + 2.5 * b(t), 27 + 1.6 * d(t), 10 + 1.6 * b(t))) for t in x]; K.anca = [(t, (-.02 + .022 * a(t), -.02 + .012 * b(t))) for t in x]
     K.Mm = [(t, (.16 + .008 * d(t), -.525, .04 + .012 * d(t))) for t in x]; K.Lm = [(t, (.50 + .05 * d(t), -.6, -.62)) for t in x]; K.terra = [(0, 1)]; K.S = [(t, (-.25 + .006 * d(t), -.45, .24 + .012 * d(t))) for t in x]; K.manoS = [(0, .25)]
-    K.sguardo = [(0, .12)]; T = [(0, (0, 14, 16)), (.9, (-3, 17, 18)), (1.9, (2, 15, 15)), (2.45, (3, 17, 15)), (2.55, (24, 0, -8)), (2.72, (20, 3, -3)), (3.3, (3, 14, 14)), (dur, (0, 14, 16))]; K.testa = [(t - dur, v) for t, v in T[-3:-1]] + T[:-1] + [(t + dur, v) for t, v in T[:2]]
+    K.sguardo = [(0, .14)]; T = [(0, (0, -3, 8)), (.9, (-3, 0, 11)), (1.9, (2, -2, 8)), (2.45, (3, 1, 9)), (2.55, (24, -12, -10)), (2.72, (20, -9, -5)), (3.3, (3, -3, 7)), (dur, (0, -3, 8))]; K.testa = [(t - dur, v) for t, v in T[-3:-1]] + T[:-1] + [(t + dur, v) for t, v in T[:2]]
     K.piede('S', (0, dur, *H['pS'])); K.piede('D', (0, dur, *H['pD'])); return anello(K.costruisci())
 def guardia_e(dur=3.0):
     """ti ha visto: testa su e storta, ginocchia piegate, la spada pronta ma ancora a terra"""
@@ -86,7 +104,7 @@ def atk1():
       terra=[(.10, 1), (.30, 0), (1.14, 0), (1.36, 1), (1.46, 1), (1.62, .8), (1.80, 1)], S=[(.56, (-.22, -.16, .36)), (.72, (-.20, -.14, .37)), (.95, (-.38, -.20, -.02)), (1.10, (-.40, -.24, -.10)), (1.5, (-.28, -.40, .16))], testa=[(.5, (0, 0, 16)), (.7, (0, 4, 18)), (1.05, (0, 6, 4)), (1.45, (0, 14, 10))], sguardo=[(.6, .9), (1.05, .7), (1.5, .35)],
       anca=[(.35, (-.03, -.05)), (.62, (-.04, -.07)), (.80, (.0, .06)), (.90, (.02, .10)), (1.08, (.03, .12)), (1.6, (.0, .03))])
     K.radice = [(0, (0, 0)), (.55, (0, 0)), (.70, (0, .13)), (.86, (0, .48)), (1.02, (0, .64)), (1.3, (0, .70)), (2.4, (0, .70))]
-    K.piede('D', (0, .60, *H['pD']), (.84, 2.4, .13, .88, 9)); K.piede('S', (0, .88, *H['pS']), (1.40, 2.4, -.17, .50, -38), alto=.03); M = a_casa(K.costruisci()); M.ev.update(strike=[.79, .98], cancel=1.90, dist=.70); return M
+    K.piede('D', (0, .60, *H['pD']), (.84, 2.4, .13, .88, 9)); K.piede('S', (0, .81, *H['pS']), (1.38, 2.4, -.17, .50, -38), alto=.03); M = a_casa(K.costruisci()); M.ev.update(strike=[.79, .98], cancel=1.90, dist=.70); return M
 def atk2():
     """due colpi svelti: giù da destra, poi rovescio che torna alto e largo"""
     K = colpo(2.4); W = nel_petto; c = [(.40, (44, 6, 6)), (.55, (49, 5, 6)), (.62, (38, 12, 4)), (.69, (4, 20, -2)), (.77, (-40, 23, -8)), (.95, (-58, 15, -5)), (1.02, (-38, 17, -1)), (1.09, (4, 18, 4)), (1.17, (46, 18, 8)), (1.28, (58, 22, 10)), (1.70, (34, 34, 14))]; Q = dict(c)
@@ -107,7 +125,7 @@ def atk3():
       terra=[(.08, 1), (.24, 0), (1.34, 0), (1.40, 1), (1.98, 1), (2.14, 0), (2.45, 0), (2.78, 1)], S=[(.3, (-.10, -.20, .36)), (2.3, (-.16, -.32, .30)), (2.6, (-.28, -.42, .20))], mani2=[(.24, 0), (.44, 1), (2.05, 1), (2.32, 0)], testa=[(.5, (0, 4, 14)), (.62, (0, 5, 17)), (.74, (0, 4, 4)), (.92, (0, 4, 15)), (1.03, (0, 6, 19)), (1.4, (0, 10, 4)), (2.0, (0, 14, 6)), (2.6, (0, 12, 15))], sguardo=[(1.0, .95), (1.4, .4), (2.2, .4)],
       anca=[(.45, (-.02, -.06)), (.74, (.0, .04)), (1.06, (-.03, -.09)), (1.20, (0, .10)), (1.40, (.0, .06)), (1.95, (.0, -.02)), (2.2, (-.02, -.10))])
     K.radice = [(0, (0, 0)), (1.0, (0, .02)), (1.10, (0, .32)), (1.27, (0, 1.10)), (1.42, (0, 1.30)), (2.0, (0, 1.32)), (2.3, (0, 1.22)), (3.2, (0, 1.22))]
-    K.piede('D', (0, 1.04, *H['pD']), (1.27, 2.30, .15, 1.50, 6), (2.66, 3.2, .13, 1.40, 9), alto=.22); K.piede('S', (0, 1.07, *H['pS'], 0), (1.32, 2.02, -.16, .88, -32), (2.28, 3.2, -.17, 1.02, -38), alto=.20); M = a_casa(K.costruisci()); M.ev.update(strike=[1.21, 1.38], cancel=2.55, dist=1.22); return M
+    K.piede('D', (0, 1.04, *H['pD']), (1.27, 2.30, .15, 1.50, 6), (2.62, 3.2, .13, 1.40, 9), alto=(.22, .045)); K.piede('S', (0, 1.07, *H['pS'], 0), (1.32, 2.02, -.16, .88, -32), (2.28, 3.2, -.17, 1.02, -38), alto=(.20, .04)); M = a_casa(K.costruisci()); M.ev.update(strike=[1.21, 1.38], cancel=2.55, dist=1.22); return M
 def hit():
     K = colpo(.80); W = nel_petto
     riempi(K, B=[(.07, (2, -2, 0, -10)), (.20, (12, -7, 2, -16)), (.45, (2, 6, 4, -13))], P=[(.06, (30, 2, 1)), (.14, (44, -12, -5)), (.30, (32, 6, 4)), (.52, (16, 26, 9))], M=[(.10, (.38, -.26, .18)), (.24, (.44, -.28, .10)), (.50, (.34, -.36, .14))], L=[(.10, W((34, 0, 0), (.75, -.35, -.40))), (.24, W((34, 0, 2), (.85, -.30, -.42))), (.50, W((16, 26, 9), (.60, -.6, -.55)))],
@@ -122,8 +140,8 @@ def stagger():
       M=[(.08, (.42, .06, .22)), (.20, (.52, .16, .04)), (.42, (.50, -.10, .04)), (.62, (.42, -.36, .14)), (.95, AP['M']), (1.40, (.42, -.37, .15)), (1.8, (.36, -.40, .16))], L=[(.08, W((40, -8, 3), (.88, .15, .20))), (.20, W((52, -13, 6), (.75, .62, -.20))), (.42, W((36, -2, 8), (.95, .10, -.15))), (.62, W((22, 18, 12), (.85, -.5, .10))), (.95, AP['L']), (1.40, W((20, 13, 11), (.82, -.5, .12))), (1.8, W((10, 32, 8), (.70, -.6, -.35)))],
       terra=[(.04, 1), (.08, 0), (.44, 0), (.62, 1)], S=[(.10, (-.42, .0, .22)), (.24, (-.46, .04, .14)), (.50, (-.42, -.20, .10)), (.95, AP['S']), (1.40, (-.35, -.36, .12)), (1.8, (-.24, -.34, .28))], testa=[(.08, (0, 4, 10)), (.20, (6, -18, 12)), (.50, (2, 4, 14)), (.66, (0, 26, 18)), (.95, (-2, 16, 19)), (1.4, (2, 20, 17)), (1.8, (0, 6, 14))], sguardo=[(.1, .4), (.6, .15), (1.4, .2), (1.8, .6)], manoS=[(.1, .1), (.5, .2), (1.5, .3)],
       anca=[(.10, (.0, -.09)), (.30, (.0, -.06)), (.52, (.01, -.05)), (.95, (.03, -.04)), (1.4, (.0, -.04)), (1.8, (.0, .02))])
-    K.radice = [(0, (0, 0)), (.10, (0, -.08)), (.34, (0, -.40)), (.55, (0, -.46)), (2.2, (0, -.46))]; K.piede('D', (0, .10, *H['pD']), (.32, 2.2, .15, -.28, 14)); K.piede('S', (0, .02, *H['pS']), (.20, .34, -.18, -.62, -34, 18), (.50, 1.52, -.18, -.86, -14, 72), (1.88, 2.2, -.17, -.66, -38), alto=.04); M = a_casa(K.costruisci()); M.ev.update(cancel=1.95, dist=-.46, aperto=[.25, 1.50]); return M
-G2 = dict(B=(2, 6, 4, -52), P=(8, 34, 8), M=(.34, -.42, .16), S=(-.27, -.44, .14)); G2['L'] = nel_petto(G2['P'], (.86, -.4, .30)); PG = dict(D=(.12, -.44, 8, 80), S=(-.15, -.46, -12, 82))    # tutti e due i ginocchi a terra
+    K.radice = [(0, (0, 0)), (.10, (0, -.08)), (.34, (0, -.40)), (.55, (0, -.46)), (2.2, (0, -.46))]; K.piede('D', (0, .10, *H['pD']), (.32, 2.2, .15, -.28, 14)); K.piede('S', (0, .02, *H['pS']), (.20, .33, -.18, -.68, -34, 18), (.52, 1.52, -.12, -1.01, -6, 72), (1.88, 2.2, -.17, -.66, -38), alto=.04); K.ginocchia = dict(S=[(0, 0), (.46, 0), (.60, 1), (1.42, 1), (1.62, 0), (2.2, 0)]); M = a_casa(K.costruisci()); M.ev.update(cancel=1.95, dist=-.46, aperto=[.25, 1.50]); return M
+G2 = dict(B=(2, 6, 4, -52), P=(8, 34, 8), M=(.34, -.42, .16), S=(-.27, -.44, .14)); G2['L'] = nel_petto(G2['P'], (.86, -.4, .30)); PG = dict(D=(.10, -.42, 6, 80), S=(-.11, -.46, -6, 82))    # tutti e due i ginocchi a terra
 def fuori(M, peso):
     """disteso a pancia in giù le ginocchia si aprono di lato invece di sprofondare"""
     w = M.curva(peso)
@@ -139,8 +157,8 @@ def morte():
     K.L = [(0, z['L']), (.12, W((22, -4, 2), (.80, -.3, -.40))), (.40, W((15, 16, 11), (.80, -.5, -.20))), (.66, W((10, 30, 6), (.90, -.4, .20))), (1.2, G2['L']), (1.5, W((6, 41, 10), (.95, -.4, .25))), (1.72, W((4, 56, 11), (.92, -.3, .50))), (1.90, W((1, 72, 12), (.70, -.3, .70))), (2.08, W((-2, 86, 12), (.62, -.08, .78))), (3.2, W((-2, 87, 11), (.62, -.08, .78)))]; K.terra = [(0, 1), (.12, .2), (.40, 1), (3.2, 1)]
     K.S = [(0, z['S']), (.12, (-.40, -.16, .18)), (.40, (-.34, -.28, .20)), (.66, (-.28, -.42, .18)), (1.2, G2['S']), (1.6, (-.26, -.44, .18)), (1.90, (-.30, -.34, .28)), (2.08, (-.38, -.42, .12)), (3.2, (-.38, -.42, .12))]; K.manoS = [(0, .55), (.2, .1), (1.2, .2), (3.2, .15)]
     K.testa = [(0, z['testa']), (.12, (-8, -18, 14)), (.40, (0, 8, 14)), (.70, (2, 30, 12)), (.90, (0, 24, 14)), (1.30, (-2, 28, 16)), (1.62, (-2, 34, 18)), (1.9, (4, 14, 12)), (2.08, (44, -12, 4)), (2.3, (52, -8, 6)), (3.2, (52, -8, 6))]; K.sguardo = [(0, .8), (.15, .3), (.6, 0), (3.2, 0)]
-    K.anca = [(0, (-.02, -.01)), (.10, (-.01, -.06)), (.40, (.03, -.04)), (.66, (.0, -.08)), (1.2, (.0, -.09)), (1.6, (.0, -.04)), (1.85, (.01, .17)), (1.96, (.01, .31)), (2.07, (.01, .45)), (2.32, (.01, .50)), (3.2, (.01, .50))]
-    K.piede('S', (0, .16, *z['pS']), (.44, 1.80, *PG['S']), (2.14, 3.2, -.20, -.50, -46, 104), alto=.012); K.piede('D', (0, .34, *z['pD']), (.62, 1.80, *PG['D']), (2.18, 3.2, .14, -.585, 20, 106), alto=.012); M = a_casa(K.costruisci(), .10, 0); fuori(M, [(0, 0), (1.86, 0), (2.06, .62), (3.2, .62)]); M.dita('D', 'rilassata', [(0, 0), (2.25, 0), (2.6, 1), (3.2, 1)]); M.ev.update(ginocchio=.95, cancel=3.2, dist=0.); return M
+    K.anca = [(0, (-.02, -.01)), (.10, (-.01, -.06)), (.40, (.03, -.01)), (.64, (.0, .04)), (.80, (.0, .0)), (1.2, (.0, .01)), (1.6, (.0, .05)), (1.85, (.01, .19)), (1.96, (.01, .32)), (2.07, (.01, .45)), (2.32, (.01, .50)), (3.2, (.01, .50))]
+    K.piede('S', (0, .16, *z['pS']), (.44, 1.80, *PG['S']), (2.14, 3.2, -.20, -.50, -46, 104), alto=.035); K.piede('D', (0, .24, *z['pD']), (.62, 1.80, *PG['D']), (2.18, 3.2, .14, -.585, 20, 106), alto=.035); K.ginocchia = dict(S=[(0, 0), (.36, 0), (.54, 1), (1.72, 1), (1.98, 0), (3.2, 0)], D=[(0, 0), (.46, 0), (.64, 1), (1.72, 1), (1.98, 0), (3.2, 0)]); M = a_casa(K.costruisci(), .10, 0); fuori(M, [(0, 0), (1.86, 0), (2.06, .62), (3.2, .62)]); M.dita('D', 'rilassata', [(0, 0), (2.25, 0), (2.6, 1), (3.2, 1)]); M.ev.update(ginocchio=.95, cancel=3.2, dist=0., passi=[]); return M    # niente rumore di passi: nel gioco ci sono gia' i tonfi
 def riposte():
     """subisce la risposta: parte da «aperto» (E_Stagger), infilzato a 0,55, sollevato, sfilata la lama cade sulle ginocchia. Finisce nella posa di E_Dead a ev['morto_da'] e di E_Rialza a 0"""
     K = KS(1.9); W = nel_petto; A = AP
@@ -149,14 +167,14 @@ def riposte():
     K.M = [(0, A['M']), (.50, (.42, -.35, .17)), (.60, (.44, -.22, .22)), (.74, (.42, -.12, .30)), (1.02, (.40, -.26, .24)), (1.14, (.42, -.20, .20)), (1.42, (.36, -.40, .16)), (1.9, G2['M'])]; K.L = [(0, A['L']), (.50, W((24, 5, 8), (.82, -.5, .22))), (.60, W((10, 27, 6), (.88, -.25, .30))), (.74, W((6, 36, 5), (.90, .02, .42))), (1.02, W((7, 33, 7), (.86, -.45, .30))), (1.14, W((9, 16, 5), (.86, -.35, .25))), (1.42, W((8, 32, 6), (.88, -.4, .25))), (1.9, G2['L'])]; K.terra = [(0, 1), (.5, 1), (.60, 0), (1.18, 0), (1.42, 1), (1.9, 1)]
     K.S = [(0, A['S']), (.50, (-.36, -.32, .12)), (.62, (-.20, -.12, .36)), (.76, (-.06, -.12, .40)), (1.04, (-.06, -.16, .38)), (1.16, (-.20, -.10, .38)), (1.44, (-.28, -.40, .20)), (1.9, G2['S'])]; K.manoS = [(0, .2), (.5, .1), (.72, .8), (1.04, .8), (1.2, .2), (1.9, .2)]
     K.testa = [(0, (-2, 16, 19)), (.48, (0, 10, 17)), (.58, (0, 6, 12)), (.66, (4, -14, 10)), (.95, (2, 14, 14)), (1.12, (4, -16, 12)), (1.44, (0, 20, 12)), (1.56, (0, 32, 13)), (1.9, (-1, 26, 15))]; K.sguardo = [(0, .15), (.45, .4), (.62, .4), (1.1, .2), (1.5, 0), (1.9, 0)]
-    K.anca = [(0, (.03, -.04)), (.50, (.02, -.03)), (.62, (.0, -.12)), (.76, (.0, -.05)), (1.04, (.0, -.04)), (1.18, (.0, -.10)), (1.42, (.0, -.09)), (1.9, (.0, -.09))]; K.radice = [(0, (0, 0)), (.53, (0, 0)), (.66, (0, -.10)), (1.05, (0, -.10)), (1.35, (0, -.22)), (1.9, (0, -.22))]
-    K.piede('D', (0, .56, .15, .18, 14, 0), (.72, 1.10, .15, .12, 14, 34), (1.36, 1.9, .12, -.66, 8, 80), alto=.04); K.piede('S', (0, .56, -.18, -.40, -14, 72), (.74, 1.06, -.16, -.24, -18, 52), (1.30, 1.9, -.15, -.68, -12, 82), alto=.03); M = K.costruisci(); M.ev.update(effetto=.55, sfila=1.06, cancel=1.9, dist=-.22); return M
+    K.anca = [(0, (.01, -.05)), (.50, (.01, -.04)), (.62, (.0, -.12)), (.76, (.0, -.05)), (1.04, (.0, -.04)), (1.18, (.0, -.06)), (1.42, (.0, .03)), (1.55, (.0, .0)), (1.9, (.0, .01))]; K.radice = [(0, (0, 0)), (.53, (0, 0)), (.66, (0, -.10)), (1.05, (0, -.10)), (1.35, (0, -.22)), (1.9, (0, -.22))]
+    K.piede('D', (0, .56, .15, .18, 14, 0), (.73, 1.08, .15, .0, 12, 38), (1.42, 1.9, .10, -.64, 6, 80), alto=.04); K.piede('S', (0, .56, -.12, -.55, -6, 72), (.74, 1.06, -.16, -.26, -18, 52), (1.36, 1.9, -.11, -.68, -6, 82), alto=.03); K.ginocchia = dict(S=[(0, 1), (.50, 1), (.62, 0), (1.22, 0), (1.44, 1), (1.9, 1)], D=[(0, 0), (1.26, 0), (1.47, 1), (1.9, 1)]); M = K.costruisci(); M.ev.update(effetto=.55, sfila=1.06, cancel=1.9, dist=-.22); return M
 def rialza():
     """si tira su dalle ginocchia puntandosi sulla spada"""
     K = KS(1.3); W = nel_petto; z = H
     K.B = [(0, G2['B']), (.22, (4, 18, 6, -52)), (.55, (8, 24, 7, -40)), (.90, (-2, 18, 5, -20)), (1.3, z['B'])]; K.P = [(0, G2['P']), (.22, (14, 42, 8)), (.55, (18, 48, 9)), (.90, (12, 36, 9)), (1.3, z['P'])]; K.M = [(0, G2['M']), (.25, (.34, -.30, .30)), (.55, (.34, -.32, .30)), (.9, (.32, -.38, .24)), (1.3, z['M'])]; K.L = [(0, G2['L']), (.25, W((14, 42, 8), (.62, -.7, .30))), (.55, W((18, 48, 9), (.60, -.7, .05))), (.9, W((12, 36, 9), (.60, -.6, -.40))), (1.3, z['L'])]; K.terra = [(0, 1)]
-    K.S = [(0, G2['S']), (.35, (-.20, -.36, .34)), (.7, (-.20, -.42, .32)), (1.3, z['S'])]; K.manoS = [(0, .2), (1.3, .55)]; K.testa = [(0, (-1, 26, 15)), (.4, (0, 10, 16)), (1.3, z['testa'])]; K.sguardo = [(0, 0), (.5, .4), (1.3, .8)]; K.anca = [(0, (0, -.09)), (.25, (.02, -.02)), (.6, (.03, .0)), (1.3, (-.02, -.01))]
-    K.radice = [(0, (0, 0))]; K.piede('D', (0, .20, *PG['D']), (.46, 1.3, *z['pD']), alto=.06); K.piede('S', (0, .70, *PG['S']), (1.02, 1.3, *z['pS']), alto=.03); M = a_casa(K.costruisci(), 0, .16); M.ev.update(cancel=1.1, dist=0.); return M
+    K.S = [(0, G2['S']), (.35, (-.20, -.36, .34)), (.7, (-.20, -.42, .32)), (1.3, z['S'])]; K.manoS = [(0, .2), (1.3, .55)]; K.testa = [(0, (-1, 26, 15)), (.4, (0, 10, 16)), (1.3, z['testa'])]; K.sguardo = [(0, 0), (.5, .4), (1.3, .8)]; K.anca = [(0, (0, .01)), (.25, (.02, .05)), (.6, (.03, .04)), (1.3, (-.02, -.01))]; K.ginocchia = dict(S=[(0, 1), (.42, 1), (.64, 0), (1.3, 0)], D=[(0, 1), (.10, 1), (.30, 0), (1.3, 0)])
+    K.radice = [(0, (0, 0))]; K.piede('D', (0, .14, *PG['D']), (.49, 1.3, *z['pD']), alto=.07); K.piede('S', (0, .70, *PG['S']), (1.02, 1.3, *z['pS']), alto=.03); M = a_casa(K.costruisci(), 0, .16); M.ev.update(cancel=1.1, dist=0.); return M
 # ---------------------------------------------------------------- cicli da riprese vere
 def rotola(M, g):
     """gira tutto di g gradi per fotogramma attorno alla verticale, rimettendo insieme la strada"""
@@ -184,7 +202,7 @@ from chiavi import _frazione
 def _mezzo(D, k): return _frazione(np.asarray(D)[None], k)[0]
 def onde(n, dur, f): """chiavi periodiche: f(fase 0..1) per n giri"""; return [(i * dur / 16, f((i % 16) / 16)) for i in range(16 * n + 1)]
 def cammina():
-    M = ciclo('stile:DragLeftLeg_FW', 6.43, 9.03, passo=1.35, tempo=1.2, corpo=16, giu=.045); M.piedi(alt=.035, vel=.40); tronco(M, P=(0, 13, 5), testa=(0, 4, 8)); M.strada = np.zeros((M.T, 3)); u = (M.uno - 1) / 60; K = KS(M.dur); s2 = lambda f, a=0: math.sin(4 * math.pi * f + a)
+    M = ciclo('stile:DragLeftLeg_FW', 6.43, 9.03, passo=1.35, tempo=1.2, corpo=16, giu=.045); M.piedi(alt=.035, vel=.40); tronco(M, P=(0, 13, 5), testa=(0, -8, 6)); M.strada = np.zeros((M.T, 3)); u = (M.uno - 1) / 60; K = KS(M.dur); s2 = lambda f, a=0: math.sin(4 * math.pi * f + a)
     K.Mm = onde(3, u, lambda f: (.17 + .02 * s2(f), -.51, .01 + .035 * s2(f, .8))); K.Lm = onde(3, u, lambda f: (.36 + .07 * s2(f, .3), -.6, -.75)); K.terra = [(0, 1)]; K.S = onde(3, u, lambda f: (-.25 + .02 * s2(f, 1), -.45, .20 + .05 * s2(f, 2.2))); K.manoS = [(0, .25)]; return chiudi(K.costruisci(M), M.uno)
 def corri():
     M = ciclo('stile:Heavyset_FR', 3.37, 4.37, passo=1.45, tempo=1.42, corpo=10, giu=.09, ritmo=[(0, 0), (.25, .31), (.5, .58), (.75, .79), (1.0, 1.0)]); M.piedi(alt=.04, vel=.9, raccordo=.05); tronco(M, P=(4, 34, 7), testa=(0, 0, 10)); M.strada = np.zeros((M.T, 3)); u = (M.uno - 1) / 60; K = KS(M.dur); s1 = lambda f, a=0: math.sin(2 * math.pi * f + a)

@@ -1,3 +1,10 @@
+# NOVITÀ DEL 24/12, ORE 21:20 — VINCE SU TUTTO QUELLO CHE SEGUE
+l'utente ha visto il cavaliere e ha scritto: «perché ha delle candele sulla spalla?» e poi «togli le candele dalla spalla». Quindi:
+1. **Niente candele addosso al cavaliere.** Spariscono portacero, corona, ventola, tre ceri, moncherini, cera colata, impronta nella cera, e tutto quello che ne parlava: gocce di cera e buchi bruciati sul mantello, gocce sulla corazza, macchie azzurro-brune del calore su elmo, corazza e spalla sinistra, palmo bruciato e polpastrelli incerati, cera sul piattello della spada, cordino coi mozziconi, spegnitoio. Il ricamo sulla schiena resta una finestra gotica a lancetta, ma SENZA cero dentro (solo il traforo della finestra, in filo dorato consumato).
+2. **Spalla sinistra** = uno spallaccio vero, grande, più grande del destro, col guardacollo: la figura resta asimmetrica e si riconosce da dietro. Ossa e tre lame restano quelle (`LeftSpallaccio`, `LeftLama1/2/3`). I nodi `Cero1..3` e l'attributo `.luce` non esistono più.
+3. **Le tre cariche** (cura o lama accesa) sono tre FIALE di vetro in una fondina di cuoio sul cinturone, davanti a sinistra: ossa `Fiala1..3` (padre `Hips`) e `FialaMano` (padre `LeftHand`). Parte nuova: `parti/fiale.py`, prefisso `fia_`. Cura = beve una fiala. Accensione = rompe una fiala sulla lama e ci passa sopra la mano: il fuoco segue la mano fino alla punta.
+4. Lo stoppino nello sguscio della lama resta (è quello che prende fuoco). Tutto il resto del contratto vale ancora.
+
 # L'Ultimo Cero — contratto degli animatori
 
 Protagonista di un gioco d'azione stile Bloodborne / Dark Souls 3 (atmosfera e peso, mai copie). l'utente ha bocciato l'ultimo personaggio con «fa un pò cagare»: qui il **movimento** deve sembrare di un gioco vero. In gioco lo si vede quasi sempre da dietro, da 4 metri, sul telefono.

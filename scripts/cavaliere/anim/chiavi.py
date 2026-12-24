@@ -35,7 +35,7 @@ def punti(ch, x, centro):
 
 class Chiavi:
     """raccoglie le chiavi e costruisce la Mossa. Canali: B P testa M L filo S piedi radice gomitoD gomitoS (vedi guardia() per un esempio)"""
-    def __init__(s, dur, fps=60): s.dur, s.fps = dur, fps; s.x = np.arange(int(round(dur * fps)) + 1) / fps; s.B = [(0, (0, 0, 0, 0))]; s.P = [(0, (0, 0, 0))]; s.testa = None; s.sguardo = [(0, .85)]; s.M = s.L = None; s.S = None; s.mani2 = None; s.manoS = [(0, .4)]; s.radice = [(0, (0, 0))]; s.piedi = {}; s.anca = None; s.polo = {}; s.solleva = {}; s.mira = (0, 1.35, 3.0); s.manoD = None; s.D = None; s.palmoD = s.palmoS = None; s.ditaD = None; s.passa = None; s.costo_filo = 1.; s.spalle = 1.
+    def __init__(s, dur, fps=60): s.dur, s.fps = dur, fps; s.x = np.arange(int(round(dur * fps)) + 1) / fps; s.B = [(0, (0, 0, 0, 0))]; s.P = [(0, (0, 0, 0))]; s.testa = None; s.sguardo = [(0, .85)]; s.M = s.L = None; s.S = None; s.mani2 = None; s.manoS = None; s.radice = [(0, (0, 0))]; s.piedi = {}; s.anca = None; s.polo = {}; s.solleva = {}; s.mira = G['mira']; s.manoD = None; s.D = None; s.palmoD = s.palmoS = None; s.ditaD = None; s.passa = None; s.costo_filo = 1.; s.spalle = 1.
     def piede(s, lato, *app, alto=None):
         """appoggi nel mondo: (t0, t1, x, z, angolo[, tallone_gradi]); tra uno e l'altro il piede vola"""; s.piedi[lato] = list(app); s.solleva[lato] = alto; return s
     def costruisci(s, base=None):
@@ -58,7 +58,15 @@ class Chiavi:
         e = _yxz(H); e[:, 0] = np.clip(e[:, 0], -58, 66); e[:, 1] = np.clip(e[:, 1], -28, 42); H = Rang(e); M.da_mondo({'neck': RP @ _frazione(H, .42) @ RB['neck'], 'Head': RP @ H @ RB['Head']}, ['neck', 'Head'])
         for l in ('S', 'D'): s._gamba(M, l, *pf[l])
         return M
+    def misto_g(s, x, g, mezzo, dt=.24):
+        """valore della guardia ai due capi della mossa, `mezzo` nel resto (dt = secondi per passare dall'uno all'altro)"""
+        u = np.clip(np.minimum(x - x[0], x[-1] - x) / min(dt, .4 * (x[-1] - x[0]) + 1e-6), 0, 1); w = (1 - u * u * (3 - 2 * u))[:, None]; return np.atleast_1d(np.asarray(g, float)) * w + np.atleast_1d(np.asarray(mezzo, float)) * (1 - w)
     def _braccia(s, M, x, T, posto):
+        polo = s.polo
+        if s.polo.get('D') is None and s.M is not None: s.polo = dict(s.polo, D=s.misto_g(x, G['poloD'], (.55, -.80, -.30)))
+        try: return s._braccia_(M, x, T, posto)
+        finally: s.polo = polo
+    def _braccia_(s, M, x, T, posto):
         R, P = M.mondo(); RP = R['Spine'] @ RB['Spine'].T; O = P['Spine'] + ap(RP, OP - PB['Spine']); Mc = lambda ch, c: O + ap(RP, (ch if isinstance(ch, np.ndarray) else punti(ch, x, c)) * FL); sp = None
         if s.S is not None: s._libero(M, 'S', RP, Mc(s.S, (-.20, .14, 0)), s.palmoS, x)
         if s.M is not None:
@@ -68,7 +76,7 @@ class Chiavi:
         if s.D is not None and s.manoD is not None:                       # la destra lascia la spada
             w = num(s.manoD, x)[:, 0]; q = M.copia(); s._libero(q, 'D', RP, Mc(s.D, (.20, .14, 0)), s.palmoD, x); [M.L.__setitem__(n, slerpR(q.L[n], M.L[n], w)) for n in ('RightShoulder', 'RightArm', 'RightForeArm', 'RightHand')]
         if s.mani2 is not None: w = num(s.mani2, x)[:, 0]; b = M.copia(); q = M.copia(); q.due_mani(1., spada=sp); [M.L.__setitem__(n, slerpR(b.L[n], q.L[n], w)) for n in ('LeftArm', 'LeftForeArm', 'LeftHand')]
-        fr = num(s.manoS, x)[:, 0]; M.dita('S', 'rilassata'); M.dita('S', 'presa', fr if s.mani2 is None else np.maximum(fr, w)); M.dita('D', 'rilassata')
+        fr = s.misto_g(x, G['manoS'], .42)[:, 0] if s.manoS is None else num(s.manoS, x)[:, 0]; M.dita('S', 'rilassata'); M.dita('S', 'presa', fr if s.mani2 is None else np.maximum(fr, w)); M.dita('D', 'rilassata')
         M.dita('D', 'presa', 1. if s.manoD is None else np.maximum(num(s.manoD, x)[:, 0], 0 if s.ditaD is None else num(s.ditaD, x)[:, 0])); M.torci()
         if s.manoD is not None and sp is not None: R, P = M.mondo(); Rt = np.swapaxes(R['PresaD'], -1, -2); M.L['Spada'] = Rt @ sp[0]; M.pos = {'Spada': ap(Rt, sp[1] - P['PresaD'])}
         if posto: M.sul_posto_radice()
@@ -146,9 +154,11 @@ def _sul_posto_radice(M):
 Mossa.torci = _torci; Mossa.sul_posto_radice = _sul_posto_radice
 
 # ------------------------------------------------------------------ guardia (una sola per tutto il gioco) e leggera 1
-G = dict(B=(20, 4, 0, -7), P=(28, 8, 0), M=(.27, -.36, .20), L=(-.58, -.11, .80), S=(-.30, -.30, .16), piedeS=(-.13, .24, -5), piedeD=(.15, -.24, 45))
+# guardia (rifatta dal revisore guardandola nel gioco vero): lama bassa in fuori a destra, che si vede anche di spalle; mano sinistra aperta, avanti e staccata dal fianco, gomito a 55 gradi
+G = dict(B=(20, 5, 0, -9.5), P=(28, 11, 0), M=(.288, -.350, .193), L=(-.033, -.122, .992), S=(-.548, -.230, .207), piedeS=(-.13, .24, -5), piedeD=(.15, -.24, 45), poloD=(.30, -.85, -.45), manoS=.10, mira=(0, 1.46, 3.0))
+def _piu(a, *d): return tuple(float(p + q) for p, q in zip(a, d))
 def guardia(dur=3.6):
-    K = Chiavi(dur); on = 2 * np.pi / dur; x = np.linspace(0, dur, 25); K.B = [(t, (20, 4, 0, -7 - .35 * (1 - math.cos(on * t)))) for t in x]; K.P = [(t, (28 + .5 * math.sin(on * t), 8 - 1.2 * .5 * (1 - math.cos(on * t)), 0)) for t in x]; K.M = [(t, (.27, -.36 + .004 * (1 - math.cos(on * (t - .25))), .20)) for t in x]; K.L = [(t, (-.58, -.11 + .014 * math.sin(on * (t - .40)), .80)) for t in x]; K.S = [(t, (-.30, -.30 + .004 * math.sin(on * (t - .2)), .16)) for t in x]; K.piede('S', (0, dur, *G['piedeS'])); K.piede('D', (0, dur, *G['piedeD'])); M = K.costruisci(); M.loop = True; return M
+    K = Chiavi(dur); on = 2 * np.pi / dur; x = np.linspace(0, dur, 25); br = lambda t: .5 * (1 - math.cos(on * t)); K.B = [(t, _piu(G['B'], 0, 0, 0, -.7 * br(t))) for t in x]; K.P = [(t, _piu(G['P'], .5 * math.sin(on * t), -1.2 * br(t), 0)) for t in x]; K.M = [(t, _piu(G['M'], 0, .004 * (math.cos(on * .25) - math.cos(on * (t - .25))), 0)) for t in x]; K.L = [(t, _piu(G['L'], 0, .014 * (math.sin(on * (t - .40)) + math.sin(on * .40)), 0)) for t in x]; K.S = [(t, _piu(G['S'], 0, .004 * (math.sin(on * (t - .2)) + math.sin(on * .2)), 0)) for t in x]; K.manoS = [(0, G['manoS'])]; K.polo['D'] = G['poloD']; K.piede('S', (0, dur, *G['piedeS'])); K.piede('D', (0, dur, *G['piedeD'])); M = K.costruisci(); M.loop = True; return M
 def leggera1():
     K = Chiavi(.90); K.B = [(0, G['B']), (.20, (36, 2, 4, -9)), (.26, (36, 2, 4, -9)), (.37, (-8, 6, 0, -13)), (.46, (-30, 10, -4, -15)), (.60, (-26, 9, -3, -13)), (.90, G['B'])]; K.P = [(0, G['P']), (.20, (56, 0, 6)), (.26, (57, 0, 6)), (.37, (4, 12, -4)), (.46, (-40, 16, -8)), (.53, (-45, 16, -8)), (.62, (-40, 15, -7)), (.90, G['P'])]
     K.M = [(0, G['M']), (.20, (.50, .24, -.14)), (.26, (.50, .25, -.15)), (.37, (.12, .06, .57)), (.46, (-.12, -.20, .38)), (.53, (-.14, -.24, .33)), (.62, (-.12, -.26, .34)), (.90, G['M'])]; K.L = [(0, G['L']), (.10, (.10, .62, .60)), (.20, (.35, .62, -.70)), (.26, (.36, .60, -.72)), (.37, (-.10, .02, .99)), (.46, (-.86, -.42, .28)), (.53, (-.84, -.42, -.34)), (.62, (-.86, -.42, -.20)), (.90, G['L'])]

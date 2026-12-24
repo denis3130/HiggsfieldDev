@@ -31,9 +31,9 @@ def costruisci():
         O[:, 1] += m * (.0022 * np.exp(-(dd / .0030) ** 2) - .0014 * np.exp(-((dd - .0065) / .0045) ** 2)) * (1.15 if q > 0 else .9)                                                         # solco dal naso alla bocca
     ma_ = liscio(np.abs(x), .030, .066) * np.exp(-((z - 1.640) / .024) ** 2) * liscio(y, -.02, -.045); O[:, 0] -= np.sign(x) * .0058 * ma_; O[:, 2] += .0015 * ma_                      # mascella meno quadrata
     O[:, 1] += .0018 * g(0, 1.6425, .016, .0045) - .0012 * g(0, 1.7445, .006, .010)
-    V = V + O
+    V = V + O; b_ = liscio(V[:, 2], 1.618, 1.604); lim = .055; ax_ = np.abs(V[:, 0]); V[:, 0] -= np.sign(V[:, 0]) * b_ * np.where(ax_ > lim, (ax_ - lim) * .84, 0); V[:, 1] += .0045 * liscio(V[:, 2], 1.606, 1.580) * liscio(V[:, 1], -.055, -.080)      # il collo finisce a tubo (niente ali verso le spalle) e sta dietro al colletto del farsetto
     # ------------------------------------------------ taglio: solo la mezza faccia che si può vedere
-    x, y, z = c.T; tieni = faccia & (np.abs(x) < .0800) & (y < np.interp(z, [1.60, 1.655, 1.668, 1.70], [-.036, -.040, -.060, -.062])) & (z < 1.777); tieni |= collo & (y < .022) & (np.abs(x) < .085) & (z < 1.662) & (z > np.where(y > -.03, 1.575, 1.556)) & ((y < -.03) | (z < 1.652)); occ = np.unique(Fb[orb & (np.linalg.norm(c - EC * [np.nan, 1, 1] * 1, axis=1) < 9)]) if 0 else None
+    x, y, z = c.T; tieni = faccia & (np.abs(x) < .0800) & (y < np.interp(z, [1.60, 1.655, 1.668, 1.70], [-.036, -.040, -.060, -.062])) & (z < 1.777); tieni |= collo & (y < .022) & (np.abs(x) < .100) & (z < 1.662) & (z > 1.564) & (np.abs(x) < .105) & ((y < -.03) | (z < 1.652)); occ = np.unique(Fb[orb & (np.linalg.norm(c - EC * [np.nan, 1, 1] * 1, axis=1) < 9)]) if 0 else None
     bocca = faccia & (c[:, 1] > -.1475) & (np.abs(c[:, 0]) < .024) & (c[:, 2] > 1.640) & (c[:, 2] < 1.664); naso = faccia & (np.abs(c[:, 0]) < .014) & (c[:, 1] > -.142) & (c[:, 2] > 1.674) & (c[:, 2] < 1.71); tieni &= ~naso
     Vo = {}                                                                                       # palpebre: l'orlo è il giro di vertici comune tra faccia e cavità
     of = np.intersect1d(np.unique(Fb[faccia]), np.unique(Fb[orb]))
@@ -53,7 +53,7 @@ def costruisci():
         for k in (1, 0): w[A[k]] = [max([w[b] for b in vicini[a] if b in set(A[k + 1].tolist())] or [0]) for a in A[k]]
         i['orlo'] = (su2, g2); a3 = A[3]; c3 = a3[wt[a3] > rad(4)]; d3 = a3[(wt[a3] < rad(1)) & (el[a3] < rad(-11))]; i['cig'] = (c3[np.argsort(X[c3])], d3[np.argsort(X[d3])]); i['apertura'] = np.degrees(need.max()) - 1.5; th = w[A[2]].max(); i['chiude'] = np.degrees(th); w = np.clip(w / th, 0, 1); mo = np.argsort(X[i['su']]); i['w'] = w; W['Palpebra' + S] = w; W['Head'] = W['Head'] * (1 - w); i['dopo'] = np.degrees([np.interp(.0005, X[su2], el[su2]), np.interp(.0005, X[g2], el[g2])])
     for S, i in info.items():
-        a = np.radians(STANCO[S]); w_ = W['Palpebra' + S][:, None]; R = V - i['E']; c_, s_ = np.cos(a), np.sin(a); R2 = np.stack([R[:, 0], c_ * R[:, 1] - s_ * R[:, 2], s_ * R[:, 1] + c_ * R[:, 2]], 1); V = V + (R2 - R) * w_; i['chiude'] = i['chiude'] - STANCO[S]
+        a = np.radians(STANCO[S]); w_ = W['Palpebra' + S][:, None]; R = V - i['E']; c_, s_ = np.cos(a), np.sin(a); R2 = np.stack([R[:, 0], c_ * R[:, 1] - s_ * R[:, 2], s_ * R[:, 1] + c_ * R[:, 2]], 1); V = V + (R2 - R) * w_; i['chiude'] = i['chiude'] - STANCO[S] + .8
     return dict(V=V, V0=V0, F=Fb, UV=UV, tieni=tieni, W=W, info=info, faccia=faccia, orb=orb, collo=collo, bocca=bocca)
 if __name__ == '__main__':
     import lamiera as L, vedi; m = costruisci(); np.set_printoptions(precision=4, suppress=True)

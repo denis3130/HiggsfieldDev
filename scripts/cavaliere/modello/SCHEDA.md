@@ -6,7 +6,7 @@ Un Custode delle Lanterne di 43 anni, alto 1,86 m, porta sulla spalla sinistra t
 TRE REGOLE DI FORMA. 1) L'uomo è un candeliere: ceri sulla spalla, visiera a cono di spegnitoio (quando la abbassa spegne il proprio viso), spada con piattello salvagocce e stoppino nello sguscio. 2) Sopra la cintura ogni forma è una FIAMMA con la punta in su, sotto è una GOCCIA che cola. 3) Mondo freddo, uomo caldo: acciaio neutro-caldo, mai grigio-blu; vivo è solo il fuoco.
 SI PROGETTA DA DIETRO, dove sta la camera. Ordine di lettura a 200 px: tre fiamme che scendono dall'elmo alla spalla come un arco rampante; elmo tondo e collo snello staccati; mantello in diagonale stretto in vita con lo scudo ricamato; due code diverse e gambe sempre visibili; lama che esce a destra di circa 55 cm.
 STORIA NEGLI OGGETTI, senza scritte: undici mozziconi e un dodicesimo cappio vuoto; undici tacche sul pomolo-spegnitoio (i compagni li ha spenti lui); l'impronta di una mano piccola nella cera, dietro; la lanterna ricamata con la fiamma scucita; il lato sinistro del viso segnato dal calore; il ginocchio destro consumato da mille lanterne.
-PRIMO PROVINO DA MANDARE A DENIS: vista da dietro a grandezza di gioco, accanto al tre quarti davanti con la visiera alzata.
+PRIMO PROVINO DA MANDARE A l'utente: vista da dietro a grandezza di gioco, accanto al tre quarti davanti con la visiera alzata.
 
 ## Emblema
 LA LANTERNA VUOTA. Una lanterna ad arco gotico che cola: la stessa forma va usata per le lanterne del mondo e per l'icona del riposo. La fiamma dentro è stata scucita: ora la porta sulla spalla.

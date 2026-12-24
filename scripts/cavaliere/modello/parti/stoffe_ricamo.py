@@ -59,15 +59,15 @@ def finestra(T, cx, y0, W=.164, Hh=.226, seme=4):
     # consumo: tre strisce dove la stoffa piega e l'angolo in basso a destra
     def manca(p):
         x, y = p[0] - cx, p[1] - y0; m = .06 + .85 * campana(x + .046 - .10 * y, 0, .009) * (y > .03) + .75 * campana(x - .060 + .06 * y, 0, .008) * (y < .19) + .9 * liscio(x, .045, .085) * liscio(y, .055, .0) + .5 * campana(y, .235, .010); return min(m, .95)
-    cera = lambda p: .03 + .55 * campana(p[1] - y0, .040, .004) * (p[0] > cx)
+    cera = lambda p: .015 + .40 * campana(p[1] - y0, .040, .004) * (p[0] > cx)
     # cornice: fascia di punto pieno, poi un cordoncino dentro; davanzale a due gradini
     A.fascia(arco(.0070), .0125, .0029, manca, .30, .0013); A.catenella(arco(.0185), .0050, .0011, lambda p: .10 + .8 * manca(p))
     dv = lambda y, w: np.array([[cx - w, y], [cx + w, y]]); A.fascia(dv(y0 + .002, W / 2 + .012), .0105, .0029, manca, .30, .0013); A.fascia(dv(y0 - .0125, W / 2 + .004), .0060, .0029, manca, -.3, .0011, luce=(.1, .6))
     # il cero: corpo a punto pieno in tre strisce, colature, piattello, stoppino nero
     b0, b1 = y0 + .020, y0 + .104
-    for a, lu in ((-.0090, (.38, .68)), (.0090, (.58, .92))): A.fascia(np.array([[cx + a, b0], [cx + a, b1]]), .0185, .0029, cera, .12, .0012, luce=lu)
-    for a, l in ((-.0178, .040), (.0150, .060)): A.fascia(np.array([[cx + a, b1 + .002], [cx + a * 1.03, b1 - l]]), lambda u: (.0058 + .0036 * campana(u, .82, .16)) * np.sqrt(np.clip((1.06 - u) / .12, 0, 1)), .0025, None, .1, .0021, luce=(.85, 1.))
-    A.fascia(np.array([[cx - .0195, b1 + .001], [cx - .008, b1 + .0030], [cx + .008, b1 + .0030], [cx + .0195, b1 + .001]]), .0050, .0026, None, .2, .0019, luce=(.85, 1.))
+    for a, lu in ((-.0072, (.36, .66)), (.0072, (.58, .92))): A.fascia(np.array([[cx + a, b0], [cx + a, b1]]), .0150, .0029, cera, .12, .0012, luce=lu)
+    for a, l in ((-.0142, .034), (.0128, .056)): A.fascia(np.array([[cx + a, b1 + .002], [cx + a * 1.03, b1 - l]]), lambda u: (.0058 + .0036 * campana(u, .82, .16)) * np.sqrt(np.clip((1.06 - u) / .12, 0, 1)), .0025, None, .1, .0021, luce=(.85, 1.))
+    A.fascia(np.array([[cx - .0155, b1 + .001], [cx - .006, b1 + .0030], [cx + .006, b1 + .0030], [cx + .0155, b1 + .001]]), .0050, .0026, None, .2, .0019, luce=(.85, 1.))
     A.fascia(np.array([[cx - .056, b0 + .009], [cx - .036, b0 - .001], [cx, b0 - .004], [cx + .036, b0 - .001], [cx + .056, b0 + .009]]), .0095, .0029, None, .3, .0014, luce=(.2, .8)); A.catenella(np.array([[cx + .0005, b1 + .001], [cx + .002, b1 + .013]]), .004, .0012, None, esa('#1A1412'))
     T.maschera('ottone', A.oro * .42); return A
 

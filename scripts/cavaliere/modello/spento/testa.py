@@ -70,13 +70,9 @@ def parti_dalla_superficie(G, az, z):
     from scipy.ndimage import map_coordinates
     s = np.linspace(.17, .02, 160); P = np.stack([s * np.sin(rad(az)), -.05 - s * np.cos(rad(az)), np.full(160, z)], 1); d = map_coordinates(G.d, ((P - G.lo) / G.passo).T, order=1, mode='nearest'); i = np.where(d < 0)[0]; return P[i[0]] if len(i) else P[-1]
 # (angolo, quota di partenza, raggio in alto, raggio in basso, quota della punta)
-COLATE = [(-56, 1.80, .0082, .0044, 1.455), (-46, 1.74, .0048, .0030, 1.600), (-27, 1.655, .0042, .0028, 1.612), (-13, 1.640, .0054, .0036, 1.560), (-3, 1.795, .0036, .0024, 1.695), (7, 1.632, .0072, .0044, 1.485), (17, 1.640, .0040, .0028, 1.598), (24, 1.80, .0058, .0034, 1.690), (40, 1.80, .0088, .0050, 1.535), (52, 1.77, .0056, .0034, 1.610), (63, 1.80, .0105, .0052, 1.425), (78, 1.79, .0066, .0038, 1.575), (92, 1.72, .0056, .0034, 1.630), (-70, 1.84, .0040, .0028, 1.700), (-96, 1.80, .0052, .0032, 1.665), (128, 1.74, .0052, .0034, 1.655), (160, 1.78, .0046, .0030, 1.70), (9, 1.80, .0034, .0024, 1.735)]
+COLATE = [(-56, 1.80, .0086, .0044, 1.415), (-46, 1.74, .0048, .0030, 1.600), (-27, 1.655, .0042, .0028, 1.612), (-13, 1.640, .0054, .0036, 1.560), (-3, 1.795, .0036, .0024, 1.695), (7, 1.632, .0078, .0046, 1.440), (17, 1.640, .0040, .0028, 1.598), (24, 1.80, .0058, .0034, 1.690), (40, 1.80, .0092, .0050, 1.500), (52, 1.77, .0056, .0034, 1.610), (63, 1.80, .0110, .0054, 1.375), (78, 1.79, .0066, .0038, 1.575), (92, 1.72, .0056, .0034, 1.630), (128, 1.74, .0052, .0034, 1.655), (160, 1.78, .0046, .0030, 1.70), (9, 1.80, .0034, .0024, 1.735)]
 # la cera del mento è colata sul collo e sul petto e si è rappresa: un pezzo solo dalla bocca allo sterno, verso la sua sinistra
 MASSA = [[((.064, -.128, 1.735), .019), ((.068, -.130, 1.690), .022), ((.062, -.138, 1.655), .020)]]
-         [((-.008, -.164, 1.632), .021), ((-.008, -.166, 1.590), .020), ((-.006, -.174, 1.545), .018), ((-.004, -.186, 1.505), .015), ((-.003, -.192, 1.470), .008)],
-         [((.014, -.166, 1.632), .022), ((.018, -.168, 1.590), .022), ((.023, -.178, 1.545), .021), ((.027, -.190, 1.500), .021), ((.030, -.197, 1.455), .018), ((.032, -.197, 1.415), .009)],
-         [((.036, -.156, 1.640), .021), ((.044, -.160, 1.595), .020), ((.052, -.170, 1.550), .020), ((.058, -.182, 1.505), .019), ((.062, -.190, 1.465), .012)],
-         [((.056, -.140, 1.660), .022), ((.066, -.144, 1.605), .019), ((.078, -.152, 1.555), .018), ((.088, -.162, 1.515), .015), ((.092, -.168, 1.485), .008)], [((.064, -.128, 1.735), .019), ((.068, -.130, 1.690), .022), ((.062, -.138, 1.655), .020)]]
 STOP = []
 def mozzicone(G, b, d, h, r, i):
     t = b + d * h; G.capsula(b - d * .02, t - d * r * .6, r * 1.22, r * .95, .020); q = G.riquadro(t, t, r * 2.4); Pq = G.P(q); hh = (Pq - t) @ d; W = Pq - t - hh[..., None] * d; rr = np.linalg.norm(W, axis=-1); an = np.arctan2(Pq[..., 1] - t[1], Pq[..., 0] - t[0]); bordo = r * (.20 * np.sin(an + 2.2 * i + .6) + .11 * np.sin(an * 3 + 2 * i) + .06 * np.sin(an * 7 + i))
@@ -84,7 +80,7 @@ def mozzicone(G, b, d, h, r, i):
     for k in range(5):
         fi = i * 1.7 + k * 1.32; e = nz(np.cross(d, [np.cos(fi), np.sin(fi), .1])); z0 = t + e * r * .98 - d * r * .15; l = h * (.55 + .45 * abs(np.sin(fi * 2.3))); G.colata(np.array([z0, z0 - d * l * .5 + e * .003, z0 - d * l + e * .006]), np.array([.0046, .0036, .0056]) * (r / .026) ** .5, .005)
     s = r / .026; c = np.array([t - d * r * .55, t - d * r * .15 + [.001, 0, 0], t + d * .004 + [.004, .002, 0], t + d * .010 + [.010, .004, 0]]); w = L.tubo(c, [.0030 * s, .0029 * s, .0025 * s, .0014 * s], 5, mat='nero', nome=f'spe_stoppino{i}'); w.osso('Head'); return w
-def costruisci(tri=6900, passo=.002):
+def costruisci(tri=6350, passo=.002):
     G, dv, dc, P, a, (co, ctri), (Vf, Ft) = superficie(passo); x, y, z = P[..., 0], P[..., 1], P[..., 2]
     # cornicione di cera colato dall'orlo del coppo sopra le sopracciglia, e la massa in cima che pende verso la sua sinistra
     for q in ((.012, -.060, 1.893, .026), (.036, -.040, 1.880, .027), (.056, -.026, 1.858, .022), (-.026, -.085, 1.872, .020)): G.capsula(q[:3], np.array(q[:3]) + [0, .004, -.012], q[3], q[3] * 1.05, .022)
@@ -107,7 +103,7 @@ def costruisci(tri=6900, passo=.002):
     ce = V[F].mean(1); vi = visibili(V, F, [(co.V, ctri)], raggi=40, dist=.30, minimo=1)
     # niente facce sparse: si allarga di due giri
     for _ in range(2): vv = np.zeros(len(V), bool); vv[F[vi].reshape(-1)] = True; vi = vi | vv[F].any(1)
-    V, F = pulisci(V, F[vi]); V = liscia(V, F, 2); np.savez(os.path.join(WS, 'testa_fitta.npz'), V=V, F=F); V, F = riduci(V, F, tri); p = L.da_maglia(V, F, 'cera_morta', 'spe_faccia')
+    V, F = pulisci(V, F[vi]); V = liscia(V, F, 2); np.savez(os.path.join(WS, 'testa_fitta.npz'), V=V, F=F); c = fili(V, F); k = np.bincount(c); F = F[k[c[F[:, 0]]] > 500]; V, F = pulisci(V, F); ce = V[F].mean(1); V, F = pulisci(V, F[~((ce[:, 0] < -.096) & (ce[:, 1] > -.075) & (ce[:, 2] > 1.68) & (ce[:, 2] < 1.80))]); V, F = riduci(V, F, tri); p = da_maglia_larga(V, F, 'cera_morta', 'spe_faccia')
     # nero in fondo alla fessura
     q = p.V[np.array(p.F)].mean(1); dt, _ = dist_fessura(q[:, 0], q[:, 2]); prof = L.distanza_maglia(Vf, Ft)(q); p.mat[((dt < .0015) & (q[:, 1] < -.05) & (prof < -.002)) | ((q[:, 1] > -.122) & (q[:, 1] < -.04) & (np.abs(q[:, 0]) < .062) & (q[:, 2] > 1.618) & (q[:, 2] < 1.80))] = 'nero'; co.mat[co.mat == 'lino'] = 'nero'
     h = liscio(p.V[:, 2], 1.490, 1.625); nk = (1 - h) * liscio(p.V[:, 2], 1.455, 1.55) * .6; p.pesi(Head=h, neck=nk, Spine=1 - h - nk); p.angolo = 75; p.densita = 1.6; p.foglio = 'A'

@@ -54,3 +54,11 @@ def liscia(V, F, giri=2, l=.5):
     n = len(V); g = sp.coo_matrix((np.ones(len(F) * 6), (np.r_[F.reshape(-1), np.roll(F, 1, 1).reshape(-1)], np.r_[np.roll(F, 1, 1).reshape(-1), F.reshape(-1)])), (n, n)).tocsr(); g.data[:] = 1; k = np.asarray(g.sum(1)).ravel().clip(1)
     for _ in range(giri): V = V + l * ((g @ V) / k[:, None] - V); V = V - l * 1.03 * ((g @ V) / k[:, None] - V)
     return V
+
+# come lamiera.da_maglia, con isole più grandi: la cera ha tante colate e le isole piccole sprecano il foglio
+def da_maglia_larga(V, F, mat='cera', nome='', facce=None, tipo=None):
+    """una maglia qualunque (triangoli) con UV fatte da xatlas, in metri. facce: riduci a questo numero di triangoli prima"""
+    import xatlas
+    V, F = np.asarray(V, np.float32), np.asarray(F, np.uint32)
+    if facce and len(F) > facce: import fast_simplification as FS; V, F = FS.simplify(V, F.astype(np.int32), target_count=int(facce)); F = F.astype(np.uint32)
+    at = xatlas.Atlas(); at.add_mesh(V, F); co_ = xatlas.ChartOptions(); co_.max_cost = 9.; co_.normal_deviation_weight = 1.2; co_.max_iterations = 4; at.generate(chart_options=co_); vm, idx, uv = at[0]; idx = np.asarray(idx).reshape(-1, 3); uv = np.asarray(uv, float) * [at.width, at.height]; a, b = uv[idx[:, 1]] - uv[idx[:, 0]], uv[idx[:, 2]] - uv[idx[:, 0]]; A2 = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]).sum(); q = V[F.astype(int)]; A3 = np.linalg.norm(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]), axis=1).sum(); vm = np.asarray(vm); return L.Pezzo(V.astype(float), vm[idx], (uv * np.sqrt(A3 / A2))[idx].reshape(-1, 2), np.zeros(len(idx)) if tipo is None else tipo, mat, nome)

@@ -2,10 +2,11 @@
 import { createRequire } from 'module'; import fs from 'fs';
 const require = createRequire('/opt/node22/lib/node_modules/'), pw = require('playwright');
 export const USCITA = '../cav/prove/gioco/';
-export async function apri({ pagina = 'prove_motore.html', query = 'prova=1&modelli=provvisori', l = 640, a = 400, tocco = false, dpr = 1 } = {}) {
+export async function apri({ pagina = 'index.html', query = 'prova=1', l = 640, a = 400, tocco = false, dpr = 1, suRichiesta } = {}) {
   const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext({ viewport: { width: l, height: a }, hasTouch: tocco, isMobile: tocco, deviceScaleFactor: dpr }), p = await ctx.newPage(), errori = [];
-  p.on('console', (m) => { const t = m.text(); if (/GPU stall|swiftshader|GL Driver/i.test(t)) return; if (['error', 'warning'].includes(m.type())) errori.push(m.type() + ': ' + t); }); p.on('pageerror', (e) => errori.push('eccezione: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
+  p.on('console', (m) => { const t = m.text(); if (/GPU stall|swiftshader|GL Driver|KHR_parallel/i.test(t)) return; if (['error', 'warning'].includes(m.type())) errori.push(m.type() + ': ' + t); }); p.on('pageerror', (e) => errori.push('eccezione: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
+  if (suRichiesta) p.on('response', async (r) => { try { suRichiesta(r.url().split('?')[0], (await r.body()).length); } catch { /* pagina chiusa */ } });
   await p.goto(`http://localhost:8123/gioco/${pagina}?${query}`);
   try { await p.waitForFunction(() => window.PROVA && window.PROVA.pronto, null, { timeout: 50000 }); } catch (e) { console.log('NON PRONTO', errori.join('\n')); await b.close(); process.exit(1); }
   await p.evaluate(() => PROVA.ferma());

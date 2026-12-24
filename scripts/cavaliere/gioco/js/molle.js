@@ -32,7 +32,7 @@ export class Molle {
     ossa.forEach((o, i) => {
       // direzione del pezzo nel riferimento dell'osso: verso l'osso dopo, o come il precedente, o verso il basso
       const dir = V(); let l;
-      if (ossa[i + 1]) { dir.copy(ossa[i + 1].position); l = dir.length(); } else if (i) { l = C.nodi[i - 1].l; dir.copy(C.nodi[i - 1].dir).multiplyScalar(l); if (o.userData.lungo) l = o.userData.lungo; } else { o.getWorldQuaternion(_q).invert(); l = nome === 'Fodero' ? 0.7 : 0.16; dir.set(0, -l, 0).applyQuaternion(_q); }
+      if (ossa[i + 1]) { dir.copy(ossa[i + 1].position); l = dir.length(); } else if (i) { l = C.nodi[i - 1].l; dir.copy(C.nodi[i - 1].dir).multiplyScalar(l); if (o.userData.lungo) l = o.userData.lungo; } else if (nome === 'Fodero') { l = 0.87; dir.set(0, l, 0); } else { o.getWorldQuaternion(_q).invert(); l = 0.16; dir.set(0, -l, 0).applyQuaternion(_q); }
       dir.normalize();
       C.nodi.push({ o, l, dir, riposo: o.quaternion.clone(), testa: V(), testaP: V(), p: V(), prima: V(), ferma: V() });     // p: la punta del pezzo
     });

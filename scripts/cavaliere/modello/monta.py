@@ -22,13 +22,14 @@ def _dirada(q, tol, posiz=False):
 def mosse(S, tieni=lambda n: True):
     """legge ws/mosse/*.npz: ({nome: (fps, {osso: (indici, q)}, {osso: (indici, p)})}, metadati). Le tracce uguali al riposo si buttano"""
     LOC = {n: S['R'][n] if S['genitore'][n] is None else S['R'][S['genitore'][n]].T @ S['R'][n] for n in S['nomi']}; C, J = {}, {}; tot = 0
-    for f in sorted(glob.glob(os.path.join(CAV, 'ws/mosse/*.npz'))):
+    # le mosse delle fiale per ultime: rifanno Cura e Accendi di fuoco.npz, e vince chi arriva dopo
+    for f in sorted(glob.glob(os.path.join(CAV, 'ws/mosse/*.npz')), key=lambda f: (os.path.basename(f).startswith('fiale'), f)):
         g = os.path.basename(f)[:-4]
         if g.startswith(('_', '.')): continue
         j = json.load(open(f[:-4] + '.json')); Z = np.load(f)
         for n, m in j.items():
             if not tieni(n): continue
-            if n in C: print('  doppia:', n, 'in', g); 
+            if n in C: print(f'  {n}: ora da {g}')
             Q, Po = {}, {}
             for k in Z.files:
                 a, tipo, o = k.split('|')
@@ -84,12 +85,24 @@ def per_gioco(via_glb, uscita, clip=True, rapporto=None, errore=.02):
     G.j['skins'] = [dict(j['skins'][0], inverseBindMatrices=copia(j['skins'][0]['inverseBindMatrices']))]
     if clip and j.get('animations'): G.j['animations'] = [dict(name=a['name'], channels=a['channels'], samplers=[dict(input=copia(s['input']), output=copia(s['output']), interpolation='LINEAR') for s in a['samplers']]) for a in j['animations']]
     os.makedirs(os.path.dirname(uscita), exist_ok=True); G.salva_json(uscita + '.tmp'); os.replace(uscita + '.tmp', uscita); print(f'  {uscita}: {os.path.getsize(uscita) / 1e6:.1f} MB'); return uscita
-def immagini(nome, lato_a=None, q=dict(colore=88, orm=86, normale=90, luce=86)):
+def _dimezza(im, tipo, normale=None):
+    """metà lato: la normale si fa media e si rimette lunga uno; dove la media l'accorcia (dettagli che spariscono) la ruvidità sale, così il metallo da lontano non diventa plastica lucida"""
+    lato = im.shape[0] // 2; a = cv2.resize(im, (lato, lato), interpolation=cv2.INTER_AREA)
+    if tipo != 'normale' and normale is None: return a
+    n = cv2.resize((im if tipo == 'normale' else normale).astype(np.float32) / 127.5 - 1, (lato, lato), interpolation=cv2.INTER_AREA); l = np.linalg.norm(n, axis=2, keepdims=True)
+    if tipo == 'normale': return ((n / np.maximum(l, 1e-6) * .5 + .5) * 255 + .5).clip(0, 255).astype(np.uint8)
+    r = a[..., 1].astype(np.float32) / 255; a = a.copy(); a[..., 1] = (np.sqrt(np.clip(r * r + .9 * np.clip(1 - l[..., 0] ** 2, 0, .5), 0, 1)) * 255 + .5).astype(np.uint8); return a                                   # BGR: il verde è la ruvidità
+def immagini(nome, lato_a=None, q=dict(colore=88, orm=86, normale=90, luce=86), fogli='[A-Z]'):
     d = os.path.join(CAV, 'gioco/assets', nome); os.makedirs(d, exist_ok=True); tot = 0
-    for f in sorted(glob.glob(os.path.join(CAV, f'ws/{nome}_[A-Z]_*.png'))):
-        fo, tipo = os.path.basename(f)[len(nome) + 1:-4].split('_'); im = cv2.imread(f); 
-        for lato, suff in ((im.shape[0], ''), (im.shape[0] // 2, '_m')):                                                            # _m: metà risoluzione, per il telefono e il nemico
-            a = im if not suff else cv2.resize(im, (lato, lato), interpolation=cv2.INTER_AREA); u = os.path.join(d, f'{fo}_{tipo}{suff}.webp'); cv2.imwrite(u, a, [cv2.IMWRITE_WEBP_QUALITY, q[tipo]]); tot += 0 if suff else os.path.getsize(u)
+    def una(f):
+        fo, tipo = os.path.basename(f)[len(nome) + 1:-4].split('_'); im = cv2.imread(f); fn = f.replace('_orm.png', '_normale.png'); nn = cv2.imread(fn) if tipo == 'orm' and os.path.exists(fn) else None; k = 0
+        for a, suff in ((im, ''), (_dimezza(im, tipo, nn), '_m')):                                                                   # _m: metà risoluzione, per il telefono e il nemico
+            u = os.path.join(d, f'{fo}_{tipo}{suff}.webp'); cv2.imwrite(u + '.webp', a, [cv2.IMWRITE_WEBP_QUALITY, q[tipo]]); os.replace(u + '.webp', u); k += 0 if suff else os.path.getsize(u)
+        return k
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(3) as po: tot = sum(po.map(una, sorted(glob.glob(os.path.join(CAV, f'ws/{nome}_{fogli}_*.png')))))
+    for u in glob.glob(os.path.join(d, '[A-Z]_luce*.webp')):                                                                                   # mappa dei ceri di un montaggio vecchio
+        if not os.path.exists(os.path.join(CAV, f'ws/{nome}_{os.path.basename(u)[0]}_luce.png')): os.remove(u)
     print(f'  immagini {tot / 1e6:.1f} MB')
 def cavaliere(lato=2048, ss=1, solo_maglia=False, pezzi=None, nome='cavaliere', tieni=lambda n: not n.startswith('E_')):
     t0 = time.time(); S = SC.costruisci(); P = pezzi if pezzi is not None else IO.altri(()); print(len(P), 'pezzi'); C, J = mosse(S, tieni); via = os.path.join(CAV, 'ws', nome); vero = I.glb.GLB.salva

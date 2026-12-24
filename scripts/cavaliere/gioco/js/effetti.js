@@ -1,7 +1,7 @@
-// Effetti: fiamme dei ceri, lama accesa, scie, impatti, cenere, polvere. Tutto in due disegni istanziati (fuoco e particelle) piu' le scie.
+// Effetti: lama accesa, vetro e gocce delle fiale, scie, impatti, cenere, polvere, il lume che accompagna il protagonista. Tutto in due disegni istanziati (fuoco e particelle) piu' le scie.
 // Vettori fissi, nessuna allocazione per fotogramma. I colori sono lineari e un poco oltre 1: il resto lo fa la mappa dei toni del gioco.
 const QUALITA = { alta: { part: 900, lingue: 38, colonne: 120, k: 1 }, media: { part: 560, lingue: 28, colonne: 84, k: 0.72 }, bassa: { part: 300, lingue: 18, colonne: 56, k: 0.45 } };
-const FIAMME = 14;                                      // ceri, lanterna, fiammelle in viaggio
+const FIAMME = 4;                                       // fiammelle in viaggio
 const caso = (a, b) => a + Math.random() * (b - a), su = (v) => (v < 0 ? 0 : v > 1 ? 1 : v), liscia = (a, b, v) => { const t = su((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // tipi di particella
 const BRACE = 0, STELLA = 1, ONDA = 2, CERCHIO = 3, FUMO = 4, SCAGLIA = 5, GOCCIA = 6;
@@ -9,14 +9,14 @@ const BRACE = 0, STELLA = 1, ONDA = 2, CERCHIO = 3, FUMO = 4, SCAGLIA = 5, GOCCI
 const FINE = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 
 // ---------- fuoco ----------
-// tipo 0 fiamma di candela, 1 alone, 2 lingua di fuoco (lama), 3 filo rovente della lama, 4 brace sullo stoppino
+// tipo 0 fiammella, 1 alone, 2 lingua di fuoco (lama), 3 filo rovente della lama
 const FUOCO_V = `
 attribute vec4 iBase; attribute vec4 iPunta; attribute vec4 iForma;
 varying vec2 vQ; varying vec4 vI; varying vec2 vM;
 void main(){
   float tipo = iBase.w, y = uv.y, L = length(iPunta.xyz), larga = iForma.x; vec3 p; vI = vec4(tipo, iPunta.w, iForma.y, iForma.z);
   vec3 occhio = cameraPosition - iBase.xyz;
-  if (tipo > 0.5 && tipo < 1.5 || tipo > 3.5) {
+  if (tipo > 0.5 && tipo < 1.5) {
     vQ = position.xy * 2.0; p = iBase.xyz + (vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]) * vQ.x + vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]) * vQ.y) * larga + normalize(occhio) * larga * 0.12;
   } else {
     vec3 asse = L > 1e-4 ? iPunta.xyz / L : vec3(0.0, 1.0, 0.0), lato = cross(asse, occhio); float l = length(lato);
@@ -36,7 +36,7 @@ varying vec2 vQ; varying vec4 vI; varying vec2 vM;
 float R(vec2 p){ return texture2D(uN, p).r; }
 void main(){
   float tipo = vI.x, seme = vI.y, forza = vI.z, vento = vI.w; vec3 c = vec3(0.0); float a = 0.0;
-  if (tipo < 0.5) {                                       // la fiamma di candela
+  if (tipo < 0.5) {                                       // la fiammella
     float y = vQ.y, yy = clamp(y, 0.0, 1.0), lento = R(vec2(seme * 3.7 + yy * 0.10 - uT * 0.16, seme)) - 0.5, svelto = R(vec2(seme * 1.9 + 0.5, yy * 0.34 - uT * (0.62 + vento * 0.9))) - 0.5;
     float x = vQ.x * 1.75 - lento * yy * yy * 1.5 - svelto * yy * yy * (0.9 + vento * 1.4);
     float h = y / (1.0 + 0.10 * (R(vec2(uT * 0.33, seme * 5.3)) - 0.5));
@@ -60,12 +60,10 @@ void main(){
     float f = corpo * 1.18 - (n - 0.18) * (0.42 + 1.15 * y); float g = smoothstep(0.0, 0.30, f) * smoothstep(1.0, 0.78, y) * smoothstep(1.0, 0.66, abs(vQ.x)), k = smoothstep(0.18, 0.62, f);
     c = mix(uBordo * vec3(1.0, 0.62, 0.4) * 0.8, uCorpo * vec3(1.0, 0.86, 0.7) * 1.15, k); c = mix(c, uNucleo * 1.5, smoothstep(0.52, 0.95, f) * 0.7);
     a = g * forza * 0.50; c *= a; a *= 0.34;
-  } else if (tipo < 3.5) {                                // il filo che arde: sottile, la lama sotto si vede
+  } else {                                                // il filo che arde: sottile, la lama sotto si vede
     float n = R(vec2(vQ.y * 1.6 + seme, vM.y * 0.7 - uT * 0.42)), m = R(vec2(vQ.y * 4.3 + seme, uT * 0.55)), x = abs(vQ.x + (m - 0.5) * 0.45), y = vQ.y;
     float capo = smoothstep(0.0, 0.04, y) * smoothstep(1.0, 0.96, y), acceso = smoothstep(0.24, 0.80, n * 0.78 + m * 0.22);
     c = (uCorpo * 1.0 * smoothstep(0.38, 0.0, x) * acceso + uBordo * (0.10 + 0.55 * acceso) * pow(max(1.0 - x, 0.0), 2.2)) * capo * forza;
-  } else {                                                // la brace sullo stoppino appena spento
-    float r = length(vQ); c = vec3(2.4, 0.42, 0.05) * smoothstep(0.42, 0.05, r) * forza + vec3(0.5, 0.07, 0.01) * pow(max(1.0 - r, 0.0), 3.0) * forza;
   }
   if (max(c.r, max(c.b, a)) < 0.002) discard;
   gl_FragColor = vec4(c, a);${FINE}}`;
@@ -84,12 +82,13 @@ void main(){
       e = u * q.y * (s + l * 0.5) + vec2(-u.y, u.x) * q.x * s; vR = 1.0 + l * 0.5 / s;
     } else if (tipo > 3.5) { float g = iAltro.y * 6.28 + iAltro.w, c = cos(g), n = sin(g); if (tipo > 4.5) e.y *= 0.25 + 0.75 * abs(sin(iAltro.w * 1.7 + iAltro.y * 9.0)); e = vec2(e.x * c - e.y * n, e.x * n + e.y * c); }
     else { float g = iAltro.y * 6.28, c = cos(g), n = sin(g); e = vec2(e.x * c - e.y * n, e.x * n + e.y * c); }
+    if (tipo > 0.5 && tipo < 2.5) mv.xyz *= 1.0 - 0.6 / max(-mv.z, 1.2);      // il lampo sta davanti ai corpi, se no il fendente lo nasconde
     mv.xy += e; vP = (vec4(mv.xyz - viewMatrix[3].xyz, 0.0) * viewMatrix).xyz;
   }
   gl_Position = projectionMatrix * mv;
 }`;
 const PART_F = `
-uniform sampler2D uN; uniform vec3 uAria; uniform vec4 uCero;
+uniform sampler2D uN; uniform vec3 uAria; uniform vec4 uLume;
 varying vec2 vQ; varying vec4 vC; varying vec4 vA; varying vec3 vP; varying float vR;
 void main(){
   float tipo = vA.x, seme = vA.y, eta = vA.z, r = length(vQ); vec3 c = vec3(0.0); float a = 0.0;
@@ -98,14 +97,14 @@ void main(){
   } else if (tipo < 1.5) {                                // il lampo dell'acciaio: raggi disuguali e sottili, cuore piccolo
     float g = atan(vQ.y, vQ.x) / 6.28318, n = texture2D(uN, vec2(g * 2.0 + seme, seme * 3.0)).r, m = texture2D(uN, vec2(g * 7.0 + seme * 2.0, 0.2 + seme)).r;
     float l = 0.12 + 0.95 * n * n, k = max(1.0 - r / l, 0.0), raggio = pow(smoothstep(0.52 + 0.22 * r, 0.82, m), 1.5);
-    c = vC.rgb * (raggio * k * 1.5 + 1.1 * exp(-r * r * 190.0) + 0.07 * pow(max(1.0 - r, 0.0), 3.0)) * vC.a;
+    c = vC.rgb * (raggio * k * 1.5 + 1.1 * exp(-r * r * 190.0) + 0.20 * pow(max(1.0 - r, 0.0), 3.0)) * vC.a;
   } else if (tipo < 2.5) {                                // l'onda corta della parata: aria piegata, non un cerchio al neon
     float g = atan(vQ.y, vQ.x) / 6.28318, n = texture2D(uN, vec2(g * 2.0 + seme, eta * 0.3)).r, k = smoothstep(0.86, 0.96, r) * smoothstep(1.0, 0.97, r) * smoothstep(0.40, 0.75, n); c = vC.rgb * k * vC.a;
   } else if (tipo < 3.5) {                                // cerchi nell'acqua
     float n = texture2D(uN, vQ * 0.18 + seme).r, k = smoothstep(0.80, 0.93, r) * smoothstep(1.0, 0.94, r) + 0.5 * smoothstep(0.44, 0.55, r) * smoothstep(0.66, 0.56, r); k *= smoothstep(0.36, 0.72, n);
-    float cero = uCero.w / (1.0 + dot(vP - uCero.xyz, vP - uCero.xyz) * 2.2); c = (uAria * 1.6 + vec3(1.0, 0.62, 0.27) * cero * 0.5) * k * vC.a; a = k * vC.a * 0.12;
+    float lume = uLume.w / (1.0 + dot(vP - uLume.xyz, vP - uLume.xyz) * 2.2); c = (uAria * 1.6 + vec3(1.0, 0.62, 0.27) * lume * 0.5) * k * vC.a; a = k * vC.a * 0.12;
   } else {
-    float cero = uCero.w / (1.0 + dot(vP - uCero.xyz, vP - uCero.xyz) * 2.2); vec3 luce = uAria + vec3(1.0, 0.60, 0.26) * cero;
+    float lume = uLume.w / (1.0 + dot(vP - uLume.xyz, vP - uLume.xyz) * 2.2); vec3 luce = uAria + vec3(1.0, 0.60, 0.26) * lume;
     if (tipo < 4.5) {                                     // polvere e fumo: sbuffi sfilacciati, mai dischi
       vec2 u = vQ * 0.5; float n = texture2D(uN, u * 0.42 + vec2(seme * 7.3, seme * 3.1)).r, m = texture2D(uN, u * 1.15 + vec2(seme * 2.7, seme * 5.9 + eta * 0.06)).r;
       if (vA.w < -50.0) a = exp(-r * r * 3.2) * smoothstep(1.0, 0.7, r) * vC.a; else
@@ -115,7 +114,7 @@ void main(){
       float n = texture2D(uN, vQ * 0.21 + seme * 4.0).r; a = smoothstep(0.0, 0.10, 0.92 - length(vQ * vec2(1.0, 1.7)) - (0.80 - n) * 1.25) * min(vC.a, 1.0); c = vC.rgb * luce * (0.7 + 0.6 * step(vQ.x + vQ.y, 0.1)) * a;
       c += vec3(2.2, 0.46, 0.05) * a * max(vC.a - 1.0, 0.0) * smoothstep(0.62, 0.30, n);                 // bordo ancora acceso
     } else {                                              // gocce
-      float y = abs(vQ.y) * vR, d = length(vec2(vQ.x, max(y - (vR - 1.0), 0.0))); a = smoothstep(1.0, 0.6, d) * vC.a; c = vC.rgb * luce * a * 0.5 + (uAria * 1.4 + vec3(1.0, 0.62, 0.3) * cero) * a * smoothstep(0.55, 0.0, length(vec2(vQ.x + 0.35, max(y - vR * 0.6, 0.0)))); a *= 0.45;
+      float y = abs(vQ.y) * vR, d = length(vec2(vQ.x, max(y - (vR - 1.0), 0.0))); a = smoothstep(1.0, 0.6, d) * vC.a; c = vC.rgb * luce * a * 0.5 + (uAria * 1.4 + vec3(1.0, 0.62, 0.3) * lume) * a * smoothstep(0.55, 0.0, length(vec2(vQ.x + 0.35, max(y - vR * 0.6, 0.0)))); a *= 0.45;
     }
   }
   if (max(max(c.r, c.b), a) < 0.0015) discard;
@@ -124,10 +123,10 @@ void main(){
 // ---------- scia ----------
 const SCIA_V = 'attribute vec2 aQ; varying vec2 vQ; varying vec3 vP; void main(){ vQ = aQ; vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }';
 const SCIA_F = `
-uniform sampler2D uN; uniform float uT, uFuoco, uForza, uSeme; uniform vec3 uAria, uNucleo, uCorpo, uBordo, uColore; uniform vec4 uCero; varying vec2 vQ; varying vec3 vP;
+uniform sampler2D uN; uniform float uT, uFuoco, uForza, uSeme; uniform vec3 uAria, uNucleo, uCorpo, uBordo, uColore; uniform vec4 uLume; varying vec2 vQ; varying vec3 vP;
 void main(){
   float x = vQ.x, e = vQ.y, v = 1.0 - e, n = texture2D(uN, vec2(x * 0.55 + uSeme, e * 0.10 + uSeme * 2.3)).r, m = texture2D(uN, vec2(x * 2.1 + uSeme * 3.1, e * 0.16)).r;
-  float cero = uCero.w / (1.0 + dot(vP - uCero.xyz, vP - uCero.xyz) * 1.4); vec3 luce = uAria * 1.5 + vec3(1.0, 0.68, 0.38) * cero * 0.55;
+  float lume = uLume.w / (1.0 + dot(vP - uLume.xyz, vP - uLume.xyz) * 1.4); vec3 luce = uAria * 1.5 + vec3(1.0, 0.68, 0.38) * lume * 0.55;
   float velo = smoothstep(0.05, 0.92, x) * smoothstep(1.0, 0.97, x) * v * v * (0.25 + 0.85 * smoothstep(0.34, 0.68, n * 0.55 + m * 0.45));
   float filo = smoothstep(0.90, 0.975, x) * smoothstep(1.0, 0.985, x) * v * v * v; velo *= smoothstep(0.0, 0.75, x); float a = velo * 0.12; vec3 c = uColore * luce * (velo * 0.26 + filo * 0.95);
   if (uFuoco > 0.001) {
@@ -158,7 +157,7 @@ export function creaEffetti({ THREE, scena, camera, renderer, qualita = 'alta', 
     for (let i = 0; i < N * N; i++) { const k = su((v[i] / tot - 0.5) * 1.75 + 0.5) * 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = k; d[i * 4 + 3] = 255; }
     const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   })();
-  const U = { uT: { value: 0 }, uN: { value: rumore }, uNucleo: { value: NUCLEO }, uCorpo: { value: CORPO }, uBordo: { value: BORDO }, uBlu: { value: BLU }, uAria: { value: new V3(0.125, 0.135, 0.158) }, uCero: { value: new THREE.Vector4(0, -99, 0, 0) } };
+  const U = { uT: { value: 0 }, uN: { value: rumore }, uNucleo: { value: NUCLEO }, uCorpo: { value: CORPO }, uBordo: { value: BORDO }, uBlu: { value: BLU }, uAria: { value: new V3(0.125, 0.135, 0.158) }, uLume: { value: new THREE.Vector4(0, -99, 0, 0) } };
   const materiale = (vertexShader, fragmentShader, altri) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...U, ...altri }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
   function istanze(piano, max, nomi, mat, ordine, nome) {
     const g = new THREE.InstancedBufferGeometry(); g.index = piano.index; g.setAttribute('position', piano.attributes.position); g.setAttribute('uv', piano.attributes.uv);
@@ -206,27 +205,26 @@ export function creaEffetti({ THREE, scena, camera, renderer, qualita = 'alta', 
     P.invia(np);
   }
 
-  // ---------- fuoco: ceri, aloni, braci sullo stoppino, lingue e filo della lama ----------
+  // ---------- fuoco: fiammelle, aloni, lingue e filo della lama ----------
   const MAXF = FIAMME * 3 + (Q.lingue + 1) * 2, Fu = istanze(new THREE.PlaneGeometry(1, 1, 2, 12), MAXF, ['iBase', 'iPunta', 'iForma'], materiale(FUOCO_V, FUOCO_F), 7, 'effetti: fuoco');
   const [fb, fp, ff] = Fu.A.map((a) => a.array); let nf = 0;
   function fuoco(tipo, b, p, seme, larga, forza, vento) {
     if (nf >= MAXF) return; const j = nf++ * 4; fb[j] = b.x; fb[j + 1] = b.y; fb[j + 2] = b.z; fb[j + 3] = tipo; fp[j] = p.x; fp[j + 1] = p.y; fp[j + 2] = p.z; fp[j + 3] = seme; ff[j] = larga; ff[j + 1] = forza; ff[j + 2] = vento; ff[j + 3] = 0;
   }
-  const fiamme = [];
-  // corpo comune di ogni fiammella: punta con l'inerzia, tremolio, accensione, spegnimento
+  // la fiammella: punta con l'inerzia, tremolio, accensione, spegnimento
   function nuovaFiamma(alta, larga) {
-    return { alta, larga, base: new V3(), prima: new V3(), punta: new V3(0, alta, 0), vp: new V3(), v: new V3(), seme: Math.random(), forza: 0, ora: 0, spinta: 0, brace: 0, fumo: 0, resto: 0, nuova: true, accesa: false, luce: 1 };
+    return { alta, larga, base: new V3(), prima: new V3(), punta: new V3(0, alta, 0), vp: new V3(), v: new V3(), seme: Math.random(), forza: 0, ora: 0, spinta: 0, nuova: true, luce: 1 };
   }
   function muoviFiamma(f, dt) {
     if (f.nuova || f.base.distanceToSquared(f.prima) > 4) { f.prima.copy(f.base); f.v.set(0, 0, 0); f.vp.set(0, 0, 0); f.nuova = false; }
     if (dt > 0) {
       _a.subVectors(f.base, f.prima).divideScalar(dt); f.v.lerp(_a, Math.min(1, dt * 16)); f.prima.copy(f.base);
       const su1 = f.forza > f.ora; f.ora += (f.forza - f.ora) * Math.min(1, dt * (su1 ? 9 : 7)); if (Math.abs(f.forza - f.ora) < 0.004) f.ora = f.forza;
-      f.spinta *= Math.exp(-dt * 5.5); f.brace = Math.max(0, f.brace - dt / 2.6);
+      f.spinta *= Math.exp(-dt * 5.5);
     }
     const vento = Math.min(1, f.v.length() / 6), tremo = 1 + 0.10 * Math.sin(tempo * 7.3 + f.seme * 40) * Math.sin(tempo * 3.1 + f.seme * 17) + 0.05 * Math.sin(tempo * 19 + f.seme * 9);
     const lontana = 1 + 0.4 * liscia(1.6, 4.2, cam.position.distanceTo(f.base)), L = f.alta * lontana * tremo * (0.35 + 0.65 * liscia(0, 0.7, f.ora)) * (1 + f.spinta) * (1 - 0.22 * vento);
-    // la punta resta indietro rispetto allo stoppino, poi ci torna oscillando
+    // la punta resta indietro rispetto alla base, poi ci torna oscillando
     _b.copy(f.v).multiplyScalar(-0.24 * L); _b.y *= 0.5; const l = _b.length(), lim = L * 1.25; if (l > lim) _b.multiplyScalar(lim / l); _b.y += L;
     const passi = dt > 0.02 ? 2 : 1, h = dt / passi; for (let i = 0; i < passi; i++) { _c.subVectors(_b, f.punta).multiplyScalar(330); f.vp.addScaledVector(_c, h).multiplyScalar(Math.max(0, 1 - 17 * h)); f.punta.addScaledVector(f.vp, h); }
     if (dt > 0) { const n = f.punta.length(); f.punta.multiplyScalar(Math.min(1.35, Math.max(0.72, n / L)) * L / (n || 1)); if (f.punta.y < L * 0.18) f.punta.y = L * 0.18; }
@@ -234,38 +232,22 @@ export function creaEffetti({ THREE, scena, camera, renderer, qualita = 'alta', 
       const strizza = f.spinta > 0 && f.forza === 0 ? 0.72 : 1; fuoco(0, f.base, f.punta, f.seme, f.larga * 0.875 * lontana * (0.55 + 0.45 * f.ora) * strizza, f.ora, vento);
       _d.copy(f.base).addScaledVector(f.punta, 0.42); fuoco(1, _d, SU, f.seme, 0.115 * Math.min(1.09, Math.sqrt(f.alta / 0.065)), f.ora * f.ora * (0.92 + 0.08 * tremo) * f.luce, vento);
     }
-    if (f.brace > 0.01 && f.ora < 0.5) { _d.copy(f.base); _d.y += 0.002; fuoco(4, _d, SU, f.seme, 0.0085 * (0.7 + 0.3 * f.brace), f.brace * f.brace * (0.85 + 0.15 * Math.sin(tempo * 9)), 0); }
-    if (f.fumo > 0 && f.ora < 0.3 && dt > 0) {                                   // il filo di fumo
-      f.fumo -= dt; f.resto += dt * 96 * (0.35 + 0.65 * Q.k); const s = Math.sin(tempo * 2.3 + f.seme * 20);
-      while (f.resto > 1) { f.resto--; const k = Math.min(1, f.fumo * 1.2); nasce(FUMO, f.base.x + caso(-0.0005, 0.0005), f.base.y + 0.006 + f.resto / (96 * (0.35 + 0.65 * Q.k)) * 0.22, f.base.z + caso(-0.0005, 0.0005), s * 0.022 + f.v.x * 0.2, 0.22, Math.cos(tempo * 1.9 + f.seme * 9) * 0.02 + f.v.z * 0.2, 1.35, 0.0052, 0.85, 0.85, 0.88, 0.30 * k, -0.02, 0.35, 3.0, 0, 0, -99); }
-    }
-  }
-  function fiammella(genitore, { alta = 0.065, larga = 0.024 } = {}) {
-    const oggetto = new THREE.Object3D(); oggetto.name = 'fiammella'; genitore.add(oggetto); const f = nuovaFiamma(alta, larga); f.oggetto = oggetto; if (fiamme.length < FIAMME) fiamme.push(f);
-    return {
-      oggetto,
-      accendi() { if (f.forza === 1) return; f.forza = 1; f.spinta = 0.5; f.brace = 0; f.fumo = 0; if (!f.nuova) for (let i = 0; i < 3; i++) nasce(BRACE, f.base.x, f.base.y + 0.02, f.base.z, caso(-0.25, 0.25), caso(0.2, 0.7), caso(-0.25, 0.25), caso(0.25, 0.5), 0.0022, 2.6, 1.1, 0.3, 1, 1.5, 1.5, 1, 0.02); },
-      spegni() { if (f.forza === 0) return; f.forza = 0; f.spinta = 0.75; f.brace = 1; f.fumo = 1.5; },
-      get forza() { return f.forza; }, set forza(v) { f.forza = su(v); },
-      get accesa() { return f.forza > 0; },
-      togli() { oggetto.removeFromParent(); const i = fiamme.indexOf(f); if (i >= 0) fiamme.splice(i, 1); },
-    };
   }
 
-  // ---------- luce dei ceri: una sola, calda, che respira ----------
-  let ceri = null;
-  function luceCeri(genitore) {
-    const l = new THREE.PointLight(0xffa552, 0, 8, 1.45); l.castShadow = false; l.name = 'luce dei ceri'; genitore.add(l); ceri = { l, g: genitore, n: 0, ora: 0 };
-    return { luce: l, imposta(n) { ceri.n = n; } };
+  // ---------- il lume: una luce morbida dalla parte di chi guarda, un passo sopra la spalla. Di notte l'armatura si legge anche di schiena ----------
+  let lume = null;
+  function accompagna(dove, { forza = 1.6, colore = 0xffd2a4 } = {}) {
+    const l = new THREE.PointLight(colore, 0, 7.5, 1.35); l.castShadow = false; l.name = 'lume'; scena.add(l); lume = { l, dove, forza, calore: 0, base: new THREE.Color(colore), caldo: new THREE.Color(0xff9a48) };
+    return { luce: l, scalda(k = 1) { lume.calore = Math.max(lume.calore, k); }, get forza() { return lume.forza; }, set forza(v) { lume.forza = v; } };
   }
-  function muoviCeri(dt) {
-    if (!ceri) { U.uCero.value.w = 0; return; }
-    const c = ceri; c.ora += (c.n - c.ora) * Math.min(1, dt * 6); const r = 0.92 + 0.06 * Math.sin(tempo * 8.7) * Math.sin(tempo * 3.3) + 0.03 * Math.sin(tempo * 21);
-    c.l.intensity = 0.85 * Math.pow(Math.max(0, c.ora) / 3, 0.6) * 2.2 * r;
-    c.g.updateWorldMatrix(true, false); _a.setFromMatrixPosition(c.g.matrixWorld); _a.y += 0.2; c.l.position.copy(_a); c.g.worldToLocal(c.l.position);      // sempre un palmo sopra i ceri: cosi' non brucia la cera U.uCero.value.set(_a.x, _a.y, _a.z, c.l.intensity * 0.42 + lampoLama);
+  function muoviLume(dt) {
+    if (!lume) { U.uLume.value.w = 0; return; }
+    const c = lume, p = c.dove(); c.calore *= Math.exp(-dt * 1.9); _b.copy(p); _a.subVectors(cam.position, _b); _a.y = 0; const d = _a.length(); if (d > 1e-3) _a.divideScalar(d); const v = Math.min(0.95, d * 0.4);
+    c.l.position.set(_b.x + _a.x * v - _a.z * 0.55, _b.y + 2.15, _b.z + _a.z * v + _a.x * 0.55); c.l.color.lerpColors(c.base, c.caldo, su(c.calore)); c.l.intensity = c.forza * (1 + 1.5 * c.calore);
+    U.uLume.value.set(c.l.position.x, c.l.position.y, c.l.position.z, c.l.intensity * 0.2 + lampoLama);
   }
 
-  // ---------- la fiammella che si stacca e va dove serve ----------
+  // ---------- la fiammella che parte da un punto e va dove serve (l'ultima brace di chi cade) ----------
   const viaggi = Array.from({ length: 4 }, () => ({ f: nuovaFiamma(0.05, 0.02), vivo: false, t: 0, d: 1, da: null, a: null, fine: null, resto: 0, lato: 0 }));
   function viaggia(da, a, durataV = 0.7, alTermine = null) {
     const w = viaggi.find((x) => !x.vivo); if (!w) { alTermine?.(); return; }
@@ -353,7 +335,7 @@ export function creaEffetti({ THREE, scena, camera, renderer, qualita = 'alta', 
   // cono attorno a un verso: il risultato e' in _a
   function cono(d, apre) { _a.set(caso(-1, 1), caso(-1, 1), caso(-1, 1)).multiplyScalar(apre).add(d).normalize(); return _a; }
   function scintille(p, d, n, v, apre, g, q) {
-    for (let i = 0; i < n * Q.k + 1; i++) { cono(d, apre); const k = v * (0.25 + Math.random() * Math.random() * 1.1), c = Math.random(); nasce(BRACE, p.x, p.y, p.z, _a.x * k, _a.y * k + 0.6, _a.z * k, caso(0.18, 0.62), g * caso(0.6, 1.2), 3.6, 1.5 + c * 1.2, 0.35 + c * 0.8, 1, 8.5, 1.1, 1, 0.030, 0, q); }
+    for (let i = 0; i < n * Q.k + 1; i++) { cono(d, apre); const k = v * (0.25 + Math.random() * Math.random() * 1.1), c = Math.random(); nasce(BRACE, p.x, p.y, p.z, _a.x * k, _a.y * k + 0.6, _a.z * k, caso(0.18, 0.62), g * caso(0.6, 1.2), 3.6, 0.95 + c * 0.95, 0.10 + c * 0.30, 1, 8.5, 1.1, 1, 0.030, 0, q); }
   }
   function schegge(p, d, n, v, r, g, b, grande, q, ap = 1, gr = 7) {
     for (let i = 0; i < n * Q.k + 1; i++) { cono(d, 0.8); const k = v * caso(0.3, 1.1); nasce(SCAGLIA, p.x, p.y, p.z, _a.x * k, _a.y * k + 0.5, _a.z * k, caso(0.6, 1.3), grande * caso(0.5, 1.3), r, g, b, ap, gr, gr < 3 ? 2.2 : 0.7, 1, 0, caso(-14, 14), q); }
@@ -366,20 +348,39 @@ export function creaEffetti({ THREE, scena, camera, renderer, qualita = 'alta', 
   function impatto(p, dir, tipo = 'corpo') {
     _pos.copy(p); _dir.copy(dir || ALTO); if (_dir.lengthSq() < 1e-6) _dir.copy(ALTO); _dir.normalize(); const q = suolo(_pos.x, _pos.z), avanti = _f.copy(_dir), indietro = _dir.multiplyScalar(-0.75); indietro.y += 0.45; indietro.normalize();
     if (tipo === 'armatura') {
-      scintille(_pos, indietro, 20, 5.2, 0.75, 0.0036, q); scintille(_pos, avanti, 9, 6.5, 0.4, 0.0032, q); nasce(STELLA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.07, 0.15, 2.6, 1.7, 0.9, 0.9);
+      scintille(_pos, indietro, 24, 5.2, 0.75, 0.0066, q); scintille(_pos, avanti, 11, 6.5, 0.4, 0.0056, q); nasce(STELLA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.10, 0.42, 2.8, 1.7, 0.85, 0.95);
       schegge(_pos, indietro, 7, 2.6, 0.16, 0.15, 0.14, 0.016, q); sbuffo(_pos, indietro, 3, 1.1, 0.055, 0.55, 0.52, 0.5, 0.35, 0.5, q);
     } else if (tipo === 'parata') {
-      nasce(STELLA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.11, 0.38, 3.4, 2.4, 1.3, 1.1); nasce(ONDA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.17, 0.08, 1.0, 0.72, 0.42, 0.42, 0, 0, 3.8);
-      scintille(_pos, indietro, 34, 7.5, 1.0, 0.0040, q); scintille(_pos, ALTO, 10, 4, 0.9, 0.0034, q); sbuffo(_pos, indietro, 2, 1.0, 0.06, 0.6, 0.55, 0.5, 0.25, 0.4, q);
+      nasce(STELLA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.14, 0.44, 3.4, 1.95, 0.85, 1.05); nasce(ONDA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.17, 0.08, 1.0, 0.72, 0.42, 0.42, 0, 0, 3.8);
+      scintille(_pos, indietro, 40, 7.5, 1.0, 0.0070, q); scintille(_pos, ALTO, 14, 4, 0.9, 0.0060, q); sbuffo(_pos, indietro, 2, 1.0, 0.06, 0.6, 0.55, 0.5, 0.25, 0.4, q);
     } else if (tipo === 'pietra') {
       schegge(_pos, indietro, 16, 3.4, 0.42, 0.40, 0.37, 0.022, q); sbuffo(_pos, indietro, 11, 2.2, 0.085, 0.58, 0.55, 0.50, 0.7, 0.95, q); scintille(_pos, indietro, 11, 5, 0.7, 0.0034, q);
     } else {                                                                                     // corpo degli Spenti: cenere, cera nera, qualche favilla
       schegge(_pos, avanti, 18, 2.8, 0.34, 0.32, 0.305, 0.027, q, 1, 1.5); schegge(_pos, avanti, 10, 3.6, 0.034, 0.029, 0.026, 0.021, q, 1, 8.5); schegge(_pos, indietro, 8, 1.9, 0.2, 0.18, 0.165, 0.021, q, 1.8, 1.2);
-      sbuffo(_pos, avanti, 11, 1.9, 0.09, 0.42, 0.405, 0.39, 0.8, 0.9, q); scintille(_pos, avanti, 7, 3.0, 0.8, 0.0028, q);
+      sbuffo(_pos, avanti, 9, 1.9, 0.09, 0.42, 0.405, 0.39, 0.8, 0.9, q); sbuffo(_pos, indietro, 6, 1.3, 0.075, 0.46, 0.44, 0.42, 0.75, 0.7, q);
+      // la lama accesa lascia una vampata, quella fredda solo le ultime braci del corpo
+      if (tipo === 'fuoco') { nasce(STELLA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.13, 0.55, 3.4, 1.5, 0.42, 1.0); scintille(_pos, indietro, 34, 5.2, 1.0, 0.0075, q); scintille(_pos, avanti, 14, 5.0, 0.7, 0.0065, q); }
+      else { nasce(STELLA, _pos.x, _pos.y, _pos.z, 0, 0, 0, 0.09, 0.36, 2.2, 1.35, 0.72, 0.9); scintille(_pos, indietro, 18, 4.0, 0.9, 0.0058, q); }
     }
   }
   function brace(p, n = 8) {
     const q = suolo(p.x, p.z); for (let i = 0; i < n * Q.k + 0.5; i++) nasce(BRACE, p.x + caso(-0.08, 0.08), p.y + caso(-0.05, 0.05), p.z + caso(-0.08, 0.08), caso(-0.4, 0.4), caso(0.3, 1.3), caso(-0.4, 0.4), caso(0.8, 1.9), caso(0.0022, 0.0045), 2.7, 0.95, 0.2, 1, -0.35, 1.1, 1, 0.02, 0, q);
+  }
+
+  // ---------- vetro: una fiala rotta. schegge ambrate, gocce, e una fiala vuota che vola via ----------
+  function vetro(p, d, { quanto = 1, gocce = 1 } = {}) {
+    _pos.copy(p); _dir.copy(d || ALTO).normalize(); const q = suolo(_pos.x, _pos.z);
+    for (let i = 0; i < 13 * quanto * Q.k + 2; i++) { cono(_dir, 0.95); const k = caso(0.7, 2.7), c = Math.random(); nasce(SCAGLIA, _pos.x, _pos.y, _pos.z, _a.x * k, _a.y * k + 0.6, _a.z * k, caso(0.5, 1.1), caso(0.005, 0.012), 0.75 + c * 0.5, 0.52 + c * 0.45, 0.26 + c * 0.42, 0.9, 8.5, 0.5, 1, 0, caso(-20, 20), q); }
+    for (let i = 0; i < 11 * gocce * Q.k; i++) { cono(_dir, 1.1); const k = caso(0.4, 1.9); nasce(GOCCIA, _pos.x, _pos.y, _pos.z, _a.x * k, _a.y * k + 0.4, _a.z * k, caso(0.3, 0.6), caso(0.0032, 0.0066), 0.95, 0.52, 0.18, 0.85, 9.8, 0.4, 1, 0.03, 0, q); }
+  }
+  // la fiala che vola: forma vera tornita, una sola, si vede solo in aria
+  const profilo = [[0, 0], [0.0095, 0], [0.012, 0.004], [0.012, 0.036], [0.0095, 0.047], [0.0056, 0.054], [0.0056, 0.067], [0.0068, 0.069], [0.0068, 0.072], [0.0042, 0.073], [0.0038, 0.062], [0, 0.06]].map(([x, y]) => new THREE.Vector2(x, y - 0.034));
+  const volante = new THREE.Mesh(new THREE.LatheGeometry(profilo, 12), new THREE.MeshStandardMaterial({ color: 0x6b3a16, roughness: 0.16, metalness: 0.05 })); volante.visible = false; volante.name = 'effetti: fiala'; volante.frustumCulled = false; scena.add(volante);
+  const volo = { vivo: false, v: new V3(), g: new V3(), fine: null };
+  function getta(p, v, fine = null) { volante.position.copy(p); volo.v.copy(v); volo.g.set(caso(-9, 9), caso(-4, 4), caso(-14, -8)); volo.vivo = volante.visible = true; volo.fine = fine; }
+  function muoviVolo(dt) {
+    if (!volo.vivo) return; volo.v.y -= 9.8 * dt; const m = volante; m.position.addScaledVector(volo.v, dt); m.rotation.x += volo.g.x * dt; m.rotation.y += volo.g.y * dt; m.rotation.z += volo.g.z * dt;
+    if (m.position.y <= suolo(m.position.x, m.position.z) + 0.02) { volo.vivo = m.visible = false; vetro(m.position, ALTO, { quanto: 0.8, gocce: 0.25 }); volo.fine?.(m.position); }
   }
 
   // ---------- terra: polvere, passi, capriola ----------
@@ -454,11 +455,10 @@ export function creaEffetti({ THREE, scena, camera, renderer, qualita = 'alta', 
   function aggiorna(dt, camera2) {
     if (camera2) cam = camera2; dt = Math.min(dt, 0.05); tempo += dt; U.uT.value = tempo; nf = 0; lampoLama = 0;
     for (const s of lame) muoviLama(s, dt);
-    for (const f of fiamme) { f.oggetto.updateWorldMatrix(true, false); f.base.setFromMatrixPosition(f.oggetto.matrixWorld); muoviFiamma(f, dt); }
-    muoviViaggi(dt); muoviCeri(dt); muoviRoghi(dt); for (const s of scie) muoviScia(s, dt); muoviParticelle(dt); Fu.invia(nf);
+    muoviViaggi(dt); muoviLume(dt); muoviVolo(dt); muoviRoghi(dt); for (const s of scie) muoviScia(s, dt); muoviParticelle(dt); Fu.invia(nf);
   }
   return {
-    fiammella, luceCeri, viaggia, scia, lama, impatto, polvere, passi, soffio, cenere, brace, dissolvi, aggiorna,
+    accompagna, viaggia, vetro, getta, scia, lama, impatto, polvere, passi, soffio, cenere, brace, dissolvi, aggiorna,
     // facoltativi: quota del suolo dall'arena, colore della luce che prendono polvere e cenere
     imposta({ suolo: s, aria } = {}) { if (s) suolo = s; if (aria) U.uAria.value.set(aria.r ?? aria.x, aria.g ?? aria.y, aria.b ?? aria.z); },
     stato: () => ({ particelle: np, fuoco: nf, massimo: MAX }),

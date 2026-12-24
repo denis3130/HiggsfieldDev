@@ -12,4 +12,4 @@ def misura(M, passo=3, salta=('stoffe',)):
             if p.nome not in o or m<o[p.nome][0]: o[p.nome]=(m,round(i/M.fps,2))
     return o
 for n in sys.argv[1].split(','):
-    o=misura(TUTTE[n]()); print(n,'pezzi sotto terra (cm, quando):',[(k,round(100*v,1),t) for k,(v,t) in sorted(o.items(),key=lambda q:q[1][0]) if v<-.005][:22]); print('  ceri', [(k,round(100*v,1),t) for k,(v,t) in o.items() if 'cer' in k.lower() or 'fiamm' in k.lower()][:8])
+    o=misura(mosse()[n]); print(n,'pezzi sotto terra (cm, quando):',[(k,round(100*v,1),t) for k,(v,t) in sorted(o.items(),key=lambda q:q[1][0]) if v<-.005][:22]); print('  ceri', [(k,round(100*v,1),t) for k,(v,t) in o.items() if 'cer' in k.lower() or 'fiamm' in k.lower()][:8])

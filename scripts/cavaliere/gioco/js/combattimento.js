@@ -39,7 +39,7 @@ export class Attore {
   avvia(nome, { dissolvi = 0.1, ritmo = 1, dir = null, colpo = null } = {}) {
     const d = this.dati(nome), strato = this.p.anim.suona(nome, { dissolvi }); if (!strato) return null;
     const dur = strato.dur; this.scia(false);
-    this.mossa = { nome, strato, ritmo, durata: dur, strike: d.strike || null, cancel: Math.min(d.cancel ?? dur, dur), dist: d.dist || (d.avanza ? d.avanza.at(-1) : 0), avanza: d.avanza || null, lato: d.lato || null, passi: d.passi || [], catena: d.catena, fuoco: d.fuoco, spegni: d.spegni, inv: d.inv, finestra: d.finestra, effetto: d.effetto !== undefined ? Math.min(d.effetto, dur) : undefined, carica: d.carica, dir, colpo, colpiti: new Set(), sibilo: false };
+    this.mossa = { nome, strato, ritmo, durata: dur, strike: d.strike || null, strike2: d.strike2, cancel: Math.min(d.cancel ?? dur, dur), dist: d.dist || (d.avanza ? d.avanza.at(-1) : 0), avanza: d.avanza || null, lato: d.lato || null, passi: d.passi || [], catena: d.catena, fuoco: d.fuoco, prende: d.prende, rompe: d.rompe, lascia: d.lascia, visiera: d.visiera, inv: d.inv, finestra: d.finestra, effetto: d.effetto !== undefined ? Math.min(d.effetto, dur) : undefined, carica: d.carica, dir, colpo, colpiti: new Set(), sibilo: false };
     this.lamaPronta = false; return this.mossa;
   }
   finisci(dissolvi = 0.16) { this.scia(false); this.mossa = null; this.p.anim.base(dissolvi); }
@@ -53,6 +53,8 @@ export class Attore {
     }
     for (const [q] of m.passi) if (t0 < q && t1 >= q) this.passoMossa();
     if (m.strike && m.colpo && bersagli) {
+      // secondo fendente nella stessa mossa: riparte da capo e può toccare di nuovo
+      if (m.strike2 && t1 > m.strike[1] + 0.1) { m.strike = m.strike2; m.strike2 = null; m.colpiti.clear(); m.sibilo = false; this.lamaPronta = false; }
       const [s0, s1] = m.strike;
       if (!m.sibilo && t1 >= s0 - 0.07) { m.sibilo = true; this.m.suoni.suona(m.colpo.suono || 'fendente_leggero', { pos: this.pos, tono: m.colpo.tono || 1 }); }
       this.scia(t1 >= s0 - 0.07 && t1 <= s1 + 0.07);
@@ -82,8 +84,11 @@ export class Attore {
     }
     this.lamaA.copy(_a); this.lamaB.copy(_b); this.lamaPronta = true;
   }
+  // il punto della propria lama più vicino al tronco di n: lì cadono scintille e lampo quando la lama è dentro
+  doveTocca(n) { this.p.ry = this.ry; this.p.lamaOra(_a, _b); n.aggiornaCapsule(); traSegmenti(_a, _b, n.capsule[0][0], n.capsule[0][1], _pt); return _pt.clone(); }
   aggiornaCapsule() {
-    const P = this.p, c = this.capsule; P.punto('Hips', c[0][0]); P.punto('Head', c[0][1]); P.punto('LeftLeg', c[1][0]); P.punto('LeftFoot', c[1][1]); P.punto('RightLeg', c[2][0]); P.punto('RightFoot', c[2][1]);
+    const P = this.p, c = this.capsule; P.ry = this.ry; P._posa(1, 0);      // la posa di questo passo, non quella dell'ultimo disegno
+    P.punto('Hips', c[0][0]); P.punto('Head', c[0][1]); P.punto('LeftLeg', c[1][0]); P.punto('LeftFoot', c[1][1]); P.punto('RightLeg', c[2][0]); P.punto('RightFoot', c[2][1]);
   }
   // rotazione con inerzia: accelera fino alla velocità massima e frena prima di arrivare
   ruota(verso_, massima, dt, acc = 95) {
@@ -108,7 +113,7 @@ export class Combattimento {
     if (e === 'parato') { m.effetti.impatto(punto, dir, 'parata'); m.suoni.suona('parata', { pos: punto }); return e; }
     const f = c.fermo || CONFIG.giocatore.danno.fermo; chi.fermo = Math.max(chi.fermo, f); bersaglio.fermo = Math.max(bersaglio.fermo, f * 1.15); bersaglio.p.trema = f;
     bersaglio.p.uniformi.colpo.value = 1; bersaglio.p.scossone(dir, c.critico ? 3.4 : 1.6 + c.danno * 0.025);
-    m.effetti.impatto(punto, dir, bersaglio === m.giocatore ? 'armatura' : 'corpo'); m.suoni.suona(bersaglio === m.giocatore ? 'lama_armatura' : 'lama_carne', { pos: punto });
+    m.effetti.impatto(punto, dir, bersaglio === m.giocatore ? 'armatura' : chi.lama > 0 ? 'fuoco' : 'corpo'); m.suoni.suona(bersaglio === m.giocatore ? 'lama_armatura' : 'lama_carne', { pos: punto });
     if (c.critico) { m.suoni.suona('critico', { pos: punto }); m.camera.vicino(0.55); }
     m.camera.scossa(c.scossa || CONFIG.giocatore.danno.scossa); if (chi === m.giocatore) m.comandi.vibra(c.critico ? 60 : 25);
     if (chi === m.giocatore) chi.haColpito(c.danno);

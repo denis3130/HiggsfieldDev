@@ -17,8 +17,8 @@ def scheletro():
 def usa_scheletro():
     import vedi; S = scheletro(); SC.costruisci = lambda d=None: S; vedi._S = S; return S
 # ---------------------------------------------------------------- pezzi del cavaliere che gli restano
-NIENTE = {'elmo': ('coppo', 'visiera', 'verticelli', 'cordone', 'perno', 'bottone', 'cuffia'), 'busto': ('costola', 'cing', 'cerniera', 'linguetta', 'scaglia', 'scarsella_sx', 'scarsella_lat', 'bretella', 'farsetto_vita'),
-          'braccia': ('cin_', 'cerniera', 'bra_coppa_dx', 'bra_perno_f_dx', 'bra_perno_d_dx'), 'gambe': ('cinghia', 'cerniera', 'perno'), 'spalle': ('vassoio', 'corona', 'ventola', 'cer', 'stoppin', 'monch', 'cinghia', 'perno', 'fibbia', 'rotella'), 'armi': ()}
+NIENTE = {'elmo': ('coppo', 'visiera', 'verticelli', 'cordone', 'perno', 'bottone', 'cuffia', 'linguetta'), 'busto': ('costola', 'cing', 'cerniera', 'linguetta', 'scaglia', 'scarsella_sx', 'scarsella_lat', 'bretella', 'farsetto_vita'),
+          'braccia': ('cin_', 'cerniera', 'bra_coppa_dx', 'bra_lama_su_dx', 'bra_lama_giu_dx', 'bra_perno_f_dx', 'bra_perno_d_dx'), 'gambe': ('cinghia', 'cerniera', 'perno'), 'spalle': ('vassoio', 'corona', 'ventola', 'cer', 'stoppin', 'monch', 'cinghia', 'perno', 'fibbia', 'rotella'), 'armi': ()}
 MANCA_SX = ('gam_schiniere', 'gam_polpaccio', 'bra_dorso', 'bra_polsino'); MANCA_SX_INIZIO = ('bra_nocca', 'bra_scaglia')      # stinco sinistro nudo (fasce), mano sinistra senza ferro
 def del_cavaliere(S):
     o = []
@@ -47,7 +47,7 @@ def lama_rotta():
 def tieni(p, k):
     """tiene solo le facce k"""
     ini = np.cumsum([0] + [len(f) for f in p.F]); i = np.where(k)[0]; idx = np.concatenate([np.arange(ini[a], ini[a + 1]) for a in i]); p.F = [p.F[a] for a in i]; p.UV = p.UV[idx]; p.tipo = p.tipo[i]; p.mat = p.mat[i]; p.isola = p.isola[i]; return p
-def sfronda(pz, fissi, pose=(None, 'guardia', 'corsa', 'affondo', 'pesante_alto', 'accovacciato', 'testa_su', 'testa_giu'), raggi=16, minimo=5):
+def sfronda(pz, fissi, pose=(None, 'guardia', 'corsa', 'affondo', 'pesante_alto', 'accovacciato', 'testa_su', 'testa_giu'), raggi=16, minimo=11):
     """butta le facce che non si vedono in nessuna posa (il sudario non conta: si muove). Le coppie specchiate restano uguali"""
     from vedi import triangoli, matrici_posa, deforma
     from raggi import Raggi
@@ -59,7 +59,7 @@ def sfronda(pz, fissi, pose=(None, 'guardia', 'corsa', 'affondo', 'pesante_alto'
         for k in range(raggi): b = g.dirichlet((1, 1, 1), len(F)); d = nz(n * 1.02 + nz(g.normal(size=n.shape))); c += ~np.isfinite(R.distanza((a * b[..., None]).sum(1) + n * .0008, d, .45))
         i = 0
         for p in pz: T, _, f = dati[p.nome]; np.add.at(vede[p.nome], f, c[i:i + len(T)]); i += len(T)
-    vede = {k: v >= minimo for k, v in vede.items()}
+    vede = {k: v >= (1 if k in ('elm_camaglio', 'bus_farsetto') else minimo) for k, v in vede.items()}      # sotto la mantellina non si devono aprire buchi
     for p in pz:
         s = getattr(p, 'specchio_di', None)
         if s in nome and nome[s] is not p and len(nome[s].F) == len(p.F): m = vede[s] | vede[p.nome]; vede[s] = vede[p.nome] = m
@@ -77,8 +77,12 @@ def pezzi(rifai=False, S=None, taglia=True):
     for n, mod in (('testa', testa), ('cera', cera), ('sudario', sudario)): mio += pickle.load(open(os.path.join(WS, n + '.pkl'), 'rb'))
     cav = del_cavaliere(S) + [p for p in mio if p.nome == 'spe_coppo']; [setattr(t, 'C', None) for p in cav for t in (getattr(p, 'tele', None) or {}).values()]; mio = [p for p in mio if p.nome != 'spe_coppo'] + fasce() + [lama_rotta()]; fissi = [p for p in mio if not p.nome.startswith('sps_')]
     return (sfronda(cav, fissi) if taglia else cav) + mio
+def _ombre(I):
+    """le stoffe hanno due fogli vicinissimi: i raggi dell'ombra partono 7 mm fuori, o il foglio di dentro le macchia di nero. Mantellina e collo contano come mobili"""
+    if getattr(I, '_spento', False): return
+    I._spento = True; m0, t0 = I._ao_mondi, I.tipo_moto; I.tipo_moto = lambda p: 'mobile' if p.nome.startswith('sps_') else t0(p); I._ao_mondi = lambda P, N, tipi, mondi: m0(P + N * np.where(tipi == 'mobile', .007, 0)[:, None], N, tipi, mondi)
 def monta(lato=2048, ss=1, solo_maglia=False, leggero=25000):
-    import monta as MO; t0 = time.time(); S = usa_scheletro(); CO.spegni(); P = pezzi(S=S); n = sum(p.tri() for p in P); print(len(P), 'pezzi', n, 'triangoli'); per = {}
+    import monta as MO; t0 = time.time(); S = usa_scheletro(); CO.spegni(); _ombre(MO.I); P = pezzi(S=S); n = sum(p.tri() for p in P); print(len(P), 'pezzi', n, 'triangoli'); per = {}
     for p in P: per[p.nome[:3]] = per.get(p.nome[:3], 0) + p.tri()
     print(per); C, J = MO.mosse(S, lambda x: x.startswith('E_')) if glob.glob(os.path.join(CAV, 'ws/mosse/spento.npz')) else ({}, {}); via = os.path.join(CAV, 'ws', 'spento'); vero = MO.I.glb.GLB.salva
     def salva(G, v): MO.metti_clip(G, C); return vero(G, v)

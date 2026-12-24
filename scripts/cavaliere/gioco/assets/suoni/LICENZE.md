@@ -5,15 +5,19 @@ Modifiche fatte da noi: taglio, intonazione, filtri, dissolvenze, somma di piu' 
 
 | titolo | autore | licenza | indirizzo | dove |
 |---|---|---|---|---|
+| RBH Glass_Break 01.wav | RHumphries | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/977/ | fiala_rompi |
+| RBH Glass_Break 02.wav | RHumphries | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/978/ | fiala_terra |
+| RBH Glass_Break 04.wav | RHumphries | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/980/ | fiala_terra |
+| RBH Glass_Break 05.wav | RHumphries | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/981/ | fiala_rompi |
 | Swosh Sword Swing | qubodup | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/59992/ | fendente_pesante |
+| 20100322.gulp.wav | dobroide | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/92978/ | fiala_bevi |
+| flasks.mp3 | j1987 | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/94987/ | fiala_prendi |
 | Church Bell | CosmicEmbers | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/160689/ | campana, lanterna |
 | Dying Breath | qubodup (Voice Copyright 2012 Iwan Gabovitch, http://qubodup.net) | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/169747/ | nemico_morte |
 | BodyFall.wav | 000600 | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/187136/ | critico |
 | Impacts_Splatter_Pineapple_001.wav | duckduckpony | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/204026/ | critico, lama_carne |
 | Candle flicker/ blown out x4 | peridactyloptrix | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/204531/ | cura |
-| SWIECA.wav | STUDIO BADA | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/235792/ | cero_spegni |
 | Pulsacions del cor.wav | flosicalcat59 | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/238929/ | battito |
-| blowing out candle.wav | Reitanna | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/242867/ | cero_spegni |
 | ExtendedCrush.wav | zimbot | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/244483/ | critico, lama_carne, nemico_colpito |
 | RelishedCrush.wav | zimbot | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/244489/ | critico, lama_carne, nemico_colpito |
 | footsteps in a water puddle | hintringer | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/249911/ | passo_acqua |
@@ -25,8 +29,8 @@ Modifiche fatte da noi: taglio, intonazione, filtri, dissolvenze, somma di piu' 
 | Chopping | editor_adp | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/269484/ | lama_carne |
 | wind indoors 001 150823_0735.wav | klankbeeld | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/320693/ | ambiente |
 | reed-grass in wind 02.wav | klankbeeld | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/323629/ | nemico_morte |
-| Sword_Clash (46).wav | JohnBuhr | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/326795/ | lama_armatura |
-| Sword_Clash (50).wav | JohnBuhr | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/326800/ | lama_armatura |
+| Sword_Clash (46).wav | JohnBuhr | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/326795/ | fiala_rompi, lama_armatura |
+| Sword_Clash (50).wav | JohnBuhr | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/326800/ | fiala_rompi, lama_armatura |
 | Sword_Clash (22).wav | JohnBuhr | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/326838/ | parata |
 | Sword_Clash (2).wav | JohnBuhr | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/326841/ | lama_armatura |
 | Sword_Clash (40).wav | JohnBuhr | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/326848/ | colpito |
@@ -67,3 +71,4 @@ Modifiche fatte da noi: taglio, intonazione, filtri, dissolvenze, somma di piu' 
 | Water_Dripping_Loop.wav | IPaddeh | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/422873/ | goccia |
 | Fire Torch_whoosh 1 (medium speed).wav | kev_durr | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/426208/ | lama_accendi |
 | Fire Torch_Whoosh 2(medium speed).wav | kev_durr | CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/) | https://freesound.org/s/426209/ | lama_accendi |
+| Cork pop.wav | mfearnley | CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/) | https://freesound.org/s/434143/ | fiala_stappa |

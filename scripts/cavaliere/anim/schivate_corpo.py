@@ -6,7 +6,7 @@
 #  torB torP   giro in piu' di bacino e petto attorno al PROPRIO asse lungo (+ = verso destra): da sdraiati alza la spalla sinistra, cosa che imb/piega non possono fare
 #  Mw Sw Lw     mano destra, mano sinistra, direzione della lama nel MONDO (x destra, y su, z avanti dalla partenza) con peso: ([(t,(x,y,z))], [(t,peso)])
 from chiavi import *
-from chiavi import _frazione, _yxz
+from chiavi import _frazione, _yxz, _trasporta, _orient
 def _due_ossa(s, a, b, c, B, polo, Rc, w):
     """come Mossa._due_ossa, ma con la gamba nel verso giusto (nel modulo comune coscia e stinco uscivano girati di 180 gradi attorno all'osso)"""
     R, P = s.mondo(); A = P[a]; l1, l2 = np.linalg.norm(OFF[b]), np.linalg.norm(OFF[c]); B = P[c] * (1 - w)[:, None] + B * w[:, None]; Rc = R[c] if Rc is None else slerpR(R[c], Rc, w); d = B - A; D = np.linalg.norm(d, axis=1); Dm = np.clip(D, abs(l1 - l2) + 1e-4, (l1 + l2) * .9985); u = d / D[:, None]; polo = nz(polo - u * (polo * u).sum(1, keepdims=True)); ca = np.clip((l1 ** 2 + Dm ** 2 - l2 ** 2) / (2 * l1 * Dm), -1, 1); M = A + u * (l1 * ca)[:, None] + polo * (l1 * np.sqrt(1 - ca * ca))[:, None]; C = A + u * Dm[:, None]; va, vb = nz(M - A), nz(C - M); x = -nz(np.cross(u, polo))
@@ -21,8 +21,31 @@ def quote(M, sfere=SFERE + BRACCIA):
     R, P = M.mondo(); o = {}
     for n, d, r in sfere: h = P[n][:, 1] + ap(R[n] @ RB[n].T, np.array(d, float))[:, 1] - r; o[n] = np.minimum(o[n], h) if n in o else h
     return o
+def _risolvi(M, l, C, y, fz, pf, RP, polo=None, ns=24, ng=36, capi=None):
+    """copia di chiavi._risolvi + capi = [(fotogramma, mano 3x3 e gomito negli assi del petto)]: pose della mano da cui si parte e a cui si arriva (la guardia), cosi' la soluzione non cambia ramo da una mossa all'altra; trova insieme gomito e giro della mano attorno all'impugnatura: polso comodo, filo nel verso del colpo, gomito fuori dal busto, niente scatti"""
+    L_ = LATO[l]; sg = 1 if l == 'S' else -1; pr = 'PresaD' if l == 'D' else 'PresaS'; R, P = M.mondo(); A = P[L_ + 'Arm']; T = M.T; l1, l2 = np.linalg.norm(OFF[L_ + 'ForeArm']), np.linalg.norm(OFF[L_ + 'Hand']); gr = np.radians(np.arange(ng) * 360 / ng); sw = np.radians(np.arange(ns) * 360 / ns); z0 = _trasporta(y, fz[0]); x0 = np.cross(y, z0); Z = np.cos(gr)[None, :, None] * z0[:, None] + np.sin(gr)[None, :, None] * x0[:, None]; Y = np.broadcast_to(y[:, None], Z.shape); X = np.cross(Y, Z); Rp = np.stack([X, Y, Z], -1); Rm = Rp @ LOC[pr].T; W = C[:, None] - ap(Rm, OFF[pr]); d = W - A[:, None]; D = np.linalg.norm(d, axis=-1); Dm = np.clip(D, .17, (l1 + l2) * .995); u = d / D[..., None]; ca = np.clip((l1 ** 2 + Dm ** 2 - l2 ** 2) / (2 * l1 * Dm), -1, 1); sa = np.sqrt(1 - ca * ca)
+    giu = ap(RP, np.array([sg * .55, -.80, -.30]) if polo is None else g3(polo)); e1 = nz(giu[:, None] - u * (giu[:, None] * u).sum(-1, keepdims=True)); e2 = np.cross(u, e1); co = np.full((T, ns, ng), 0.); Rt = np.swapaxes(RP, -1, -2); mis = np.degrees(np.arccos(np.clip(np.abs((Z * fz[:, None]).sum(-1)), 0, 1))) / 45; co += (pf[:, None] * mis ** 2)[:, None]; co += ((np.maximum(0, D - (l1 + l2) * .99) * 200) ** 2)[:, None] + ((np.maximum(0, .20 - D) * 60) ** 2)[:, None]
+    for i, a in enumerate(sw):
+        po = np.cos(a) * e1 + np.sin(a) * e2; El = A[:, None] + u * (l1 * ca)[..., None] + po * (l1 * sa)[..., None]; fo = nz(W - El); br = nz(El - A[:, None]); ax = nz(np.cross(br, fo) + 1e-9); RF = _orient(fo, ax, OFF[L_ + 'Hand']); rel = LOC[L_ + 'Hand'].T @ np.swapaxes(RF, -1, -2) @ Rm; q = glb.quat(rel); q = q * np.where(q[..., 3:] < 0, -1, 1); tw = np.degrees(2 * np.arctan2(q[..., 1], q[..., 3])); fx = np.degrees(np.arccos(np.clip(rel[..., 1, 1], -1, 1))); e = ap(Rt[:, None], El - A[:, None]); alto = np.maximum(0, e[..., 1] - .06) * 100; den = np.maximum(0, .02 - sg * e[..., 0] - np.clip(.10 - np.abs(e[..., 2] - .0), 0, .1) * 0) * 100; co[:, i] += (fx / 28) ** 2 + (np.maximum(0, np.abs(tw) - 55) / 16) ** 2 + (tw / 90) ** 2 * .4 + (alto / 10) ** 2 + (den / 9) ** 2 + (1 - np.cos(a)) * 1.1 + (np.maximum(0, fx - 55) / 6) ** 2
+    for i, H, E in (capi or []):
+        i = i % T; dm = np.degrees(np.arccos(np.clip((np.einsum('kl,gkl->g', H, Rt[i] @ Rm[i]) - 1) / 2, -1, 1))); po = np.cos(sw)[:, None, None] * e1[i][None] + np.sin(sw)[:, None, None] * e2[i][None]; El = A[i] + u[i][None] * (l1 * ca[i])[None, :, None] + po * (l1 * sa[i])[None, :, None]; de = np.linalg.norm(ap(Rt[i], El - A[i]) - E, axis=-1); co[i] += (dm / 6) ** 2 * 8 + (de / .02) ** 2 * 8
+    J = co[0].copy(); B = []; V = [(a, b) for a in range(-2, 3) for b in range(-2, 3)]
+    for t in range(1, T): c = np.stack([np.roll(J, (a, b), (0, 1)) + 1.6 * (a * a * (24 / ns) ** 2 * .8 + b * b * (36 / ng) ** 2) for a, b in V]); k = c.argmin(0); B.append(k); J = c.min(0) + co[t]
+    st = np.unravel_index(J.argmin(), J.shape); se = [st]
+    for k in B[::-1]: a, b = V[k[se[-1]]]; se.append(((se[-1][0] - a) % ns, (se[-1][1] - b) % ng))
+    se = np.array(se[::-1]); li = lambda q, n: gaussian_filter1d(np.unwrap(q * 2 * np.pi / n), .035 * M.fps, mode='nearest'); a, g = li(se[:, 0], ns), li(se[:, 1], ng); z = np.cos(g)[:, None] * z0 + np.sin(g)[:, None] * x0; Rp = terna(y, z); W, Rm = M.mano_da_presa(l, C, Rp); d = nz(W - A); e1 = nz(giu - d * (giu * d).sum(1, keepdims=True)); po = np.cos(a)[:, None] * e1 + np.sin(a)[:, None] * np.cross(d, e1); M._due_ossa(L_ + 'Arm', L_ + 'ForeArm', L_ + 'Hand', W, po, Rm, np.ones(T)); M.comodo = J.min() / T; return M
+def capo(M, i=0):
+    """come tiene la spada il braccio destro nel fotogramma i: (mano, gomito) negli assi del petto"""
+    R, P = M.mondo(); Rt = (R['Spine'][i] @ RB['Spine'].T).T; return Rt @ R['RightHand'][i], Rt @ (P['RightForeArm'][i] - P['RightArm'][i])
+_G = {}
+def posa_guardia():
+    if 'g' not in _G: _G['g'] = guardia(3.6).istante(0)
+    return _G['g']
 class Corpo(Chiavi):
-    def __init__(s, dur, fps=60): super().__init__(dur, fps); s.fk = {}; s.terra = {'S': [(0, 1)], 'D': [(0, 1)]}; s.contatto = [(0, 0)]; s.ancore = []; s.Mw = s.Sw = s.Lw = None; s.luce = [(0, .05)]; s.gin = {}; s.S_su = None; s.Fw = None; s.torB = s.torP = [(0, 0)]
+    def _braccio_spada(s, M, RP, C, y, filo):
+        s._spalla(M, 'D', C); pu = C + y * .8; v = np.gradient(gaussian_filter1d(pu, 1.2, axis=0), 1 / s.fps, axis=0); v = v - y * (v * y).sum(1, keepdims=True); sp = np.linalg.norm(v, axis=1); fz = nz(v) if filo is None else nz(ap(RP, filo * FL)); pf = np.clip(sp / 5, 0, 1) ** 1.5 * 6 if filo is None else np.full(M.T, 3.); q = capo(posa_guardia()); ca = [(i, *(q if z is None else z)) for i, z in s.capi]
+        _risolvi(M, 'D', C, y, fz, pf * s.costo_filo, RP, s.polo.get('D'), capi=ca)
+    def __init__(s, dur, fps=60): super().__init__(dur, fps); s.fk = {}; s.terra = {'S': [(0, 1)], 'D': [(0, 1)]}; s.contatto = [(0, 0)]; s.ancore = []; s.Mw = s.Sw = s.Lw = None; s.luce = [(0, .05)]; s.gin = {}; s.S_su = None; s.Fw = None; s.capi = [(0, None), (-1, None)]; s.torB = s.torP = [(0, 0)]
     def _corpo(s, x, T):
         M = Mossa.ferma(s.dur, s.fps); rd = num(s.radice, x); rad3 = np.stack([-rd[:, 0], np.zeros(T), rd[:, 1]], 1); b = num(s.B, x); p = num(s.P, x); tw = lambda c: Ry(-np.radians(num(c, x)[:, 0])); RBa, RP = Rang(b[:, :3]) @ tw(s.torB), Rang(p) @ tw(s.torP); M.radice = rad3; pf = {l: s._piede(l, x) for l in ('S', 'D')}; W = {l: np.clip(num(s.terra[l], x)[:, 0], 0, 1) for l in pf}
         if s.anca is None: an = .25 * (pf['S'][0] + pf['D'][0]) - .5 * rad3

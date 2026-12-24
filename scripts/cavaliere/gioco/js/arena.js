@@ -33,12 +33,14 @@ function installaNebbia(THREE) {
   C.fog_vertex = '#ifdef USE_FOG\n vFogP = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);\n#endif';
   C.fog_pars_fragment = `#ifdef USE_FOG\n uniform vec3 fogColor; uniform float fogDensity; varying vec3 vFogP;\n${GLSL_NEBBIA}\n#endif`;
   // prima del tono, in luce lineare: così il colore è lo stesso con o senza passate finali
-  C.opaque_fragment += '\n#ifdef USE_FOG\n gl_FragColor.rgb = nebbia(gl_FragColor.rgb);\n#define NEBBIA_FATTA\n#endif\n';
+  C.opaque_fragment += '\n#ifdef USE_FOG\n gl_FragColor.rgb = nebbia(clamp(gl_FragColor.rgb, 0., 24.));\n#define NEBBIA_FATTA\n#endif\n';
   C.fog_fragment = '#if defined(USE_FOG) && !defined(NEBBIA_FATTA)\n gl_FragColor.rgb = nebbia(gl_FragColor.rgb);\n#endif';
 }
 
 // ------------------------------------------------------------------ materiali
 const SPORCO_V = s => s.replace('#include <common>', '#include <common>\nattribute vec4 sporco; varying vec4 vSporco;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSporco = sporco;');
+// sui bordi dei triangoli l'antialias legge valori fuori scala: senza limite nascono puntini accesissimi che il bagliore allarga
+const SPORCO_F = s => s.replace('#include <common>', '#include <common>\nvarying vec4 vSporco;\n#define vSporco clamp(vSporco, 0., 1.)');
 const OMBRA = /* glsl */`
   float ambientOcclusion = OMBRA_QUI;
   reflectedLight.indirectDiffuse *= computeMultiBounceOcclusion(ambientOcclusion, material.diffuseContribution);
@@ -48,7 +50,7 @@ function materialePietra(THREE, tx) {
   const m = new THREE.MeshStandardMaterial({ map: tx.pietra_colore, normalMap: tx.pietra_nr, roughness: 1 });
   m.onBeforeCompile = s => {
     s.vertexShader = SPORCO_V(s.vertexShader);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSporco;')
+    s.fragmentShader = SPORCO_F(s.fragmentShader)
       .replace('#include <map_fragment>', /* glsl */`
         vec3 tinta = texture2D(map, vMapUv).rgb, nr = texture2D(normalMap, vNormalMapUv).rgb; float lum = dot(tinta, vec3(.33));
         tinta = mix(vec3(lum), tinta, .72) * mix(.42, 1.5, vSporco.b) * mix(vec3(.88, .97, 1.08), vec3(1.05, 1., .91), vSporco.a);
@@ -65,7 +67,7 @@ function materialeFerro(THREE, tx) {
   const m = new THREE.MeshStandardMaterial({ map: tx.ferro_colore, normalMap: tx.ferro_nr, roughness: 1, metalness: .72, color: 0xb9b6b2 });
   m.onBeforeCompile = s => {
     s.vertexShader = SPORCO_V(s.vertexShader);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSporco;')
+    s.fragmentShader = SPORCO_F(s.fragmentShader)
       .replace('#include <roughnessmap_fragment>', 'vec3 nr = texture2D(normalMap, vNormalMapUv).rgb; float roughnessFactor = nr.b;')
       .replace('#include <normal_fragment_maps>', 'vec3 mapN = vec3(nr.rg * 2. - 1., 0.); mapN.z = sqrt(saturate(1. - dot(mapN.xy, mapN.xy))); normal = normalize(tbn * mapN);')
       .replace('#include <aomap_fragment>', OMBRA.replace('OMBRA_QUI', 'vSporco.r'));
@@ -77,7 +79,7 @@ function materialeCera(THREE) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .46 });
   m.onBeforeCompile = s => {
     s.vertexShader = SPORCO_V(s.vertexShader);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSporco;')
+    s.fragmentShader = SPORCO_F(s.fragmentShader)
       .replace('#include <map_fragment>', 'float stoppino = step(vSporco.b, .1); diffuseColor.rgb = mix(mix(vec3(.17, .125, .070), vec3(.46, .385, .265), smoothstep(.25, .95, vSporco.r)), vec3(.008), stoppino);')
       .replace('#include <aomap_fragment>', OMBRA.replace('OMBRA_QUI', 'vSporco.r') + '\nreflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(.030, .038, .048) * (1. - stoppino);');
   };
@@ -87,7 +89,7 @@ function materialePiante(THREE, tx) {
   const m = new THREE.MeshLambertMaterial({ map: tx.piante, alphaTest: .42, side: THREE.DoubleSide, color: 0x8f8f8a });
   m.onBeforeCompile = s => {
     s.vertexShader = SPORCO_V(s.vertexShader);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSporco;')
+    s.fragmentShader = SPORCO_F(s.fragmentShader)
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= (vMapUv.x < .5 ? mix(1., 2.1, vSporco.b) * smoothstep(-.2, .7, vMapUv.y) : mix(1.6, 3.2, vSporco.b)) * vSporco.r * mix(vec3(1.), vec3(1.15, .95, .8), vSporco.a);')
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
@@ -112,6 +114,7 @@ function materialeSuolo(THREE, tx, uniformi, bassa) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(mix(.70 - .22 * (1. - ln.b), .92, terra), .34, umido * .85), .055, acqua);')
       .replace('#include <normal_fragment_maps>', 'vec3 nM = normalize(vec3(nt.x, sqrt(max(.05, 1. - dot(nt, nt))), -nt.y) + vec3(0.)); vec3 nG = transpose(mat3(viewMatrix)) * normal; normal = normalize(mat3(viewMatrix) * normalize(vec3(nM.x + nG.x, nM.y, nM.z + nG.z)));')
       .replace('#include <aomap_fragment>', OMBRA.replace('OMBRA_QUI', 'clamp(ma.r * 1.7, .12, 1.) * mix(.55, 1., smoothstep(.25, .62, quota))') + /* glsl */`
+        reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(1.3));      // la luna sulla pietra bagnata luccica, non brucia
         reflectedLight.indirectSpecular *= .55 * (1. - acqua * specchio);
         // le pozze riflettono il chiostro ripreso una volta sola dal centro, corretto per la posizione
         if (acqua * specchio > .01) {

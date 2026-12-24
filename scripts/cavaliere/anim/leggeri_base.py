@@ -3,12 +3,22 @@ from chiavi import *
 import chiavi as _CH, inspect as _IN
 _VIN = []                                                                    # vincoli attivi: (fotogramma, gomito nel petto, filo nel petto)
 def _extra(co, i, El, Z, RP, O):
-    for t, e, z in _VIN: q = np.linalg.norm(ap(RP[t].T[None], El[t] - O[t]) - e, axis=-1); co[t, i] += (q / .008) ** 2 + ((1 - Z[t] @ (RP[t] @ z)) / .02) ** 2
+    for t, e, z in _VIN: q = np.linalg.norm(ap(RP[t].T[None], El[t] - O[t]) - e, axis=-1); co[t, i] += (q / .008) ** 2 + ((1 - Z[t] @ (RP[t] @ z)) / .02) ** 2 if z is not None else (q / .005) ** 2
 _s = _IN.getsource(_CH._risolvi); _a = '+ (np.maximum(0, fx - 55) / 6) ** 2\n'; assert _a in _s; exec(compile(_s.replace(_a, _a[:-1] + "; _extra(co, i, El, Z, RP, P['Spine']) if l == 'D' else None\n"), '_risolvi+vincoli', 'exec'), {**_CH.__dict__, '_extra': _extra}, _NS := {}); _CH._risolvi = _NS['_risolvi']
 def presa_di(M, t):
     """gomito destro e filo della lama, visti dal petto: da passare in vincoli=[(secondo, presa_di(M, t))]"""
     q = M.istante(t); R, P = q.mondo(); RP = R['Spine'][0] @ RB['Spine'].T; return RP.T @ (P['RightForeArm'][0] - P['Spine'][0]), RP.T @ R['PresaD'][0][:, 2]
+def via_gomito(a, b, t0, t1, n=4):
+    """gomito che va dalla presa a (al secondo t0) alla presa b (t1) per la strada corta attorno alla spalla destra: vincoli di sola posizione"""
+    S = PB['RightArm'] - PB['Spine']; u, v = a[0] - S, b[0] - S; o = []
+    for k in range(1, n + 1):
+        x = k / (n + 1); w = u * (1 - x) + v * x; w *= (np.linalg.norm(u) * (1 - x) + np.linalg.norm(v) * x) / np.linalg.norm(w); o.append((t0 + (t1 - t0) * x, (S + w, None)))
+    return o
 POLO = dict(g=(-.60, -.72, -.45), v=(-.30, -.20, -.93))                  # gomito sinistro: g = come in guardia, v = braccio che vola indietro (con g il gomito si ribalterebbe)
+def _gw():
+    """direzione della lama in guardia NEL MONDO: (azimut verso destra, altezza)"""
+    v = (Rang(np.array(G['P'], float)) @ (nz(np.array(G['L'], float)) * FL)) * FL; return round(math.degrees(math.atan2(v[0], v[2])), 1), round(math.degrees(math.asin(v[1])), 1)
+GW = _gw()
 def azel(a, e): a, e = math.radians(a), math.radians(e); return (math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e))
 class K2(Chiavi):
     """come Chiavi, più: bac = strada del bacino NEL MONDO [(t,(x,z))]; W = direzione della lama NEL MONDO [(t,(azimut verso destra, altezza))]; striscia[lato] = (t0,t1,[(t,(x,z,ang)),...]) piede che scivola a terra"""

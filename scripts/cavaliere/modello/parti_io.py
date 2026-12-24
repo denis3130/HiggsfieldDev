@@ -7,7 +7,7 @@ def salva(nome, pezzi):
     f = os.path.join(QUI, nome + '.pkl'); pickle.dump(pezzi, open(f + '.tmp', 'wb'), protocol=5); os.replace(f + '.tmp', f); return pezzi
 def leggi(nome): return pickle.load(open(os.path.join(QUI, nome + '.pkl'), 'rb'))
 # quali pezzi della sagoma sostituisce ogni parte vera
-SOSTITUISCE = dict(elmo='_sagoma_testa', busto='_sagoma_busto', braccia='_sagoma_braccia', gambe='_sagoma_gambe', spalle='_sagoma_spalle', stoffe='_sagoma_stoffe', armi='_sagoma_armi', viso=None)
+SOSTITUISCE = dict(elmo='_sagoma_testa', busto='_sagoma_busto', braccia='_sagoma_braccia', gambe='_sagoma_gambe', spalle='_sagoma_spalle', stoffe='_sagoma_stoffe', armi='_sagoma_armi', viso=None, fiale=None)
 def altri(escludi=(), sagome=True, solo=None):
     escludi = [escludi] if isinstance(escludi, str) else list(escludi); o = []
     for n, s in SOSTITUISCE.items():

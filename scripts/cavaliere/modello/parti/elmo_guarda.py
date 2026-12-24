@@ -10,7 +10,7 @@ if __name__ == '__main__':
     if 't' in m: vedi(pz + alt, 'prove/elm_tutti.png', [V(0, 5, (0, 0, 1.55), .9), V(40, 8, (0, 0, 1.55), .9), V(90, 5, (0, 0, 1.55), .9), V(180, 8, (0, 0, 1.55), .9), V(215, 10, (0, 0, 1.55), .9), V(270, 8, (0, 0, 1.55), .9)], w=600, h=560, colonne=3, corpo=True)
     if 'n' in m: vedi(pz + alt, 'prove/elm_nera.png', [V(a, 6, (0, 0, .98), 2.12) for a in (0, 40, 90, 180, 215, 270)], w=170, h=310, colonne=6, nero=True)
     if 'p' in m:
-        for q in ('testa_sx', 'testa_dx', 'testa_giu', 'testa_su', 'guardia'): vedi(pz + alt, f'prove/elm_posa_{q}.png', [V(a, 6, (0, -.02, 1.60), .80) for a in (0, 60, 180, 270)], w=430, h=430, colonne=4, posa=q)
+        for q in ('guardia', 'corsa'): vedi(pz + alt, f'prove/elm_posa_{q}.png', [V(a, 10, (0, -.20, 1.40), .95) for a in (0, 60, 180, 270)], w=430, h=430, colonne=4, posa=q)
     if 'v' in m:
         vi = IO.altri('elmo', solo=('viso', 'busto', 'spalle')); q = {'Visiera': (-104, 0, 0)}
         vedi(pz + vi, 'prove/elm_viso.png', [V(0, 0, (0, -.1, 1.70), .30), V(35, 0, (0, -.1, 1.70), .30), V(-60, -8, (0, -.1, 1.70), .30)], w=640, h=640, colonne=3, posa=q, corpo=False)

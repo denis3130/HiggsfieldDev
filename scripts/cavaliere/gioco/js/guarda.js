@@ -1,26 +1,41 @@
 // «Guarda»: il personaggio su un plinto di pietra, da girare e avvicinare fino al primo piano, con tutte le sue mosse.
 import * as THREE from '../tre/three.module.min.js';
-import { limita, smorza, caso } from './util.js';
+import { CONFIG } from './config.js';
+import { limita, smorza } from './util.js';
 
-const NOMI = { Idle: 'Riposo in piedi', Guardia: 'Guardia', Walk: 'Cammina', Run: 'Corre', Sprint: 'Scatto', WalkBack: 'Indietreggia', StrafeL: 'Passo a sinistra', StrafeR: 'Passo a destra', Roll: 'Capriola', Backstep: 'Passo indietro', L1: 'Fendente 1', L2: 'Fendente 2', L3: 'Fendente 3', H: 'Colpo pesante', RunAtk: 'Colpo in corsa', RollAtk: 'Colpo dopo la capriola', Parry: 'Parata', Riposte: 'Risposta', Kick: 'Calcio', Cura: 'Cura', Accendi: 'Accende la lama', Hit: 'Colpito', Knockdown: 'A terra', GetUp: 'Si rialza', Rest: 'Alla lanterna', Dead: 'Cade' };
+const NOMI = { Idle: 'Riposo in piedi', Guardia: 'Guardia', Walk: 'Cammina', Run: 'Corre', Sprint: 'Scatto', WalkBack: 'Indietreggia', StrafeL: 'Passo a sinistra', StrafeR: 'Passo a destra', Roll: 'Capriola', Backstep: 'Passo indietro', L1: 'Fendente 1', L2: 'Fendente 2', L3: 'Fendente 3', H: 'Colpo pesante', RunAtk: 'Colpo in corsa', RollAtk: 'Colpo dopo la capriola', Parry: 'Parata', Riposte: 'Risposta', Kick: 'Calcio', Cura: 'Beve una fiala', Accendi: 'Accende la lama', Hit: 'Colpito', Knockdown: 'A terra', GetUp: 'Si rialza', Rest: 'Alla lanterna', Dead: 'Cade' };
+const _n = new THREE.Vector3(), _m = new THREE.Vector3();
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// pietra scura con venature e scalfitture, disegnata una volta (colore e rilievo)
+// la stessa pietra del chiostro, stesa da tre lati (niente giunte né stiramenti sulle modanature), con lo sporco nella gola
 function pietra() {
-  const L = 512, f = (cb) => { const c = document.createElement('canvas'); c.width = c.height = L; const x = c.getContext('2d'); cb(x); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
-  const macchie = (x, n, r0, r1, col) => { for (let i = 0; i < n; i++) { const r = caso(r0, r1), a = caso(0, L), b = caso(0, L), g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, col(caso())); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); } };
-  const graffi = (x, n, col) => { x.lineWidth = 1.2; for (let i = 0; i < n; i++) { x.strokeStyle = col; x.beginPath(); let a = caso(0, L), b = caso(0, L); x.moveTo(a, b); for (let k = 0; k < 5; k++) { a += caso(-26, 26); b += caso(-9, 9); x.lineTo(a, b); } x.stroke(); } };
-  const colore = f((x) => { x.fillStyle = '#4a4b4a'; x.fillRect(0, 0, L, L); macchie(x, 260, 8, 90, (k) => `rgba(${20 + k * 70},${22 + k * 66},${24 + k * 58},.22)`); macchie(x, 1800, 1, 4, (k) => `rgba(${k * 120},${k * 116},${k * 108},.4)`); graffi(x, 40, 'rgba(12,13,14,.35)'); }); colore.colorSpace = THREE.SRGBColorSpace;
-  const rilievo = f((x) => { x.fillStyle = '#808080'; x.fillRect(0, 0, L, L); macchie(x, 420, 5, 50, (k) => (k < 0.5 ? 'rgba(20,20,20,.2)' : 'rgba(235,235,235,.18)')); macchie(x, 2600, 1, 4, (k) => (k < 0.6 ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.35)')); graffi(x, 46, 'rgba(0,0,0,.6)'); });
-  return new THREE.MeshStandardMaterial({ map: colore, bumpMap: rilievo, bumpScale: 2.4, roughness: 0.88 });
+  const car = new THREE.TextureLoader(), una = (n, colore) => { const t = car.load(new URL(`../assets/arena/${n}.webp`, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (colore) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const m = new THREE.MeshStandardMaterial({ roughness: 1 }), tx = { tColore: { value: una('pietra_colore', 1) }, tRilievo: { value: una('pietra_nr') } };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, tx);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQui, vVerso;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQui = position; vVerso = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vQui, vVerso; uniform sampler2D tColore, tRilievo;')
+      .replace('#include <map_fragment>', /* glsl */`
+        vec3 verso = normalize(vVerso), peso = pow(abs(verso), vec3(5.)); peso /= peso.x + peso.y + peso.z; vec3 q = vQui * .8 + vec3(.37, .11, .23);
+        vec3 tinta = texture2D(tColore, q.zy).rgb * peso.x + texture2D(tColore, q.xz).rgb * peso.y + texture2D(tColore, q.xy).rgb * peso.z;
+        vec3 rx = texture2D(tRilievo, q.zy).rgb, ry = texture2D(tRilievo, q.xz).rgb, rz = texture2D(tRilievo, q.xy).rgb;
+        float gola = 1. - smoothstep(.02, .10, abs(vQui.y + .20)), raggio = length(vQui.xz), logora = smoothstep(.55, 1.02, raggio) * step(-.02, vQui.y);
+        diffuseColor.rgb = mix(vec3(dot(tinta, vec3(.33))), tinta, .7) * mix(.46, .22, gola) * mix(1., 1.25, logora);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rx.b * peso.x + ry.b * peso.y + rz.b * peso.z, .45, 1.);')
+      .replace('#include <normal_fragment_maps>', /* glsl */`
+        rx.xy = rx.xy * 2. - 1.; ry.xy = ry.xy * 2. - 1.; rz.xy = rz.xy * 2. - 1.;
+        vec3 mosso = vec3(0., rx.y, rx.x) * peso.x + vec3(ry.x, 0., ry.y) * peso.y + vec3(rz.x, rz.y, 0.) * peso.z;
+        normal = normalize((viewMatrix * vec4(normalize(verso + mosso * 1.15), 0.)).xyz);`);
+  };
+  return m;
 }
 function plinto() {
   const P = [], v = (x, y) => P.push(new THREE.Vector2(x, y)), curva = (x0, y0, r, a0, a1) => { for (let i = 0; i <= 6; i++) { const a = a0 + ((a1 - a0) * i) / 6; v(x0 + Math.cos(a) * r, y0 + Math.sin(a) * r); } };
   v(1.25, -0.5); curva(1.2, -0.37, 0.05, 0, Math.PI / 2); curva(1.06, -0.27, 0.05, -Math.PI / 2, -Math.PI); v(1.0, -0.13); curva(1.07, -0.045, 0.045, -Math.PI / 2, Math.PI / 2); v(0.9, -0.0001); v(0.001, 0);
   const g = new THREE.LatheGeometry(P, 96), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), r = Math.hypot(p.getX(i), p.getZ(i)); if (r < 0.95) continue; const d = 1 + (Math.sin(a * 7 + p.getY(i) * 9) + Math.sin(a * 17 + 2) * 0.6 + Math.sin(a * 41) * 0.35) * 0.0035; p.setX(i, p.getX(i) * d); p.setZ(i, p.getZ(i) * d); }
-  // trama in piano sul ripiano, avvolta sui fianchi
-  const u = g.attributes.uv, giri = 97; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (p.getY(i) > -0.03 && r < 1.09) u.setXY(i, x * 0.62, z * 0.62); else u.setXY(i, (Math.floor(i / P.length) / (giri - 1)) * 4, p.getY(i) * 0.62); }
-  g.computeVertexNormals(); return g;
+  // la prima e l'ultima fila di punti stanno nello stesso posto: stessa normale, se no si vede la giunta
+  g.computeVertexNormals(); const N = g.attributes.normal, k = 96 * P.length; for (let j = 0; j < P.length; j++) { _n.fromBufferAttribute(N, j).add(_m.fromBufferAttribute(N, k + j)).normalize(); N.setXYZ(j, _n.x, _n.y, _n.z); N.setXYZ(k + j, _n.x, _n.y, _n.z); }
+  return g;
 }
 
 export class Guarda {
@@ -35,7 +50,7 @@ export class Guarda {
     const S = $('#guarda'), T = mondo.tela;
     const elenco = $('.mosse', S), mosse = Object.keys(NOMI).filter((n) => mondo.giocatore.p.stampo.clip.has(n));
     elenco.replaceChildren(...mosse.map((n) => { const e = document.createElement('button'); e.textContent = NOMI[n]; e.dataset.mossa = n; e.addEventListener('click', () => this.suona(n)); return e; }));
-    $$('.scelta button', S).forEach((e) => e.addEventListener('click', () => { const g = e.parentElement.dataset.gruppo; if (g === 'luce') this.metti({ luce: e.dataset.v }); else this.metti({ ceri: +e.dataset.v }); }));
+    $$('.scelta button', S).forEach((e) => e.addEventListener('click', () => { const g = e.parentElement.dataset.gruppo; if (g === 'luce') this.metti({ luce: e.dataset.v }); else this.metti({ fiale: +e.dataset.v }); }));
     $$('.leva-si', S).forEach((e) => e.addEventListener('click', () => { const k = e.dataset.leva; this.metti({ [k]: !this.stato()[k] }); }));
     $('.indietro', S).addEventListener('click', esci);
     // orbita con un dito o col mouse, due dita per avvicinare e alzare
@@ -58,23 +73,29 @@ export class Guarda {
   stato() { return { visiera: this.visiera === 1, lama: this.lama, giro: this.gira, scheletro: !!this.aiuto }; }
   metti(o) {
     const g = this.m.giocatore, p = g.p;
-    if (o.luce) { this.luce = o.luce; const n = o.luce === 'notte'; this.luci.notte.forEach((l) => { l.visible = n; }); this.luci.studio.forEach((l) => { l.visible = !n; }); this.scena.environment = this.ambienti[o.luce]; this.scena.environmentIntensity = n ? 0.8 : 0.75; this.scena.background = new THREE.Color(n ? 0x0b0f14 : 0x24262a); this.scena.fog = new THREE.Fog(this.scena.background, 6, 14); }
-    if (o.ceri !== undefined) g.mettiCeri(o.ceri); if (o.visiera !== undefined) { this.visiera = o.visiera ? 1 : 0; g.visiera(this.visiera); } if (o.giro !== undefined) this.gira = o.giro;
+    if (o.luce) { this.luce = o.luce; const n = o.luce === 'notte'; this.luci.notte.forEach((l) => { l.visible = n; }); this.luci.studio.forEach((l) => { l.visible = !n; }); this.scena.environment = this.ambienti[o.luce]; this.scena.environmentIntensity = n ? 0.8 : 0.75; this.scena.background = new THREE.Color(n ? 0x0b0f14 : 0x24262a); this.scena.fog = new THREE.Fog(this.scena.background, 6, 14); g.lume.forza = n ? CONFIG.lume.guarda : CONFIG.lume.studio; }
+    if (o.fiale !== undefined) g.mettiFiale(o.fiale); if (o.visiera !== undefined) { this.visiera = o.visiera ? 1 : 0; g.visiera(this.visiera); } if (o.giro !== undefined) this.gira = o.giro;
     if (o.lama !== undefined && o.lama !== this.lama) { this.lama = o.lama; if (o.lama) g.accendiLama(); else g.spegniLama(); }
     if (o.scheletro !== undefined) { if (this.aiuto) { this.aiuto.removeFromParent(); this.aiuto.dispose(); this.aiuto = null; } if (o.scheletro) { this.aiuto = new THREE.SkeletonHelper(p.corpo); this.aiuto.material.depthTest = false; this.scena.add(this.aiuto); } p.maglie.forEach((m) => { m.material.transparent = o.scheletro; m.material.opacity = o.scheletro ? 0.32 : 1; m.material.depthWrite = !o.scheletro; m.material.needsUpdate = true; }); }
     this._segna();
   }
-  _segna() { const S = $('#guarda'), st = this.stato(); $$('.leva-si', S).forEach((e) => e.setAttribute('aria-pressed', st[e.dataset.leva])); $$('[data-gruppo=luce] button', S).forEach((e) => e.setAttribute('aria-pressed', e.dataset.v === this.luce)); $$('[data-gruppo=ceri] button', S).forEach((e) => e.setAttribute('aria-pressed', +e.dataset.v === this.m.giocatore.ceri)); $$('.mosse button', S).forEach((e) => e.classList.toggle('ora', !!this.mossa && e.dataset.mossa === this.mossa.nome)); }
+  _segna() { const S = $('#guarda'), st = this.stato(); $$('.leva-si', S).forEach((e) => e.setAttribute('aria-pressed', st[e.dataset.leva])); $$('[data-gruppo=luce] button', S).forEach((e) => e.setAttribute('aria-pressed', e.dataset.v === this.luce)); $$('[data-gruppo=fiale] button', S).forEach((e) => e.setAttribute('aria-pressed', +e.dataset.v === this.m.giocatore.fiale)); $$('.mosse button', S).forEach((e) => e.classList.toggle('ora', !!this.mossa && e.dataset.mossa === this.mossa.nome)); }
   entra() {
-    const g = this.m.giocatore, p = g.p; this.scena.add(...this.m.fxOggetti); this.casa = { ry: g.ry, pos: p.pos.clone() }; this.scena.add(p.radice); p.metti(0, 0, 0, 0); p.guarda = false; p.radice.visible = true; p.anim.base(0.2); this.vivo = true; this.mossa = null; this.metti({ luce: this.luce, ceri: 3, visiera: false, lama: false, giro: true, scheletro: false });
+    const g = this.m.giocatore, p = g.p; this.scena.add(...this.m.fxOggetti); this.casa = { ry: g.ry, pos: p.pos.clone() }; this.scena.add(p.radice); p.metti(0, 0, 0, 0); p.guarda = false; p.radice.visible = true; p.anim.base(0.2); this.vivo = true; this.mossa = null; this.metti({ luce: this.luce, fiale: CONFIG.fiale.quante, visiera: false, lama: false, giro: true, scheletro: false });
     $('.conto').textContent = `${Math.round(p.triangoli()).toLocaleString('it-IT')} triangoli, ${p.maglie.reduce((n, m) => Math.max(n, m.skeleton ? m.skeleton.bones.length : 0), 0)} ossa, ${p.stampo.clip.size} mosse`;
   }
-  esci() { const g = this.m.giocatore, p = g.p; this.metti({ scheletro: false, lama: false, ceri: 3 }); this._ferma(); this.vivo = false; this.dito.clear(); this.m.scena.add(p.radice, ...this.m.fxOggetti); p.metti(this.casa.pos.x, this.casa.pos.y, this.casa.pos.z, this.casa.ry); }
-  _ferma() { this.m.giocatore.scia(false); this.mossa = null; this.m.giocatore.p.anim.base(0.25); }
+  esci() { const g = this.m.giocatore, p = g.p; this.metti({ scheletro: false, lama: false, fiale: CONFIG.fiale.quante }); this._ferma(); g.lume.forza = CONFIG.lume.gioco; this.vivo = false; this.dito.clear(); this.m.scena.add(p.radice, ...this.m.fxOggetti); p.metti(this.casa.pos.x, this.casa.pos.y, this.casa.pos.z, this.casa.ry); }
+  _ferma() { const g = this.m.giocatore; g.scia(false); this._fiala(null); this.mossa = null; this.m.giocatore.p.anim.base(0.25); }
   suona(n) { const g = this.m.giocatore, d = g.dati(n); g.scia(false); this.mossa = g.p.anim.suona(n, { dissolvi: 0.14, giro: !!d.loop }); this.dati = d; this.eco = false; this._segna(); }
+  // le mosse qui girano senza regole: fiala, visiera e fuoco si mostrano al momento giusto, poi torna tutto com'era
+  _fiala(s, d = {}) {
+    const g = this.m.giocatore, t = s ? s.t : 0, su = d.prende !== undefined && t >= d.prende && t < (d.lascia ?? d.rompe ?? d.effetto) ? 'piena' : null; if (g.inMano !== su) { g.inMano = su; g._fondina(); }
+    if (d.visiera && t < d.visiera[1] + 0.02) g.visiera(t >= d.visiera[0] && t < d.visiera[1] ? 0 : this.visiera);
+    if (d.fuoco) { g._strofina(d.fuoco, t); this.arde = g.fxLama.fronte > 0; } else if (this.arde) { this.arde = false; if (!this.lama) g.spegniLama(); }
+  }
   passo(dt) {
-    const g = this.m.giocatore, p = g.p, s = this.mossa; p.inizioPasso(); p.anim.cammina(dt, 0, 0, 0, false); if (g.lama > 0) { g.lama = Math.max(g.lama, 5); g.fxLama.fronte = Math.min(1, g.fxLama.fronte + dt * 2.2); }
-    if (s) { s.t += dt; const k = this.dati.strike; if (k) { g.scia(s.t > k[0] - 0.07 && s.t < k[1] + 0.07); if (!this.eco && s.t > k[0] - 0.07) { this.eco = true; this.m.suoni.suona('fendente_leggero', { pos: p.pos }); } } if (!s.ciclo && s.t > s.dur + (s.nome === 'Dead' || s.nome === 'Knockdown' ? 1.6 : 0.05)) { this._ferma(); this._segna(); } } p.anim.dissolvi(dt);
+    const g = this.m.giocatore, p = g.p, s = this.mossa; p.inizioPasso(); p.anim.cammina(dt, 0, 0, 0, false); p.occhiChiusi = !s ? 0 : s.nome === 'Rest' ? 0.35 : s.nome === 'Dead' && s.t > s.dur * CONFIG.giocatore.morte.occhi ? 1 : 0; if (g.lama > 0) { g.lama = Math.max(g.lama, 5); g.fxLama.fronte = Math.min(1, g.fxLama.fronte + dt * 2.2); }
+    if (s) { s.t += dt; this._fiala(s, this.dati); const k = this.dati.strike; if (k) { g.scia(s.t > k[0] - 0.07 && s.t < k[1] + 0.07); if (!this.eco && s.t > k[0] - 0.07) { this.eco = true; this.m.suoni.suona('fendente_leggero', { pos: p.pos }); } } if (!s.ciclo && s.t > s.dur + (s.nome === 'Dead' || s.nome === 'Knockdown' ? 1.6 : 0.05)) { this._ferma(); this._segna(); } } p.anim.dissolvi(dt);
   }
   camera(cam, dt) {
     const W = this.vuole; if (this.gira && !this.dito.size) W.az += dt * 0.22; for (const k of ['az', 'el', 'dist', 'alto']) this[k] = smorza(this[k], W[k], 9, dt);
