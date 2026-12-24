@@ -26,7 +26,7 @@ export const U = {
   uNebbiaCol: { value: V3(0.75, 0.88, 0.96) }, uNebbiaCol2: { value: V3(0.6, 0.8, 0.95) }, uAlone: { value: V4(1, 0.8, 0.5, 0.3) }, uNebbiaD: { value: V4(0.0022, 0.02, 0, 0.94) },
   uOmbraTex: { value: null }, uOmbraMat: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] }, uOmbraP: { value: V3(0.02, 0.06, 0.2) }, uOmbraOn: { value: 1 }, uOmbraPx: { value: 1 / 4096 }, uNuvole: { value: V4(0, 0, 0.0055, 0.3) },
   uVento: { value: V4(1, 0.35, 0.5, 0) }, uSpinte: { value: Array.from({ length: 8 }, () => V4(0, -999, 0, 0)) },
-  uFoschia: { value: V4(0, 0, 0, 0) }, uFoschiaCol: { value: V3(...lin('#7a4fa0', 0.55)) }, uNotte: { value: 0 }, uBagnato: { value: 0 },
+  uFoschia: { value: V4(0, 0, 0, 0) }, uFoschiaY: { value: 9 }, uFoschiaCol: { value: V3(...lin('#7a4fa0', 0.55)) }, uNotte: { value: 0 }, uBagnato: { value: 0 },
   uLampade: { value: Array.from({ length: 6 }, () => V4(0, -999, 0, 0)) }, uLampadeCol: { value: Array.from({ length: 6 }, () => V3(1, 0.7, 0.35)) },
   uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: V4(0, -999, 0, 0) }, uGiocT: { value: 0.93 }, uRadura: { value: V4(0, 0, 1, 0) },
   uProf: { value: null }, uSotto: { value: null }, uZ: { value: V4(0.1, 1500, 1, 1) }, uPV: { value: new THREE.Matrix4() },
@@ -61,7 +61,7 @@ ${COMUNI}
 vec3 folata(vec3 p) { float t = uTempo * (0.9 + uVento.z); float a = rum(p.xz * 0.011 - vec2(t * 0.045, t * 0.02)).g, b = rum(p.xz * 0.05 + vec2(-t * 0.11, t * 0.03)).r; float f = smoothstep(0.25, 0.85, a) * 1.25 + (b - 0.5) * 0.5; return vec3(0.92, 0.0, 0.38) * f * uVento.y * 2.0; }
 `;
 export const LUCE = `${OMBRE}
-uniform vec3 uSole, uLuce, uCielo, uSuolo, uOmbraCol, uNebbiaCol, uNebbiaCol2, uFoschiaCol; uniform vec4 uNebbiaD, uFoschia, uAlone; uniform float uBagnato;
+uniform vec3 uSole, uLuce, uCielo, uSuolo, uOmbraCol, uNebbiaCol, uNebbiaCol2, uFoschiaCol; uniform vec4 uNebbiaD, uFoschia, uAlone; uniform float uFoschiaY; uniform float uBagnato;
 uniform vec4 uLampade[6]; uniform vec3 uLampadeCol[6]; uniform vec4 uGioc; uniform float uGiocT;
 float lumi(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float bayer(vec2 q) { ivec2 i = ivec2(q) & 3; int k = i.x + i.y * 4; const float B[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.); return (B[k] + 0.5) / 16.0; }
@@ -78,7 +78,10 @@ vec3 nebbia(vec3 c, vec3 p) {
   vec3 e = p - uOcchio; float d = length(e); vec3 v = e / max(d, 0.001); float h = uNebbiaD.y, y = v.y * h * d, k = uNebbiaD.x * exp(-max(uOcchio.y, 0.0) * h) * d * (abs(y) > 0.001 ? (1.0 - exp(-y)) / y : 1.0); k = min((1.0 - exp(-k)) * smoothstep(0.0, 30.0, d + 6.0), uNebbiaD.w);
   c = mix(c, cieloBase(normalize(vec3(v.x, max(v.y, 0.0) * 0.6 + 0.02, v.z))), k);
   if (uNebbiaD.z > 0.0) { float b = uNebbiaD.z * smoothstep(3.0, 26.0, d) * exp(-max(p.y - 2.5, 0.0) * 0.32) * (0.55 + 0.9 * texture(uRumore, p.xz * 0.012 + uTempo * vec2(0.0022, 0.001)).g); c = mix(c, mix(uCielo * 1.5, uNebbiaCol, 0.55) + uLuce * 0.10, clamp(b, 0.0, 0.8)); }
-  if (uFoschia.w > 0.0) { float f = 1.0 - length(p.xz - uFoschia.xy) / uFoschia.z; f = clamp(f * 2.2, 0.0, 1.0) * uFoschia.w * clamp(d / 15.0, 0.10, 0.93); float r = texture(uRumore, p.xz * 0.02 + uTempo * vec2(0.006, -0.004)).g; f *= 0.72 + 0.5 * r; c = mix(c, uFoschiaCol * (0.65 + 0.8 * r) * mix(1.0, 0.55, uNotte), clamp(f, 0.0, 0.95)); }
+  // la foschia del Guardiano: un velo che cresce con la distanza e resta basso, e due strati di lingue che scorrono sul pavimento, visti in prospettiva
+  if (uFoschia.w > 0.0) { float f = clamp((1.0 - length(p.xz - uFoschia.xy) / uFoschia.z) * 2.2, 0.0, 1.0) * uFoschia.w; if (f > 0.0) { float velo = clamp(d / 46.0, 0.0, 0.50) * exp(-max(p.y - uFoschiaY - 1.0, 0.0) * 0.085), m = 0.0, lu = 0.45;
+    for (int i = 0; i < 2; i++) { float y = uFoschiaY + 0.30 + float(i) * 0.75, t = (y - uOcchio.y) / (abs(v.y) < 1e-4 ? 1e-4 : v.y); if (t <= 0.0 || t >= d) continue; vec2 q = uOcchio.xz + v.xz * t, s = float(i) * vec2(17.3, 5.1); float r = texture(uRumore, q * 0.030 + s + uTempo * vec2(0.011, -0.006)).g * 0.62 + texture(uRumore, q * 0.105 - s - uTempo * vec2(0.016, 0.012)).r * 0.38, k = smoothstep(0.43, 0.64, r) * smoothstep(1.5, 9.0, t) * smoothstep(0.0, 1.3, d - t) * 0.80; lu = mix(lu, r, k); m += k * (1.0 - m); }
+    f *= 1.0 - (1.0 - velo) * (1.0 - m); c = mix(c, uFoschiaCol * (0.45 + 2.6 * lu * lu + 0.45 * m) * mix(1.0, 0.72, uNotte), clamp(f, 0.0, 0.94)); } }
   return c;
 }
 `;
