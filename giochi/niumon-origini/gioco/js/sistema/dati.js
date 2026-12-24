@@ -1,0 +1,89 @@
+// Le parole e le cose del gioco: statistiche, abilita', armi, materiali, mostri, missioni e la voce del Sistema.
+
+export const STAT = {
+  forza:      { nome: 'Forza',      dice: 'I colpi fanno più male.' },
+  agilita:    { nome: 'Agilità',    dice: 'Attacchi più veloci, più fiato per schivare.' },
+  vitalita:   { nome: 'Vitalità',   dice: 'Più vita.' },
+  percezione: { nome: 'Percezione', dice: 'Più critici. Schivate e parate perfette più facili.' },
+  spirito:    { nome: 'Spirito',    dice: 'Più energia, abilità più forti, richiami più sicuri.' },
+};
+
+// Le abilita' non si comprano: nascono da come lotti. "nasce" e' quello che il Sistema conta di nascosto.
+export const ABILITA = {
+  affondo:  { nome: 'Affondo di Luce', dice: 'Attraversi il nemico in un lampo.', energia: 14, attesa: 4,  danno: 1.9, tenuta: 18, icona: 'affondo', nasce: null },
+  onda:     { nome: 'Lama Lunga', dice: 'Il fendente si stacca dalla spada e vola via.', energia: 22, attesa: 6, danno: 2.1, tenuta: 16, icona: 'onda', nasce: { cosa: 'catena', quante: 12 }, indizio: 'Nasce in chi finisce quello che comincia.' },
+  passo:    { nome: 'Passo Spezzato', dice: 'Sparisci e ricompari alle sue spalle.', energia: 18, attesa: 7, danno: 2.3, tenuta: 20, icona: 'passo', nasce: { cosa: 'schivataPerfetta', quante: 10 }, indizio: 'Nasce in chi aspetta l’ultimo istante.' },
+  riflesso: { nome: 'Riflesso', dice: 'Per due secondi ogni colpo ricevuto torna indietro.', energia: 26, attesa: 14, danno: 2.4, tenuta: 40, icona: 'riflesso', nasce: { cosa: 'parataPerfetta', quante: 10 }, indizio: 'Nasce in chi non indietreggia.' },
+  giudizio: { nome: 'Giudizio', dice: 'Salti e fai crollare il cielo su tutti.', energia: 38, attesa: 15, danno: 3.6, tenuta: 45, icona: 'giudizio', nasce: { cosa: 'esecuzione', quante: 6 }, indizio: 'Nasce in chi mette la parola fine.' },
+  furia:    { nome: 'Cuore in Fiamme', dice: 'Dieci secondi più veloce. Ogni colpo ti ridà vita.', energia: 45, attesa: 45, danno: 0, tenuta: 0, icona: 'furia', nasce: { cosa: 'vittoriaAlLimite', quante: 2 }, indizio: 'Nasce in chi vince quando dovrebbe essere morto.' },
+};
+
+export const ARMI = {
+  filo:      { nome: 'Filo del Sistema', dice: 'La lama che è uscita dal tuo occhio la prima notte.', danno: 11, critico: 0, tenuta: 1, velocita: 1, colore: '#3a8dff', costo: null },
+  vetro:     { nome: 'Vetro Nero', dice: 'Leggera e cattiva. I critici fanno molto più male.', danno: 13, critico: 0.12, tenuta: 0.8, velocita: 1.10, colore: '#ff8a3c', costo: { vetro: 6, maschera: 2 } },
+  catena:    { nome: 'Spezzacatene', dice: 'Lenta. Quello che tocca perde l’equilibrio.', danno: 19, critico: 0, tenuta: 1.6, velocita: 0.88, colore: '#ff4a34', costo: { basalto: 5, anello: 3 } },
+  alba:      { nome: 'Alba Incrinata', dice: 'Porcellana e oro. Ogni colpo ti ridà energia.', danno: 21, critico: 0.05, tenuta: 1.1, velocita: 1.03, colore: '#ffd27a', costo: { oro: 4, porcellana: 6 } },
+};
+export const POTENZIA = { massimo: 5, danno: 0.16, cristalli: [2, 4, 7, 11, 16] };
+
+export const MATERIALI = {
+  cristallo:  { nome: 'Cristallo di varco', colore: '#7fd0ff' },
+  vetro:      { nome: 'Vetro nero', colore: '#ff8a3c' },
+  maschera:   { nome: 'Maschera rotta', colore: '#f2ead8' },
+  basalto:    { nome: 'Cuore di basalto', colore: '#ff4a34' },
+  anello:     { nome: 'Anello di catena', colore: '#a08a76' },
+  porcellana: { nome: 'Porcellana viva', colore: '#ffffff' },
+  oro:        { nome: 'Filo d’oro', colore: '#ffd27a' },
+  cenere:     { nome: 'Cenere viola', colore: '#b07aff' },
+  pozione:    { nome: 'Fiala rossa', colore: '#ff5a6a', usa: 'Ti ridà metà della vita.' },
+};
+
+// "umano: true" vuol dire che si muove con i movimenti registrati del protagonista
+export const MOSTRI = {
+  eco:        { nome: 'Eco', dice: 'Ha la tua faccia. Impara mentre ti guarda.', rango: 'E', umano: true, modello: 'eroe_vero', spettro: true, spada: true, scala: 1, vita: 230, tenuta: 60, danno: 12, esp: 90, raggio: 0.34, alto: 1.78, passo: 3.6, premio: { cristallo: 2 } },
+  scheggia:   { nome: 'Scheggia', dice: 'Sola scappa. In quattro no.', rango: 'E', vita: 58, tenuta: 22, danno: 9, esp: 16, premio: { vetro: 0.6, maschera: 0.3, cristallo: 0.25 } },
+  mietitrice: { nome: 'Mietitrice', dice: 'Non si muove. Poi sei già tagliato.', rango: 'D', vita: 150, tenuta: 46, danno: 17, esp: 44, premio: { vetro: 0.7, cristallo: 0.5 } },
+  frana:      { nome: 'Frana', dice: 'Le catene non servivano a fermarla. Servivano ad avvisare.', rango: 'E', vita: 260, tenuta: 95, danno: 22, esp: 60, premio: { basalto: 1, anello: 0.8, cristallo: 0.6 } },
+  lanternaio: { nome: 'Lanternaio', dice: 'Se la fiamma ti guarda, corri.', rango: 'D', vita: 105, tenuta: 34, danno: 15, esp: 40, premio: { cenere: 0.8, cristallo: 0.5 } },
+  custode:    { nome: 'Custode Incrinato', dice: 'Dentro l’armatura non c’è nessuno. Combatte lo stesso.', rango: 'E', boss: true, vita: 900, tenuta: 160, danno: 21, esp: 320, premio: { porcellana: 3, oro: 2, cristallo: 4 } },
+  corvi:      { nome: 'Re dei Corvi', dice: 'Ogni spada nella corona era di un Portatore.', rango: 'C', boss: true, vita: 2300, tenuta: 240, danno: 34, esp: 900, premio: { oro: 4, cristallo: 8 } },
+  tigre:      { nome: 'Spezzacatene', dice: 'Il Sistema aveva messo il collare. Il collare è rotto.', rango: '???', fuori: true, boss: true, vita: 6000, tenuta: 400, danno: 58, esp: 4000, premio: { cristallo: 20 } },
+  drago:      { nome: 'Notte Intera', dice: 'Dorme da prima dei numeri.', rango: '???', fuori: true, boss: true, vita: 9000, tenuta: 500, danno: 70, esp: 7000, premio: { cristallo: 30 } },
+};
+
+export const MISSIONI = {
+  occhi:   { tipo: 'principale', titolo: 'Apri gli occhi', testo: 'Qualcosa è uscito dal varco dietro di te. Ha la tua faccia.', fai: [{ id: 'eco', testo: 'Batti la tua Eco', quante: 1 }], premio: { esp: 40, punti: 2 }, sbaglio: 'L’Eco prende il tuo posto.' },
+  varco1:  { tipo: 'principale', titolo: 'Il primo varco', testo: 'Un varco di rango E si è aperto vicino al sentiero. Chiudilo.', fai: [{ id: 'varco', testo: 'Chiudi un varco', quante: 1 }], premio: { esp: 120, cristallo: 3 } },
+  risposta:{ tipo: 'principale', titolo: 'Chi risponde?', testo: 'I mostri battuti lasciano una fiamma. Nessuno ha mai provato a chiamarla.', fai: [{ id: 'richiamo', testo: 'Richiama un mostro caduto', quante: 1 }], premio: { esp: 150, punti: 1 } },
+  esameD:  { tipo: 'esame', titolo: 'Esame di rango D', testo: 'Chiudi un varco senza cadere. Il Sistema guarda.', fai: [{ id: 'varcoVivo', testo: 'Chiudi un varco senza morire', quante: 1 }], premio: { rango: 'D', punti: 3 } },
+  esameC:  { tipo: 'esame', titolo: 'Esame di rango C', testo: 'Un varco instabile. Dentro non funziona il ritorno.', fai: [{ id: 'instabile', testo: 'Chiudi un varco instabile', quante: 1 }], premio: { rango: 'C', punti: 4 } },
+};
+export const GIORNALIERA = {
+  titolo: 'Corpo da Portatore', testo: 'Ogni giorno. Anche quando non hai voglia. Soprattutto allora.',
+  fai: [{ id: 'corsa', testo: 'Corri', quante: 1200, unita: 'm' }, { id: 'colpi', testo: 'Colpi a segno', quante: 60 }, { id: 'schivate', testo: 'Schivate', quante: 15 }, { id: 'parate', testo: 'Parate perfette', quante: 4 }],
+  premi: [{ id: 'cura', nome: 'Ripristino completo' }, { id: 'punti', nome: '3 punti' }, { id: 'scatola', nome: 'Scatola a sorpresa' }],
+  sbaglio: 'Zona di Penalità.',
+};
+export const SEGRETE = {
+  collare: { titolo: '???', vero: 'Il collare rotto', indizio: 'Di notte qualcosa beve al lago. Non attaccare per primo.', mostro: 'tigre' },
+  notte:   { titolo: '???', vero: 'Notte Intera', indizio: 'Porta alla montagna sette fiamme che ti rispondono.', mostro: 'drago' },
+};
+
+export const TITOLI = {
+  nessuno:    { nome: 'Senza titolo', dice: '' },
+  sestesso:   { nome: 'Chi ha battuto sé stesso', dice: '+4% danni', danno: 0.04, conta: { cosa: 'vinto:eco', quante: 1 } },
+  maschere:   { nome: 'Rompimaschere', dice: '+8% danni alle Schegge', contro: { scheggia: 0.08 }, conta: { cosa: 'vinto:scheggia', quante: 30 } },
+  intoccato:  { nome: 'Intoccato', dice: '+5% critici', critico: 0.05, conta: { cosa: 'bossSenzaDanni', quante: 1 } },
+  instancabile:{ nome: 'Instancabile', dice: '+20% fiato', fiato: 0.2, conta: { cosa: 'giornaliere', quante: 3 } },
+  chiamato:   { nome: 'Quello a cui rispondono', dice: '+15% danni dei Niumon', niumon: 0.15, conta: { cosa: 'richiami', quante: 3 } },
+};
+
+export const VOCE = {
+  inizio: ['Soggetto trovato. Respira.', 'Occhio sinistro: collegato.', 'Benvenuto, Portatore.'],
+  livello: ['Il corpo ricorda.', 'Continua.', 'Più in alto.', 'Non fermarti adesso.'],
+  morte: ['Sei caduto. Capita ai Portatori di rango {r}.', 'Riprova. Il mostro non si stancherà di aspettarti.', 'Dolore registrato. Utilità del dolore: alta.', 'Il corpo ha ceduto. La volontà, vediamo.'],
+  varcoE: ['Nessuno esce finché il custode respira.', 'Conta le maschere. Poi conta quelle che si muovono.'],
+  perfetta: ['Bene.', 'Visto.', 'Ancora.'],
+  penalita: ['Missione giornaliera non completata.', 'Zona di Penalità. Sopravvivi per 60 secondi.'],
+  richiamo: ['La fiamma ti sente.', 'Dillo.', 'Non è un ordine. È un invito.'],
+};
