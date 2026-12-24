@@ -4,6 +4,7 @@ import { LUOGHI, suolo } from './mondo/mappa.js';
 import { BASE } from './motore/comune.js';
 const DIR = new URL('suoni/', BASE).href, lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lisc = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t); }, caso = (a, b) => a + Math.random() * (b - a);
 // segnali lunghi: per questi secondi la musica si fa da parte
+const PESO = { evolve: 6, fanfara: 6, grado: 5, riposo: 4, vittoria: 3, preso: 3, missione: 2, livello: 2, luogo: 1, richiamo: 1 };
 const TAPPE = { preso: 2.3, vittoria: 4.2, livello: 1.4, grado: 2.3, fanfara: 5.4, evolve: 4.0, missione: 1.6, riposo: 4.4, luogo: 3.0, richiamo: 1.6 };
 const LOTTE = new Set(['lotta', 'grande', 'guardiano']), VOCI_MAX = 26, TENUTE = 3;
 // quanto si sente ogni ambiente: q = quello che c'e' intorno all'eroe
@@ -47,14 +48,16 @@ export class Audio {
   lancia(nastro, L, vol, tono, pos, dest = this.gEff) {
     const c = this.ctx, b = this.nastri[nastro]; if (!c || !b || !L || c.state !== 'running' || this.vive >= VOCI_MAX) return; let v = vol, P = null; if (pos) { P = pos.pan === undefined ? this.posto3(pos) : pos; if (P) v *= P.g; } if (v < 0.012) return;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = tono; g.gain.value = v; s.connect(g); let u = g; if (P?.f) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = P.f; u.connect(f); u = f; } if (P && c.createStereoPanner && Math.abs(P.pan) > 0.04) { const p = c.createStereoPanner(); p.pan.value = P.pan; u.connect(p); u = p; } u.connect(dest);
-    this.vive++; s.onended = () => { this.vive--; s.disconnect(); g.disconnect(); if (u !== g) u.disconnect(); }; s.start(0, Math.max(0, L[0] + this.sfasa[nastro] - 0.004), L[1] + 0.03); return s;
+    this.vive++; s.onended = () => { this.vive--; s.disconnect(); g.disconnect(); if (u !== g) u.disconnect(); }; s.start(0, Math.max(0, L[0] + this.sfasa[nastro] - 0.004), L[1] + 0.03); s.volume = g; return s;
   }
   variante(k, V) { let i = Math.floor(Math.random() * V.length); if (V.length > 1 && i === this.ult[k]) i = (i + 1) % V.length; this.ult[k] = i; return V[i]; }
   // --- quello che chiama il gioco ---
   suona(nome, o = {}) {
     if (!this.I || !this.ctx) return; const t = this.ctx.currentTime; if (nome === 'fruscio') nome = 'fruscia'; if (t - (this.quando[nome] ?? -1) < 0.035) return; this.quando[nome] = t; const { pos, vol = 1, tono = 1 } = o, r = this.I.rumori[nome], s = this.I.segnali[nome];
-    if (r) this.lancia('rumori', this.variante(nome, r), vol, tono * caso(0.96, 1.05), pos); else if (s) this.lancia('segnali', s[0], vol, tono, pos); if (TAPPE[nome] && vol > 0.7) this.abbassa(TAPPE[nome] / tono);
+    if (r) this.lancia('rumori', this.variante(nome, r), vol, tono * caso(0.96, 1.05), pos); else if (s) { if (TAPPE[nome] && vol > 0.7) this.squillo(nome, s[0], vol, tono, pos); else this.lancia('segnali', s[0], vol, tono, pos); }
   }
+  // un motivetto alla volta: il piu' importante zittisce l'altro, il meno importante aspetta la prossima occasione
+  squillo(nome, L, vol, tono, pos) { const t = this.ctx.currentTime, q = this.sq, peso = PESO[nome] || 1; if (q && q.fine > t + 0.4) { if (peso <= q.peso) return; q.g.gain.setTargetAtTime(0, t, 0.05); q.s.stop(t + 0.3); } const s = this.lancia('segnali', L, vol, tono, pos); if (!s) return; this.sq = { s, g: s.volume, peso, fine: t + TAPPE[nome] / tono }; this.abbassa(TAPPE[nome] / tono); }
   verso(id, pos, tono = 1, vol = 1) { const V = this.I?.versi[id]; if (V && this.ctx) this.lancia('rumori', this.variante('v' + id, V), vol, tono * caso(0.97, 1.03), pos); }
   passo(tipo, forza = 1, cavallo = false) { if (!this.I || !this.ctx) return; const k = cavallo && tipo !== 'acqua' ? (tipo === 'pietra' || tipo === 'legno' ? 'zoccoloduro' : 'zoccolo') : tipo, V = this.I.rumori[k]; if (V && this.vive < 18) this.lancia('rumori', this.variante(k, V), forza * caso(0.8, 1) * (cavallo ? 0.75 : 1), caso(0.93, 1.07)); }
   pioggia(q) { this.q.pioggia = q; }

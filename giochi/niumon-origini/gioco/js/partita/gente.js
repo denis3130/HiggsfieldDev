@@ -17,6 +17,6 @@ export class Gente {
   async pronta() { const G = this.G, [n, t] = await Promise.all(['nives', 'tarso'].map(caricaModello)); this.l.nives = new Persona(G, 'nives', n, -2.9, 138.4, 2.6); this.l.tarso = new Persona(G, 'tarso', t, 8.9, 139.3, -1.9, { mestiere: 'martella' }); }
   async iniziali(ids) { const G = this.G, P = [[-2.1, 136.2], [0, 135.4], [2.1, 136.2]]; await Promise.all(ids.map(async (id, i) => { const m = await caricaModello(id), p = new Persona(G, id, m, P[i][0], P[i][1], Math.PI, { iniziale: true }); this.l[id] = p; })); }
   togliIniziali(tranne) { for (const [k, p] of Object.entries(this.l)) if (p.iniziale) { if (k === tranne) { p.butta(); } else { const f = p.f; p.via = true; this.G.tempo.anima(0.6, (q) => { f.u.uDissolvi.value = q; }).then(() => p.butta()); } delete this.l[k]; } }
-  vicinoA(p, r) { let b = null, m = r; for (const q of Object.values(this.l)) { const d = Math.hypot(q.pos.x - p.x, q.pos.z - p.z); if (d < m && !q.nascosta) { m = d; b = q; } } return b; }
+  vicinoA(p, r) { let b = null, m = r; for (const q of Object.values(this.l)) { const d = Math.hypot(q.pos.x - p.x, q.pos.z - p.z) + (!q.iniziale && this.G.s.missione === 'scegli' ? 1.2 : 0); if (d < m && !q.nascosta) { m = d; b = q; } } return b; }
   aggiorna(dt) { for (const p of Object.values(this.l)) p.aggiorna(dt); }
 }
