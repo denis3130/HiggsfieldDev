@@ -24,8 +24,8 @@ function calcola(x, z) {
   const passo = 3.6, k = Math.floor(g / passo), f = g / passo - k, terr = passo * (k + lisc(0.40, 0.60, f)) + (rumore(x * 0.12, z * 0.12) - 0.5) * 0.5, forza = clamp(0.35 + bal * 0.65 + alt * 0.65, 0, 1) * lisc(3.5, 9, ds) * (1 - cam) * (1 - cer * 0.8) * (1 - bos * 0.75); let h = mix(g, terr, forza);
   // lago
   const lago = 1 - lisc(0.70, 1.16, dl); h = mix(h, mix(0.9, -5.5, lisc(0.30, 0.95, lago)), lisc(0, 0.42, lago));
-  // corona di monti tutt'attorno
-  const R = Math.hypot(x, z) + (rumore(x * 0.045, z * 0.045) - 0.5) * 20, mo = lisc(172, 196, R); { const m = mo * mo * (24 + 24 * rumore(x * 0.05 + 2, z * 0.05)), q = 6.5, kk = Math.floor(m / q); h += q * (kk + lisc(0.52, 0.80, m / q - kk)) + (m % q) * 0.10 + lisc(166, 176, R) * 3.4; }
+  // corona di colline tutt'attorno: pendii troppo ripidi per salire, ma bassi, cosi' dietro si vedono i monti lontani
+  const R = Math.hypot(x, z) + (rumore(x * 0.045, z * 0.045) - 0.5) * 12, mo = lisc(172, 196, R); h += lisc(173, 187, R) * (12.5 + 5 * rumore(x * 0.04 + 2, z * 0.04)) + lisc(184, 214, R) * (6 + 12 * rumore(x * 0.03 + 7, z * 0.03)) + mo * fbm(x / 9, z / 9) * 0.8;
   // cerchio di pietra dell'arena, con un solo varco a sud
   const dc = Math.hypot(x, z - L.cerchio.z), varco = Math.abs(x) < 7 && z > L.cerchio.z; if (!varco) h += lisc(L.cerchio.r + 1, L.cerchio.r + 4.5, dc) * (1 - lisc(L.cerchio.r + 8, L.cerchio.r + 22, dc)) * 7.5;
   const sent = 1 - lisc(1.5, 2.6, ds), sab = lisc(0.02, 0.10, lago) * (1 - lisc(0.62, 0.9, lago));

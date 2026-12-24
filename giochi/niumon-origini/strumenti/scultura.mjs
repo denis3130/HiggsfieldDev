@@ -15,7 +15,7 @@ const G = Math.PI / 180;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 
 // matrice di rotazione (righe) da angoli in gradi, ordine z*y*x
-function matRot([x = 0, y = 0, z = 0] = []) {
+export function matRot([x = 0, y = 0, z = 0] = []) {
   const cx = Math.cos(x * G), sx = Math.sin(x * G), cy = Math.cos(y * G), sy = Math.sin(y * G), cz = Math.cos(z * G), sz = Math.sin(z * G);
   return [cy * cz, sx * sy * cz - cx * sz, cx * sy * cz + sx * sz, cy * sz, sx * sy * sz + cx * cz, cx * sy * sz - sx * cz, -sy, sx * cy, cx * cy];
 }
@@ -43,7 +43,7 @@ function conoTondo(p, a, b, r1, r2) {   // capsula con due raggi diversi (iq)
 }
 export function capsula(a, b, ra, rb = ra) {
   const c = misto(a, b, 0.5), d = meno(b, a), l2 = dot(d, d);
-  return { c, R: Math.sqrt(l2) / 2 + Math.max(ra, rb), f: (p) => conoTondo(p, a, b, ra, rb), t: (p) => clamp(dot(meno(p, a), d) / l2, 0, 1) };
+  return { c, R: Math.sqrt(l2) / 2 + Math.max(ra, rb), f: (p) => conoTondo(p, a, b, ra, rb), t: (p) => clamp(dot(meno(p, a), d) / l2, 0, 1), a: () => norma(d) };
 }
 function spline(P, n) {   // Catmull-Rom sui punti dati, n tratti in tutto
   const out = [], m = P.length - 1, g = (i) => P[clamp(i, 0, m)];
@@ -61,23 +61,24 @@ export function catena(punti, raggi, tratti = 14) {   // code, riccioli, corna, 
   let mn = [9, 9, 9], mx = [-9, -9, -9]; for (const q of S) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], q[k] - q[3]); mx[k] = Math.max(mx[k], q[k] + q[3]); }
   const c = misto(mn, mx, 0.5), R = lun(meno(mx, c));
   const cerca = (p) => { let best = 1e9, bt = 0; for (let i = 0; i < S.length - 1; i++) { const a = S[i], b = S[i + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < 1e-5) continue; const d = conoTondo(p, a, b, a[3], b[3]); if (d < best) { best = d; const e = meno(b, a); bt = (i + clamp(dot(meno(p, a), e) / dot(e, e), 0, 1)) / (S.length - 1); } } return [best, bt]; };
-  return { c, R, f: (p) => cerca(p)[0], t: (p) => cerca(p)[1], spina: S };
+  return { c, R, f: (p) => cerca(p)[0], t: (p) => cerca(p)[1], a: (p) => { const u = cerca(p)[1] * (S.length - 1), i = Math.min(S.length - 2, Math.floor(u)); return norma(meno(S[i + 1], S[i])); }, spina: S };
 }
 const PROFILI = {   // quanto e' larga la lama lungo la sua lunghezza (0 = base, 1 = punta); a e b decidono dov'e' il punto piu' largo
-  foglia: [0.62, 0.9], orecchio: [0.32, 0.72], coniglio: [0.34, 0.5], fiamma: [0.45, 1.15], piuma: [0.55, 0.62], pinna: [0.3, 0.55], spina: [0.12, 1.0], ciocca: [0.25, 1.0],
+  foglia: [0.62, 0.9], orecchio: [0.32, 0.72], coniglio: [0.34, 0.5], fiamma: [0.45, 1.15], piuma: [0.55, 0.62], pinna: [0.3, 0.55], spina: [0.12, 1.0], ciocca: [0.25, 1.0], ventaglio: [0.85, 0.20],
 };
 export function lama(base, punta, larga, spessa, o = {}) {   // foglie, orecchie, piume, pinne: una forma piatta a punta
   const Y0 = meno(punta, base), L = lun(Y0), Y = norma(Y0); let X = o.verso || [1, 0, 0]; X = norma(meno(X, per(Y, dot(X, Y)))); const Z = croce(X, Y);
   const [a, b] = PROFILI[o.profilo || 'foglia'], m = a / (a + b), top = Math.pow(m, a) * Math.pow(1 - m, b), prof = (s) => Math.pow(s, a) * Math.pow(1 - s, b) / top;
-  const cx = (o.curva || [0, 0])[0], cz = (o.curva || [0, 0])[1], conca = o.conca || 0, denti = o.denti || 0, nd = o.nDenti || 5;
+  const cx = (o.curva || [0, 0])[0], cz = (o.curva || [0, 0])[1], conca = o.conca || 0, denti = o.denti || 0, nd = o.nDenti || 5, sm = o.smerlo || 0, ns = o.nSmerlo || 3;
   const loc = (p) => { const q = meno(p, base), y = dot(q, Y), s = clamp(y / L, 0, 1); let x = dot(q, X) - cx * L * s * s, z = dot(q, Z) - cz * L * s * s; return [x, y, z, s]; };
   return { c: misto(base, punta, 0.5), R: L / 2 + larga + Math.abs(cx) * L + Math.abs(cz) * L + spessa, f(p) {
     let [x, y, z, s] = loc(p); const sc = clamp(s, 0.015, 0.985); let w = prof(sc);
     if (denti) { const u = (sc * nd) % 1; w *= 1 - denti * (1 - u) * (sc > 0.12 ? 1 : 0); }
-    const W = Math.max(w * larga, 0.008), H = Math.max((0.4 + 0.6 * w) * spessa * Math.min(1, w * 3), 0.008); z -= conca * x * x / Math.max(larga, 0.01);
-    const u = x / W, v = z / H, k0 = Math.hypot(u, v), k1 = Math.hypot(u / W, v / H) || 1e-6, d = k0 < 1e-6 ? -Math.min(W, H) : k0 * (k0 - 1) / k1, e = Math.max(-y, y - L);
+    const W = Math.max(w * larga, 0.0035), H = Math.max((0.4 + 0.6 * w) * spessa * Math.min(1, w * 3), 0.0035); z -= conca * x * x / Math.max(larga, 0.01);
+    const u = x / W, v = z / H, k0 = Math.hypot(u, v), k1 = Math.hypot(u / W, v / H) || 1e-6, d = k0 < 1e-6 ? -Math.min(W, H) : k0 * (k0 - 1) / k1, e = Math.max(-y, y - L * (sm ? 1 - sm * (0.5 - 0.5 * Math.cos(6.2832 * ns * x / larga)) - sm * 0.9 * Math.min(1.4, (x / larga) ** 2) : 1));
+    if (sm && e > -0.02) return Math.max(d, e * 0.8);
     return e > 0 ? Math.hypot(Math.max(d, 0), e) : d;
-  }, t: (p) => loc(p)[3], loc };
+  }, t: (p) => loc(p)[3], loc, larga: (v) => prof(clamp(v, 0.015, 0.985)) * larga, a: (p) => { const s = loc(p)[3]; return norma([Y[0] * L + 2 * L * s * (cx * X[0] + cz * Z[0]), Y[1] * L + 2 * L * s * (cx * X[1] + cz * Z[1]), Y[2] * L + 2 * L * s * (cx * X[2] + cz * Z[2])]); } };
 }
 export function rivoluzione(c, prof, tondo = 0.02, rot) {   // cappelli di fungo, gusci, campane: un profilo fatto girare attorno a y. prof = [[raggio, altezza], ...] chiuso
   const M = matRot(rot), n = prof.length; let R = 0; for (const [r, y] of prof) R = Math.max(R, Math.hypot(r, y));
@@ -91,8 +92,19 @@ export function rivoluzione(c, prof, tondo = 0.02, rot) {   // cappelli di fungo
   }, t: (p) => { const q = locale(M, c, p); return clamp(Math.hypot(q[0], q[2]) / R, 0, 1); } };
 }
 export function scatola(c, h, tondo = 0.02, rot) {
-  const M = matRot(rot);
-  return { c, R: lun(h) + tondo, f(p) { const q = locale(M, c, p), x = Math.abs(q[0]) - h[0] + tondo, y = Math.abs(q[1]) - h[1] + tondo, z = Math.abs(q[2]) - h[2] + tondo; return Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0) - tondo; }, t: () => 0.5 };
+  const M = matRot(rot), i = h.indexOf(Math.max(...h)), as = [M[i], M[3 + i], M[6 + i]];
+  return { c, R: lun(h) + tondo, a: () => as, f(p) { const q = locale(M, c, p), x = Math.abs(q[0]) - h[0] + tondo, y = Math.abs(q[1]) - h[1] + tondo, z = Math.abs(q[2]) - h[2] + tondo; return Math.hypot(Math.max(x, 0), Math.max(y, 0), Math.max(z, 0)) + Math.min(Math.max(x, y, z), 0) - tondo; }, t: () => 0.5 };
+}
+
+// stoffa: un tubo sottile a sezione ovale che scende (giacche, gonne, cappotti, risvolti, cinture), con le pieghe e un'apertura davanti. prof = [[y, rx, rz], ...] dall'alto in basso
+export function stoffa(c, prof, spess = 0.006, o = {}) {
+  const M = matRot(o.rot), n = prof.length, y0 = prof[0][0], y1 = prof[n - 1][0], RR = Math.max(...prof.map((q) => Math.max(q[1], q[2]))) * (1 + (o.ampia || 0) * 1.4) + spess, H = Math.max(Math.abs(y0), Math.abs(y1)), np = o.pieghe || 0, am = o.ampia || 0, fa = o.fase || 0, ap = o.apre, ga = o.gira || 0;
+  const sez = (y) => { let i = 0; while (i < n - 2 && y < prof[i + 1][0]) i++; const u = clamp((prof[i][0] - y) / (prof[i][0] - prof[i + 1][0]), 0, 1), e = u * u * (3 - 2 * u) * 0.6 + u * 0.4; return [prof[i][1] + (prof[i + 1][1] - prof[i][1]) * e, prof[i][2] + (prof[i + 1][2] - prof[i][2]) * e]; };
+  return { c, R: Math.hypot(RR, H) + 0.01, f(p) {
+    const q = locale(M, c, p), y = clamp(q[1], y1, y0), s = (y0 - y) / (y0 - y1); let [a, b] = sez(y); const an = Math.atan2(q[0] / a, q[2] / b); if (np) { const w = 1 + am * Math.pow(s, 1.2) * (Math.sin(an * np + fa) + 0.35 * Math.sin(an * (np * 2 - 1) + fa * 2.3)); a *= w; b *= w; }
+    const k0 = Math.hypot(q[0] / a, q[2] / b), k1 = Math.hypot(q[0] / (a * a), q[2] / (b * b)) || 1e-6, d = Math.abs(k0 * (k0 - 1) / k1) - spess; let e = Math.max(q[1] - y0, y1 + (o.orlo ? o.orlo[1] * (1 - Math.abs(Math.sin(an * o.orlo[0] * 0.5))) : 0) - q[1]); if (ap) { let g = Math.abs(an - ga); if (g > Math.PI) g = 2 * Math.PI - g; e = Math.max(e, (ap[0] + (ap[1] - ap[0]) * s - g) * Math.min(a, b)); }
+    return e > 0 ? Math.hypot(Math.max(d, 0), e) - (d < 0 ? 0 : 0) : Math.max(d, -spess * 2);
+  }, t: (p) => clamp((y0 - locale(M, c, p)[1]) / (y0 - y1), 0, 1) };
 }
 
 // ---------- lo scultore: raccoglie parti, ossa e vernice di una specie ----------
@@ -103,14 +115,15 @@ export class Scultore {
   _r(r) { return r && this.lato < 0 ? [r[0], -(r[1] || 0), -(r[2] || 0)] : r; }
   osso(nome, padre, pos) { nome = this._n(nome); if (nome in this.nomi) return nome; this.nomi[nome] = this.ossa.length; this.ossa.push({ nome, padre: this._n(padre), pos: this._v(pos) }); return nome; }
   sim(fn) { for (const l of [1, -1]) { this.lato = l; fn(l); } this.lato = 0; }
-  _parte(forma, osso, o) {   // o: k = quanto si fonde con il resto, c = colore (nome o funzione), onda = quanto ondeggia (0..1 o funzione di t), taglia = scava invece di aggiungere
-    const ossa = (Array.isArray(osso) ? osso : [osso]).map((n) => this._n(n)); this.parti.push({ ...forma, ossa, k: o.k ?? 0.04, col: o.c || 'base', onda: o.onda || 0, prio: o.prio || 0, lato: this.lato, taglia: !!o.taglia, sigma: o.sigma }); return forma;
+  _parte(forma, osso, o) { if (o.inc) { const f0 = forma.f, g = o.inc; forma = { ...forma, f: (p) => { const d = f0(p); return d > 0.25 ? d : d + g(p); } }; }   // o: k = quanto si fonde con il resto, c = colore (nome o funzione), onda = quanto ondeggia (0..1 o funzione di t), taglia = scava invece di aggiungere
+    const ossa = (Array.isArray(osso) ? osso : [osso]).map((n) => this._n(n)); this.parti.push({ ...forma, ossa, k: o.k ?? 0.04, col: o.c || 'base', onda: o.onda || 0, prio: o.prio || 0, sf: o.sf, dritto: o.dritto, lato: this.lato, taglia: !!o.taglia, sigma: o.sigma }); return forma;
   }
   ell(osso, c, r, o = {}) { return this._parte(ellissoide(this._v(c), r, this._r(o.rot)), osso, o); }
   cap(osso, a, b, ra, rb, o = {}) { return this._parte(capsula(this._v(a), this._v(b), ra, rb), osso, o); }
   tubo(osso, punti, raggi, o = {}) { return this._parte(catena(punti.map((p) => this._v(p)), raggi, o.tratti), osso, o); }
   lama(osso, a, b, w, t, o = {}) { const oo = { ...o, verso: this._v(o.verso || [1, 0, 0]) }; if (this.lato < 0) { oo.curva = o.curva ? [o.curva[0], -o.curva[1]] : undefined; oo.conca = -(o.conca || 0); } return this._parte(lama(this._v(a), this._v(b), w, t, oo), osso, o); }
   riv(osso, c, prof, tondo, o = {}) { return this._parte(rivoluzione(this._v(c), prof, tondo, this._r(o.rot)), osso, o); }
+  stoffa(osso, c, prof, spess, o = {}) { const l = this.lato < 0; return this._parte(stoffa(this._v(c), prof, spess, { ...o, rot: this._r(o.rot), gira: l ? -(o.gira || 0) : o.gira }), osso, o); }
   box(osso, c, h, tondo, o = {}) { return this._parte(scatola(this._v(c), h, tondo, this._r(o.rot)), osso, o); }
   // coda / orecchio con le sue ossa create da sole lungo la forma
   coda(nome, padre, punti, raggi, n, o = {}) {
@@ -130,23 +143,33 @@ export class Scultore {
     if (o.piede) this.ell(nome + '2', somma(piede, o.piede.d || [0, 0, 0.02]), o.piede.r, { k: 0.025, c: o.piede.c || o.c, sigma: o.sigma }); return n;
   }
   // vernice: cambia il colore di tutto cio' che cade dentro la forma (solo sulle parti di certi colori, se dato)
-  tinta(forma, colore, solo) { this.vernici.push({ f: forma.f, colore, solo: solo ? new Set([].concat(solo)) : null }); }
-  macchia(c, r, colore, o = {}) { this.tinta(ellissoide(this._v(c), r, this._r(o.rot)), colore, o.solo); }
+  tinta(forma, colore, solo, sf) { this.vernici.push({ f: forma.f, colore, sf, solo: solo ? new Set([].concat(solo)) : null }); }
+  macchia(c, r, colore, o = {}) { this.tinta(ellissoide(this._v(c), r, this._r(o.rot)), colore, o.solo, o.sf); }
   // toppa: un pezzetto di superficie col suo disegno a pixel (occhi, bocca). n = direzione in cui guarda, w/h = mezze misure
-  toppa(tipo, osso, c, n, w, h, o = {}) { this.toppe.push({ tipo, osso: this._n(osso), c: this._v(c), n: norma(this._v(n)), w, h, lato: this.lato, giro: (o.giro || 0) * (this.lato < 0 ? -1 : 1), alza: o.alza ?? 0.007, disegno: o.disegno || tipo }); }
+  toppa(tipo, osso, c, n, w, h, o = {}) { this.toppe.push({ tipo, osso: this._n(osso), c: this._v(c), n: norma(this._v(n)), w, h, lato: this.lato, giro: (o.giro || 0) * (this.lato < 0 ? -1 : 1), disegno: o.disegno || tipo, su: o.su && this._v(o.su) }); }
 
-  distanza(p) {
-    let d = 1e9;
-    for (const q of this.parti) { const dx = p[0] - q.c[0], dy = p[1] - q.c[1], dz = p[2] - q.c[2], lim = d + q.k + q.R; if (!q.taglia && d < 1e8 && dx * dx + dy * dy + dz * dz > lim * lim && lim > 0) continue; const e = q.f(p); d = q.taglia ? Math.max(d, -e) : smin(d, e, q.k); }
-    return d;
+  // indice nello spazio: ogni cubetto di spazio ricorda solo le parti che lo riguardano, cosi' scolpire fine non costa di piu'
+  prepara(cella = 0.02) { const [mn, mx] = this.riquadro(0.16); this.ix = { mn, c: cella, n: mx.map((v, k) => Math.ceil((v - mn[k]) / cella)), t: [] }; this.kmax = Math.max(0, ...this.parti.map((q) => q.k)); return this; }
+  vicine(p) {
+    const I = this.ix; if (!I) return this.parti; const x = Math.floor((p[0] - I.mn[0]) / I.c), y = Math.floor((p[1] - I.mn[1]) / I.c), z = Math.floor((p[2] - I.mn[2]) / I.c); if (x < 0 || y < 0 || z < 0 || x >= I.n[0] || y >= I.n[1] || z >= I.n[2]) return this.parti;
+    const i = x + I.n[0] * (y + I.n[1] * z); let L = I.t[i]; if (L) return L; const c = [I.mn[0] + (x + 0.5) * I.c, I.mn[1] + (y + 0.5) * I.c, I.mn[2] + (z + 0.5) * I.c], h = I.c * 2.3, km = this.kmax * 0.4, D = this.parti.map((q) => q.f(c)); let m = 1e9, mp = 1e9; this.parti.forEach((q, j) => { if (!q.taglia) { m = Math.min(m, D[j]); mp = Math.min(mp, D[j] - q.prio); } });
+    L = this.parti.filter((q, j) => q.taglia ? D[j] < h + 0.01 : D[j] - m < h + q.k + km || D[j] - q.prio - mp < h + 0.012); I.t[i] = L; return L;
   }
+  distanza(p) { let d = 1e9; for (const q of this.vicine(p)) { const e = q.f(p); d = q.taglia ? Math.max(d, -e) : smin(d, e, q.k); } return d; }
   gradiente(p, e = 0.004) { const f = (x, y, z) => this.distanza([x, y, z]), [x, y, z] = p; return [(f(x + e, y, z) - f(x - e, y, z)) / (2 * e), (f(x, y + e, z) - f(x, y - e, z)) / (2 * e), (f(x, y, z + e) - f(x, y, z - e)) / (2 * e)]; }
   coloreIn(p) {
     let best = 1e9, chi = null; for (const q of this.parti) { if (q.taglia) continue; const dx = lun(meno(p, q.c)) - q.R; if (dx - q.prio > best) continue; const d = q.f(p) - q.prio; if (d < best) { best = d; chi = q; } }
-    let c = typeof chi.col === 'function' ? chi.col(p, chi.t(p)) : chi.col;
+    let c = typeof chi.col === 'function' ? chi.col(p, chi.t(p), chi) : chi.col;
     for (const v of this.vernici) if ((!v.solo || v.solo.has(c)) && v.f(p) < 0) c = typeof v.colore === 'function' ? v.colore(p) : v.colore;
     return c;
   }
+  // miscela di colori nel punto p: { nome: peso }. Una parte puo' dare un nome solo o [[nome, peso], ...]
+  miscela(p, sf = 0.0022) {
+    const L = this.vicine(p), D = []; let m = 1e9; for (const q of L) { const d = q.taglia ? 1e9 : q.f(p) - q.prio; D.push(d); if (d < m) m = d; } let W = {}, tot = 0;
+    L.forEach((q, i) => { const w = Math.exp(-(D[i] - m) / (q.sf || sf)); if (w < 0.02) return; const c = typeof q.col === 'function' ? q.col(p, q.t(p), q) : q.col; if (typeof c === 'string') W[c] = (W[c] || 0) + w; else for (const [n, k] of c) W[n] = (W[n] || 0) + w * k; tot += w; }); for (const n in W) W[n] /= tot;
+    for (const v of this.vernici) { const e = v.sf || sf, d = v.f(p); if (d > e) continue; const k = d < -e ? 1 : 0.5 - d / e * 0.5; let mosso = 0; for (const n in W) if (!v.solo || v.solo.has(n)) { mosso += W[n] * k; W[n] *= 1 - k; } if (mosso > 0) { const c = typeof v.colore === 'function' ? v.colore(p) : v.colore; W[c] = (W[c] || 0) + mosso; } } return W;
+  }
+  chi(p) { let m = 1e9, r = null; for (const q of this.vicine(p)) { if (q.taglia) continue; const d = q.f(p) - q.prio; if (d < m) { m = d; r = q; } } return r; }
   pesi(p, quanti = 4) {   // quali ossa muovono questo punto, e quanto
     const D = this.parti.map((q) => q.taglia ? 1e9 : q.f(p)), m = Math.min(...D), W = {}; let onda = 0, ow = 0;
     this.parti.forEach((q, i) => {
@@ -161,26 +184,21 @@ export class Scultore {
 }
 
 // ---------- dalla forma alla superficie (surface nets) ----------
-export function superficie(s, passo) {
-  let [mn, mx] = s.riquadro(passo * 2); const nx = Math.ceil((mx[0] - mn[0]) / passo) + 1, ny = Math.ceil((mx[1] - mn[1]) / passo) + 1, nz = Math.ceil((mx[2] - mn[2]) / passo) + 1, F = new Float32Array(nx * ny * nz);
-  // x simmetrico attorno allo zero: cosi' le due meta' vengono uguali
-  const ax = Math.max(Math.abs(mn[0]), Math.abs(mx[0])), n2 = Math.ceil(ax / passo) + 1, NX = n2 * 2 + 1, G0 = new Float32Array(NX * ny * nz), x0 = -n2 * passo;
-  for (let k = 0, i = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let x = 0; x < NX; x++, i++) G0[i] = s.distanza([x0 + x * passo, mn[1] + j * passo, mn[2] + k * passo]);
-  const id = (x, y, z) => x + NX * (y + ny * z), V = [], cella = new Int32Array(NX * ny * nz).fill(-1), T = [];
-  const SP = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], SPI = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
-  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < NX - 1; x++) {
-    const i0 = id(x, y, z), oz = NX * ny, neg = (G0[i0] < 0) + (G0[i0 + 1] < 0) + (G0[i0 + NX] < 0) + (G0[i0 + NX + 1] < 0) + (G0[i0 + oz] < 0) + (G0[i0 + oz + 1] < 0) + (G0[i0 + oz + NX] < 0) + (G0[i0 + oz + NX + 1] < 0); if (neg === 0 || neg === 8) continue; const v = SP.map(([a, b, c]) => G0[id(x + a, y + b, z + c)]);
+export function griglia(s, passo) { const [mn, mx] = s.riquadro(passo * 3), n2 = Math.ceil(Math.max(Math.abs(mn[0]), Math.abs(mx[0])) / passo / 4) * 4, B = (a) => Math.ceil(a / 8) * 8; return { passo, x0: -n2 * passo, y0: mn[1], z0: mn[2], nx: n2 * 2, ny: B((mx[1] - mn[1]) / passo), nz: B((mx[2] - mn[2]) / passo) }; }
+export function riempi(s, g, F, zb0, zb1) {   // blocchi di 8x8x8: quelli lontani dalla superficie si saltano
+  const { passo: h, nx, ny } = g, r = 8 * h * 0.87; for (let bz = zb0; bz < zb1; bz++) for (let by = 0; by < ny / 8; by++) for (let bx = 0; bx < nx / 8; bx++) {
+    const d = s.distanza([g.x0 + (bx * 8 + 3.5) * h, g.y0 + (by * 8 + 3.5) * h, g.z0 + (bz * 8 + 3.5) * h]), via = Math.abs(d) > r * 1.5 + 0.012; for (let z = bz * 8; z < bz * 8 + 8; z++) for (let y = by * 8; y < by * 8 + 8; y++) { let i = bx * 8 + nx * (y + ny * z); for (let x = bx * 8; x < bx * 8 + 8; x++, i++) F[i] = via ? d : s.distanza([g.x0 + x * h, g.y0 + y * h, g.z0 + z * h]); } }
+}
+export function superficie(s, g, F) {
+  const { passo, nx, ny, nz } = g, X = 1, Y = nx, Z = nx * ny, V = [], T = [], cella = new Int32Array(nx * ny * nz).fill(-1), SP = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], OF = SP.map(([a, b, c]) => a * X + b * Y + c * Z), SPI = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float32Array(8);
+  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+    const i = x + nx * (y + ny * z); let neg = 0; for (let k = 0; k < 8; k++) { v[k] = F[i + OF[k]]; if (v[k] < 0) neg++; } if (neg === 0 || neg === 8) continue;
     let sx = 0, sy = 0, sz = 0, n = 0; for (const [a, b] of SPI) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); sx += SP[a][0] + (SP[b][0] - SP[a][0]) * t; sy += SP[a][1] + (SP[b][1] - SP[a][1]) * t; sz += SP[a][2] + (SP[b][2] - SP[a][2]) * t; n++; }
-    let p = [x0 + (x + sx / n) * passo, mn[1] + (y + sy / n) * passo, mn[2] + (z + sz / n) * passo];
-    for (let it = 0; it < 3; it++) { const d = s.distanza(p), g = s.gradiente(p), l = dot(g, g); if (l < 1e-4) break; const m = clamp(d / l, -passo * 0.6, passo * 0.6); p = [p[0] - g[0] * m, p[1] - g[1] * m, p[2] - g[2] * m]; }
-    cella[id(x, y, z)] = V.length; V.push(p);
+    let p = [g.x0 + (x + sx / n) * passo, g.y0 + (y + sy / n) * passo, g.z0 + (z + sz / n) * passo];
+    for (let it = 0; it < 2; it++) { const d = s.distanza(p), q = s.gradiente(p, passo * 0.4), l = dot(q, q); if (l < 1e-4) break; const m = clamp(d / l, -passo * 0.6, passo * 0.6); p = [p[0] - q[0] * m, p[1] - q[1] * m, p[2] - q[2] * m]; }
+    cella[i] = V.length; V.push(p);
   }
   const quad = (a, b, c, d, gira) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; if (gira) T.push(a, b, c, a, c, d); else T.push(a, c, b, a, d, c); };
-  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < NX - 1; x++) {
-    const a = G0[id(x, y, z)] < 0;
-    if (a !== (G0[id(x + 1, y, z)] < 0)) quad(cella[id(x, y - 1, z - 1)], cella[id(x, y, z - 1)], cella[id(x, y, z)], cella[id(x, y - 1, z)], a);
-    if (a !== (G0[id(x, y + 1, z)] < 0)) quad(cella[id(x - 1, y, z - 1)], cella[id(x - 1, y, z)], cella[id(x, y, z)], cella[id(x, y, z - 1)], a);
-    if (a !== (G0[id(x, y, z + 1)] < 0)) quad(cella[id(x - 1, y - 1, z)], cella[id(x, y - 1, z)], cella[id(x, y, z)], cella[id(x - 1, y, z)], a);
-  }
+  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = x + nx * (y + ny * z), a = F[i] < 0; if (a !== (F[i + X] < 0)) quad(cella[i - Y - Z], cella[i - Z], cella[i], cella[i - Y], a); if (a !== (F[i + Y] < 0)) quad(cella[i - X - Z], cella[i - X], cella[i], cella[i - Z], a); if (a !== (F[i + Z] < 0)) quad(cella[i - X - Y], cella[i - Y], cella[i], cella[i - X], a); }
   return { V, T };
 }
