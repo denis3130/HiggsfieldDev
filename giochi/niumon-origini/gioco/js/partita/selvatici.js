@@ -1,0 +1,95 @@
+// I Niumon liberi: girano, mangiano, dormono, sentono e vedono. Poi scappano, curiosano o attaccano, ognuno a modo suo.
+import * as THREE from '../../vendor/three.module.min.js';
+import { Figura, caricaModello } from '../motore/modello.js';
+import { creaAnima } from '../motore/anima.js';
+import { U } from '../motore/comune.js';
+import { F } from '../motore/effetti.js';
+import { altezza, luogoIn, suolo, erbaAlta, LUOGHI, normale } from '../mondo/mappa.js';
+import { REGOLE as R, SPECIE, INCONTRI, GRANDI, MOSSE } from './dati.js';
+import { crea, psMax, mosse } from './niumon.js';
+import { cammina } from './corpo.js';
+import { lim, mix, caso, scegli, angolo, giraVerso } from './tempo.js';
+
+const SCALE = { fungolo: 1.9, zollacorno: 1.55, cervento: 1.4 };
+export class Selvatico {
+  constructor(G, mod, n, x, z) {
+    this.G = G; this.n = n; this.id = n.id; this.s = SPECIE[n.id]; this.mod = mod; this.f = new Figura(mod); this.an = creaAnima(this.f); this.scala = n.taglia * (n.grande ? SCALE[n.id] || 1.6 : 1); this.f.scala = this.scala; this.alto = mod.alto * this.scala; this.raggio = mod.raggio * this.scala; this.acqua = n.id === 'pinnotto'; this.vola = mod.j.tipo === 'fluttua' && !this.acqua;
+    this.pos = new THREE.Vector3(x, 0, z); this.quota(); this.casa = { x, z }; this.giro = caso(6.28); this.vel = 0; this.stato = 'gira'; this.t = 0; this.att = caso(0.5, 3); this.allerta = 0; this.meta = null; this.via = false; this.comparsa = 1; this.f.u.uDissolvi.value = 1; this.umore = 0; this.ricarica = 0; this.centro = new THREE.Vector3(); G.scena.add(this.f.mesh); if (n.grande) this.f.u.uOrlo.value.set(1, 0.25, 0.2, 0.55); this.spinta = new THREE.Vector3(); this.aggiornaCentro(); this.visto = false;
+    if (SPECIE[n.id].notte ? !G.mondo.cielo.notte : G.mondo.cielo.notte && Math.random() < 0.5) this.cambia('dorme');
+  }
+  quota() { const h = altezza(this.pos.x, this.pos.z); this.pos.y = this.acqua ? -0.30 : this.vola ? Math.max(h, 0.05) : Math.max(h, -0.6); }
+  aggiornaCentro() { return this.centro.set(this.pos.x, this.pos.y + this.alto * (this.acqua ? 0.42 : 0.45) + (this.vola ? 0.25 : 0), this.pos.z); }
+  cambia(s, o) { this.stato = s; this.t = 0; this.meta = null; Object.assign(this, o); }
+  get ostile() { return ['attacca', 'carica', 'scatta', 'tira'].includes(this.stato); }
+  get occupato() { return ['preso', 'lotta', 'ko'].includes(this.stato); }
+  get accorto() { return this.allerta >= 1 || ['scappa', 'allarme', 'attacca', 'carica', 'scatta', 'tira', 'segue'].includes(this.stato); }
+  // da dove arriva il colpo: 1 = alle spalle, -1 = in faccia
+  daDietro(x, z) { const a = Math.atan2(x - this.pos.x, z - this.pos.z); return -Math.cos(a - this.giro); }
+  guarda(x, z, dt, v = 6) { this.giro = giraVerso(this.giro, Math.atan2(x - this.pos.x, z - this.pos.z), 1 - Math.exp(-dt * v)); }
+  _vai(dt, x, z, v, arr = 0.4) {
+    const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz); if (d < arr) { this.vel = mix(this.vel, 0, 1 - Math.exp(-dt * 8)); return true; } const m = Math.atan2(dx, dz) + (this.devia || 0), g0 = this.giro; this.giro = giraVerso(this.giro, m, 1 - Math.exp(-dt * (v > 3 ? 9 : 4))); this.an.sterzo = lim(angolo(this.giro - g0) / Math.max(dt, 1e-3) * 0.2, -1, 1); this.vel = mix(this.vel, v, 1 - Math.exp(-dt * 6)); const o = { ripido: 1.5, soloAcqua: this.acqua, acqua: this.vola, fondo: 0.35 }, q = cammina(this.G.mondo, this.pos, Math.sin(this.giro) * this.vel * dt, Math.cos(this.giro) * this.vel * dt, Math.min(0.5, this.raggio), o); this.quota();
+    if (q < this.vel * dt * 0.4) { this.inceppo = (this.inceppo || 0) + dt; this.devia = (this.devia || 0) + (this.latoD ||= Math.random() < 0.5 ? 1 : -1) * dt * 3.2; if (this.inceppo > 1.4) { this.inceppo = 0; this.devia = 0; this.latoD = 0; return true; } } else { this.inceppo = Math.max(0, (this.inceppo || 0) - dt); this.devia = (this.devia || 0) * Math.exp(-dt * 1.2); } this.toccato = o.tocco; return false;
+  }
+  percepisce(dt) {
+    const E = this.G.eroe, dx = E.pos.x - this.pos.x, dz = E.pos.z - this.pos.z, d = Math.hypot(dx, dz), V = R.vista; let k = 0; if (!this.G.eroeSiVede()) { this.allerta = Math.max(0, this.allerta - dt * 0.3); return d; } const sonno = this.stato === 'dorme', od = V.udito[E.rumore === 'cavalca' ? 'cavalcata' : E.rumore] || 0, gr = this.n.grande ? 1.35 : 1; if (d < od * gr * (sonno ? 0.55 : 1)) k += (1.1 - d / (od * gr)) * 2.1; const cosA = d > 0.01 ? (dx * Math.sin(this.giro) + dz * Math.cos(this.giro)) / d : 1;
+    if (!sonno && cosA > V.angolo) { const r = (E.nascosto ? V.erba : V.raggio * (E.basso ? 0.70 : 1) * (this.G.mondo.cielo.notte && !this.s.notte ? 0.75 : 1)) * gr; if (d < r) k += (1.2 - d / r) * 1.7; } if (d < 1.1 + this.raggio && !E.nascosto) k += 2.2; if (this.stato === 'mangia') k *= 0.22; this.allerta = lim(this.allerta + (k > 0 ? k : -0.22) * dt, 0, 1.2); return d;
+  }
+  allarma() { if (this.occupato || this.stato === 'allarme') return; const G = this.G; this.allerta = 1.2; this.cambia('allarme'); G.fx.segno(F.esclama, { x: this.pos.x, y: this.pos.y + this.alto + 0.45, z: this.pos.z }, '#8c1c1c', '#ff5a3c', 0.75, 0.8); G.audio.verso(this.id, this.pos); G.audio.suona('allerta', { pos: this.pos }); this.an.azione(['timido', 'curioso'].includes(this.s.indole) ? 'scarto' : 'ruggito', 0.45); }
+  reagisci() { const i = this.n.grande ? 'feroce' : this.s.indole; if (this.G.boss.attivo) return this.cambia('scappa'); if (i === 'timido') this.cambia('scappa'); else if (i === 'curioso') this.cambia(this.umore < 0 ? 'scappa' : 'segue'); else if (i === 'calmo') this.cambia(this.umore < 0 ? 'attacca' : 'gira', { allerta: 0.3 }); else this.cambia('attacca', { colpi: i === 'dispettoso' ? 2 : 99 }); }
+  // il Guscio non l'ha tenuto, o qualcosa lo ha colpito
+  offendi() { this.umore = -1; if (!this.occupato) this.allarma(); }
+  aggiorna(dt) {
+    const G = this.G, E = G.eroe, p = this.pos, a = this.an; this.t += dt; if (this.comparsa > 0 && this.stato !== 'preso') { this.comparsa = Math.max(0, this.comparsa - dt * 2); this.f.u.uDissolvi.value = this.comparsa; } this.ricarica -= dt; if (this.stato === 'preso') return; if (this.stato !== 'lotta') {
+      const d = this.stato === 'allarme' || this.stato === 'stordito' ? Math.hypot(E.pos.x - p.x, E.pos.z - p.z) : this.percepisce(dt); this.d = d; let ferma = true; a.occhiBase = undefined; a.boccaBase = 0;
+      if (this.spinta.lengthSq() > 0.01) { cammina(G.mondo, p, this.spinta.x * dt, this.spinta.z * dt, this.raggio, { soloAcqua: this.acqua, acqua: this.vola }); this.spinta.multiplyScalar(Math.exp(-dt * 6)); this.quota(); }
+      switch (this.stato) {
+        case 'gira': { if (this.allerta >= 1) { this.allarma(); break; } if (this.allerta > 0.32) { this.cambia('sospetto'); G.fx.segno(F.domanda, { x: p.x, y: p.y + this.alto + 0.4, z: p.z }, '#5a4a20', '#ffe070', 0.6, 0.9); break; } if (this.meta) { ferma = false; if (this._vai(dt, this.meta.x, this.meta.z, this.passoLento(), 0.5) || this.t > 9) { this.meta = null; this.t = 0; this.att = caso(1.2, 4.5); this.fa = scegli(['guarda', 'guarda', 'mangia', 'annusa', 'scuote']); } } else { if (this.fa === 'annusa' && this.t < dt * 2) a.azione('annusa', 1.2); if (this.fa === 'scuote' && this.t < dt * 2) a.azione('scossa', 0.7); if (this.t > this.att) { this.t = 0; for (let i = 0; i < 8; i++) { const an = caso(6.28), r = caso(3, 9), x = this.casa.x + Math.cos(an) * r, z = this.casa.z + Math.sin(an) * r, h = altezza(x, z); if (this.acqua ? h < -1.1 : h > 0.3 || this.vola) { this.meta = { x, z }; break; } } if (this.s.notte ? G.mondo.cielo.giorno : G.mondo.cielo.notte && Math.random() < 0.25) if (!this.n.grande) this.cambia('dorme'); } } break; }
+        case 'dorme': if (this.allerta >= 1) { this.allarma(); break; } if (this.t % 1.6 < dt) G.fx.segno(F.zeta, { x: p.x + 0.2, y: p.y + this.alto * 0.8, z: p.z }, '#5468b0', '#c8d8ff', 0.34, 1.4); if (this.t > 40 && !(this.s.notte ? G.mondo.cielo.giorno : G.mondo.cielo.notte)) this.cambia('gira'); break;
+        case 'sospetto': this.guarda(E.pos.x, E.pos.z, dt, 3.2); if (this.allerta >= 1) this.allarma(); else if (this.allerta < 0.1 || this.t > 7) this.cambia('gira', { att: 1 }); break;
+        case 'allarme': this.guarda(E.pos.x, E.pos.z, dt, 9); if (this.t > 0.5) this.reagisci(); break;
+        case 'scappa': { ferma = false; const an = Math.atan2(p.x - E.pos.x, p.z - E.pos.z) + (this.sv ||= caso(-0.5, 0.5)); this._vai(dt, p.x + Math.sin(an) * 6, p.z + Math.cos(an) * 6, this.corsa(), 0.1); if (d > 30 || (this.t > 5 && d > 20)) this.via = true; if (this.t > 9) this.cambia('gira', { allerta: 0.2, casa: { x: p.x, z: p.z }, umore: 0, sv: 0 }); break; }
+        case 'segue': { this.guarda(E.pos.x, E.pos.z, dt, 5); if (this.umore < 0) { this.cambia('scappa'); break; } if (d > 3.4) { ferma = false; this._vai(dt, E.pos.x, E.pos.z, this.passoLento() * 1.7, 3); } else { a.occhiBase = this.t % 3 < 1 ? 3 : 0; if (E.vel > 5 && this.t > 1) { this.cambia('scappa'); break; } } if (this.t > 9 || d > 16) this.cambia('gira', { allerta: 0.15, casa: { x: p.x, z: p.z } }); break; }
+        case 'attacca': {
+          if (!G.eroeSiVede() || d > 27) { this.cambia('gira', { allerta: 0, umore: 0 }); break; } this.guarda(E.pos.x, E.pos.z, dt, 5); if (this.colpi <= 0) { this.cambia('scappa'); break; } const lontano = this.s.mosse.some((m) => MOSSE[m[1]].gesto === 'spara'), vuole = lontano && (this.s.indole === 'dispettoso' || d > 6.5 || this.acqua); if (this.ricarica <= 0 && d < (vuole ? 13 : 7.5) && G.postoAttacco(this)) { this.cambia(vuole ? 'tira' : 'carica'); G.audio.suona('avviso', { pos: p }); break; } if (d > (vuole ? 7 : 4.5)) { ferma = false; this._vai(dt, E.pos.x, E.pos.z, this.corsa() * 0.72, 1.4); } else if (d < 3) { ferma = false; const an = Math.atan2(p.x - E.pos.x, p.z - E.pos.z) + 0.8; this._vai(dt, p.x + Math.sin(an) * 3, p.z + Math.cos(an) * 3, this.passoLento() * 1.6, 0.1); } break;
+        }
+        case 'carica': { const prep = this.n.grande ? 0.62 : 0.72; if (this.t < prep * 0.72) this.guarda(E.pos.x, E.pos.z, dt, 11); this.f.u.uOrlo.value.set(1, 0.2, 0.1, Math.floor(this.t * 14) % 2 ? 0.9 : 0.3); if (this.t > prep) { this.dirX = Math.sin(this.giro); this.dirZ = Math.cos(this.giro); this.preso_ = false; this.cambia('scatta', { corsaMax: this.id === 'zollacorno' ? 1.05 : 0.5 }); a.azione('balzo', 0.6); G.audio.suona('scatto', { pos: p }); } break; }
+        case 'scatta': { ferma = false; const v = this.id === 'zollacorno' ? 12.5 : 10.5, o = { ripido: 1.6, acqua: this.vola, soloAcqua: this.acqua, fondo: 0.35 }, q = cammina(G.mondo, p, this.dirX * v * dt, this.dirZ * v * dt, Math.min(0.55, this.raggio), o); this.quota(); this.vel = v; if (this.t % 0.06 < dt) G.fx.polvere(p.x, p.y, p.z, 1); const dd = Math.hypot(E.pos.x - p.x, E.pos.z - p.z); if (!this.preso_ && dd < this.raggio + 0.55 && Math.abs(E.pos.y - p.y) < 1.6) { this.preso_ = true; E.colpisci(9 + this.n.liv * 1.1 * (this.n.grande ? 1.4 : 1), p, 7); }
+          if (q < v * dt * 0.35 && this.t > 0.08) { if (o.tocco || this.id === 'zollacorno') { G.vista.scossa(0.3); G.audio.suona('botto', { pos: p }); G.fx.colpo('Terra', { x: p.x + this.dirX * this.raggio, y: p.y + 0.5, z: p.z + this.dirZ * this.raggio }, 1); this.stordisci(3.4); break; } } if (this.t > this.corsaMax) { this.colpi--; this.ricarica = caso(1.4, 2.4); this.f.u.uOrlo.value.w = this.n.grande ? 0.55 : 0; this.cambia('attacca'); this.vel = 2; } break; }
+        case 'tira': { this.guarda(E.pos.x, E.pos.z, dt, 9); if (!this.tirato && this.t > 0.05) { this.tirato = true; a.azione('spara', 0.95); } this.f.u.uOrlo.value.set(1, 0.2, 0.1, Math.floor(this.t * 14) % 2 && this.t < 0.42 ? 0.8 : 0); if (this.t > 0.44 && this.tirato === true) { this.tirato = 2; const m = mosse(this.n).map((q) => MOSSE[q]).find((q) => q.gesto === 'spara') || MOSSE.sbuffo; G.tiri.nemico(this, m.tipo); } if (this.t > 0.95) { this.tirato = false; this.colpi--; this.ricarica = caso(1.6, 2.8); this.f.u.uOrlo.value.w = this.n.grande ? 0.55 : 0; this.cambia('attacca'); } break; }
+        case 'mangia': { if (this.allerta >= 1.1 && d < 2.5) { this.allarma(); break; } const b = this.bacca; if (!b || b.finita) { this.cambia('gira', { att: 2, allerta: 0 }); break; } ferma = false; if (this._vai(dt, b.x, b.z, this.passoLento() * 1.8, this.raggio + 0.32)) { ferma = true; this.guarda(b.x, b.z, dt, 8); this.mastica = (this.mastica || 0) + dt; if (this.mastica % 0.4 < dt) { G.fx.scoppio(b.x, b.y + 0.2, b.z, 2, { f: F.tondo, c1: '#c83c5c', c2: '#ff9cac', v: 0.8, su: 1.4, g: 8, da: 0.12, a: 0.05 }); G.audio.suona('mastica', { pos: p }); } if (this.mastica > 4.6) { b.finita = true; this.mastica = 0; G.fx.segno(F.cuore, { x: p.x, y: p.y + this.alto + 0.35, z: p.z }, '#c02850', '#ff8cac', 0.5, 1.1); G.ricerca(this.id, 'bacca'); this.umore = 1; a.azione('esulta', 0.8); } } break; }
+        case 'stordito': a.occhiBase = 4; if (this.t % 0.5 < dt) G.fx.segno(F.stella, { x: p.x + Math.sin(this.t * 5) * 0.4, y: p.y + this.alto + 0.2, z: p.z + Math.cos(this.t * 5) * 0.4 }, '#d8a020', '#fff4a0', 0.35, 0.5); if (this.t > this.fermo_) { this.f.u.uOrlo.value.w = this.n.grande ? 0.55 : 0; this.reagisci(); } break;
+        case 'ko': break;
+      }
+      if (ferma) this.vel = mix(this.vel, 0, 1 - Math.exp(-dt * 9)); a.stato('dorme', this.stato === 'dorme'); a.stato('mangia', (this.stato === 'gira' && !this.meta && this.fa === 'mangia') || (this.stato === 'mangia' && ferma)); a.stato('allerta', this.stato === 'sospetto' || this.stato === 'segue'); a.stato('carica', this.stato === 'carica'); a.stato('seduto', this.stato === 'segue' && ferma && this.t > 2); a.stato('ko', this.stato === 'ko'); a.stato('giu', this.stato === 'stordito');
+      if (!this.visto && d < 20 && this.f.mesh.visible && G.eroeSiVede()) { this.visto = true; G.ricerca(this.id, 'visto'); }
+    } this.figura(dt);
+  }
+  passoLento() { return this.mod.j.anima.balzi ? 1.3 : this.id === 'fungolo' ? 0.55 : this.mod.j.anima.pesante ? 1.0 : 0.95; }
+  corsa() { const v = this.s.b[3]; return this.id === 'fungolo' ? 3.4 : 3.6 + v * 0.045; }
+  stordisci(t = 3) { this.cambia('stordito', { fermo_: t }); this.allerta = 0.9; this.f.u.uOrlo.value.set(1, 0.9, 0.3, 0.5); }
+  figura(dt) {
+    const f = this.f, p = this.pos, G = this.G; f.pos.copy(p); f.giro = this.giro; if (!this.vola && !this.acqua && this.raggio > 0.3) { const l = this.raggio, W = G.mondo, sx = Math.sin(this.giro) * l, sz = Math.cos(this.giro) * l; f.inclina = mix(f.inclina, lim(Math.atan2(W.base(p.x - sx, p.z - sz) - W.base(p.x + sx, p.z + sz), 2 * l), -0.55, 0.55), 1 - Math.exp(-dt * 9)); } this.an.vel = this.vel / this.scala; this.aggiornaCentro(); const c = G.vista.cam.position, d = Math.hypot(p.x - c.x, p.z - c.z); f.vicina(d < 20 || this.n.grande); const vede = d < 95 && (d < 24 || G.nellaVista(this.centro, this.alto)); f.mesh.visible = vede && !this.nascosta; if (!vede) { this.an.t += dt; return; } this.salta = (this.salta || 0) + dt; if (d > 42 && (this.pari = !this.pari)) return; this.an.aggiorna(this.salta); this.salta = 0; f.aggiorna(); if (this.acqua && this.vel > 0.4 && Math.random() < dt * 1.6) G.mondo.acqua.anello(p.x, p.z);
+  }
+  butta() { this.f.butta(); this.morto = true; }
+}
+
+export class Selvatici {
+  constructor(G) { this.G = G; this.lista = []; this.t = 0; this.grandi = GRANDI.map((g) => ({ ...g, torna: 0, vivo: null })); this.massimo = 13; }
+  async crea(id, liv, x, z, o = {}) { const m = await caricaModello(id), w = new Selvatico(this.G, m, crea(id, liv, o), x, z); if (o.pronto) { w.comparsa = 0; w.f.u.uDissolvi.value = 0; } this.lista.push(w); return w; }
+  zona(x, z) { const h = altezza(x, z); if (h < -1.2) return 'acqua'; const l = luogoIn(x, z); if (l === 'campo' || l === 'cerchio') return null; if (l) return l; return z > -30 ? 'prato' : null; }
+  prova() {
+    const G = this.G, E = G.eroe, C = G.mondo.cielo, a = caso(6.28), r = caso(27, 62), x = E.pos.x + Math.cos(a) * r, z = E.pos.z + Math.sin(a) * r; if (Math.hypot(x, z) > 168) return; const zona = this.zona(x, z); if (!zona) return; if (r < 42 && G.nellaVista(new THREE.Vector3(x, altezza(x, z) + 0.5, z), 1)) return; const n = normale(x, z); if (zona !== 'acqua' && (n[1] < 0.84 || suolo(x, z).sentiero > 0.5 || altezza(x, z) < 0.5)) return; const q = { x, z }; if (G.mondo.ost.risolvi(q, 0.8, altezza(x, z))) return; if (this.lista.filter((w) => Math.hypot(w.pos.x - x, w.pos.z - z) < 9).length > 1) return;
+    const quando = C.notte ? 'notte' : C.ora > 16.6 && C.ora < 20.4 ? 'sera' : 'giorno', L = INCONTRI[zona].filter((i) => !i[4] || i[4] === quando || (i[4] === 'sera' && quando === 'notte')); let tot = 0; for (const i of L) tot += i[1]; let k = Math.random() * tot, s = L[0]; for (const i of L) { k -= i[1]; if (k <= 0) { s = i; break; } } if (this.lista.filter((w) => w.id === s[0]).length > 5) return;
+    const quanti = { orecchiotto: 3, piumotto: 2, fungolo: 2, carbonchio: 2 }[s[0]] || 1, nn = 1 + Math.floor(Math.random() * quanti); for (let i = 0; i < nn; i++) { const X = x + caso(-3, 3) * (i ? 1 : 0), Z = z + caso(-3, 3) * (i ? 1 : 0); if (zona !== 'acqua' && altezza(X, Z) < 0.4) continue; this.crea(s[0], Math.round(caso(s[2], s[3])), X, Z); }
+  }
+  aggiorna(dt) {
+    const G = this.G, E = G.eroe; this.t -= dt; if (this.t <= 0 && G.puoSpuntare()) { this.t = 0.35; const n = this.lista.length; if (n < this.massimo) { this.prova(); if (n < 6) { this.prova(); this.prova(); } } for (const g of this.grandi) { const d = Math.hypot(E.pos.x - g.x, E.pos.z - g.z); if (!g.vivo && G.s.tempo > g.torna && d < 75 && d > 24) { g.vivo = 'arriva'; this.crea(g.specie, g.liv, g.x, g.z, { grande: true, taglia: 1 }).then((w) => { g.vivo = w; w.grandeDi = g; }); } } }
+    let s = 2; for (const w of this.lista) { w.aggiorna(dt); if (s < 8 && w.f.mesh.visible && !w.vola && !w.acqua && (w.d || 99) < 26) U.uSpinte.value[s++].set(w.pos.x, w.pos.y, w.pos.z, w.raggio + 0.35); } for (; s < 8; s++) U.uSpinte.value[s].w = 0;
+    for (let i = this.lista.length - 1; i >= 0; i--) { const w = this.lista[i], d = Math.hypot(w.pos.x - E.pos.x, w.pos.z - E.pos.z); if (w.via && !w.occupato) { w.dis = (w.dis || 0) + dt * 2; w.f.u.uDissolvi.value = Math.min(1, w.dis); } if ((w.via && w.dis >= 1) || (d > (w.n.grande ? 120 : 82) && !w.occupato) || w.finito) this.togli(w); }
+  }
+  togli(w) { const i = this.lista.indexOf(w); if (i >= 0) this.lista.splice(i, 1); if (w.grandeDi && w.grandeDi.vivo === w) w.grandeDi.vivo = null; w.butta(); }
+  svuota() { for (const w of [...this.lista]) this.togli(w); }
+  // chi e' piu' vicino al centro della mira
+  mirato(o, dir, amp, max = 34) { let m = null, best = 1e9; const v = new THREE.Vector3(); for (const w of this.lista) { if (w.occupato && w.stato !== 'lotta') continue; if (w.via) continue; v.copy(w.centro).sub(o); const d = v.length(); if (d > max) continue; v.divideScalar(d); const c = Math.acos(lim(v.dot(dir), -1, 1)), l = amp + Math.atan((w.raggio + 0.15) / d); if (c < l && c * 14 + d * 0.05 < best) { best = c * 14 + d * 0.05; m = w; } } return m; }
+}
+export { psMax, LUOGHI, erbaAlta };

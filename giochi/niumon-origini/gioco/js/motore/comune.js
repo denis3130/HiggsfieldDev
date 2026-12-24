@@ -26,9 +26,9 @@ float ombra(vec3 p, vec3 n) {
   vec4 q = uOmbraMat * vec4(p + n * 0.09, 1.0); vec3 s = q.xyz * 0.5 + 0.5; if (s.x < 0.01 || s.y < 0.01 || s.x > 0.99 || s.y > 0.99 || s.z > 1.0) return 1.0;
   return texture(uOmbraTex, s.xy).r < s.z - 0.0016 ? 0.0 : 1.0;
 }
-vec3 lampade(vec3 p, vec3 n) { vec3 t = vec3(0.0); for (int i = 0; i < 4; i++) { vec3 d = uLampade[i].xyz - p; float r = uLampade[i].w; if (r <= 0.0) continue; float l = length(d), a = 1.0 - l / r; if (a <= 0.0) continue; a *= max(0.0, dot(n, d / max(l, 0.01)) * 0.6 + 0.4); t += uLampadeCol[i] * floor(a * 5.0 + 0.5) / 5.0; } return t; }
-vec3 illumina(vec3 c, float l, vec3 p, vec3 n) { return c * (mix(uOmbraCol, uLuce, l) + lampade(p, n) * (0.35 + 0.65 * uNotte)); }
 float bayer(vec2 q) { ivec2 i = ivec2(q) & 3; int k = i.x + i.y * 4; const float B[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.); return (B[k] + 0.5) / 16.0; }
+vec3 lampade(vec3 p, vec3 n) { vec3 t = vec3(0.0); for (int i = 0; i < 4; i++) { vec3 d = uLampade[i].xyz - p; float r = uLampade[i].w; if (r <= 0.0) continue; float l = length(d), a = 1.0 - l / r; if (a <= 0.0) continue; a *= max(0.0, dot(n, d / max(l, 0.01)) * 0.6 + 0.4); t += uLampadeCol[i] * floor(a * 6.0 + bayer(gl_FragCoord.xy)) / 6.0; } return t; }
+vec3 illumina(vec3 c, float l, vec3 p, vec3 n) { return c * (mix(uOmbraCol, uLuce, l) + lampade(p, n) * (0.35 + 0.65 * uNotte)); }
 vec3 nebbia(vec3 c, vec3 p) {
   float d = length(p - uOcchio), k = clamp((d - uNebbiaD.x) / (uNebbiaD.y - uNebbiaD.x), 0.0, 1.0); k = k * k * (3.0 - 2.0 * k) * 0.92; vec3 v = (p - uOcchio) / max(d, 0.01);
   c = mix(c, mix(uNebbiaCol, uNebbiaCol2, clamp(v.y * 2.5 + 0.1, 0.0, 1.0)), k);

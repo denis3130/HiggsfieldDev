@@ -1,0 +1,19 @@
+// Le persone del campo e i tre Niumon che aspettano la prima amicizia
+import * as THREE from '../../vendor/three.module.min.js';
+import { Figura, caricaModello } from '../motore/modello.js';
+import { creaAnima } from '../motore/anima.js';
+import { giraVerso } from './tempo.js';
+
+class Persona {
+  constructor(G, id, mod, x, z, giro, o = {}) { this.G = G; this.id = id; this.f = new Figura(mod); this.an = creaAnima(this.f); this.pos = new THREE.Vector3(x, G.mondo.base(x, z), z); this.giro = this.giro0 = giro; Object.assign(this, o); G.scena.add(this.f.mesh); this.ost = o.ostacolo === false ? null : G.mondo.ost.metti(x, z, 0.36, this.pos.y - 1, this.pos.y + 1.6); this.lavoro = 2; }
+  aggiorna(dt) { const E = this.G.eroe.pos, d = Math.hypot(E.x - this.pos.x, E.z - this.pos.z), c = this.G.vista.cam.position, dc = Math.hypot(c.x - this.pos.x, c.z - this.pos.z); this.f.mesh.visible = dc < 80 && !this.nascosta; if (!this.f.mesh.visible) return; const guarda = d < 6 && !this.fissa; this.giro = giraVerso(this.giro, guarda ? Math.atan2(E.x - this.pos.x, E.z - this.pos.z) : this.giro0, 1 - Math.exp(-dt * 5)); if (this.mestiere && !guarda) { this.lavoro -= dt; if (this.lavoro < 0) { this.lavoro = 3 + Math.random() * 3; this.an.azione(this.mestiere, 1.8); if (d < 24) for (let i = 0; i < 4; i++) this.G.tempo.attendi(0.29 + i * 0.45).then(() => this.G.audio.suona('martello', { pos: this.pos })); } } this.f.pos.copy(this.pos); this.f.giro = this.giro; this.f.vicina(dc < 24); this.an.aggiorna(dt); this.f.aggiorna(); }
+  butta() { this.f.butta(); if (this.ost) this.ost.attivo = false; }
+}
+export class Gente {
+  constructor(G) { this.G = G; this.l = {}; }
+  async pronta() { const G = this.G, [n, t] = await Promise.all(['nives', 'tarso'].map(caricaModello)); this.l.nives = new Persona(G, 'nives', n, -2.9, 138.4, 2.6); this.l.tarso = new Persona(G, 'tarso', t, 8.9, 139.3, -1.9, { mestiere: 'martella' }); }
+  async iniziali(ids) { const G = this.G, P = [[-2.1, 136.2], [0, 135.4], [2.1, 136.2]]; await Promise.all(ids.map(async (id, i) => { const m = await caricaModello(id), p = new Persona(G, id, m, P[i][0], P[i][1], Math.PI, { iniziale: true }); this.l[id] = p; })); }
+  togliIniziali(tranne) { for (const [k, p] of Object.entries(this.l)) if (p.iniziale) { if (k === tranne) { p.butta(); } else { const f = p.f; p.via = true; this.G.tempo.anima(0.6, (q) => { f.u.uDissolvi.value = q; }).then(() => p.butta()); } delete this.l[k]; } }
+  vicinoA(p, r) { let b = null, m = r; for (const q of Object.values(this.l)) { const d = Math.hypot(q.pos.x - p.x, q.pos.z - p.z); if (d < m && !q.nascosta) { m = d; b = q; } } return b; }
+  aggiorna(dt) { for (const p of Object.values(this.l)) p.aggiorna(dt); }
+}

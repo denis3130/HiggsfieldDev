@@ -1,0 +1,35 @@
+// La camera: dietro le spalle, di lato quando si mira, larga in lotta, agganciata al Guardiano, libera nei filmati.
+import * as THREE from '../../vendor/three.module.min.js';
+import { altezza } from '../mondo/mappa.js';
+import { lim, mix, giraVerso, angolo } from './tempo.js';
+
+export class Vista {
+  constructor(G) { this.G = G; this.cam = new THREE.PerspectiveCamera(50, 1.77, 0.2, 420); this.yaw = 0; this.pitch = 0.26; this.dist = 5.2; this.d = 5.2; this.fov = 50; this.p = new THREE.Vector3(0, 6, 130); this.lato = 0; this.trema = 0; this.regia = null; this.fermo = 9; this.pivot = new THREE.Vector3(); this.pos = new THREE.Vector3(); this.guarda = new THREE.Vector3(); this.mescola = 1; this.p0 = new THREE.Vector3(); this.g0 = new THREE.Vector3(); this.f0 = 50; this.asp = 1.77; }
+  forma(w, h) { this.asp = w / h; this.cam.aspect = this.asp; this.cam.updateProjectionMatrix(); }
+  // fov verticale: in verticale si allarga per non stringere troppo ai lati
+  _fov(f) { if (this.asp >= 1.25) return f; const o = 2 * Math.atan(Math.tan((f * Math.PI) / 360) * 1.25); return Math.min(74, (2 * Math.atan(Math.tan(o / 2) / Math.max(this.asp, 0.62)) * 180) / Math.PI * 0.86); }
+  scossa(q) { if (this.G.s?.opz?.scossa !== false) this.trema = Math.min(0.5, Math.max(this.trema, q)); }
+  avanti(o = new THREE.Vector3()) { return o.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); }
+  // da un filmato al gioco e viceversa senza strappi
+  passa(dur = 0.6) { this.p0.copy(this.cam.position); this.g0.copy(this.guarda); this.f0 = this.fov; this.mescola = 0; this.durMescola = dur; }
+  inquadra(fn, dur = 0.6) { this.passa(dur); this.regia = fn; }
+  libera(dur = 0.6) { if (!this.regia) return; this.passa(dur); this.regia = null; }
+  dietro(giro, pitch = 0.24) { this.yaw = giro + Math.PI; this.pitch = pitch; }
+  aggiorna(dt) {
+    const G = this.G, E = G.eroe, I = G.in, k = (v) => 1 - Math.exp(-dt * v); let gx = I.gx, gy = I.gy; if (!G.puoVoltare()) gx = gy = 0; const mira = E.mira > 0.5; if (mira) { gx *= 0.72; gy *= 0.72; if (G.lanci.bersaglio && I.tocco) { gx *= 0.6; gy *= 0.6; } }
+    this.fermo = Math.abs(gx) + Math.abs(gy) > 0.0005 ? 0 : this.fermo + dt; this.yaw = angolo(this.yaw - gx); this.pitch = lim(this.pitch + gy, -0.55, 1.15);
+    let dist = 5.0, fov = 50, lato = 0, alto = 1.28 - 0.30 * E.pBasso; const P = this.pivot.copy(E.pos); if (E.cavallo) { dist = 7.0; alto = 2.1; fov = 53 + 5 * lim(E.vel / 12); } else if (E.vel > 5.4) fov = 53;
+    const L = G.lotta, B = G.boss;
+    if (L.attiva && L.a && L.b) { const a = L.a.pos, b = L.b.pos, sep = Math.hypot(a.x - b.x, a.z - b.z); P.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); alto = 0.55 + 0.25 * Math.max(L.a.alto, L.b.alto); dist = 3.6 + sep * (this.asp < 1 ? 1.15 : 0.72) + Math.max(L.a.alto, L.b.alto) * 0.7; fov = 46; if (this.fermo > 2.5) { const dir = Math.atan2(a.x - b.x, a.z - b.z), m = dir + (L.latoCam || 1) * (this.asp < 1 ? 0.42 : 0.72); this.yaw = giraVerso(this.yaw, m, k(1.6)); this.pitch = mix(this.pitch, 0.27, k(1.6)); } }
+    else if (B.attivo && B.pos && !mira) { const dx = B.pos.x - E.pos.x, dz = B.pos.z - E.pos.z, l = Math.hypot(dx, dz) || 1; if (this.fermo > 0.9) { this.yaw = giraVerso(this.yaw, Math.atan2(-dx, -dz), k(3.4)); this.pitch = mix(this.pitch, 0.20 + lim(1 - l / 14) * 0.12, k(2)); } P.addScaledVector(new THREE.Vector3(dx / l, 0, dz / l), Math.min(3.0, l * 0.22)); dist = 6.8; alto = 1.75; fov = 56; }
+    if (mira) { lato = 0.62; dist = E.cavallo ? 4.4 : 2.55; alto = E.cavallo ? 2.35 : 1.42 - 0.34 * E.pBasso; fov = 44; P.copy(E.pos); }
+    const v = mira ? 16 : 11; this.lato = mix(this.lato, lato, k(12)); this.fov = mix(this.fov, fov, k(8)); P.y += alto; this.p.x = mix(this.p.x, P.x, k(v * 1.6)); this.p.z = mix(this.p.z, P.z, k(v * 1.6)); this.p.y = mix(this.p.y, P.y, k(v * 0.8)); if (this.p.distanceTo(P) > 14) this.p.copy(P);
+    const cy = Math.cos(this.pitch), sy = Math.sin(this.pitch), vx = Math.sin(this.yaw) * cy, vz = Math.cos(this.yaw) * cy, rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw), X = this.p.x + rx * this.lato, Z = this.p.z + rz * this.lato;
+    // il terreno non deve mai coprire la vista
+    let lib = dist; for (let i = 1; i <= 10; i++) { const d = (dist * i) / 10, h = Math.max(altezza(X + vx * d, Z + vz * d) + 0.28, 0.25); if (this.p.y + sy * d < h) { const alza = h - (this.p.y + sy * d); if (alza > 0.55 * (d / dist) + 0.25) { lib = Math.max(0.9, (dist * (i - 1)) / 10); break; } } } this.d = lib < this.d ? mix(this.d, lib, k(26)) : mix(this.d, lib, k(5));
+    this.pos.set(X + vx * this.d, this.p.y + sy * this.d, Z + vz * this.d); this.pos.y = Math.max(this.pos.y, altezza(this.pos.x, this.pos.z) + 0.3, 0.3); this.guarda.set(X, this.p.y, Z); let f = this.fov;
+    if (this.regia) { const r = this.regia(dt, this) || {}; if (r.pos) this.pos.copy(r.pos); if (r.guarda) this.guarda.copy(r.guarda); f = r.fov || 46; if (!r.sotto) this.pos.y = Math.max(this.pos.y, altezza(this.pos.x, this.pos.z) + 0.25); }
+    if (this.mescola < 1) { this.mescola = Math.min(1, this.mescola + dt / this.durMescola); const t = this.mescola, e = t * t * (3 - 2 * t); this.cam.position.lerpVectors(this.p0, this.pos, e); this.guarda.lerpVectors(this.g0, this.guarda, e); f = mix(this.f0, f, e); this.fovOra = f; } else { this.cam.position.copy(this.pos); this.fovOra = f; }
+    const T = this.trema; if (T > 0.001) { this.cam.position.x += (Math.random() - 0.5) * T; this.cam.position.y += (Math.random() - 0.5) * T; this.cam.position.z += (Math.random() - 0.5) * T; this.trema *= Math.exp(-dt * 9); } this.cam.lookAt(this.guarda); const vf = this._fov(f); if (Math.abs(vf - this.cam.fov) > 0.01) { this.cam.fov = vf; this.cam.updateProjectionMatrix(); } this.cam.updateMatrixWorld();
+  }
+}
