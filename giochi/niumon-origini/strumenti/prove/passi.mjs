@@ -10,3 +10,9 @@ export async function gioco(o = {}) {
   return q;
 }
 export const salvataggio = (o = {}) => { const n = (id, liv, x = {}) => ({ uid: Math.floor(Math.random() * 1e9), id, liv, exp: 0, ps: 999, ...x }); return n; };
+// mette le foto in un foglio solo (colonne in base alla forma dello schermo)
+import { execFileSync } from 'node:child_process'; import { FOTO } from './pilota.mjs';
+export function griglia(nome, foto, w, h, col = h > w ? 8 : 4, largo = 1920) {
+  const r = Math.ceil(foto.length / col); while (foto.length < r * col) foto.push(foto[foto.length - 1]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...foto.flatMap((f) => ['-i', FOTO + f + '.png']), '-filter_complex', foto.map((_, i) => `[${i}]`).join('') + `xstack=inputs=${foto.length}:layout=` + foto.map((_, i) => `${(i % col) * w}_${Math.floor(i / col) * h}`).join('|') + `,scale=${largo}:-1:flags=area`, FOTO + nome + '.png']);
+}
