@@ -119,14 +119,24 @@ MU0 = np.empty(len(mu.data.vertices) * 3, np.float32); mu.data.vertices.foreach_
 AV = sum(w for b, w in W_.items() if b.endswith('.R') and b.startswith(('lowerarm', 'wrist', 'metacarpal', 'finger')))[vm]; AV = liscio(0.15, 0.85, AV); GOM = MU0[(AV > 0.3) & (AV < 0.7)].mean(0); FINEB = MU0[(AV > 0.95) & (MU0[:, 2] < np.percentile(MU0[AV > 0.95][:, 2], 15))].mean(0); LAV = np.linalg.norm(FINEB - GOM)
 def fondo_manica(e): o = bpy.data.objects[e['pezzi'][1]]; q = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', q); q = q.reshape(-1, 3); return q[q[:, 2] < np.percentile(q[:, 2], 14)].mean(0)
 for e in MANI.values(): e['fondo'] = [float(x) for x in fondo_manica(e)]
+# per la mano che scrive: si muove tutto il braccio dalla spalla e il gomito arriva dove comincia la manica della mano (col solo avambraccio le ossa sembravano tre)
+SU = sum(w for b, w in W_.items() if b.endswith('.R') and b.startswith('upperarm'))[vm]; AS = liscio(0.1, 0.9, np.clip(SU + AV, 0, 1)); SPA = gi('upperarm01.R____head'); SPA = MU0[(SU > 0.3) & (SU < 0.7) & (AV < 0.05)].mean(0)
+def braccio_dito(m, e, k):
+    fo = np.array(m @ (Vector(e['fondo']) + Vector((0, 0, 0.03)))); su = norma(np.array(m @ Vector((0, 0, 0))) - fo); d0 = norma(GOM - SPA); v = fo - SPA; d1 = norma(v); L0 = np.linalg.norm(GOM - SPA)
+    # l'avambraccio, accorciato e assottigliato, entra nella manica della mano; poi il braccio intero gira sulla spalla
+    q = MU0 - GOM; f0 = norma(FINEB - GOM); al = q @ f0; lat = q - al[:, None] * f0; w = AV[:, None]; q = q * (1 - w) + w * (f0 * (np.maximum(al, 0) * 0.45)[:, None] + lat * 0.7); P = q + GOM
+    r = P - SPA; al = np.clip(r @ d0, 0, L0); P = P + d0 * (al * (np.linalg.norm(v) / L0 - 1) * k)[:, None] * AS[:, None]
+    asse = np.cross(d0, d1); ang = math.atan2(np.linalg.norm(asse), d0 @ d1); P = forma.ruota(P, SPA, norma(asse), ang * k * AS)
+    G = SPA + norma(np.array(Matrix.Rotation(ang * k, 3, Vector(norma(asse))) @ Vector(d0))) * (L0 + (np.linalg.norm(v) - L0) * k); f1 = np.array(Matrix.Rotation(ang * k, 3, Vector(norma(asse))) @ Vector(f0))
+    a2 = np.cross(f1, su); return forma.ruota(P, G, norma(a2), math.atan2(np.linalg.norm(a2), f1 @ su) * k * AV)
 _br = [None]
 def braccio_su(e, k):
     ch = None if e is None or k <= 0 else (e.name, round(k, 4), tuple(round(x, 5) for x in e.location), tuple(round(x, 5) for x in CORPO.location))
     if ch == _br[0]: return
     _br[0] = ch; Q_ = MU0
     if ch:
-        m = CORPO.matrix_basis.inverted() @ (Matrix.Translation(e.location) @ e.rotation_euler.to_matrix().to_4x4()); verso = np.array(m @ (Vector(e['fondo']) + Vector((0, 0, 0.05)))) - GOM; d0 = norma(FINEB - GOM); d1 = norma(verso); asse = np.cross(d0, d1); ang = math.atan2(np.linalg.norm(asse), d0 @ d1)
-        q = MU0 - GOM; al = q @ d0; q = q + d0 * (np.maximum(al, 0) * AV * k * (np.linalg.norm(verso) / LAV - 1))[:, None]; Q_ = forma.ruota(q + GOM, GOM, norma(asse), ang * k * AV)
+        m = CORPO.matrix_basis.inverted() @ (Matrix.Translation(e.location) @ e.rotation_euler.to_matrix().to_4x4()); dito = e.name.startswith('dito'); Q_ = braccio_dito(m, e, k) if dito else None; verso = np.array(m @ (Vector(e['fondo']) + Vector((0, 0, 0.05)))) - GOM; d0 = norma(FINEB - GOM); d1 = norma(verso); asse = np.cross(d0, d1); ang = math.atan2(np.linalg.norm(asse), d0 @ d1)
+        q = MU0 - GOM; al = q @ d0; q = q + d0 * (np.maximum(al, 0) * AV * k * (np.linalg.norm(verso) / LAV - 1))[:, None]; Q_ = Q_ if dito else forma.ruota(q + GOM, GOM, norma(asse), ang * k * AV)
     mu.data.vertices.foreach_set('co', Q_.astype(np.float32).ravel()); mu.data.update()
 # ---------------------------------------------------------------- il bagno: piastrelle, porta, cornice, lavandino, lampade
 PAV = EZ - 1.66; YV = regia.VETRO; YF = 1.42; XM = 1.02; SOF = PAV + 2.65

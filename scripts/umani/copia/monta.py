@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import regia as g
 D, PAR, MIX, OUT = sys.argv[1:5]; SALTA = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 W, H = 1080, 1920; FT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../bivio/fonts/Roboto-Black.ttf'); font = lambda s: ImageFont.truetype(FT, s)
-ci = sorted(int(f[:5]) for f in os.listdir(D) if f.endswith('.png')); setc = set(ci); ST = [round(s * g.FPS) for s in g.STACCHI]; mem = {}
+ci = sorted(int(f[:5]) for f in os.listdir(D) if f.endswith('.png')); setc = set(ci); ST = [int(np.ceil(s * g.FPS - 1e-6)) for s in g.STACCHI]; mem = {}
 def leggi(i):
     if i not in mem:
         if len(mem) > 6: mem.pop(next(iter(mem)))
