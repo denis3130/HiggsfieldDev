@@ -16,7 +16,7 @@ La cartella da mettere in rete è solo `gioco/` (niente da compilare).
 | | PC | Telefono |
 |---|---|---|
 | Muoversi, guardare | W A S D, mouse | pollice sinistro, pollice destro |
-| Mirare e lanciare | tasto destro tenuto, poi sinistro | pulsante grande tenuto, poi lasciato |
+| Mirare e lanciare | tasto sinistro tenuto, poi lasciato | pulsante grande tenuto, poi lasciato |
 | Schivare / accovacciarsi | Spazio / C | pulsanti |
 | Parlare, raccogliere | E | pulsante che appare |
 | Menu | Esc o Tab | pulsante in alto |

@@ -32,14 +32,14 @@ export class Segni {
   }
   sfuma(col, s, c1, c2) { const M = this.sf ||= {}, n = col + Math.round(s); return M[n] ||= (() => { const q = this.g.createLinearGradient(0, -s * 0.78, 0, 0); q.addColorStop(0, c1); q.addColorStop(0.46, c1); q.addColorStop(0.62, c2); q.addColorStop(1, c2); return q; })(); }
   // sotto i pannelli in alto: numeri e parole non ci finiscono mai dietro
-  tetto(H) { const G = this.G; return G.boss.attivo ? 112 * this.u : G.lotta.attiva && this.W < this.H ? Math.max(196, H * 0.225) : 60 * this.u; }
+  tetto(H) { const G = this.G; return G.boss.attivo ? 112 * this.u : G.lotta.attiva ? (this.W < this.H ? Math.max(196, H * 0.225) : Math.max(70, H * 0.135)) : 60 * this.u; }
   piede(H) { const G = this.G, p = G.vista.cinema?._pan; return G.lotta.attiva && this.W < H && p ? H * (1 - p.basso) / 2 - 16 : H - 30; }
   disegnaCifre(dt) {
     const g = this.g, u = this.u, W = this.W, H = this.H; for (const q of this.cifre) {
       if (q.t >= q.dur) continue; q.t += dt; const o = this.dove(q); if (!o.ok) continue; const [c1, c2, bo, gr] = TINTE[q.col], k = q.t / q.dur, via = k > 0.72 ? (k - 0.72) / 0.28 : 0; g.save(); g.globalAlpha = 1 - via * via; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
       if (q.num) {
         const s = 46 * gr * u; g.font = `${Math.round(s)}px "Mochiy Pop One", "Arial Black", sans-serif`; if (!q.w.length) { q.tot = 0; for (const e of q.l) { const w = g.measureText(e).width * 0.96; q.w.push(w); q.tot += w; } }
-        let x = Math.max(q.tot / 2 + 14, Math.min(W - q.tot / 2 - 14, o.x + q.lato * 20 * u + q.lato * Math.min(1, q.t * 5) * 14 * u)) - q.tot / 2; const y0 = Math.max(s * 0.8 + 28 * u + this.tetto(H), Math.min(this.piede(H), o.y - 30 * u - q.piano * 40 * u));
+        let x = Math.max(q.tot / 2 + 14, Math.min(W - q.tot / 2 - 14, o.x + q.lato * 20 * u + q.lato * Math.min(1, q.t * 5) * 14 * u)) - q.tot / 2; const y0 = Math.max(s * 0.8 + 44 * u + this.tetto(H), Math.min(this.piede(H), o.y - 30 * u - q.piano * 40 * u));
         for (let i = 0; i < q.l.length; i++) { const t = q.t - i * 0.022; if (t > 0) { // schiocca grande, cade, rimbalza una volta e si ferma
             const e = t < 0.08 ? mix(1.9, 0.92, t / 0.08) : 1 + 0.10 * Math.exp(-(t - 0.08) * 12) * Math.cos((t - 0.08) * 32), y = y0 - (t < 0.26 ? Math.sin(t / 0.26 * Math.PI) * 24 * u : t < 0.42 ? Math.sin((t - 0.26) / 0.16 * Math.PI) * 6 * u : 0) - via * 26 * u; g.save(); g.translate(x + q.w[i] / 2, y - s * 0.36); g.transform(e, 0, -0.10 * e, e, 0, 0); g.translate(-q.w[i] / 2, s * 0.36); if (q.t < 0.16) { g.shadowColor = bo; g.shadowBlur = 22 * this.k * u; } g.strokeStyle = 'rgba(18,14,26,.92)'; g.lineWidth = s * 0.24; g.strokeText(q.l[i], 0, s * 0.045); g.shadowBlur = 0; g.strokeStyle = bo; g.lineWidth = s * 0.11; g.strokeText(q.l[i], 0, 0); const f = q.t < 0.07 ? '#ffffff' : this.sfuma(q.col, s, c1, c2); g.fillStyle = f; g.fillText(q.l[i], 0, 0); g.restore(); } x += q.w[i]; }
       } else {

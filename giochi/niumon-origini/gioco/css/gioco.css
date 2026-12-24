@@ -150,3 +150,5 @@ label, .voce { display: flex; align-items: center; justify-content: space-betwee
 @media (max-width: 1100px) { body.inboss:not(.alto):not(.stretto) #guardiano { left: calc(300px + var(--sl)); right: calc(210px + var(--sr)); width: auto; transform: none; } }
 .tocco.inboss:not(.alto):not(.stretto) #vita { left: calc(20px + var(--sl)); top: calc(106px + var(--st)); transform: none; width: 230px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } #cartello.on { animation-duration: 3.4s !important; } #velo { transition-duration: .3s !important; } }
+/* in verticale, col foglio degli aiuti aperto: un avviso alla volta, e il nome del luogo ha la precedenza */
+#avvisi { transition: opacity .2s; } .alto:has(#aiuto.on) .avviso:nth-child(n+2) { display: none; } .alto:has(#aiuto.on):has(#cartello.on) #avvisi { opacity: 0; }

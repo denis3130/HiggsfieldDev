@@ -1,0 +1,7 @@
+// Quanto lavora il processore a ogni fotogramma (senza la scheda video, che qui non c'e'): node prove/tempo_js.mjs [w h tocco]
+import { gioco } from './passi.mjs'; import { salvato, n } from './salvati.mjs';
+const [w = 844, h = 390, t = 1] = process.argv.slice(2).map(Number), LU = [['prato', 0, 96, 0], ['bosco', -100, 30, 0.6], ['lago', 84, 56, -0.9], ['cerchio', 4, -112, 0]];
+const q = await gioco({ w, h, tocco: !!t, salvato: salvato({ x: 0, z: 104, grado: 3, punti: 280, missione: 'torna3', squadra: [n('volpe', 12), n('gocciolo', 9)] }) }); await q.via(); await q.avanza(2);
+await q.ev(() => { const gl = window.gioco.motore.r.getContext(); for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements', 'clear', 'clearBufferfv', 'generateMipmap', 'blitFramebuffer']) gl[k] = () => {}; });
+for (const [nome, x, z, yaw] of LU) { await q.ev(([x, z, yaw]) => { const G = window.gioco; G.eroe.metti(x, z, yaw); G.vista.yaw = yaw; }, [x, z, yaw]); await q.avanza(1.5); console.log(nome, await q.ev(() => { const G = window.gioco, T = []; let t = performance.now(); for (let i = 0; i < 240; i++) { t += 16.7; const a = performance.now(); G.vista.yaw += 0.01; G.giro(t); T.push(performance.now() - a); } T.sort((a, b) => a - b); return `mediana ${T[120].toFixed(2)} ms, peggiore su dieci ${T[216].toFixed(2)} ms, massimo ${T[239].toFixed(1)} ms, chiamate ${G.motore.r.info.render.calls}, selvatici ${G.selv.l?.length ?? '?'}`; })); }
+await q.chiudi();

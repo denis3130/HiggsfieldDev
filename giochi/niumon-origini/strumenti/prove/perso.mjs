@@ -1,0 +1,7 @@
+// La scheda video perde tutto (telefono in tasca) e poi torna: l'immagine deve tornare uguale. node perso.mjs w h tocco
+import { gioco } from './passi.mjs'; import { salvato, n } from './salvati.mjs'; import fs from 'node:fs';
+const [w = 844, h = 390, t = 1] = process.argv.slice(2).map(Number); const q = await gioco({ w, h, tocco: !!t, salvato: salvato({ x: 0, z: 104, grado: 3, punti: 280, missione: 'torna3', squadra: [n('volpe', 12), n('gocciolo', 9)] }) });
+const pr = () => q.ev(() => window.gioco.motore.r.info.programs.length); const p0 = await pr(); await q.via(); await q.avanza(2); await q.foto('perso_a'); const p1 = await pr();
+console.log('coda dei fogli', await q.ev(async () => (await import('./js/motore/comune.js')).FOGLI.coda.length), 'programmi', p0, '->', p1, 'fogli in memoria', await q.ev(() => window.gioco.motore.r.info.memory.textures));
+await q.ev(async () => { const g = window.gioco.motore.r.getContext(), e = g.getExtension('WEBGL_lose_context'); window._e = e; e.loseContext(); await new Promise((k) => setTimeout(k, 300)); }); console.log('perso', await q.ev(() => window.gioco.motore.perso));
+await q.ev(async () => { window._e.restoreContext(); for (let i = 0; i < 100 && (window.gioco.motore.perso !== false); i++) await new Promise((k) => setTimeout(k, 100)); }); console.log('tornato', await q.ev(() => window.gioco.motore.perso === false)); await q.avanza(0.3); await q.foto('perso_b'); await q.chiudi();
