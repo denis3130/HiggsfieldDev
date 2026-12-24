@@ -84,8 +84,10 @@ void main() {
   else { o = luceViva(c, n, ng, vP, ombra(vP, ng), ao, gl, vK.y); float fc = clamp(dot(normalize(uOcchio - vP), ng), 0.0, 1.0); vec3 lume = (c * (1.05 + 0.30 * fc) + c * c * (0.45 + 0.95 * fc * fc)) * (0.95 + 0.08 * sin(uTempo * 2.1 + vV.y * 7.0)); o = mix(o, lume, clamp(max(em, lu), 0.0, 1.0)); }
   oCol = vec4(nebbia(effetti(o, ng, vP, bu), vP), 1.0); }`;
 const FRAG_M = `${PEZZI}
-in vec3 vV, vN, vP; in vec2 vUv; in vec4 vK; in float vH; uniform float uMu;
-void main() { if (vK.x < 0.045 || bucato(vV) < 0.0) discard; vec2 g = vUv * uMu / 0.0034; vec2 i = floor(g), f = fract(g) - 0.5; vec4 z = texelFetch(uRumore, ivec2(i) & 255, 0); f += (z.ba - 0.5) * 0.5; float al = z.a * 0.75 + 0.25, r = 0.60 * (1.0 - vH * 0.82), d = length(f), a = clamp((r - d) / max(fwidth(d), 0.03) + 0.5, 0.0, 1.0) * step(vH, al); if (a < 0.12) discard;
+in vec3 vV, vN, vP; in vec2 vUv; in vec4 vK; in float vH; uniform float uMu; uniform vec4 uTop[${NTOP * 4}];
+void main() { if (vK.x < 0.045 || bucato(vV) < 0.0) discard;
+  for (int i = 0; i < ${NTOP}; i++) { vec4 ce = uTop[i * 4]; if (ce.w < 0.5 || ce.w > 1.5) continue; vec3 r = vV - ce.xyz; vec4 no = uTop[i * 4 + 3]; if (dot(r, no.xyz) < -no.w * 1.5) continue; if (length(vec2(dot(r, uTop[i * 4 + 1].xyz), dot(r, uTop[i * 4 + 2].xyz) * 0.92)) < 1.26 + 0.70 * vH) discard; }   // niente peli davanti agli occhi
+  vec2 g = vUv * uMu / 0.0034; vec2 i = floor(g), f = fract(g) - 0.5; vec4 z = texelFetch(uRumore, ivec2(i) & 255, 0); f += (z.ba - 0.5) * 0.5; float al = z.a * 0.75 + 0.25, r = 0.60 * (1.0 - vH * 0.82), d = length(f), a = clamp((r - d) / max(fwidth(d), 0.03) + 0.5, 0.0, 1.0) * step(vH, al); if (a < 0.12) discard;
   vec4 t = texture(tCol, vUv), q = texture(tNor, vUv); if (t.a < 0.82) discard; vec3 ng = normalize(vN), n = rilievo(ng, vP, vUv, q.xy); n = normalize(mix(n, ng, 0.35 + 0.35 * vH)); vec3 c = t.rgb * mix(0.62, 1.16, vH) * (0.90 + 0.20 * z.r); vec3 o = luceViva(c, n, ng, vP, ombra(vP, ng), min(1.0, q.z * mix(0.70, 1.05, vH)), 0.05, 0.6); oCol = vec4(nebbia(effetti(o, ng, vP, 1.0), vP), a); }`;
 const FRAG_C = `${PEZZI}
 in vec3 vV, vN, vP; in vec2 vUv; in vec4 vK;

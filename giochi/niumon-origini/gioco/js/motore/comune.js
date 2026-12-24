@@ -67,7 +67,7 @@ float lumi(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float bayer(vec2 q) { ivec2 i = ivec2(q) & 3; int k = i.x + i.y * 4; const float B[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.); return (B[k] + 0.5) / 16.0; }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 // il cielo in una direzione: serve al cielo stesso, alla nebbia e ai riflessi
-vec3 cieloBase(vec3 v) { float y = max(v.y, 0.0), k = 1.0 - pow(1.0 - y, 2.6); vec3 c = mix(uNebbiaCol, uNebbiaCol2, k); float m = max(dot(v, uSole), 0.0); c += uAlone.rgb * uAlone.w * (pow(m, 5.0) * 0.30 * (1.0 - y * 0.6) + pow(m, 42.0) * 0.55); return c; }
+vec3 cieloBase(vec3 v) { float y = max(v.y, 0.0), k = 1.0 - pow(1.0 - y, 2.6); vec3 c = mix(uNebbiaCol, uNebbiaCol2, k); c += vec3(0.075, 0.15, 0.085) * clamp((uNebbiaCol.r - uNebbiaCol.b) * 1.1, 0.0, 1.0) * k * (1.0 - k) * 4.0 * uNebbiaCol.r; float m = max(dot(v, uSole), 0.0); c += uAlone.rgb * uAlone.w * (pow(m, 5.0) * 0.30 * (1.0 - y * 0.6) + pow(m, 42.0) * 0.55); return c; }
 vec3 ambiente(vec3 n) { return mix(uSuolo, uCielo, smoothstep(-0.75, 0.85, n.y)); }
 // falo', lanterne e bagliori delle mosse
 vec3 lampade(vec3 p, vec3 n) { vec3 t = vec3(0.0); for (int i = 0; i < 6; i++) { float r = uLampade[i].w; if (r <= 0.0) continue; vec3 d = uLampade[i].xyz - p; float l = length(d); if (l >= r) continue; float a = 1.0 - l / r; a *= a; t += uLampadeCol[i] * a * smoothstep(-0.35, 0.75, dot(n, d / max(l, 0.01))); } return t * (0.45 + 0.75 * uNotte); }
