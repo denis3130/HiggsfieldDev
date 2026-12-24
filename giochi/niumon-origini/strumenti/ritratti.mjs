@@ -22,6 +22,8 @@ const fogli = [
   { f: 'figure', N: 384, col: 5, q: 0.86, v: [...Object.entries(C).map(([id, o]) => ['i_' + id, { id, giro: 0.55, bocca: o.bocca, scuro: o.scuro, piedi: 1 }]), ...Object.entries(GENTE).map(([id, o]) => ['i_' + id, { id, giro: 0.42, bocca: o.bocca, piedi: 1, inc: 0.06 }])] },
   { f: 'teste', N: 176, col: 8, q: 0.88, v: [...Object.entries(C).map(([id, o]) => ['t_' + id, { id, giro: 0.42, ...o, SS: 4 }]), ...Object.entries(GENTE).map(([id, o]) => ['t_' + id, { id, giro: 0.35, testa: [0, 0.030, 0.295], ...o, SS: 4 }]), ...Object.entries(FOTO_COSE).map(([k, [id, v, giro, inc]]) => [k, { id, var: v, giro, inc, SS: 4 }]), ...Object.keys(DISEGNI).map((k) => [k, { disegno: k }])] },
   { f: 'busti', N: 560, col: 2, q: 0.86, v: Object.entries(GENTE).map(([id, o]) => ['b_' + id, { id, giro: 0.42, testa: [-0.02, -0.045, 0.45], ...o, bocca: 3, SS: 2 }]) },
+  // la schermata della sfida: i due protagonisti in posa, pronti a lanciare
+  { f: 'sfida', N: 720, col: 2, q: 0.88, v: ['eroe', 'eroina'].map((id) => ['v_' + id, { id, giro: 0.62, testa: [0.02, -0.13, 0.60], anima: 'mira', t: 0.4, occhi: 5, bocca: 1, inc: -0.06, SS: 2, tiene: [[0, -0.05, 0.02], 'base'] }]) },
 ];
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.setDefaultTimeout(600000); p.on('console', (m) => { if (!/GPU stall/.test(m.text()) && m.type() === 'error') console.log(m.text().slice(0, 500)); }); p.on('pageerror', (e) => console.log('ERRORE', e.message));
 try {

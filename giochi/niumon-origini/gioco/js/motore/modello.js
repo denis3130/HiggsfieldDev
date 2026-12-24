@@ -154,6 +154,8 @@ export class Figura {
   }
   // punto del mondo attaccato a un osso (dx, dy, dz in coordinate di riposo relative all'osso)
   punto(nome, out = new THREE.Vector3(), dx = 0, dy = 0, dz = 0) { const i = this.mod.nomi[nome] ?? 0, k = i * 12, M = this.mondo; return out.set(M[k] * dx + M[k + 1] * dy + M[k + 2] * dz + M[k + 3], M[k + 4] * dx + M[k + 5] * dy + M[k + 6] * dz + M[k + 7], M[k + 8] * dx + M[k + 9] * dy + M[k + 10] * dz + M[k + 11]); }
+  // in mezzo agli occhi: serve ai primi piani
+  fraOcchi(out = new THREE.Vector3()) { const j = this.mod.j, t = j.toppe?.find((v) => v.t === 'occhio'); if (!t) return this.punto('testa', out); const o = j.ossa[t.o]; return this.punto(o[0], out, 0, t.c[1] - o[3], t.c[2] - o[4]); }
   lampo(q, r = 1, g = 1, b = 1) { this.u.uLampoM.value = q; this.u.uLampoC.value.set(r, g, b); }
   butta() { this.mesh.removeFromParent(); for (const m of [this.mesh, this.riga, this.manto]) if (m) m.material.dispose(); }
 }
