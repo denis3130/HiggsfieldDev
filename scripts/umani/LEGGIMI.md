@@ -34,3 +34,14 @@ Occhi, capelli, barba, maglione e luci: codice nostro.
 
 ## Da migliorare
 Punti del maglione più grandi sulle spalle che sul petto; maglione con poche pieghe; solo mezzo busto (mani e gambe non fatte); non ancora animato.
+
+# «La copia», episodio 1 (24/12): il personaggio animato
+
+In `copia/`: `scena.py` (bagno, mani, animazione, render), `regia.py` (tempi, camera, pose: tutto funzione del tempo), `mix.py` (audio), `monta.py` (interpolazione, sottotitoli, carte, grana). Storia: `data/horror/storie/15_la_copia.md`.
+- **Espressioni**: spostamenti MakeHuman sommati per vertice; ogni pelo segue il punto di pelle da cui nasce. Le palpebre si chiudono davvero.
+- **Mani**: dalla posa a T di MakeHuman, dita piegate attorno al loro asse (perpendicolare al dito, non alla mano: se no si chiudono di lato). La mano sul vetro è un pezzo a parte: l'avambraccio del maglione va alzato fino alla sua manica (`braccio_su`), se no lui ha tre braccia.
+- **Sguardo su un oggetto vicino**: a piena forza diventa strabico; tenerlo al 40%.
+- **Vetro appannato**: con `use_persistent_data` Cycles non rilegge un'immagine cambiata: serve un'immagine nuova a ogni fotogramma.
+- **Tempi**: luce sotto pelle BURLEY, 1 rimbalzo diffuso, niente light tree, niente peluria: da 15 a 9 s a fotogramma senza differenza visibile. 600x1066, 6 campioni, 2 processi da 2 fili: circa 10 s l'uno. Si rende un fotogramma sì e uno no; tutti solo dove il movimento è veloce (palpebre, mani, porta).
+- **Prove**: `SENZA_FIATO=1`, `RITAGLIO=x0,x1,y0,y1` (mani ingrandite), `PROVA_TEMPI=1`.
+- Voce: Luc, 1,95 crediti, tutto in una richiesta.
