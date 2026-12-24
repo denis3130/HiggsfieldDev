@@ -9,6 +9,7 @@ import { testa, capelli, chioma, ciuffi, braccio, gamba, chiavi, mix, raggioTest
 import { CORPI, misure, vesti, texture, oggettoInMano } from './corpo_mesh.js';
 import { sbarra } from './prese.js';
 import { posaDaPupazzo } from './mano_mesh.js';
+import { chiomaElena } from './ciocche_mesh.js';
 
 // mondo: il punto da raggiungere in coordinate della scena. Le direzioni dita/dorso/gomito sono nel verso del PERSONAGGIO (z = davanti a lui);
 // per darle nel verso della scena si usano ditaM/dorsoM/gomitoM (se il personaggio è girato le due cose non coincidono).
@@ -196,7 +197,7 @@ export function ispettore({ guanti = false, modellato = true, graffi = true } = 
 }
 
 // ------------------------------------------------------------------ ELENA MARCHI (si vede solo da lontano, nel parcheggio): cappotto rosso, capelli lunghi, borsa a tracolla
-export function elena({ modellato = true, ferita = false } = {}) {        // ferita: episodio 4 (la cantina): livido sullo zigomo, la testa fasciata, senza borsa
+export function elena({ modellato = true, ferita = false, ciocche = false } = {}) {        // ferita: episodio 4 (la cantina): livido sullo zigomo, la testa fasciata, senza borsa
   const C = { skin: '#E3B596', pant: '#1E1F26', scarpa: '#16161A', suola: '#0C0C0E', cappotto: '#B5252C', cappottoDk: '#861A20', capelli: '#5E3F26' };
   const F = { S: [0.076, 0.11, 0.092], forma: { jaw: 0.3, jawP: 1.7, cheek: 0.02, chinIn: 0.1 }, skin: C.skin, ombra: '#C99072', linea: '#96604C',
     eye: { x: 0.031, y: 0.004, w: 0.0165, h: 0.0105, hl: 0.005, tilt: 0.06, ir: 0.0068, iris: '#5A4632', lash: '#221612', lashW: 0.0024, ala: true, open0: 0.9 },
@@ -212,10 +213,12 @@ export function elena({ modellato = true, ferita = false } = {}) {        // fer
     c.fillStyle = '#3A0D10'; for (const y of [210, 300]) { c.beginPath(); c.arc(w / 2 - 14, y, 7, 0, 7); c.fill(); } });
   const capM = mat(C.cappotto), capD = mat(C.cappottoDk), hairM = mat(C.capelli);
   const lim = chiavi([[0, 0.98], [0.5, 0.96], [0.8, 1.2], [1.05, 1.95], [1.4, 2.35], [3.15, 2.55]]);
+  const limC = chiavi([[0, 0.7], [0.35, 0.74], [0.8, 1.0], [1.05, 1.55], [1.4, 2.3], [3.15, 2.55]]);      // attaccatura più alta e tonda, col bordo sfumato, sotto le ciocche
   return uomo({ k: 0.93, largo: 0.84, C, F, corpo: modellato ? 'elena' : null, torso: mat(0xffffff, { map: capT }), manica: capM, manica2: capM, polsino: capD, cappotto: mat(C.cappotto, { side: THREE.DoubleSide }),
     materiali: ferita ? { borsa: new THREE.MeshBasicMaterial({ visible: false }) } : {},
-    capelli: (T) => { capelli(T, { polo: [-0.2, 0.9, -0.4], scala: 1.05, limite: (ph) => lim(Math.abs(ph)), base: C.capelli, chiaro: '#8A6240', scuro: '#3A2616', n: 700, seme: 31 });
-      add(T.head, sfera(1, 22), hairM, V(0, -0.085, -0.05), [0.086, 0.16, 0.058]); if (ferita) T.head.userData.fascia = fascia(T); },
+    capelli: (T) => { capelli(T, { polo: [-0.2, 0.9, -0.4], scala: ciocche ? 1.03 : 1.05, limite: (ph) => (ciocche ? limC : lim)(Math.abs(ph)), netto: ciocche ? () => 16 : null, base: C.capelli, chiaro: '#8A6240', scuro: '#3A2616', n: 700, seme: 31 });
+      if (ciocche) chiomaElena(T, C);      // capelli a ciocche (24/12, prova: ciocche_mesh.js); senza, la massa liscia degli episodi già usciti
+      else add(T.head, sfera(1, 22), hairM, V(0, -0.085, -0.05), [0.086, 0.16, 0.058]); if (ferita) T.head.userData.fascia = fascia(T); },
     extra: ({ upper, k, abito }) => { if (abito) return; const bg = mat('#3B2A1E');      // col corpo modellato la borsa a tracolla è una parte del modello (corpi/converti_corpo.py, tracolla)
       add(upper, new THREE.BoxGeometry(0.06, 0.2, 0.26), bg, V(-0.21 * k, -0.12 * k, 0.02)); tra(upper, V(-0.2 * k, -0.02 * k, 0.03), V(0.14 * k, 0.4 * k, 0.05), 0.008, 0.008, bg); } });
 }

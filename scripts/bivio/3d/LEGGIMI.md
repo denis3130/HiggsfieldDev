@@ -871,3 +871,12 @@ Voce di Luc a frasi intere, tutta in una richiesta (2,55 crediti, 68 s; con le p
   versione con i soli archi (CC0).
 - Dropbox: ogni link di download ha un indirizzo diverso (`uc….dl.dropboxusercontent.com`) che va aggiunto alla rete dell'ambiente con una
   richiesta da approvare, prima che il link scada (15 minuti).
+
+## Capelli a ciocche (24/12): prova su Elena col metodo di Humanoit («ok installa le skill allora e usiamole»)
+Elena aveva dietro una massa liscia (una sfera) e l'attaccatura tagliata dritta. `cast/sets/ciocche_mesh.js` fa i capelli lunghi a ciocche: `ciocche3d(T, masse, o)`
+prende poche masse con un nome (dietro, dietro ai lati, lati, tende davanti), ognuna una linea in mm dal centro della testa, e le divide in ciocche con curva, spessore e
+punta diversi; tutto finisce in una geometria sola. Si accende con `elena({ ciocche: true })`: di base è SPENTO, gli episodi usciti non cambiano. In attesa del giudizio dell'utente.
+- Laboratorio `prova_capelli/`: 0 = com'era, 1 = nuova, 2 = testa girata e china, 3 = sagoma nera, 4/5 = primo piano prima/adesso.
+- Difetti visti e rimedi: buchi tra le masse (sotto c'è una massa scura: si vede ombra, non sfondo); tende staccate dalla fronte (i punti vanno tenuti a `raggioTesta` 1,05-1,1);
+  radici a spaghetti (piatte all'inizio, si gonfiano dopo un terzo); frangia finta (l'attaccatura della calotta sale fin sotto le tende, col bordo sfumato).
+- Da fare prima di usarla in un episodio: la fasciatura di Elena ferita sopra le ciocche (non provata), le ciocche rigide quando la testa gira molto sulle spalle.

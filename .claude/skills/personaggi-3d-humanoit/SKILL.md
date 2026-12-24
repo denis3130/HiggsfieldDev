@@ -9,7 +9,9 @@ Fonte: https://github.com/azakhary/humanoit (letto il 24/12/2026, commit 933db0b
 https://www.instagram.com/reel/DhTIyKJyHnp/. Restano valide le regole di `CLAUDE.md` e di
 `scripts/bivio/3d/LEGGIMI.md` («Come si fa un modello»): in caso di contrasto vincono quelle.
 
-Stato: istruzioni lette, **niente ancora provato** nei nostri render.
+Stato: capelli provati su Elena il 24/12 (`scripts/bivio/3d/cast/sets/ciocche_mesh.js`, «Capelli a ciocche» nel
+LEGGIMI); mani, viso e vestiti solo letti. Le istruzioni originali (inglese, licenza MIT) sono in `originali/`: i comandi
+`humanoit_*` funzionano solo con l'editor aperto, il resto vale sempre.
 
 ## Regole generali
 
@@ -47,7 +49,7 @@ Stato: istruzioni lette, **niente ancora provato** nei nostri render.
   Z verso il naso), testa di circa 84 × 111 × 105 mm di raggio, prima distanza 50–150 mm, massimo
   128 ciocche. Formato completo in `skills/humanoit-hair/references/author.md`.
 - Produce 20.000 fili sottili, un aspetto realistico. Per il nostro stile piatto conviene usare
-  **le curve** come guida per ciocche scolpite, non i fili (idea mia, da provare).
+  **le curve** come guida per ciocche scolpite, non i fili: è quello che fa `ciocche3d()`.
 
 ## Viso, mento e collo
 
@@ -81,5 +83,4 @@ Stato: istruzioni lette, **niente ancora provato** nei nostri render.
   un personaggio esportato in un video pubblicato. «SAFE-Hair» (capelli da foto) è solo per ricerca
   non commerciale. Nano Banana e Tripo, richiamabili dall'editor, sono a pagamento: non usarli.
 
-Per approfondire, clonare il progetto fuori dal repository e leggere `skills/humanoit-hands`,
-`-hair`, `-face`, `-body`, `-clothing`, `-stylization`, `-smoothing`.
+Per approfondire: `originali/<hands|hair|face|body|clothing|stylization|smoothing|fitting>/istruzioni.md`.
