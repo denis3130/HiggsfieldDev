@@ -106,6 +106,10 @@ ef('schivata', -21, mx((c(60030, .04, .3), 0, 0), (st(panno, 2), .03, -7)))
 ef('scatto', -21, mx((sf_(c(60028, .57, .95), .02, .15), 0, 0), (sf_(c(353799, 2.28, 2.55), .003, .12), 0, -5)))
 ef('frusta', -18, mx((sf_(st(c(75542, .02, .4), 3), .02, .1), 0, -2), (c(400653, .37, .47), .20, 0), (st(c(395368, .02, .22), 2), .08, -4)))
 ef('ruggito', -14.5, eco(mx((sf_(bp(st(c(320345, 2.98, 5.2), -3), 60, 5200), .04, .7), 0, 0), (sf_(pulisci(st(c(263488, 1.2, 3.4), -9)), .1, .8), .05, -4), (sf_(st(c(69571, 16.68, 17.6), -2), .05, .4), .1, -6)), 1.8, .3, 3000)[:int(3.6 * SR)])
+# --- secondo atto: il corno, le ali grandi, la montagna che si sveglia ---
+ef('corno', -13.5, sf_(mx((sf_(lp(c(328541, .02, 9.5), 5200), .03, 3.5), 0, 0), (sf_(lp(st(c(375063, .3, 3.4), -4), 2600), .25, 1.4), .02, -9)), .01, 2.5)[:int(8.0 * SR)])
+ef('colpoala', -19, *[sf_(lp(st(c(k, q, .7), n), 3800), .012, .16) for k, q, n in ((244979, .075, -5), (244976, 0, -6), (244979, .075, -7))])
+ef('terremoto', -15, mx((sf_(lp(c(234736, 1.2, 9.2), 900), 1.4, 3.2), 0, 0), (sf_(lp(st(c(431390, .1, 2.05), -5), 600), .8, .6), .3, -5), (sf_(lp(c(132929, 2.2, 6.6), 3400), .9, 1.6), 1.6, -9)))
 # --- raccolta e lavoro ---
 ef('mastica', -23, mx((c(405629, 2.65, 2.86), 0, 0), (c(405629, .56, .74), .24, -2), (c(405629, 2.78, 2.99), .50, -3), (c(405629, 4.27, 4.36), .74, -4)))
 ef('cristallo', -20, mx((st(c(404477, .13, .55), 2), 0, 0), (sf_(st(c(386106, 0, .7), 9), .001, .5), 0, -8), (sf_(c(399234, 2.6, 3.4), .03, .6), .04, -10), (c(406278, 0, .1), 0, -9)))
@@ -139,6 +143,12 @@ al = pulisci(hp(c(263488, 1.0, 3.6), 500), 12, 2.6, .02); al2 = pulisci(hp(c(263
 verso('cervento', -19, eco(mx((sf_(tempo(st(al, 1), 1.45), .08, .4), 0, 0), (sf_(hp(c(379468, .5, 1.6), 500), .3, .6), 0, -16)), 1.3, .3)[:int(2.3 * SR)], eco(sf_(tempo(st(al2, 2), 1.5), .08, .35), 1.2, .3)[:int(1.9 * SR)])
 coro = mono(suona(60, 1.6, (52, 'D4+A4+D5+F#5:1.6', -20, 0, 0, 90), (14, 'D5:2', -27, 0, 0, 90)))
 verso('bramaluce', -17, eco(mx((sf_(st(al, -5), .1, .6), 0, 0), (sf_(st(al, -4.8), .1, .6), .06, -5), (sf_(coro, .3, 1.0), .1, -8)), 2.2, .4)[:int(4.0 * SR)], eco(mx((sf_(st(al2, -5), .1, .6), 0, 0), (sf_(coro, .3, 1.0), .1, -9)), 2.0, .4)[:int(3.4 * SR)])
+
+# --- le evoluzioni e i due grandi del secondo atto ---
+leo = c(223978, 7.05, 8.75); verso('soffileone', -18, mx((st(leo, 4), 0, 0), (sf_(hp(c(431980, .6, 1.5), 700), .15, .5), .1, -17)), mx((st(c(223978, 10.5, 12.05), 4.5), 0, 0)))
+nit = pulisci(hp(c(347036, 1.28, 3.30), 380), 18); verso('cavallone', -18.5, mx((st(nit, -1), 0, 0), (bol(16.44, -3), .1, -9), (bol(12.42, -5), .75, -8)), mx((st(nit[:int(1.1 * SR)], .5), 0, 0), (bol(12.15, -4), .1, -8)))
+fa = pulisci(hp(c(319619, .42, .95), 700), 15); fb = pulisci(hp(c(319619, 1.32, 1.86), 700), 15); verso('aliseo', -18, eco(mx((sf_(st(fa, -7), .02, .25), 0, 0), (sf_(st(fb, -8), .02, .3), .62, -3)), 1.6, .35)[:int(2.6 * SR)], eco(sf_(st(fb, -6), .02, .25), 1.4, .35)[:int(1.8 * SR)])
+ulu = pulisci(hp(c(155310, .32, 2.62), 300), 20); can = lambda n, f=1.0: sf_(lp(st(ulu, n), 2600), .5, 1.6); verso('niu', -15.5, eco(mx((can(-17), 0, 0), (can(-29)[:int(6 * SR)], .15, -5), (sf_(coro, .5, 1.0), .3, -13)), 2.8, .5, 2600)[:int(8.5 * SR)], eco(mx((can(-14), 0, 0), (can(-26)[:int(5 * SR)], .1, -6)), 2.6, .5, 2600)[:int(7.0 * SR)])
 
 # --- segnali (stereo, con gli strumenti) ---
 S = {}
@@ -180,6 +190,7 @@ def am(nome, dB, x, sf_giro=1.2, kb=64):
     F = int(sf_giro * SR); y = x[F:].copy(); k = np.linspace(0, np.pi / 2, F); y[-F:] = y[-F:] * np.cos(k) + x[:F] * np.sin(k); e = 10 * np.log10((sosfilt(K[0], y) ** 2).mean() + 1e-12); y = y * 10 ** ((dB - e) / 20); A[nome] = (np.concatenate([y, y[:int(.3 * SR)]]), len(y) / SR, kb)
 am('bosco', -34, hp(c(427085, .3, 23.6), 900)); am('grilli', -37, bp(c(424871, .2, 11.3), 2200, 12000)); am('grilli2', -39, bp(c(403294, .3, 10.6), 2500, 12000), .4)
 am('onde', -33, lp(hp(c(54514, .5, 21.0), 90), 7000), 2.0); am('vento', -33, lp(hp(c(380941, 9.6, 19.0), 60), 5000), 2.2); am('brezza', -34, hp(pulisci(c(337692, .3, 7.0), 5, .8, .3), 60), 1.8); am('pioggia', -30, hp(c(338372, .3, 10.5), 120), 1.5, 80); am('fuoco', -31, hp(c(370938, .5, 16.5), 90), 1.0); am('rane', -38, bp(c(414659, .5, 18.8), 700, 9000), 1.0)
+am('cascata', -31, lp(hp(c(352903, .1, 11.8), 70), 8500), 1.8)
 
 # --- uscita: due nastri (rumori e versi in mono, segnali in stereo) con un colpetto d'inizio per ritrovare i tempi esatti ---
 os.makedirs(OUT, exist_ok=True); IND = {'rumori': {}, 'versi': {}, 'segnali': {}, 'ambienti': {}}

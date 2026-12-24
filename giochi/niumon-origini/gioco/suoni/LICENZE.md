@@ -26,15 +26,20 @@ Rumori, versi e ambienti: registrazioni **CC0 1.0** (pubblico dominio) caricate 
 | [118970](https://freesound.org/s/118970/) | Dog Whine 5.wav | esperri |
 | [132929](https://freesound.org/s/132929/) | Explosion and Rubble/Debris | CkSned |
 | [154465](https://freesound.org/s/154465/) | Hammering on Wood_1-2.aif | lucaslara |
+| [155310](https://freesound.org/s/155310/) | Dog Disonant Howl | Jace |
 | [168861](https://freesound.org/s/168861/) | Bubble bursting, popping | ianslattery |
 | [178615](https://freesound.org/s/178615/) | The Rustle of a Bush | Montacue |
 | [183453](https://freesound.org/s/183453/) | Wood Crack 1 | corkscr3w |
 | [187136](https://freesound.org/s/187136/) | BodyFall.wav | 000600 |
 | [194301](https://freesound.org/s/194301/) | 120607- foxy dog bark pans 00.2.wav | martian |
 | [208824](https://freesound.org/s/208824/) | Breath Riser | JoeyCorlett |
+| [223978](https://freesound.org/s/223978/) | Lion lament | roman_cgr |
 | [233134](https://freesound.org/s/233134/) | Cow - Moo 5 - 96kHz.wav | JarredGibb |
+| [234736](https://freesound.org/s/234736/) | thunder rumble 1.wav | FenrirFangs |
 | [239044](https://freesound.org/s/239044/) | more bubbles.flac | arseniiv |
 | [244926](https://freesound.org/s/244926/) | fire-whoosh.wav | hnhnh |
+| [244976](https://freesound.org/s/244976/) | Wing Flap (Flag Flapping) 4a | ani_music |
+| [244979](https://freesound.org/s/244979/) | Wing Flap (Flag Flapping) 1a | ani_music |
 | [249911](https://freesound.org/s/249911/) | footsteps in a water puddle | hintringer |
 | [251938](https://freesound.org/s/251938/) | frog.mp3 | BinaryMonkFlint |
 | [261149](https://freesound.org/s/261149/) | growl.wav | Chobiboko |
@@ -42,7 +47,9 @@ Rumori, versi e ambienti: registrazioni **CC0 1.0** (pubblico dominio) caricate 
 | [263488](https://freesound.org/s/263488/) | elk.2.wav | lwdickens |
 | [266832](https://freesound.org/s/266832/) | Bird chirping | supercell10 |
 | [275252](https://freesound.org/s/275252/) | footsteps wooden dock low boomy.wav | lwdickens |
+| [319619](https://freesound.org/s/319619/) | Hawk,Cry,Bird,Ext.wav | Framing_Noise |
 | [320345](https://freesound.org/s/320345/) | Dino Hiss Dragon Roar | syrvive |
+| [328541](https://freesound.org/s/328541/) | Deep Horn | Vendarro |
 | [332112](https://freesound.org/s/332112/) | newspaper_open_point.wav | rambler52 |
 | [337692](https://freesound.org/s/337692/) | Soft Wind Blowing.wav | Aeonemi |
 | [338372](https://freesound.org/s/338372/) | Rain in the woods | Trollarch2 |
@@ -50,13 +57,16 @@ Rumori, versi e ambienti: registrazioni **CC0 1.0** (pubblico dominio) caricate 
 | [346692](https://freesound.org/s/346692/) | Body fall_04.wav | Adam_N |
 | [346694](https://freesound.org/s/346694/) | Body fall_02.wav | Adam_N |
 | [346695](https://freesound.org/s/346695/) | Body fall_01.wav | Adam_N |
+| [347036](https://freesound.org/s/347036/) | horse's whinny | Kubuzz |
 | [349201](https://freesound.org/s/349201/) | Magic mallet.wav | Hotlavaman |
+| [352903](https://freesound.org/s/352903/) | Mid-sized Waterfall | ProductionNow |
 | [353799](https://freesound.org/s/353799/) | Footsteps_6_Dirt_shoe.wav | monte32 |
 | [354095](https://freesound.org/s/354095/) | Seven branches are breaking (short), close up, H6.wav | Bini_trns |
 | [361117](https://freesound.org/s/361117/) | frog_quak.mp3 | katzlbt |
 | [362249](https://freesound.org/s/362249/) | grass footsteps fast.mp3 | DSOADigital |
 | [369988](https://freesound.org/s/369988/) | Lid of chest hitting_northern87 | northern87 |
 | [370938](https://freesound.org/s/370938/) | fire-crackling.wav | jmehlferber |
+| [375063](https://freesound.org/s/375063/) | OldTrombone - G2 (Trombone_Sustain_G2_v2_1.wav) | Samulis |
 | [379246](https://freesound.org/s/379246/) | birds in the forest | 13F_Panska_Petruzelova_Anna |
 | [379249](https://freesound.org/s/379249/) | birds singing in the forest | 13F_Panska_Petruzelova_Anna |
 | [379468](https://freesound.org/s/379468/) | Wind2.mp3 | vandale |
@@ -90,6 +100,7 @@ Rumori, versi e ambienti: registrazioni **CC0 1.0** (pubblico dominio) caricate 
 | [424383](https://freesound.org/s/424383/) | Ignition of matches | Maxyspb |
 | [424871](https://freesound.org/s/424871/) | Sound of crickets at night | joanaseabra |
 | [427085](https://freesound.org/s/427085/) | Forest Birds singing | Maxyspb |
+| [431390](https://freesound.org/s/431390/) | Short Increasing Rumble | epicdude959 |
 | [431902](https://freesound.org/s/431902/) | Footsteps on concrete | callumgrgbrrgbrvb |
 | [431980](https://freesound.org/s/431980/) | Ghost sigh2.wav | DissingCreeps |
 | [434143](https://freesound.org/s/434143/) | Cork pop.wav | mfearnley |

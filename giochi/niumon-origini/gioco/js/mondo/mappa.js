@@ -49,6 +49,7 @@ export function preparaMappa() {
 export function altezza(x, z) { const u = clamp(x + META, 0, N - 1.001), v = clamp(z + META, 0, N - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * N + i, h00 = H[k], h10 = H[k + 1], h01 = H[k + N], h11 = H[k + N + 1]; return a + b <= 1 ? h00 + (h10 - h00) * a + (h01 - h00) * b : h11 + (h01 - h11) * (1 - a) + (h10 - h11) * (1 - b); }
 export function normale(x, z, out = [0, 1, 0], e = 0.6) { const dx = (altezza(x - e, z) - altezza(x + e, z)) / (2 * e), dz = (altezza(x, z - e) - altezza(x, z + e)) / (2 * e), l = Math.hypot(dx, 1, dz); out[0] = dx / l; out[1] = 1 / l; out[2] = dz / l; return out; }
 export function suolo(x, z) { const i = (clamp(Math.round(z + META), 0, N - 1) * N + clamp(Math.round(x + META), 0, N - 1)) * 4; return { sentiero: SUOLO[i] / 255, sabbia: SUOLO[i + 1] / 255, bosco: SUOLO[i + 2] / 255, balze: SUOLO[i + 3] / 255, altopiano: SUOLO2[i] / 255, cerchio: SUOLO2[i + 1] / 255, campo: SUOLO2[i + 2] / 255, lago: SUOLO2[i + 3] / 255 }; }
+export const dTorrente = (x, z) => dSpezzata(CASCATA.corso, x, z);
 export const nelTorrente = (x, z) => (x > 100 && x < 134 && z > -62 && z < 8 ? dSpezzata(CASCATA.letto, x, z) : 99);
 export const inAcqua = (x, z) => altezza(x, z) < LIVELLO_ACQUA - 0.35;
 export function luogoIn(x, z) { let best = null, m = 1.12; for (const [k, l] of Object.entries(LUOGHI)) { const d = dLuogo(l, x, z); if (d < m) { m = d; best = k; } } return best; }

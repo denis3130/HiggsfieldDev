@@ -54,10 +54,12 @@ const S = (nome, tipo, b, indole, facile, mosse, d, o = {}) => ({ nome, tipo, b,
 export const SPECIE = {
   fiammino: S('Fiammino', 'Fuoco', [44, 52, 43, 65], 'timido', 0.42, [[1, 'graffio'], [1, 'braci'], [5, 'ringhio'], [9, 'codaArdente'], [15, 'fiammata']], 'La fiamma sulla testa dice come sta: alta quando è felice, piccola quando ha freddo.', { evolve: ['volpe', 14], verso: 1.25, vede: 'braci', dove: 'Balze di Carbone (raro)' }),
   volpe: S('Volpe di fuoco', 'Fuoco', [58, 70, 58, 82], 'feroce', 0.24, [[1, 'graffio'], [1, 'braci'], [9, 'codaArdente'], [12, 'morso'], [16, 'fiammata']], 'Corre così in fretta che l’erba si accorge del fuoco quando è già passata.', { verso: 0.95, vede: 'fiammata', dove: 'Balze di Carbone, al tramonto' }),
-  foglia: S('Cucciolo d’erba', 'Erba', [48, 48, 50, 47], 'timido', 0.42, [[1, 'azione'], [1, 'assorbi'], [6, 'spore'], [10, 'foglia'], [15, 'tempesta']], 'Dorme di giorno con la foglia aperta al sole. Se la chiude, sta per piovere.', { verso: 1.1, vede: 'foglia', dove: 'Bosco Fumoso (raro)' }),
-  gocciolo: S('Gocciolo', 'Acqua', [50, 48, 48, 50], 'timido', 0.42, [[1, 'azione'], [1, 'spruzzo'], [6, 'ringhio'], [10, 'ondina'], [15, 'cascata']], 'Porta sempre con sé un po’ di lago. Se glielo versi per sbaglio, ci resta male.', { verso: 1.3, vede: 'ondina', dove: 'rive del Lago Specchio (raro)' }),
+  foglia: S('Cucciolo d’erba', 'Erba', [48, 48, 50, 47], 'timido', 0.42, [[1, 'azione'], [1, 'assorbi'], [6, 'spore'], [10, 'foglia'], [15, 'tempesta']], 'Dorme di giorno con la foglia aperta al sole. Se la chiude, sta per piovere.', { evolve: ['soffileone', 14], verso: 1.1, vede: 'foglia', dove: 'Bosco Fumoso (raro)' }),
+  soffileone: S('Soffileone', 'Erba', [70, 66, 64, 68], 'calmo', 0.22, [[1, 'azione'], [1, 'assorbi'], [10, 'foglia'], [13, 'morso'], [15, 'tempesta']], 'Quando ruggisce la criniera vola via tutta. Ricresce in una notte, e il prato dopo è pieno di soffioni.', { verso: 0.62, da: 'foglia', vede: 'tempesta', dove: 'nessuno l’ha mai visto selvatico' }),
+  gocciolo: S('Gocciolo', 'Acqua', [50, 48, 48, 50], 'timido', 0.42, [[1, 'azione'], [1, 'spruzzo'], [6, 'ringhio'], [10, 'ondina'], [15, 'cascata']], 'Porta sempre con sé un po’ di lago. Se glielo versi per sbaglio, ci resta male.', { evolve: ['cavallone', 14], verso: 1.3, vede: 'ondina', dove: 'rive del Lago Specchio (raro)' }),
   orecchiotto: S('Orecchiotto', 'Luce', [42, 42, 38, 64], 'timido', 0.62, [[1, 'azione'], [1, 'bagliore'], [8, 'conforto'], [13, 'raggio']], 'Sente un passo a venti metri. Per avvicinarlo bisogna muoversi piano, bassi nell’erba.', { verso: 1.6, vede: 'bagliore', dove: 'Prato delle Orecchie', suprema: 'Stella' }),
-  piumotto: S('Piumotto', 'Vento', [46, 44, 46, 52], 'curioso', 0.58, [[1, 'azione'], [1, 'raffica'], [7, 'slancio'], [12, 'lama']], 'Le orecchie sono piume: le apre e si lascia portare giù dalle colline.', { verso: 1.35, vede: 'raffica', dove: 'Prato delle Orecchie, Altopiano del Vento' }),
+  cavallone: S('Cavallone', 'Acqua', [76, 64, 66, 62], 'calmo', 0.22, [[1, 'azione'], [1, 'spruzzo'], [10, 'ondina'], [12, 'testata'], [15, 'cascata']], 'Un’onda che ha imparato a galoppare. Dove passa l’erba resta bagnata fino a sera.', { verso: 0.6, da: 'gocciolo', vede: 'cascata', dove: 'nessuno l’ha mai visto selvatico' }),
+  piumotto: S('Piumotto', 'Vento', [46, 44, 46, 52], 'curioso', 0.58, [[1, 'azione'], [1, 'raffica'], [7, 'slancio'], [12, 'lama']], 'Le orecchie sono piume: le apre e si lascia portare giù dalle colline.', { evolve: ['aliseo', 16], verso: 1.35, vede: 'raffica', dove: 'Prato delle Orecchie, Altopiano del Vento' }),
   fungolo: S('Fungolo', 'Erba', [54, 42, 54, 28], 'curioso', 0.56, [[1, 'azione'], [1, 'assorbi'], [6, 'spore'], [12, 'foglia']], 'Il cappello non è un cappello. Meglio non chiederglielo.', { verso: 0.9, vede: 'spore', dove: 'Prato delle Orecchie, Bosco Fumoso' }),
   fumino: S('Fumino', 'Ombra', [46, 50, 44, 56], 'dispettoso', 0.44, [[1, 'azione'], [1, 'sbuffo'], [8, 'nube'], [13, 'pallaOmbra']], 'Nasce dai ceppi umidi. Fa gli scherzi, poi si nasconde e ride.', { verso: 1.05, vede: 'sbuffo', dove: 'Bosco Fumoso' }),
   spettrino: S('Spettrino', 'Ombra', [40, 50, 42, 62], 'dispettoso', 0.38, [[1, 'sbuffo'], [1, 'tocco'], [9, 'nube'], [13, 'pallaOmbra']], 'Esce col buio e va dove c’è una luce accesa. Ha paura di restare solo.', { verso: 1.5, vede: 'tocco', notte: true, dove: 'Bosco Fumoso, di notte' }),
@@ -66,10 +68,11 @@ export const SPECIE = {
   zollacorno: S('Zollacorno', 'Terra', [66, 66, 64, 38], 'feroce', 0.24, [[1, 'testata'], [1, 'sassata'], [12, 'pestone'], [15, 'carica']], 'Carica tutto quello che si muove. Se finisce contro una roccia resta stordito un momento.', { verso: 0.5, vede: 'carica', dove: 'Balze di Carbone' }),
   pinnotto: S('Pinnotto', 'Acqua', [58, 50, 50, 52], 'calmo', 0.36, [[1, 'azione'], [1, 'spruzzo'], [10, 'ondina'], [15, 'cascata']], 'Nuota piano in tondo. Il cerchio che lascia è la sua firma.', { verso: 0.8, vede: 'ondina', dove: 'Lago Specchio, in acqua' }),
   lanternino: S('Lanternino', 'Luce', [48, 50, 44, 54], 'curioso', 0.40, [[1, 'azione'], [1, 'bagliore'], [9, 'conforto'], [13, 'raggio']], 'Accende la lanterna per chi si è perso. Nessuno sa chi gliel’ha insegnato.', { verso: 1.45, vede: 'conforto', notte: true, dove: 'Lago Specchio, di notte' }),
+  aliseo: S('Aliseo', 'Vento', [64, 68, 56, 84], 'calmo', 0.18, [[1, 'azione'], [1, 'raffica'], [12, 'lama'], [14, 'morso'], [17, 'turbine']], 'Il vento buono, quello che riporta a casa. Atterra solo per chi ha smesso di avere fretta.', { verso: 0.6, da: 'piumotto', vede: 'turbine', dove: 'sopra le nuvole, di solito' }),
   cervento: S('Cervento', 'Vento', [62, 62, 52, 80], 'timido', 0.20, [[1, 'testata'], [1, 'raffica'], [13, 'lama'], [16, 'turbine']], 'Più veloce della sua ombra. Si lascia cavalcare solo da chi non ha mai corso dietro di lui.', { verso: 0.75, vede: 'lama', dove: 'Altopiano del Vento' }),
   bramaluce: S('Bramaluce', 'Luce', [90, 80, 74, 70], 'guardiano', 0, [[1, 'testata'], [1, 'raggio'], [1, 'pestone'], [1, 'aurora']], 'Il Guardiano della valle. Le sue corna tenevano accese le notti di tutti, prima della Foschia.', { verso: 0.45, vede: 'aurora', dove: 'Cerchio Antico' }),
 };
-export const ORDINE = ['fiammino', 'volpe', 'foglia', 'gocciolo', 'orecchiotto', 'piumotto', 'fungolo', 'fumino', 'spettrino', 'gattombra', 'carbonchio', 'zollacorno', 'pinnotto', 'lanternino', 'cervento', 'bramaluce'];
+export const ORDINE = ['fiammino', 'volpe', 'foglia', 'soffileone', 'gocciolo', 'cavallone', 'orecchiotto', 'piumotto', 'aliseo', 'fungolo', 'fumino', 'spettrino', 'gattombra', 'carbonchio', 'zollacorno', 'pinnotto', 'lanternino', 'cervento', 'bramaluce'];
 export const INIZIALI = ['fiammino', 'foglia', 'gocciolo'];
 
 // chi si incontra dove: [specie, peso, livello minimo, massimo, solo quando ('giorno', 'notte', 'sera')]
@@ -79,7 +82,7 @@ export const INCONTRI = {
   balze: [['carbonchio', 5, 9, 13], ['zollacorno', 3.2, 11, 15], ['fiammino', 0.9, 8, 11], ['volpe', 1.4, 15, 17, 'sera']], altopiano: [['piumotto', 4, 9, 13], ['cervento', 3.6, 12, 16], ['orecchiotto', 1.5, 9, 12]],
 };
 // i Grandi: uno per zona, occhi rossi, molto piu' forti
-export const GRANDI = [{ specie: 'fungolo', liv: 13, x: -128, z: 34, zona: 'bosco' }, { specie: 'zollacorno', liv: 19, x: -112, z: -108, zona: 'balze' }, { specie: 'cervento', liv: 21, x: 112, z: -108, zona: 'altopiano' }];
+export const GRANDI = [{ specie: 'fungolo', liv: 13, x: -128, z: 34, zona: 'bosco' }, { specie: 'zollacorno', liv: 19, x: -112, z: -108, zona: 'balze' }, { specie: 'cervento', liv: 21, x: 74, z: -78, zona: 'altopiano' }];
 
 export const COSE = {
   guscio: { nome: 'Guscio', d: 'Il guscio di una ghianda grande, chiuso con resina e pazienza. Lancialo per catturare.', lancia: true, forza: 1, vel: 17.5, g: 13, var: 'base' },
@@ -128,6 +131,10 @@ export const STORIA = {
   rivale1: [['rivale', 'Eccoti! Sei tu, quell{o|a} del ponte?'], ['rivale', 'Io sono {Alba|Elio}. L’ho passato una notte dopo di te. Una. Notte.'], ['rivale', 'Lo sai cosa vuol dire? Che tu sei la prima persona al mondo a camminare con un Niumon. E io la seconda.'], ['rivale', 'Dei secondi non si ricorda nessuno. Quindi adesso mi fai un favore: perdi.']],
   rivale1vinto: [['rivale', 'No. No, aspetta. Avevo il sole negli occhi.'], ['voce', 'Il sole è alle sue spalle.'], ['rivale', 'E va bene. Oggi sei più brav{o|a} tu. Tieni, li avevo preparati per festeggiare me.'], ['rivale', 'Ci rivediamo in alto. Arrivo prima io.']],
   rivale2: [['rivale', 'Tre ore. Ci ho messo tre ore a salire quassù. E tu hai un Cervento.'], ['rivale', 'Non dico niente. Lo penso e basta.'], ['rivale', 'Lo vedi, il corno? L’ha lasciato qualcosa di molto grande. Ci ho soffiato fino a vedere le stelle: non è venuto nessuno.'], ['rivale', 'Però intanto ho fatto amicizia. In tre. Mordono.']],
+  cornoPrima: [['voce', 'Esce un suono da teiera. Il corno, si vede, aspetta un altro momento. O un altro fiato.']],
+  cornoRisposta: [['rivale', 'L’hai sentito anche tu?', 'monte'], ['rivale', 'Qualcosa ha risposto. Non da qui. Da laggiù.', 'monte'], ['rivale', 'Sarà l’eco. Diciamo che è l’eco.', 'facce']],
+  cornoAliseo: [['voce', 'Sul collo ha il segno di redini antiche. Qualcuno, tanto tempo fa, gli ha già voluto bene.'], ['rivale', 'Io, con quel corno, ho visto le stelle. A te il vento viene a prenderti di persona.'], ['rivale', 'Dai, sali. Prima che cambi idea lui. O io.']],
+  cornoAspetta: [['rivale', 'Dai, soffia. Sono rimast{a|o} apposta per ridere.']],
   rivale2vinto: [['rivale', 'Mi stai simpatic{o|a}. È una cosa orribile, non dirlo in giro.'], ['rivale', 'Senti… prova tu, col corno. Tanto a me non dà retta nessuno.']],
   rivale3: [['rivale', 'Ferm{o|a} lì.'], ['rivale', 'Ieri sera sono entrat{a|o} nella Foschia. Tre passi. Quando sono uscit{a|o} non sapevo più come mi chiamo.'], ['rivale', 'Ci ho messo un’ora a ritrovarlo. Era scritto sul Diario, con la calligrafia di Nives.'], ['rivale', 'Se vuoi entrare tu, prima voglio vedere se reggi. Sul serio, stavolta.']],
   rivale3vinto: [['rivale', 'Reggi.'], ['rivale', 'Vai. Io resto qui davanti. Quando esci, qualcuno deve dirti come ti chiami.']],
@@ -143,6 +150,13 @@ export const STORIA = {
 };
 // quanto e' probabile una cattura, detto a parole (e il colore con cui scriverlo)
 export const quantoSicuro = (p) => (p > 0.88 ? ['Quasi sicuro', 'ok'] : p > 0.62 ? ['Buone possibilità', 'ok'] : p > 0.38 ? ['Può farcela', ''] : p > 0.18 ? ['Difficile', 'no'] : ['Quasi impossibile', 'no']);
+// il volo su Aliseo: velocita' in metri al secondo, angoli in radianti; gli anelli sono [x, z, altezza dal suolo, verso in cui guardano]
+export const VOLO = {
+  scala: 1.12, centro: 1.22, sella: [0, 0.35, -0.19], mani: [0.13, 0.16, 0.02], staffe: [0.34, 0.52, -0.30], arrivo: 1.35,
+  vira: 1.55, gira: 1.35, piega: 0.68, g: 13, gSu: 6, plana: 16.5, corre: 21, picchia: 31, lento: 9.5, max: 40, raso: 1.55, tetto: 128, bordo: 172,
+  raggio: 4.8, punti: 4, premio: { guscioVento: 10, piuma: 6, risveglio: 2 },
+  anelli: [[8, 104, 15, 0.1], [-24, 58, 10, 0.5], [-74, 40, 19, 1.35], [-112, 52, 21, 0.9], [-104, -34, 17, 0.1], [-122, -84, 15, 0.2], [-62, -84, 26, 1.5], [0, -58, 20, 1.57], [70, -96, 24, 1.4], [112, -108, 34, 0.7], [121, 5, 9.5, 0.05], [104, 46, 6.6, 0.35]],
+};
 export const MISSIONI = [
   { id: 'scegli', testo: 'Scegli chi camminerà con te', x: 0, z: 138 }, { id: 'primo', testo: 'Cattura un Niumon nel Prato delle Orecchie', x: -4, z: 74 }, { id: 'lotta', testo: 'Fai lottare il tuo compagno: vinci con un Niumon selvatico' }, { id: 'torna1', testo: 'Riempi il Diario e torna da Nives' }, { id: 'rivale1', testo: 'Qualcuno ti aspetta al bivio del lago', x: 50, z: 42 }, { id: 'rivale2', testo: 'Raggiungi il Cerchio del Vento, sull’altopiano', x: 101, z: -112 }, { id: 'corno', testo: 'Soffia nel corno del Cerchio del Vento', x: 112, z: -108 }, { id: 'rivale3', testo: 'Raggiungi il Cerchio Antico, a nord', x: 2, z: -84 }, { id: 'torna2', testo: 'Esplora bosco e lago, poi torna da Nives' }, { id: 'torna3', testo: 'Balze e altopiano ti aspettano. Poi torna da Nives' }, { id: 'guardiano', testo: 'Raggiungi il Cerchio Antico, a nord', x: 0, z: -112 }, { id: 'libero', testo: 'Completa il Diario della valle' },
 ];

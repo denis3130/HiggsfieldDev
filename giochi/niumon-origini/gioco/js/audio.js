@@ -1,16 +1,16 @@
 // I suoni della valle. Rumori e versi sono registrazioni vere, segnali e musiche sono suonati con strumenti campionati.
 // I browser fanno partire l'audio solo dopo un tocco: prima si preparano i file, al primo tocco si accende tutto.
-import { LUOGHI, suolo } from './mondo/mappa.js';
+import { LUOGHI, suolo, altezza, dTorrente } from './mondo/mappa.js';
 import { BASE } from './motore/comune.js';
 const DIR = new URL('suoni/', BASE).href, lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lisc = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t); }, caso = (a, b) => a + Math.random() * (b - a);
 // segnali lunghi: per questi secondi la musica si fa da parte
 const PESO = { evolve: 6, fanfara: 6, grado: 5, riposo: 4, vittoria: 3, preso: 3, missione: 2, livello: 2, luogo: 1, richiamo: 1 };
 const TAPPE = { preso: 2.3, vittoria: 4.2, livello: 1.4, grado: 2.3, fanfara: 5.4, evolve: 4.0, missione: 1.6, riposo: 4.4, luogo: 3.0, richiamo: 1.6 };
-const LOTTE = new Set(['lotta', 'grande', 'guardiano']), VOCI_MAX = 26, TENUTE = 3;
+const LOTTE = new Set(['lotta', 'grande', 'guardiano', 'titano']), SENZA_PAUSA = new Set([...LOTTE, 'finale', 'volo', 'ninna']), VOCI_MAX = 26, TENUTE = 3;
 // quanto si sente ogni ambiente: q = quello che c'e' intorno all'eroe
 const AMBIENTI = {
   bosco: (q) => q.giorno * (1 - q.pioggia * 0.7) * q.bosco, grilli: (q) => q.notte * (1 - q.pioggia) * (q.cerchio ? 0.3 : 0.8), grilli2: (q) => q.notte * (1 - q.pioggia) * (q.balze || q.cerchio ? 0 : 0.7),
-  onde: (q) => q.acqua, rane: (q) => q.notte * q.acqua * 0.9, vento: (q) => Math.max(q.alto ? 0.9 : 0, q.balze ? 0.55 : 0, q.cerchio ? 0.7 : 0, q.pioggia * 0.5), brezza: (q) => 0.4 * (1 - q.pioggia) * (1 - q.bosco * 0.6), pioggia: (q) => q.pioggia, fuoco: (q) => q.fuoco,
+  onde: (q) => q.acqua, rane: (q) => q.notte * q.acqua * 0.9, cascata: (q) => q.cascata, vento: (q) => Math.max(q.volo * 1.25, q.alto ? 0.9 : 0, q.balze ? 0.55 : 0, q.cerchio ? 0.7 : 0, q.pioggia * 0.5), brezza: (q) => 0.4 * (1 - q.pioggia) * (1 - q.bosco * 0.6), pioggia: (q) => q.pioggia, fuoco: (q) => q.fuoco,
 };
 export class Audio {
   constructor(G) { this.G = G; this.ctx = null; this.I = null; this.nastri = {}; this.sfasa = {}; this.byte = new Map(); this.brani = new Map(); this.amb = {}; this.vm = 0.7; this.ve = 0.9; this.voluta = null; this.chiesta = null; this.gett = 0; this.vive = 0; this.quando = {}; this.ult = {}; this.q = { pioggia: 0 }; this.tA = 0; this.tV = 8; this.tC = 2; this.ultimoPosto = 'campo'; this.menu = false; this.pausaFino = 0; }
@@ -64,7 +64,7 @@ export class Audio {
   abbassa(sec) { const p = this.giu.gain, t = this.ctx.currentTime; if (this.giuFino > t + sec) return; this.giuFino = t + sec; p.cancelScheduledValues(t); p.setTargetAtTime(0.16, t, 0.05); p.setTargetAtTime(1, t + sec, 0.55); }
   // --- musica: un brano per posto, la notte il suo, le lotte sopra a tutto ---
   musica(nome = null, subito = false) { this.chiesta = nome; this.vuole(nome || this.posto(), subito ? 0.35 : LOTTE.has(nome) ? 0.45 : 1.5); }
-  posto() { const G = this.G; if (G.stato !== 'gioca') return 'titolo'; if (G.boss?.attivo) return 'guardiano'; if (G.lotta?.attiva) return G.lotta.b?.n.grande ? 'grande' : 'lotta'; const z = G.zona; if (z === 'cerchio') return G.s.storia.quiete ? 'titolo' : 'silenzio'; if (z) this.ultimoPosto = z; return G.mondo.cielo.notte ? 'notte' : this.ultimoPosto; }
+  posto() { const G = this.G; if (G.stato !== 'gioca') return 'titolo'; if (G.boss?.attivo) return 'guardiano'; if (G.lotta?.attiva) return G.lotta.b?.n.grande ? 'grande' : 'lotta'; if (G.volo?.inAria) return 'volo'; const z = G.zona; if (z === 'cerchio') return G.s.storia.quiete ? 'titolo' : 'silenzio'; if (z) this.ultimoPosto = z; return G.mondo.cielo.notte ? 'notte' : this.ultimoPosto; }
   vuole(n, sf) { if (n === this.voluta) return; this.voluta = n; this.pausaFino = 0; this.sfuma(sf); this.gett++; this.inArrivo = false; if (n !== 'silenzio' && this.ctx) this.fai(n, LOTTE.has(n) ? 0.02 : 1.2); }
   sfuma(sec) { const o = this.ora; if (!o) return; this.ora = null; const t = this.ctx.currentTime, p = o.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0, t + sec); o.s.stop(t + sec + 0.05); }
   async fai(n, entra) {
@@ -76,18 +76,19 @@ export class Audio {
     const c = this.ctx, G = this.G; if (!c || !this.I || c.state !== 'running') return; this.tA -= dt; if (this.tA > 0) return; this.tA = 0.25; const t = c.currentTime;
     if (this.chiesta === null) this.vuole(this.posto(), 2.2);
     // dopo due giri la musica dei posti tace un po' e lascia sentire la valle
-    const o = this.ora; if (o && G.stato === 'gioca' && !LOTTE.has(o.nome) && o.nome !== 'finale' && t - o.t0 > o.fine) { this.sfuma(6); this.pausaFino = t + caso(26, 42); } if (this.pausaFino && t > this.pausaFino && !this.ora) { this.pausaFino = 0; this.fai(this.voluta, 2.5); }
+    const o = this.ora; if (o && G.stato === 'gioca' && !SENZA_PAUSA.has(o.nome) && t - o.t0 > o.fine) { this.sfuma(6); this.pausaFino = t + caso(26, 42); } if (this.pausaFino && t > this.pausaFino && !this.ora) { this.pausaFino = 0; this.fai(this.voluta, 2.5); }
     this.ambienti(t); this.tC -= 0.25; if (this.tC < 0) this.canti();
     this.tV -= 0.25; if (this.tV < 0) { this.tV = caso(5, 12); if (G.stato === 'gioca' && !G.lotta.attiva && !G.boss.attivo && !this.menu) { const E = G.eroe.pos, l = G.selv.lista.filter((w) => w.pos && !w.nascosta && w.stato !== 'dorme' && w.stato !== 'preso' && Math.hypot(w.pos.x - E.x, w.pos.z - E.z) < 34); if (l.length) { const w = l[Math.floor(Math.random() * l.length)]; this.verso(w.id, w.pos, 1, 0.6); } } }
   }
   ambienti(t) {
     const G = this.G, q = this.q, E = G.stato === 'gioca' ? G.eroe.pos : G.vista.cam.position, h = G.stato === 'gioca' ? G.s.ora : G.oraTitolo ?? 17.2, z = G.zona; q.giorno = lisc(5.2, 7, h) * (1 - lisc(18.6, 20.2, h)); q.notte = 1 - lisc(5, 6.4, h) * (1 - lisc(19, 20.6, h)); const s = Math.abs(E.x) < 199 && Math.abs(E.z) < 199 ? suolo(E.x, E.z) : null, L = LUOGHI.lago;
     q.bosco = s ? s.bosco : 0; q.balze = z === 'balze'; q.alto = z === 'altopiano'; q.cerchio = z === 'cerchio' && !G.s.storia.quiete; q.acqua = lisc(62, 38, Math.hypot(E.x - L.x, E.z - L.z)); q.fuoco = 1 / (1 + (Math.hypot(E.x, E.z - 141) / 6.5) ** 2); if (q.fuoco < 0.04) q.fuoco = 0;
+    const V = G.volo, su = q.su = V?.inAria ? lisc(6, 60, E.y - (s ? Math.max(0, altezza(E.x, E.z)) : 0)) : 0; q.volo = V?.inAria ? lisc(7, 34, V.vel + V.spinta) : 0; q.cascata = lisc(52, 7, Math.hypot(dTorrente(E.x, E.z), su * 40)); if (su > 0) { const m = 1 - 0.85 * su; q.bosco *= m; q.acqua *= m; q.fuoco *= m; }
     const piano = G.boss?.attivo ? 0.25 : G.lotta?.attiva ? 0.45 : 1; for (const [n, f] of Object.entries(AMBIENTI)) { const v = f(q) * piano; let a = this.amb[n]; if (!a) { if (v < 0.02) continue; a = this.amb[n] = { v: 0 }; this.prendi('a_' + n).then((b) => this.decodifica(b)).then((b) => { this.byte.delete('a_' + n); if (!b) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), l = this.I.ambienti[n]; s.buffer = b; s.loop = true; s.loopStart = l.da; s.loopEnd = l.a; g.gain.value = 0; s.connect(g); g.connect(this.gAmb2); s.start(0, caso(l.da, l.a)); a.s = s; a.g = g; }); } if (!a.g) continue; if (Math.abs(v - a.v) > 0.008) { a.v = v; a.g.gain.setTargetAtTime(v, t, 0.6); a.muto = v < 0.01 ? t : 0; } if (a.v < 0.01 && a.muto && t - a.muto > 25) { a.s.stop(); a.s.disconnect(); a.g.disconnect(); delete this.amb[n]; } }
   }
   // un uccello qua e uno la' di giorno, il gufo la notte
   canti() {
-    const G = this.G, q = this.q; this.tC = q.notte > 0.7 ? caso(14, 34) : caso(1.4, 5.5); if (G.boss?.attivo || q.pioggia > 0.4 || !this.I) return; const v = (q.balze ? 0.25 : q.alto ? 0.4 : q.cerchio ? 0 : 0.75 + q.bosco * 0.25) * (G.lotta?.attiva ? 0.4 : 1), P = { g: 1, pan: caso(-0.85, 0.85), f: caso(3500, 14000) };
+    const G = this.G, q = this.q; this.tC = q.notte > 0.7 ? caso(14, 34) : caso(1.4, 5.5); if (G.boss?.attivo || q.pioggia > 0.4 || !this.I) return; const v = (q.balze ? 0.25 : q.alto ? 0.4 : q.cerchio ? 0 : 0.75 + q.bosco * 0.25) * (G.lotta?.attiva ? 0.4 : 1) * (1 - 0.8 * (q.su || 0)), P = { g: 1, pan: caso(-0.85, 0.85), f: caso(3500, 14000) };
     if (q.giorno > 0.4) this.lancia('rumori', this.variante('canto', this.I.rumori.canto), v * caso(0.25, 1), caso(0.9, 1.08), P, this.gAmb2); else if (q.notte > 0.7 && q.bosco + (G.zona === 'prato') > 0.3) this.lancia('rumori', this.I.rumori.gufo[0], v * caso(0.4, 0.9), caso(0.92, 1.04), P, this.gAmb2);
   }
   crediti() { const r = this.I?.crediti || []; return `<p>Creature, mondo, storia e musiche sono originali, fatti per questo gioco.</p><p>Strumenti delle musiche: Fluid R3 GM di Frank Wen (licenza MIT).</p><p>Caratteri: Mochiy Pop One di FONTDASU e M PLUS Rounded 1c di The M+ FONTS Project (SIL Open Font License 1.1). Grafica 3D: three.js (licenza MIT).</p><p>Rumori e versi: registrazioni di pubblico dominio (CC0) di Freesound, dall’archivio FSD50K di Fonseca e altri (CC BY 4.0).</p><p class="lista">${r.map(([t, a]) => `${t} · ${a}`).join('<br>')}</p>`; }

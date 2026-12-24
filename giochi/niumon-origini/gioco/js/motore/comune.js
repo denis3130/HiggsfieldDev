@@ -25,7 +25,7 @@ export const U = {
   uSole: { value: V3(0.45, 0.8, 0.4).normalize() }, uLuce: { value: V3(1, 1, 1) }, uCielo: { value: V3(0.3, 0.4, 0.55) }, uSuolo: { value: V3(0.2, 0.2, 0.14) }, uOmbraCol: { value: V3(0.62, 0.62, 0.82) },
   uNebbiaCol: { value: V3(0.75, 0.88, 0.96) }, uNebbiaCol2: { value: V3(0.6, 0.8, 0.95) }, uAlone: { value: V4(1, 0.8, 0.5, 0.3) }, uNebbiaD: { value: V4(0.0022, 0.02, 0, 0.94) },
   uOmbraTex: { value: null }, uOmbraMat: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] }, uOmbraP: { value: V3(0.02, 0.06, 0.2) }, uOmbraOn: { value: 1 }, uOmbraPx: { value: 1 / 4096 }, uNuvole: { value: V4(0, 0, 0.0055, 0.3) },
-  uVento: { value: V4(1, 0.35, 0.5, 0) }, uSpinte: { value: Array.from({ length: 8 }, () => V4(0, -999, 0, 0)) },
+  uVento: { value: V4(1, 0.35, 0.5, 0) }, uUrto: { value: V4(0, 0, 0, 0) }, uGuscio: { value: V4(0, 0, 0, 0) }, uRiempi: { value: new THREE.Vector3() }, uSpinte: { value: Array.from({ length: 8 }, () => V4(0, -999, 0, 0)) },
   uFoschia: { value: V4(0, 0, 0, 0) }, uFoschiaY: { value: 9 }, uFoschiaCol: { value: V3(...lin('#7a4fa0', 0.55)) }, uNotte: { value: 0 }, uBagnato: { value: 0 },
   uLampade: { value: Array.from({ length: 6 }, () => V4(0, -999, 0, 0)) }, uLampadeCol: { value: Array.from({ length: 6 }, () => V3(1, 0.7, 0.35)) },
   uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: V4(0, -999, 0, 0) }, uGiocT: { value: 0.93 }, uGiocB: { value: V4(0, -999, 0, 0) }, uRadura: { value: V4(0, 0, 1, 0) },
@@ -33,7 +33,7 @@ export const U = {
   uProf: { value: null }, uSotto: { value: null }, uZ: { value: V4(0.1, 1500, 1, 1) }, uPV: { value: new THREE.Matrix4() },
 };
 
-const COMUNI = `uniform float uTempo, uPassata, uNotte, uFine; uniform vec4 uVento; uniform vec3 uOcchio; uniform vec4 uSpinte[8]; uniform sampler2D uRumore; uniform vec4 uNuvole;
+const COMUNI = `uniform float uTempo, uPassata, uNotte, uFine; uniform vec4 uVento, uUrto, uGuscio; uniform vec3 uOcchio, uRiempi; uniform vec4 uSpinte[8]; uniform sampler2D uRumore; uniform vec4 uNuvole;
 #define PASSATA_OMBRA (uPassata > 0.5)
 vec4 rum(vec2 p) { return textureLod(uRumore, p, 0.0); }
 // vene di brace delle Balze: x quanto arde, y quanto la terra attorno e' bruciata (li' l'erba non cresce)
@@ -62,7 +62,7 @@ float ombraVeloce(vec3 p) { float nu = nuvole(p.xz); if (uOmbraOn < 0.5) return 
 export const VERT_TESTA = `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
 uniform mat4 projectionMatrix, viewMatrix, modelMatrix;
 ${COMUNI}
-vec3 folata(vec3 p) { float t = uTempo * (0.9 + uVento.z); float a = rum(p.xz * 0.011 - vec2(t * 0.045, t * 0.02)).g, b = rum(p.xz * 0.05 + vec2(-t * 0.11, t * 0.03)).r; float f = smoothstep(0.25, 0.85, a) * 1.25 + (b - 0.5) * 0.5; return vec3(0.92, 0.0, 0.38) * f * uVento.y * 2.0; }
+vec3 folata(vec3 p) { float t = uTempo * (0.9 + uVento.z); float a = rum(p.xz * 0.011 - vec2(t * 0.045, t * 0.02)).g, b = rum(p.xz * 0.05 + vec2(-t * 0.11, t * 0.03)).r; float f = smoothstep(0.25, 0.85, a) * 1.25 + (b - 0.5) * 0.5; vec3 o = vec3(0.92, 0.0, 0.38) * f * uVento.y * 2.0; if (uUrto.w > 0.0) { vec2 q = p.xz - uUrto.xy; float l = length(q), e = (l - uUrto.z) / 4.5; q *= uUrto.w * exp(-e * e) / (l + 0.5); o.xz += q; } return o; }
 `;
 export const LUCE = `${OMBRE}
 uniform vec3 uSole, uLuce, uCielo, uSuolo, uOmbraCol, uNebbiaCol, uNebbiaCol2, uFoschiaCol; uniform vec4 uNebbiaD, uFoschia, uAlone; uniform float uFoschiaY; uniform float uBagnato;

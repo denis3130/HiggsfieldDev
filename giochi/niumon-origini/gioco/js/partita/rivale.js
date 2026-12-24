@@ -23,9 +23,11 @@ export class Rivale {
   async arriva(k) {
     const G = this.G, g = ++this.giro, D = RIVALE.duelli[k], m = await caricaModello(this.modello); if (g !== this.giro || this.k !== k) return; const p = this.p = G.gente.persona('rivale', m, D.x, D.z, D.giro); p.fissa = false; p.giroCasa = D.giro; G.gente.l.rivale = p; this.visto = false; this.cura = 0; for (const n of this.squadra()) caricaModello(n.id).catch(() => {}); new Image().src = 'immagini/ui/sfida.webp';
   }
+  // dopo il duello all'altopiano resta li' a guardarti col corno, anche se nel frattempo hai chiuso il gioco
+  async resta() { const G = this.G; if (this.p) return; const D = RIVALE.duelli[1], g = ++this.giro, m = await caricaModello(this.modello); if (g !== this.giro || this.p) return; const p = this.p = G.gente.persona('rivale', m, D.x, D.z, D.giro); p.fissa = false; p.giroCasa = D.giro; G.gente.l.rivale = p; this.visto = true; }
   vicino(x, z, r) { const D = this.p && this.d; return !!D && Math.hypot(D.x - x, D.z - z) < r; }
   aggiorna(dt) {
-    const G = this.G, E = G.eroe, k = G.stato === 'gioca' ? this.indice : -1; if (k !== this.k && !this.inDuello && !this.scena) { this.togli(); this.giro++; this.k = k; if (k >= 0) this.arriva(k); }
+    const G = this.G, E = G.eroe, k = G.stato === 'gioca' ? this.indice : -1; if (G.stato === 'gioca' && G.s.missione === 'corno' && !this.p && !this.chiamo) { this.chiamo = true; this.k = -1; this.resta().finally(() => { this.chiamo = false; }); } if (this.p && k < 0 && !this.inDuello && !this.scena && (G.corno.on || G.s.missione === 'corno')) this.k = -1; else if (this.p && k < 0 && this.k < 0 && !G.corno.on && !this.scena && Math.hypot(E.pos.x - this.p.pos.x, E.pos.z - this.p.pos.z) > 48) this.togli(); if (k !== this.k && !this.inDuello && !this.scena) { this.togli(); this.giro++; this.k = k; if (k >= 0) this.arriva(k); }
     const p = this.p; if (!p || this.inDuello || this.scena) return; const d = Math.hypot(E.pos.x - p.pos.x, E.pos.z - p.pos.z); this.cura -= dt; if (d < 18 && d > 7 && this.cura < 0 && !this.visto) { this.cura = 3.2; p.an.azione('saluta', 1.3); }
     if (!this.visto && d < 7.5 && G.puoMuovere() && !G.lotta.attiva && !G.boss.attivo && E.stato === 'libero' && !E.aria) this.incontra();
   }

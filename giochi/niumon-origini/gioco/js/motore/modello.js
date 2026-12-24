@@ -12,7 +12,7 @@ vec3 rilievo(vec3 n, vec3 p, vec2 uv, vec2 q) { vec3 a = dFdx(p), b = dFdy(p); v
 // luce morbida da disegno: un passaggio netto ma sfumato fra luce e ombra, colore che si scalda sul confine, riflessi solo dove serve
 vec3 luceViva(vec3 c, vec3 n, vec3 ng, vec3 p, float l, float ao, float gl, float ss) {
   vec3 v = normalize(uOcchio - p); float L = mix(dot(n, uSole), dot(ng, uSole), 0.45), nv = max(dot(n, v), 0.0), r = smoothstep(-0.16, 0.42, L + (ao - 0.8) * 0.25) * l, conf = r * (1.0 - r) * 4.0 * step(-0.2, L);
-  vec3 a = (ambiente(n) + uLuce * 0.035) * mix(0.58, 1.12, ao), o = c * (a + uLuce * r * mix(0.80, 1.05, smoothstep(0.2, 1.0, L)) * mix(ao, 1.0, 0.55) + lampade(p, n) * ao);
+  vec3 a = (ambiente(n) + uLuce * 0.035) * mix(0.58, 1.12, ao), o = c * (a + uLuce * r * mix(0.80, 1.05, smoothstep(0.2, 1.0, L)) * mix(ao, 1.0, 0.55) + lampade(p, n) * ao + uRiempi * ((0.30 + 0.70 * nv) * (1.0 - r) * ao));   // uRiempi: il pannello chiaro del cinema, davanti a chi e' in controluce
   o += c * vec3(1.0, 0.42, 0.24) * uLuce * conf * ss * 0.16 + c * c * vec3(1.15, 0.85, 0.6) * uLuce * l * ss * 0.30 * pow(max(dot(-v, uSole), 0.0), 2.0) * (1.0 - nv);
   vec3 h = normalize(v + uSole); float e = mix(6.0, 160.0, gl * gl), sp = pow(max(dot(n, h), 0.0), e) * gl * (0.25 + 1.5 * gl * gl); o += uLuce * l * sp * mix(c * 1.6 + 0.04, vec3(1.0), smoothstep(0.5, 0.9, gl)) * step(0.0, L); vec3 rf = reflect(-v, n); o += mix(uSuolo, uCielo, smoothstep(-0.3, 0.6, rf.y)) * (gl * gl * (0.025 + 0.42 * pow(1.0 - nv, 5.0)) * ao);
   float f = pow(1.0 - max(dot(ng, v), 0.0), 3.2); o += (c * 0.75 + 0.05) * (uLuce * l * f * smoothstep(-0.35, 0.65, dot(ng, uSole)) * 0.75 + uCielo * f * 0.42 * ao); return o; }

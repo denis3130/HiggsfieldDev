@@ -23,6 +23,9 @@ export class Regia {
     for (const q of [0.5, -0.5, 0.85, -0.85, 1.2, -1.2]) { const c = V(p.x + Math.sin(a0 + q) * d, p.y + alto, p.z + Math.cos(a0 + q) * d), l = Math.hypot(c.x - E.x, c.z - E.z), voto = (G.mondo.ost.raggio(c, testa, 0.25).chi ? 10 : 0) + (altezza(c.x, c.z) > c.y - 0.4 ? 10 : 0) + (l < 0.9 ? 6 : 0) + Math.abs(q) * 0.3 + (q < 0 ? 0.05 : 0); if (voto < best) { best = voto; a = a0 + q; } }
     this.taglia(() => ({ pos: V(p.x + Math.sin(a) * d, p.y + alto, p.z + Math.cos(a) * d), guarda: V(p.x, p.y + (largo ? 0.86 : 0.92), p.z), fov: 40 }), Math.hypot(E.x - p.x, E.z - p.z) < 4);
   }
+  // al corno: loro due di spalle, il Grande Guscio in mezzo
+  monte() { const f = this.G.corno.monte(); this.taglia((dt) => f(dt), false); }
+  facce() { this.taglia(this.G.corno.facce(), false); }
   // i tre che aspettano davanti al fuoco
   tre() { const largo = this.G.vista.asp > 1, y = altezza(0, 136); this.taglia((dt, v) => { v.kr += dt; const k = Math.min(1, v.kr / 6) * 0.35; return largo ? { pos: V(0.9 - k, y + 1.3, 130.7 + k), guarda: V(-0.15, y + 0.28, 136), fov: 40 } : { pos: V(2.5 - k, y + 1.9, 129.4 + k), guarda: V(0, y + 0.1, 136), fov: 40 }; }); }
   // due che si guardano, ripresi di fianco dal lato piu' libero
