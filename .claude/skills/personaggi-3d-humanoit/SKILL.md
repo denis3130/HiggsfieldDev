@@ -84,3 +84,8 @@ LEGGIMI); mani, viso e vestiti solo letti. Le istruzioni originali (inglese, lic
   non commerciale. Nano Banana e Tripo, richiamabili dall'editor, sono a pagamento: non usarli.
 
 Per approfondire: `originali/<hands|hair|face|body|clothing|stylization|smoothing|fitting>/istruzioni.md`.
+
+## Se serve un umano vero, non un cartone
+
+La strada provata il 24/12 è Blender via Python: `scripts/umani/LEGGIMI.md` (forma MakeHuman CC0, pelle con luce sotto pelle, occhi con cornea,
+peli uno per uno). Ordine: creta da tre lati, viso, occhi ingranditi, profilo e nuca, poi lo scatto grande.
