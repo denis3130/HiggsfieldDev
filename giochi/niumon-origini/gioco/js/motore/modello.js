@@ -5,7 +5,7 @@ import { materiale, b64, leggiJson, leggiTex, U } from './comune.js';
 
 export const QUALITA = { lato: 1, tetto: 4096, strati: 10, contorno: true, peloVista: 15 };   // le decide il livello di qualita' (gioco.js)
 const NOSSA = 48, NTOP = 3;
-const PEZZI = `
+export const PEZZI = `
 uniform sampler2D tCol, tNor; uniform float uDissolvi, uLampoM; uniform vec3 uTinta, uLampoC; uniform vec4 uOrlo;
 // la direzione della superficie: il rilievo del foglio messo sopra la forma
 vec3 rilievo(vec3 n, vec3 p, vec2 uv, vec2 q) { vec3 a = dFdx(p), b = dFdy(p); vec2 s = dFdx(uv), t = dFdy(uv); float d = s.x * t.y - t.x * s.y; vec3 T = (a * t.y - b * s.y) * sign(d); T -= n * dot(n, T); float l = length(T); if (l < 1e-9) return n; T /= l; vec3 B = (b * s.x - a * t.x) * sign(d); B -= n * dot(n, B) + T * dot(T, B); B = normalize(B + n * 1e-9); q = q * 2.0 - 1.0; return normalize(T * q.x + B * q.y + n * sqrt(max(0.02, 1.0 - dot(q, q)))); }
