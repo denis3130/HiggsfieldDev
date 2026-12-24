@@ -1,0 +1,8 @@
+// il prologo: visto per intero e saltato con un tasto; poi il dialogo parte e le comparse non restano in giro. node prove/p32.mjs [tocco]
+import { gioco } from './passi.mjs'; const tocco = !!process.argv[2]; let male = 0; const dico = (n, ok, x = '') => { if (!ok) male++; console.log((ok ? 'ok  ' : 'NO  ') + n + ' ' + x); };
+for (const salta of [false, true]) {
+  const q = await gioco({ w: tocco ? 390 : 560, h: tocco ? 844 : 315, tocco, salvato: 'niente' }); await q.p.click('[data-a=nuova]'); await q.avanza(0.2); await q.p.click('[data-e=eroe]'); await q.avanza(1.6);
+  const st = () => q.p.evaluate(() => { const G = window.gioco; return { d: document.querySelector('#dialogo').classList.contains('on'), x: +G.eroe.pos.x.toFixed(2), z: +G.eroe.pos.z.toFixed(2), ora: +G.s.ora.toFixed(2), comparse: (G.prologo.a || []).length, velo: document.querySelector('#velo').classList.contains('giu'), figli: G.scena.children.length, stato: G.eroe.stato }; });
+  const prima = await st(); dico('prologo in corso', !prima.d && prima.comparse === 5, JSON.stringify(prima)); if (salta) { if (tocco) await q.p.touchscreen.tap(190, 500); else await q.p.keyboard.press('Space'); } let t = 0; while (!(await st()).d && t < 12) { await q.avanza(0.25); t += 0.25; }
+  const s = await st(); dico(salta ? 'saltato' : 'intero', s.d && (salta ? t < 1.6 : t > 6 && t < 8.6), `dialogo dopo ${(t + 1.6).toFixed(2)} s`); await q.avanza(0.6); const f = await st(); dico('comparse tolte, velo su, ora giusta', f.comparse === 0 && !f.velo && f.ora > 7.9 && f.ora < 8.6, JSON.stringify(f)); await q.foto(`prologo_${salta ? 'saltato' : 'intero'}${tocco ? '_t' : ''}`); await q.chiudi();
+} console.log(male ? male + ' NO' : 'TUTTO OK');

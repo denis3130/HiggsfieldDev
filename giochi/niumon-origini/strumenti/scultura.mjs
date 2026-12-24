@@ -116,7 +116,7 @@ export class Scultore {
   osso(nome, padre, pos) { nome = this._n(nome); if (nome in this.nomi) return nome; this.nomi[nome] = this.ossa.length; this.ossa.push({ nome, padre: this._n(padre), pos: this._v(pos) }); return nome; }
   sim(fn) { for (const l of [1, -1]) { this.lato = l; fn(l); } this.lato = 0; }
   _parte(forma, osso, o) { if (o.inc) { const f0 = forma.f, g = o.inc; forma = { ...forma, f: (p) => { const d = f0(p); return d > 0.25 ? d : d + g(p); } }; }   // o: k = quanto si fonde con il resto, c = colore (nome o funzione), onda = quanto ondeggia (0..1 o funzione di t), taglia = scava invece di aggiungere
-    const ossa = (Array.isArray(osso) ? osso : [osso]).map((n) => this._n(n)); this.parti.push({ ...forma, ossa, k: o.k ?? 0.04, col: o.c || 'base', onda: o.onda || 0, prio: o.prio || 0, sf: o.sf, dritto: o.dritto, lato: this.lato, taglia: !!o.taglia, sigma: o.sigma }); return forma;
+    const ossa = (Array.isArray(osso) ? osso : [osso]).map((n) => this._n(n)); this.parti.push({ ...forma, ossa, k: o.k ?? 0.04, col: o.c || 'base', onda: o.onda || 0, prio: o.prio || 0, sf: o.sf, dritto: o.dritto, lato: this.lato, taglia: !!o.taglia, sigma: o.sigma, fitto: o.fitto || 0, tri: o.tri || 0 }); return forma;
   }
   ell(osso, c, r, o = {}) { if (o.c === 'naso') { const g = Math.max(0.0018, r[0] * 0.10); this.tinta(ellissoide(this._v(c), r.map((q) => q + g), this._r(o.rot)), 'naso', null, g * 0.5); } return this._parte(ellissoide(this._v(c), r, this._r(o.rot)), osso, o); }   // il naso ha il suo colore pieno, non mescolato col pelo intorno
   cap(osso, a, b, ra, rb, o = {}) { return this._parte(capsula(this._v(a), this._v(b), ra, rb), osso, o); }
@@ -147,6 +147,16 @@ export class Scultore {
   macchia(c, r, colore, o = {}) { this.tinta(ellissoide(this._v(c), r, this._r(o.rot)), colore, o.solo, o.sf); }
   // toppa: un pezzetto di superficie col suo disegno a pixel (occhi, bocca). n = direzione in cui guarda, w/h = mezze misure
   toppa(tipo, osso, c, n, w, h, o = {}) { this.toppe.push({ tipo, osso: this._n(osso), c: this._v(c), n: norma(this._v(n)), w, h, lato: this.lato, giro: (o.giro || 0) * (this.lato < 0 ? -1 : 1), disegno: o.disegno || tipo, su: o.su && this._v(o.su) }); }
+
+  // una copia con solo alcune parti (le ossa e la vernice restano quelle): serve per le cose minute, che hanno una maglia fitta tutta loro
+  solo(f) { const t = Object.assign(new Scultore(), { ossa: this.ossa, nomi: this.nomi, vernici: this.vernici, toppe: this.toppe }); t.parti = this.parti.filter(f); return t.prepara(); }
+  // porta una traccia a filo di quello che e' gia' scolpito (cinghie, tracolle): segue le curve e passa dritta sopra gli incavi
+  posa(punti, fuori = 0.004, n = 30) {
+    const P = catena(punti, [0.01, 0.01], n).spina.map((q) => q.slice(0, 3)), N = []; const su = (p) => { let g = [0, 0, 1]; for (let k = 0; k < 14; k++) { const d = this.distanza(p) - fuori; g = norma(this.gradiente(p)); if (Math.abs(d) < 0.0003) break; p = meno(p, per(g, Math.max(-0.03, Math.min(0.03, d * 0.9)))); } return [p, g]; };
+    P.forEach((p, i) => { [P[i], N[i]] = su(p); }); for (let k = 0; k < 40; k++) for (let i = 1; i < P.length - 1; i++) { const m = misto(P[i - 1], P[i + 1], 0.5), e = dot(meno(m, P[i]), N[i]); if (e > 0) P[i] = somma(P[i], per(N[i], e)); }
+    for (let k = 0; k < 24; k++) { const Q = P.map((p, i) => i && i < P.length - 1 ? misto(p, misto(P[i - 1], P[i + 1], 0.5), 0.7) : p); Q.forEach((p, i) => { const d = this.distanza(p); P[i] = d < fuori ? somma(p, per(N[i], (fuori - d) * (k < 16 ? 1 : 0.35))) : p; }); }
+    const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + lun(meno(P[i], P[i - 1]))); const m = Math.max(8, Math.round(n * 0.4)), O = []; for (let k = 0, j = 0; k <= m; k++) { const u = L[L.length - 1] * k / m; while (j < P.length - 2 && L[j + 1] < u) j++; O.push(misto(P[j], P[j + 1], (u - L[j]) / Math.max(1e-6, L[j + 1] - L[j]))); } return O;   // punti a passo uguale: la curva non fa pieghe
+  }
 
   // indice nello spazio: ogni cubetto di spazio ricorda solo le parti che lo riguardano, cosi' scolpire fine non costa di piu'
   prepara(cella = 0.02) { const [mn, mx] = this.riquadro(0.16); this.ix = { mn, c: cella, n: mx.map((v, k) => Math.ceil((v - mn[k]) / cella)), t: [] }; this.kmax = Math.max(0, ...this.parti.map((q) => q.k)); return this; }

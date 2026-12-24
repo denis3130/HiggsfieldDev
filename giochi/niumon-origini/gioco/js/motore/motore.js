@@ -62,6 +62,11 @@ export class Motore {
     this.camO = [0, 1, 2].map(() => { const c = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 300); c.layers.set(1); c.matrixAutoUpdate = true; return c; }); this._a = V(); this._b = V(); this._c = V(); this._m = new THREE.Matrix4();
     { const d = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; this.rt0 = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: true, depthTexture: d, type: THREE.UnsignedByteType }); r.setRenderTarget(this.rt0); r.clear(true, true, false); }   // un'ombra vuota da leggere mentre si disegna quella vera
   }
+  // prepara tutti i programmi della scheda grafica prima del primo disegno, senza bloccare la pagina (su Windows il primo giro puo' durare qualche secondo)
+  async scalda(scena, cam) {
+    const r = this.r, q = new THREE.Scene(); for (const m of Object.values(this.p)) { const k = new THREE.Mesh(tri, m); k.frustumCulled = false; q.add(k); }
+    const l = [[q, this.camQ], [scena, cam], [this.scenaT, cam]]; try { if (!r.getContext().getExtension('KHR_parallel_shader_compile')) for (const [s, c] of l) r.compile(s, c); else await Promise.race([Promise.all(l.map(([s, c]) => r.compileAsync(s, c))), new Promise((x) => setTimeout(x, 25000))]); } catch (e) { console.warn('scalda', e); }
+  }
   livello(q) { this.q = LIVELLI[q] || LIVELLI[2]; this.oscura = false; this.togli(); }
   togli() { for (const k of ['rtO', 'rtA', 'rtB', 'rtL', 'rtR', 'rtN', 'rtN2', 'rtS', 'rtF']) { this[k]?.depthTexture?.dispose(); this[k]?.dispose(); this[k] = null; } for (const b of this.rtG || []) b.dispose(); this.rtG = null; }
   misura(w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1) {
