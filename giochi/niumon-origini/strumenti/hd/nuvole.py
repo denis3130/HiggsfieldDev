@@ -53,7 +53,7 @@ def marcia(o, W, H, c, si, co, mn, p, n, g, l0, l1, l2, ass, base):
         a = (px+0.5)/W*2*np.pi; sx = np.sin(a); zc = np.cos(a)
         for py in range(H):
             el = (1-(py+0.5)/H)**1.25*0.92; dy = np.sin(el); ch = np.cos(el); rx = sx*ch; rz = zc*ch
-            hx = cx; hy = cy+mn[1]+p*n[1]*0.5; hz = cz; b = rx*hx+dy*hy+rz*hz; q = b*b-(hx*hx+hy*hy+hz*hz-rr*rr)
+            qx = mn[0]+p*n[0]*0.5; qz = mn[2]+p*n[2]*0.5; hx = cx+qx*co+qz*si; hy = cy+mn[1]+p*n[1]*0.5; hz = cz-qx*si+qz*co; b = rx*hx+dy*hy+rz*hz; q = b*b-(hx*hx+hy*hy+hz*hz-rr*rr)
             if q <= 0 or b < 0: continue
             q = np.sqrt(q); t = max(0.0, b-q); t1 = b+q; T = 1.0; a0 = a1 = a2 = 0.0; t += p*h3(px, py, 1)*1.1
             while t < t1 and T > 0.01:
@@ -73,14 +73,17 @@ grup.sort()
 for D, a, base, s, tipo in grup:
     S = []; m = [6, 5, 4][tipo]
     for i in range(m):
-        u = (i-(m-1)/2)*0.62+R.normal(0, 0.10); r = R.uniform(0.42, 0.62)*(1-0.13*abs(i-(m-1)/2)); y = r*0.55+(R.uniform(0.25, 1.15)*max(0, 1-abs(u)*0.62) if tipo == 0 else R.uniform(0, 0.25)*max(0, 1-abs(u))); S.append((u, y, R.normal(0, 0.16), r))
-        S.append((u*1.04, 0.20 if tipo == 0 else 0.14, R.normal(0, 0.10), r*(0.98 if tipo == 0 else 0.8)))
-        if tipo == 0 and y > 0.7: S.append((u*0.95, y*0.5, 0.0, r*1.05))
+        u = (i-(m-1)/2)*(0.60 if tipo == 0 else 0.62)+R.normal(0, 0.10)
+        if tipo == 0:   # cumulo vero: mucchi che si stringono salendo, ognuno un po' spostato, mai una colonna dritta
+            su = max(0.35, (1.75-abs(u)*1.05)*R.uniform(0.55, 1.05)); y = 0.26; r = R.uniform(0.50, 0.64)*(1-0.10*abs(i-(m-1)/2)); x = u
+            while y < su and r > 0.16: S.append((x, y, R.normal(0, 0.14), r)); x += R.normal(-u*0.10, 0.13); y += r*R.uniform(0.62, 0.85); r *= R.uniform(0.76, 0.90)
+        else:
+            r = R.uniform(0.42, 0.62)*(1-0.13*abs(i-(m-1)/2)); y = r*0.55+R.uniform(0, 0.25)*max(0, 1-abs(u)); S.append((u, y, R.normal(0, 0.16), r)); S.append((u*1.04, 0.14, R.normal(0, 0.10), r*0.8))
     for liv, (q, kr) in enumerate([(9, 0.50), (6, 0.46)]):
         for c in list(S if liv == 0 else S[-len(S)*2//3:]):
             for _ in range(q):
                 v = R.normal(size=3); v[1] = abs(v[1])*0.9+0.1; v /= np.linalg.norm(v); r = c[3]*kr*R.uniform(0.7, 1.2); S.append((c[0]+v[0]*c[3]*0.92, c[1]+v[1]*c[3]*0.92, c[2]+v[2]*c[3]*0.92, r))
-    P = np.array(S)*s; mn = (P[:, :3]-P[:, 3:]*1.25).min(0); mx = (P[:, :3]+P[:, 3:]*1.25).max(0); mn[1] = -0.08*s; p = (mx-mn).max()/(VX*5.2 if tipo == 0 else VX*3.6 if tipo == 1 else VX*2.4); n = np.ceil((mx-mn)/p).astype(np.int64); g = riempi(n, mn, p, P, s); ass = 0.20*(p*30/s)*3.0
+    P = np.array(S)*s; mn = (P[:, :3]-P[:, 3:]*1.25).min(0); mx = (P[:, :3]+P[:, 3:]*1.25).max(0); mn[0] -= 0.24*s; mn[2] -= 0.24*s; mx += 0.24*s; mn[1] = -0.08*s; p = (mx-mn).max()/(VX*5.2 if tipo == 0 else VX*3.6 if tipo == 1 else VX*2.4); n = np.ceil((mx-mn)/p).astype(np.int64); g = riempi(n, mn, p, P, s); ass = 0.20*(p*30/s)*3.0
     # assi: x = lungo l'orizzonte (verso destra), z = lontano da chi guarda
     l0 = luce(g, np.array([0.88, 0.30, -0.34]), ass); l1 = luce(g, np.array([-0.88, 0.30, -0.34]), ass); l2 = luce(g, np.array([0.0, 0.97, -0.22]), ass)
     marcia(o, W, H, (np.sin(a)*D, base, np.cos(a)*D), np.sin(-a)*-1, np.cos(a), mn, p, n, g, l0, l1, l2, ass*1.7, base)

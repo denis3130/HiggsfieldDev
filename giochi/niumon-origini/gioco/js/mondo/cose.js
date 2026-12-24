@@ -22,4 +22,4 @@ export class Gruppo {
     this.m.forEach((m, i) => this._manda(m, n[i]));
   }
 }
-export async function gruppoCose(scena, id, o = {}) { const mod = await caricaModello(id), g = new Gruppo(scena, mod.geometrie, materialeCosa(mod, o), { raggio: mod.raggio, alto: mod.alto, ...o }); g.mod = mod; return g; }
+export async function gruppoCose(scena, id, o = {}) { const mod = await caricaModello(id), g = new Gruppo(scena, mod.geometrie, materialeCosa(mod, o), { raggio: mod.raggio, alto: mod.alto, ...o }); g.mod = mod; for (const m of [...g.m, ...(g.o || [])]) m.name = id; return g; }
