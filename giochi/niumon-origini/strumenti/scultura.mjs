@@ -167,7 +167,7 @@ export class Scultore {
   miscela(p, sf = 0.0022) {
     const L = this.vicine(p), D = []; let m = 1e9; for (const q of L) { const d = q.taglia ? 1e9 : q.f(p) - q.prio; D.push(d); if (d < m) m = d; } let W = {}, tot = 0;
     L.forEach((q, i) => { const w = Math.exp(-(D[i] - m) / (q.sf || sf)); if (w < 0.02) return; const c = typeof q.col === 'function' ? q.col(p, q.t(p), q) : q.col; if (typeof c === 'string') W[c] = (W[c] || 0) + w; else for (const [n, k] of c) W[n] = (W[n] || 0) + w * k; tot += w; }); for (const n in W) W[n] /= tot;
-    for (const v of this.vernici) { const e = v.sf || sf, d = v.f(p); if (d > e) continue; const k = d < -e ? 1 : 0.5 - d / e * 0.5; let mosso = 0; for (const n in W) if (!v.solo || v.solo.has(n)) { mosso += W[n] * k; W[n] *= 1 - k; } if (mosso > 0) { const c = typeof v.colore === 'function' ? v.colore(p) : v.colore; W[c] = (W[c] || 0) + mosso; } } return W;
+    for (const v of this.vernici) { const e = v.sf || sf, d = v.f(p); if (d > e) continue; const k = d < -e ? 1 : 0.5 - d / e * 0.5; let mosso = 0; for (const n in W) if (!v.solo || v.solo.has(n)) { mosso += W[n] * k; W[n] *= 1 - k; } if (mosso > 0) { const c = typeof v.colore === 'function' ? v.colore(p) : v.colore; if (Array.isArray(c)) for (const [n, k] of c) W[n] = (W[n] || 0) + mosso * k; else W[c] = (W[c] || 0) + mosso; } } return W;
   }
   chi(p) { let m = 1e9, r = null; for (const q of this.vicine(p)) { if (q.taglia) continue; const d = q.f(p) - q.prio; if (d < m) { m = d; r = q; } } return r; }
   pesi(p, quanti = 4) {   // quali ossa muovono questo punto, e quanto

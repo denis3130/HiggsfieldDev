@@ -1,0 +1,16 @@
+// dettagli.mjs: i due modelli piu' leggeri per chi sta lontano. Usato da genera.mjs; da solo rifa' quelli dei modelli gia' cotti: node dettagli.mjs [id ...]
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
+const QUI = import.meta.dirname, FUORI = path.join(QUI, '../gioco/modelli'), S = '/tmp/claude-0/s/894799763055/scratchpad';
+export async function semplificatore() { const req = createRequire((process.env.ATTREZZI || S + '/attrezzi') + '/x.js'), { MeshoptSimplifier: MS } = await import(pathToFileURL(req.resolve('meshoptimizer')).href); await MS.ready; return MS; }
+// I = triangoli pieni, pos/nor/uv in numeri veri; tipo decide quanto si taglia. Restituisce [medio, lontano]
+export function dettagli(MS, I, pos, nor, UV, tipo) {
+  const n = pos.length / 3, AT = new Float32Array(n * 5); for (let i = 0; i < n; i++) AT.set([UV[i * 2], UV[i * 2 + 1], nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]], i * 5); const T = I.length / 3, cosa = tipo === 'cosa', m1 = Math.round(cosa ? Math.min(2600, Math.max(260, T * 0.26)) : Math.min(5200, T * 0.30)), m2 = Math.round(cosa ? Math.min(620, Math.max(90, T * 0.065)) : Math.min(1500, Math.max(500, T * 0.09)));
+  const fai = (da, k, e, pesi, f) => MS.simplifyWithAttributes(da, pos, 3, AT, 5, pesi, null, Math.min(da.length, k * 3), e, f)[0]; let a = fai(I, m1, 0.10, [0.6, 0.6, 0.2, 0.2, 0.2], []); if (a.length > m1 * 3 * 1.15) a = fai(I, m1, 0.12, [0.45, 0.45, 0.2, 0.2, 0.2], ['Permissive']); let b = fai(a, m2, 0.35, [0.12, 0.12, 0.1, 0.1, 0.1], ['Permissive', 'Prune']); if (b.length > m2 * 3 * 1.3) b = fai(a, m2, 1, [0.02, 0.02, 0.02, 0.02, 0.02], ['Permissive', 'Prune']); return [a, b];
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === path.join(QUI, 'dettagli.mjs')) {
+  const MS = await semplificatore(), voglio = process.argv.slice(2), b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64'), da = (s, C) => { const b = Buffer.from(s, 'base64'); return new C(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+  for (const f of fs.readdirSync(FUORI).filter((q) => q.endsWith('.json')).sort()) { const id = f.slice(0, -5); if (voglio.length && !voglio.includes(id)) continue; const j = JSON.parse(fs.readFileSync(path.join(FUORI, f), 'utf8')); if (j.v !== 2) { console.log(id, 'formato vecchio'); continue; }
+    const n = j.n, P = da(j.pos, Uint16Array), N = da(j.nor, Int8Array), U = da(j.uv, Uint16Array), I = new Uint32Array(da(j.idx[0], n > 65535 ? Uint32Array : Uint16Array)), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { pos[i * 3 + k] = j.min[k] + P[i * 4 + k] / 65535 * j.dim[k]; nor[i * 3 + k] = N[i * 4 + k] / 127; } uv[i * 2] = U[i * 2] / 65535; uv[i * 2 + 1] = U[i * 2 + 1] / 65535; }
+    const L = dettagli(MS, I, pos, nor, uv, j.tipo), prima = j.idx.map((d) => Buffer.from(d, 'base64').length / (n > 65535 ? 12 : 6)); j.idx = [j.idx[0], ...L.map((a) => b64(n > 65535 ? a : new Uint16Array(a)))]; fs.writeFileSync(path.join(FUORI, f), JSON.stringify(j)); console.log(id.padEnd(13), prima.join('/'), '->', [I, ...L].map((a) => a.length / 3).join('/'));
+  }
+}

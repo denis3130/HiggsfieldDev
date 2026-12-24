@@ -1,9 +1,9 @@
-# Cuoce i ciuffi di foglie: otto caselle da 256. R tono, G profondita' (quanto la foglia e' in fuori), B bordo che lascia passare la luce, A dove c'e' foglia.
+# Cuoce i ciuffi di foglie: otto caselle da 512. R tono, G profondita' (quanto la foglia e' in fuori), B bordo che lascia passare la luce, A dove c'e' foglia.
 # Uso: python foglie.py uscita.webp     0 quercia 1 betulla 2 pino 3 acero 4 siepe 5 felce 6 canna 7 foglia larga
 import sys, numpy as np
 from numba import njit
 from PIL import Image
-C = 256; SS = 3; M = C*SS
+C = 512; SS = 2; M = C*SS
 @njit(fastmath=True)
 def foglia(t, z, b, a, x0, y0, an, L, W, tono, q, tipo, piega):
     N = a.shape[0]; m = int(L*1.15+W+2); ca = np.cos(an); sa = np.sin(an)
@@ -28,13 +28,16 @@ R = np.random.default_rng(3)
 def casella(k):
     t = np.zeros((M, M)); z = np.zeros((M, M)); b = np.zeros((M, M)); a = np.zeros((M, M)); c = M/2
     if k in (0, 1, 3, 4, 7):
-        n, L, W = {0: (64, 0.20, 0.060), 1: (92, 0.125, 0.052), 3: (58, 0.20, 0.080), 4: (84, 0.13, 0.044), 7: (17, 0.36, 0.115)}[k]
+        n, L, W = {0: (230, 0.112, 0.036), 1: (280, 0.080, 0.032), 3: (210, 0.112, 0.046), 4: (210, 0.092, 0.031), 7: (17, 0.36, 0.115)}[k]; ra = [(R.uniform(0.02, 0.055) if q < 1 else 0.30*np.sqrt((q+0.3)/11), q*2.39996+R.normal(0, 0.25)) for q in range(11)]
         for i in range(n):  # da dentro in fuori: le ultime sono davanti
-            f = (i+0.5)/n; r = (1-f)**0.62*0.36*M*(1 if k != 7 else 0.35); an = i*2.39996+R.normal(0, 0.2); x, y = c+np.cos(an)*r, c+np.sin(an)*r*0.94; ver = an+R.normal(0, 0.55) if f < 0.72 else R.uniform(0, 6.28); l = M*L*R.uniform(0.8, 1.15); foglia(t, z, b, a, x-np.cos(ver)*l*0.4, y-np.sin(ver)*l*0.4, ver, l, M*W*R.uniform(0.85, 1.15), 0.24+0.40*f+R.normal(0, 0.085), f, {0: 0, 1: 1, 3: 3, 4: 1, 7: 4}[k], R.normal(0, 0.10))
+            f = (i+0.5)/n; r = (1-f)**0.62*0.36*M*(1 if k != 7 else 0.35); an = i*2.39996+R.normal(0, 0.2); 
+            if k != 7: qr, qa = ra[10-int(f*10.99)] if i % 3 else ra[i % 11]; rr = 0.145*M*np.sqrt(R.random()); x, y = c+np.cos(qa)*qr*M+np.cos(an)*rr, c+np.sin(qa)*qr*M*0.95+np.sin(an)*rr
+            else: x, y = c+np.cos(an)*r, c+np.sin(an)*r*0.94
+            ver = an+R.normal(0, 0.55) if f < 0.72 else R.uniform(0, 6.28); l = M*L*R.uniform(0.8, 1.15); foglia(t, z, b, a, x-np.cos(ver)*l*0.4, y-np.sin(ver)*l*0.4, ver, l, M*W*R.uniform(0.85, 1.15), 0.24+0.40*f+R.normal(0, 0.085), f, {0: 0, 1: 1, 3: 3, 4: 1, 7: 4}[k], R.normal(0, 0.10))
     elif k == 2:   # rami di pino: aghi lungo tre rametti
         for i, (an, lu) in enumerate([(-0.95, 0.40), (0.95, 0.40), (-0.45, 0.46), (0.45, 0.46), (0.0, 0.50)]):
             d = np.array([np.sin(an), np.cos(an)*0.9]); 
-            for j in range(54): f = j/54; p = np.array([c, M*0.06])+d*M*lu*2*f*0.90; s = 1 if j % 2 else -1; foglia(t, z, b, a, p[0], p[1], np.arctan2(d[1], d[0])+s*R.uniform(0.45, 0.80)*(1-f*0.5), M*R.uniform(0.125, 0.165)*(1-f*0.45), M*0.0105, 0.22+0.34*f+R.normal(0, 0.07)+i*0.035, i*0.15+f*0.1, 2, s*0.10)
+            for j in range(84): f = j/84; p = np.array([c, M*0.06])+d*M*lu*2*f*0.90; s = 1 if j % 2 else -1; foglia(t, z, b, a, p[0], p[1], np.arctan2(d[1], d[0])+s*R.uniform(0.45, 0.80)*(1-f*0.5), M*R.uniform(0.105, 0.145)*(1-f*0.45), M*0.0068, 0.22+0.34*f+R.normal(0, 0.07)+i*0.035, i*0.15+f*0.1, 2, s*0.10)
     elif k == 5:   # felce
         d0 = np.array([0.0, 1.0])
         for j in range(27):
