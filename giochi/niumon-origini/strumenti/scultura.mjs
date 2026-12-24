@@ -118,7 +118,7 @@ export class Scultore {
   _parte(forma, osso, o) { if (o.inc) { const f0 = forma.f, g = o.inc; forma = { ...forma, f: (p) => { const d = f0(p); return d > 0.25 ? d : d + g(p); } }; }   // o: k = quanto si fonde con il resto, c = colore (nome o funzione), onda = quanto ondeggia (0..1 o funzione di t), taglia = scava invece di aggiungere
     const ossa = (Array.isArray(osso) ? osso : [osso]).map((n) => this._n(n)); this.parti.push({ ...forma, ossa, k: o.k ?? 0.04, col: o.c || 'base', onda: o.onda || 0, prio: o.prio || 0, sf: o.sf, dritto: o.dritto, lato: this.lato, taglia: !!o.taglia, sigma: o.sigma }); return forma;
   }
-  ell(osso, c, r, o = {}) { return this._parte(ellissoide(this._v(c), r, this._r(o.rot)), osso, o); }
+  ell(osso, c, r, o = {}) { if (o.c === 'naso') { const g = Math.max(0.0018, r[0] * 0.10); this.tinta(ellissoide(this._v(c), r.map((q) => q + g), this._r(o.rot)), 'naso', null, g * 0.5); } return this._parte(ellissoide(this._v(c), r, this._r(o.rot)), osso, o); }   // il naso ha il suo colore pieno, non mescolato col pelo intorno
   cap(osso, a, b, ra, rb, o = {}) { return this._parte(capsula(this._v(a), this._v(b), ra, rb), osso, o); }
   tubo(osso, punti, raggi, o = {}) { return this._parte(catena(punti.map((p) => this._v(p)), raggi, o.tratti), osso, o); }
   lama(osso, a, b, w, t, o = {}) { const oo = { ...o, verso: this._v(o.verso || [1, 0, 0]) }; if (this.lato < 0) { oo.curva = o.curva ? [o.curva[0], -o.curva[1]] : undefined; oo.conca = -(o.conca || 0); } return this._parte(lama(this._v(a), this._v(b), w, t, oo), osso, o); }

@@ -1,0 +1,5 @@
+// prova di inquadrature della schermata del titolo: node prove/p25.mjs nome w h tocco '[[px,py,pz,gx,gy,gz,fov,gocX,gocZ],...]'   (x relative alla punta del molo)
+import { gioco, griglia } from './passi.mjs'; import { salvato } from './salvati.mjs';
+const [,, nome = 'tit', w = 1280, h = 720, tocco = '', lista = '[]'] = process.argv, L = JSON.parse(lista), foto = [], W = +w, H = +h; const q = await gioco({ w: W, h: H, tocco: !!tocco }); await q.ev(() => { const A = window.gioco.apertura; A.prove = null; const c = A.camera.bind(A); A.camera = (v) => { const p = A.prove; if (!p) return c(v); const X = window.gioco.mondo.pontile.x1, o = A.o; o.pos.set(X + p[0], p[1], p[2]); o.guarda.set(X + p[3], p[4], p[5]); o.fov = p[6]; o.guarda.lerpVectors(o.pos, o.guarda, 0.42); return o; }; });
+for (const [i, p] of L.entries()) { await q.ev((p) => { const A = window.gioco.apertura; A.prove = p; const g = A.a[3]; if (p[7] != null) { g.x = window.gioco.mondo.pontile.x1 + p[7]; g.z = p[8]; } }, p); await q.avanza(i ? 0.5 : 2); const f = `_${nome}_${i}`; await q.foto(f); foto.push(f); }
+await q.chiudi(); griglia(nome, foto, W, H, H > W ? 6 : 2);
