@@ -48,7 +48,7 @@ for o in list(S.objects):
 UOMO = bpy.data.collections.new('UOMO'); S.collection.children.link(UOMO); CORPO = bpy.data.objects.new('CORPO', None); UOMO.objects.link(CORPO)
 def adotta(o): S.collection.objects.unlink(o); UOMO.objects.link(o); o.parent = CORPO
 for o in [o for o in S.objects if o != CORPO]: adotta(o)
-OCCHI = {}
+OCCHI = {}; APRI = float(os.environ.get('APRI', 6)); ABBASSA = float(os.environ.get('ABBASSA', 3))
 for k, (E, r) in occ.items():
     prima = set(S.objects); occhio(E, r, Vector(E) + Vector((0, -2, 0))); nuovi = [o for o in S.objects if o not in prima]; OCCHI[k] = nuovi
     for o in nuovi: adotta(o)
@@ -71,7 +71,8 @@ def posa(p):
     CORPO.location = p['corpo']; CORPO.rotation_euler = [math.radians(a) for a in p['dondola']]; mi = CORPO.matrix_basis.inverted()
     for k, (E, r) in occ.items():
         Et = Vector(gira(np.asarray(E)[None], np.ones(1), v)[0]); mira = mi @ Vector(p['sguardo'])
-        for o in OCCHI[k]: o.location = Et; o.rotation_euler = (mira - Et).to_track_quat('-Y', 'Z').to_euler()
+        d = mira - Vector((0, Et.y, Et.z)); v_ = Euler((math.radians(ABBASSA), 0, math.radians(APRI) * (1 if E[0] > 0 else -1))).to_matrix() @ Vector((0, -1, 0))     # i due occhi guardano paralleli (mai incrociati) e ogni iride sta al centro della sua apertura: dritti sul bersaglio sembrano strabici
+        for o in OCCHI[k]: o.location = Et; o.rotation_euler = (d.to_track_quat('-Y', 'Z').to_matrix() @ v_).to_track_quat('-Y', 'Z').to_euler()
 dico('uomo pronto')
 
 # ---------------------------------------------------------------- mani: dalla posa a T di MakeHuman; dita piegate con le ossa; polsino di lana
