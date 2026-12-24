@@ -1,0 +1,4 @@
+import mosse_pesanti as mp; from mosse_pesanti import *
+s=open('anim/mosse_pesanti.py').read(); a="(1.34, (.80, -.30, .52)), (1.50, (.64, -.55, .53)), (1.72, (-.05, -.36, .93))"; assert a in s
+for nome,b in dict(A="(1.34, (.80, -.22, .56)), (1.50, (.60, -.42, .68)), (1.72, (-.05, -.30, .95))",B="(1.34, (.70, -.30, .64)), (1.50, (.50, -.42, .76)), (1.72, (-.15, -.28, .95))",C="(1.34, (.66, -.20, .72)), (1.50, (.48, -.30, .82)), (1.72, (-.15, -.22, .96))",D="(1.34, (.92, -.30, .20)), (1.50, (.80, -.50, .30)), (1.72, (.0, -.36, .93))").items():
+    g={'__name__':'x','__file__':mp.__file__}; exec(s.replace(a,b),g); M=g['Riposte'](); d=difetti(M); R,P=M.mondo(); L_='Right'; e=np.degrees(np.arccos(np.clip((nz(P[L_+'Hand']-P[L_+'ForeArm'])*R[L_+'Hand'][...,1]).sum(1),-1,1))); print(nome,round(M.comodo,1),d['torsione_D'],d['giro_max_per_fotogramma'],d['lama_suolo_cm'],d['lama_corpo_cm'],[int(v) for v in e[64::4]])
