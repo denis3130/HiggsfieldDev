@@ -1,6 +1,6 @@
 # Niumon Origini
 
-Gioco 3D da browser (PC e telefono): si esplora una valle aperta, ci si avvicina ai Niumon di nascosto, si lancia il Guscio per prenderli e si lotta sul posto, col tempo giusto (Sintonia e schivata). In fondo alla valle c'è un Guardiano da calmare. Una partita intera dura fra una e due ore.
+Gioco 3D da browser (PC e telefono): si esplora una valle aperta, ci si avvicina ai Niumon di nascosto, si lancia il Guscio per prenderli e si lotta sul posto, col tempo giusto (Sintonia e schivata). In fondo alla valle c'è un Guardiano da calmare. Il giocatore automatico, che va dritto e non si guarda attorno, arriva al finale in circa quindici minuti di gioco: una persona ci mette di più (tempo vero mai misurato).
 
 Tutto è fatto col codice e con materiale gratuito: nessun modello comprato, nessun credito speso.
 
@@ -42,10 +42,25 @@ node prove/scatta.mjs "vetrina.html?id=fiammino&giri=0.45&vis=0.9&cy=0.5" foto.p
 node ritratti.mjs                     # da rifare quando cambia un modello: le facce del menu sono foto dei modelli veri
 ```
 
+Dopo la cottura `genera.mjs` prepara da solo anche i modelli leggeri per quando la figura è lontana (`strumenti/dettagli.mjs`; da solo: `node dettagli.mjs [id…]`, 3 secondi per tutti). I triangoli lontani usano sempre un pezzo solo della pittura: se no da lontano compaiono strisce e macchie.
+
 Serve un Python con `bpy`, `xatlas`, `numpy`, `scipy`, `pillow` e `numba` (percorso nella variabile `PITONE`, altrimenti usa quello dell'ultima macchina).
 
 Regole di gusto da rispettare: forme piene e continue, mai pezzi incollati; mani vere che stringono davvero; occhi vivi; stessi colori e tratti fra un'evoluzione e l'altra.
 
+## Come parte
+
+Prima del titolo si scaricano solo le cose che si vedono lì (circa 15 MB); il resto arriva mentre si legge il titolo e si sceglie chi essere (`gioco.js`: `genteQui`, `tuttoQui`, `dopo`; `mondo/cose.js`: `gruppoCose` mette subito il posto e `arriva()` ci mette il modello). Se uno va più veloce della rete, una spirale aspetta con lui (`attendi()` in `ui/schermo.js`). Le immagini si danno alla scheda video una per fotogramma, così il gioco non si inceppa.
+
+Davanti alla vista non deve mai restare niente: rami e rocce fra la camera e chi conta si bucano (`davanti()` in `motore/comune.js`, due varchi: uno sul centro della scena e uno sul nemico), erba, cespugli e felci si abbassano dove si lotta (`uRadura`, `quanto()` in `mondo/cose.js`).
+
 ## Prove
 
-`strumenti/prove/p1.mjs … p24.mjs` giocano da sole e scattano foto (server acceso sulla porta 8123). Le più utili: `p12` gioca tutta la partita, `p16` il tocco, `p17` tastiera e mouse, `p18` i casi strani, `p22` preme a caso. Il browser delle prove non ha scheda grafica: i fotogrammi al secondo che misura non valgono.
+`strumenti/prove/p1.mjs … p50.mjs` giocano da sole e scattano foto (server acceso sulla porta 8123; al massimo tre insieme). Ognuna dice in cima come si usa. Le più utili:
+
+- `p12` gioca tutta la partita, dal titolo al finale; `p7` solo il Guardiano; `p5` lotte intere; `p32` l'inizio della storia, passo per passo (con `SUBITO=1` va più veloce del caricamento);
+- `p16` il tocco, `p17` tastiera e mouse, `p18` i casi strani, `p22` preme a caso nei momenti sbagliati;
+- `p14` lotte in posti a caso (si vedono sempre tutte e due le creature?), `p15` e `p40` tutte le scritte e le schermate a ogni grandezza, `p21` un giro di foto;
+- `perdite` cerca memoria che non torna indietro, `tempo_js` misura il lavoro del processore, `perso` spegne e riaccende la scheda video, `peso_rete` conta quanto si scarica.
+
+Il browser delle prove non ha scheda grafica: i fotogrammi al secondo che misura non valgono. Quelli veri su un telefono o su un PC sono ancora da misurare.

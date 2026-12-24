@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { materiale, b64, leggiJson, leggiTex, U } from './comune.js';
 
-export const QUALITA = { lato: 1, strati: 10, contorno: true, peloVista: 15 };   // le decide il livello di qualita' (gioco.js)
+export const QUALITA = { lato: 1, tetto: 4096, strati: 10, contorno: true, peloVista: 15 };   // le decide il livello di qualita' (gioco.js)
 const NOSSA = 48, NTOP = 3;
 const PEZZI = `
 uniform sampler2D tCol, tNor; uniform float uDissolvi, uLampoM; uniform vec3 uTinta, uLampoC; uniform vec4 uOrlo;
@@ -98,9 +98,10 @@ function geometrie(j) {
   const T = (b, C) => new C(b64(b).buffer), A = (a, n, norm) => new THREE.BufferAttribute(a, n, norm), at = { position: A(T(j.pos, Uint16Array), 4, true), normal: A(T(j.nor, Int8Array), 4, true), si: A(b64(j.si), 4), sw: A(b64(j.sw), 4, true), k: A(b64(j.k), 4, true), uv: A(T(j.uv, Uint16Array), 2, true) }; if (j.verso) at.verso = A(T(j.verso, Int8Array), 4, true);
   return j.idx.map((d) => { const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(A(T(d, j.n > 65535 ? Uint32Array : Uint16Array), 1)); return g; });
 }
+const misura = (l) => { const m = Math.min(l > 512 ? l * QUALITA.lato : l, QUALITA.tetto); return m < l ? m : 0; };   // quanto rimpicciolire un foglio (0 = intero)
 export function caricaModello(id) {
   if (!cache.has(id)) cache.set(id, leggiJson('modelli/' + id + '.json').then(async (j) => {
-    const o = { aniso: 4, mezza: QUALITA.lato < 1 && j.lato > 512 ? j.lato * QUALITA.lato : 0 }, tt = {}; const [nor] = await Promise.all([leggiTex('modelli/' + id + '_n.webp', o), ...j.tex.map(async (k) => { tt[k.slice(1) || 'base'] = await leggiTex('modelli/' + id + k + '.webp', { ...o, srgb: true }); })]);
+    const o = { aniso: 4, mezza: misura(j.lato) }, tt = {}; const [nor] = await Promise.all([leggiTex('modelli/' + id + '_n.webp', o), ...j.tex.map(async (k) => { tt[k.slice(1) || 'base'] = await leggiTex('modelli/' + id + k + '.webp', { ...o, srgb: true }); })]);
     const nomi = {}; j.ossa.forEach((q, i) => { nomi[q[0]] = i; }); const g = geometrie(j); return { id, j, nomi, tt, nor, geometrie: g, vicino: g[0], lontano: g[1], minimo: g[2], alto: j.alto, raggio: j.raggio };
   })); return cache.get(id);
 }
@@ -161,7 +162,7 @@ const VERT_I = `in vec4 position; in vec4 normal; in vec4 k; in vec2 uv; in mat4
 void main() { vD = int(iDato + 0.5); vec3 b = uMin + position.xyz * uDim, o = instanceMatrix[3].xyz; vec3 p = (instanceMatrix * vec4(b, 1.0)).xyz; mat3 M = mat3(instanceMatrix); vec3 s = vec3(dot(M[0], M[0]), dot(M[1], M[1]), dot(M[2], M[2])); vN = normalize(M * (normal.xyz / s)); if (k.z > 0.004) { float h = clamp(b.y / uAlto, 0.0, 1.2); p += folata(o) * h * h * k.z * 0.42 + vec3(sin(uTempo * 2.6 + o.x + b.y * 5.0), 0.0, cos(uTempo * 2.2 + o.z + b.x * 6.0)) * 0.02 * k.z; }
   if (uPassata > 0.5) p -= vN * min(uAlto * 0.011, 0.05); vP = p; vUv = uv; vK = k; vT = fract(sin(dot(o.xz, vec2(12.9898, 78.233))) * 43758.5453); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
 const FRAG_I = `${PEZZI} in vec3 vN, vP; in vec2 vUv; in vec4 vK; in float vT; flat in int vD; uniform float uVaria, uMuschio; const vec3 TONI[6] = vec3[6](vec3(1.0), vec3(1.70, 0.86, 0.50), vec3(1.42, 1.08, 0.72), vec3(0.80, 0.96, 0.80), vec3(0.95, 0.88, 1.10), vec3(1.10, 1.05, 0.95));
-void main() { if (PASSATA_OMBRA) { oCol = vec4(1.0); return; } if (davanti(vP, 0.95, 0.93)) discard; vec4 t = texture(tCol, vUv), q = texture(tNor, vUv); vec3 ng = normalize(vN), n = rilievo(ng, vP, vUv, q.xy), c = t.rgb; float em = (1.0 - t.a) * 1.275, gl = (1.0 - q.w) * 1.275; c *= 1.0 + (vT - 0.5) * uVaria; if (vD > 0) c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))), 0.50) * TONI[vD]; c = mix(c, c * mix(vec3(1.06, 1.0, 0.90), vec3(0.92, 1.0, 1.08), vT), uVaria * 1.5);
+void main() { if (PASSATA_OMBRA) { oCol = vec4(1.0); return; } if (davanti(vP, 0.95, uGiocT)) discard; vec4 t = texture(tCol, vUv), q = texture(tNor, vUv); vec3 ng = normalize(vN), n = rilievo(ng, vP, vUv, q.xy), c = t.rgb; float em = (1.0 - t.a) * 1.275, gl = (1.0 - q.w) * 1.275; c *= 1.0 + (vT - 0.5) * uVaria; if (vD > 0) c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))), 0.50) * TONI[vD]; c = mix(c, c * mix(vec3(1.06, 1.0, 0.90), vec3(0.92, 1.0, 1.08), vT), uVaria * 1.5);
   if (uMuschio > 0.0) { float m = smoothstep(0.35, 0.80, n.y + (rum(vP.xz * 0.21 + vP.y * 0.1).g - 0.5) * 1.1) * uMuschio; c = mix(c, mix(vec3(0.055, 0.115, 0.022), vec3(0.21, 0.32, 0.055), rum(vP.xz * 0.9).r), m); gl *= 1.0 - m; } gl = mix(gl, max(gl, 0.75), uBagnato * smoothstep(0.1, 0.8, n.y));
   vec3 o = luceViva(c, n, ng, vP, ombra(vP, ng), q.z, gl, vK.y); o = mix(o, c * (1.35 + 0.35 * sin(uTempo * 2.3 + vT * 30.0)), clamp(em, 0.0, 1.0)); oCol = vec4(nebbia(effetti(o, ng, vP, 1.0), vP), 1.0); }`;
 export function materialeCosa(mod, { variante2, varia = 0.16, muschio = 0 } = {}) { const j = mod.j; return materiale({ nome: 'cosa', vert: VERT_I, frag: FRAG_I, uniforms: { tCol: { value: mod.tt[variante2] || mod.tt.base }, tNor: { value: mod.nor }, uMin: { value: v3(j.min) }, uDim: { value: v3(j.dim) }, uAlto: { value: j.alto }, uVaria: { value: varia }, uMuschio: { value: muschio }, uDissolvi: { value: 0 }, uLampoM: { value: 0 }, uLampoC: { value: v3([1, 1, 1]) }, uTinta: { value: v3([1, 1, 1]) }, uOrlo: { value: v4([0, 0, 0, 0]) } } }); }

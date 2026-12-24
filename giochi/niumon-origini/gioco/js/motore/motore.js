@@ -2,7 +2,7 @@
 // la profondita', riflessi, bagliore, raggi di sole, sfocatura da cinema e colori finali.
 // Lo "stile DS" (pixel grossi) resta come opzione.
 import * as THREE from '../../vendor/three.module.min.js';
-import { U } from './comune.js';
+import { U, FOGLI } from './comune.js';
 
 const VS = 'precision highp float; in vec3 position; out vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const passaggio = (frag, uniforms = {}, defines = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: 'precision highp float; precision highp int; precision highp sampler2D; in vec2 vUv; layout(location=0) out vec4 o;\n' + frag, uniforms, defines, depthTest: false, depthWrite: false });
@@ -49,7 +49,7 @@ export const LIVELLI = [
 const V = () => new THREE.Vector3();
 export class Motore {
   constructor(canvas) {
-    this.canvas = canvas; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false; r.setClearColor(0x000000, 1);
+    this.canvas = canvas; canvas.addEventListener('webglcontextlost', () => { this.perso = true; }); canvas.addEventListener('webglcontextrestored', () => FOGLI.rimetti().then(() => { this.perso = false; this.primaOmbra = true; })); const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false; r.setClearColor(0x000000, 1);
     const g = r.getContext(); this.hdr = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); this.tipo = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType; g.getExtension('OES_texture_float_linear');
     this.scenaQ = new THREE.Scene(); this.camQ = new THREE.Camera(); this.quad = new THREE.Mesh(tri, null); this.quad.frustumCulled = false; this.scenaQ.add(this.quad); this.scala = 1; this.ds = false; this.raggi = [8.5, 27, 105]; this.n = 0; this.oscura = false; this.q = LIVELLI[2]; this.scenaT = new THREE.Scene(); this.scenaT.matrixWorldAutoUpdate = true; this.specchi = [];
     const u = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }])), px = () => new THREE.Vector2(); const vuota = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); vuota.needsUpdate = true; this.vuota = vuota; const bianca = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianca.needsUpdate = true; this.bianca = bianca;
@@ -64,6 +64,7 @@ export class Motore {
   }
   // prepara tutti i programmi della scheda grafica prima del primo disegno, senza bloccare la pagina (su Windows il primo giro puo' durare qualche secondo)
   async scalda(scena, cam) {
+    while (FOGLI.coda.length) this.r.initTexture(FOGLI.coda.shift());
     const r = this.r, q = new THREE.Scene(); for (const m of Object.values(this.p)) { const k = new THREE.Mesh(tri, m); k.frustumCulled = false; q.add(k); }
     const l = [[q, this.camQ], [scena, cam], [this.scenaT, cam]]; try { if (!r.getContext().getExtension('KHR_parallel_shader_compile')) for (const [s, c] of l) r.compile(s, c); else await Promise.race([Promise.all(l.map(([s, c]) => r.compileAsync(s, c))), new Promise((x) => setTimeout(x, 25000))]); } catch (e) { console.warn('scalda', e); }
   }
@@ -88,7 +89,7 @@ export class Motore {
     for (let k = 0; k < 3; k++) { if (!tutte && ((k === 1 && this.n % 2) || (k === 2 && this.n % 4 !== 2))) continue; if (k === 2 && this.q.anelli < 3 && !tutte && this.n % 12) continue; this._ombra(k, centro); const x = k === 1 ? L : 0, y = k === 2 ? L : 0; this.rtO.viewport.set(x, y, L, L); this.rtO.scissor.set(x, y, L, L); r.setRenderTarget(this.rtO); r.clear(true, true, false); this.anello = k; this.perOmbra?.(k, this.camO[k], centro, this.raggi[k]); r.render(scena, this.camO[k]); scena.matrixWorldAutoUpdate = false; } scena.matrixWorldAutoUpdate = vecchia; U.uPassata.value = 0; U.uOmbraTex.value = this.rtO.depthTexture;
   }
   disegna(scena, cam, { ombre = true, centro } = {}) {
-    const r = this.r, Q = this.q, F = this.p.fine.uniforms; r.info.reset(); this.n++; cam.updateMatrixWorld(); U.uOcchio.value.setFromMatrixPosition(cam.matrixWorld); U.uZ.value.set(cam.near, cam.far, this.w, this.h); U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    if (this.perso) return; const r = this.r, Q = this.q, F = this.p.fine.uniforms; if (FOGLI.coda.length) r.initTexture(FOGLI.coda.shift()); r.info.reset(); this.n++; cam.updateMatrixWorld(); U.uOcchio.value.setFromMatrixPosition(cam.matrixWorld); U.uZ.value.set(cam.near, cam.far, this.w, this.h); U.uPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     if (ombre || this.primaOmbra) { this.ombre(scena, centro, this.primaOmbra || this.taglio); this.primaOmbra = this.taglio = false; } for (const s of this.specchi) s(this, scena, cam);
     r.setRenderTarget(this.rtA); r.clear(true, true, false); r.render(scena, cam);
     // sopra la scena finita: acqua, scintille, bagliori

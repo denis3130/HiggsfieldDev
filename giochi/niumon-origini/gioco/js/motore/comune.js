@@ -28,7 +28,7 @@ export const U = {
   uVento: { value: V4(1, 0.35, 0.5, 0) }, uSpinte: { value: Array.from({ length: 8 }, () => V4(0, -999, 0, 0)) },
   uFoschia: { value: V4(0, 0, 0, 0) }, uFoschiaY: { value: 9 }, uFoschiaCol: { value: V3(...lin('#7a4fa0', 0.55)) }, uNotte: { value: 0 }, uBagnato: { value: 0 },
   uLampade: { value: Array.from({ length: 6 }, () => V4(0, -999, 0, 0)) }, uLampadeCol: { value: Array.from({ length: 6 }, () => V3(1, 0.7, 0.35)) },
-  uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: V4(0, -999, 0, 0) }, uGiocT: { value: 0.93 }, uRadura: { value: V4(0, 0, 1, 0) },
+  uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: V4(0, -999, 0, 0) }, uGiocT: { value: 0.93 }, uGiocB: { value: V4(0, -999, 0, 0) }, uRadura: { value: V4(0, 0, 1, 0) },
   uProf: { value: null }, uSotto: { value: null }, uZ: { value: V4(0.1, 1500, 1, 1) }, uPV: { value: new THREE.Matrix4() },
 };
 
@@ -62,7 +62,7 @@ vec3 folata(vec3 p) { float t = uTempo * (0.9 + uVento.z); float a = rum(p.xz * 
 `;
 export const LUCE = `${OMBRE}
 uniform vec3 uSole, uLuce, uCielo, uSuolo, uOmbraCol, uNebbiaCol, uNebbiaCol2, uFoschiaCol; uniform vec4 uNebbiaD, uFoschia, uAlone; uniform float uFoschiaY; uniform float uBagnato;
-uniform vec4 uLampade[6]; uniform vec3 uLampadeCol[6]; uniform vec4 uGioc; uniform float uGiocT;
+uniform vec4 uLampade[6]; uniform vec3 uLampadeCol[6]; uniform vec4 uGioc; uniform float uGiocT; uniform vec4 uGiocB;
 float lumi(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float bayer(vec2 q) { ivec2 i = ivec2(q) & 3; int k = i.x + i.y * 4; const float B[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.); return (B[k] + 0.5) / 16.0; }
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
@@ -90,7 +90,8 @@ layout(location=0) out vec4 oCol;
 uniform mat4 viewMatrix, projectionMatrix;
 ${COMUNI}${LUCE}
 // vero se il punto sta fra la camera e chi conta: li' le cose si aprono per lasciar vedere
-bool davanti(vec3 p, float r, float tm) { if (uGioc.w < 0.5) return false; vec3 a = uOcchio, e = uGioc.xyz - a; float t = max(dot(p - a, e) / dot(e, e), 0.0); if (t > tm) return false; float d = length(p - a - e * t); return d < r * uGioc.w * (0.45 + 0.55 * min(1.0, t * 1.6)) * (0.7 + 0.6 * ign(gl_FragCoord.xy)); }
+bool cono(vec3 p, vec4 g, float r, float tm) { vec3 a = uOcchio, e = g.xyz - a; float t = max(dot(p - a, e) / dot(e, e), 0.0); if (t > tm) return false; float d = length(p - a - e * t); return d < r * g.w * (0.45 + 0.55 * min(1.0, t * 1.6)) * (0.7 + 0.6 * ign(gl_FragCoord.xy)); }
+bool davanti(vec3 p, float r, float tm) { if (uGioc.w < 0.5) return false; return cono(p, uGioc, r, tm) || (uGiocB.w > 0.1 && cono(p, uGiocB, r, 1.0 + 0.9 / max(1.0, distance(uGiocB.xyz, uOcchio)))); }
 void scrivi(vec3 c) { oCol = vec4(c, 1.0); }
 `;
 export function materiale({ vert, frag, uniforms = {}, defines = {}, lato = THREE.FrontSide, nome = '', ...o }) {
@@ -107,4 +108,10 @@ export const b64 = (s) => { const b = atob(s), a = new Uint8Array(b.length); for
 export const BASE = new URL('../../', import.meta.url);
 export async function leggiJson(f) { const r = await fetch(new URL(f, BASE)); if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); }
 const caricatore = new THREE.TextureLoader(), caricatoreMezzo = (l) => ({ load: (f, ok, x, no) => caricatore.load(f, (t) => { const c = document.createElement('canvas'); c.width = c.height = l; c.getContext('2d').drawImage(t.image, 0, 0, l, l); t.image = c; ok(t); }, x, no) });   // sui telefoni leggeri i fogli si caricano a meta'
-export const leggiTex = (f, o = {}) => new Promise((ok, no) => (o.mezza ? caricatoreMezzo(o.mezza) : caricatore).load(new URL(f, BASE).href, (t) => { t.flipY = o.flipY ?? false; t.colorSpace = o.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = o.ripeti ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.generateMipmaps = o.mip ?? true; t.minFilter = o.mip === false ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = o.aniso || 4; t.needsUpdate = true; ok(t); }, undefined, () => no(new Error(f))));
+// i fogli si aprono fuori dal filo principale (niente scatti quando compare una creatura nuova) e vanno alla scheda video uno per fotogramma
+const UA = navigator.userAgent, MELA = /AppleWebKit/.test(UA) && !/Chrom|Android|Edg/.test(UA) ? +(UA.match(/Version\/(\d+)/) || UA.match(/OS (\d+)[_ ]/) || [0, 0])[1] : 99, VOLPE = +(UA.match(/Firefox\/(\d+)/) || [0, 99])[1], SVELTO = typeof createImageBitmap === 'function' && MELA >= 17 && VOLPE >= 98;   // le versioni vecchie sbagliano la trasparenza
+export const FOGLI = { coda: [], vivi: [], async rimetti() { for (const t of this.vivi) { t.image = await apri(t.userData.blob, t.userData.lato); t.needsUpdate = true; } } };   // rimetti: la scheda video ha perso tutto (telefono in tasca) e si ricomincia dai file gia' scesi
+const apri = (blob, lato) => createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(lato ? { resizeWidth: lato, resizeHeight: lato, resizeQuality: 'high' } : {}) });
+const svelto = async (f, lato) => { const r = await fetch(new URL(f, BASE)); if (!r.ok) throw new Error(f + ': ' + r.status); const blob = await r.blob(), t = new THREE.Texture(await apri(blob, lato)); t.userData = { blob, lato }; t.onUpdate = () => t.image.close?.(); FOGLI.vivi.push(t); return t; };
+const lento = (f, lato) => new Promise((ok, no) => (lato ? caricatoreMezzo(lato) : caricatore).load(new URL(f, BASE).href, ok, undefined, () => no(new Error(f))));
+export async function leggiTex(f, o = {}) { const t = SVELTO && !o.flipY ? await svelto(f, o.mezza) : await lento(f, o.mezza); t.flipY = o.flipY ?? false; t.colorSpace = o.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = o.ripeti ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.generateMipmaps = o.mip ?? true; t.minFilter = o.mip === false ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = o.aniso || 4; t.needsUpdate = true; FOGLI.coda.push(t); return t; }
