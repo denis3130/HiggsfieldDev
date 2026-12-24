@@ -84,13 +84,13 @@ def quadro(t, M):
     elif s == 2:
         g = ls(9.2, 10.0, t) - ls(12.9, 14.0, t); r = ls(15.2, 17.6, t); c = dict(da=(0.05 * g, -1.36 + 0.18 * r, EZ + 0.005), a=(-0.028 * g, 0, EZ - 0.03 - 0.008 * r), lente=88, fuoco=fu, f=5.6, storta=-3.0 * g)
     elif s == 3:
-        c = dict(da=(-0.02, -1.42, EZ - 0.02), a=(-0.065, VETRO, EZ - 0.075), lente=52, fuoco=(-0.13, VETRO, EZ), f=8)
+        c = dict(da=(-0.02, -1.42, EZ - 0.02), a=(-0.065, VETRO, EZ - 0.055), lente=57, fuoco=(-0.13, VETRO, EZ), f=8)
         a = ls(17.75, 18.75, t); b = ls(18.15, 19.1, t); via = ls(21.35, 22.35, t)
         q['mani']['tua'] = ((-0.13 - 0.05 * (1 - a) - 0.10 * via, 0.22 * (1 - a) + 0.30 * via, EZ - 0.085 - 0.30 * (1 - a) - 0.36 * via), (0, 0, 0)) if via < 1 else None
         q['alza'] = ls(0, 0.7, b)
         q['mani']['sua'] = ((-0.13 - 0.03 * (1 - b), 0.16 * (1 - b) + 0.0, EZ - 0.085 - 0.30 * (1 - b)), (0, 0, 0))
     elif s == 4:
-        c = dict(da=fra((-0.02, -1.42, EZ - 0.02), (0, -1.40, EZ), ls(24.1, 26.5, t)), a=fra((-0.045, VETRO, EZ - 0.055), (-0.02, VETRO, EZ - 0.045), ls(24.1, 26.5, t)), lente=52 + 8 * u, fuoco=fu, f=8); q['mani']['sua'] = ((-0.13, 0, EZ - 0.085), (0, 0, 0))
+        c = dict(da=fra((-0.02, -1.42, EZ - 0.02), (0, -1.40, EZ), ls(24.1, 26.5, t)), a=fra((-0.065, VETRO, EZ - 0.055), (-0.02, VETRO, EZ - 0.045), ls(24.1, 26.5, t)), lente=57 + 4 * u, fuoco=fu, f=8); q['mani']['sua'] = ((-0.13, 0, EZ - 0.085), (0, 0, 0))
     elif s == 5:
         c = dict(da=(0, -1.42, EZ - 0.01), a=(0, VETRO, EZ - 0.055), lente=52 + 3 * u, fuoco=(0, VETRO - 0.01 + 0.10 * (1 - ls(27.9, 28.6, t)), EZ), f=8); (dx, dz), giu, _ = dito(t); a = ls(28.35, 28.75, t); via = ls(31.75, 32.12, t)
         q['alza'] = min(ls(0, 0.6, a), 1 - ls(0.4, 1, via))
@@ -101,6 +101,6 @@ def quadro(t, M):
     elif s == 7:
         c = dict(da=(PORTA_X + 0.08, YF - 0.86 + 0.10 * u, PAV + 1.17), a=(PORTA_X + 0.255, YF, PAV + 1.01), lente=48, fuoco=(PORTA_X + 0.3, YF - 0.05, PAV + 1.03), f=4); q['uomo'] = None; q['maniglia'] = 24 * ls(40.6, 41.6, t) - 20 * ls(41.75, 41.95, t) + 26 * ls(42.25, 42.9, t); q['espo'] = 0.6; q['luci'] = {'soffitto_l': 0.7, 'lato': 0.25, 'dietro': 0.35, 'sua': 0.5}
     else:
-        c = dict(da=(-0.03, -1.40 + 0.06 * u, EZ), a=(0.014, VETRO, EZ - 0.045), lente=47, fuoco=(0, ny + 0.03 + 0.7 * ls(45.6, 46.6, t) * 0, EZ), f=8); q['porta'] = 74 * ls(44.7, 46.9, t); q['terzo'] = t > 44.6; q['terzo_x'] = 0.05; q['terzo_y'] = 0.75 - 0.30 * ls(46.4, 48.0, t); q['luci'].update(soffitto_l=0.4, corridoio=1.5)
+        c = dict(da=(-0.03, -1.40 + 0.06 * u, EZ), a=(0.014, VETRO, EZ - 0.045), lente=47, fuoco=(0, ny + 0.03 + 0.7 * ls(45.6, 46.6, t) * 0, EZ), f=8); q['porta'] = 74 * ls(44.7, 46.9, t); q['terzo'] = t > 44.6; q['terzo_x'] = 0.10; q['terzo_y'] = 0.62 - 0.50 * ls(45.9, 47.9, t); q['luci'].update(soffitto_l=0.9, corridoio=2.2)
     c['da'] = tuple(x + y for x, y in zip(c['da'], m)); q['camera'] = c; return q
 BUSSA = (34.12, 34.42, 34.72, 37.98, 38.22, 38.46)

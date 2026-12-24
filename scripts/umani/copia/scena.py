@@ -13,7 +13,7 @@ def stringi(P): ax = np.abs(P[..., 0]); e = np.maximum(0, ax - 0.10); Q_ = P.cop
 _c = np.empty(len(mu.data.vertices) * 3, np.float32); mu.data.vertices.foreach_get('co', _c); mu.data.vertices.foreach_set('co', stringi(_c.reshape(-1, 3)).astype(np.float32).ravel())
 _c = stringi(_c.reshape(-1, 3)); _t = (np.abs(_c[:, 0]) < 0.185) & (_c[:, 2] < EZ - 0.2) & (_c[:, 1] < 0.02)                       # il petto disteso: la lana cade dritta dal punto più sporgente, non segna i pettorali
 _yf = np.percentile(_c[_t & (_c[:, 2] > EZ - 0.40)][:, 1], 4) - 0.006; _m = -0.0 + 0.02 - (0.02 - _yf) * np.clip(1 - (np.abs(_c[:, 0]) / 0.192) ** 2.6, 0, 1) ** (1 / 2.2); _g = _t * liscio(EZ - 0.20, EZ - 0.33, _c[:, 2])
-_pieghe = 0.004 * np.sin(_c[:, 0] * 55 + 2.2 * np.sin(_c[:, 2] * 14)) * liscio(EZ - 0.30, EZ - 0.52, _c[:, 2]); _c[:, 1] += _g * (np.minimum(_c[:, 1], _m) + _pieghe - _c[:, 1])
+_pieghe = 0.004 * np.sin(_c[:, 0] * 55 + 2.2 * np.sin(_c[:, 2] * 14)) * liscio(EZ - 0.30, EZ - 0.52, _c[:, 2]); _pi = 1 - liscio(0.135, 0.18, np.abs(_c[:, 0])); _c[:, 1] += _g * (_pi * _m + (1 - _pi) * np.minimum(_c[:, 1], _m) + _pieghe - _c[:, 1])
 _t2 = (np.abs(_c[:, 0]) < 0.23) & (_c[:, 2] < EZ - 0.24) & (_c[:, 1] < 0.03)
 for _ in range(28): _c += (W @ _c - _c) * 0.5 * (_t2 * lib)[:, None]
 mu.data.vertices.foreach_set('co', _c.astype(np.float32).ravel())
@@ -242,6 +242,7 @@ def fotogramma(i, percorso):
     lui = next((k for k in ('sua', 'dito') if q['mani'].get(k)), None); braccio_su(MANI[lui] if lui else None, q.get('alza', 1.0))
     FIATO.hide_render = not appanna(t) or bool(os.environ.get('SENZA_FIATO')); CARD.rotation_euler = (0, 0, math.radians(q['porta'])); MAN.rotation_euler = (0, math.radians(-q['maniglia']), 0); CARD.location.y = YF + 0.03 + q.get('scossa', 0)
     for o in PARETE: o.hide_render = not q['parete']
+    L_SUA.location.y = YV + (0.20 if q['parete'] else 0.05)                                         # nel campo largo la lampada non deve spuntare dal muro
     for j, o in enumerate(PIEDI): o.hide_render = not q['piedi']; o.location.x = q.get('passo', 0) * (1 if j else 0.6)
     for k, (l, e) in LUCI.items(): l.data.energy = e * q['luci'].get(k, 1.0) * q['luci'].get('tutte', 1.0)
     NEON.inputs['Strength'].default_value = 9.0 * q['luci'].get('tutte', 1.0); S.view_settings.exposure = q.get('espo', 0.35); S.frame_set(i); S.render.filepath = percorso
