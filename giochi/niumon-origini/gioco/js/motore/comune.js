@@ -11,7 +11,7 @@ export const U = {
   uVento: { value: new THREE.Vector4(1, 0.35, 0.5, 0) }, uSpinte: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)) },
   uFoschia: { value: new THREE.Vector4(0, 0, 0, 0) }, uFoschiaCol: { value: V3(0.42, 0.30, 0.52) }, uNotte: { value: 0 },
   uLampade: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampadeCol: { value: Array.from({ length: 4 }, () => V3(1, 0.7, 0.35)) },
-  uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: new THREE.Vector4(0, -999, 0, 0) }, uGiocT: { value: 0.93 },
+  uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: new THREE.Vector4(0, -999, 0, 0) }, uGiocT: { value: 0.93 }, uRadura: { value: new THREE.Vector4(0, 0, 1, 0) },
 };
 
 export const VERT_TESTA = `precision highp float; precision highp int;
