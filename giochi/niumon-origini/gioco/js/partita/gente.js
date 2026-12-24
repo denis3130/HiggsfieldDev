@@ -5,8 +5,11 @@ import { creaAnima } from '../motore/anima.js';
 import { giraVerso } from './tempo.js';
 
 class Persona {
-  constructor(G, id, mod, x, z, giro, o = {}) { this.G = G; this.id = id; this.f = new Figura(mod); this.an = creaAnima(this.f); this.pos = new THREE.Vector3(x, G.mondo.base(x, z), z); this.giro = this.giro0 = giro; Object.assign(this, o); G.scena.add(this.f.mesh); this.ost = o.ostacolo === false ? null : G.mondo.ost.metti(x, z, 0.36, this.pos.y - 1, this.pos.y + 1.6); this.lavoro = 2; }
+  constructor(G, id, mod, x, z, giro, o = {}) { this.G = G; this.id = id; this.f = new Figura(mod); this.an = creaAnima(this.f); this.pos = new THREE.Vector3(x, G.mondo.base(x, z), z); this.giro = this.giro0 = this.giroCasa = giro; this.pos0 = this.pos.clone(); Object.assign(this, o); G.scena.add(this.f.mesh); this.ost = o.ostacolo === false ? null : G.mondo.ost.metti(x, z, 0.36, this.pos.y - 1, this.pos.y + 1.6); this.lavoro = 2; }
   aggiorna(dt) { const E = this.G.eroe.pos, d = Math.hypot(E.x - this.pos.x, E.z - this.pos.z), c = this.G.vista.cam.position, dc = Math.hypot(c.x - this.pos.x, c.z - this.pos.z); this.f.mesh.visible = dc < 80 && !this.nascosta; if (!this.f.mesh.visible) return; const guarda = d < 6 && !this.fissa; this.giro = giraVerso(this.giro, guarda ? Math.atan2(E.x - this.pos.x, E.z - this.pos.z) : this.giro0, 1 - Math.exp(-dt * 5)); if (this.mestiere && !guarda) { this.lavoro -= dt; if (this.lavoro < 0) { this.lavoro = 3 + Math.random() * 3; this.an.azione(this.mestiere, 1.8); if (d < 24) for (let i = 0; i < 4; i++) this.G.tempo.attendi(0.29 + i * 0.45).then(() => this.G.audio.suona('martello', { pos: this.pos })); } } this.f.pos.copy(this.pos); this.f.giro = this.giro; this.f.vicina(dc < 24); this.an.aggiorna(dt); this.f.aggiorna(); }
+  // entra in scena correndo da un punto a un altro
+  async corre(x0, z0, x1, z1, giro, vel = 4.2) { const G = this.G, d = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); this.fissa = true; this.giro = this.giro0 = a; this.pos.set(x0, G.mondo.base(x0, z0), z0); await G.tempo.anima(d / vel, (k) => { this.pos.x = x0 + (x1 - x0) * k; this.pos.z = z0 + (z1 - z0) * k; this.pos.y = G.mondo.base(this.pos.x, this.pos.z); this.an.vel = k < 0.92 ? vel : 1.5; }); this.an.vel = 0; this.giro0 = giro; }
+  casa() { this.pos.copy(this.pos0); this.giro = this.giro0 = this.giroCasa; this.fissa = false; this.an.vel = 0; }
   butta() { this.f.butta(); if (this.ost) this.ost.attivo = false; }
 }
 export class Gente {

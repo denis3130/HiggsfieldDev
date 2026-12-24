@@ -11,7 +11,7 @@ export const U = {
   uVento: { value: new THREE.Vector4(1, 0.35, 0.5, 0) }, uSpinte: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -999, 0, 0)) },
   uFoschia: { value: new THREE.Vector4(0, 0, 0, 0) }, uFoschiaCol: { value: V3(0.42, 0.30, 0.52) }, uNotte: { value: 0 },
   uLampade: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 0)) }, uLampadeCol: { value: Array.from({ length: 4 }, () => V3(1, 0.7, 0.35)) },
-  uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: new THREE.Vector4(0, -999, 0, 0) },
+  uOcchio: { value: V3(0, 0, 0) }, uGioc: { value: new THREE.Vector4(0, -999, 0, 0) }, uGiocT: { value: 0.93 },
 };
 
 export const VERT_TESTA = `precision highp float; precision highp int;
@@ -35,8 +35,9 @@ vec3 nebbia(vec3 c, vec3 p) {
   if (uFoschia.w > 0.0) { float f = 1.0 - length(p.xz - uFoschia.xy) / uFoschia.z; f = clamp(f * 2.2, 0.0, 1.0) * uFoschia.w * clamp(d / 16.0, 0.12, 0.92); c = mix(c, uFoschiaCol, f); }
   return c;
 }
-uniform vec4 uGioc;
-bool davanti(vec3 p, float r) { if (uGioc.w < 0.5) return false; vec3 a = uOcchio, e = uGioc.xyz - a; float t = clamp(dot(p - a, e) / dot(e, e), 0.0, 1.0); if (t > 0.93) return false; float d = length(p - a - e * t); return d < r * (0.6 + 0.7 * bayer(gl_FragCoord.xy)); }
+uniform vec4 uGioc; uniform float uGiocT;
+// vero se il punto sta fra la camera e chi conta (fino a tm volte la distanza): li' le cose si aprono per lasciar vedere
+bool davanti(vec3 p, float r, float tm) { if (uGioc.w < 0.5) return false; vec3 a = uOcchio, e = uGioc.xyz - a; float t = max(dot(p - a, e) / dot(e, e), 0.0); if (t > tm) return false; float d = length(p - a - e * t); return d < r * uGioc.w * (0.45 + 0.55 * min(1.0, t * 1.6)) * (0.8 + 0.45 * bayer(gl_FragCoord.xy)); }
 void scrivi(vec3 c, vec3 n, float id, float contorno) { oCol = vec4(c, 1.0); vec3 v = (viewMatrix * vec4(n, 0.0)).xyz; oInfo = vec4(v.xy * 0.5 + 0.5, id, contorno); }
 `;
 export function materiale({ vert, frag, uniforms = {}, defines = {}, lato = THREE.FrontSide, nome = '' }) {

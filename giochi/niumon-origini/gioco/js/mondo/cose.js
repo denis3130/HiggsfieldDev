@@ -7,7 +7,7 @@ const VERT = `in vec3 position; in vec3 normal; in mat4 instanceMatrix; in vec4 
 void main() { vec3 b = uMin + position * uDim; vV = position; b.x += uvT.w * sin(uTempo * 5.0 + instanceMatrix[3].x + b.x * 5.0) * 0.06; vec4 p = instanceMatrix * vec4(b, 1.0); vP = p.xyz; vN = mat3(instanceMatrix) * normal; vD = iDato; gl_Position = projectionMatrix * viewMatrix * p; }`;
 const FRAG = `uniform sampler3D tVol; uniform sampler2D tPal, tPal2; uniform float uId, uSpigoli; in vec3 vV; in vec3 vN; in vec3 vP; flat in float vD;
 void main() {
-  if (uPassata > 0.5) { oCol = vec4(1.0); return; } if (davanti(vP, 0.75)) discard;
+  if (uPassata > 0.5) { oCol = vec4(1.0); return; } if (davanti(vP, 0.75, 0.93)) discard;
   vec3 n = normalize(vN); float L = dot(n, uSole), l = L > 0.02 ? ombra(vP, n) : 0.0; int tono = l < 0.5 ? 0 : L > 0.72 ? 2 : 1; int k = int(floor(texture(tVol, vV).r * 255.0 + 0.5)); vec4 a = vD > 0.5 ? texelFetch(tPal2, ivec2(tono, k), 0) : texelFetch(tPal, ivec2(tono, k), 0);
   if (a.a < 0.9) { a = vD > 0.5 ? texelFetch(tPal2, ivec2(1, k), 0) : texelFetch(tPal, ivec2(1, k), 0); scrivi(a.rgb, n, uId, uSpigoli); return; }
   vec3 g = l < 0.5 ? mix(uOmbraCol, vec3(1.0), 0.55) * mix(vec3(1.0), uLuce, 0.5) : uLuce; g += lampade(vP, n) * (0.25 + 0.75 * uNotte); scrivi(nebbia(a.rgb * g, vP), n, uId, uSpigoli);

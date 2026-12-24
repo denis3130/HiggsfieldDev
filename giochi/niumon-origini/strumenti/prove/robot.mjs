@@ -1,0 +1,11 @@
+// Un giocatore automatico per le lotte: sceglie le mosse dai bottoni veri e tocca lo schermo al momento giusto (piu' o meno bravo).
+export const robot = (q, o = {}) => q.ev(async (o) => {
+  const { psMax } = await import('/gioco/js/partita/niumon.js'); const G = window.gioco, U = G.ui; window.diario = []; const D = window.diario; let gara = null, quando = 0, fermo = 0; const scrivi0 = U.scritta.bind(U); U.scritta = (t, p, c) => { D.push(t); return scrivi0(t, p, c); }; const num0 = U.numero.bind(U); U.numero = (v, p, c) => { D.push('#' + v + (c === 'bianco' ? '' : c[0])); return num0(v, p, c); }; const av0 = U.avviso.bind(U); U.avviso = (...a) => { D.push('[' + (typeof a[0] === 'string' ? a[0].replace(/<[^>]*>/g, ' ').trim().slice(0, 60) : JSON.stringify(a[0]).slice(0, 60)) + ']'); return av0(...a); };
+  window.robot = (dt) => {
+    window.tempoRobot = (window.tempoRobot || 0) + dt;
+    if (U.gara && U.gara !== gara) { gara = U.gara; quando = Math.random() < (o.bravura ?? 0.8) ? gara.ideale + (Math.random() - 0.5) * 0.12 : 99; } if (U.gara && U.gara.premuto === null && U.gara.t >= quando) { U.tocco = true; }
+    const c = document.getElementById('comandi'); if (!c || !G.lotta.attiva) return; if (c.className.includes('pag-')) { fermo += dt; if (fermo < 0.4) return; fermo = 0;
+      if (o.guscio && c.className.includes('pag-gusci')) { const b = c.querySelector('[data-g]'); D.push('> ' + b.textContent.trim().slice(0, 40)); b.click(); return; } if (o.guscio && c.className.includes('pag-mosse') && G.lotta.b.n.ps / psMax(G.lotta.b.n) < o.guscio) { const b = c.querySelector('[data-p=gusci]'); if (b && !b.disabled) { b.click(); return; } }
+      const n = c.querySelector('[data-n]'); if (c.className.includes('pag-compagni') && n) { n.click(); return; } const M = [...c.querySelectorAll('[data-m]')]; if (!M.length) return; const v = (b) => { const f = +(b.textContent.match(/Forza (\d+)/)?.[1] || 0); return f * (/molto efficace/.test(b.textContent) ? 1.6 : /poco efficace/.test(b.textContent) ? 0.6 : 1) * (b.disabled ? 0 : 1); }; M.sort((a, b) => v(b) - v(a)); const x = o.mossa != null ? c.querySelectorAll('[data-m]')[o.mossa] : M[0]; D.push('> ' + x.querySelector('b')?.textContent); x.click(); } else fermo = 0;
+  };
+}, o);
