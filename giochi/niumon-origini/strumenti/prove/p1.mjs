@@ -1,0 +1,1 @@
+import { apri } from './pilota.mjs'; const q = await apri({ salvato: 'niente' }); console.log('caricato in', q.caricato, 'ms'); if (await q.ev(() => !!window.pronto)) { await q.avanza(1); await q.foto('g1_titolo', { ms: 900 }); } await q.chiudi();

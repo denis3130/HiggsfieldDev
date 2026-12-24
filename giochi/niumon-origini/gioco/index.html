@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Niumon Origini</title>
+<meta name="claude:search" content="Gioco 3D di creature da catturare, in italiano, con grafica a pixel da console portatile. Si esplora una valle libera, ci si nasconde nell'erba alta, si mira e si lanciano gusci per catturare i Niumon, si lotta sul campo con turni e tempismo e si affronta un Guardiano in uno scontro d'azione. Si gioca nel browser con tastiera e mouse o col tocco; ricorda i giochi di avventura con mostriciattoli da collezionare.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17161f">
+<link rel="stylesheet" href="css/caratteri.css">
+<link rel="stylesheet" href="css/gioco.css">
+</head>
+<body>
+<canvas id="tela" tabindex="-1" aria-label="La valle di Niu"></canvas>
+<canvas id="segni"></canvas>
+<div id="testi" aria-hidden="true"></div>
+<div id="tocchi">
+  <div id="zonaSx"></div><div id="zonaDx"></div><div id="levetta"><i id="pomello"></i></div>
+  <div class="tasto" id="tLancia"></div>
+  <div class="tasto" id="tSchiva"><i class="fig" data-f="ico_schiva"></i><span>Schiva</span></div>
+  <div class="tasto" id="tBasso"><i class="fig" data-f="ico_basso"></i><span>Basso</span></div>
+  <div class="tasto" id="tCompagni"></div>
+  <div class="tasto" id="tCambia"><i class="fig" data-f="ico_cambia"></i></div>
+  <div class="tasto" id="tCavalca" hidden><i class="fig" data-f="ico_cavalca"></i><span>Cavalca</span></div>
+  <div class="tasto" id="tRichiama"><i class="fig" data-f="ico_richiama"></i><span>Richiama</span></div>
+  <button class="tasto" id="tMenu" aria-label="Quaderno"><i class="fig" data-f="ico_menu"></i></button>
+</div>
+<div id="hud">
+  <div id="alto"><div id="orario"></div><div id="missione"></div><div id="squadra"></div></div>
+  <button id="mini" aria-label="Mappa"><canvas width="80" height="80"></canvas></button>
+  <div id="avvisi"></div>
+  <div id="occhio"></div>
+  <div id="mano"></div>
+  <div id="vita"><i class="fig" data-f="ico_cuore"></i><span class="barra v"><i></i></span></div>
+  <button id="invito"></button>
+  <div id="aiuto"></div>
+</div>
+<div id="mirino"></div>
+<div id="riprendi">Clicca per girare la vista col mouse</div>
+<div id="guardiano"></div>
+<div id="cartello"></div>
+<div id="lotta"></div>
+<div id="tocca"></div>
+<div id="dialogo" aria-live="polite"></div>
+<div id="menu"></div>
+<div id="titolo"></div>
+<div id="scheda"></div>
+<div id="velo"></div>
+<div id="carica"><div class="logo"><span>Niumon</span><b>Origini</b></div><span class="barra o"><i style="transform:scaleX(0)"></i></span><p>Si alza il sole sulla valle…</p></div>
+<script type="module" src="js/avvio.js"></script>
+</body>
+</html>

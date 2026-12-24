@@ -4,8 +4,18 @@ const cosa = (id, alto, raggio, passo, cubo, tri, colori, forma, altro = {}) => 
 const venat = (a, b, n = 60, m = 9) => (p) => (Math.sin(p[1] * n * 0.2 + Math.sin(p[0] * m + p[2] * m) * 3) > 0.35 ? b : a);
 const LEGNO = { legno: '#a8743e', legnoS: '#84562e', legnoC: '#c8965a', corda: '#e0cc90', ferro: '#6a7488', stoffa: '#f0e4c4', stoffaS: '#d8c494', rosso: '#d8583c', teal: '#3c9a90' };
 
-const masso = (id, seme, w, h, n) => cosa(id, h, w * 0.92, 0.085, 0.085, 520, { roccia: '#a09c98', rocciaC: '#c6c2b6', rocciaS: '#7e7a80', muschio: '#7cae4c' }, (s) => {
-  const r = caso(seme); for (let i = 0; i < n; i++) { const k = i ? 0.42 + r() * 0.38 : 1, a = r() * 6.28, d = i ? w * 0.62 : 0; s.box('radice', [Math.sin(a) * d, h * 0.40 * k, Math.cos(a) * d], [w * 0.62 * k, h * 0.50 * k, w * 0.58 * k], 0.07 * Math.min(1, h), { c: (p) => (p[1] > h * 0.80 * k + 0.05 * Math.sin(p[0] * 9 + p[2] * 7) ? (Math.sin(p[0] * 11 + p[2] * 13) > 0.1 ? 'muschio' : 'rocciaC') : Math.sin(p[1] * 12 + p[0] * 3) > 0.72 ? 'rocciaS' : 'roccia'), k: 0.05, rot: [r() * 26 - 13, r() * 90, r() * 26 - 13] }); }
+// macchie irregolari: un rumore morbido, senza righe ne' onde
+const h3 = (x, y, z) => { let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 2147483647 - 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const rum = (x, y, z) => { const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z), f = (t) => t * t * (3 - 2 * t), u = f(x - a), v = f(y - b), w = f(z - c), l = (p, q, t) => p + (q - p) * t, g = (i, j) => l(h3(a, b + i, c + j), h3(a + 1, b + i, c + j), u); return l(l(g(0, 0), g(1, 0), v), l(g(0, 1), g(1, 1), v), w); };
+const nuvola = (p, k, o = 0) => rum(p[0] * k + o, p[1] * k + o * 1.7, p[2] * k - o) * 0.68 + rum(p[0] * k * 2.3 - o, p[1] * k * 2.3, p[2] * k * 2.3 + o) * 0.32;
+// una pietra vera: un solido tagliato da tanti piani storti, come se si fosse spaccata da sola
+function sasso(c, r, seme, piani = 15) {
+  const q = caso(seme), P = []; for (let i = 0; i < piani; i++) { const y = 1 - (2 * (i + 0.5)) / piani, a = i * 2.39996 + q() * 1.1, s = Math.sqrt(1 - y * y), n = [Math.cos(a) * s + (q() - 0.5) * 0.4, y + (q() - 0.5) * 0.3, Math.sin(a) * s + (q() - 0.5) * 0.4], l = Math.hypot(...n), m = n.map((v) => v / l); P.push([...m, Math.hypot(m[0] * r[0], m[1] * r[1], m[2] * r[2]) * (0.80 + q() * 0.20)]); }
+  return { c, R: Math.max(...r) * 1.18, t: () => 0.5, f: (p) => { let d = -1e9; const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2]; for (const n of P) { const e = n[0] * x + n[1] * y + n[2] * z - n[3], k = 0.035, h = Math.max(k - Math.abs(d - e), 0) / k; d = Math.max(d, e) + h * h * k * 0.25; } return d; } };
+}
+const masso = (id, seme, w, h, n) => cosa(id, h, w * 0.92, 0.075, 0.075, 620, { roccia: '#a09c98', rocciaC: '#c0bbb0', rocciaS: '#827e86', muschio: '#7cae4c', muschioS: '#5f9444' }, (s) => {
+  const r = caso(seme), c = (p) => { const m = nuvola(p, 2.6 / Math.sqrt(w), seme), alto = p[1] / h; if (alto > 0.66 + (m - 0.5) * 0.9 && nuvola(p, 1.7, seme + 9) > 0.47) return m > 0.56 ? 'muschioS' : 'muschio'; const v = nuvola(p, 1.9 / Math.sqrt(w), seme + 31); return Math.abs(v - 0.5) < 0.022 ? 'rocciaS' : m > 0.64 ? 'rocciaC' : m < 0.33 ? 'rocciaS' : 'roccia'; };
+  s._parte(sasso([0, h * 0.42, 0], [w * 0.72, h * 0.60, w * 0.66], seme, 16), 'radice', { c, k: 0.03 }); const a0 = r() * 6.28; for (let i = 1; i < n; i++) { const k = 0.34 + r() * 0.30, a = a0 + i * 2.2 + r() * 0.5, d = w * (0.56 + r() * 0.16); s._parte(sasso([Math.sin(a) * d, Math.min(h, w * 1.3) * 0.34 * k, Math.cos(a) * d], [w * 0.62 * k, Math.min(h, w * 1.3) * 0.62 * k, w * 0.58 * k], seme + i * 77, 12), 'radice', { c, k: 0.03 }); }
 });
 export default [
   { id: 'guscio', tipo: 'cosa', alto: 0.24, raggio: 0.12, passo: 0.0088, cubo: 0.0145, tri: 900, tri1: 300, colori: { sopra: '#c8803c', sopraS: '#a05c2c', sotto: '#f2dca8', sottoS: '#d8b880', fascia: '#5a3a2c', gemma: '#7ce8d0', foglia: '#5cb04a' }, accesi: ['gemma'],

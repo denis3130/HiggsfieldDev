@@ -21,7 +21,7 @@ void main() {
   if (uPassata > 0.5) { oCol = vec4(1.0); oInfo = vec4(0.0); return; }
   vec3 n = normalize(vN); float L = dot(n, uSole), s = ombra(vP, n), lu = L > 0.02 ? s : 0.0; int tono = lu < 0.5 ? 0 : (L > 0.74 ? 2 : 1); float ac = 0.0; vec3 c;
   if (vT.z > 0.25) { c = tp.rgb; ac = tp.a < 0.9 ? 1.0 : 0.0; if (ac < 0.5) c *= lu < 0.5 ? 0.80 : 1.0; }
-  else { float k = floor(texture(tVol, vV).r * 255.0 + 0.5); vec4 a = texelFetch(tPal, ivec2(tono, int(k)), 0); ac = a.a < 0.9 ? 1.0 : 0.0; if (ac > 0.5) { a = texelFetch(tPal, ivec2(L > 0.55 ? 2 : L < -0.35 ? 0 : 1, int(k)), 0); } c = a.rgb; }
+  else { float k = floor(texture(tVol, vV).r * 255.0 + 0.5); vec4 a = texelFetch(tPal, ivec2(tono, int(k)), 0); ac = a.a < 0.9 ? 1.0 : 0.0; if (ac > 0.5) { a = texelFetch(tPal, ivec2(L > 0.55 ? 2 : L < -0.35 ? 0 : 1, int(k)), 0); } c = a.rgb; if (tono == 0 && ac < 0.5) c = mix(c, texelFetch(tPal, ivec2(1, int(k)), 0).rgb, 0.36); }
   vec3 giorno = lu < 0.5 ? mix(uOmbraCol, vec3(1.0), 0.62) * mix(vec3(1.0), uLuce, 0.5) : uLuce; giorno += lampade(vP, n) * (0.25 + 0.75 * uNotte);
   c = ac > 0.5 ? min(c * 1.06, vec3(1.0)) : c * giorno; c *= uTinta;
   if (uOrlo.a > 0.0) { vec3 v = normalize(uOcchio - vP); float r = 1.0 - max(0.0, dot(v, n)); if (r > 0.55) c = mix(c, uOrlo.rgb, uOrlo.a); }

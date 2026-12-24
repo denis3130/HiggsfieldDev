@@ -1,0 +1,3 @@
+// salvataggi costruiti per provare subito un punto preciso del gioco
+let u = 100; const n = (id, liv, x = {}) => ({ uid: ++u, id, liv, exp: 0, ps: 999, grande: false, taglia: 1, ...x });
+export const salvato = (o = {}) => JSON.stringify({ v: 1, eroe: 'eroe', x: 0, z: 100, giro: Math.PI, ora: 10, tempo: 30, punti: 30, grado: 0, missione: 'primo', sacca: { guscio: 12, guscioVento: 4, guscioRoccia: 4, bacca: 5, pozione: 3, risveglio: 1, ghianda: 4, erbetta: 3, minerale: 6, piuma: 2 }, squadra: [n('foglia', 6), n('gocciolo', 5)], deposito: [], diario: { foglia: { visto: true, presi: 1 }, gocciolo: { visto: true, presi: 1 } }, luoghi: { campo: true }, aiuti: { muovi: 1, basso: 1, lotta: 1 }, storia: {}, faseGuardiano: 0, raccolti: {}, ...o }); export { n };
