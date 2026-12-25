@@ -28,6 +28,8 @@ Modello `gioco/modelli/eroe_vero*` (380 mila triangoli da vicino, 122 e 37 mila 
 - La cripta (11 MB) arriva mentre si guarda la copertina: prima si aspettano circa 17 MB. Se uno entra in un varco prima che sia arrivata, il Sistema glielo dice e poi lo fa entrare.
 - Al tocco il primo colpo aggancia da solo il nemico più vicino; il tasto dell'aggancio lo scioglie.
 
+- Schermo dritto (telefono in mano): ogni inquadratura si adatta da sola. `regia.js` stringe lo scarto di lato, e quando due persone si guardano passa dietro le spalle di uno dei due (`_traDritto`); se una scena ha bisogno di misure sue si scrivono li' accanto: `{ ..., dritto: { lato: 0, y0: 2 } }`. Dopo ogni scena nuova si guarda `inquadrature.mjs` a 390x844, 844x390 e 1280x720: una finestra non deve mai stare sul viso di chi parla.
+
 ## Prove del gioco nuovo
 
 Pagine in `strumenti/prove/`: `storia.html` (tutto il gioco: `?da=inizio|titolo|sfida|varco|boss|dopo&liv=5&bot=1&q=0..3&ui=1`), `duello.html`, `attore.html` (il protagonista da vicino), `cripta.html`, `finestre.html`, `scena_eroe.html`. Gli script di `strumenti/prove/sistema/` le usano da soli; hanno dentro i percorsi della macchina su cui sono nati, da cambiare:
@@ -36,6 +38,8 @@ Pagine in `strumenti/prove/`: `storia.html` (tutto il gioco: `?da=inizio|titolo|
 - `momenti.mjs` fotografa i momenti importanti (abilità, compagno, sconfitta, penalità, richiamo, menu, tocco); `posti.mjs`, `terra.mjs`, `piano.mjs`, `mappa.mjs` guardano i luoghi dei varchi;
 - `prova.mjs` apre la pagina vera con le regole severe del sito e segna ogni errore; `peso.mjs` conta quanto si scarica e quando;
 - `racconto.mjs` gioca da solo e scatta una foto ogni pochi secondi, come un video; `gruppi.mjs` i nemici nella valle; `auto.mjs` la qualità automatica sulla pagina vera; `attesa.mjs` entra in un varco prima che la cripta sia arrivata, anche con la rete che cade;
+- `inquadrature.mjs` fotografa solo le scene dirette e i colpi di grazia (`TOCCO=1` per il telefono); `sito.mjs` prova una copia dei soli file che servono alla pagina e dice se ne manca uno;
+- `strumenti/prove/finestre/`: i controlli delle finestre (`prova.cjs` 1333 controlli generali, `prova2.cjs` ogni misura di schermo, `scorre.cjs` le pagine del menu che si scorrono col dito); vogliono la pagina di prova accesa sulla porta 8123;
 - `misura.mjs` fa lottare un giocatore automatico contro ogni nemico molte volte: serve per la difficoltà; `film.mjs` e `suono_gioco.py` fanno un video con l'audio.
 
 Il browser delle prove non ha scheda grafica: i fotogrammi al secondo veri, su un telefono o su un PC, sono ancora da misurare. Se il gioco va piano, in automatico abbassa prima la nitidezza e poi i dettagli, e risale quando avanza potenza; riconosce gli schermi fermi a 30 fotogrammi (risparmio energetico) e lì non toglie niente (`sistema/qualita.js`, provata su dispositivi finti con `node strumenti/prove/qualita.mjs`).
