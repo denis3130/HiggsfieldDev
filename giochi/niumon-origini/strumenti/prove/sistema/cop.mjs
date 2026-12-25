@@ -1,0 +1,5 @@
+// prova piu' copertine: node cop.mjs out larg alt q '<json>' '<json>' ...
+import { createRequire } from 'module'; const { chromium } = createRequire('/opt/node22/lib/node_modules/x.js')('playwright'); const [,, out, w, h, q, ...L] = process.argv;
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +w, height: +h } }); p.setDefaultTimeout(110000); p.on('pageerror', (e) => console.log('ERR', e.message));
+await p.goto(`http://127.0.0.1:8123/strumenti/prove/storia.html?q=${q}&cripta=0&bot=0&da=titolo`); for (let i = 0; i < 900; i++) { if (await p.evaluate(() => window.pronto)) break; await p.waitForTimeout(100); }
+for (let i = 0; i < L.length; i++) { await p.evaluate(async (j) => { const { nuovo = true, passi = 60, ...o } = JSON.parse(j); S.titolo(nuovo, o); for (let i = 0; i < 25; i++) G.luogo.aggiorna(0.2, G.camera.cam, G.eroe.pos); await window.passo(passi); window.foto(); }, L[i]); await p.screenshot({ path: `${out}_${i}.png` }); console.log(i); } await b.close();

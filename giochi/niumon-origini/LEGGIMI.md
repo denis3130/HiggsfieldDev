@@ -1,5 +1,48 @@
 # Niumon Origini
 
+Gioco d'azione 3D da browser (PC e telefono). Ti svegli in una valle con un occhio diventato blu: il **Sistema** ti parla, ti dà missioni, livelli, punti e un rango da E a S. Si lotta di persona con la spada (schivata e parata perfette, colpi caricati, esecuzioni), si entra nei varchi, si scende nella Cripta delle Maschere, si batte il custode e lo si richiama dalla propria parte. Storia, regole e aspetto: `SISTEMA.md`.
+
+- Pagina del gioco: `gioco/index.html` (codice in `gioco/js/sistema/`, tutti i numeri in `regole.js`, tutti i testi in `dati.js`).
+- Prima versione, con le creature scolpite col codice e le lotte a turni: `gioco/atto1.html`. L'utente ha scartato quei personaggi: resta solo come prova tecnica. Motore, valle, effetti e suoni sono gli stessi.
+
+```
+cd giochi/niumon-origini/strumenti
+node prove/server.mjs 8123      # poi aprire http://localhost:8123/
+python3 pagina.py               # quali file servono alla pagina nuova e quanto pesano (con «json»: elenco per pubblicarla)
+```
+
+## Il protagonista
+
+Modello `gioco/modelli/eroe_vero*` (380 mila triangoli da vicino, 122 e 37 mila da lontano, colori 4096), movimenti `eroe_vero_mosse.json` (46). Il disegno e le quattro prove 3D sono fatti con Higgsfield, l'utente ha scelto la prima (Tripo). Poi, qui: testa e capelli rifatti nitidi, mani e collo rifatti, colori ripuliti, pesi delle ossa, movimenti veri ripuliti (piedi fermi, testa alta, cicli senza scatti).
+
+- `gioco/js/motore/attore.js`: come si vede (pelle, stoffe per zona, occhi con lo sguardo, capelli e cappuccio che si muovono, versione «ombra» per i mostri di adesso). `mosse.js`: movimenti e passaggi. `armi.js`: la spada nella mano.
+- `strumenti/eroe/`: gli script che portano dal modello grezzo a quello da gioco, con l'ordine in cui usarli (`LEGGIMI.md` lì dentro). I file grezzi stanno tra le generazioni dell'account Higgsfield, non nel progetto.
+- Attenzione alle facce a cavallo di due stoffe: il gioco prende la stoffa dell'**ultimo** vertice. Se vince quella sbagliata compaiono triangoli chiari sui pantaloni; `esporta.py` gira le facce da solo.
+
+## Il gioco nuovo, pezzo per pezzo
+
+- `storia.js` tiene il filo: risveglio, prima lotta, primo varco, richiamo, missioni, varchi che si riaprono, penalità, sconfitta. `regia.js` sono le scene: un copione che si scrive riga per riga (`yield 1.2` aspetta, `yield () => …` aspetta che succeda qualcosa) e si può saltare.
+- `varco.js`: ingresso, tre stanze, ondate, custode in tre fasi. `cripta.js` e `cripta_vista.js`: l'interno. Le pietre, le statue, le maschere e la luce «cotta» nascono da `strumenti/cripta/*.py` con Blender. `viso.js`: le maschere di porcellana dei nemici.
+- `niumon.js`: chi cammina con te. Quanti insieme dipende dal rango (`regole.js`, `niumon.insieme`): uno al rango E, due al D, tre dal C. Ognuno sceglie un nemico che nessun altro sta già colpendo.
+- Missioni (`dati.js`): occhi, varco1, risposta, esame D, «Una lama tua», «Non più da solo», esame C. Quando non c'è altro torna «Ancora» (`ripete`): sullo schermo c'è sempre qualcosa da fare. I due mostri leggendari con missione segreta sono pronti in `SEGRETE_PROSSIME`, senza modello.
+- La cripta (11 MB) arriva mentre si guarda la copertina: prima si aspettano circa 17 MB. Se uno entra in un varco prima che sia arrivata, il Sistema glielo dice e poi lo fa entrare.
+- Al tocco il primo colpo aggancia da solo il nemico più vicino; il tasto dell'aggancio lo scioglie.
+
+## Prove del gioco nuovo
+
+Pagine in `strumenti/prove/`: `storia.html` (tutto il gioco: `?da=inizio|titolo|sfida|varco|boss|dopo&liv=5&bot=1&q=0..3&ui=1`), `duello.html`, `attore.html` (il protagonista da vicino), `cripta.html`, `finestre.html`, `scena_eroe.html`. Gli script di `strumenti/prove/sistema/` le usano da soli; hanno dentro i percorsi della macchina su cui sono nati, da cambiare:
+
+- `corri.mjs` gioca da solo senza disegnare (venti minuti di gioco in pochi minuti veri) e stampa livello, missione, nemici; `missioni.mjs` controlla la fila delle missioni in un secondo;
+- `momenti.mjs` fotografa i momenti importanti (abilità, compagno, sconfitta, penalità, richiamo, menu, tocco); `posti.mjs`, `terra.mjs`, `piano.mjs`, `mappa.mjs` guardano i luoghi dei varchi;
+- `prova.mjs` apre la pagina vera con le regole severe del sito e segna ogni errore; `peso.mjs` conta quanto si scarica e quando;
+- `misura.mjs` fa lottare un giocatore automatico contro ogni nemico molte volte: serve per la difficoltà; `film.mjs` e `suono_gioco.py` fanno un video con l'audio.
+
+Il browser delle prove non ha scheda grafica: i fotogrammi al secondo veri, su un telefono o su un PC, sono ancora da misurare. Se il gioco va piano, in automatico abbassa prima la nitidezza e poi i dettagli (`qualita()` in `gioco.js`).
+
+---
+
+# Prima versione (`gioco/atto1.html`)
+
 Gioco 3D da browser (PC e telefono): si esplora una valle aperta, ci si avvicina ai Niumon di nascosto, si lancia il Guscio per prenderli e si lotta sul posto, col tempo giusto (Sintonia e schivata). In fondo alla valle c'è un Guardiano da calmare. Il giocatore automatico, che va dritto e non si guarda attorno, arriva al finale in circa quindici minuti di gioco: una persona ci mette di più (tempo vero mai misurato).
 
 Tutto è fatto col codice e con materiale gratuito: nessun modello comprato, nessun credito speso.
@@ -8,7 +51,7 @@ Tutto è fatto col codice e con materiale gratuito: nessun modello comprato, nes
 
 ```
 cd giochi/niumon-origini/strumenti
-node prove/server.mjs 8123      # poi aprire http://localhost:8123/
+node prove/server.mjs 8123      # poi aprire http://localhost:8123/atto1.html
 ```
 
 La cartella da mettere in rete è solo `gioco/` (niente da compilare).

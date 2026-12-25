@@ -1,0 +1,4 @@
+import sys,time; sys.path.insert(0,'/tmp/claude-0/s/894799763055/scratchpad/eroe'); from glb import *; from vedi import *
+t=time.time(); g,P,N,U,I,M=maglia('prove3d/testa/m.glb'); print(len(P),len(I),P.min(0),P.max(0),[ (x.get('mimeType'),g.img(k).size) for k,x in enumerate(g.j['images'])]); g.img(0).convert('RGB').save('prove3d/testa/col.png'); P,N=raddrizza(P,N,.5); np.savez('prove3d/testa/m.npz',P=P,N=N,U=U,I=I); print(P.min(0),P.max(0),round(time.time()-t,1))
+T=np.asarray(g.img(0).convert('RGB')); v=Vedi(P,I,N,U,T); c=(0,.25,0); w=.56
+foglio([[v.foto(0,0,c,w,(640,640)),v.foto(0,0,c,w,(640,640),'argilla'),v.foto(40,0,c,w,(640,640)),v.foto(40,0,c,w,(640,640),'argilla')],[v.foto(-40,0,c,w,(640,640)),v.foto(90,0,c,w,(640,640)),v.foto(180,10,c,w,(640,640)),v.foto(0,0,(0,.27,.05),.2,(640,640))]],'testa_nuova.jpg'); print(round(time.time()-t,1))

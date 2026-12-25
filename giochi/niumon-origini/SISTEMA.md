@@ -44,6 +44,8 @@ Valle → varco → tre stanze → boss → livelli, materiali, abilità → arm
 | `varco.js` | i varchi nella valle, l'ingresso, le stanze, le ondate, il boss |
 | `cripta.js` | l'interno del varco: la **Cripta delle Maschere** |
 | `finestre.js` + `css/sistema.css` | finestre del Sistema, barre, menu, tasti a schermo |
+| `storia.js`, `regia.js` | il filo della storia e le scene |
+| `viso.js` | le maschere di porcellana dei nemici |
 | `gioco.js` | mette insieme tutto |
 
 Riuso: `motore/` (motore, comune, effetti, attore, mosse, armi, ingressi), `mondo/` (la valle), `audio.js`.
