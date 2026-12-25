@@ -24,8 +24,8 @@ if __name__ == '__main__':
     t0 = time.time(); V, W, st = tutte(); zz, xx = np.meshgrid(Z0 + (np.arange(NZ) + .5) * C, X0 + (np.arange(NX) + .5) * C, indexing='ij')
     # il pavimento: dal piu' alto dei punti sotto il ginocchio, con le stesse onde della pietra
     s = rt.EmbreeScene(); TriangleMesh(s, V.astype(np.float32)); o = np.stack([xx.ravel(), piano(zz.ravel()) + 1.35, zz.ravel()], 1).astype(np.float32); q = s.run(o, np.tile(np.float32([0, -1, 0]), (len(o), 1)), output=True); h = np.where(q['primID'] >= 0, o[:, 1] - q['tfar'], np.nan).reshape(NZ, NX); H = h - piano(zz)
-    occ = np.zeros((NZ, NX), np.uint8); timbra(V, .42, 1.95, occ, X0, Z0, C); occ = occ.astype(bool) | ~np.isfinite(h) | (H > 1.2)
-    pal = (np.hypot(xx, zz - 105.7) < 5.5); occ[pal & (H <= 1.14) & (zz < 105.0)] = False; occ[pal & (zz >= 105.0)] = True; occ[(np.abs(H) > .42) & ~pal & ~((zz > 42.8) & (zz < 50.9))] = True
+    occ = np.zeros((NZ, NX), np.uint8); timbra(V, .26, 1.95, occ, X0, Z0, C); occ = occ.astype(bool) | ~np.isfinite(h) | (H > 1.2)
+    pal = (np.hypot(xx, zz - 105.7) < 5.5); occ[pal & (H <= 1.14) & (zz < 105.0)] = False; occ[pal & (zz >= 105.0)] = True; occ[((H > .20) | (H < -.42)) & ~pal & ~((zz > 42.8) & (zz < 50.9))] = True   # i bordi con le candele non sono gradini: ci si ferma contro
     alto = np.zeros((NZ, NX), np.uint8); timbra(V, 1.35, 2.6, alto, X0, Z0, C); alto = alto.astype(bool) | ~np.isfinite(h)
     for n in STANZE:   # candele e bracieri: ci si gira attorno
         for (x, y, z, hh, r, sm) in st[n]['candele']:

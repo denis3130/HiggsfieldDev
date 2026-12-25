@@ -17,6 +17,8 @@ def pelle(st, P, mat, D=None, luce=True, **k): T, D, L, lw, lh = griglia(P, D); 
 class Arco:
     def __init__(s, a, hi, ha): s.a, s.hi, s.ha = a, hi, ha; r = ha - hi; s.R = (r * r + a * a) / (2 * a); s.th = np.arctan2(r, s.R - a)
     def x(s, y): y = np.asarray(y, float); q = np.clip(y - s.hi, 0, None); return np.where(y <= s.hi, s.a, np.clip(np.sqrt(np.clip(s.R ** 2 - q * q, 0, None)) - (s.R - s.a), 0, None)) * (y < s.ha - 1e-6)
+    def largo(s, m):   # lo stesso arco tenuto piu' in fuori di m: il foro nel muro, che resta nascosto sotto la modanatura
+        q = Arco(s.a, s.hi, s.ha); c = s.R - s.a; q.a = s.a + m; q.R = s.R + m; q.ha = s.hi + float(np.sqrt(q.R ** 2 - c * c)); q.th = np.arctan2(q.ha - s.hi, c); return q
     def righe(s, nj=3, na=8): return np.r_[np.linspace(0, s.hi, nj)[:-1], s.hi + s.R * np.sin(np.linspace(0, s.th, na))]
     def curva(s, nj=3, na=8, y0=0): y = np.r_[np.linspace(y0, s.hi, nj)[:-1], s.hi + s.R * np.sin(np.linspace(0, s.th, na))]; x = np.r_[np.full(nj - 1, s.a), s.R * np.cos(np.linspace(0, s.th, na)) - (s.R - s.a)]; x[-1] = 0; return np.r_[np.c_[-x, y], np.c_[x, y][::-1][1:]]
 MODANO = [(0, -.10), (0, .035), (.045, .078), (.095, .030), (.115, .090), (.170, .112), (.225, .070), (.30, .015), (.30, 0)]
@@ -26,7 +28,7 @@ def muro_dritto(o, e, n): o, e, n = np.array(o, float), np.array(e, float), np.a
 def muro_tondo(cx, cz, R, y0, a0): return lambda s, y, d: np.stack([cx + np.sin(a0 + np.asarray(s) / R) * (R - np.asarray(d)), y0 + np.asarray(y), cz + np.cos(a0 + np.asarray(s) / R) * (R - np.asarray(d))], -1)
 def campata(st, M, W, H, arco, prof=.35, dentro=True, vano=0., mod=MODANO, ds=0., curvo=0., nk=4, dens=1., mat=0, vista=None):
     # un pezzo di muro largo W, alto H, con l'arco: cieco (dentro) o passante; vano = quanto rientra la nicchia tonda
-    ys = np.r_[arco.righe(3, 8), np.linspace(arco.ha, H, max(2, int((H - arco.ha) / .8) + 2))[1:]]; xo = arco.x(ys); g = vista if vista is not None else M(np.array(0.), np.array(H * .5), np.array(3.))
+    foro = arco.largo(.035) if mod is not None else arco; ys = np.r_[foro.righe(3, 8), np.linspace(foro.ha, H, max(2, int((H - foro.ha) / .8) + 2))[1:]]; xo = foro.x(ys); g = vista if vista is not None else M(np.array(0.), np.array(H * .5), np.array(3.))
     for lato in (-1, 1): k = np.linspace(0, 1, nk); s = lato * (xo[:, None] + (W / 2 - xo[:, None]) * k[None]); Y = np.repeat(ys[:, None], nk, 1); pelle(st, M(s, Y, np.zeros_like(s)), mat, np.stack([s + ds, Y], -1), guarda=g, dens=dens)
     c = arco.curva(3, 8); dd = np.linspace(-.02, -prof, 3); cm = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; pelle(st, M(np.repeat(c[:, None, 0], 3, 1), np.repeat(c[:, None, 1], 3, 1), np.repeat(dd[None], len(c), 0)), 2, np.stack([np.repeat(cm[:, None], 3, 1), np.repeat(dd[None], len(c), 0)], -1), guarda=M(np.array(0.), np.array(arco.hi), np.array(-prof / 2)), dens=dens)
     if dentro: yb = arco.righe(3, 8); xb = np.maximum(arco.x(yb), 1e-3); k = np.linspace(-1, 1, 7 if vano else 5); s = xb[:, None] * k[None]; Y = np.repeat(yb[:, None], len(k), 1); d = -prof - vano * np.sqrt(np.clip(1 - k[None] ** 2, 0, 1)) * (xb / arco.a)[:, None]; pelle(st, M(s, Y, np.broadcast_to(d, s.shape)), mat, np.stack([s + ds + .7, Y], -1), guarda=g, dens=dens)

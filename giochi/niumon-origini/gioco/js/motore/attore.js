@@ -61,7 +61,9 @@ void main() {
 }`;
 // lucido e trasparenza della pelle per ogni materia: pelle, felpa, calzoni, maglietta, scarpe, benda, bracciale, capelli, occhi, ciglia
 // all'ombra la pelle e la stoffa non diventano viola: la luce del cielo su di lui e' un po' meno azzurra
-const FRAG = `float gPelle = 0.0; vec3 ambVivo(vec3 n) { vec3 a = ambiente(n); return mix(a, mix(vec3(0.96, 0.99, 1.06), vec3(1.12, 0.99, 0.89), gPelle) * dot(a, vec3(0.2126, 0.7152, 0.0722)), mix(0.35, 0.60, gPelle)); }
+const FRAG = `float gPelle = 0.0; vec3 riempiVivo() { return mix(uRiempi, vec3(1.0, 0.965, 0.945) * dot(uRiempi, vec3(0.2126, 0.7152, 0.0722)), 0.72) * (1.0 + 0.60 * gPelle); }   // il pannello che rischiara e' quasi bianco: all'alba la pelle in ombra non diventa arancione
+#define uRiempi riempiVivo()
+vec3 ambVivo(vec3 n) { vec3 a = ambiente(n); return mix(a, mix(vec3(0.96, 0.99, 1.06), vec3(1.12, 0.99, 0.89), gPelle) * dot(a, vec3(0.2126, 0.7152, 0.0722)), mix(0.35, 0.60, gPelle)); }
 #define ambiente ambVivo
 ${PEZZI}
 uniform sampler2D tTes, tOcc; uniform vec3 uIrS, uIrD; uniform vec4 uGuarda, uPalp; uniform vec3 uOcLume; uniform float uChiaro; in vec3 vN, vP, vR; in vec2 vUv; in vec4 vK; flat in int vZ;

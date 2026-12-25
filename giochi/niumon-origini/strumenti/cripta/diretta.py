@@ -27,7 +27,7 @@ def scelti(P, N, l, r2, dx):   # chi vede (forse) questa luce, e con che forza
         if co <= 0: continue
         k[i] = 1; d[i, 0] = a / m; d[i, 1] = b / m; d[i, 2] = c / m; t[i] = m; e[i] = l[3] * co / (39.478 * max(q, .0016))
     return k, d, e, t
-def illumina(s, st, quali, P, N, rag=12, ao=16, eps=.0011, seme=0):
+def illumina(s, st, quali, P, N, rag=12, ao=32, eps=.0011, seme=0):
     r = np.random.default_rng(seme); n = len(P); P = (P + N * .006).astype(np.float32); N = N.astype(np.float32); C = np.zeros(n, np.float32); V = np.zeros((n, 3), np.float32); F = np.zeros(n, np.float32); ju = r.standard_normal((n, 3)).astype(np.float32)
     for q in quali:
         for l in candele(st[q]):

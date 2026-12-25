@@ -12,7 +12,7 @@ export class Compagno extends Avversario {
     this.dati = dati; this.boss = false; this.f.scala = Math.min(1.22, M.scala || 1); this.raggio = 0.33 * this.f.scala; this.alto = 1.74 * this.f.scala; this.peso = 1.2; this.desto = true; this.niumon = true; this.lontano = 0; this.fase = 2; this.manca = 0;
   }
   bersaglio() { const G = this.G, E = G.eroe; if (this.schema && this.preda && !this.preda.morto) return this.preda; const a = [E.aggancio, E.mira].find((n) => n && !n.morto && !n.fuori && n.desto); if (a) return (this.preda = a); let m = 11, o = null; for (const n of G.nemici) if (!n.morto && !n.fuori && n.desto) { const d = this.distanza(n); if (d < m && n.distanza(E) < 13) { m = d; o = n; } } return (this.preda = o); }
-  _pensa(dt) { if (this.bersaglio()) return super._pensa(dt); if (this.an.att && !this.an.libera) return 0; return this._insegue(dt); }
+  _pensa(dt) { const q = this.bersaglio(); this.tQuieto = q ? 1.8 : Math.max(0, (this.tQuieto || 0) - dt); this.quieto = !this.tQuieto; if (!this.copione) this.armato = !this.quieto; if (q) return super._pensa(dt); if (this.an.att && !this.an.libera) return 0; return this._insegue(dt); }
   // cammina di fianco, un passo indietro
   _insegue(dt) {
     const E = this.G.eroe, g = E.giro + PI - 0.75 * this.lato, x = E.pos.x + Math.sin(g) * 1.9, z = E.pos.z + Math.cos(g) * 1.9, dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz); if (this.distanza(E) > 24) { this._ricompare(x, z); return 0; }

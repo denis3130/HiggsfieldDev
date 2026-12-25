@@ -38,7 +38,7 @@ export class Camera {
     // la scossa e' un tremito che gira anche un poco; il calcio e' la lente che si stringe
     this.bot *= Math.exp(-dt * 7); const C = this.cam, T = this.trema; C.lookAt(this.guarda); if (this.incl) C.rotateZ(this.incl); if (T > 0.001) { const t = this.tt; C.translateX(Math.sin(t * 71) * T * 0.34 + Math.sin(t * 113 + 1) * T * 0.16); C.translateY(Math.sin(t * 83 + 2) * T * 0.34 + Math.sin(t * 127) * T * 0.14); C.rotateZ(Math.sin(t * 59 + 1) * T * 0.05); this.trema *= Math.exp(-dt * 9); } C.fov = f + this.bot; C.updateProjectionMatrix(); C.updateMatrixWorld();
     // controluce: un poco di luce dalla parte di chi guarda, cosi' le facce non restano nere
-    { const s = U.uSole.value, m = C.matrixWorld.elements, bk = lim(-(m[8] * s.x + m[9] * s.y * 0.4 + m[10] * s.z) * 1.35 + 0.1), r = (this.regia ? 0.06 + 0.32 * bk : 0.10 * bk) * (L.riempi ?? 1); this.riempi = this.stacco ? r : mix(this.riempi, r, k(5)); U.uRiempi.value.copy(U.uLuce.value).multiplyScalar(this.riempi); }
+    { const s = U.uSole.value, m = C.matrixWorld.elements, bk = lim(-(m[8] * s.x + m[9] * s.y * 0.4 + m[10] * s.z) * 1.35 + 0.1), r = (this.regia ? 0.17 + 0.40 * bk : 0.05 + 0.16 * bk) * (L.riempi ?? 1); this.riempi = this.stacco ? r : mix(this.riempi, r, k(5)); U.uRiempi.value.copy(U.uLuce.value).multiplyScalar(this.riempi); }
     const u = G.motore.p.sfoca.uniforms.uFuoco.value, vu = fu ? fu[1] ?? 1 : 0; if (fu) { u.x = C.position.distanceTo(fu[2] || this.guarda); u.y = fu[0]; } this.sfoca = this.stacco ? vu : mix(this.sfoca, vu, k(6)); this.stacco = false; u.z = this.sfoca * 0.95; u.w = this.sfoca > 0.02 ? Math.min(1, this.sfoca * 3) : 0;
   }
   // dove cade un punto del mondo sullo schermo, in pixel
