@@ -23,9 +23,9 @@ export class Combattente {
   get giro() { return this.f.giro; } set giro(v) { this.f.giro = v; }
   get spiritoScala() { return this.f.scala; }
   metti(x, z, giro = 0) { this.pos.set(x, this.G.luogo.base(x, z), z); this.f.giro = giro; this.an.gir0 = giro; this.vy = 0; this.aria = false; this.sx = this.sz = 0; for (const g of this.an.gambe) g.fermo = false; this.lamaPronta = false; }
-  entra(scena) { scena.add(this.f.mesh, this.spada.mesh); }
-  esce() { this.f.mesh.removeFromParent(); this.spada.mesh.removeFromParent(); this.scia.mesh.visible = false; }
-  butta() { this.esce(); this.scia.butta(); this.spada.butta(); this.f.butta?.(); }
+  entra(scena) { scena.add(this.f.mesh, this.spada.mesh); this.viso?.entra(scena); }
+  esce() { this.f.mesh.removeFromParent(); this.spada.mesh.removeFromParent(); this.scia.mesh.visible = false; this.viso?.esce(); }
+  butta() { this.esce(); this.scia.butta(); this.spada.butta(); this.f.butta?.(); this.viso?.butta(); this.viso = null; }
   distanza(q) { return H(q.pos.x - this.pos.x, q.pos.z - this.pos.z); }
   angoloA(q) { return Math.atan2(q.pos.x - this.pos.x, q.pos.z - this.pos.z); }
   // il cuore: dove mirano i colpi e la camera
@@ -62,7 +62,7 @@ export class Combattente {
   }
   // figura, spada e scia, dopo che le ossa sono al loro posto
   figura(dt) {
-    const f = this.f, S = this.spada, m = S.mesh; { const b = f.u.uBotta.value; b.w *= Math.exp(-dt * 13); if (b.w < 0.01) b.w = 0; } f.aggiorna(); this.forma = lim(this.forma + (this.armato ? dt / 0.24 : -dt / 0.4)); this.an.lama = this.forma > 0.05; m.visible = this.forma > 0.01 && f.mesh.visible; if (!m.visible) { this.scia.mesh.visible = false; this.lamaPronta = false; return; }
+    const f = this.f, S = this.spada, m = S.mesh; { const b = f.u.uBotta.value; b.w *= Math.exp(-dt * 13); if (b.w < 0.01) b.w = 0; } f.aggiorna(); this.viso?.segue(dt); this.forma = lim(this.forma + (this.armato ? dt / 0.24 : -dt / 0.4)); this.an.lama = this.forma > 0.05; m.visible = this.forma > 0.01 && f.mesh.visible; if (!m.visible) { this.scia.mesh.visible = false; this.lamaPronta = false; return; }
     S.impugna(f, 1); S.u.uForma.value = this.forma >= 1 ? 1 : this.forma; S.u.uLampo.value *= Math.exp(-dt * 9); this.a0.copy(this.a1); this.b0.copy(this.b1); S.punto(LAMA.base, this.a1); S.punto(LAMA.punta * this.portata, this.b1); const at = this.an.colpo !== null && !!this.att; this.scia.punto(this.a1, this.b1, at || this.sciaOn > 0, dt); if (this.sciaOn > 0) this.sciaOn -= dt; if (at && this.lamaPronta) this.G.colpi.lama(this); this.lamaPronta = true;
   }
   // l'aspetto d'ombra: 0 = persona, 1 = tutto notte e luce

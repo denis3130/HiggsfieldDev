@@ -6,6 +6,7 @@ import { SCHEMI } from './schemi.js';
 import { Combattente, V3, lim, mix, lisc, avv, verso, caso } from './combattente.js';
 import { Mezzaluna, Colonna } from './luci.js';
 import { sposta } from './corpo.js';
+import { Viso } from './viso.js';
 
 const PI = Math.PI, hex3 = (c) => [1, 3, 5].map((i) => Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 2.2));
 export class Avversario extends Combattente {
@@ -14,11 +15,15 @@ export class Avversario extends Combattente {
     this.M = M; this.dannoBase = M.danno * (1 + C.danno * l) * (o.danno || 1); this.S = SCHEMI[id] || SCHEMI.vuoto; this.spettro = !!M.spettro; this.fumo = '#' + this.colore.map((v) => Math.round(255 * Math.pow(v * 0.16, 1 / 2.2)).toString(16).padStart(2, '0')).join(''); if (this.spettro) this.ombra(1); this.desto = false; this.schema = null; this.dopo = caso(0.6, 1.4); this.lato = Math.random() < 0.5 ? 1 : -1; this.tLato = caso(1, 3); this.dGiro = caso(...this.S.giro); this.v = 0; this.tPara = 0; this.invulT = 0; this.presi = 0; this.tPresi = 9; this.fase = 1; this.bloccato = 0; this.attesa = {}; this.visti = {}; this.ultima = ''; this.armato = true; this.forma = 1; this.tMorte = 0; this.f.occhi = 0; this.f.pupilla = 0.7; this.batteAura = 0;
   }
   danno(A) { return { danno: this.dannoBase * A.R.danno * caso(0.94, 1.06), critico: false }; }
+  // la maschera arriva con la cripta: chi e' gia' nel mondo la mette appena c'e'
+  _volto() { const L = this.G.storia?.cripta; if (this.viso || !this.M.maschera || !L?.mascheraViso || !this.f.mesh.parent) return; this.viso = new Viso(this.G, this, L); this.viso.entra(this.f.mesh.parent); if (this.fase > 1 && !this.niumon) this.viso.manca = this.fase > 2 ? 0.48 : 0.22; }
+  // il volto cade dal viso di chi muore e resta a terra ancora un po'
+  _perdeVolto() { const v = this.viso; if (!v || !v.m.visible) return; this.viso = null; v.stacca(); this.G.luci.push({ aggiorna: (dt) => { v._cade(dt); if (v.finita) v.butta(); return !v.finita; }, butta() { v.butta(); } }); }
   sveglia() { if (this.desto || this.morto) return; this.desto = true; this.dopo = Math.max(this.dopo, 0.5); }
   blocca(t) { this.bloccato = Math.max(this.bloccato, t); this.v = 0; }
 
   passo(dt) {
-    const an = this.an; this.dopo -= dt; this.tPara -= dt; this.invulT -= dt; this.tPresi += dt; if (this.tPresi > 1.7) this.presi = 0; for (const k in this.attesa) this.attesa[k] -= dt; let v = 0; this.vaDir = null;
+    if (this.M.maschera && !this.viso && !this.morto) this._volto(); const an = this.an; this.dopo -= dt; this.tPara -= dt; this.invulT -= dt; this.tPresi += dt; if (this.tPresi > 1.7) this.presi = 0; for (const k in this.attesa) this.attesa[k] -= dt; let v = 0; this.vaDir = null;
     if (this.morto) { this._svanisce(dt); an.vel = 0; const d = this.corpo(dt); return d; } if (this.bloccato > 0) this.bloccato -= dt; else if (this.aperto > 0) { this.aperto -= dt; if (this.aperto <= 0) this._siRiprende(); } else if (this.copione) { const c = this.copione; this.vaDir = c.dir; v = c.v; this.f.giro += lim(avv(c.dir - this.giro), -dt * 6, dt * 6); } else if (this.desto) v = this._pensa(dt); else if (this.G.eroe && this.distanza(this.G.eroe) < (this.vede ?? 11) && !this.G.filmato) this.sveglia();
     this.v += lim(v - this.v, -20 * dt, 13 * dt); if (an.att && !an.libera) this.v = Math.min(this.v, 0.01); const g = this.vaDir ?? this.giro; if (this.v > 0.02 && !(an.att && !an.libera)) { const o = {}; const f = sposta(this.G.luogo, this.pos, Math.sin(g) * this.v * dt, Math.cos(g) * this.v * dt, this.raggio, o); if (o.bloccato && f < this.v * dt * 0.4) { this.lato *= -1; this.tLato = 1.5; } } const r = avv(g - this.giro); an.avanti = Math.cos(r); an.lato = Math.sin(r); an.vel = this.v / this.f.scala; an.stato('guardia', this.desto && !this.quieto && this.v < 2.6 * this.f.scala); this._occhi(dt); return this.corpo(dt);
   }
@@ -68,11 +73,11 @@ export class Avversario extends Combattente {
   _siRiprende() { this.aperto = 0; this.tenuta = this.tenutaMax; this.tTen = 9; this.an.basta(0.35); this.invulT = 0.35; this.dopo = 0.5; }
   _fasi() { const k = this.vita / this.vitaMax, f = k < 0.34 ? 3 : k < 0.68 ? 2 : 1; if (f > this.fase) { this.fase = f; this.G.faseBoss?.(this, f); } }
   _muore(c) {
-    const G = this.G, forte = c.atterra || c.A?.id === 'esecuzione' || c.critico; this.morto = true; this.aperto = 0; this.schema = null; G.lasciaTurno(this); this.interrompi(); this.traspare = true; this.tMorte = 0; this.f.giro = Math.atan2(-c.x, -c.z); if (forte) { this.spinge(c.x, c.z, 2.2); this.an.azione('atterrato', 0, { k: 1.05, entra: 0.04, resta: true }); } else this.an.azione('sconfitta', 0, { k: 1.15, entra: 0.08, resta: true }); G.vinto(this, c);
+    const G = this.G, forte = c.atterra || c.A?.id === 'esecuzione' || c.critico; this.morto = true; this.aperto = 0; this.schema = null; G.lasciaTurno(this); this.interrompi(); this.traspare = true; this.tMorte = 0; this.f.giro = Math.atan2(-c.x, -c.z); if (forte) { this.spinge(c.x, c.z, 2.2); this.an.azione('atterrato', 0, { k: 1.05, entra: 0.04, resta: true }); } else { this.an.stato('ko', true); this.an.azione('sconfitta', 0, { k: 1.15, entra: 0.08, resta: true }); } G.vinto(this, c);
   }
   // chi e' fatto d'ombra si disfa: prima gli occhi, poi il resto
   _svanisce(dt) {
-    this.tMorte += dt; const t = this.tMorte, G = this.G, k = lisc(1.25, 2.5, t); this.f.u.uDissolvi.value = k; if (t > 0.7) this.armato = false; this.f.u.uPalp.value.x = 1; if (k > 0 && k < 1 && Math.random() < dt * 70) { const p = this.f.punto(['petto', 'bacino', 'testa', 'manoS', 'avanD', 'cosciaS'][Math.floor(caso(6))] || 'petto', V3()); G.fx.metti({ x: p.x + caso(-0.2, 0.2), y: p.y + caso(-0.1, 0.1), z: p.z + caso(-0.2, 0.2), vy: caso(0.4, 1.6), vx: caso(-0.3, 0.3), vz: caso(-0.3, 0.3), f: Math.random() < 0.5 ? F.scintilla : F.fumo, n: 1, c1: this.tinta, c2: '#ffffff', da: 0.09, a: 0.02, vita: caso(0.5, 1.1), luce: 1 }); } if (t > 2.6 && !this.fuori) { this.fuori = true; this.esce(); }
+    this.tMorte += dt; if (this.viso && this.tMorte > 0.42 && !this.niumon) this._perdeVolto(); const t = this.tMorte, G = this.G, k = lisc(1.25, 2.5, t); this.f.u.uDissolvi.value = k; if (t > 0.7) this.armato = false; this.f.u.uPalp.value.x = 1; if (k > 0 && k < 1 && Math.random() < dt * 70) { const p = this.f.punto(['petto', 'bacino', 'testa', 'manoS', 'avanD', 'cosciaS'][Math.floor(caso(6))] || 'petto', V3()); G.fx.metti({ x: p.x + caso(-0.2, 0.2), y: p.y + caso(-0.1, 0.1), z: p.z + caso(-0.2, 0.2), vy: caso(0.4, 1.6), vx: caso(-0.3, 0.3), vz: caso(-0.3, 0.3), f: Math.random() < 0.5 ? F.scintilla : F.fumo, n: 1, c1: this.tinta, c2: '#ffffff', da: 0.09, a: 0.02, vita: caso(0.5, 1.1), luce: 1 }); } if (t > 2.6 && !this.fuori) { this.fuori = true; this.esce(); }
   }
 }
 void mix;

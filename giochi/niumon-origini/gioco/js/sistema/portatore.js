@@ -128,6 +128,6 @@ export class Portatore extends Combattente {
     const d = c.danno; c.fatto = d; this.vita -= d; this.tDanno = 0; this.presoDanno = true; G.ui?.ferita(lim(d / this.vitaMax * 2.2, 0.2, 1)); this.interrompi(); this.guardia = false; this.carica = -1; this.tCaricaMax = undefined; this.nCombo = 0; this.mem = {}; this.spinge(c.x, c.z, c.spinta); this.serie = 0; G.ui?.combo(0); G.suona('ahi', { vol: 0.75, tono: 1.05 }); this.corsa = null; this.traspare = false;
     if (this.vita <= 0) { this.vita = 0; this._cade(c); return 'preso'; } if (c.atterra) { this.f.giro = Math.atan2(-c.x, -c.z); this.an.azione('atterrato', 0, { k: 1.15, entra: 0.05, fine: () => { if (!this.morto) { this.an.azione('rialzo', 0, { k: 1.35, entra: 0.12 }); this.invulT = 0.9; } } }); this.invulT = 1.6; } else { this.an.azione('colpito', 0, { k: 1.05, entra: 0.03 }); this.invulT = 0.28; } return 'preso';
   }
-  _cade(c) { this.morto = true; this.aggancio = null; this.f.giro = Math.atan2(-c.x, -c.z); this.an.azione('sconfitta', 0, { entra: 0.1, resta: true }); this.G.caduto(c.da); }
+  _cade(c) { this.morto = true; this.aggancio = null; this.f.giro = Math.atan2(-c.x, -c.z); this.an.stato('ko', true); this.an.azione('sconfitta', 0, { entra: 0.1, resta: true }); this.G.caduto(c.da); }
 }
 void ARMI;

@@ -100,11 +100,11 @@ export class Storia {
     const ferma = (nome, sec) => { // il mondo rallenta fin quasi a fermarsi finche' non premi
       if (!T.fermo) { if (!(manca < sec && vicino)) return null; if (!E.libero) { E.an.basta(0.08); E.interrompi(); E.carica = -1; E.guardia = false; } T.fermo = { k: 0.012, dur: 1e9, t: 0, chi: 'tutti' }; T.tf = 0; G.tempi.push(T.fermo); G.suona('avviso', { vol: 0.6 }); E.fiato = Math.max(E.fiato, 60); E.stanco = 0; E.mem = {}; }
       T.tf += dt; if (T.tf > 0.12 && (E.mem[nome] > 0 || (nome === 'schiva' ? E.tSch < 0.05 : E.tPar < 0.05))) { T.fermo.dur = T.fermo.t; T.fermo = null; if (nome === 'schiva') E.tSch = Math.min(E.tSch, 0); return 'fatto'; } return 'fermo'; };
-    if (T.passo === 0) { if ((E.nColpi || 0) - T.colpi >= 3) avanti(); return { tasto: this.tasto('attacca'), testo: 'Colpisci' }; }
-    if (T.passo === 1) { const f = ferma('schiva', 0.17); if (f === 'fatto') { avanti(); return null; } return f ? { tasto: this.tasto('schiva'), testo: 'Schiva' } : T.t > 1.2 ? { tasto: '', testo: 'Guarda la sua lama' } : null; }
-    if (T.passo === 2) { if (E.risposta <= 0 || E.att?.id === 'risposta') avanti(); return { tasto: this.tasto('attacca'), testo: 'Rispondi, adesso' }; }
-    if (T.passo === 3) { const f = A?.parabile && T.t > 2 ? ferma('para', 0.13) : null; if (f === 'fatto') { E.tPar = 0; avanti(); return null; } return f ? { tasto: this.tasto('para'), testo: 'Para' } : null; }
-    if (T.passo === 4) { if (q.aperto > 0) { T.visto = true; return { tasto: this.tasto('pesante'), testo: 'Colpo pesante: finiscilo' }; } if (T.visto || T.t > 26) { avanti(); this.tut = null; q.minimo = 0; return null; } return T.t < 5 ? { tasto: '', testo: 'Togligli l’equilibrio' } : null; }
+    if (T.passo === 0) { if ((E.nColpi || 0) - T.colpi >= 3) avanti(); return { tasto: this.tasto('attacca'), testo: 'Colpisci', id: 'attacca' }; }
+    if (T.passo === 1) { const f = ferma('schiva', 0.17); if (f === 'fatto') { avanti(); return null; } return f ? { tasto: this.tasto('schiva'), testo: 'Schiva', id: 'schiva' } : T.t > 1.2 ? { tasto: '', testo: 'Guarda la sua lama' } : null; }
+    if (T.passo === 2) { if (E.risposta <= 0 || E.att?.id === 'risposta') avanti(); return { tasto: this.tasto('attacca'), testo: 'Rispondi, adesso', id: 'attacca' }; }
+    if (T.passo === 3) { const f = A?.parabile && T.t > 2 ? ferma('para', 0.13) : null; if (f === 'fatto') { E.tPar = 0; avanti(); return null; } return f ? { tasto: this.tasto('para'), testo: 'Para', id: 'para' } : null; }
+    if (T.passo === 4) { if (q.aperto > 0) { T.visto = true; return { tasto: this.tasto('pesante'), testo: 'Colpo pesante: finiscilo', id: 'pesante' }; } if (T.visto || T.t > 26) { avanti(); this.tut = null; q.minimo = 0; return null; } return T.t < 5 ? { tasto: '', testo: 'Togligli l’equilibrio' } : null; }
     this.tut = null; q.minimo = 0; return null;
   }
 
@@ -177,7 +177,10 @@ export class Storia {
   fase(n, f) { if (this.varco && n === this.varco.boss) this.r.gira(this.varco.fase(n, f), 'fase'); }
   caduto(da) { this.r.gira(this.sconfitta(da), 'sconfitta'); }
   *sconfitta(da) {
-    const G = this.G, E = G.eroe; if (this.tut?.fermo) { this.tut.fermo.dur = 0; this.tut.fermo = null; } G.brano = 'silenzio'; let t = 0; const g = E.giro; this.r.ferma('fase'); G.camera.inquadra((dt) => { t += dt; const k = lisc(0, 3, t), a = g + 0.6 + k * 0.3; return { pos: V3(E.pos.x + Math.sin(a) * mix(3.2, 2.5, k), E.pos.y + mix(1.6, 2.3, k), E.pos.z + Math.cos(a) * mix(3.2, 2.5, k)), guarda: V3(E.pos.x, E.pos.y + 0.35, E.pos.z), fov: 42 }; }, 0.8); yield 2.0;
+    const G = this.G, E = G.eroe; if (this.tut?.fermo) { this.tut.fermo.dur = 0; this.tut.fermo = null; } G.brano = 'silenzio'; this.r.ferma('fase');
+    // chi cade si vede dall'alto, di fianco, da dove non c'e' un nemico davanti; sta nel terzo alto, dentro la fessura dell'occhio che si chiude
+    let t = 0, a0 = E.giro + PI / 2, m = -9; const Q = G.nemici.filter((n) => !n.morto && !n.fuori), P = V3(), M = V3(), c = V3(); for (let i = 0; i < 16; i++) { const a = E.giro + (i / 16) * PI * 2, x = E.pos.x + Math.sin(a) * 2.3, z = E.pos.z + Math.cos(a) * 2.3; let d = G.luogo.libera(P.set(x, E.pos.y, z), 0.3) ? -4 : 0; d += Math.abs(Math.sin(a - E.giro)) * 0.9 + Math.min(2.4, ...Q.map((n) => Math.min(Math.hypot(n.pos.x - x, n.pos.z - z), Math.hypot(n.pos.x - (x + E.pos.x) / 2, n.pos.z - (z + E.pos.z) / 2) * 1.2))); if (d > m) { m = d; a0 = a; } }
+    G.camera.inquadra((dt) => { t += dt; const k = lisc(0, 3.4, t), a = a0 + k * 0.35; E.f.punto('petto', c); P.set(c.x + Math.sin(a) * mix(2.5, 1.7, k), E.pos.y + mix(1.7, 2.9, k), c.z + Math.cos(a) * mix(2.5, 1.7, k)); M.set(c.x + Math.sin(a) * 0.36 * k, E.pos.y + mix(0.5, 0.1, k), c.z + Math.cos(a) * 0.36 * k); return { pos: P, guarda: M, fov: 42, rolla: k * 0.06 }; }, 0.8); yield 2.0;
     if (this.penale) { this.penale.persa = true; return; } const w = { fatto: !G.ui }; G.ui?.sconfitta({ frase: this.s.p.missione === 'occhi' ? MISSIONI.occhi.sbaglio : uno(VOCE.morte) }).then(() => { w.fatto = true; }); yield () => w.fatto; void da; E.ristora(); this.r.libera(0);
     if (this.varco) { if (this.varco.dati.instabile) { const V = this.varco, v = VARCHI[V.dati.id], p = this.s.p; this.varco = null; p.varchi = p.varchi.filter((q) => q.id !== V.dati.id); G.vai(G.valle, v.x + Math.sin(v.giro) * 4, v.z + Math.cos(v.giro) * 4, v.giro); E.ristora(); G.brano = null; this._mostraPosti(); this.dice({ tipo: 'pericolo', lato: 'destra', righe: ['Il varco instabile ti ha sputato fuori.', 'Non si riaprirà.'] }); } else { this.varco.riprova(); E.ristora(); } } else if (this.s.p.missione === 'occhi') { this.sfida(); } else { for (const q of this.gruppi) { q.vivi = null; } G.vai(G.valle, this.salvo?.x ?? INIZIO.x, this.salvo?.z ?? INIZIO.z, this.salvo?.giro ?? INIZIO.giro); E.ristora(); G.brano = null; for (const n of G.amici) n.metti(E.pos.x + 1.2, E.pos.z, E.giro); }
   }
@@ -200,12 +203,19 @@ export class Storia {
     const vinta = !this.penale.persa; G.svuotaNemici(); G.filmato = 'penale'; G.ui?.velo(true, 0.3); yield 0.5; this.penale = null; E.ristora(); G.vai(G.valle, qui.x, qui.z, qui.giro); this._mostraPosti(); this.r.libera(0); G.brano = null; for (const n of G.amici) n.metti(E.pos.x + 1.2, E.pos.z, E.giro); G.ui?.velo(false, 0.6); yield 0.5; G.filmato = null; w = this.chiedi({ tipo: vinta ? 'ricompensa' : 'messaggio', sopra: vinta ? 'Sei ancora vivo' : 'Penalità scontata', titolo: vinta ? 'Penalità superata' : 'Domani, allora', righe: [vinta ? 'Il Sistema non lo dirà, ma è colpito.' : 'La missione del giorno ti aspetta. Lei non si stanca.'], bottoni: [{ id: 'ok', testo: 'Ho capito', primo: true }] }); if (vinta) this.s.daiPunti(1);
   }
 
+  // dove andare adesso: il varco aperto piu' adatto, la sala dopo, la fiamma del custode. null quando si combatte o si guarda un filmato
+  dove() {
+    const G = this.G, E = G.eroe, V = this.varco; if (G.filmato || E.morto || this.penale || this.tut || G.inLotta) return null; const f = this.fiamme.find((q) => q.boss && !q.fine && !q.attiva); if (f) return { p: f.p, su: 1.1, testo: 'La fiamma' };
+    if (V) { if (V.stato !== 'cerca') return null; const d = V.dopo; if (!d) return null; const o = this._ing ||= V3(); o.set(d.ingresso.x, 0, d.ingresso.z); o.y = G.luogo.base(o.x, o.z); return { p: o, su: 1.5, testo: d.id === 'arena' ? 'Il custode' : 'Avanti' }; }
+    if (G.luogo !== G.valle || !this.s.p.fatte.includes('occhi')) return null; const l = this.s.p.livello, peso = (v) => Math.abs(v.livello - l) * 26 + (v.livello > l + 3 ? 400 : 0) + E.distanza({ pos: v.p }) * 0.5 - (v === this._meta ? 24 : 0); let m = null, k = 1e9; for (const v of this.posti) if (v.vuole) { const q = peso(v); if (q < k) { k = q; m = v; } } this._meta = m; return m ? { p: m.p, su: 1.9, testo: `Varco ${m.rango}, livello ${m.livello}` } : null;
+  }
+
   // ---------- a ogni passo ----------
   _invito() {
     const G = this.G, E = G.eroe; this.fare = null; if (G.filmato || E.morto) return null; if (this.penale) return { tasto: '', testo: `Resisti ancora ${Math.ceil(this.penale.t)} secondi` }; const T = this._lez; if (T) return T; if (G.ui?.occupata) return null;
-    let o = null, m = 2.7; for (const f of this.fiamme) if (!f.fine && !f.attiva && f.prove > 0) { const d = E.distanza({ pos: f.p }); if (d < m) { m = d; o = f; } } if (o && (o.boss ? !G.inLotta : true) && E.libero) { this.fare = () => this.r.gira(o.boss ? this.richiama(o) : this.alVolo(o), o.boss ? 'film' : 'volo'); return { tasto: this.tasto('azione'), testo: 'Richiama' }; }
-    if (G.luogo === G.valle && !G.inLotta) for (const v of this.posti) if (v.vuole && v.apre > 0.8 && E.distanza({ pos: v.p }) < 3.4) { this.fare = () => this.entra(v); return { tasto: this.tasto('azione'), testo: `Entra. Varco di rango ${v.rango}, livello ${v.livello}` }; }
-    if (this.s.p.punti > 0 && this.s.p.livello < 4 && !G.inLotta && !G.ui?.mezzo && this.tPunti > 0) return { tasto: this.tasto('menu'), testo: 'Dai i tuoi punti' }; return null;
+    let o = null, m = 2.7; for (const f of this.fiamme) if (!f.fine && !f.attiva && f.prove > 0) { const d = E.distanza({ pos: f.p }); if (d < m) { m = d; o = f; } } if (o && (o.boss ? !G.inLotta : true) && E.libero) { this.fare = () => this.r.gira(o.boss ? this.richiama(o) : this.alVolo(o), o.boss ? 'film' : 'volo'); return { tasto: this.tasto('azione'), testo: 'Richiama', id: 'azione' }; }
+    if (G.luogo === G.valle && !G.inLotta) for (const v of this.posti) if (v.vuole && v.apre > 0.8 && E.distanza({ pos: v.p }) < 3.4) { this.fare = () => this.entra(v); return { tasto: this.tasto('azione'), testo: `Entra. Varco di rango ${v.rango}, livello ${v.livello}`, id: 'azione' }; }
+    if (this.s.p.punti > 0 && this.s.p.livello < 4 && !G.inLotta && !G.ui?.mezzo && this.tPunti > 0) return { tasto: this.tasto('menu'), testo: 'Dai i tuoi punti', id: 'menu' }; return null;
   }
   azione() { const f = this.fare; if (f && !this.G.filmato && !this.G.ui?.occupata) { this.fare = null; f(); } }
   aggiorna(dt, g) {

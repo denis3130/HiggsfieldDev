@@ -80,11 +80,15 @@ void main() {
 #endif
   bagna = clamp(bagna, 0.0, 1.0); c *= mix(0.30 + 0.95 * cav, 0.62 + 0.45 * cav, met); c *= mix(vec3(1.0), vec3(0.60, 0.64, 0.68), bagna); luc = mix(luc, 0.85, bagna * (0.4 + 0.6 * cav));
   // i giunti riempiti d'oro, a chiazze: la cripta e' stata rotta e ricucita
-  float oro = 0.0;
+  // la fuga e' larga pochi punti della texture: quando un punto dello schermo ne copre di piu' (di taglio, da lontano) la soglia netta la spezza a puntini; allora si usa quanta ne copre
+  float oro = 0.0, fitto = 0.0, copre = 0.0;
+#if TIPO < 2
+  vec2 dm = vec2(textureSize(tPietra, 0)), ux = dFdx(uv) * dm, uy = dFdy(uv) * dm; fitto = clamp(0.28 * log2(max(max(dot(ux, ux), dot(uy, uy)), 1.0)) - 0.50, 0.0, 1.0); copre = clamp((0.47 - cav) * 2.4, 0.0, 1.0);
+#endif
 #if TIPO == 1
-  if (uOro.w > 0.0) { float r = length(vP.xz - uOro.xy) / uOro.z; oro = smoothstep(0.38, 0.25, cav) * smoothstep(0.50, 0.62, rum(vP.xz * 0.028 + 0.37).g + 0.30 * smoothstep(1.0, 0.2, r)) * uOro.w; }
+  if (uOro.w > 0.0) { float r = length(vP.xz - uOro.xy) / uOro.z; oro = mix(smoothstep(0.38, 0.25, cav), copre, fitto) * smoothstep(0.50, 0.62, rum(vP.xz * 0.028 + 0.37).g + 0.30 * smoothstep(1.0, 0.2, r)) * uOro.w * mix(1.0, 0.5, smoothstep(9.0, 22.0, length(uOcchio - vP))); }
 #elif TIPO == 0
-  oro = smoothstep(0.34, 0.20, cav) * smoothstep(0.66, 0.78, rum(vP.xz * 0.033 + vP.y * vec2(0.041, 0.027) + 0.11).g) * uOro.w * 0.8;
+  float lo = smoothstep(4.0, 12.0, length(uOcchio - vP)); oro = mix(smoothstep(0.34 + 0.10 * lo, 0.20 - 0.12 * lo, cav), copre, fitto) * smoothstep(0.66, 0.78, rum(vP.xz * 0.033 + vP.y * vec2(0.041, 0.027) + 0.11).g) * uOro.w * mix(0.8, 0.34, lo);   // da lontano il filo si ammorbidisce, se no scintilla a puntini
 #endif
   
   // luce: fuoco (col suo verso, cosi' il rilievo prende), freddo che scende, notte nelle ombre
@@ -104,7 +108,7 @@ void main() {
 #endif
     col += uLunaCol * lm * (c * max(dot(n, uLunaV), 0.0) + pow(max(dot(n, normalize(V + uLunaV)), 0.0), es) * es * 0.02 * luc * 0.35); } }
   if (oro > 0.002) { vec3 no = normalize(n + (rum(uv * 9.0).rgb - 0.5) * 0.35), R = reflect(-V, no); float grana = rum(uv * 23.0).a, lucido = 0.10 + 3.6 * pow(max(dot(R, D), 0.0), 6.0) + 0.5 * grana * grana, alto2 = 0.25 + 1.6 * pow(max(R.y, 0.0), 3.0), onda = smoothstep(0.60, 0.92, rum(vP.xz * 0.045 + uTempo * vec2(0.010, 0.006)).g * 1.15); vec3 G0 = vec3(1.0, 0.62, 0.23);
-    vec3 me = G0 * (uCaldo * fr.x * lucido * 1.15 + uGelo * fr.y * alto2 * 0.42 + uNotteC * 0.9 + li * 0.10); float da = length(vP.xz - uGiocoP.xz), vivo = smoothstep(3.4, 0.4, da) * step(abs(vP.y - uGiocoP.y + 1.5), 1.2); me *= 0.55 + 0.9 * grana; me += vec3(1.0, 0.50, 0.13) * (0.012 + 0.50 * onda + 0.42 * vivo * (0.7 + 0.3 * sin(uTempo * 1.7 - da * 3.0))) * (0.35 + 1.3 * grana * smoothstep(0.36, 0.16, cav)); col = mix(col, me, oro); }
+    vec3 me = G0 * (uCaldo * fr.x * lucido * 1.15 + uGelo * fr.y * alto2 * 0.42 + uNotteC * 0.9 + li * 0.10); float da = length(vP.xz - uGiocoP.xz), vivo = smoothstep(3.4, 0.4, da) * step(abs(vP.y - uGiocoP.y + 1.5), 1.2); me *= 0.55 + 0.9 * grana; me += vec3(1.0, 0.50, 0.13) * (0.012 + 0.50 * onda + 0.42 * vivo * (0.7 + 0.3 * sin(uTempo * 1.7 - da * 3.0))) * (0.35 + 1.3 * grana * mix(smoothstep(0.36, 0.16, cav), copre, fitto)); col = mix(col, me, oro); }
   scrivi(nebbia(col, vP));
 }`;
 
@@ -154,7 +158,7 @@ void main() { if (uViso.z > 0.0 && textureLod(tOro, vU, 0.0).b < uViso.z) discar
 // ---- candele: la cera si illumina da dentro vicino alla fiamma ----
 export const VERT_CERA = `in vec3 position; in vec4 iP; in vec2 iD; out vec3 vP, vN; out vec2 vH; void main() { float a = position.x, t = position.y, h = iP.w, r = iD.x * position.z * (1.0 + 0.10 * sin(a * 3.0 + iD.y * 20.0) * (1.0 - t * 0.5)), y = t * h + (t > 0.9 ? 0.010 * sin(a * 2.0 + iD.y * 31.0) + 0.006 * sin(a * 5.0 + iD.y * 9.0) : 0.0) * min(1.0, h * 8.0); if (position.z < 0.75 && t > 0.9) y -= iD.x * 0.35; vN = normalize(vec3(sin(a), position.z < 0.75 ? 1.2 : 0.1, cos(a))); vP = iP.xyz + vec3(sin(a) * r, y, cos(a) * r); if (iD.y >= 2.0) vP.y += sin(uTempo * 0.9 + iD.y * 30.0) * 0.008; vH = vec2(h - y, iD.x); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`;
 export const FRAG_CERA = `${COMUNE}
-in vec3 vP, vN; in vec2 vH; void main() { if (PASSATA_OMBRA) discard; vec3 n = normalize(vN), V = normalize(uOcchio - vP); float g = exp(-max(vH.x, 0.0) * 15.0), t = trema(vP); vec3 c = vec3(0.78, 0.62, 0.42) * (uNotteC * 1.5 + uCaldo * (0.030 + 0.05 * max(n.y, 0.0)) + lampi(vP, n)); c += vec3(1.0, 0.42, 0.10) * g * t * 1.9 + vec3(1.0, 0.62, 0.26) * exp(-max(vH.x, 0.0) * 60.0) * t * 1.6; c += vec3(1.0, 0.5, 0.2) * pow(1.0 - max(dot(n, V), 0.0), 3.0) * 0.10; scrivi(nebbia(c, vP)); }`;
+in vec3 vP, vN; in vec2 vH; void main() { if (PASSATA_OMBRA) discard; vec3 n = normalize(vN), V = normalize(uOcchio - vP); float g = exp(-max(vH.x, 0.0) * 15.0), t = trema(vP); vec3 c = vec3(0.86, 0.74, 0.56) * (uNotteC * 1.8 + uCaldo * (0.052 + 0.07 * max(n.y, 0.0)) + lampi(vP, n)); c += vec3(1.0, 0.54, 0.20) * exp(-max(vH.x, 0.0) * 4.5) * t * 0.40 + vec3(1.0, 0.42, 0.10) * g * t * 1.7 + vec3(1.0, 0.62, 0.26) * exp(-max(vH.x, 0.0) * 60.0) * t * 1.6; c += vec3(1.0, 0.5, 0.2) * pow(1.0 - max(dot(n, V), 0.0), 3.0) * 0.10; scrivi(nebbia(c, vP)); }`;
 // ---- fiamme: una lingua che trema, il blu alla base, l'alone attorno ----
 export const VERT_FIAMMA = `in vec2 position; in vec4 iP; in vec2 iD; uniform float uAlto; out vec2 vU; out vec3 vK; void main() { bool br = iD.y > 8.0; float s = br ? iD.x : 0.052 + iD.x * 0.30, sm = fract(iD.y * 7.13); vec3 b = iP.xyz + vec3(0.0, iP.w, 0.0); if (iD.y >= 2.0 && !br) b.y += sin(uTempo * 0.9 + iD.y * 30.0) * 0.008; vec3 v = uOcchio - b; vec3 dx = normalize(vec3(v.z, 0.0, -v.x)), dy = normalize(mix(vec3(0.0, 1.0, 0.0), normalize(cross(normalize(v), dx)), 0.25)); float vento = (rum(vec2(uTempo * 0.35 + sm, sm * 3.0)).r - 0.5); vU = position;
 #ifdef ALONE
@@ -232,7 +236,7 @@ in vec3 vP; uniform float uForza; void main() { if (PASSATA_OMBRA) discard; vec3
   float fa = 0.45 + 0.9 * pow(max(dot(v, A), 0.0), 3.0); oCol = vec4(uLunaCol * s * fa * 0.016 * uForza, 0.0); }`;
 export const VERT_POLVERE = `${''}in vec2 position; in vec4 iS; uniform vec4 uScatola; uniform vec3 uCentro; out vec2 vU; out float vA; out vec3 vP; void main() { vec3 q = iS.xyz + vec3(sin(uTempo * 0.05 + iS.w * 50.0) * 0.03, -uTempo * (0.004 + 0.006 * iS.w), cos(uTempo * 0.043 + iS.w * 31.0) * 0.03); vec3 b = uScatola.xyz; q = fract(q - uCentro / b) - 0.5; vec3 p = uCentro + q * b; vA = smoothstep(0.5, 0.36, abs(q.x)) * smoothstep(0.5, 0.36, abs(q.z)) * smoothstep(0.5, 0.40, abs(q.y)) * (0.5 + 0.5 * sin(uTempo * (0.6 + iS.w) + iS.w * 60.0)); vec3 v = normalize(uOcchio - p), x = normalize(vec3(v.z, 0.0, -v.x)), y = cross(v, x); float s = uScatola.w * (0.5 + iS.w); vP = p; vU = position; p += (x * position.x + y * position.y) * s; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
 export const FRAG_POLVERE = `${COMUNE}${FRAG_PROF}
-uniform vec3 uPolC; in vec2 vU; in float vA; in vec3 vP; void main() { if (PASSATA_OMBRA) discard; float l = dot(vU, vU); if (l > 1.0) discard; float z = profMia(), k = smoothstep(0.0, 0.25, profSotto() - z) * smoothstep(0.35, 1.1, z); vec3 c = uPolC * 0.35 + uLunaCol * (uLunaCol.b > 0.0 ? luna(vP) : 0.0) * 0.75; oCol = vec4(c * (1.0 - l) * vA * k, 0.0); }`;
+uniform vec3 uPolC; in vec2 vU; in float vA; in vec3 vP; void main() { if (PASSATA_OMBRA) discard; float l = dot(vU, vU); if (l > 1.0) discard; float z = profMia(), k = smoothstep(0.0, 0.25, profSotto() - z) * smoothstep(0.8, 2.6, z); vec3 c = uPolC * 0.35 + uLunaCol * (uLunaCol.b > 0.0 ? luna(vP) : 0.0) * 0.75; oCol = vec4(c * (1.0 - l) * (1.0 - l) * 1.25 * vA * k, 0.0); }`;
 // ---- la notte vista dal buco ----
 export const FRAG_NOTTE = `${COMUNE}
 in vec3 vP; vec3 h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }

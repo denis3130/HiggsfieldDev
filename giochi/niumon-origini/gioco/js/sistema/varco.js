@@ -67,7 +67,7 @@ export class Varco {
   *fase(n, f) {
     const G = this.G, E = G.eroe; n.salva = 2.6; n.schema = null; G.lasciaTurno(n); n.interrompi(); n.blocca(2.1); n.an.azione('evoca', 0, { k: 1.15, entra: 0.12 }); G.rallenta(0.25, 0.5); G.suona('rotto', { pos: n.pos, vol: 1, tono: 0.7 }); G.suona('ruggito', { pos: n.pos, vol: 0.7, tono: 0.55 }); if (f === 3) G.brano = 'titano'; const d = E.distanza(n); if (d < 3.2) { const a = n.angoloA(E); E.spinge(Math.sin(a), Math.cos(a), 1.6); }
     this.storia.dice({ tipo: 'pericolo', lato: 'destra', righe: [VOCE.fase[f - 2]] }); let t = 0; const L = { aggiorna: (dt) => { t += dt; n.salva = Math.max(0, n.salva - dt); if (Math.random() < dt * 90) { const a = caso(6.28), q = caso(1.4, 3.2), p = n.centro(V3()); G.fx.metti({ x: p.x + Math.cos(a) * q, y: p.y + caso(-0.9, 1.4), z: p.z + Math.sin(a) * q, verso: p, f: F.scintilla, c1: n.tinta, c2: '#ffffff', da: 0.14, a: 0.03, vita: 0.42, luce: 1 }); } return t < 1.1; }, butta() {} }; G.luci.push(L); yield 1.0; if (n.morto) return;
-    const p = n.pos; G.fx.onda(p.x, p.z, { r0: 0.5, r1: 11, dur: 0.8, w: 0.8, c1: n.tinta, c2: '#ffffff' }); G.fx.urto(p.x, p.z, { forza: 3.6, vel: 24, fino: 40 }); G.scossa(0.4); G.suona('schianto', { pos: p, vol: 0.9 }); n.f.pupilla = 0.4; n.ira = f; n.salva = 0;
+    n.viso?.crepa(f === 3 ? 0.5 : 0.24, n.tinta); const p = n.pos; G.fx.onda(p.x, p.z, { r0: 0.5, r1: 11, dur: 0.8, w: 0.8, c1: n.tinta, c2: '#ffffff' }); G.fx.urto(p.x, p.z, { forza: 3.6, vel: 24, fino: 40 }); G.scossa(0.4); G.suona('schianto', { pos: p, vol: 0.9 }); n.f.pupilla = 0.4; n.ira = f; n.salva = 0;
   }
 
   // --- dopo il custode: la fiamma, il conto, l'uscita ---
