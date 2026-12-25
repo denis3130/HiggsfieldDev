@@ -3,7 +3,7 @@
 //   -> prove/<prefisso>_<mossa>.jpg, una riga (o piu') per vista. Le mosse E_* usano il modello del nemico.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
 const require = createRequire('/opt/node22/lib/node_modules/'), pw = require('playwright');
-const [, , pre, elenco, L = 260, A = 320, COL = 8] = process.argv, SCR = '/tmp/claude-0/s/099722553806/scratchpad', S = path.resolve(SCR, process.env.SITO || 'sito_def');
+const [, , pre, elenco, L = 260, A = 320, COL = 8] = process.argv, SCR = (process.env.SCR || '../..'), S = path.resolve(SCR, process.env.SITO || 'sito_def');
 const TIPI = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', mp3: 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); let f = path.join(S, u === '/' ? 'index.html' : u); for (const [n, v] of [['cavaliere', process.env.MODELLI], ['spento', process.env.NEMICO]]) if (v && u.startsWith(`/assets/${n}/`)) f = path.resolve(SCR, 'cav/gioco/assets', v, u.split('/').pop().replace(n, v)); if (!fs.existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TIPI[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 await new Promise((ok) => srv.listen(0, ok));

@@ -35,7 +35,6 @@ def elmo(th, z, gioco=0.):
 def punto_elmo(th, z, gioco=0.): r, y0 = elmo(th, z, gioco); return np.stack(np.broadcast_arrays(r * np.sin(th), y0 - r * np.cos(th), z), -1)
 COLLO = np.array([0, -.036]); RCOLLO = .0875                                                                      # maglia al collo: centro (x,y) e raggio a quota 1.585
 SPALLA = {'Left': G('LeftArm'), 'Right': G('RightArm')}
-CERI = [dict(p=(.325, .018, 1.578), h=.060, r=.018), dict(p=(.262, .050, 1.584), h=.105, r=.0195), dict(p=(.196, .070, 1.588), h=.150, r=.0205)]     # base sul vassoio, altezza, raggio: dal più basso (fuori) al più alto (verso il collo)
 def vassoio(x, y):
     """quota della faccia superiore del portacero (piatto raccogli-cera) sulla spalla sinistra: x .125-.355, y -.105 (davanti) .. +.150 (dietro)"""
     return 1.582 - .030 * np.clip((x - .24) / .12, 0, 1) ** 2 - .085 * np.clip((-y - .02) / .10, 0, 1) ** 2 - .10 * np.clip((y - .085) / .08, 0, 1) ** 2

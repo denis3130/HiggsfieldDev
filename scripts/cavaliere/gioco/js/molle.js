@@ -3,7 +3,7 @@
 import * as THREE from '../tre/three.module.min.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
-const _a = V(), _b = V(), _c = V(), _d = V(), _q = Q(), _q2 = Q(), _qn = Q();
+const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = Q(), _q2 = Q(), _qn = Q();
 // rigidezza: ritorno alla forma cucita (1/s); aria: freno contro l'aria ferma (1/s); vento: quanto lo sente
 const TIPI = {
   Manto: { rigido: 5, aria: 1.7, vento: 1, tela: true }, Gonna: { rigido: 15, aria: 3.2, vento: 0.45, tela: true, anello: true },
@@ -12,7 +12,7 @@ const TIPI = {
 // capsule del corpo: osso di partenza, osso d'arrivo, raggio
 const CORPO = [['Hips', 'Spine', 0.185], ['Spine', 'neck', 0.17], ['LeftArm', 'RightArm', 0.115], ['LeftUpLeg', 'LeftLeg', 0.115], ['RightUpLeg', 'RightLeg', 0.115],
   ['LeftLeg', 'LeftFoot', 0.085], ['RightLeg', 'RightFoot', 0.085], ['LeftArm', 'LeftForeArm', 0.075], ['RightArm', 'RightForeArm', 0.075]];
-const GRAVITA = 9.8, PASSO = 1 / 60;
+const GRAVITA = 9.8, PASSO = 1 / 60, TRA = [0.25, 0.5, 0.75], ASTA = [0.3, 0.5, 0.7, 0.9];
 
 export class Molle {
   constructor(corpo, ossa, radice) {
@@ -25,7 +25,7 @@ export class Molle {
     }
     for (const c of colonne.values()) { c.ossa.sort((a, b) => a[0] - b[0]); this.catene.push(this._catena(TIPI[c.tipo], c.tipo, c.col, c.ossa.map((o) => o[1]))); }
     this.fili = this._fili();
-    this.capsule = CORPO.map(([a, b, r]) => ({ a: ossa[a], b: ossa[b], r, pa: V(), pb: V() })).filter((c) => c.a && c.b);
+    this.capsule = CORPO.map(([a, b, r]) => ({ a: ossa[a], b: ossa[b], r, gamba: a.endsWith('Leg'), pa: V(), pb: V() })).filter((c) => c.a && c.b);
   }
   _catena(tipo, nome, col, ossa) {
     const C = { tipo, nome, col, padre: ossa[0].parent, nodi: [], qPadre: Q(), qNascita: ossa[0].parent.getWorldQuaternion(Q()) };
@@ -67,6 +67,8 @@ export class Molle {
       }
       for (const n of C.nodi) { _q.multiply(n.riposo); _b.addScaledVector(_c.copy(n.dir).applyQuaternion(_q), n.l * s); n.ferma.copy(_b); if (this.nuovo) { n.p.copy(_b); n.prima.copy(_b); } }
       if (this.nuovo) C.radiceP.copy(C.nodi[0].testa);
+      // il fodero e' appeso a due cinghie: in piedi sta al suo posto, ma da sdraiato (dopo mezzo secondo: una capriola non basta) il peso lo adagia sulla gamba o a terra
+      if (C.nome === 'Fodero') { const su = Math.max(0.1, Math.min(1, _c.set(0, 1, 0).applyQuaternion(C.qPadre).y * 1.7 - 0.15)); C.su = this.nuovo ? su : C.su + (su - C.su) * (1 - Math.exp(-dt / 0.4)); }
     }
     if (dt > 0) {
       const n = Math.min(4, Math.max(1, Math.round(dt / PASSO))), h = Math.min(dt, 0.07) / n;
@@ -78,7 +80,7 @@ export class Molle {
     this.tempo += h; const raf = 0.55 + 0.45 * Math.sin(this.tempo * 0.7) * Math.sin(this.tempo * 1.9 + 1);
     const terra = this.radice.position.y + 0.02;
     for (const C of this.catene) {
-      const T = C.tipo, tieni = Math.exp(-T.aria * h), k = 1 - Math.exp(-T.rigido * h); _d.lerpVectors(C.radiceP, C.nodi[0].testa, quota);
+      const T = C.tipo, tieni = Math.exp(-T.aria * h), k = 1 - Math.exp(-T.rigido * (C.su ?? 1) ** 3 * h); _d.lerpVectors(C.radiceP, C.nodi[0].testa, quota);
       C.nodi.forEach((n, i) => {
         _a.copy(n.p).sub(n.prima).multiplyScalar(tieni * (this.hP ? h / this.hP : 1)); if (_a.length() > 9 * h) _a.setLength(9 * h);
         n.prima.copy(n.p); n.p.add(_a); n.p.y -= GRAVITA * h * h;
@@ -92,7 +94,7 @@ export class Molle {
       for (const [a, b, l] of this.fili) { _a.copy(b.p).sub(a.p); const d = _a.length() || 1e-6, e = (d - l * s) / d * 0.45; if (e > 0 || e < -0.2) { a.p.addScaledVector(_a, e); b.p.addScaledVector(_a, -e); } }
       for (const C of this.catene) {
         for (const n of C.nodi) { if (C.tipo.tela) this._fuori(n.p, s); if (n.p.y < terra) { n.p.y = terra; n.prima.lerp(n.p, 0.4); } }
-        if (C.nome === 'Manto') this._schiena(C, s);
+        if (C.nome === 'Manto') { this._traPerni(C, s); this._schiena(C, s); } else if (C.nome === 'Fodero') this._asta(C.nodi[0], s);
         _d.lerpVectors(C.radiceP, C.nodi[0].testa, quota); n0(C, _d, s);
       }
     }
@@ -103,6 +105,26 @@ export class Molle {
     for (const n of C.nodi) {
       const d = _a.copy(n.p).sub(n.ferma).dot(this.avanti); if (d > 0.1) n.p.addScaledVector(this.avanti, 0.1 - d);
       lungo += n.l * s; const tetto = y - lungo * 0.22; if (n.p.y > tetto) { n.p.y = tetto; n.prima.y = Math.max(n.prima.y, tetto); }
+    }
+  }
+  // anche la stoffa tra un perno e l'altro sta fuori dalle gambe: senza, correndo il polpaccio passa tra due punte e buca la coda. Il primo osso no: gonfierebbe il mantello sotto la cintura
+  _traPerni(C, s) {
+    for (let i = 1; i < C.nodi.length; i++) {
+      const su = C.nodi[i - 1].p, giu = C.nodi[i].p;
+      for (const w of TRA) for (const c of this.capsule) {
+        if (!c.gamba) continue;
+        _e.lerpVectors(su, giu, w); _a.copy(c.pb).sub(c.pa); const t = Math.max(0, Math.min(1, _b.copy(_e).sub(c.pa).dot(_a) / (_a.lengthSq() || 1e-6)));
+        _c.copy(_e).sub(_b.copy(c.pa).addScaledVector(_a, t)); const d = _c.length(), r = c.r * s; if (d >= r || d < 1e-5) continue;
+        const f = (r - d) / d / (w * w + (1 - w) * (1 - w)); giu.addScaledVector(_c, f * w); su.addScaledVector(_c, f * (1 - w));
+      }
+    }
+  }
+  // il fodero e' un'asta: nessun punto della sua lunghezza entra nelle gambe
+  _asta(n, s) {
+    for (const w of ASTA) for (const c of this.capsule) {
+      if (!c.gamba) continue;
+      _e.lerpVectors(n.testa, n.p, w); _a.copy(c.pb).sub(c.pa); const t = Math.max(0, Math.min(1, _b.copy(_e).sub(c.pa).dot(_a) / (_a.lengthSq() || 1e-6)));
+      _c.copy(_e).sub(_b.copy(c.pa).addScaledVector(_a, t)); const d = _c.length(), r = (c.r + 0.005) * s; if (d < r && d > 1e-5) n.p.addScaledVector(_c, (r - d) / d / w);
     }
   }
   _fuori(p, s) {

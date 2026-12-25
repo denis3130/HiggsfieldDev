@@ -6,6 +6,7 @@ import { clone as clonaPelle } from '../tre/SkeletonUtils.js';
 import { CONFIG } from './config.js';
 import { limita, liscia, misto, smorza, giro, verso } from './util.js';
 import { Molle } from './molle.js';
+import { Piedi } from './piedi.js';
 import { Viso } from './viso.js';
 
 const ANDATURE = ['Idle', 'Guardia', 'Walk', 'Run', 'Sprint', 'WalkBack', 'StrafeL', 'StrafeR', 'E_Idle', 'E_Guardia', 'E_Walk', 'E_Run', 'E_WalkBack', 'E_StrafeL', 'E_StrafeR'];
@@ -87,6 +88,7 @@ export async function creaStampo(d, anisotropia, leggero = false, piccole = fals
 function completaClip(s, da) { const ossa = new Set(); s.scena.traverse((o) => ossa.add(o.name)); const sua = (k) => ossa.has(k.name.slice(0, k.name.lastIndexOf('.')));
   for (const [n, c] of da.clip) if (!s.clip.has(n)) { s.clip.set(n, c.tracks.every(sua) ? c : new THREE.AnimationClip(n, c.duration, c.tracks.filter(sua))); if (da.mosse[n]) s.mosse[n] = da.mosse[n]; if (da.analisi[n]) s.analisi[n] = da.analisi[n]; } }
 
+const VERSO = { Walk: [1, 0], Run: [1, 0], Sprint: [1, 0], WalkBack: [-1, 0], StrafeL: [0, 1], StrafeR: [0, -1], E_Walk: [1, 0], E_Run: [1, 0], E_WalkBack: [-1, 0], E_StrafeL: [0, 1], E_StrafeR: [0, -1] };
 const SERVONO = ['Idle', 'Guardia', 'Walk', 'Run', 'Sprint', 'WalkBack', 'StrafeL', 'StrafeR', 'L1', 'L2', 'L3', 'H', 'RunAtk', 'RollAtk', 'Riposte', 'Parry', 'Roll', 'Backstep', 'Cura', 'Accendi', 'Hit', 'Knockdown', 'GetUp', 'Rest', 'Dead'];
 // quali: '' = assets/cavaliere e assets/spento, col manichino al posto di quello che manca; 'definitivi' = niente ripiego;
 // 'manichino' = solo il manichino; il nome di un'altra cartella di assets = quel modello al posto del cavaliere
@@ -132,7 +134,7 @@ class Animatore {
   }
   // camminata: velocità nel riferimento del corpo (f avanti, l verso la SUA sinistra), guardia 0..1
   cammina(dt, f, l, guardia, nemico) {
-    const P = this.pesiVoluti = {}, M = this.st.mosse, v = Math.hypot(f, l);
+    const P = this.pesiVoluti = {}, M = this.st.mosse, v = Math.hypot(f, l); this.frena = dt > 0 && ((this.andava || 0) - v) / dt > 9; this.andava = v; this.sosta = nemico ? { E_Guardia: guardia, E_Idle: 1 - guardia } : { Guardia: guardia, Idle: 1 - guardia };
     const passo = (n) => { const m = M[n]; return m ? Math.abs(m.vel) * m.durata : 1; };
     let sf = 0, sl = 0;
     const metti = (n, w, a, b) => { if (w <= 0) return; P[n] = (P[n] || 0) + w; sf += w * passo(n) * a; sl += w * passo(n) * b; };
@@ -154,9 +156,11 @@ class Animatore {
         metti(lato, wl, 0, Math.sign(l));
       }
     }
-    const falcata = Math.hypot(sf, sl); this.ritmo = falcata > 0.05 ? limita(v / falcata, 0, 3.2) : 0;
-    this.fase += this.ritmo * dt; this.fermo += dt;
     for (const n of ANDATURE) { const w = smorza(this.pesi[n] || 0, P[n] || 0, 11, dt); this.pesi[n] = w < 0.002 ? 0 : w; }
+    // la lunghezza del passo che si vede: mentre rallenta la corsa svanisce piano, e il ritmo deve seguire lei, non il passo che sta per arrivare
+    let mf = 0, ml = 0; for (const n in VERSO) { const w = this.pesi[n]; if (w) { mf += w * passo(n) * VERSO[n][0]; ml += w * passo(n) * VERSO[n][1]; } }
+    const falcata = Math.max(Math.hypot(sf, sl), Math.hypot(mf, ml)); this.ritmo = falcata > 0.05 ? limita(v / falcata, 0, 3.2) : 0;
+    this.fase += this.ritmo * dt; this.fermo += dt;
   }
   // i piedi hanno toccato terra in questo passo? (solo se si vede la camminata)
   piedeGiu() {
@@ -193,13 +197,15 @@ class Animatore {
 
 // ---------- luce ai bordi, e cenere: il nemico si disfa (o si ricompone) bruciando ai bordi ----------
 // meno su stoffa e cuoio, spenta negli incavi e sulle strisce larghe un pixel (orli delle piastre, cinture): lì diventava un contorno disegnato
-const BORDO = `{ float b = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.) * mix(.35, 1., metalnessFactor) * (1. - smoothstep(.10, .50, length(fwidth(vNormal)))); vec3 su = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
+const BORDO = `{ float b = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.) * mix(.07, 1., metalnessFactor) * (1. - smoothstep(.10, .50, length(fwidth(vNormal)))); vec3 su = (viewMatrix * vec4(0., 1., 0., 0.)).xyz;
 #ifdef USE_AOMAP
   { float o = texture2D(aoMap, vAoMapUv).r; b *= o * o; }
 #endif
   totalEmissiveRadiance += vec3(.347, .456, .604) * .5 * b * mix(.3, 1., clamp(dot(normal, su) * .5 + .5, 0., 1.)); }`;
+// lana, cuoio e pelle di striscio non brillano: con la luce da dietro la gonna sembrava di latta azzurra
+const OPACO = '#include <lights_physical_fragment>\nmaterial.specularF90 = mix(.22, 1., metalnessFactor);';
 function conBordo(m) {
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${BORDO}`); };
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${BORDO}`).replace('#include <lights_physical_fragment>', OPACO); };
   m.customProgramCacheKey = () => 'bordo'; return m;
 }
 function conCenere(m, u) {
@@ -211,7 +217,7 @@ varying vec3 vOgg; uniform float uCenere, uColpo;
 float cas(vec3 p){ return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); }
 float nuv(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(mix(cas(i),cas(i+vec3(1,0,0)),f.x),mix(cas(i+vec3(0,1,0)),cas(i+vec3(1,1,0)),f.x),f.y),mix(mix(cas(i+vec3(0,0,1)),cas(i+vec3(1,0,1)),f.x),mix(cas(i+vec3(0,1,1)),cas(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      .replace('#include <lights_physical_fragment>', OPACO).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 ${BORDO}
 if (uCenere > 0.) {
   float n = nuv(vOgg * 9.) * .6 + nuv(vOgg * 27.) * .3 + (1. - clamp(vOgg.y / 1.9, 0., 1.)) * .1 + .02;
@@ -224,6 +230,7 @@ totalEmissiveRadiance += vec3(.9, .5, .3) * uColpo * pow(1. - abs(dot(normal, no
 }
 
 // ---------- istanza ----------
+const FRENA = 2.4, FERME = ['Idle', 'Guardia', 'E_Idle', 'E_Guardia'];
 export class Personaggio {
   constructor(stampo, { nemico = false, scala = 1 } = {}) {
     this.stampo = stampo; this.nemico = nemico; this.scala = scala;
@@ -240,16 +247,16 @@ export class Personaggio {
     this.spada = this.o.Spada || this.o.Arma || this.o.PresaD;      // animata: la presa cambia da una mossa all'altra
     this.fiale = [1, 3, 2].map((i) => this.o['Fiala' + i]).filter(Boolean); this.fialaMano = this.o.FialaMano;      // si prende dall'ultima: quella di mezzo
     this.anim = new Animatore(this.corpo, stampo);
-    this.molle = new Molle(this.corpo, this.o, this.radice); this.viso = new Viso(this.o); this.occhiChiusi = 0;
+    this.molle = new Molle(this.corpo, this.o, this.radice); this.viso = new Viso(this.o); this.occhiChiusi = 0; this.piedi = new Piedi(this.o);
     // ossa ritoccate a mano dopo le clip: prima di ogni posa tornano com'erano, se no il ritocco si somma
     this.ritocca = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'Visiera', 'LeftShoulder', 'RightShoulder'].map((n) => this.o[n]).filter(Boolean).map((b) => ({ b, q: b.quaternion.clone(), riposo: b.quaternion.clone() }));
     this.pos = V(); this.posP = V(); this.ry = 0; this.ryP = 0;
     this.sguardo = V(); this.pesoSguardo = 0; this.guarda = false; this.dirTesta = new THREE.Vector3(0, 0, 1);
-    this.visiera = 0; this.visieraVuole = 0; this.fiato = 0; this.affanno = 0;
+    this.visiera = 0; this.visieraVuole = 0; this.piuSu = 0; this.fiato = 0; this.affanno = 0;
     this.inclina = { x: 0, z: 0, vx: 0, vz: 0 }; this.botta = { x: 0, z: 0, vx: 0, vz: 0 }; this.trema = 0;
     this.lamaA = V(); this.lamaB = V();
   }
-  metti(x, y, z, ry) { this.pos.set(x, y, z); this.posP.copy(this.pos); this.ry = this.ryP = ry; this.molle.azzera(); }
+  metti(x, y, z, ry) { this.pos.set(x, y, z); this.posP.copy(this.pos); this.ry = this.ryP = ry; this.molle.azzera(); this.piedi.azzera(); }
   inizioPasso() { this.posP.copy(this.pos); this.ryP = this.ry; this.anim.inizioPasso(); }
   // un pezzo intero su un osso solo si nasconde rimpicciolendo l'osso
   mostra(osso, si) { if (osso) osso.scale.setScalar(si ? 1 : 1e-4); }
@@ -268,7 +275,7 @@ export class Personaggio {
     const re = Math.sin(this.fiato), i = this.inclina, b = this.botta;
     gira(o.Hips, i.x * 0.5, 0, i.z * 0.5); gira(o.Spine02, i.x * 0.3 + b.x * 0.35, 0, i.z * 0.3 + b.z * 0.35); gira(o.Spine01, b.x * 0.4 - re * 0.006, 0, b.z * 0.4);
     gira(o.Spine, -re * 0.012 * (1 + this.affanno), 0, 0); const sp = re * 0.014 * (1 + this.affanno); gira(o.LeftShoulder, 0, 0, sp); gira(o.RightShoulder, 0, 0, -sp);
-    if (o.Visiera) { const r = this.ritocca.find((r) => r.b === o.Visiera); o.Visiera.quaternion.copy(r.riposo).multiply(_q.setFromEuler(_e.set(misto(CONFIG.visiera.su, CONFIG.visiera.giu, this._scattoVisiera()), 0, 0))); }
+    if (o.Visiera) { const r = this.ritocca.find((r) => r.b === o.Visiera); o.Visiera.quaternion.copy(r.riposo).multiply(_q.setFromEuler(_e.set(misto(misto(CONFIG.visiera.su, CONFIG.visiera.seduto, this.piuSu), CONFIG.visiera.giu, this._scattoVisiera()), 0, 0))); }
     this.radice.updateMatrixWorld(true);
     if (this.pesoSguardo > 0.01 && o.Head) this._giraTesta();
   }
@@ -276,7 +283,7 @@ export class Personaggio {
   _muoviRitocchi(dt) {
     this.fiato += dt * (1.5 + this.affanno * 2.6);
     this.visiera = verso(this.visiera, this.visieraVuole, dt / (this.visieraVuole ? 0.34 : 0.55));
-    this.pesoSguardo = smorza(this.pesoSguardo, this.guarda ? 1 : 0, 6, dt);
+    this.pesoSguardo = smorza(this.pesoSguardo, this.guarda ? 1 : 0, 6, dt); this.piuSu = smorza(this.piuSu, /^Rest(In)?$/.test(this.anim.pila.at(-1).nome) ? 1 : 0, 2.5, dt);      // seduto tiene la testa china: la visiera sale di più, se no copre gli occhi
     const n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;
     for (let k = 0; k < n; k++) for (const [m, rig, sm] of [[this.botta, 210, 17]]) { m.vx += (-m.x * rig - m.vx * sm) * h; m.vz += (-m.z * rig - m.vz * sm) * h; m.x += m.vx * h; m.z += m.vz * h; }
     this.uniformi.colpo.value = smorza(this.uniformi.colpo.value, 0, 12, dt); this.trema = Math.max(0, this.trema - dt); this.dtTesta = dt;
@@ -300,7 +307,12 @@ export class Personaggio {
   // punto lungo la lama, y metri dal pugno
   suLama(y, out) { return out.set(0, y, 0).applyMatrix4(this.spada.matrixWorld); }
   punto(nome, out) { const x = this.o[nome]; return x ? out.setFromMatrixPosition(x.matrixWorld) : out.copy(this.pos).setY(this.pos.y + 1.2); }
-  disegna(alfa, dt) { this._posa(alfa, dt); if (this.visiera < 0.9) this.viso.aggiorna(dt, this.occhiChiusi); this.molle.aggiorna(dt, this.radice); }
+  // si sta fermando (rallenta di colpo, o va quasi piano): da qui il piede a terra non striscia più
+  _pianta(dt) {
+    const A = this.anim, v = A.andava || 0, base = !!A.pila.at(-1).base, fermo = v < 0.5 || (A.frena && v < FRENA), W = A.pesi, P = this.piedi; if (base && A.pila.length === 1 && P.t < 0 && v < 0.01) for (const n of FERME) if (W[n] > 0.995) P.impara(n, this.radice);
+    P.aggiorna(dt, this.radice, base && !fermo, base && fermo, A.sosta || W); P.ricorda();
+  }
+  disegna(alfa, dt) { this._posa(alfa, dt); if (dt > 0) this._pianta(dt); if (this.visiera < 0.9) this.viso.aggiorna(dt, this.occhiChiusi); this.molle.aggiorna(dt, this.radice); }
   triangoli() { let n = 0; for (const m of this.maglie) if (m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; return n; }
   // geometrie e texture sono dello stampo, qui si liberano solo i materiali e lo scheletro di questa istanza
   libera() { this.radice.removeFromParent(); for (const m of this.materiali) m.dispose(); for (const m of this.maglie) if (m.skeleton) m.skeleton.dispose(); this.anim.mix.stopAllAction(); }

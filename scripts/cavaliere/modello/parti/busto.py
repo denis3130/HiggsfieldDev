@@ -63,11 +63,11 @@ def colonne(lim, n, punte=(), passi=(.0045, .010, .018), scala=.0030):
 LIM = 97.                                                                              # giunzione petto / dorso, gradi dal davanti
 def r_petto(a, z):
     """raggio della faccia esterna del petto: più globoso di misure.busto in basso, sui fianchi sale sopra il dorso"""
-    th = rad(a); q = np.abs(sega(th)); k = liscio(z, 1.11, 1.17) * liscio(z, 1.485, 1.42); tondo = .0060 * campana(q, 48, 15) * liscio(z, 1.45, 1.40); chiglia = .0095 * np.exp(-(q / 15.) ** 1.15) * k
+    th = rad(a); q = np.abs(sega(th)); k = liscio(z, 1.11, 1.17) * liscio(z, 1.485, 1.42); tondo = .0060 * campana(q, 48, 15) * liscio(z, 1.45, 1.40); chiglia = .0095 * np.exp(-(q / 15.) ** 1.15) * k + .0034 * np.exp(-(q / 8.) ** 1.1) * k * liscio(z, 1.44, 1.39)
     return M.busto(th, z) + .0125 * campana(z, 1.262, .058) * liscio(q, 88, 15) + chiglia - tondo - .0058 * campana(z, 1.136, .040) + .0045 * campana(z, 1.285, .055) * liscio(q, 55, 85) + .0048 * liscio(q, 78, 92) - .0055 * np.exp(-(((np.asarray(a) - 33) * .0032) ** 2 + (z - 1.318) ** 2) / .026 ** 2) - .0040 * np.exp(-(((np.asarray(a) - 61) * .0032) ** 2 + (z - 1.360) ** 2) / .022 ** 2)
 def z_panziera(a):
-    """orlo alto della panziera: basso sui fianchi, chiglia a fiamma al centro fino a 1.333"""
-    x = np.abs(a) * .0032; t = x / .078; return 1.232 + .012 * (1 - np.clip(np.abs(a) / LIM, 0, 1) ** 2) + .089 * curva([0, .05, .12, .24, .40, .62, .85, 1, 3], [1, .86, .71, .53, .335, .135, .03, 0, 0])(t)
+    """orlo alto della panziera: UN arco largo (ogiva) che sale fino alla punta, mai due conche: con due conche e la cinghia in mezzo il petto sembrava un seno"""
+    x = np.abs(a) * .0032; return 1.234 + curva([0, .0035, .009, .018, .034, .056, .082, .112, .145, .185, .24, .32], [.112, .1035, .0955, .0885, .0815, .0735, .0615, .0445, .0255, .0095, .0015, 0])(x)
 def r_dorso(ad, z):
     """ad = gradi dal centro della schiena, + verso la sua sinistra"""
     th = rad(180 - ad); q = np.abs(ad); return M.busto(th, z) + .0038 * np.exp(-(q / 7.) ** 2) * liscio(z, 1.13, 1.2) * liscio(z, 1.49, 1.44) - .0065 * campana(q, 52, 15) * liscio(z, 1.44, 1.38) + .0045 * campana(q, 34, 13) * campana(z, 1.405, .05) - .0058 * campana(z, 1.136, .040) + .0045 * campana(z, 1.285, .055) * liscio(q, 55, 80)
@@ -88,19 +88,12 @@ def graffi(T, segni, seme=5):
     r = np.random.default_rng(seme)
     for x, y, l, g in segni:
         u = np.linspace(-.5, .5, 9); d = np.array([np.cos(rad(g)), np.sin(rad(g))]); P = np.array([x, y]) + d * (u * l)[:, None] + np.array([-d[1], d[0]]) * (.035 * l * (u ** 2 - .1) * r.choice([-1, 1]))[:, None]; e = T.distanza_linea(P, massimo=.006); k = np.clip(1.15 - ((T.X - x) * d[0] + (T.Y - y) * d[1]) ** 2 / (l / 2) ** 2, 0, 1); w = r.uniform(.0005, .0010); T.H -= (.00016 * k * np.clip(1 - e / w, 0, 1)).astype(np.float32); T.colore((.70, .685, .65), .85 * k * np.clip(1.2 - e / w, 0, 1)); T.colore((.16, .145, .13), .35 * k * np.exp(-((e - w * 1.7) / (w * .5)) ** 2))
-def calore(T, x, y, r, forza=.5, seme=3):
-    """colori del ferro scaldato attorno a un punto: fuliggine, blu, viola, paglia"""
-    q = np.hypot(T.X - x, (T.Y - y) * .85) / r + .35 * (nube(T, .035, seme) - .5) + .12 * (nube(T, .009, seme + 1) - .5)
-    for c, m, w in (((.52, .40, .22), .92, .13), ((.34, .22, .25), .72, .11), ((.23, .28, .37), .50, .14)): T.colore(c, forza * np.exp(-((q - m) / w) ** 2))
-    T.maschera('fuliggine', np.clip(.60 * liscio(q, .40, .05), 0, 1))
-def goccia(T, x, y, r, coda):
-    """goccia di cera colata: striscia che finisce in una testa tonda"""
-    t = np.clip((T.Y - y) / coda, 0, 1); w = r * (.42 + .10 * np.sin(t * 9 + x * 300)); d = np.hypot(T.X - x - .0015 * np.sin(t * 5 + y * 90), np.minimum(T.Y - y, 0) + np.maximum(T.Y - y - coda, 0)); a = 1 - (np.hypot(T.X - x, T.Y - y) / r) ** 2; b = 1 - (d / w) ** 2; k = np.sqrt(np.clip(np.maximum(a, b * .8), 0, 1)); T.H = np.where(k > 0, np.maximum(T.H, 0) * .3 + .0030 * k, T.H).astype(np.float32); T.maschera('cera', np.clip(k * 6, 0, 1))
+
 # ------------------------------------------------------------------ corazza
 def petto():
     o = []; n = 22; at, zt = orlo_param([(0, 1.462), (8, 1.4622), (18, 1.4655), (28, 1.4775), (34, 1.4905), (38, 1.4975), (41.5, 1.4975), (45, 1.486), (49.5, 1.452), (54.5, 1.415), (62, 1.379), (72, 1.352), (84, 1.338), (LIM, 1.3345)], n, lambda a: 1 + 1.0 * campana(a, 42, 10) + .5 * campana(a, 24, 9)); u = np.linspace(0, 1, n); ab = LIM * (.65 * u + .35 * at / LIM); sim = lambda x, s=-1: np.r_[s * x[:0:-1], x]; at, ab, zt = sim(at), sim(ab), sim(zt, 1); V = np.linspace(0, 1, 8)[:, None]; A = ab + (at - ab) * V ** 1.1; zb = z_panziera(ab) - .020; Z = zb + (zt - zb) * V; sv = svolgi(P_petto, 1.36); p = lama(P_petto(A, Z), .0026, uv=(sv(A), Z), orlo= dict(su=.0043, giu=0, sx=0, dx=0), seg=3, via=('giu',), nome='bus_petto').osso('Spine'); T = tela.Tela(p); g = lambda a, z: (float(sv(a)), float(z))
     for s in (-1, 1): rib(T, [g(s * a, z) for a, z in ((36.0, 1.474), (89., 1.281))])
-    graffi(T, [(.085, 1.405, .105, 38), (.060, 1.352, .070, 46), (.118, 1.330, .125, 33), (.030, 1.300, .052, 41), (.150, 1.300, .060, 52), (-.070, 1.340, .045, 35), (.020, 1.425, .040, 30)]); calore(T, .150, 1.475, .085, .42)
+    graffi(T, [(.085, 1.405, .105, 38), (.060, 1.352, .070, 46), (.118, 1.330, .125, 33), (.030, 1.300, .052, 41), (.150, 1.300, .060, 52), (-.070, 1.340, .045, 35), (.020, 1.425, .040, 30)])
     o.append(p)
     # costola d'arresto a V sotto lo scollo
     a = np.linspace(-33, 33, 15); z = 1.4290 + .024 * (np.abs(a) / 33) ** 1.25; C = P_petto(a, z); N = nz(C - asse(C)); N = nz(N + [0, 0, .25]); c = cordone(C, N, .0042 * (1 - .55 * liscio(np.abs(a), 24, 33)), .0068, nome='bus_costola').osso('Spine'); o.append(c)
@@ -110,19 +103,21 @@ def petto():
     for s in (-1, 1): rib(T, [g(s * x, float(z_panziera(np.array(x * 1.))) - .019) for x in (17, 33, 52, 70, 88)], mat='ottone'); rib(T, [g(s * 90, 1.168)])
     graffi(T, [(.060, 1.200, .110, 36), (.105, 1.175, .055, 44), (-.050, 1.190, .060, 32), (.012, 1.235, .045, 48)], 8)
     o.append(q)
-    # cinghia centrale: dal petto alla fibbia sulla panziera
-    z = np.linspace(1.318, 1.392, 7); C = P_petto(0 * z, z, .0008); N = np.gradient(C, axis=0); N = np.stack([N[:, 0], -N[:, 2], N[:, 1]], 1); o.append(cinghia(C, N, .021, .0030, fib=.66, coda=.044, nome='bus_cing_centro').osso('Spine')); return o
+    # due cinghie, in linea con le fibbie delle bretelle: dal petto alla fibbia sulla panziera
+    for sg, nm in ((-1, 'dx'), (1, 'sx')):
+        a0 = 31.5; zp = float(z_panziera(np.array(a0))); z = np.linspace(zp - .040, zp + .040, 7); C = P_petto(np.full(7, a0 * sg), z, .0062 - .0054 * liscio(z, zp - .004, zp + .012)); N = nz(C - asse(C)); T_ = np.gradient(C, axis=0); N = nz(N - T_ * np.sum(N * T_, 1, keepdims=True) / np.sum(T_ * T_, 1, keepdims=True)); o.append(cinghia(C, N, .0185, .0028, fib=.36, coda=.034, nome='bus_cing_' + nm).osso('Spine'))
+    return o
 def bordi_dorso(ad, k):
     """orli alti della seconda e terza piastra del dorso: tre punte a fiamma"""
     x = ad * .0026; c = 34 * .0026; q = np.abs(ad) / (180 - LIM); f = fiamma(x, .014) + fiamma(np.abs(x) - c, .010); return (1.338 - .030 * q ** 2.2 if k == 2 else 1.236 - .012 * q ** 2) + f
 def dorso():
     o = []; n = 19; E = 180 - LIM; at, zt = orlo_param([(0, 1.505), (14, 1.5055), (28, 1.507), (38, 1.5055), (45.5, 1.502), (49, 1.489), (53, 1.460), (57.5, 1.424), (64, 1.381), (73, 1.350), (E, 1.3355)], n, lambda a: 1 + 1.2 * campana(a, 48, 9)); u = np.linspace(0, 1, n); ab = E * (.7 * u + .3 * at / E); sim = lambda x, s=-1: np.r_[s * x[:0:-1], x]; at, ab, zt = sim(at), sim(ab), sim(zt, 1); V = np.r_[0, .18, .35, .52, .68, .84, 1][:, None]; A = ab + (at - ab) * V ** 1.1; zb = 1.300 - .012 * (np.abs(ab) / E) ** 2; Z = zb + (zt - zb) * V; sv = svolgi(lambda a, z: P_dorso(a, z, 0), 1.38); p = lama(P_dorso(A, Z, -.0015 - .0034 * liscio(np.abs(A), 72, 83)), .0026, uv=(-sv(A), Z), orlo=dict(su=.0043, giu=0, sx=0, dx=0), seg=3, via=('giu', 'sx', 'dx'), nome='bus_dorso1').osso('Spine'); T = tela.Tela(p); g = lambda a, z: (-float(sv(a)), float(z))
     for s in (-1, 1): rib(T, [g(s * a, z) for a, z in ((38, 1.478), (46, 1.472), (56, 1.405), (66, 1.360))])
-    graffi(T, [(-.095, 1.405, .090, -42), (-.120, 1.365, .060, -35), (-.060, 1.375, .045, -50), (.080, 1.390, .050, -38)], 11); calore(T, -.140, 1.490, .085, .42, 7); [goccia(T, x, y, r, c) for x, y, r, c in ((-.112, 1.398, .0048, .090), (-.094, 1.432, .0042, .060), (-.126, 1.425, .0036, .045), (-.079, 1.452, .0034, .035))]
+    graffi(T, [(-.095, 1.405, .090, -42), (-.120, 1.365, .060, -35), (-.060, 1.375, .045, -50), (.080, 1.390, .050, -38)], 11)
     o.append(p)
     def fascia(k, z0, lim, nv, ossa, gi, nome):
         a = colonne(lim, 13, (0, -34, 34), scala=.0026); zt = bordi_dorso(a, k); V = np.linspace(0, 1, nv)[:, None]; Z = z0 + (zt - z0) * V; A = np.broadcast_to(a, Z.shape); q = np.abs(A) / E; G = gi + .0018 * V - .0042 * liscio(np.abs(A), 70, 83) - .0200 * liscio(Z, 1.130, 1.080); sv = svolgi(lambda a, z: P_dorso(a, z, 0), 1.25); p = lama(P_dorso(A, Z, G), .0026, 0, uv=(-sv(A), Z), via=('giu', 'sx', 'dx'), anello=0, nome=nome); p = pesi_vita(p); T = tela.Tela(p); g = lambda a, z: (-float(sv(a)), float(z)); b = np.linspace(-80, 80, 90); T.linea([g(x, float(bordi_dorso(np.array(x), k)) - .0085) for x in b], .0020, -.0008); [rib(T, [g(s * x, float(bordi_dorso(np.array(x * 1.), k)) - .0175) for x in (18, 34, 50, 66)]) for s in (-1, 1)]; return p, T, g
-    p, T, g = fascia(2, 1.190, 83, 4, 'Spine', .0012, 'bus_dorso2'); graffi(T, [(-.090, 1.290, .070, -40), (-.140, 1.285, .050, -30), (.060, 1.270, .045, -44)], 12); goccia(T, -.104, 1.296, .0040, .030); o.append(p); p, T, g = fascia(3, 1.078, 90, 5, 'Spine', .0042, 'bus_dorso3'); graffi(T, [(-.080, 1.185, .080, -38), (-.150, 1.195, .045, -48), (.090, 1.180, .040, -35)], 13); o.append(p); return o
+    p, T, g = fascia(2, 1.190, 83, 4, 'Spine', .0012, 'bus_dorso2'); graffi(T, [(-.090, 1.290, .070, -40), (-.140, 1.285, .050, -30), (.060, 1.270, .045, -44)], 12); o.append(p); p, T, g = fascia(3, 1.078, 90, 5, 'Spine', .0042, 'bus_dorso3'); graffi(T, [(-.080, 1.185, .080, -38), (-.150, 1.195, .045, -48), (.090, 1.180, .040, -35)], 13); o.append(p); return o
 def cerniere():
     """fianco sinistro: due cerniere a cavallo della giunzione; fianco destro: due cinghie con fibbia"""
     o = []
@@ -168,7 +163,7 @@ def scarselle():
     """le due scarselle davanti pendono dall'ULTIMA lama con due cinghie ciascuna: lama, cinghie e scarsella si alzano insieme, il bordo alto resta sempre contro la falda"""
     from scipy.interpolate import griddata; o = []
     for sg, osso in ((1, 'LeftScarsella'), (-1, 'RightScarsella')):
-        lab = 'sx' if sg > 0 else 'dx'; p, T, P = scarsella(sg * .0945, .0745, .185, .066, f'bus_scarsella_{lab}', osso); graffi(T, [(.010, .895, .100, 40), (-.012, .860, .080, 47)] if sg > 0 else [(.02, .90, .05, 35)], 21); [goccia(T, x, y, r, c) for x, y, r, c in (() if sg > 0 else ((.030, .885, .0045, .030), (.018, .915, .0038, .018), (.041, .905, .0034, .040)))]; o.append(p)
+        lab = 'sx' if sg > 0 else 'dx'; p, T, P = scarsella(sg * .0945, .0745, .185, .066, f'bus_scarsella_{lab}', osso); graffi(T, [(.010, .895, .100, 40), (-.012, .860, .080, 47)] if sg > 0 else [(.02, .90, .05, 35)], 21); o.append(p)
         for k, dx in enumerate((-.043, .043)):
             x = sg * .0945 + dx; z = np.array([.992, .984, .976, .966, .954, .940, .928, .916]); u = np.full(len(z), x); lam = y_falda(u, z) - .0058; q = griddata(P[..., [0, 2]].reshape(-1, 2), P[..., 1].ravel(), np.stack([u, np.minimum(z, .962)], 1), method='linear') - .0010; t = liscio(z, .978, .964); y = np.where(z > .978, lam, np.where(z < .964, q, lam * (1 - t) + q * t)); C = np.stack([u, y, z], -1); N = np.stack([np.full(len(z), x * .5), np.full(len(z), -.12), 0 * z], -1); q_ = cinghia(C, N, .0215, .0034, .56, .036, f'bus_cing_scars_{lab}{k}'); pesi_vita(q_, VENTAGLIO[4]); g = liscio(q_.V[:, 2], .980, .962); W = {n: w * (1 - g) for n, w in q_.W.items()}; W[osso] = W.get(osso, 0 * g) + g; o.append(q_.pesi(**W))
             z = np.array([.9915, .9855, .9795]); u = np.full(3, x); C = np.stack([u, y_falda(u, z) - .0058 - .0036, z], -1); t = striscia(C, N[:3], .0245, .0016, 'ottone', nome=f'bus_linguetta_{lab}{k}'); T2 = tela.Tela(t, passo=.0003); [T2.ribattino(v, .006, .0034, .0016, mat='ottone') for v in (-.0062, .0062)]; o.append(pesi_vita(t, VENTAGLIO[4]))      # piastrina d'ottone ribattuta: tiene la cinghia sull'ultima lama

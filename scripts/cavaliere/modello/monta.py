@@ -113,5 +113,7 @@ def cavaliere(lato=2048, ss=1, solo_maglia=False, pezzi=None, nome='cavaliere', 
     per_gioco(via + '.glb', os.path.join(CAV, 'gioco/assets', nome, nome + '.json')); per_gioco(via + '.glb', os.path.join(CAV, 'gioco/assets', nome, nome + '_leggero.json'), clip=False, rapporto=.45); json.dump(J, open(os.path.join(CAV, 'gioco/assets', nome, 'mosse.json'), 'w'), separators=(',', ':'))
     if not solo_maglia: immagini(nome)
     print(f'montato in {time.time() - t0:.0f} s'); return rap
-if __name__ == '__main__':
+if __name__ == '__main__':                                                                                                               # le tre aggiunte si agganciano a mosse() e per_gioco(): chiavi delle fiale, scarselle che si fermano da sdraiato, fondina che segue la cintura
+    sys.path.insert(0, os.path.join(CAV, 'modello/parti')); import fiale_sfoltisci, scarselle, fondina
+    for x in (fiale_sfoltisci, scarselle, fondina): x.metti(sys.modules[__name__])
     a = dict(x.split('=') for x in sys.argv[1:] if '=' in x); cavaliere(int(a.get('lato', 2048)), int(a.get('ss', 1)), a.get('solo') == 'maglia', nome=a.get('nome', 'cavaliere'))

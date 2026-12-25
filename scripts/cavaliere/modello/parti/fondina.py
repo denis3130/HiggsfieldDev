@@ -1,5 +1,5 @@
 # fondina.py: le fiale non stanno su Falda (in guardia le lame salgono con la coscia e le coprono) ma su un osso loro, «Fondina», che segue la cintura: a meta' strada tra Falda e LeftScarsella.
-# La traccia si ricava da quelle due al montaggio, percio' le mosse non si riesportano. In monta.py, prima di «if __name__ == '__main__':», dopo la riga di fiale_sfoltisci:  import fondina; fondina.metti(sys.modules[__name__])
+# La traccia si ricava da quelle due al montaggio (la aggancia monta.py), percio' le mosse non si riesportano.   python parti/fondina.py: costruisce fondina e fiale (al posto di fiale.py) e scrive ws/ossa_extra_fiale.json
 import os, json, numpy as np
 PERNO, META = [.115, 1.075, .090], .5
 def costruisci(IO, ws):
@@ -24,3 +24,5 @@ def metti(m):
             Q['Fondina'] = (np.asarray(i), q)
         return C, J
     m.mosse = mosse
+if __name__ == '__main__':
+    import sys; Q = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [Q, os.path.dirname(Q)]; import parti_io as IO; print({p.nome: p.tri() for p in costruisci(IO, os.path.join(Q, '../../ws'))})

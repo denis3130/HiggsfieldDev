@@ -70,7 +70,7 @@ export const CONFIG = {
   fiale: { quante: 3, rese: 2, viaggio: 0.65 },         // nella fondina; quante ne ridanno al massimo i nemici per ogni lama accesa; secondi di volo della brace
   lume: { gioco: 1.6, guarda: 1.1, studio: 1.3 },       // luce che accompagna il protagonista: nella vetrina rischiara il volto sotto la visiera
   occhi: { arco: 1.05, alto: 0.42, collo: 0.4 },            // testa che guarda il bersaglio
-  visiera: { su: -1.02, giu: 0, attesa: 4 },
+  visiera: { su: -1.02, seduto: -1.5, giu: 0, attesa: 4 },
 
   resa: {
     alta: { pixel: 2, post: true, bagliore: 3, campioni: 4, ombre: 2048 },

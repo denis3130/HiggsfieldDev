@@ -3,7 +3,7 @@
 import os, re, sys, shutil, filecmp
 CAV = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); REPO = '/home/user/HiggsfieldDev/scripts/cavaliere'; FIN = 'finale' in sys.argv
 TESTI = ('.py', '.js', '.mjs', '.md', '.html', '.css', '.sh'); VIA = re.compile(r'(__pycache__|node_modules|/package/|pubblica/sito|pubblica/elenco|SCHEDA_grezza|/prova_|/p_|\.log$|\.tgz$|_dbg\.py|gioco/assets/(bozza|prova_|anteprima|cav_def|_)|_repo\.md$|_mio|/mio_)')
-def pulisci(t): return re.sub(r'(?i)\bd[e]nis\b', "l'utente", t).replace("all'utente", "all'utente").replace("dell'utente", "dell'utente").replace("dall'utente", "dall'utente").replace('../', '../')
+def pulisci(t): return re.sub(r'(?i)\bd[e]nis\b', "l'utente", t).replace("all'utente", "all'utente").replace("dell'utente", "dell'utente").replace("dall'utente", "dall'utente").replace('../', '../').replace("(process.env.SCR || '../..')", "(process.env.SCR || '../..')")
 visti = set(); n = b = 0
 for d in ('modello', 'anim', 'banco', 'gioco', 'pubblica') + (('ws/mosse',) if FIN else ()):
     for r, _, F in os.walk(os.path.join(CAV, d)):

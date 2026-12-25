@@ -141,11 +141,6 @@ def _cola(S, carta, ux, uy, ppm, lungo=.045, passi=6):
     h, w = S.shape; X, Y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); L = S.astype(np.float32); c = carta.astype(np.float32); d = math.exp(-1 / (lungo * ppm))
     for k in range(passi): q = 2 ** k; mx, my = X + ux * q, Y + uy * q; L = L + d ** q * cv2.remap(L, mx, my, cv2.INTER_LINEAR, borderValue=0) * (cv2.remap(c, mx, my, cv2.INTER_NEAREST, borderValue=0) == c)
     return L
-def _caldo_ceri(P, N):
-    """0..1: quanto la fiamma dei tre ceri scalda ogni punto (1 = la fiamma lo lecca)"""
-    import misure as MIS; o = np.zeros(len(P))
-    for c in MIS.CERI: d = np.array(c['p']) + [0, 0, c['h'] + .022] - P; l = np.linalg.norm(d, axis=1) + 1e-9; o = np.maximum(o, np.exp(-(l / .155) ** 2) * (.45 + .55 * np.clip((N * d).sum(1) / l, 0, 1)))
-    return o
 def prepara_foglio(gruppo, UVs, lato, mondo, ppm, log=print):
     """tutto quello che serve ai pennelli, per texel: posizione, normale, ombre, orli, tele, sporco che cola. [(pezzo, T, A, f, U)] -> dict"""
     t0 = time.time(); ti, b0, b1 = rasterizza(gruppo, UVs, lato); jj, ii = np.where(ti >= 0); t = ti[jj, ii]; B = np.stack([b0[jj, ii], b1[jj, ii], 1 - b0[jj, ii] - b1[jj, ii]], 1); no = np.cumsum([0] + [len(g[1]) for g in gruppo]); ip = np.searchsorted(no, t, side='right') - 1; del b0, b1
@@ -159,8 +154,8 @@ def prepara_foglio(gruppo, UVs, lato, mondo, ppm, log=print):
     # ombre a risoluzione ridotta, poi lisciate dentro ogni pezzo. Le stoffe hanno due fogli vicinissimi: i raggi partono 7 mm fuori, o il foglio di dentro le macchia di nero (il nemico lo fa già da sé)
     k = max(1, round(lato / 460)); sj, si = jj // k, ii // k; ce = sj.astype(np.int64) * (lato // k + 1) + si; _, pr = np.unique(ce * 100000 + ch[jj, ii].clip(0), return_index=True); fuori = np.array([0. if globals().get('_spento') or getattr(g[0], 'foglio', 'A') != 'B' else .007 for g in gruppo])[ip[pr]]; ao = np.asarray(_ao_mondi(P[pr] + N[pr] * fuori[:, None], N[pr], np.array([tipo_moto(g[0]) for g in gruppo])[ip[pr]], mondo)); ao = ao if ao.ndim == 2 else np.stack([ao, np.ones(len(ao))], 1); qp, qn = P[pr], N[pr]
     from scipy.spatial import cKDTree
-    passo = k / ppm; q6 = np.c_[qp, qn * .02]; kt = cKDTree(q6); dd, qi = kt.query(q6, k=10, workers=3); w = np.exp(-(dd / (1.3 * passo)) ** 2); ao = np.einsum('ij,ijk->ik', w / w.sum(1, keepdims=True), ao[qi])      # prima si toglie la grana dei raggi, poi si sfuma tra un campione e l'altro: senza, si vede la griglia
-    dd, qi = kt.query(np.c_[P, N * .02], k=8, workers=3); w = np.exp(-(dd / (.85 * passo)) ** 2) + 1e-9; w = (w / w.sum(1, keepdims=True)).astype(np.float32); AO, AC = ((ao[:, c][qi] * w).sum(1).astype(np.float32) for c in (0, 1)); log(f'  raster e ombre {time.time() - t0:.0f} s')
+    passo = k / ppm; q6 = np.c_[qp, qn * .02, ip[pr] * .1]; kt = cKDTree(q6); dd, qi = kt.query(q6, k=10, workers=3); w = np.exp(-(dd / (1.3 * passo)) ** 2); ao = np.einsum('ij,ijk->ik', w / w.sum(1, keepdims=True), ao[qi])      # prima si toglie la grana dei raggi, poi si sfuma tra un campione e l'altro: senza, si vede la griglia
+    dd, qi = kt.query(np.c_[P, N * .02, ip * .1], k=8, workers=3); w = np.exp(-(dd / (.85 * passo)) ** 2) + 1e-9; w = (w / w.sum(1, keepdims=True)).astype(np.float32); AO, AC = ((ao[:, c][qi] * w).sum(1).astype(np.float32) for c in (0, 1)); log(f'  raster e ombre {time.time() - t0:.0f} s')
     # tele: altezza e maschere per texel
     Ht = np.zeros(m, np.float32); masch = {}; tinta = None
     for k, g in enumerate(gruppo):
@@ -177,7 +172,7 @@ def prepara_foglio(gruppo, UVs, lato, mondo, ppm, log=print):
     ca = np.array([_carattere(g[0].nome) for g in gruppo], np.float32)[ip]; acceso = any(getattr(g[0], 'luce', None) is not None for g in gruppo); elmo = np.array([g[0].nome.startswith('elm_') for g in gruppo])[ip]; luce = None
     if acceso: LL = np.concatenate([(g[0].luce[g[2]] if getattr(g[0], 'luce', None) is not None else np.zeros((len(g[1]), 3, 3))) for g in gruppo]); luce = np.einsum('ij,ijk->ik', B, LL[t]).astype(np.float32)
     f4 = lambda a: np.asarray(a, np.float32); log(f'  preparato in {time.time() - t0:.0f} s')
-    return dict(lato=lato, ppm=ppm, jj=jj.astype(np.int32), ii=ii.astype(np.int32), ma=MA[t], masch=masch, tinta=tinta, luce=luce, ip=ip.astype(np.int32), nomi=[g[0].nome for g in gruppo], campi=dict(P=P.astype(np.float64), N=f4(N), XY=XY.astype(np.float64), AO=AO, AC=AC, CU=f4(np.clip(CU, 0, 1)), CN=f4(np.clip(-CU, 0, 1)), BO=f4(BO), DO=f4(DO), RO=f4(RO), H=Ht, V1=ca[:, 0], V2=ca[:, 1], V3=ca[:, 2], BZ=ca[:, 3], COLA=f4(COLA), CAL=f4(_caldo_ceri(P, N) * ~elmo) if acceso else np.zeros(m, np.float32)))
+    return dict(lato=lato, ppm=ppm, jj=jj.astype(np.int32), ii=ii.astype(np.int32), ma=MA[t], masch=masch, tinta=tinta, luce=luce, ip=ip.astype(np.int32), nomi=[g[0].nome for g in gruppo], campi=dict(P=P.astype(np.float64), N=f4(N), XY=XY.astype(np.float64), AO=AO, AC=AC, CU=f4(np.clip(CU, 0, 1)), CN=f4(np.clip(-CU, 0, 1)), BO=f4(BO), DO=f4(DO), RO=f4(RO), H=Ht, V1=ca[:, 0], V2=ca[:, 1], V3=ca[:, 2], BZ=ca[:, 3], COLA=f4(COLA), CAL=np.zeros(m, np.float32)))
 def pittura_foglio(q, log=print):
     """dai campi di prepara_foglio alle texture: colore sRGB, ORM, normale, luce (uint8)"""
     t0 = time.time(); lato, ppm, jj, ii, ma, masch, tinta = (q[k] for k in ('lato', 'ppm', 'jj', 'ii', 'ma', 'masch', 'tinta')); pu = D.Punti(**q['campi']); m = len(jj); C, Ro, Me, H = np.zeros((m, 3), np.float32), np.zeros(m, np.float32), np.zeros(m, np.float32), pu.H.copy(); AO, P = pu.AO, pu.P

@@ -224,6 +224,11 @@ def fai_camaglio(cop):
     z = p.V[:, 2]; al = np.degrees(np.arctan2(p.V[:, 0], -(p.V[:, 1] + .036))); fro = liscio(np.abs(al), 70, 30); t = np.clip((z - np.interp(np.abs(al), [0, 60, 100, 180], [1.560, 1.580, 1.596, 1.580])) / np.interp(np.abs(al), [0, 60, 180], [.032, .040, .040]), 0, 1); h = t * t * (3 - 2 * t); lo = 1 - h; nk = lo * liscio(z, np.interp(np.abs(al), [0, 60, 100, 180], [1.500, 1.520, 1.560, 1.520]), np.interp(np.abs(al), [0, 60, 100, 180], [1.575, 1.592, 1.602, 1.592])) * .75
     rr = np.hypot(p.V[:, 0], p.V[:, 1] + .036); nk = nk * np.where(z < np.interp(np.abs(al), [0, 60, 100, 180], [1.563, 1.590, 1.604, 1.588]), liscio(rr, .115, .092), 1) * (1 - .8 * sp_scaglia(p.V) * (z < 1.612)); sd = lo * liscio(rr, .145, .185) * liscio(-al, 45, 80) * liscio(-al, 150, 118) * .85; p.pesi(Head=h, neck=nk, RightSpallaccio=sd * (1 - 0 * nk), Spine=np.clip(lo - nk - sd, 0, 1)); s = sum(p.W.values()); p.W = {k: w / s for k, w in p.W.items()}; return p
 
+def fodera(c):
+    """l'interno del camaglio (fianchi e dietro), rivolto verso il collo: una faccia sola, scura; stessi pesi della maglia che ha davanti"""
+    G = c.G; n = G.shape[1]; a = np.degrees(np.arctan2(G[5, :, 0], -(G[5, :, 1] + .036))); k = np.argsort(a % 360); k = k[(a[k] % 360 > 38) & (a[k] % 360 < 322)][::2]; P = G[[3, 5, 7, 9, 11, 12]][:, k]; di = P * [1, 1, 0] - [0, -.036, 0]; di = nz(di); P = P - di * .0050 - np.array([0, 0, .0012]); m = L.metri_griglia(P); X = np.stack([m, np.concatenate([m[:, 1:], m[:, -1:]], 1)], 2)
+    p = foglia(P, X, [0] * (len(P) - 1) + [0], P + di * .5, False, 'lino', 'elm_fodera'); p.foglio = 'B'; p.densita = .45; from scipy.spatial import cKDTree; _, j = cKDTree(c.V).query(p.V); p.W = {o: np.asarray(w)[j].copy() for o, w in c.W.items()}
+    T = tela.Tela(p); T.colore([.085, .070, .058], np.ones(T.H.shape, np.float32)); return p
 # ------------------------------------------------------------------ cuffia
 def cuffia():
     d = L.corpo(); from raggi import Raggi; R = d['alberi']['testa']; Rv = None
@@ -240,6 +245,6 @@ def cuffia():
     T = tela.Tela(p); y = m[..., 1].mean(1); w = .0095; q = np.abs(np.sin(np.pi * T.X / w)); T.H += (.0017 * (q ** .6 - 1) * np.clip((T.Y - y[2]) / .004, 0, 1)).astype(np.float32); T.cucitura([(m[2, 0, 0] * .98, y[2] + .001), (m[2, -1, 0] * .98, y[2] + .001)], .0060, .0040, .0006, mat='corda'); T.colore([.60, .545, .455], np.full(T.H.shape, .62)); return p
 
 def costruisci():
-    scrivi_ossa(); c = coppo(); v = visiera(); T = tela_coppo(c); colpo_riparato(T); orlo_bruno(T, c); orlo_bruno(tela_visiera(v), v); return [c, v] + minuteria(c, v) + [fai_camaglio(c), cuffia()]
+    scrivi_ossa(); c = coppo(); v = visiera(); T = tela_coppo(c); colpo_riparato(T); orlo_bruno(T, c); orlo_bruno(tela_visiera(v), v); ca = fai_camaglio(c); return [c, v] + minuteria(c, v) + [ca, fodera(ca), cuffia()]
 if __name__ == '__main__':
     from vedi import vedi, incastri; import time; t0 = time.time(); pz = costruisci(); print({p.nome: p.tri() for p in pz}, sum(p.tri() for p in pz), 'triangoli', round(time.time() - t0, 1), 's'); IO.salva('elmo', pz)

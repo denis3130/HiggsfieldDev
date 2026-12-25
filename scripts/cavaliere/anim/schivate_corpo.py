@@ -45,7 +45,7 @@ class Corpo(Chiavi):
     def _braccio_spada(s, M, RP, C, y, filo):
         s._spalla(M, 'D', C); pu = C + y * .8; v = np.gradient(gaussian_filter1d(pu, 1.2, axis=0), 1 / s.fps, axis=0); v = v - y * (v * y).sum(1, keepdims=True); sp = np.linalg.norm(v, axis=1); fz = nz(v) if filo is None else nz(ap(RP, filo * FL)); pf = np.clip(sp / 5, 0, 1) ** 1.5 * 6 if filo is None else np.full(M.T, 3.); q = capo(posa_guardia()); ca = [(i, *(q if z is None else z)) for i, z in s.capi]
         _risolvi(M, 'D', C, y, fz, pf * s.costo_filo, RP, s.polo.get('D'), capi=ca)
-    def __init__(s, dur, fps=60): super().__init__(dur, fps); s.fk = {}; s.terra = {'S': [(0, 1)], 'D': [(0, 1)]}; s.contatto = [(0, 0)]; s.ancore = []; s.Mw = s.Sw = s.Lw = None; s.luce = [(0, .05)]; s.gin = {}; s.S_su = None; s.Fw = None; s.capi = [(0, None), (-1, None)]; s.torB = s.torP = [(0, 0)]
+    def __init__(s, dur, fps=60): super().__init__(dur, fps); s.fk = {}; s.terra = {'S': [(0, 1)], 'D': [(0, 1)]}; s.contatto = [(0, 0)]; s.ancore = []; s.Mw = s.Sw = s.Lw = None; s.luce = [(0, .05)]; s.gin = {}; s.S_su = None; s.Fw = None; s.capi = [(0, None), (-1, None)]; s.torB = s.torP = [(0, 0)]; s.vera = None; s.nuca = None
     def _corpo(s, x, T):
         M = Mossa.ferma(s.dur, s.fps); rd = num(s.radice, x); rad3 = np.stack([-rd[:, 0], np.zeros(T), rd[:, 1]], 1); b = num(s.B, x); p = num(s.P, x); tw = lambda c: Ry(-np.radians(num(c, x)[:, 0])); RBa, RP = Rang(b[:, :3]) @ tw(s.torB), Rang(p) @ tw(s.torP); M.radice = rad3; pf = {l: s._piede(l, x) for l in ('S', 'D')}; W = {l: np.clip(num(s.terra[l], x)[:, 0], 0, 1) for l in pf}
         if s.anca is None: an = .25 * (pf['S'][0] + pf['D'][0]) - .5 * rad3
@@ -59,6 +59,11 @@ class Corpo(Chiavi):
         # altezza dal contatto
         def alza():
             R, P = M.mondo(); h = []
+            if s.vera is not None:                                             # punti veri del modello (terra_vera.py): tronco e gambe, la testa si posa dopo
+                for n, pt in s.vera.items():
+                    if n == 'Head' or 'Arm' in n or 'Hand' in n: continue
+                    y = (P[n][:, 1:2] + np.einsum('tij,kj->tki', R[n] @ RB[n].T, pt - PB[n])[..., 1]).min(1) - M.p[:, 1]; l = 'S' if n.startswith('Left') else 'D'; h.append(-(y + (W[l] * .8 if any(z in n for z in ('Leg', 'Foot', 'Toe')) else 0)))
+                return gaussian_filter1d(np.max(h, 0), .010 * s.fps, mode='nearest')
             for n, d, r in SFERE:
                 y = P[n][:, 1] + ap(R[n] @ RB[n].T, np.array(d, float))[:, 1] - M.p[:, 1] - r; l = 'S' if n.startswith('Left') else 'D'
                 if any(z in n for z in ('Leg', 'Foot', 'Toe')): y = y + W[l] * .8
@@ -70,7 +75,13 @@ class Corpo(Chiavi):
         # testa
         R, P = M.mondo(); k = num(s.sguardo, x)[:, 0]; mi = rad3 + g3(s.mira); d = nz(mi - (P['Head'] + ap(R['Head'], [0, .07, .06]))); vis = np.degrees(np.stack([np.arctan2(-d[:, 0], d[:, 2]), -np.arcsin(d[:, 1]), np.zeros(T)], 1)); H = _frazione(np.swapaxes(RP, -1, -2) @ Rang(vis), k)
         if s.testa is not None: H = H @ Rang(num(s.testa, x))
-        e = _yxz(H); e[:, 0] = np.clip(e[:, 0], -58, 66); e[:, 1] = np.clip(e[:, 1], -28, 46); H = Rang(e); M.da_mondo({'neck': RP @ _frazione(H, .42) @ RB['neck'], 'Head': RP @ H @ RB['Head']}, ['neck', 'Head'])
+        e = _yxz(H); e[:, 0] = np.clip(e[:, 0], -58, 66); e[:, 1] = np.clip(e[:, 1], -28, 46)
+        if s.nuca is not None and s.vera is not None:                          # la nuca (l'elmo) si posa a terra: per ogni istante l'inclinazione che la porta a quota 0. nuca = (t, peso)
+            wn = np.clip(num(s.nuca, x)[:, 0], 0, 1); pt = s.vera['Head']; G_ = np.arange(-28., 34.1, 1.); qu = []
+            for g_ in G_:
+                f_ = e.copy(); f_[:, 1] = g_; H_ = Rang(f_); q_ = M.copia(); q_.da_mondo({'neck': RP @ _frazione(H_, .42) @ RB['neck'], 'Head': RP @ H_ @ RB['Head']}, ['neck', 'Head']); R_, P_ = q_.mondo(); qu.append((P_['Head'][:, 1:2] + np.einsum('tij,kj->tki', R_['Head'] @ RB['Head'].T, pt - PB['Head'])[..., 1]).min(1))
+            qu = np.array(qu); i_ = np.abs(qu).argmin(0); fine = np.array([np.interp(0, np.sort(qu[max(0, i - 1):i + 2, t_]), G_[max(0, i - 1):i + 2][np.argsort(qu[max(0, i - 1):i + 2, t_])]) for t_, i in enumerate(i_)]); fine = gaussian_filter1d(fine, .015 * s.fps, mode='nearest'); e[:, 1] = e[:, 1] * (1 - wn) + fine * wn; s.nuca_gradi = fine
+        H = Rang(e); M.da_mondo({'neck': RP @ _frazione(H, .42) @ RB['neck'], 'Head': RP @ H @ RB['Head']}, ['neck', 'Head'])
         # piedi piantati
         q = M.copia()
         for l in ('S', 'D'):

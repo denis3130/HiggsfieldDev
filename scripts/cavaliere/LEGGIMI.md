@@ -26,12 +26,15 @@ Decisioni e misure: `modello/CONTRATTO.md` (le novità in cima vincono su tutto)
 
 Ambiente: Python con numpy, scipy, Pillow, numba; node per lo sfoltimento dei triangoli. Si lavora da `modello/`:
 
-1. un pezzo alla volta: `python parti/<nome>.py` scrive `ws/parti/<nome>.pkl` e le sue ossa in `ws/ossa_extra_<nome>.json`;
-2. ordine quando cambia qualcosa: `busto`, `spalle`, `stoffe`, poi `elmo_mis` ed `elmo`, `armi` (sempre dopo le stoffe: cinturone e fodero si
-   appoggiano alla superficie vera), per ultime le `fiale` (la fondina si appoggia alla cintura d'arme);
-3. `python monta.py cavaliere lato=2048`: scheletro, pelle, texture, mosse e file del gioco. Tre fogli: `A` metalli e cuoio, `B` stoffe e maglia,
-   `V` viso. Escono il modello pieno e quello leggero per il telefono;
-4. `node gioco/strumenti/clip_leggero.mjs`: mette le mosse anche nel modello leggero.
+- `./giro.sh pezzi`: busto, armi, fondina con le fiale (sempre dopo le stoffe: cinturone e fodero si appoggiano alla superficie vera);
+- `./giro.sh stoffe`: gonnella, falda e coda, lento; da rifare solo se cambiano mosse o busto, e poi di nuovo `pezzi`;
+- `./giro.sh mosse`: tutte le clip nell'ordine giusto;
+- `./giro.sh monta [nome]`: scheletro, pelle, texture, mosse e file del gioco, pieno e leggero per il telefono (circa un minuto e mezzo). Con un nome
+  diverso da `cavaliere` finisce in `gioco/assets/<nome>`: si confronta col vecchio prima di sostituirlo.
+
+Un pezzo solo: `python parti/<nome>.py` scrive `ws/parti/<nome>.pkl` e le sue ossa in `ws/ossa_extra_<nome>.json`. Se cambiano busto, spalle o stoffe in
+alto vanno rifatti anche `elmo_mis` ed `elmo`. Tre fogli di texture: `A` metalli e cuoio, `B` stoffe e maglia, `V` viso. Le ossa di scarselle e fondina non
+stanno nelle mosse: le ricava `monta.py` da quelle vere (`parti/scarselle.py`, `parti/fondina.py`), così le clip non si riesportano.
 
 Regole che hanno fatto la differenza:
 
@@ -43,6 +46,8 @@ Regole che hanno fatto la differenza:
   (`integra.py`, ricerca dei vicini con l'indice del pezzo come sesta coordinata).
 - Mantello e gonna sono catene di ossa a molla (`gioco/js/molle.js`): la stoffa si tiene fuori dalle gambe anche tra un perno e l'altro, e il fodero
   si ferma sul pavimento con la sua punta vera.
+- **Un gesto deve capirsi da davanti.** La prima bevuta teneva il pugno dritto davanti alla bocca: polso giusto, ma faccia e fiala coperte. La fiala
+  arriva di lato (56 gradi), gomito basso, mento su: si vedono tutte e due. Le pose si guardano con la visiera nella posizione vera.
 - La lama e le piastre si guardano nel gioco e in movimento, non solo da ferme: quasi tutti i difetti trovati si vedevano solo in capriola,
   a terra o in guardia.
 
@@ -51,8 +56,9 @@ Regole che hanno fatto la differenza:
 `anim/mosse_*.py` legge le registrazioni, le porta sullo scheletro, blocca i piedi a terra, chiude le mani sull'impugnatura e scrive clip e tempi
 (`mosse.json`: durata, istanti del colpo, annullamento, invulnerabilità). Il gioco non inventa tempi: legge quelli.
 Per rigenerarle: `mosse_passi.py salva`, `mosse_schivate.py salva`, `mosse_leggeri.py`, `mosse_pesanti.py`, `mosse_fuoco.py`, `mosse_fiale.py`,
-`mosse_spento.py`. Fluidità: passo fisso a 1/60 con interpolazione, strati di animazione con dissolvenze, inclinazione nelle curve, testa che guarda il
-nemico, blocco dell'immagine di 60-110 ms sui colpi.
+`mosse_spento.py` (lo fa `modello/giro.sh mosse`). Fluidità: passo fisso a 1/60 con interpolazione, strati di animazione con dissolvenze, inclinazione nelle curve, testa che guarda il
+nemico, blocco dell'immagine di 60-110 ms sui colpi. Quando ci si ferma i piedi si piantano dove sono (`gioco/js/piedi.js`), appena la levetta è
+ferma e la velocità scende: senza, scivolavano di 20-30 cm.
 
 ## Provare il gioco
 
@@ -71,6 +77,12 @@ poche righe nei file esistenti. Quello che serve sapere se si rifà con un altro
 - le altezze scritte a mano nel gioco (telecamera, luci, effetti) vanno moltiplicate per il rapporto tra le due stature;
 - un materiale fisico in un gioco pensato per colori piatti viene quasi nero: gli serve una luce d'ambiente sua, presa dalle luci del luogo, con un minimo e
   un tetto (senza tetto la lama brucia di bianco);
+- **girando attorno al nemico le gambe seguono il verso dei piedi, il petto la guardia**: con la clip di fianco sola i piedi scivolavano a 1,5-3,7 m/s. Si gira
+  il bacino verso la direzione del passo (molla sull'angolo, niente salti), si torce il petto indietro entro un limite, si rallenta o accorcia il passo:
+  resta sotto 0,4 m/s. Cambiando direzione le due andature devono ripartire dalla stessa fase, altrimenti le gambe saltano in un fotogramma;
+- un osso ritoccato a mano va rimesso com'era prima della posa dopo: il mescolatore di three.js lo riscrive solo se il suo valore è cambiato;
+- un artifact tiene al massimo 512 file: modello, texture, mosse e suoni si impacchettano in due soli file (qualità piena e leggera);
+- prima di pubblicare si gioca una partita nuova intera coi tasti e col dito, sotto le regole severe della pagina, e si confrontano gli sha256 online;
 - si prova sempre che l'eroe originale resti identico, fotogramma per fotogramma.
 
 ## Licenze
