@@ -63,6 +63,7 @@ export const MISSIONI = {
   esameD:  { tipo: 'esame', titolo: 'Esame di rango D', testo: 'Chiudi un varco senza cadere. Il Sistema guarda.', fai: [{ id: 'varcoVivo', testo: 'Chiudi un varco senza morire', quante: 1 }], premio: { rango: 'D', punti: 3 } },
   lama:    { tipo: 'principale', titolo: 'Una lama tua', testo: 'Quello che lasciano i mostri taglia meglio di quello che ti ho dato io. Apri il menu, pagina Armi.', fai: [{ id: 'forgia', testo: 'Forgia un’arma', quante: 1 }], premio: { esp: 260, cristallo: 4 } },
   indue:   { tipo: 'principale', titolo: 'Non più da solo', testo: 'Adesso possono camminare con te in due. Trova il secondo.', fai: [{ id: 'schiera', testo: 'Tieni due Niumon con te', quante: 1 }], premio: { esp: 320, punti: 2 } },
+  ancora:  { tipo: 'taglia', ripete: true, titolo: 'Ancora', testo: 'Il Sistema non ha finito con te. Chiudi un altro varco.', fai: [{ id: 'varco', testo: 'Chiudi un altro varco', quante: 1 }], premio: { esp: 180, cristallo: 3 } },   // quando non c'e' altro: torna ogni volta, senza finestre
   esameC:  { tipo: 'esame', titolo: 'Esame di rango C', testo: 'Un varco instabile. Dentro non funziona il ritorno.', fai: [{ id: 'instabile', testo: 'Chiudi un varco instabile', quante: 1 }], premio: { rango: 'C', punti: 4 } },
 };
 export const GIORNALIERA = {

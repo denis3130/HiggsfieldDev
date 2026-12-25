@@ -43,9 +43,10 @@ export class Stato {
   spendi(stat, n = 1) { const p = this.p; n = Math.min(n, p.punti); if (n < 1 || !(stat in p.stat)) return false; p.stat[stat] += n; p.punti -= n; this.di('punti', -n); this.presto(); return true; }
   // tra un esame e l'altro: una missione alla volta, e se e' gia' fatta senza saperlo si passa oltre
   _altre() {
-    const p = this.p; if (p.missione || !p.fatte.includes('esameD')) return; for (const id of ['lama', 'indue']) { if (p.fatte.includes(id)) continue; if (id === 'lama' ? Object.keys(p.armi).length > 1 : p.niumon.length > 1) { p.fatte.push(id); continue; } this.apri(id); return; }
+    const p = this.p; if (p.missione || !p.fatte.includes('risposta')) return; for (const id of p.fatte.includes('esameD') ? ['lama', 'indue'] : []) { if (p.fatte.includes(id)) continue; if (id === 'lama' ? Object.keys(p.armi).length > 1 : p.niumon.length > 1) { p.fatte.push(id); continue; } this.apri(id); return; }
+    this.apri('ancora');
   }
-  _esame() { const p = this.p, m = { E: 'esameD', D: 'esameC' }[p.rango]; if (m && p.fatte.includes('risposta') && p.livello >= R.esame[p.rango] && !p.fatte.includes(m) && p.missione !== m && !p.missione) this.apri(m); }
+  _esame() { const p = this.p, m = { E: 'esameD', D: 'esameC' }[p.rango]; if (m && p.fatte.includes('risposta') && p.livello >= R.esame[p.rango] && !p.fatte.includes(m) && p.missione !== m && (!p.missione || MISSIONI[p.missione]?.ripete)) this.apri(m); }
 
   // --- zaino, armi ---
   quante(id) { return this.p.zaino[id] || 0; }
@@ -74,7 +75,7 @@ export class Stato {
     const p = this.p, m = MISSIONI[p.missione]; if (m) { const f = m.fai.find((q) => q.id === cosa); if (f && (p.passi[cosa] || 0) < f.quante) { p.passi[cosa] = Math.min(f.quante, (p.passi[cosa] || 0) + n); this.di('passo', { missione: p.missione, cosa, ora: p.passi[cosa], quante: f.quante }); if (m.fai.every((q) => (p.passi[q.id] || 0) >= q.quante)) this._fatta(p.missione, m); } }
     const g = p.giornaliera, q = !g.finita && GIORNALIERA.fai.find((f) => f.id === cosa); if (q) { const a = g.passi[cosa] || 0; if (a < q.quante) { g.passi[cosa] = Math.min(q.quante, a + n); this.di('giornaliera', { cosa, ora: g.passi[cosa], quante: q.quante }); if (GIORNALIERA.fai.every((f) => (g.passi[f.id] || 0) >= f.quante)) { g.finita = true; g.premio = true; this.conta('giornaliere'); this.di('giornaliera', { finita: true }); this.presto(); } } }
   }
-  _fatta(id, m) { const p = this.p; p.fatte.push(id); p.missione = null; const d = m.premio || {}; if (d.rango) { p.rango = d.rango; this.di('rango', d.rango); } if (d.punti) this.daiPunti(d.punti); for (const k in d) if (MATERIALI[k]) this.dai(k, d[k]); this.di('missioneFatta', { id, ...m }); if (d.esp) this.daiEsp(d.esp); this._esame(); this._altre(); this.presto(); }
+  _fatta(id, m) { const p = this.p; if (!m.ripete) p.fatte.push(id); p.missione = null; const d = m.premio || {}; if (d.rango) { p.rango = d.rango; this.di('rango', d.rango); } if (d.punti) this.daiPunti(d.punti); for (const k in d) if (MATERIALI[k]) this.dai(k, d[k]); this.di('missioneFatta', { id, ...m }); if (d.esp) this.daiEsp(d.esp); this._esame(); this._altre(); this.presto(); }
   premioGiornaliero(id) { const g = this.p.giornaliera; if (!g.premio) return null; g.premio = false; if (id === 'punti') this.daiPunti(3); else if (id === 'scatola') { const k = ['cristallo', 'vetro', 'basalto', 'porcellana', 'oro', 'pozione'], q = k[Math.floor(Math.random() * k.length)]; this.dai(q, q === 'cristallo' ? 4 : 2); return q; } this.presto(); return id; }
   // comincia un giorno nuovo: torna true se quello prima non era finito (allora tocca alla Zona di Penalita')
   nuovoGiorno() { const g = this.p.giornaliera, male = g.giorno > 0 && !g.finita; this.p.giornaliera = { giorno: g.giorno + 1, passi: {}, finita: false }; this.di('giornaliera', { nuova: true }); this.presto(); return male; }
