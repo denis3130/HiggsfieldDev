@@ -120,3 +120,13 @@ Davanti alla vista non deve mai restare niente: rami e rocce fra la camera e chi
 - `perdite` cerca memoria che non torna indietro, `tempo_js` misura il lavoro del processore, `perso` spegne e riaccende la scheda video, `peso_rete` conta quanto si scarica.
 
 Il browser delle prove non ha scheda grafica: i fotogrammi al secondo che misura non valgono. Quelli veri su un telefono o su un PC sono ancora da misurare.
+
+## Lo schermo bianco sul PC (25/12)
+
+Denis gioca anche sul PC, dentro il pannello dell'app di Claude per Windows: lì il gioco era tutto bianco, con finestre e lotta che andavano avanti (foto sua). Non dipendeva dall'aggiornamento di quel giorno: con la versione prima era uguale.
+
+- **Cosa succede**: il browser perde la scheda video (`webglcontextlost`), butta via l'immagine e la tela resta bianca. Rifatto qui togliendo la scheda apposta (`WEBGL_lose_context`): la schermata è uguale alla foto, bianca e piatta fino agli angoli (il gioco invece gli angoli li scurisce sempre).
+- **Perché la sua scheda si ferma non lo so ancora.** Escluso il compilatore di Windows: i 61 effetti passati al vero compilatore (ANGLE con Direct3D 11 e `d3dcompiler_47`, sotto Wine) riescono tutti, 21 secondi in tutto, il più lento `raggio` 4,4 s e `attore` 2,2 s; nessun ciclo senza fine. Nessun numero rotto (NaN) nell'immagine. A qualità alta le trame occupano circa 690 MB.
+- **Rimedio** (`gioco/js/sistema/luce.js`): la partita si congela e la tela si copre; si aspetta 2,5 s che il browser ridia la luce, altrimenti si accende una tela nuova sotto la vecchia (che resta a sentire mouse e dita); tutto risale dalla memoria del gioco, un gradino di qualità più giù, e la partita riprende dov'era. Il gradino che regge si ricorda (`niumon-luce`). Su un PC si parte da "media" (1080 righe, trame a 2048) e si passa ad "alta" alla partita dopo, se sono andati bene due minuti di gioco a 50 fps. Tolte dall'avvio la scheda di prova accesa e spenta e la richiesta `high-performance`.
+- **Come si legge**: in Opzioni, sotto Qualità, una riga dice scheda, gradino e quante volte si è persa la luce. Se il bianco (o la schermata scura) torna, farsi mandare la foto di quella riga.
+- **Prove**: `strumenti/prove/sistema/luce.mjs torna|nuova|bloccata` (sul gioco vero; la pagina `storia.html` ha l'orologio finto e qui non serve). Banco Windows in `strumenti/prove/windows/`: `dump.mjs` estrae gli effetti, `prova.c` (mingw) li cronometra, `vai.sh` lancia Wine con un ambiente pulito (senza `env -i` Wine si rompe). Il browser intero per Windows (Electron 37) sotto Wine si pianta all'apertura della finestra.

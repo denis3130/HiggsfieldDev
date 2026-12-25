@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/894799763055/scratchpad; cd $S/win/banco; exec env -i HOME=$S/win/casa USER=prova PATH=/usr/bin:/bin:/usr/lib/wine LANG=C.UTF-8 LC_ALL=C.UTF-8 WINEPREFIX=$S/win/prefix WINEDLLOVERRIDES="mscoree,mshtml=;d3dcompiler_47=n" WINEDEBUG=-all LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:77 /usr/lib/wine/wine64 "$@"

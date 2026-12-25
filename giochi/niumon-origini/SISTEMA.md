@@ -67,3 +67,21 @@ Sotto la valle c'è una cripta di pietra chiara. Sulle pareti, centinaia di masc
 
 ## Aspetto del Sistema
 Il segno è una **spirale a occhio** (la chiocciola della valle dentro un'iride). Ogni finestra nasce da lì: una linea di luce si allarga, poi il pannello si apre. Vetro quasi nero blu notte `#070b16`, luce ghiaccio `#58b8ff`, oro `#ffc766` per le ricompense, rosso brace `#ff5a3c` per le missioni urgenti e i pericoli. Testo che si scrive in fretta, si può saltare. Niente emoji, niente cornici da gestionale: deve sembrare un oggetto di luce appeso nell'aria, leggibile anche a 360 px.
+
+## Storia, obiettivi e Niumon (proposta del 25/12: vale solo quando Denis dice sì)
+
+**La verità, in quattro frasi.** Nella valle ci sei sempre stato solo tu: i Caduti sono i tuoi tentativi di prima e le maschere sono le tue facce. Il Sistema ti fa salire fino alla S perché gli serve la tua mano: lui può solo ordinare, tu puoi invitare, e solo una mano libera chiude il collare su Notte Intera, la più grande di tutte. Ogni volta arrivi lì, capisci e dici di no; allora ti strappa i ricordi e ricominci dal livello 1. L'unico che si ricorda di te è il tuo primo Niumon: quando cadi è lui che ti rialza, e ogni volta gli costa qualcosa.
+
+**Indizi che nel gioco ci sono già.** "Eri tu" (l'Eco sono i tuoi ricordi: la prima missione te li fa distruggere). "Il corpo ricorda". "Conta le maschere" (sui muri della cripta sono 1818: sulla tessera del Portatore il numero dopo). "Portatore" di cosa? Il bracciale nero è il collare. "Non è un ordine. È un invito". Da cambiare: "Nessuno ha mai provato a chiamarla" in "Nessun altro ha mai provato".
+
+**Il Sistema.** L'ultimo dei giganti a spirale, ridotto all'occhio azzurro che porti. Vede solo dal tuo occhio sinistro. Calmo, educato, non mente mai ma tace. Coprirti l'occhio con la mano: le finestre spariscono, si vede il nascosto, i Caduti abbassano la spada per undici secondi ("Per undici secondi non ti ho visto. Non rifarlo, per favore."). Ogni Caduto fa quel gesto morendo, dall'inizio. I tipi di Caduto sono i modi in cui hai già provato a vincere. Sotto le bende c'è porcellana crepata d'oro: è l'ultimo tentativo, per questo il Sistema tratta.
+
+**Il primo Niumon** (il disegno lo manda Denis). Ti aspetta fuori dal primo varco, sempre tre passi dietro a destra, dove l'occhio del Sistema non vede; il Sistema non lo conta mai; è sempre al livello 1 perché ogni tua caduta gli costa un livello. A un rango alto si legge l'elenco delle cadute vere di chi gioca.
+
+**I Niumon.** Creature chiuse dal Sistema (maschera, catene, gabbia, corona): si combatte quello che le chiude, poi si offre la mano e possono dire di no. Ognuna vuole una cosa, ne rifiuta una e apre un pezzo di valle: Scheggia trova le cose nascoste, Frana sposta i massi, Lanternaio illumina le grotte, Mietitrice taglia i rovi. Chi risponde torna a vivere nella valle muta e accende una stella nel cielo vuoto. NIU. MON. = "niun mondo".
+
+**Obiettivi.** Cinque minuti: liberare una creatura e scoprire se dice sì. Un'ora: un rango, un posto aperto, un mostro, una risposta. Tutto il gioco: riaccendere il cielo, svegliare Notte Intera, leggere la riga coperta "Portatore di: …".
+
+**Capitoli.** 1 "La valle si sveglia" (E→D: Scheggia, Frana, Custode Incrinato; la maschera si rompe: è la tua faccia). 2 "Chi ti ha rialzato" (D→C: Mietitrice, Lanternaio). 3 "La corona" (C→B: Re dei Corvi, tutte le spade sono tue; il Sistema vede il primo Niumon e lo prende). 4 "Fuori Sistema" (B→A: Tigre Spezzacatene, lo stesso metallo del tuo bracciale). 5 "Notte Intera" (A→S: chiudere il collare, tutti al sicuro ma nessuna creatura può più dire di no e il primo Niumon se ne va; oppure coprire l'occhio finché si spegne: spariscono Sistema, numeri e tu, e il primo Niumon ti offre la mano).
+
+**Da tenere lontano**: NieR Automata (ricominciare quando si scopre la verità), Hollow Knight (maschere e gusci), Planescape Torment, Returnal, Matrix.
