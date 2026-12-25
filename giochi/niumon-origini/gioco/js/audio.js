@@ -13,7 +13,7 @@ const AMBIENTI = {
   onde: (q) => q.acqua, rane: (q) => q.notte * q.acqua * 0.9, cascata: (q) => q.cascata, vento: (q) => Math.max(q.volo * 1.25, q.alto ? 0.9 : 0, q.balze ? 0.55 : 0, q.cerchio ? 0.7 : 0, q.pioggia * 0.5), brezza: (q) => 0.4 * (1 - q.pioggia) * (1 - q.bosco * 0.6), pioggia: (q) => q.pioggia, fuoco: (q) => q.fuoco,
 };
 export class Audio {
-  constructor(G) { this.G = G; this.ctx = null; this.I = null; this.nastri = {}; this.sfasa = {}; this.byte = new Map(); this.brani = new Map(); this.amb = {}; this.vm = 0.7; this.ve = 0.9; this.voluta = null; this.chiesta = null; this.gett = 0; this.vive = 0; this.quando = {}; this.ult = {}; this.q = { pioggia: 0 }; this.tA = 0; this.tV = 8; this.tC = 2; this.ultimoPosto = 'campo'; this.menu = false; this.pausaFino = 0; }
+  constructor(G) { this.G = G; this.pronta = 'lotta'; this.ctx = null; this.I = null; this.nastri = {}; this.sfasa = {}; this.byte = new Map(); this.brani = new Map(); this.amb = {}; this.vm = 0.7; this.ve = 0.9; this.voluta = null; this.chiesta = null; this.gett = 0; this.vive = 0; this.quando = {}; this.ult = {}; this.q = { pioggia: 0 }; this.tA = 0; this.tV = 8; this.tC = 2; this.ultimoPosto = 'campo'; this.menu = false; this.pausaFino = 0; }
   // --- file ---
   async prepara() {
     const t = () => this.sblocca(); for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, t, { capture: true, passive: true });
@@ -23,7 +23,7 @@ export class Audio {
   }
   prendi(n) { if (!this.byte.has(n)) this.byte.set(n, fetch(DIR + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => { this.byte.delete(n); return null; })); return this.byte.get(n); }
   decodifica(b) { if (!b) return Promise.resolve(null); const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = this.ctx || (this.off ||= O ? new O(1, 1, 44100) : null); if (!c) return Promise.resolve(null); return new Promise((ok) => { const p = c.decodeAudioData(b.slice(0), ok, () => ok(null)); p?.catch?.(() => ok(null)); }); }
-  async brano(n) { const B = this.brani; if (B.has(n)) { const p = B.get(n); B.delete(n); B.set(n, p); return p; } const p = this.prendi(n).then((b) => this.decodifica(b)); B.set(n, p); for (const k of B.keys()) { if (B.size <= TENUTE) break; if (k !== n && k !== 'lotta' && k !== this.ora?.nome) B.delete(k); } const r = await p; if (!r) B.delete(n); return r; }   // pochi brani aperti insieme: sul telefono la memoria conta
+  async brano(n) { const B = this.brani; if (B.has(n)) { const p = B.get(n); B.delete(n); B.set(n, p); return p; } const p = this.prendi(n).then((b) => this.decodifica(b)); B.set(n, p); for (const k of B.keys()) { if (B.size <= TENUTE) break; if (k !== n && k !== this.pronta && k !== this.ora?.nome) B.delete(k); } const r = await p; if (!r) B.delete(n); return r; }   // pochi brani aperti insieme: sul telefono la memoria conta
   // --- accensione ---
   sblocca() {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -69,7 +69,7 @@ export class Audio {
   sfuma(sec) { const o = this.ora; if (!o) return; this.ora = null; const t = this.ctx.currentTime, p = o.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0, t + sec); o.s.stop(t + sec + 0.05); }
   async fai(n, entra) {
     const G = ++this.gett; this.inArrivo = true; while (!this.I) { await new Promise((r) => setTimeout(r, 200)); if (G !== this.gett) return; } const b = await this.brano(n), L = this.I.musiche[n]; if (G !== this.gett) return; this.inArrivo = false; if (!b || !L) return;
-    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.loop = true; s.loopStart = L.da; s.loopEnd = L.a; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + entra); s.connect(g); g.connect(this.giu); s.onended = () => { s.disconnect(); g.disconnect(); }; s.start(); this.ora = { nome: n, s, g, t0: t, fine: L.a + (L.a - L.da) }; if (n !== 'lotta') this.brano('lotta');
+    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.loop = true; s.loopStart = L.da; s.loopEnd = L.a; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + entra); s.connect(g); g.connect(this.giu); s.onended = () => { s.disconnect(); g.disconnect(); }; s.start(); this.ora = { nome: n, s, g, t0: t, fine: L.a + (L.a - L.da) }; if (n !== this.pronta) this.brano(this.pronta);
   }
   // --- a ogni fotogramma ---
   aggiorna(dt) {
