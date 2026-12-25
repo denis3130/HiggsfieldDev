@@ -13,7 +13,7 @@ export class Regia {
   aggiorna(dt) { for (const f of [...this.fili]) this._avanti(f, dt); this.fili = this.fili.filter((f) => !f.via); }
 
   // un albero o una colonna in mezzo rovinano l'inquadratura: si prova dall'altra parte, poi piu' vicino, e si tiene la prima libera
-  libero(P, M) { const L = this.G.luogo; return (L.vede || L.vista)(M, P) >= 0.999; }
+  libero(P, M) { const L = this.G.luogo; return (L.vede || L.vista)(M, P) >= 0.999 && !L.velato?.(P, M); }
   _cerca(modi, dove, prendi) { let meglio = null, m = -1; for (const o of modi) { let n = 0; for (const k of [0, 0.5, 1]) for (const i of [0, 1]) { const [P, M] = dove(o, k, i); if (this.libero(P, M)) n += this._terra(P) > this._terra(M) + 0.3 ? 0.55 : 1; } if (n > m) { m = n; meglio = o; } if (n === 6) break; } prendi(meglio); }
 
   // lo schermo dritto e' stretto ai lati. stretto: quanto resta della larghezza di uno schermo largo (1 = tutta)

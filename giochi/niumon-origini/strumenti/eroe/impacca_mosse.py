@@ -1,11 +1,11 @@
 # tutti i movimenti in un file solo: python impacca_mosse.py  (legge mosse/gioco/*.npz, scrive gioco/modelli/eroe_vero_mosse.json)
 import numpy as np,glob,os,json,zlib,base64
-B='/tmp/claude-0/s/894799763055/scratchpad/eroe/'; G='/home/user/HiggsfieldDev/giochi/niumon-origini/gioco/modelli/eroe_vero_mosse.json'; R=[]; M={}; n=0
+import sys; B='/tmp/claude-0/s/894799763055/scratchpad/eroe/'; G='/home/user/HiggsfieldDev/giochi/niumon-origini/gioco/modelli/eroe_vero_mosse.json'; R=[]; M={}; n=0
 # a riposo il palmo guarda la coscia e un poco indietro, non in avanti: quanto ruotarlo attorno all'avambraccio (gradi)
-PRONA=dict(fermo=30,fermo2=30,cammina=32,corri=10,furtivo=20,furtivo_fermo=20); J=json.load(open(G.replace('_mosse',''))); NO=J['ossa']; RI=np.array(J['riposo'],float).reshape(-1,3)
+PRONA=dict(fermo=8,fermo2=8,cammina=22,corri=10,furtivo=20,furtivo_fermo=20); J=json.load(open(G.replace('_mosse',''))); NO=J['ossa']; RI=np.array(J['riposo'],float).reshape(-1,3)
 def qm(a,b): ax,ay,az,aw=np.moveaxis(a,-1,0); bx,by,bz,bw=np.moveaxis(b,-1,0); return np.stack([aw*bx+ax*bw+ay*bz-az*by,aw*by-ax*bz+ay*bw+az*bx,aw*bz+ax*by-ay*bx+az*bw,aw*bw-ax*bx-ay*by-az*bz],-1)
 def gira(q,v): u=q[...,:3]; w=q[...,3:]; t=2*np.cross(u,v); return v+w*t+np.cross(u,t)
-for f in sorted(glob.glob(B+'mosse/gioco/*.npz')):
+for f in sorted(glob.glob(B+'mosse/'+os.environ.get('DA','gioco2')+'/*.npz')):
     z=np.load(f,allow_pickle=True); Q=z['Q'].astype(float); T=len(Q); Q/=np.linalg.norm(Q,axis=2,keepdims=True)
     k=os.path.basename(f)[:-4]
     if k in PRONA:

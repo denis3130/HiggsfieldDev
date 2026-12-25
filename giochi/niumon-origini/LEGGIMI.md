@@ -17,6 +17,13 @@ Modello `gioco/modelli/eroe_vero*` (380 mila triangoli da vicino, 122 e 37 mila 
 
 - `gioco/js/motore/attore.js`: come si vede (pelle, stoffe per zona, occhi con lo sguardo, capelli e cappuccio che si muovono, versione «ombra» per i mostri di adesso). `mosse.js`: movimenti e passaggi. `armi.js`: la spada nella mano.
 - `strumenti/eroe/`: gli script che portano dal modello grezzo a quello da gioco, con l'ordine in cui usarli (`LEGGIMI.md` lì dentro). I file grezzi stanno tra le generazioni dell'account Higgsfield, non nel progetto.
+- Il 25/12 l'utente ha scritto «devi anche migliorare le animazioni del pg le spalle per dirti sono tipo fatte male»: rifatti la pelle delle spalle e tutti e 46 i movimenti. Cause vere e regole trovate:
+  - le spalle erano strette (21 cm invece di 33) perché trasferendo un movimento da un altro scheletro si copiava anche la posa di riposo delle **clavicole**: si allineano anche loro (`strumenti/eroe/mosse/spalle.py`), qui e su ogni modello nuovo;
+  - la felpa si accartocciava perché i pesi erano tagliati a quattro ossa di colpo: `pesi4.py` toglie a tutti il peso della quinta, e a spalla, gomito, anca e ginocchio c'è una **giuntura di mezzo** girata a metà strada (`mod.mezze` in `attore.js`, 72 ossa);
+  - due stoffe diverse che si toccano (maglietta, bordo della felpa, calzoni) prendono lo **stesso** peso, senno' piegando la gamba si apre uno strappo bianco: l'orlo è una cintura che segue bacino e gambe insieme. Dopo ogni modifica ai pesi: `guarda/orlo_misura.py` (deve dare circa 0) e `guarda/pieghe.py` (prima 426, ora circa 75: più basso è meglio);
+  - una posa si giudica dalla camera del gioco, cioè da dietro: guardia, parata e affondo si **disegnano** (`mosse/disegna.py`, `mosse/guardia.py`) e poi si dà loro il respiro di un movimento vero; per terra braccia e spada si appoggiano, la punta della spada guarda il nemico;
+  - quando un'azione finisce e ne parte subito un'altra, per un fotogramma si vedeva la posa in piedi: corretto in `mosse.js` (`aggiorna`). Dopo ogni modifica alle azioni: `prove/sistema/lampi.mjs` (lotte) e `lampi_storia.mjs` (tutta la storia), devono dare zero.
+- I tempi dei colpi non sono cambiati: la difficoltà della lotta è la stessa di prima.
 - Attenzione alle facce a cavallo di due stoffe: il gioco prende la stoffa dell'**ultimo** vertice. Se vince quella sbagliata compaiono triangoli chiari sui pantaloni; `esporta.py` gira le facce da solo.
 
 ## Il gioco nuovo, pezzo per pezzo
@@ -40,6 +47,7 @@ Pagine in `strumenti/prove/`: `storia.html` (tutto il gioco: `?da=inizio|titolo|
 - `racconto.mjs` gioca da solo e scatta una foto ogni pochi secondi, come un video; `gruppi.mjs` i nemici nella valle; `auto.mjs` la qualità automatica sulla pagina vera; `attesa.mjs` entra in un varco prima che la cripta sia arrivata, anche con la rete che cade;
 - `inquadrature.mjs` fotografa solo le scene dirette e i colpi di grazia (`TOCCO=1` per il telefono); `sito.mjs` prova una copia dei soli file che servono alla pagina e dice se ne manca uno;
 - `strumenti/prove/finestre/`: i controlli delle finestre (`prova.cjs` 1333 controlli generali, `prova2.cjs` ogni misura di schermo, `scorre.cjs` le pagine del menu che si scorrono col dito); vogliono la pagina di prova accesa sulla porta 8123;
+- `lampi.mjs` e `lampi_storia.mjs` cercano le pose che durano un fotogramma solo; `foto_posa.mjs` fotografa il protagonista in una posa con la grafica vera; `bordo.mjs` controlla che le scritte grandi della lotta stiano dentro lo schermo del telefono; `varco.mjs` guarda l'apertura del varco da otto punti (la camera scarta da sola le inquadrature coperte dai rami: `velato` in `mondo.js`);
 - `misura.mjs` fa lottare un giocatore automatico contro ogni nemico molte volte: serve per la difficoltà; `film.mjs` e `suono_gioco.py` fanno un video con l'audio.
 
 Il browser delle prove non ha scheda grafica: i fotogrammi al secondo veri, su un telefono o su un PC, sono ancora da misurare. Se il gioco va piano, in automatico abbassa prima la nitidezza e poi i dettagli, e risale quando avanza potenza; riconosce gli schermi fermi a 30 fotogrammi (risparmio energetico) e lì non toglie niente (`sistema/qualita.js`, provata su dispositivi finti con `node strumenti/prove/qualita.mjs`).

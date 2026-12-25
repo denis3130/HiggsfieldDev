@@ -1,0 +1,9 @@
+// node foto.mjs outdir "mossa:t,mossa:t" [giri=0,3.14159] [vis=0.9] [w=1100] [h=620] [extra query]: busto e spalle da vicino, il petto sempre al centro
+import { createRequire } from 'module'; const { chromium } = createRequire('/opt/node22/lib/node_modules/x.js')('playwright');
+const [dir, pose, giri = '0,3.14159', vis = '0.9', w = '1100', h = '620', extra = ''] = process.argv.slice(2), dx = +vis * w / h / giri.split(',').length;
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +w, height: +h } }); p.setDefaultTimeout(90000); p.on('pageerror', (e) => console.log('ERR', e.message));
+await p.goto(`http://127.0.0.1:8123/strumenti/prove/attore.html?${extra}&id=eroe_vero&q=${process.env.Q||2}&giri=${giri}&dx=${dx}&vis=${vis}&cy=${process.env.CY||1.35}&fov=18&alto=0.06&ora=9.6`, { waitUntil: 'load' }); for (let i = 0; i < 160 && !(await p.evaluate(() => !!window.pronto)); i++) await p.waitForTimeout(250);
+if (pose === 'lista') { console.log(await p.evaluate(async () => { const mm = await import('/gioco/js/motore/mosse.js'), B = await mm.preparaProva('eroe_vero'); return Object.entries(B.M).map(([k, v]) => k + ' ' + (v.n / 30).toFixed(2)).join('  '); })); await b.close(); process.exit(); }
+await p.evaluate(async () => { window.mm = await import('/gioco/js/motore/mosse.js'); await mm.preparaProva('eroe_vero'); });
+let k = 0; for (const s of pose.split(',')) { const [m, t] = s.split(':'); await p.evaluate(([m, t, dx, py]) => { F.forEach((f, i) => { const P = mm.posaDaMossa(f, m, +t); void P; f.pos.set(0, 0, 0); f.aggiorna(); const c = f.punto('Spine2'); f.pos.set((i - (F.length - 1) / 2) * dx - c.x, py - c.y, -c.z); }); disegna(3 + Math.random() * 0.001); }, [m, t, dx, +process.env.PY || 1.30]); await p.screenshot({ path: `${dir}/${String(k++).padStart(2, '0')}_${m}_${t}.png` }); }
+await b.close(); console.log('fatte', k);

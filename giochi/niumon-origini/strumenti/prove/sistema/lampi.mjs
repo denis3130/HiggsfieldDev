@@ -1,0 +1,10 @@
+// node lampi.mjs "chi=boia&seme=2&liv=2" secondi : cerca pose che durano un fotogramma solo (un osso salta e torna indietro), su eroe e nemici
+import { createRequire } from 'module'; const pw = createRequire('/opt/node22/lib/node_modules/x.js')('playwright'); const [, , par, sec = 20] = process.argv;
+const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 200, height: 112 } }); p.setDefaultTimeout(110000); p.on('pageerror', (e) => console.log('ERR', e.message));
+await p.goto(`http://127.0.0.1:8123/strumenti/prove/duello.html?q=0&bot=1&${par}`); for (let i = 0; i < 600 && !(await p.evaluate(() => window.pronto)); i++) await p.waitForTimeout(100);
+const r = await p.evaluate(async (N) => {
+  const G = window.G, out = [], st = new Map(), an = (o) => (o.an.att ? o.an.att.nome : '-'); let n = 0;
+  const guarda = () => { for (const [chi, o] of [['eroe', G.eroe], ...G.nemici.map((x, i) => [x.id + i, x])]) { const f = o.f, K = o.an.K, q = Float64Array.from({ length: 88 }, (_, i) => f.q[K[i >> 2] * 4 + (i & 3)]), s = st.get(o) || { h: [] }; s.h.push({ q, y: f.bacino.y, a: an(o), n }); if (s.h.length > 3) s.h.shift(); st.set(o, s); if (s.h.length === 3) { const [A, B, C] = s.h, ang = (x, y) => { let m = 0, w = 0; for (let i = 0; i < 22; i++) { let d = 0; for (let k = 0; k < 4; k++) d += x[i * 4 + k] * y[i * 4 + k]; const g = 2 * Math.acos(Math.min(1, Math.abs(d))) * 57.3; if (g > m) { m = g; w = i; } } return [m, w]; }; const [g1, w] = ang(A.q, B.q), [g2] = ang(B.q, C.q), [g3] = ang(A.q, C.q); if (Math.min(g1, g2) > 40 && g3 < 0.6 * Math.min(g1, g2)) out.push([chi, B.n, A.a + '>' + B.a + '>' + C.a, Math.round(g1), Math.round(g2), Math.round(g3), w, +(A.y).toFixed(2), +(B.y).toFixed(2), +(C.y).toFixed(2)]); } } };
+  for (; n < N; n++) { const x = window.un ? window.un() : window.passo(1); if (x?.then) await x; guarda(); }
+  return out;
+}, sec * 30); for (const x of r) console.log(JSON.stringify(x)); console.log('fotogrammi', sec * 30, 'lampi', r.length); await b.close();

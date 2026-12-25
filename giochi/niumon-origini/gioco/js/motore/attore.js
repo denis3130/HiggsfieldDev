@@ -27,7 +27,7 @@ export function sciogli(b, n, c, byte) {
   return o;
 }
 
-const NT = 64, SEI = ['CapF', 'CapS', 'CapD', 'CapR', 'CapT', 'Cappuccio'], DITA = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'], LATI = ['Left', 'Right'];
+const NT = 72, SEI = ['CapF', 'CapS', 'CapD', 'CapR', 'CapT', 'Cappuccio'], DITA = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'], LATI = ['Left', 'Right'];
 // nomi usati dal gioco -> ossa del modello
 const ALTRI = { bacino: 'Hips', vita: 'Spine', busto: 'Spine1', petto: 'Spine2', collo: 'Neck', testa: 'Head', spallaS: 'LeftShoulder', spallaD: 'RightShoulder', braccioS: 'LeftArm', braccioD: 'RightArm', avanS: 'LeftForeArm', avanD: 'RightForeArm', manoS: 'LeftHand', manoD: 'RightHand', cosciaS: 'LeftUpLeg', cosciaD: 'RightUpLeg', stincoS: 'LeftLeg', stincoD: 'RightLeg', piedeS: 'LeftFoot', piedeD: 'RightFoot', puntaS: 'LeftToeBase', puntaD: 'RightToeBase' };
 const cache = new Map(); let idLibero = 40;
@@ -44,8 +44,10 @@ export function caricaAttore(id) {
     const figli = Array.from({ length: N }, () => []); for (let i = 0; i < N; i++) for (let p = i; p >= 0; p = j.padri[p]) figli[p].push(i);
     const asse = (a, b) => { const x = rip[b * 3] - rip[a * 3], y = rip[b * 3 + 1] - rip[a * 3 + 1], z = rip[b * 3 + 2] - rip[a * 3 + 2], l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
     const bracci = LATI.map((s) => { const [S, B, F, H, BT, FT] = ['Shoulder', 'Arm', 'ForeArm', 'Hand', 'ArmTwist', 'ForeArmTwist'].map((q) => nomi[s + q]); return { S, B, F, H, BT, FT, a: asse(B, F), b: asse(F, H) }; });
+    // giunture di mezzo (spalla, gomito, anca, ginocchio): girano a meta' strada tra l'osso prima e quello dopo, cosi' la stoffa tiene il volume quando l'arto si piega
+    const mezze = LATI.flatMap((s) => [['ArmMezzo', s + 'Shoulder', 'Arm'], ['ForeArmMezzo', s + 'Arm', 'ForeArm'], ['UpLegMezzo', 'Hips', 'UpLeg'], ['LegMezzo', s + 'UpLeg', 'Leg']].map(([m, p, c]) => ({ i: nomi[s + m], p: nomi[p], c: nomi[s + c] }))).filter((m) => m.i !== undefined);
     const mani = LATI.map((s) => ({ H: nomi[s + 'Hand'], dita: DITA.map((d) => ({ i: [1, 2, 3].map((q) => nomi[`${s}Hand${d}${q}`]), ...Object.fromEntries(['aperta', 'tesa', 'pugno', 'presa'].map((q) => [q, j.dita[s][q][d]])) })), manico: j.dita[s].manico }));
-    return { id, j, N, NT, nomi, rip, off, figli, bracci, mani, geo, tCol, tTes, tOcc, vicino: geo[0], medio: geo[1], lontano: geo[2], alto: j.alto, raggio: 0.34 };
+    return { id, j, N, NT, nomi, rip, off, figli, bracci, mezze, mani, geo, tCol, tTes, tOcc, vicino: geo[0], medio: geo[1], lontano: geo[2], alto: j.alto, raggio: 0.34 };
   })()); return cache.get(id);
 }
 
@@ -99,7 +101,7 @@ void main() {
 export const qPer = (o, i, a, j, b, k) => { const ax = a[j], ay = a[j + 1], az = a[j + 2], aw = a[j + 3], bx = b[k], by = b[k + 1], bz = b[k + 2], bw = b[k + 3]; o[i] = aw * bx + ax * bw + ay * bz - az * by; o[i + 1] = aw * by - ax * bz + ay * bw + az * bx; o[i + 2] = aw * bz + ax * by - ay * bx + az * bw; o[i + 3] = aw * bw - ax * bx - ay * by - az * bz; };
 export const qSfuma = (o, i, a, j, b, k, t) => { let c = a[j] * b[k] + a[j + 1] * b[k + 1] + a[j + 2] * b[k + 2] + a[j + 3] * b[k + 3], s = 1; if (c < 0) { c = -c; s = -1; } let p, q; if (c > 0.9995) { p = 1 - t; q = t; } else { const h = Math.acos(c), d = 1 / Math.sin(h); p = Math.sin((1 - t) * h) * d; q = Math.sin(t * h) * d; } q *= s; const x = a[j] * p + b[k] * q, y = a[j + 1] * p + b[k + 1] * q, z = a[j + 2] * p + b[k + 2] * q, w = a[j + 3] * p + b[k + 3] * q, l = 1 / Math.sqrt(x * x + y * y + z * z + w * w); o[i] = x * l; o[i + 1] = y * l; o[i + 2] = z * l; o[i + 3] = w * l; };
 const qMat = (q, i, m, k) => { const x = q[i], y = q[i + 1], z = q[i + 2], w = q[i + 3], x2 = x + x, y2 = y + y, z2 = z + z, a = x * x2, b = x * y2, c = x * z2, d = y * y2, e = y * z2, f = z * z2, g = w * x2, h = w * y2, l = w * z2; m[k] = 1 - d - f; m[k + 1] = b - l; m[k + 2] = c + h; m[k + 3] = b + l; m[k + 4] = 1 - a - f; m[k + 5] = e - g; m[k + 6] = c - h; m[k + 7] = e + g; m[k + 8] = 1 - a - d; };
-const T1 = new Float64Array(4), T2 = new Float64Array(4), T3 = new Float64Array(4), T4 = new Float64Array(4), MM = new Float64Array(9), giroAsse = (a, h, o) => { const s = Math.sin(h / 2); o[0] = a[0] * s; o[1] = a[1] * s; o[2] = a[2] * s; o[3] = Math.cos(h / 2); return o; };
+const T1 = new Float64Array(4), T2 = new Float64Array(4), T3 = new Float64Array(4), T4 = new Float64Array(4), T5 = new Float64Array(4), MM = new Float64Array(9), giroAsse = (a, h, o) => { const s = Math.sin(h / 2); o[0] = a[0] * s; o[1] = a[1] * s; o[2] = a[2] * s; o[3] = Math.cos(h / 2); return o; };
 // quanto l'osso b e' torto rispetto ad a attorno all'asse x (misurato a riposo)
 const torsione = (q, a, b, x) => { const i = a * 4, k = b * 4; T1[0] = -q[i]; T1[1] = -q[i + 1]; T1[2] = -q[i + 2]; T1[3] = q[i + 3]; qPer(T2, 0, T1, 0, q, k); const t = 2 * Math.atan2(T2[0] * x[0] + T2[1] * x[1] + T2[2] * x[2], T2[3]); return t > Math.PI ? t - 2 * Math.PI : t < -Math.PI ? t + 2 * Math.PI : t; };
 
@@ -145,9 +147,11 @@ export class Attore {
       W[e] = w0; W[e + 1] = w1; W[e + 2] = w2; W[e + 3] = X; W[e + 4] = w4; W[e + 5] = w5; W[e + 6] = w6; W[e + 7] = Y; W[e + 8] = w8; W[e + 9] = w9; W[e + 10] = w10; W[e + 11] = Z; D[e] = w0; D[e + 1] = w1; D[e + 2] = w2; D[e + 3] = X - w0 * rx - w1 * ry - w2 * rz; D[e + 4] = w4; D[e + 5] = w5; D[e + 6] = w6; D[e + 7] = Y - w4 * rx - w5 * ry - w6 * rz; D[e + 8] = w8; D[e + 9] = w9; D[e + 10] = w10; D[e + 11] = Z - w8 * rx - w9 * ry - w10 * rz; };
     for (let i = 0; i < N; i++) metti(i, q, i * 4, x[i * 3], x[i * 3 + 1], x[i * 3 + 2], rip[i * 3], rip[i * 3 + 1], rip[i * 3 + 2]);
     // braccia: la torsione del polso e della spalla si distribuisce lungo il braccio (niente caramella)
+    const mezza = (c, Q, k) => { const m = mod.mezze.find((e) => e.c === c); if (!m) return; const a = m.p * 4, d = q[a] * Q[k] + q[a + 1] * Q[k + 1] + q[a + 2] * Q[k + 2] + q[a + 3] * Q[k + 3] < 0 ? -1 : 1, x0 = q[a] + d * Q[k], x1 = q[a + 1] + d * Q[k + 1], x2 = q[a + 2] + d * Q[k + 2], x3 = q[a + 3] + d * Q[k + 3], l = Math.hypot(x0, x1, x2, x3) || 1, e = c * 3; T5[0] = x0 / l; T5[1] = x1 / l; T5[2] = x2 / l; T5[3] = x3 / l; metti(m.i, T5, 0, x[e], x[e + 1], x[e + 2], rip[e], rip[e + 1], rip[e + 2]); };
+    for (const s of LATI) for (const k of ['UpLeg', 'Leg']) { const c = nomi[s + k]; mezza(c, q, c * 4); }
     for (const b of bracci) {
-      const tA = torsione(q, b.S, b.B, b.a), tF = torsione(q, b.B, b.F, b.b), tH = torsione(q, b.F, b.H, b.b), ia = b.B * 3, ib = b.F * 3; metti(b.BT, q, b.B * 4, x[ia], x[ia + 1], x[ia + 2], rip[ia], rip[ia + 1], rip[ia + 2]); qPer(T4, 0, q, b.B * 4, giroAsse(b.a, -0.6 * tA, T3), 0); metti(b.B, T4, 0, x[ia], x[ia + 1], x[ia + 2], rip[ia], rip[ia + 1], rip[ia + 2]);
-      qPer(T4, 0, q, b.F * 4, giroAsse(b.b, 0.5 * tH, T3), 0); metti(b.FT, T4, 0, x[ib], x[ib + 1], x[ib + 2], rip[ib], rip[ib + 1], rip[ib + 2]); qPer(T4, 0, q, b.F * 4, giroAsse(b.b, -0.75 * tF, T3), 0); metti(b.F, T4, 0, x[ib], x[ib + 1], x[ib + 2], rip[ib], rip[ib + 1], rip[ib + 2]);
+      const tA = torsione(q, b.S, b.B, b.a), tF = torsione(q, b.B, b.F, b.b), tH = torsione(q, b.F, b.H, b.b), ia = b.B * 3, ib = b.F * 3; metti(b.BT, q, b.B * 4, x[ia], x[ia + 1], x[ia + 2], rip[ia], rip[ia + 1], rip[ia + 2]); qPer(T4, 0, q, b.B * 4, giroAsse(b.a, -0.6 * tA, T3), 0); metti(b.B, T4, 0, x[ia], x[ia + 1], x[ia + 2], rip[ia], rip[ia + 1], rip[ia + 2]); mezza(b.B, T4, 0);
+      qPer(T4, 0, q, b.F * 4, giroAsse(b.b, 0.5 * tH, T3), 0); metti(b.FT, T4, 0, x[ib], x[ib + 1], x[ib + 2], rip[ib], rip[ib + 1], rip[ib + 2]); qPer(T4, 0, q, b.F * 4, giroAsse(b.b, -0.75 * tF, T3), 0); metti(b.F, T4, 0, x[ib], x[ib + 1], x[ib + 2], rip[ib], rip[ib + 1], rip[ib + 2]); mezza(b.F, T4, 0);
     }
     for (const s of ['CordS', 'CordD']) { const k = nomi['Spine2']; metti(nomi[s], q, k * 4, x[k * 3], x[k * 3 + 1], x[k * 3 + 2], rip[k * 3], rip[k * 3 + 1], rip[k * 3 + 2]); }
     // capelli e cappuccio: una punta attaccata a una molla; la rotazione e' quella che porta il perno-punta fermo su quello vero

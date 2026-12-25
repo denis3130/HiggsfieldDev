@@ -308,12 +308,12 @@ export class Interfaccia {
   // i numeri dei colpi: nascono nel punto del mondo e lo seguono mentre la camera gira
   numero({ x, y, z, testo: t, tipo = 'danno' }) {
     let n = this.num.find((q) => q.t >= q.dura) || this.num.reduce((a, b) => (a.t / a.dura > b.t / b.dura ? a : b)); const D = { danno: 0.72, critico: 1.05, preso: 0.8, cura: 1.15, parata: 0.7, perfetta: 1.1, esecuzione: 1.5 }; Object.assign(n, { x, y, z, tipo, t: 0, dura: D[tipo] || 0.8, dx: (Math.random() - 0.5) * (tipo === 'critico' ? 90 : 76), su: tipo === 'preso' ? -26 : tipo === 'cura' ? 62 : 44 + Math.random() * 26, g: tipo === 'esecuzione' ? -5 : tipo === 'critico' ? -8 + Math.random() * 4 : 0 });
-    n.el.className = 's-num ' + tipo; n.el.textContent = typeof t === 'number' ? cifre(t) : t;
+    n.el.className = 's-num ' + tipo; n.el.textContent = typeof t === 'number' ? cifre(t) : t; n.mezzo = typeof t === 'number' ? 0 : n.el.offsetWidth / 2; /* le parole non escono mai dai bordi */
   }
   _numeri(dt) {
     for (const n of this.num) {
       if (n.t >= n.dura) continue; n.t += dt; if (n.t >= n.dura) { n.el.style.opacity = 0; continue; } const p = this.proietta(n.x, n.y, n.z); if (!p.ok) { n.el.style.opacity = 0; continue; } const q = n.t / n.dura, o = 1 - (1 - q) ** 3, z = this.z, b = Math.min(1, n.t / 0.13), forte = n.tipo === 'critico' || n.tipo === 'esecuzione' || n.tipo === 'perfetta';
-      const s = this.calmo ? 1 : (forte ? mix(2.5, 1, 1 - (1 - b) ** 3) : mix(1.55, 1, b)) * (forte ? 1 + 0.05 * q : 1), fermo = n.tipo === 'perfetta' || n.tipo === 'parata' || n.tipo === 'esecuzione', alto = p.y - n.su * (fermo ? 0.6 : 1) * o * z, y = forte || fermo ? Math.max(alto, this.ovale.su + 12 * z) : alto; /* le scritte grandi restano sotto il nome del nemico */ n.el.style.opacity = Math.min(1, n.t / 0.04, (1 - q) * 3.4).toFixed(2); n.el.style.transform = `translate(${n1(p.x + (fermo ? 0 : n.dx * o * z))}px, ${n1(y)}px) translate(-50%, -50%) rotate(${n1(n.g)}deg) scale(${s.toFixed(2)})`;
+      const s0 = this.calmo ? 1 : (forte ? mix(2.5, 1, 1 - (1 - b) ** 3) : mix(1.55, 1, b)) * (forte ? 1 + 0.05 * q : 1), s = n.mezzo && b >= 1 ? Math.min(s0, (this.w - 24) / (2 * n.mezzo)) : s0, fermo = n.tipo === 'perfetta' || n.tipo === 'parata' || n.tipo === 'esecuzione', alto = p.y - n.su * (fermo ? 0.6 : 1) * o * z, y = forte || fermo ? Math.max(alto, this.ovale.su + 12 * z) : alto; /* le scritte grandi restano sotto il nome del nemico */ n.el.style.opacity = Math.min(1, n.t / 0.04, (1 - q) * 3.4).toFixed(2); const x0 = p.x + (fermo ? 0 : n.dx * o * z), mx = n.mezzo ? Math.min(this.w / 2, n.mezzo * s + 14) : 0; n.el.style.transform = `translate(${n1(mx ? Math.max(mx, Math.min(this.w - mx, x0)) : x0)}px, ${n1(y)}px) translate(-50%, -50%) rotate(${n1(n.g)}deg) scale(${s.toFixed(2)})`;
     }
   }
   combo(n) {
