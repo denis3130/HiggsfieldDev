@@ -85,7 +85,7 @@ def polsino():
     nu = 24; th, v = gr(np.arange(nu) / nu * 2 * np.pi, np.array([0, .10, .26, .44, .62, .80, 1.])); c, s = np.cos(th), np.sin(th); y0 = -.079 - .010 * np.exp(-(np.abs(np.arctan2(s, c)) / rad(34)) ** 1.4) + .017 * campana(np.arctan2(s, -c), 0, rad(60)); y1 = .013
     y = y0 + (y1 - y0) * v; k = np.clip(-y / .080, 0, 1.2); a = .0375 + .0265 * k ** 1.55 + .003 * liscio(y, .0, .013); b = .0310 + .0275 * k ** 1.55 + .002 * liscio(y, .0, .013); e = 2.25; r = (np.abs(s / a) ** e + np.abs(c / b) ** e) ** (-1 / e)
     ang = np.arctan2(s, c); r = r + .0034 * k ** .9 * np.where(np.abs(ang) < rad(7.6), 1., 0) + .0010 * k ** 1.3 * np.cos(6 * ang) * liscio(np.abs(ang), rad(118), rad(80)) + .0016 * liscio(c, -.2, -.8)
-    dy = np.where(y < 0, y, 0); P = mano(r * s, y, -r * c - .002) + (nz(M.AV.a) - H_m[:, 1]) * dy[..., None]; p = piastra(P, orlo=dict(giu=.0032, su=.0), chiuso_u=True, interno=.8, fuori=lambda P: o_m + H_m[:, 1] * ((P - o_m) @ H_m[:, 1])[..., None], nome='bra_polsino'); n_ = c.shape; su = lambda q: (q - o_m) @ H_m[:, 1]; prf = .0128; togli(p, lambda q, t: (t == 2) & (su(q) > -.040) | (t == 1) & (su(q) > -.02) & (np.linalg.norm((q - o_m) @ H_m[:, [0, 2]], axis=1) < np.interp(0, [0, 1], [.0, .0]) + _rag_su(q))); p.angolo = 40; p.densita = 1.25; return p.osso('LeftHand')
+    dy = np.where(y < 0, y, 0); P = mano(r * s, y, -r * c - .002) + (nz(M.AV.a) - H_m[:, 1]) * dy[..., None]; p = piastra(P, orlo=dict(giu=.0032, su=.0), chiuso_u=True, interno=.8, fuori=lambda P: o_m + H_m[:, 1] * ((P - o_m) @ H_m[:, 1])[..., None], nome='bra_polsino'); n_ = c.shape; su = lambda q: (q - o_m) @ H_m[:, 1]; prf = .0128; togli(p, lambda q, t: (t == 2) & (su(q) > -.040) | (t == 1) & (su(q) > -.02) & (np.linalg.norm((q - o_m) @ H_m[:, [0, 2]], axis=1) < np.interp(0, [0, 1], [.0, .0]) + _rag_su(q))); p.angolo = 40; p.densita = 1.25; return p.osso('LeftPolsino')      # osso suo: parti/polsi.py
 KX = np.array([-.0285, -.0005, .0215, .0425]); KY = np.array([.1105, .1125, .1065, .0965])                 # nocche (giunti delle prime falangi) nel riferimento della mano
 _DZ = None
 def dorsale(x, y):
@@ -286,5 +286,5 @@ def costruisci():
         if 'polsino' in p.nome: p.mat[p.tipo == 2] = 'cuoio'
     return o
 if __name__ == '__main__':
-    pz = costruisci(); n = {}; [n.__setitem__(p.nome, p.tri()) for p in pz if not p.nome.endswith('_dx')]; print(sum(p.tri() for p in pz), 'triangoli', {k: v for k, v in n.items() if v > 90}); IO.salva('braccia', pz)
+    pz = costruisci(); n = {}; [n.__setitem__(p.nome, p.tri()) for p in pz if not p.nome.endswith('_dx')]; print(sum(p.tri() for p in pz), 'triangoli', {k: v for k, v in n.items() if v > 90}); IO.salva('braccia', pz); import polsi, scheletro; polsi.scrivi(scheletro.costruisci(), os.path.dirname(IO.QUI))
     if len(sys.argv) > 1: import runpy; sys.argv = sys.argv[:1] + sys.argv[1:]; runpy.run_path(os.path.join(QUI, 'braccia_vista.py'), run_name='x')

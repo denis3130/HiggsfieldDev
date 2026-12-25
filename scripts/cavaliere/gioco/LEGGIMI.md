@@ -33,7 +33,7 @@ Le prove usano `window.PROVA` (in fondo a `js/main.js`): `ferma()`, `passo(secon
 ## Com'è fatto
 
 - `main.js`: avvio, passo fisso a 1/60 con disegno interpolato, ondate, lanterna, morte e ritorno, menu.
-- `giocatore.js`, `nemico.js`, `combattimento.js`: regole. `personaggio.js`: modello, clip mescolate, ombre, fiale che si vedono e si nascondono. `molle.js`: stoffe e cose appese. `viso.js`: occhi e palpebre.
+- `giocatore.js`, `nemico.js`, `combattimento.js`: regole. `personaggio.js`: modello, clip mescolate, ombre, fiale che si vedono e si nascondono. `molle.js`: stoffe e cose appese. `polsi.js`: gira la mano attorno all'impugnatura per raddrizzare il polso (la spada resta esattamente dov'è) e muove la svasatura della manopola. `viso.js`: occhi e palpebre.
 - `camera.js`, `input.js`, `ui.js`, `guarda.js`, `post.js` (bagliore e colore), `crediti.js`.
 - `arena.js`, `effetti.js`, `suoni.js`: chiostro, fuoco della lama, vetri e scintille, suoni registrati.
 - Le tre cariche sono fiale sul cinturone: ossa `Fiala1..3` e `FialaMano` (quella che ha in mano). Quando si prende, si beve, si rompe e si lascia lo dicono `prende`, `effetto`, `rompe`, `lascia` e `visiera` nel json delle mosse `Cura` e `Accendi`.

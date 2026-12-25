@@ -1,0 +1,110 @@
+{
+ "Idle": {
+  "durata": 8.0,
+  "loop": true,
+  "fps": 30,
+  "passi": []
+ },
+ "Guardia": {
+  "durata": 7.2,
+  "loop": true,
+  "fps": 30,
+  "passi": []
+ },
+ "Walk": {
+  "durata": 1.2,
+  "loop": true,
+  "fps": 30,
+  "vel": 1.5,
+  "passi": [
+   [
+    0.0,
+    "S"
+   ],
+   [
+    0.633,
+    "D"
+   ]
+  ]
+ },
+ "Run": {
+  "durata": 0.733,
+  "loop": true,
+  "fps": 60,
+  "vel": 4.4,
+  "passi": [
+   [
+    0.0,
+    "S"
+   ],
+   [
+    0.367,
+    "D"
+   ]
+  ]
+ },
+ "Sprint": {
+  "durata": 0.7,
+  "loop": true,
+  "fps": 60,
+  "vel": 5.8,
+  "passi": [
+   [
+    0.0,
+    "S"
+   ],
+   [
+    0.35,
+    "D"
+   ]
+  ]
+ },
+ "WalkBack": {
+  "durata": 1.133,
+  "loop": true,
+  "fps": 30,
+  "vel": -1.1,
+  "passi": [
+   [
+    0.0,
+    "S"
+   ],
+   [
+    0.567,
+    "D"
+   ]
+  ]
+ },
+ "StrafeL": {
+  "durata": 1.0,
+  "loop": true,
+  "fps": 30,
+  "vel": 1.05,
+  "passi": [
+   [
+    0.0,
+    "S"
+   ],
+   [
+    0.467,
+    "D"
+   ]
+  ]
+ },
+ "StrafeR": {
+  "durata": 1.0,
+  "loop": true,
+  "fps": 30,
+  "vel": 1.05,
+  "passi": [
+   [
+    0.0,
+    "S"
+   ],
+   [
+    0.6,
+    "D"
+   ]
+  ]
+ }
+}

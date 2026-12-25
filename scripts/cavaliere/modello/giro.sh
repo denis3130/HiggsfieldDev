@@ -7,7 +7,7 @@ passo() { echo "== $*" >> $L; "$@" >> $L 2>&1 || { echo "ERRORE in: $*" >> $L; e
 case $1 in
   stoffe) passo $T $PY parti/stoffe.py;;
   pezzi) passo $T $PY parti/busto.py --no; passo $T $PY parti/armi.py --no; passo $T $PY parti/fondina.py;;
-  mosse) for k in "mosse_passi.py salva" "mosse_schivate.py salva" mosse_leggeri.py mosse_pesanti.py mosse_fuoco.py mosse_fiale.py mosse_spento.py; do passo $T $PY ../anim/$k; done;;
+  mosse) for k in "mosse_passi.py salva" "mosse_schivate.py salva" mosse_leggeri.py mosse_pesanti.py mosse_fuoco.py mosse_fiale.py mosse_spento.py "mosse_salto.py salva" "mosse_lume.py salva"; do passo $T $PY ../anim/$k; done;;
   monta) passo $T $PY monta.py lato=2048 nome=$N; passo node ../gioco/strumenti/clip_leggero.mjs ../gioco/assets/$N/$N.json;;
   *) echo "giro.sh pezzi|stoffe|mosse|monta [nome]"; exit 2;;
 esac

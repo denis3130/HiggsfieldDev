@@ -1,0 +1,11 @@
+{
+ "Salto": {
+  "durata": 0.8,
+  "loop": false,
+  "fps": 60,
+  "cima": 0.33,
+  "terra": 0.51,
+  "piega": 0.66,
+  "passi": []
+ }
+}

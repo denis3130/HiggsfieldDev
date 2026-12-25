@@ -97,7 +97,9 @@ def mosse():
     for n, M in o.items():
         if getattr(M, 'unita', 0): continue
         if n == 'Risveglio': continue
-        if n == 'Knockdown': raccorda(M, g, .10, 0, BR)
+        if n == 'Knockdown':
+            raccorda(M, g, .10, 0, BR)
+            M.p[6:11, 1] = (.968, .985, .992, .982, .955)      # il bacino saltava su di 8 cm in un fotogramma mentre lo sbalza: un arco solo, e la punta del piede resta fuori da terra
         elif n == 'GetUp': raccorda(M, o['Knockdown'].istante(9), .08, 0, BR); raccorda(M, g, 0, .20, BR)
         else: raccorda(M, g, .05, .10, BR)
         M.unita = 1

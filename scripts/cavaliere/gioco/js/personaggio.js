@@ -7,6 +7,7 @@ import { CONFIG } from './config.js';
 import { limita, liscia, misto, smorza, giro, verso } from './util.js';
 import { Molle } from './molle.js';
 import { Piedi } from './piedi.js';
+import { Polsi, Gomiti } from './polsi.js';
 import { Viso } from './viso.js';
 
 const ANDATURE = ['Idle', 'Guardia', 'Walk', 'Run', 'Sprint', 'WalkBack', 'StrafeL', 'StrafeR', 'E_Idle', 'E_Guardia', 'E_Walk', 'E_Run', 'E_WalkBack', 'E_StrafeL', 'E_StrafeR'];
@@ -247,9 +248,9 @@ export class Personaggio {
     this.spada = this.o.Spada || this.o.Arma || this.o.PresaD;      // animata: la presa cambia da una mossa all'altra
     this.fiale = [1, 3, 2].map((i) => this.o['Fiala' + i]).filter(Boolean); this.fialaMano = this.o.FialaMano;      // si prende dall'ultima: quella di mezzo
     this.anim = new Animatore(this.corpo, stampo);
-    this.molle = new Molle(this.corpo, this.o, this.radice); this.viso = new Viso(this.o); this.occhiChiusi = 0; this.piedi = new Piedi(this.o);
+    this.molle = new Molle(this.corpo, this.o, this.radice); this.viso = new Viso(this.o); this.occhiChiusi = 0; this.piedi = new Piedi(this.o); this.polsi = new Polsi(this.o); this.gomiti = new Gomiti(this.o);
     // ossa ritoccate a mano dopo le clip: prima di ogni posa tornano com'erano, se no il ritocco si somma
-    this.ritocca = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'Visiera', 'LeftShoulder', 'RightShoulder'].map((n) => this.o[n]).filter(Boolean).map((b) => ({ b, q: b.quaternion.clone(), riposo: b.quaternion.clone() }));
+    this.ritocca = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'Visiera', 'LeftShoulder', 'RightShoulder', ...Polsi.OSSA].map((n) => this.o[n]).filter(Boolean).map((b) => ({ b, q: b.quaternion.clone(), riposo: b.quaternion.clone() }));
     this.pos = V(); this.posP = V(); this.ry = 0; this.ryP = 0;
     this.sguardo = V(); this.pesoSguardo = 0; this.guarda = false; this.dirTesta = new THREE.Vector3(0, 0, 1);
     this.visiera = 0; this.visieraVuole = 0; this.piuSu = 0; this.fiato = 0; this.affanno = 0;
@@ -312,7 +313,7 @@ export class Personaggio {
     const A = this.anim, v = A.andava || 0, base = !!A.pila.at(-1).base, fermo = v < 0.5 || (A.frena && v < FRENA), W = A.pesi, P = this.piedi; if (base && A.pila.length === 1 && P.t < 0 && v < 0.01) for (const n of FERME) if (W[n] > 0.995) P.impara(n, this.radice);
     P.aggiorna(dt, this.radice, base && !fermo, base && fermo, A.sosta || W); P.ricorda();
   }
-  disegna(alfa, dt) { this._posa(alfa, dt); if (dt > 0) this._pianta(dt); if (this.visiera < 0.9) this.viso.aggiorna(dt, this.occhiChiusi); this.molle.aggiorna(dt, this.radice); }
+  disegna(alfa, dt) { this._posa(alfa, dt); if (dt > 0) this._pianta(dt); this.polsi.aggiorna(); this.gomiti.aggiorna(); if (this.visiera < 0.9) this.viso.aggiorna(dt, this.occhiChiusi); this.molle.aggiorna(dt, this.radice); }
   triangoli() { let n = 0; for (const m of this.maglie) if (m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; return n; }
   // geometrie e texture sono dello stampo, qui si liberano solo i materiali e lo scheletro di questa istanza
   libera() { this.radice.removeFromParent(); for (const m of this.materiali) m.dispose(); for (const m of this.maglie) if (m.skeleton) m.skeleton.dispose(); this.anim.mix.stopAllAction(); }

@@ -4,6 +4,7 @@ l'utente ha visto il cavaliere e ha scritto: «perché ha delle candele sulla sp
 2. **Spalla sinistra** = uno spallaccio vero, grande, più grande del destro, col guardacollo: la figura resta asimmetrica e si riconosce da dietro. Ossa e tre lame restano quelle (`LeftSpallaccio`, `LeftLama1/2/3`). I nodi `Cero1..3` e l'attributo `.luce` non esistono più.
 3. **Le tre cariche** (cura o lama accesa) sono tre FIALE di vetro in una fondina di cuoio sul cinturone, davanti a sinistra: ossa `Fiala1..3` (padre `Hips`) e `FialaMano` (padre `LeftHand`). Parte nuova: `parti/fiale.py`, prefisso `fia_`. Cura = beve una fiala. Accensione = rompe una fiala sulla lama e ci passa sopra la mano: il fuoco segue la mano fino alla punta.
 4. Lo stoppino nello sguscio della lama resta (è quello che prende fuoco). Tutto il resto del contratto vale ancora.
+5. **La svasatura della manopola ha un osso suo** (25/12): `LeftPolsino`, `RightPolsino`, figli dell'avambraccio col perno nel polso. Segue la mano in torsione, ma della piega prende solo i primi 16 gradi (`parti/polsi.py`): prima l'avambraccio usciva da una parete della manopola. Le mosse non si riesportano, le tracce le aggiunge `monta.py`.
 
 # L'Ultimo Cero — contratto dei modellatori
 
@@ -49,7 +50,7 @@ Se ti serve spostare il perno di un osso dell'armatura (es. `Visiera`) riscrivil
 
 ### Ossa a disposizione (perno → cosa ci va)
 Corpo: `Hips` (1.04) `Spine02` (1.115) `Spine` (petto) `neck` `Head`, `LeftShoulder LeftArm LeftForeArm LeftHand`, dita `LeftHandThumb1..3 …Index …Middle …Ring …Pinky`, `LeftUpLeg LeftLeg LeftFoot LeftToeBase` (e Right…). `Spine01` si muove come `Spine`.
-Armatura (si muovono da sole, calcolate da `derivate.py`): `Visiera`; `LeftSpallaccio` (25% del braccio, max 18°: portacero, ceri, cera, ventola) e `LeftLama1/2/3` (45/72/100%); `RightSpallaccio` (45%, max 35°: coppa) e `RightLama1/2/3` (62/82/100%); `Left/RightGomito` e `Left/RightGinocchio` (metà piega: cubitiera, ginocchiello); `Falda` (metà tra bacino e petto: lame alte delle falde); `Left/RightScarsella` (si alza con la coscia, cerniera a quota 1.00). Le lame intermedie tra due ossa si danno a uno dei due, mai sfumate.
+Armatura (si muovono da sole, calcolate da `derivate.py`): `Visiera`; `LeftSpallaccio` (25% del braccio, max 18°: portacero, ceri, cera, ventola) e `LeftLama1/2/3` (45/72/100%); `RightSpallaccio` (45%, max 35°: coppa) e `RightLama1/2/3` (62/82/100%); `Left/RightPolsino` (svasatura della manopola, al massimo 16 gradi di piega); `Left/RightGomito` e `Left/RightGinocchio` (metà piega: cubitiera, ginocchiello); `Falda` (metà tra bacino e petto: lame alte delle falde); `Left/RightScarsella` (si alza con la coscia, cerniera a quota 1.00). Le lame intermedie tra due ossa si danno a uno dei due, mai sfumate.
 A molla nel gioco (le crea chi modella le stoffe e la cintura, in `ws/ossa_extra_<parte>.json`: `{nome: {"padre": nome, "p": [x,y,z] in glTF, "y": [..], "z": [..]}}`, con `scheletro.b2g` per convertire; y = verso il pezzo dopo della catena, z = fuori): `Manto<colonna>_<n>`, `Gonna<colonna>_<n>`, `Fodero`, `Borsa`, `Chiave`, `Cordino`, `Spegnitoio`. `Spada` (figlia della presa destra, stesso perno di `PresaD`: tutta la spada). Nodi `Cero1..3` (padre `LeftSpallaccio`, sulla punta dello stoppino; Cero1 = il più basso).
 
 ### Strumenti

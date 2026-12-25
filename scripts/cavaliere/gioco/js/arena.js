@@ -286,7 +286,7 @@ export async function creaArena({ THREE, scena, renderer, qualita = 'alta' }) {
 
   const radice = new THREE.Group(), tempo = { value: 0 }, scala = { value: 700 }, usati = []; radice.name = 'arena'; scena.add(radice);
   scena.fog = new THREE.FogExp2(0xffffff, 0); scena.background = null;
-  const rtAmb = mappaAmbiente(THREE, renderer), ambiente = rtAmb.texture; scena.environment = ambiente; scena.environmentIntensity = .85;
+  let rtAmb = mappaAmbiente(THREE, renderer), ambiente = rtAmb.texture; scena.environment = ambiente; scena.environmentIntensity = .85;
   const specchio = { tSpecchio: { value: null }, specchio: { value: 0 } };
   const mat = { pietra: materialePietra(THREE, tx), ferro: materialeFerro(THREE, tx), cera: materialeCera(THREE), piante: materialePiante(THREE, tx), suolo: materialeSuolo(THREE, tx, specchio, bassa), fondale: new THREE.MeshBasicMaterial({ color: 0x05070a, alphaMap: tx.fondale, alphaTest: .5, side: THREE.DoubleSide }) };
   const zone = {}; for (const [n, z] of Object.entries(d.zone)) {
@@ -308,11 +308,16 @@ export async function creaArena({ THREE, scena, renderer, qualita = 'alta' }) {
   const centro = new THREE.Vector3(0, 0, 1), dim = new THREE.Vector2(); seguiLuna(centro);
 
   // il chiostro visto dal centro, per le pozze: sei riprese piccole, una volta sola
-  let rtSpecchio = null;
-  if (!bassa) {
-    rtSpecchio = new THREE.WebGLCubeRenderTarget(alta ? 256 : 128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); const cc = new THREE.CubeCamera(.1, 90, rtSpecchio); cc.position.set(0, 1.5, 0); radice.add(cc);
+  let rtSpecchio = null; const ritrae = () => {
+    const cc = new THREE.CubeCamera(.1, 90, rtSpecchio); cc.position.set(0, 1.5, 0); radice.add(cc); specchio.tSpecchio.value = null; specchio.specchio.value = 0;
     const altri = scena.children.filter(o => o !== radice && o.visible); altri.forEach(o => { o.visible = false; }); extra[2].visible = false; const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; cc.update(renderer, scena); renderer.toneMapping = tm; altri.forEach(o => { o.visible = true; }); extra[2].visible = true; radice.remove(cc); specchio.tSpecchio.value = rtSpecchio.texture; specchio.specchio.value = 1;
+  };
+  if (!bassa) {
+    rtSpecchio = new THREE.WebGLCubeRenderTarget(alta ? 256 : 128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); ritrae();
   } else { const v = new THREE.WebGLCubeRenderTarget(1); rtSpecchio = v; specchio.tSpecchio.value = v.texture; }
+
+  // il telefono può riprendersi la scheda video e poi ridarla: queste due immagini dipinte non tornano da sole, e senza l'ambiente l'armatura resta nera
+  renderer.domElement.addEventListener('webglcontextrestored', () => { rtAmb = mappaAmbiente(THREE, renderer); if (scena.environment === ambiente) scena.environment = rtAmb.texture; ambiente = rtAmb.texture; if (!bassa) ritrae(); });
 
   return {
     ...col, lanterna, luna, ambiente, radice,

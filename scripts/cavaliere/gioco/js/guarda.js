@@ -47,6 +47,7 @@ export class Guarda {
     dir('studio', 0xffefdc, 2.7, 1.9, 3.4, 2.8); dir('studio', 0xa9c6ff, 1.5, -2.6, 2.3, -2.2); dir('studio', 0xffcf9c, 0.9, 2.4, 1.6, -2.4);
     for (const l of [luci.notte[0], luci.studio[0]]) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); Object.assign(l.shadow.camera, { left: -1.8, right: 1.8, top: 2.6, bottom: -1.2, near: 0.5, far: 12 }); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.012; }
     this.ambienti = { notte: mondo.arena.ambiente, studio: this._studio() };
+    mondo.renderer.domElement.addEventListener('webglcontextrestored', () => { this.ambienti = { notte: mondo.scena.environment, studio: this._studio() }; if (this.luce) this.scena.environment = this.ambienti[this.luce]; });
     const S = $('#guarda'), T = mondo.tela;
     const elenco = $('.mosse', S), mosse = Object.keys(NOMI).filter((n) => mondo.giocatore.p.stampo.clip.has(n));
     elenco.replaceChildren(...mosse.map((n) => { const e = document.createElement('button'); e.textContent = NOMI[n]; e.dataset.mossa = n; e.addEventListener('click', () => this.suona(n)); return e; }));

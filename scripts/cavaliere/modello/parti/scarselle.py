@@ -8,6 +8,7 @@ def formula(y, y0, sdraiato, s):
     from scipy.spatial.transform import Rotation as Ro
     f = np.degrees(np.arctan2(y[:, 2], -y[:, 1]) - np.arctan2(y0[2], -y0[1])); f = (f + 180) % 360 - 180; f = np.where(f < -120, f + 360, f); g = f - GIOCO; g = np.minimum(np.where(g > 0, g, 0) + 4 * np.log1p(np.exp(-np.abs(g) / 4)) * (g > -30), MASSIMO)
     ap = np.degrees(np.arcsin(np.clip(y[:, 0] * s, -1, 1)) - np.arcsin(np.clip(y0[0] * s, -1, 1))); u = np.clip((ap - 12) / 28, 0, 1); g = g * (1 - CALA * u * u * (3 - 2 * u) * sdraiato)
+    g = g + np.clip(f - GIOCO, -25, 0) * sdraiato      # da supino, con la coscia più bassa del ventre, si posa su di lei (se no restava su come una pinna)
     ab = np.clip(ap * LATO, -12, LARGO); ro = RULLA * np.maximum(0, ap) * np.clip(g / 30, 0, 1) * sdraiato
     return (Ro.from_euler('x', -g[:, None], degrees=True) * Ro.from_euler('z', (ab * s)[:, None], degrees=True) * Ro.from_euler('y', (-ro * s)[:, None], degrees=True)).as_quat()
 def metti(m):

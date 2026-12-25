@@ -111,9 +111,10 @@ def cavaliere(lato=2048, ss=1, solo_maglia=False, pezzi=None, nome='cavaliere', 
     try: rap = I.integra(P, via, lato=lato, ss=ss, S=S, solo_maglia=solo_maglia)
     finally: I.glb.GLB.salva = vero
     per_gioco(via + '.glb', os.path.join(CAV, 'gioco/assets', nome, nome + '.json')); per_gioco(via + '.glb', os.path.join(CAV, 'gioco/assets', nome, nome + '_leggero.json'), clip=False, rapporto=.45); json.dump(J, open(os.path.join(CAV, 'gioco/assets', nome, 'mosse.json'), 'w'), separators=(',', ':'))
-    if not solo_maglia: immagini(nome)
+    if not solo_maglia:
+        import ombra_manto; f = os.path.join(CAV, f'ws/{nome}_B_colore.png'); im = cv2.imread(f); k = ombra_manto.fattore(nome, im.shape[0]) ** (1 / 2.2); cv2.imwrite(f, (im * k[..., None] + .5).clip(0, 255).astype(np.uint8)); immagini(nome)
     print(f'montato in {time.time() - t0:.0f} s'); return rap
-if __name__ == '__main__':                                                                                                               # le tre aggiunte si agganciano a mosse() e per_gioco(): chiavi delle fiale, scarselle che si fermano da sdraiato, fondina che segue la cintura
-    sys.path.insert(0, os.path.join(CAV, 'modello/parti')); import fiale_sfoltisci, scarselle, fondina
-    for x in (fiale_sfoltisci, scarselle, fondina): x.metti(sys.modules[__name__])
+if __name__ == '__main__':                                                                                                               # le aggiunte si agganciano a mosse() e per_gioco(): chiavi delle fiale, scarselle che si fermano da sdraiato, fondina che segue la cintura, polsini
+    sys.path.insert(0, os.path.join(CAV, 'modello/parti')); import fiale_sfoltisci, scarselle, fondina, polsi, spallacci
+    for x in (fiale_sfoltisci, scarselle, fondina, polsi, spallacci): x.metti(sys.modules[__name__])
     a = dict(x.split('=') for x in sys.argv[1:] if '=' in x); cavaliere(int(a.get('lato', 2048)), int(a.get('ss', 1)), a.get('solo') == 'maglia', nome=a.get('nome', 'cavaliere'))

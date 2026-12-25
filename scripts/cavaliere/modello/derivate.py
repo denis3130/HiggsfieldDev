@@ -1,6 +1,6 @@
 # derivate.py: le ossa dell'armatura, calcolate dalle ossa vere. Entrano ed escono rotazioni LOCALI (T,3,3) in glTF. Usato da vedi.py (pose) e mosse.py (clip).
 import os, sys, numpy as np
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'parti')); import scarselle as SF
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'parti')); import scarselle as SF, polsi as PO
 def _matrici(q):
     from scipy.spatial.transform import Rotation as Ro
     return Ro.from_quat(q).as_matrix()
@@ -19,6 +19,7 @@ def calcola(L, S):
         for n in ('Spallaccio', 'Lama1', 'Lama2', 'Lama3'):
             k, m = SPALLA[X + n]; m = np.radians(m); t = k * an; t = m * np.tanh(t / m) if m < 1.6 else np.minimum(t, m); o[X + n] = _asse(ax, t) @ loc(X + n)
         for a, b in (('Gomito', 'ForeArm'), ('Ginocchio', 'Leg')): y0 = loc(X + b)[:, 1]; y = L[X + b][..., 1]; ax = np.cross(np.broadcast_to(y0, y.shape), y); o[X + a] = _asse(ax, np.arctan2(np.linalg.norm(ax, axis=-1), y @ y0) * .5) @ loc(X + a)      # solo la piega: la torsione dell'avambraccio non gira la cubitiera
+        if X + 'Polsino' in G: o[X + 'Polsino'] = PO.formula(L[X + 'Hand'], loc(X + 'Hand'))      # la svasatura della manopola segue la mano solo per i primi gradi
         y0 = loc(X + 'UpLeg')[:, 1]; y = L[X + 'UpLeg'][..., 1]; fl = np.degrees(np.arctan2(y[..., 2], -y[..., 1]) - np.arctan2(y0[2], -y0[1])); fl = (fl + 180) % 360 - 180; fl = np.where(fl < -120, fl + 360, fl); o['_' + X] = fl
         # segue la coscia anche di lato; da sdraiato (il davanti del bacino guarda in alto) scende e si posa in grembo
         su_ = np.clip(L['Hips'][..., 1, 2], 0, 1) if 'Hips' in L else np.zeros(y.shape[:-1]); o[X + 'Scarsella'] = _matrici(SF.formula(y.reshape(-1, 3), y0, np.broadcast_to(su_, y.shape[:-1]).reshape(-1), s_)).reshape(y.shape[:-1] + (3, 3))
