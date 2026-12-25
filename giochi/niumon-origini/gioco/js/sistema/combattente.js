@@ -8,6 +8,7 @@ import { sposta } from './corpo.js';
 
 const PI = Math.PI, H = Math.hypot;
 export const lim = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), mix = (a, b, k) => a + (b - a) * k, lisc = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t); }, avv = (a) => { a %= PI * 2; return a > PI ? a - PI * 2 : a < -PI ? a + PI * 2 : a; }, verso = (dt, k) => 1 - Math.exp(-dt * k), caso = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+export const hex3 = (c) => [1, 3, 5].map((i) => Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 2.2));
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 export class Combattente {

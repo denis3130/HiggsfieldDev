@@ -50,3 +50,14 @@ export class Colonna {
   aggiorna(dt) { this.t += dt; this.u.uK.value = Math.min(1, this.t / this.dura); if (this.t > this.dura) { this.butta(); return false; } return true; }
   butta() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
 }
+
+// ---------- il faro: un filo di luce che si vede da tutta la valle, sopra un varco aperto ----------
+const AF = `uniform float uForza; uniform vec3 uC; in vec2 vU; in vec3 vP;
+void main() { ${MORBIDO} float x = abs(vU.x - 0.5) * 2.0, n = rum(vec2(vU.x * 0.4, vU.y * 2.4 - uTempo * 0.05)).r, m = rum(vec2(vU.x * 0.8 + 0.3, vU.y * 6.0 - uTempo * 0.16)).a, c = exp(-x * x * 7.0) * 0.34 + exp(-x * x * 90.0) * 0.95, v = smoothstep(0.0, 0.05, vU.y) * pow(1.0 - vU.y, 1.3), a = c * v * (0.40 + 0.7 * n + 0.3 * m) * uForza * smoothstep(0.0, 1.5, dav); oCol = vec4((uC * 1.5 + vec3(0.16, 0.24, 0.34)) * a, a * 0.22); }`;
+export class Faro {
+  constructor(scena, colore, h = 95) { this.u = { uForza: { value: 0 }, uC: { value: V(colore) } }; this.m = nuovo(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), DRITTO, AF, this.u, 16); this.h = h; scena.add(this.m); }
+  metti(p) { this.p = p; this.m.position.set(p.x, p.y + 2, p.z); return this; }
+  // da lontano resta largo abbastanza da vedersi, da vicino si spegne e lascia guardare il varco
+  aggiorna(dt, cam, vuole = 1) { const d = Math.hypot(cam.position.x - this.p.x, cam.position.z - this.p.z), k = Math.min(1, Math.max(0, (d - 9) / 22)); this.u.uForza.value += (vuole * k - this.u.uForza.value) * (1 - Math.exp(-dt * 2.5)); this.m.visible = this.u.uForza.value > 0.01; this.m.scale.set(Math.max(2.4, d * 0.034), this.h, 1); this.m.updateMatrixWorld(); }
+  butta() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
+}

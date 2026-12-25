@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prova delle finestre del Sistema</title>
+<!-- la stessa regola severa della pagina vera; solo il copione di prova, qui sotto, puo' stare in linea -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="../../gioco/css/sistema.css">
+</head>
+<body>
+<script type="module">
+// finestre.html?mostra=<schermata>[&tocco=1][&livello=12] : porta subito a una schermata, con una valle finta dietro.
+// Senza "mostra" c'e' l'elenco. Tasti: quelli del gioco (Tab apre il menu).
+const memoria = new Map(); Object.defineProperty(window, 'localStorage', { value: { getItem: (k) => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, v), removeItem: (k) => memoria.delete(k) } });   // la partita vera non si tocca
+window.vietato = []; addEventListener('securitypolicyviolation', (e) => { window.vietato.push(e.violatedDirective + ' ' + e.blockedURI + ' ' + (e.sample || '')); console.error('CSP', e.violatedDirective, e.blockedURI, e.sample); });
+const { Stato } = await import('../../gioco/js/sistema/stato.js'), { Interfaccia } = await import('../../gioco/js/sistema/finestre.js'), { VOCE } = await import('../../gioco/js/sistema/dati.js');
+const q = new URLSearchParams(location.search), mostra = q.get('mostra'), B = document.body.style; Object.assign(B, { margin: 0, height: '100dvh', overflow: 'hidden', background: '#0b1220 url(sfondo_prova.jpg) center / cover', touchAction: 'none' }); document.documentElement.style.height = '100%';
+const s = new Stato(), p = s.p; if (!q.has('nuova')) { Object.assign(p, { livello: +(q.get('livello') || 12), esp: 214, punti: 3, rango: 'D', missione: 'varco1', titolo: 'sestesso', titoli: ['nessuno', 'sestesso', 'maschere'], armi: { filo: 2, vetro: 0 }, abilita: ['affondo', 'onda', 'riflesso'], barra: ['affondo', 'riflesso', 'onda', null], conti: { schivataPerfetta: 7, parataPerfetta: 10, catena: 12, esecuzione: 2 }, segrete: { collare: 1 }, fatte: ['occhi'], compagno: 1, niumon: [{ id: 'scheggia', livello: 4, nome: 'Scheggia', k: 1 }, { id: 'custode', livello: 9, nome: 'Custode Incrinato', k: 2 }, { id: 'frana', livello: 6, nome: 'Frana', k: 3 }] }); Object.assign(p.stat, { forza: 14, agilita: 9, vitalita: 11, percezione: 7, spirito: 12 }); Object.assign(p.zaino, { cristallo: 9, basalto: 3, anello: 3, oro: 1, porcellana: 6, pozione: 2 }); Object.assign(p.giornaliera, { giorno: 2, passi: { corsa: 860, colpi: 60, schivate: 11, parate: 1 } }); }
+const suoni = window.suoni = [], comandi = window.comandi = [], ui = window.ui = new Interfaccia(s, { suona: (n) => suoni.push(n), proietta: (x, y) => ({ x: innerWidth / 2 + x * 60, y: innerHeight / 2 - y * 60, ok: true }), comando: (n, giu) => { comandi.push(n + (giu ? '+' : '-')); if (n === 'menu' && giu) ui.aperto ? ui.chiudi() : ui.menu('stato'); } }); window.stato = s;
+if (q.has('tocco')) ui.tocco(true); const V = window.V = { vita: s.vitaMax * 0.72, energia: s.energiaMax * 0.6, fiato: s.fiatoMax * 0.85, visibile: true, nemico: null, ab: [{ id: 'affondo', resta: 0, pronta: true }, { id: 'riflesso', resta: 8, pronta: false }, { id: 'onda', resta: 0, pronta: false }, null], mira: { visibile: false }, vivo: false };
+addEventListener('keydown', (e) => { if (e.code === 'Tab') { e.preventDefault(); ui.menu('stato'); } });
+const attesa = (t) => new Promise((ok) => setTimeout(ok, t)), W = () => innerWidth, scheggia = { nome: 'Scheggia', livello: 6, rango: 'E', vita: 38, vitaMax: 58, tenuta: 12, tenutaMax: 22 }, boss = { nome: 'Custode Incrinato', livello: 9, rango: 'D', vita: 540, vitaMax: 900, tenuta: 60, tenutaMax: 160, boss: true };
+const colpi = () => { const n = (x, y, t, tipo) => ui.numero({ x, y, z: 0, testo: t, tipo }); n(1.6, 0.4, 24, 'danno'); n(2.4, 1.4, 87, 'critico'); n(-1.6, -0.6, 17, 'preso'); n(-0.3, 2.9, 'Perfetta', 'perfetta'); n(-3, 1, 26, 'danno'); n(-2.4, 2, 34, 'cura'); };
+const F = {
+  messaggio: () => ui.finestra({ tipo: 'messaggio', righe: VOCE.inizio, bottoni: [{ id: 'ok', testo: 'Respira', primo: true }] }),
+  missione: () => ui.finestra({ tipo: 'missione', sopra: 'Missione principale', titolo: 'Il primo varco', righe: ['Un varco di rango E si è aperto vicino al sentiero. Chiudilo.'], elenco: [{ testo: 'Chiudi un varco', ora: 0, quante: 1 }, { testo: 'Batti le Schegge', ora: 2, quante: 5 }, { testo: 'Corri', ora: 420, quante: 1200, unita: 'm' }], premio: [{ nome: 'Esperienza', n: 120, colore: '#58b8ff' }, { nome: 'Cristallo di varco', n: 3, colore: '#7fd0ff' }], bottoni: [{ id: 'si', testo: 'Accetta', primo: true }, { id: 'no', testo: 'Più tardi' }] }),
+  urgente: () => ui.finestra({ tipo: 'urgente', sopra: 'Missione urgente', titolo: 'Apri gli occhi', righe: ['Qualcosa è uscito dal varco dietro di te. Ha la tua faccia.', 'Se fallisci, l’Eco prende il tuo posto.'], elenco: [{ testo: 'Batti la tua Eco', ora: 0, quante: 1 }], bottoni: [{ id: 'si', testo: 'Combatti', primo: true }], attesa: 20 }),
+  ricompensa: () => ui.finestra({ tipo: 'ricompensa', sopra: 'Missione compiuta', titolo: 'Il primo varco è chiuso', righe: ['Non male. Per uno di rango E.'], premio: [{ nome: 'Filo d’oro', n: 2, colore: '#ffd27a' }, { nome: 'Porcellana viva', n: 3, colore: '#ffffff' }, { nome: 'Cristallo di varco', n: 4, colore: '#7fd0ff' }], bottoni: [{ id: 'ok', testo: 'Prendi tutto', primo: true }] }),
+  livello: () => { s.di('livello', { livello: p.livello, su: 1, punti: 3 }); return ui.finestra({ tipo: 'livello', bottoni: [{ id: 'punti', testo: 'Dai i punti', primo: true }, { id: 'dopo', testo: 'Dopo' }] }); },
+  livello2: () => ui.finestra({ tipo: 'livello' }),
+  abilita: () => ui.finestra({ tipo: 'abilita', sopra: 'È nata un’abilità', titolo: 'Passo Spezzato', righe: ['Dieci volte hai aspettato l’ultimo istante.', 'Sparisci e ricompari alle sue spalle.'], bottoni: [{ id: 'ok', testo: 'È mia', primo: true }] }),
+  pericolo: () => ui.finestra({ tipo: 'pericolo', sopra: 'Fuori Sistema', titolo: 'Livello ???', righe: ['Il Sistema non riesce a leggerlo.', 'Consiglio: non farti vedere.'], bottoni: [{ id: 'ok', testo: 'Ho capito', primo: true }] }),
+  richiamo: () => ui.finestra({ tipo: 'richiamo', mostro: 'custode', sopra: 'Fiamma blu', titolo: 'Custode Incrinato', righe: ['La fiamma ti sente. Non è un ordine. È un invito.'], elenco: [{ testo: 'Tentativi usati', ora: 1, quante: 3 }], bottoni: [{ id: 'chiama', testo: 'Chiamalo', primo: true }, { id: 'lascia', testo: 'Lascialo andare' }] }),
+  premio: () => ui.finestra({ tipo: 'ricompensa', sopra: 'Missione del giorno completata', titolo: 'Corpo da Portatore', righe: ['Scegli il premio.'], bottoni: [{ id: 'cura', testo: 'Ripristino completo', primo: true }, { id: 'punti', testo: '3 punti' }, { id: 'scatola', testo: 'Scatola a sorpresa' }] }),
+  esame: () => ui.finestra({ tipo: 'ricompensa', sopra: 'Esame superato', titolo: 'Rango D', righe: ['Il Sistema ha cambiato idea su di te.'], bottoni: [{ id: 'ok', testo: 'Avanti', primo: true }] }),
+  livelloVero: () => ui.finestra({ tipo: 'livello', titolo: 'Livello 13', righe: [], premio: [{ nome: 'Punti', n: 3 }], bottoni: [{ id: 'dai', testo: 'Dai i punti', primo: true }, { id: 'poi', testo: 'Dopo' }] }),
+  sussurro: () => ui.finestra({ tipo: 'richiamo', righe: ['La fiamma ti sente.'], attesa: 30 }),
+  voce: () => { V.visibile = false; return ui.finestra({ tipo: 'messaggio', righe: ['Soggetto trovato.', 'Respira.'], attesa: 30 }); },
+  voci: () => { ui.finestra({ lato: 'destra', tipo: 'pericolo', righe: ['È entrato prima di tutti.', 'Nessuno gli ha detto come si esce.'], attesa: 30 }); return ui.finestra({ lato: 'destra', tipo: 'messaggio', righe: ['Il custode è caduto. Il varco non si chiude.', 'Qualcosa brucia ancora. Vai a vedere.'], attesa: 30 }); },
+  penalita: () => ui.finestra({ tipo: 'penalita', sopra: 'Missione giornaliera saltata', titolo: 'Zona di Penalità', righe: ['Sopravvivi per 60 secondi.'], bottoni: [{ id: 'ok', testo: 'Resisti', primo: true }] }),
+  destra: () => { ui.finestra({ lato: 'destra', tipo: 'missione', sopra: 'Missione', titolo: 'Chi risponde?', righe: ['I mostri battuti lasciano una fiamma.'], attesa: 30 }); return ui.finestra({ lato: 'destra', tipo: 'ricompensa', titolo: 'Rompimaschere', righe: ['Nuovo titolo: +8% danni alle Schegge.'], attesa: 30 }); },
+  battaglia: async () => { V.nemico = scheggia; V.mira = { visibile: true, x: W() * 0.5, y: innerHeight * 0.4 }; await attesa(350); ui.combo(27); ui.avviso({ testo: 'Vetro nero', colore: '#ff8a3c', n: 1 }); ui.avviso({ testo: 'Cristallo di varco', colore: '#7fd0ff', n: 2 }); s.daiEsp(16); await attesa(80); colpi(); },
+  boss: async () => { V.nemico = boss; V.vita = s.vitaMax * 0.19; V.ferita = 0.7; ui.invito({ tasto: 'E', testo: 'Richiama' }); await attesa(300); ui.combo(52); ui.numero({ x: 0.6, y: 1.8, testo: 1284, tipo: 'esecuzione' }); },
+  aperto: () => { V.nemico = { ...boss, tenuta: 0, aperto: true }; V.mira = { visibile: true, aperto: true, x: W() * 0.52, y: innerHeight * 0.38 }; },
+  istante: () => { V.nemico = scheggia; ui.istante(1); ui.numero({ x: 0, y: 2.4, testo: 'Perfetta', tipo: 'perfetta' }); },
+  ferita: () => { V.vita = s.vitaMax * 0.12; V.ferita = 1; },
+  cartello: () => ui.cartello('Cripta delle Maschere', 'Varco di rango E'),
+  velo: async () => { await ui.velo(true, 0.5); await attesa(2200); await ui.velo(false, 0.7); },
+  titolo: () => { V.visibile = false; return ui.titolo({ continua: !q.has('nuova') }); },
+  sconfitta: () => ui.sconfitta({ frase: VOCE.morte[1] }),
+  esito: () => ui.esito({ nome: 'Cripta delle Maschere', voto: q.get('voto') || 'S', tempo: 214, livello: 3, esp: 1240, premi: [['porcellana', 3], ['oro', 2], ['cristallo', 4]] }),
+  stato: () => ui.menu('stato'), abilitaMenu: () => ui.menu('abilita'), armi: () => ui.menu('armi'), missioni: () => ui.menu('missioni'), niumon: () => ui.menu('niumon'), opzioni: () => ui.menu('opzioni'), gioco: () => {},
+};
+let prima = performance.now(); const giro = (t) => { const dt = Math.min(0.05, (t - prima) / 1000); prima = t; ui.hud({ vita: V.vita, vitaMax: s.vitaMax, energia: V.energia, energiaMax: s.energiaMax, fiato: V.fiato, fiatoMax: s.fiatoMax, visibile: V.visibile }); ui.nemico(V.nemico); ui.abilita(V.ab); ui.mirino(V.mira); for (const a of V.ab) if (a?.resta > 0) { a.resta = Math.max(0, a.resta - dt); if (!a.resta) a.pronta = true; } if (V.ferita) ui.ferita(V.ferita); ui.aggiorna(dt); requestAnimationFrame(giro); }; requestAnimationFrame(giro);
+await document.fonts.ready;
+if (F[mostra]) Promise.resolve(F[mostra]()).then((r) => { window.risposta = r ?? null; }); else { const n = document.createElement('nav'); Object.assign(n.style, { position: 'fixed', zIndex: 30, left: '12px', right: '12px', top: '45%', display: 'flex', flexWrap: 'wrap', gap: '6px 12px', padding: '14px', background: 'rgba(7,11,22,.86)', font: '16px Testo' }); for (const k in F) { const a = document.createElement('a'); a.href = '?mostra=' + k + (q.has('tocco') ? '&tocco=1' : ''); a.textContent = k; a.style.color = '#bfe3ff'; n.append(a); } document.body.append(n); }
+window.pronto = true;
+</script>
+</body>
+</html>

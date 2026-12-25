@@ -1,0 +1,28 @@
+# Le pietre della cripta: tre fogli che si ripetono senza giunte (muro a conci, lastre del pavimento, pietra liscia lavorata a mano).
+# Ogni foglio: R e G il rilievo, B quanto e' chiaro il sasso (con le fughe e gli incavi piu' scuri).
+from utili import *; import cv2
+N = 2048
+def corsi(L, seme, alte, larghe, sfalsa=True):   # disposizione dei conci: righe e tagli che si chiudono sul bordo. Torna distanza dal bordo (m), numero del concio, coordinate dentro
+    r = np.random.default_rng(seme); h = r.uniform(*alte, 40); k = np.searchsorted(np.cumsum(h), L); h = h[:max(2, k)]; h *= L / h.sum(); y = np.r_[0, np.cumsum(h)]; px = L / N; gx = (np.arange(N) + .5) * px; X, Y = np.meshgrid(gx, gx); w1, w2 = nuvola(N, seme + 1, 1.9, 2, 40), nuvola(N, seme + 2, 1.9, 2, 40); Xw, Yw = (X + w1 * .0055) % L, (Y + w2 * .0045) % L; ri = np.clip(np.searchsorted(y, Yw, side='right') - 1, 0, len(h) - 1); dy = np.minimum(Yw - y[ri], y[ri + 1] - Yw); D = np.zeros((N, N)); I = np.zeros((N, N), int); CX = np.zeros((N, N)); LX = np.zeros((N, N)); n = 0
+    for j in range(len(h)):
+        w = r.uniform(*larghe, 40); k = np.searchsorted(np.cumsum(w), L); w = w[:max(2, k)]; w *= L / w.sum(); x = np.r_[0, np.cumsum(w)]; of = r.uniform(0, L); m = ri == j; q = (Xw[m] - of) % L; c = np.clip(np.searchsorted(x, q, side='right') - 1, 0, len(w) - 1); D[m] = np.minimum(q - x[c], x[c + 1] - q); I[m] = n + c; CX[m] = (q - x[c]) - w[c] / 2; LX[m] = w[c]; n += len(w)
+    H_ = h[ri]; return np.minimum(D, dy), I, CX, Yw - y[ri] - H_ / 2, D, dy, n
+def crepette(seme, n, L, largo=.004):   # crepe sottili: bordi di celle grandi, solo alcune
+    r = np.random.default_rng(seme); q = r.random((n, 2)) * L; px = L / N; X, Y = np.meshgrid((np.arange(N) + .5) * px, (np.arange(N) + .5) * px); X = (X + nuvola(N, seme + 1, 1.5, 3, 200) * .022) % L; Y = (Y + nuvola(N, seme + 2, 1.5, 3, 200) * .022) % L; t = cKDTree(q, boxsize=L); d, i = t.query(np.c_[X.ravel(), Y.ravel()], 2); e = (d[:, 1] - d[:, 0]); v = np.random.default_rng(seme + 3).random((n, n))[i.min(1), i.max(1)] < .34; return (np.where(v, ss(largo, 0, e), 0)).reshape(N, N), ((np.random.default_rng(seme + 4).random(n)[i[:, 0]]).reshape(N, N))
+def finisci(nome, h, luma, L, forza=1., q=86):
+    px = L / N; nx, ny = normale_da_altezza(h * forza, px, True); cav = np.clip(.5 + (h - gaussian_filter(h, 6, mode='wrap')) / .006, 0, 1) * .5 + np.clip(.5 + (h - gaussian_filter(h, 24, mode='wrap')) / .016, 0, 1) * .5; b = luma * (.42 + .80 * cav); b = np.clip(b / np.percentile(b, 99.5), 0, 1); a = np.dstack([nx * 127 + 128, -ny * 127 + 128, b * 255]); salva(nome, a, q); im = np.clip((nx * .5 - ny * .5 + np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1)) * .7), 0, 1) * b; cv2.imwrite(S + '/' + nome.replace('.webp', '.jpg'), cv2.resize((im * 255).astype(np.uint8), (700, 700), interpolation=cv2.INTER_AREA)); return b
+def muro():
+    L = 4.0; d, I, cx, cy, dx, dy, n = corsi(L, 5, (.30, .52), (.48, 1.05)); r = np.random.default_rng(8); g, m, f = nuvola(N, 21, 1.8, 2, 60), nuvola(N, 22, 1.35, 12, 300), nuvola(N, 23, .8, 60, 1024); off = r.normal(0, .0045, n)[I]; tx, ty = r.normal(0, .010, n)[I], r.normal(0, .012, n)[I]
+    sb = ss(.6, 1.9, nuvola(N, 24, 1.4, 8, 120)) * .016; e = ss(.0, .020, d - .0035 - sb * .9)   # orlo consumato e scheggiato
+    h = e * (.020 + off + tx * cx + ty * cy + g * .0016 + m * .0011 + f * .00028) + (1 - e) * (m * .0014 + f * .0006); h -= np.clip(nuvola(N, 25, 1.0, 40, 400) - 2.0, 0, 2) * .0016 * e; c, ci = crepette(30, 26, L, .006); h -= c * .006 * e
+    lu = (r.normal(.80, .075, n)[I]) * (1 + g * .035 + m * .030 + f * .018); lu = lu * mix(.62, 1, e) ; col = nuvola(N, 26, 1.5, 1, 20); lu *= 1 - .16 * ss(.4, 2.2, col); finisci('cripta_muro.webp', h, lu, L, 1.25)
+def lastre():
+    L = 4.8; d, I, cx, cy, dx, dy, n = corsi(L, 15, (.55, .98), (.70, 1.5)); r = np.random.default_rng(18); g, m, f = nuvola(N, 41, 1.8, 2, 60), nuvola(N, 42, 1.4, 12, 300), nuvola(N, 43, .8, 60, 1024); off = r.normal(0, .0050, n)[I]; tx, ty = r.normal(0, .009, n)[I], r.normal(0, .009, n)[I]
+    sb = ss(.5, 1.9, nuvola(N, 44, 1.4, 6, 90)) * .035; e = ss(0, .034, d - .006 - sb * .8); c, ci = crepette(50, 34, L, .009); of2 = (ci - .5) * .006
+    h = e * (.018 + off + of2 + tx * cx + ty * cy + g * .0014 + m * .0008 + f * .00018) + (1 - e) * (m * .0016 + f * .0007) ; h -= c * .009 * e; h -= np.clip(nuvola(N, 45, 1.0, 30, 300) - 2.1, 0, 2) * .0016 * e
+    lu = r.normal(.80, .085, n)[I] * (1 + g * .04 + m * .032 + f * .015) * mix(.55, 1, e) * (1 - .35 * c); finisci('cripta_lastre.webp', h, lu, L, 1.15)
+def pietra():
+    L = 2.4; g, m, f = nuvola(N, 61, 1.8, 2, 40), nuvola(N, 62, 1.45, 8, 260), nuvola(N, 63, .75, 80, 1024); a = nuvola(N, 64, 1.7, 2, 14); px = L / N; X, Y = np.meshgrid(np.arange(N) * px, np.arange(N) * px); k = 2 * np.pi / L; seg = np.zeros((N, N))   # colpi di scalpello: righe corte, oblique, a zone
+    for i, (u, v) in enumerate([(62, 34), (70, -22), (52, 58)]): z = ss(.1, 1.0, nuvola(N, 70 + i, 1.8, 2, 10)); seg += z * np.maximum(0, np.sin(k * (u * X + v * Y) + a * 2.2 + m * .5)) ** 3 * ss(-.6, .8, nuvola(N, 80 + i, 1.2, 20, 120))
+    h = g * .0026 + m * .0008 + f * .00012 - seg * .0009; p = np.clip(nuvola(N, 65, .9, 30, 420) - 1.9, 0, 2.2); h -= p * .0020; c, ci = crepette(90, 12, L, .0045); h -= c * .0045; sb = ss(1.25, 1.9, nuvola(N, 66, 1.35, 5, 90)); h -= sb * (.0045 + m * .0010); lu = .80 * (1 + g * .05 + m * .045 + f * .02) * (1 - .18 * ss(.4, 2, nuvola(N, 67, 1.5, 1, 16))) * (1 + .12 * sb) * (1 - .4 * c); finisci('cripta_pietra.webp', h, lu, L, 1.35)
+if __name__ == '__main__': muro(); lastre(); pietra()

@@ -84,11 +84,41 @@ export const TITOLI = {
 };
 
 export const VOCE = {
-  inizio: ['Soggetto trovato. Respira.', 'Occhio sinistro: collegato.', 'Benvenuto, Portatore.'],
+  inizio: ['Soggetto trovato.', 'Respira.', 'Occhio sinistro: collegato.', 'Benvenuto, Portatore.'],
+  eco: ['È uscito da dove sei uscito tu.', 'Ha la tua faccia.', 'Vuole anche il resto.'],
+  dopoEco: ['Qui non c’è niente da richiamare.', 'Eri tu.'],
   livello: ['Il corpo ricorda.', 'Continua.', 'Più in alto.', 'Non fermarti adesso.'],
   morte: ['Sei caduto. Capita ai Portatori di rango {r}.', 'Riprova. Il mostro non si stancherà di aspettarti.', 'Dolore registrato. Utilità del dolore: alta.', 'Il corpo ha ceduto. La volontà, vediamo.'],
   varcoE: ['Nessuno esce finché il custode respira.', 'Conta le maschere. Poi conta quelle che si muovono.'],
+  sala: ['Le maschere hanno sentito.', 'Una sala in meno.', 'Ne resta uno.'],
+  boss: { primo: ['È entrato prima di tutti.', 'Nessuno gli ha detto come si esce.'] },
+  fase: ['La maschera cede.', 'Adesso combatte davvero.'],
+  richiamoSi: ['Ti ha risposto.', 'Da oggi non è più un Caduto. È un Niumon.'],
+  richiamoNo: ['Non ti sente.', 'Ancora una volta.', 'La fiamma si è spenta.'],
+  rifiuto: ['Rifiuto registrato.', 'Rifiuto ignorato.'],
   perfetta: ['Bene.', 'Visto.', 'Ancora.'],
   penalita: ['Missione giornaliera non completata.', 'Zona di Penalità. Sopravvivi per 60 secondi.'],
   richiamo: ['La fiamma ti sente.', 'Dillo.', 'Non è un ordine. È un invito.'],
 };
+
+// ---------- dove si aprono i varchi nella valle ----------
+export const VARCHI = {
+  sentiero:  { x: 11, z: 27, giro: -0.55, nome: 'Varco del sentiero' },
+  bosco:     { x: -86, z: 40, giro: 1.2, nome: 'Varco del bosco' },
+  lago:      { x: 62, z: 60, giro: -1.9, nome: 'Varco del lago' },
+  balze:     { x: -66, z: -58, giro: 0.9, nome: 'Varco delle balze' },
+  altopiano: { x: 80, z: -66, giro: -0.8, nome: 'Varco dell’altopiano' },
+  cerchio:   { x: 0, z: -118, giro: 0, nome: 'Varco del cerchio' },
+};
+// chi esce in ogni sala, a ondate. Salendo di rango si aggiungono corpi, non solo vita
+export const ONDATE = {
+  maschere: [['vuoto'], ['vuoto', 'guizzo']],
+  colonne: [['guizzo', 'vuoto'], ['boia', 'vuoto']],
+  arena: ['primo'],
+  extra: { D: { maschere: [[], ['vuoto']], colonne: [['vuoto'], ['guizzo']] }, C: { maschere: [['guizzo'], ['boia']], colonne: [['vuoto', 'guizzo'], ['boia']] } },
+};
+// Caduti usciti dalle crepe: stanno fermi, girati verso niente, finche' non ti sentono
+export const BRANCHI = [
+  { x: 26, z: 8, chi: ['vuoto'], dal: 1 }, { x: -34, z: 44, chi: ['vuoto', 'guizzo'], dal: 3 }, { x: 44, z: 40, chi: ['vuoto', 'vuoto'], dal: 3 }, { x: -92, z: 14, chi: ['guizzo', 'guizzo'], dal: 5 }, { x: 8, z: -30, chi: ['boia'], dal: 5 },
+  { x: -48, z: -30, chi: ['vuoto', 'guizzo', 'vuoto'], dal: 7 }, { x: 60, z: -30, chi: ['boia', 'vuoto'], dal: 8 }, { x: 4, z: -76, chi: ['guizzo', 'boia', 'guizzo'], dal: 10 },
+];

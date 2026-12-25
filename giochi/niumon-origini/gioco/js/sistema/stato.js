@@ -7,7 +7,7 @@ const nuova = () => ({
   v: R.versione, livello: 1, esp: 0, punti: 0, rango: 'E', stat: { ...R.iniziali }, titolo: 'nessuno', titoli: ['nessuno'],
   armi: { filo: 0 }, arma: 'filo', zaino: { pozione: 2 }, abilita: ['affondo'], barra: ['affondo', null, null, null],
   conti: {}, missione: 'occhi', fatte: [], passi: {}, giornaliera: { giorno: 0, passi: {}, finita: false }, segrete: {},
-  niumon: [], compagno: null, visti: {}, tempo: 0, ora: 16.4, x: -3.2, z: 79, giro: 0.32,
+  varchi: null, chiusi: 0, sveglio: false, niumon: [], compagno: null, visti: {}, tempo: 0, ora: 16.4, x: -3.2, z: 79, giro: 0.32,
   opz: { musica: 0.7, effetti: 0.9, sens: 1, invertiY: false, qualita: 'auto', scossa: true },
 });
 
@@ -41,7 +41,7 @@ export class Stato {
   }
   daiPunti(n) { this.p.punti += n; this.di('punti', n); this.presto(); }
   spendi(stat, n = 1) { const p = this.p; n = Math.min(n, p.punti); if (n < 1 || !(stat in p.stat)) return false; p.stat[stat] += n; p.punti -= n; this.di('punti', -n); this.presto(); return true; }
-  _esame() { const p = this.p, m = { E: 'esameD', D: 'esameC' }[p.rango]; if (m && p.livello >= R.esame[p.rango] && !p.fatte.includes(m) && p.missione !== m && !p.missione) this.apri(m); }
+  _esame() { const p = this.p, m = { E: 'esameD', D: 'esameC' }[p.rango]; if (m && p.fatte.includes('risposta') && p.livello >= R.esame[p.rango] && !p.fatte.includes(m) && p.missione !== m && !p.missione) this.apri(m); }
 
   // --- zaino, armi ---
   quante(id) { return this.p.zaino[id] || 0; }
@@ -77,7 +77,7 @@ export class Stato {
 
   // --- i Niumon: mostri che hanno risposto ---
   rispostaProbabile(id, livello) { return Math.max(0.12, Math.min(0.95, R.richiamo.base + R.richiamo.perSpirito * (this.p.stat.spirito - 5) + R.richiamo.perLivello * (this.p.livello - livello) - (MOSTRI[id]?.boss ? 0.12 : 0))); }
-  aggiungiNiumon(id, livello) { const n = { id, livello, nome: MOSTRI[id].nome, k: Date.now() % 1e9 }; this.p.niumon.push(n); this.p.compagno = this.p.niumon.length - 1; this.conta('richiami'); this.passo('richiamo'); this.di('niumon', n); this.presto(); return n; }
+  aggiungiNiumon(id, livello) { const era = this.p.niumon.findIndex((q) => q.id === id); let n; if (era >= 0) { n = this.p.niumon[era]; n.livello = Math.max(n.livello, livello) + 1; this.p.compagno = era; } else { n = { id, livello, nome: MOSTRI[id].nome, k: Date.now() % 1e9 }; this.p.niumon.push(n); this.p.compagno = this.p.niumon.length - 1; } this.conta('richiami'); this.passo('richiamo'); this.di('niumon', n); this.presto(); return n; }
   get compagno() { return this.p.niumon[this.p.compagno] || null; }
 
   // --- salvataggio ---

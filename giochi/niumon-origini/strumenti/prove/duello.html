@@ -13,7 +13,8 @@ window.passo = (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) { G.in.legg
 // cine(chi, distanza, altezza, angolo, fov): camera ferma su qualcuno (0 = protagonista, 1.. = nemici)
 window.cine = (chi, d = 2.2, h = 1.2, a = 0.4, fov = 34, y = 1.1) => { const V = G.eroe.pos.constructor; G.camera.inquadra(() => { const q = chi ? G.nemici[chi - 1] : G.eroe; if (!q) return {}; const g = q.giro + a; return { pos: new V(q.pos.x + Math.sin(g) * d, q.pos.y + h, q.pos.z + Math.cos(g) * d), guarda: new V(q.pos.x, q.pos.y + y, q.pos.z), fov }; }, 0); return 1; };
 if (Q.get('cine')) window.dopo = () => window.cine(...Q.get('cine').split(',').map(Number));
-window.foto = () => { G.motore.primaOmbra = true; G.disegna(); G.motore.r.getContext().finish(); return 1; };
+// disegnare non deve cambiare il caso: i pezzi registrati in momenti diversi combaciano
+let altro = 11; window.foto = () => { const r = Math.random; Math.random = () => { altro = (altro * 16807) % 2147483647; return altro / 2147483647; }; G.motore.primaOmbra = true; G.disegna(); G.motore.r.getContext().finish(); Math.random = r; return 1; };
 const stato = window.stato = () => ({ t: +G.t.toFixed(2), eroe: [Math.round(G.eroe.vita), G.eroe.an.att?.nome || '-', +G.eroe.fiato.toFixed(0), +G.eroe.energia.toFixed(0)], loro: G.nemici.map((n) => [n.id, Math.round(n.vita), n.an.att?.nome || '-', +n.tenuta.toFixed(0), +n.distanza(G.eroe).toFixed(1), n.morto]) });
 if (Q.get('gioca')) { addEventListener('resize', () => G.misura()); G.parti(); } else { for (let i = 0; i < 40; i++) { G.luogo.aggiorna(0.1, G.camera.cam, G.eroe.pos); } window.passo(1); } window.dopo?.(); window.pronto = true;
 </script>

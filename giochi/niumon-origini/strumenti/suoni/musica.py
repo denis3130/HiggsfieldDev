@@ -312,6 +312,66 @@ def ninna():   # la ninna nanna di Nives: due strofe, la seconda col coro della 
     ba = B.parte('bassi', 43, -24.5, rev=45, vel=78); ba.basso(48, ac, 36, '0:3')
     return B
 
+# --- i brani del Sistema ---
+@brano
+def occhio():   # il titolo: un pianoforte solo, poi gli archi che si aprono come una palpebra
+    B = Brano('occhio', 70, giro=96, lufs=-19)
+    A, Bb = "Dm9 Bbmaj7 F/A Gm9 Dm9 Bbmaj7 Gm9 A7sus4,A7", "Bb C Dm F/A Bb C A7/C# Dm"
+    a = "A4:1.5 D5:.5 F5:1 E5:1 | D5:3 A4:1 | C5:1.5 F5:.5 A5:1 G5:1 | D5:4 | A4:1.5 D5:.5 F5:1 E5:1 | D5:2 F5:1 A5:1 | G5:1.5 F5:.5 D5:2 | E5:2 C#5:2"
+    b = "F5:2 D5:1 F5:1 | G5:2 E5:1 G5:1 | A5:3 F5:1 | C6:2 A5:2 | Bb5:2 A5:1 F5:1 | G5:1 A5:1 G5:1 E5:1 | C#5:2 E5:2 | D5:4"
+    pi = B.parte('pianoforte', 0, -19.5, pan=-.05, rev=80, vel=66); pi.melodia(0, a, v=68).melodia(32, b, v=76).melodia(64, a, v=60)
+    ar = B.parte('mano sinistra', 0, -24, pan=-.15, rev=75, vel=50); ar.arpeggio(0, A, 45, '0 1 2 3 2 1 2 1', .5, .9).arpeggio(32, Bb, 45, '0 1 2 3 4 3 2 1', .5, .9).arpeggio(64, A, 45, '0 1 2 3 2 1 2 1', .5, .9, v=44)
+    vi = B.parte('archi', 49, -23, pan=.1, rev=85, vel=70); vi.tappeto(16, "Dm9 Bbmaj7 Gm9 A7sus4,A7", 50, 3, v=48).tappeto(32, Bb, 50, 4, v=74).tappeto(64, A, 50, 3, v=54)
+    vs = B.parte('violino', 40, -23, pan=.2, rev=80, vel=74); vs.melodia(32, b, v=78)
+    oo = B.parte('voci', 53, -24.5, pan=-.1, rev=95, vel=66); oo.melodia(48, "Bb4:2 A4:1 F4:1 | G4:2 E4:2 | E4:2 G4:2 | F4:4").tappeto(64, A, 57, 3, v=50)
+    vc = B.parte('violoncello', 42, -23.5, pan=-.25, rev=70, vel=74); vc.basso(32, Bb, 38, '0:3 q:1').basso(64, A, 38, '0:4')
+    ca = B.parte('campane', 14, -31, pan=.35, rev=95, vel=62); ca.melodia(0, "r:4 | r | r | r | D5:4 | r | r | r").melodia(32, "D5:4 | r | r | r | r | r | A4:4 | D5:4")
+    ha = B.parte('alone', 94, -28.5, rev=95, vel=54); ha.tappeto(0, A, 57, 3).tappeto(64, A, 57, 3)
+    return B
+
+@brano
+def cripta():   # dentro i varchi: un pedale che non si muove mai, un carillon che ricorda male una canzone, un cuore lontano
+    B = Brano('cripta', 60, giro=64, lufs=-20.5)
+    A, Bb = "Dm Eb/D Dm Bdim/D Dm Gm/D Eb/D Dm", "Bb Gm Dm/A A7 Bb Eb Em7b5 A7b9"
+    cr = B.parte('carillon', 10, -22.5, pan=.2, rev=95, vel=66); cr.melodia(0, "r:1 A5:.5 D6:.5 F6:1 E6:1 | D6:3 r:1 | r:4 | r:1 Ab5:.5 B5:.5 D6:1 F6:1 | A5:3 r:1 | r:1 G5:.5 Bb5:.5 D6:1 G6:1 | Eb6:2 Bb5:2 | A5:4").melodia(32, "r:4 | r:1 G5:.5 Bb5:.5 D6:2 | r:4 | r:1 E6:.5 C#6:.5 A5:2 | r:4 | r:1 G5:.5 Bb5:.5 Eb6:2 | r:1 D6:.5 Bb5:.5 G5:1 E5:1 | C#6:4")
+    oo = B.parte('voci', 53, -23, pan=-.15, rev=100, vel=58); oo.tappeto(8, "Dm Bdim/D Dm Gm/D Eb/D Dm", 57, 3, v=52).tappeto(32, Bb, 57, 3, v=60)
+    co = B.parte('coro basso', 52, -26, pan=.1, rev=100, vel=60); co.melodia(0, "D3+A3:4 | D3+Bb3:4 | D3+A3:4 | D3+Ab3:4 | D3+A3:4 | D3+Bb3:4 | Eb3+Bb3:4 | D3+A3:4")
+    ce = B.parte('contrabbassi', 43, -22, rev=60, vel=72); ce.basso(0, A, 26, '0:4').basso(32, Bb, 28, '0:4')
+    vc = B.parte('violoncello', 42, -22.5, pan=-.2, rev=80, vel=74); vc.melodia(32, "F3:3 E3:1 | D3:4 | A3:2 G3:1 F3:1 | E3:4 | D3:2 F3:2 | G3:3 Bb3:1 | G3:1 Bb3:1 E3:2 | C#3:4")
+    tr = B.parte('archi tremolo', 44, -27, pan=.3, rev=80, vel=52); tr.tappeto(12, "Bdim/D", 50, 3).tappeto(24, "Eb/D", 50, 3).tappeto(56, "Em7b5 A7b9", 50, 4, v=62)
+    ti = B.parte('timpani', 47, -27, rev=80, vel=62)
+    for k in range(0, 64, 8): ti.melodia(k, "D2:.5 D2:.5 r:3", v=60)
+    ca = B.parte('campane', 14, -27.5, pan=-.35, rev=100, vel=64); ca.melodia(0, "D4:4 | r | r | r | D4 | r | r | r").melodia(32, "Bb3:4 | r | r | A3 | r | r | r | A3")
+    ha = B.parte('cristalli', 98, -30, pan=.4, rev=100, vel=48); ha.melodia(4, "Eb6:4 | r | F6:4").melodia(28, "D6:4").melodia(44, "C#6:4 | r | G5:4")
+    return B
+
+@brano
+def caccia():   # la lotta: archi che corrono, tamburi larghi, il coro che entra quando si mette male
+    B = Brano('caccia', 164, intro=8, giro=128, lufs=-16); I = 8
+    A, Bb, C = "Dm Dm Bb C Dm Dm Gm A7", "Bb C Am Dm Bb C Dm Dm", "Dm Eb/D Dm Eb/D Gm Dm Eb A7"
+    a = "D5:1.5 E5:.5 F5:1 A5:1 | G5:1.5 F5:.5 E5:1 D5:1 | F5:1.5 E5:.5 D5:1 Bb4:1 | C5:1 E5:1 G5:2 | D5:1.5 E5:.5 F5:1 A5:1 | D6:2 C6:1 A5:1 | Bb5:1 A5:1 G5:1 D5:1 | E5:2 C#5:2"
+    b = "F5:3 D5:1 | G5:3 E5:1 | A5:2 C6:2 | D6:3 A5:1 | Bb5:2 F5:2 | G5:2 E5:2 | F5:1 E5:1 D5:1 A4:1 | D5:4"
+    c = "D3:.5 D3 r D3 D3 r F3 D3 | Eb3:.5 Eb3 r Eb3 Eb3 r D3 Eb3 | D3:.5 D3 r D3 D3 r A3 F3 | Eb3:.5 Eb3 r G3 Bb3 r G3 Eb3 | G3:.5 G3 r G3 Bb3 r A3 G3 | F3:.5 F3 r D3 A3 r F3 D3 | Eb3:.5 Eb3 r Eb3 G3 r Bb3 G3 | A3:.5 A3 A3 A3 C#4 C#4 E4 G4"
+    S = [(I, A), (I + 32, Bb), (I + 64, C), (I + 96, A)]
+    vi = B.parte('violini', 48, -20.5, pan=.2, rev=50, vel=92); vi.melodia(0, "D5:.25 E5 F5 E5 D5 E5 F5 E5 D5 E5 F5 E5 A5 F5 E5 D5 | E5:.25 F5 G5 F5 E5 F5 G5 F5 A5 G5 F5 E5 C#5 E5 G5 A5").melodia(I, a).melodia(I + 32, b, v=88).melodia(I + 96, a, ott=0, v=98)
+    cr = B.parte('corno', 60, -21, pan=-.2, rev=55, vel=98); cr.melodia(I, a, ott=-1, v=84).melodia(I + 32, b, ott=-1).melodia(I + 96, a, ott=-1)
+    tb = B.parte('tromba', 56, -23, pan=.1, rev=50, vel=92); tb.melodia(I + 48, "Bb5:2 F5:2 | G5:2 E5:2 | F5:1 E5:1 D5:1 A4:1 | D5:4").melodia(I + 112, "D5:1.5 E5:.5 F5:1 A5:1 | D6:2 C6:1 A5:1 | Bb5:1 A5:1 G5:1 D5:1 | E5:2 C#5:2")
+    ot = B.parte('tromboni', 57, -21, pan=-.1, rev=45, vel=102); ot.melodia(I + 64, c, corto=.7).melodia(I + 60, "D3+A3:.5 r D3+A3 r D3+A3:.5 D3+A3 E3+A3 F3+A3", corto=.7)
+    co = B.parte('coro', 52, -22.5, rev=85, vel=88); co.tappeto(I + 32, Bb, 57, 3, v=78).melodia(I + 64, "D4+F4+A4:4 | Eb4+G4+Bb4 | D4+F4+A4 | Eb4+G4+Bb4 | D4+G4+Bb4 | D4+F4+A4 | Eb4+G4+Bb4 | C#4+E4+A4", v=96).tappeto(I + 96, A, 57, 3, v=80)
+    sp = B.parte('archi stretti', 48, -22.5, pan=-.3, rev=30, vel=92); [sp.arpeggio(t, x, 50, d, .5, .28) for t, x, d in ((I, A, '0 1 2 1 0 2 1 2'), (I + 32, Bb, '0 2 1 2 3 2 1 2'), (I + 64, C, '0 0 1 0 0 2 0 1'), (I + 96, A, '0 1 2 1 3 2 1 2'))]
+    ch = B.parte('chitarra', 30, -26, pan=.3, rev=25, vel=88); [ch.basso(t, x, 38, '0:.5 0:.5 0:1 q:.5 0:.5 0:1') for t, x in ((I + 32, Bb), (I + 64, C), (I + 96, A))]
+    ba = B.parte('basso', 38, -21, rev=10, vel=100); ba.melodia(0, "D2:.5 D2 D2 D2 D2 D2 D2 D2 | A1:.5 A1 A1 A1 A1 A1 C#2 E2"); [ba.basso(t, x, 26, '0:.5 0:.5 12:.5 0:.5 0:.5 0:.5 12:.5 0:.5') for t, x in S]
+    cb = B.parte('contrabbassi', 43, -23.5, rev=35, vel=94); [cb.basso(t, x, 28, '0:2 0:2') for t, x in S]
+    ta = B.parte('taiko', 116, -21, rev=55, vel=112); ta.melodia(0, "D3:1.5 D3:.5 D3:2 | D3:.5 D3 D3 D3 D3:.25 D3 D3 D3 D3 D3 D3 D3")
+    for k in range(32): ta.melodia(I + 4 * k, "D3:1 D3:.5 D3:.5 D3:1.5 D3:.5" if k % 2 == 0 else "D3:1.5 D3:.5 D3:.5 D3:.5 D3:1")
+    ti = B.parte('timpani', 47, -25, rev=45, vel=100); ti.melodia(I + 64, "D2:2 D2:2 | Eb2:2 Eb2:2 | D2:2 D2:2 | Eb2:2 Eb2:2 | G2:2 G2:2 | D2:2 D2:2 | Eb2:2 Eb2:2 | A2:.25 A2 A2 A2 A2 A2 A2 A2 A2 A2 A2 A2 A2 A2 A2 A2")
+    dr = B.parte('batteria', 0, -19.8, batteria=True, kit=16, rev=20); dr.tamburi(0, 1, {42: 'x.x.x.x.x.x.x.x.', 36: 'X...X...X...X...'}).tamburi(4, 1, {38: 'o.o.x.x.xxxxXXXX', 49: '................'})
+    dr.tamburi(I, 7, {36: 'X.....x.X.x.....', 38: '....X.......X...', 42: 'x.x.x.x.x.x.x.x.'}).tamburi(I + 28, 1, {36: 'X.....x.X.......', 38: '....X...x.x.xxxx', 42: 'x.x.x.x.........'}).tamburi(I, 1, {49: 'X...............'})
+    dr.tamburi(I + 32, 7, {36: 'X...x...X.x.x...', 38: '....X.......X..o', 51: 'x.x.x.x.x.x.x.x.'}).tamburi(I + 60, 1, {36: 'X...X...X...X...', 38: 'x.x.x.x.xxxxxxxx'}).tamburi(I + 32, 1, {49: 'X...............'})
+    dr.tamburi(I + 64, 7, {36: 'X..x..x.X...X...', 41: 'x..x..x.....x...', 38: '............X...', 42: '..x...x...x...x.'}).tamburi(I + 92, 1, {41: 'x.x.............', 45: '....x.x.........', 48: '........x.x.....', 38: 'o.o.o.o.x.x.xxxx'}).tamburi(I + 64, 1, {49: 'X...............'})
+    dr.tamburi(I + 96, 7, {36: 'X.x...x.X.x...x.', 38: '....X.......X...', 51: 'x.x.x.x.x.x.x.x.'}).tamburi(I + 124, 1, {36: 'X.....x.X.......', 38: '....X...xxxxxxxx', 49: '........x.......'}).tamburi(I + 96, 1, {49: 'X...............'})
+    return B
+
 D, SF = 0.6, 0.06   # il giro ricomincia 0,6 s dopo la prima battuta; gli ultimi 60 ms sfumano gia' in quello che viene dopo il salto
 def giri():
     o = {}
