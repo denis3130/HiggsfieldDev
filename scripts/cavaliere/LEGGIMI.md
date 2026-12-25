@@ -98,6 +98,10 @@ poche righe nei file esistenti. Quello che serve sapere se si rifà con un altro
 - **chi non ha dita può piegare il polso a 110 gradi, chi le ha no.** Nelle mosse ricalcate la mano gira attorno all'impugnatura finché è in linea con
   l'avambraccio e il gomito si sposta un poco; l'arma resta esattamente dov'era. La seconda mano sulle armi lunghe ha un verso (pollice verso la punta
   o verso il fondo) e una base fissa: calcolata ogni volta tra due direzioni quasi opposte, girava a caso;
+- **la seconda mano si chiude, non si appoggia.** Con le dita morbide della guardia a una mano, sulle armi a due mani la sinistra stava solo posata sull'asta
+  (dita piegate la metà della destra) e nemmeno la giuria l'aveva visto: si vede solo ingrandendo ogni mano da quattro lati. Le dita chiuse sono quelle
+  della destra allo specchio, e si aprono e si chiudono insieme al peso con cui la mano sta sull'asta;
+- il respiro alza le due spalle in versi opposti: con un'arma a due mani allontanava la sinistra dall'asta di 1,3 cm. Lì respira solo il petto;
 - **un gesto pensato per un altro oggetto si rifà, non si ricalca.** Al posto della lanterna lui alza una fiala: ricalcando il gesto la mano copriva tutto e
   sembrava che si riparasse gli occhi. Si è fatta la mossa con la spada, e con le altre armi il corpo resta quello della loro clip e solo la mano libera
   fa il gesto (due cinematiche inverse: alla cintura segue il bacino, in alto la spalla e lo sguardo, non il petto, che in guardia è di tre quarti);
