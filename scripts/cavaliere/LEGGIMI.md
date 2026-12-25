@@ -101,6 +101,11 @@ poche righe nei file esistenti. Quello che serve sapere se si rifà con un altro
 - **la seconda mano si chiude, non si appoggia.** Con le dita morbide della guardia a una mano, sulle armi a due mani la sinistra stava solo posata sull'asta
   (dita piegate la metà della destra) e nemmeno la giuria l'aveva visto: si vede solo ingrandendo ogni mano da quattro lati. Le dita chiuse sono quelle
   della destra allo specchio, e si aprono e si chiudono insieme al peso con cui la mano sta sull'asta;
+- **con l'arco la mano deve arrivare alla corda.** Ricalcata dall'eroe, la destra passava a 7-24 cm dalla freccia senza toccarla. Da poco prima che la
+  freccia arrivi sulla corda fino allo scatto, e per tutta la mira, le dita a uncino stanno sulla cocca e la mano è in linea con la freccia. Se il polso si
+  piega troppo gira prima il gomito, che va dietro alla freccia, poi la mano attorno alla cocca (mai oltre 42 gradi; prima arrivava a 139). Dopo lo scatto
+  la mano riparte dalla posa in cui si trova, vista dal petto, e torna alla clip in 0,13-0,30 s secondo la strada: niente strappi nemmeno con due tiri
+  attaccati, una schivata o un colpo preso. Per provarlo servono le frecce nello zaino, se no non tira;
 - il respiro alza le due spalle in versi opposti: con un'arma a due mani allontanava la sinistra dall'asta di 1,3 cm. Lì respira solo il petto;
 - **un gesto pensato per un altro oggetto si rifà, non si ricalca.** Al posto della lanterna lui alza una fiala: ricalcando il gesto la mano copriva tutto e
   sembrava che si riparasse gli occhi. Si è fatta la mossa con la spada, e con le altre armi il corpo resta quello della loro clip e solo la mano libera
