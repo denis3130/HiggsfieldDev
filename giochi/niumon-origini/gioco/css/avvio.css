@@ -6,3 +6,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #070b16; ove
 #carica p { margin: 0; padding: 0 28px; max-width: 34em; }
 #carica.errore p { color: #ffd2c8; }
 #carica.via { opacity: 0; pointer-events: none; }
+#carica.luce { z-index: 60; text-align: center; }
+#carica.luce small { max-width: 46em; padding: 0 28px; font-size: 13px; opacity: .55; }
+#carica.luce button { padding: 12px 30px; border: 1px solid #4b6d99; border-radius: 6px; background: #10203a; color: #dbe9fb; font: inherit; cursor: pointer; }

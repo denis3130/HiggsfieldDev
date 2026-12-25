@@ -19,20 +19,21 @@ import { Avversario } from './avversario.js';
 import { separa } from './corpo.js';
 import { creaValle } from './valle.js';
 import { Qualita } from './qualita.js';
+import { luce } from './luce.js';
 
 export const TASTI = { KeyW: 'su', KeyS: 'giuM', KeyA: 'sin', KeyD: 'des', ArrowUp: 'camSu', ArrowDown: 'camGiu', ArrowLeft: 'camSin', ArrowRight: 'camDes', ShiftLeft: 'scatto', ShiftRight: 'scatto', Space: 'schiva', KeyQ: 'para', KeyE: 'azione', Enter: 'azione', KeyR: 'aggancia', KeyF: 'niumon', KeyC: 'cura', Digit1: 'ab1', Digit2: 'ab2', Digit3: 'ab3', Digit4: 'ab4', KeyJ: 'attacca', KeyK: 'pesante', Tab: 'menu', Escape: 'pausa' };
 
 export class Gioco {
   constructor(tela, o = {}) {
     this.tela = tela; this.motore = new Motore(tela); this.in = new Ingressi(tela, { tasti: TASTI, mouse: ['attacca', 'pesante', 'aggancia'] }); this.s = new Stato(o.stato); this.ui = null; this.audio = null; this.suoni = [];
-    this.nemici = []; this.amici = []; this.luci = []; this.turni = new Set(); this.tTurno = 0; this.filmato = null; this.inLotta = false; this.pericolo = false; this.tempi = []; this.kLoro = 1; this.kTutti = 1; this.t = 0; this.fps = 60; this.qual = new Qualita(); this.dettaglio = o.qualita ?? (matchMedia('(pointer: coarse)').matches ? 1 : 2); this.livelli(this.dettaglio); this.lampoT = 0; this.pausa = false; this.autosalva = 20; this.cen = V3(); this.av = V3();
+    this.nemici = []; this.amici = []; this.luci = []; this.turni = new Set(); this.tTurno = 0; this.filmato = null; this.inLotta = false; this.pericolo = false; this.tempi = []; this.kLoro = 1; this.kTutti = 1; this.t = 0; this.fps = 60; this.qual = new Qualita(); this.dettaglio = o.qualita ?? luce.partenza(); this.livelli(this.dettaglio); this.lampoT = 0; this.pausa = false; this.autosalva = 20; this.cen = V3(); this.av = V3();
   }
   async prepara(passo = () => {}) {
     let a = 0, b = 0; const di = () => passo(0.72 * a + 0.24 * b), [mod, mosse, valle] = await Promise.all([caricaAttore('eroe_vero').then((m) => { b = 0.6; di(); return m; }), caricaMosse(), creaValle(this.motore, (k) => { a = k; di(); })]); this.mod = mod; this.mosse = mosse; this.valle = valle; this.modelli = { eroe_vero: mod };
     this.luogo = valle; this.fx = new Effetti(this.motore, valle.scena); this.fx.cambia(valle.scena, valle.base); this.colpi = new Colpi(this); this.camera = new Camera(this); this.ombre = new Ombre(this.motore.scenaT); this.eroe = new Portatore(this, mod, mosse); this.eroe.entra(valle.scena); this.misura(); passo(1);
   }
   misura() { this.motore.misura(); this.camera?.forma(this.motore.w, this.motore.h); }
-  livelli(q) { QUALITA.lato = q ? 1 : 0.5; QUALITA.tetto = q < 2 ? 1024 : 4096; QUALITA.strati = [0, 7, 10, 14][q]; QUALITA.contorno = q > 0; QUALITA.peloVista = [0, 9, 15, 24][q]; DETTAGLIO.k = [0.55, 0.8, 1, 1.3][q]; this.motore.livello(q); }
+  livelli(q) { QUALITA.lato = q ? 1 : 0.5; QUALITA.tetto = q < 2 ? (luce.pc ? 2048 : 1024) : 4096; QUALITA.strati = [0, 7, 10, 14][q]; QUALITA.contorno = q > 0; QUALITA.peloVista = [0, 9, 15, 24][q]; DETTAGLIO.k = [0.55, 0.8, 1, 1.3][q]; this.motore.livello(q); }
   imposta(q) { this.dettaglio = q; this.livelli(q); this.valle.W.prato.livello(q); this.valle.W.lumi.livello(q); this.fx.dens = [0.5, 0.75, 1, 1.2][q]; this.misura(); }
 
   // --- passare da un luogo all'altro ---
@@ -86,7 +87,7 @@ export class Gioco {
   }
   disegna() { const av = this.av.copy(this.cen).addScaledVector(this.camera.avanti(this._av2 ||= V3()), this.camera.regia ? 4 : 9); this.motore.disegna(this.luogo.scena, this.camera.cam, { centro: av }); }
   // --- il giro vero, un fotogramma dopo l'altro ---
-  parti() { this.ultimo = performance.now(); const giro = (t) => { requestAnimationFrame(giro); const v = Math.max(0, Math.min(0.25, (t - this.ultimo) / 1000)); this.ultimo = t; if (document.hidden) return; this.passo(v); if (!(this.pausa || this.ui?.aperto)) this.disegna(); this.qualita(v); }; requestAnimationFrame(giro); }
+  parti() { this.ultimo = performance.now(); const giro = (t) => { requestAnimationFrame(giro); const v = Math.max(0, Math.min(0.25, (t - this.ultimo) / 1000)); this.ultimo = t; if (document.hidden || luce.lavora || this.motore.perso) return; this.passo(v); if (!(this.pausa || this.ui?.aperto)) this.disegna(); this.qualita(v); }; requestAnimationFrame(giro); }
   qualita(dt) { if (this.ui?.aperto) return; const M = this.motore, n = this.qual.passo(dt, { scala: M.scala, dettaglio: this.dettaglio, titolo: this.scena === 'titolo', filmato: !!this.filmato }); this.fps = this.qual.fps; if (!n || this.s.p.opz.qualita !== 'auto') return; M.scala = n.scala; if (n.dettaglio !== this.dettaglio) this.imposta(n.dettaglio); else this.misura(); }
 }
 void THREE; void R;

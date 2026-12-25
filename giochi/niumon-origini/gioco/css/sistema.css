@@ -270,3 +270,5 @@
 /* chi preferisce poco movimento: niente corse, solo comparse */
 .calmo *, .calmo *::before, .calmo *::after { animation-duration: .12s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; animation-name: s-appare !important; transition-duration: .01s !important; } .calmo :is(.s-lampo, .faville, .onda, .s-taglio, .lampo, .fuori, .cifra .v) { display: none !important; } .calmo .s-cartello.on { animation: s-cart 3.6s both !important; } .calmo .s-velo > i { transition: opacity var(--d, .4s) !important; opacity: 0; transform: none !important; } .calmo .s-velo.on > i { opacity: 1; }
 .calmo .s-tasto.chiama::before { animation: none !important; transform: scale(1.12); } .calmo .s-pila { transition: none; }
+
+.s-scheda { margin: 10px 0 0; font-size: 12px; opacity: .5; }

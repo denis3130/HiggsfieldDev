@@ -1,4 +1,5 @@
 // Accende il gioco: l'occhio si carica, poi la copertina, poi la storia.
+import { luce } from './luce.js';
 const car = document.getElementById('carica'), frase = car.querySelector('p'), tela = document.getElementById('tela'), aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // l'iride dell'attesa: ogni fibra e' un pezzetto di caricamento
@@ -12,9 +13,9 @@ const occhio = (() => {
 const pezzo = (da, a) => (k) => occhio.fino(da + (a - da) * k);
 
 try {
-  const prova = document.createElement('canvas').getContext('webgl2'); if (!prova) throw new Error('webgl'); prova.getExtension('WEBGL_lose_context')?.loseContext(); occhio.fino(0.02);
+  if (!window.WebGL2RenderingContext) throw new Error('webgl'); occhio.fino(0.02);
   const [{ Gioco }, { Storia }, { Interfaccia }, { Suono }, { creaCripta }, { collega }] = await Promise.all([import('./gioco.js'), import('./storia.js'), import('./finestre.js'), import('./suono.js'), import('./cripta.js'), import('./comandi.js')]);
-  const G = window.gioco = new Gioco(tela); await G.prepara(pezzo(0.04, 0.94)); const S = new Storia(G), I = G.in;
+  let G = null; for (let i = 0; !G; i++) try { G = window.gioco = new Gioco(tela); } catch (e) { console.warn(e); if (!luce.recente() || i > 60) throw new Error('webgl'); frase.textContent = 'La scheda video si sta riprendendo. Riprovo da solo tra poco.'; await aspetta(3000); } luce.guarda(G); await G.prepara(pezzo(0.04, 0.94)); const S = new Storia(G), I = G.in;
   const ui = G.ui = new Interfaccia(G.s, { suona: (n) => G.suona(n), proietta: (x, y, z) => G.camera.proietta(x, y, z), comando: (n, giu) => (giu ? I.giu(n) : I.su(n)) });
   G.audio = new Suono(G); G.audio.prepara(); collega(G, S);
   I.collega(ui.e.zonaSx, ui.e.zonaDx, ui.e.levetta, ui.e.pomello); I.cambiaModo = (si) => ui.tocco(si); ui.tocco(I.tocco);

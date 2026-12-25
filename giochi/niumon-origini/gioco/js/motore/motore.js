@@ -46,10 +46,11 @@ export const LIVELLI = [
   { nome: 'alta', righe: 1080, dpr: 2, ms: 4, ombra: 4096, anelli: 3, bagliore: 5, raggi: 1, angoli: 1, sfoca: 1, specchio: 0.5 },
   { nome: 'ultra', righe: 1600, dpr: 3, ms: 4, ombra: 4096, anelli: 3, bagliore: 6, raggi: 1, angoli: 1, sfoca: 1, specchio: 0.75 },
 ];
+if (!matchMedia('(pointer: coarse)').matches) Object.assign(LIVELLI[1], { righe: 1080, dpr: 2 });   // su un PC "media" resta nitida
 const V = () => new THREE.Vector3();
 export class Motore {
   constructor(canvas) {
-    this.canvas = canvas; canvas.addEventListener('webglcontextlost', () => { this.perso = true; }); canvas.addEventListener('webglcontextrestored', () => FOGLI.rimetti().then(() => { this.perso = false; this.primaOmbra = true; })); const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false; r.setClearColor(0x000000, 1);
+    const r = this._accendi(canvas);
     const g = r.getContext(); this.hdr = !!(g.getExtension('EXT_color_buffer_float') || g.getExtension('EXT_color_buffer_half_float')); this.tipo = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType; g.getExtension('OES_texture_float_linear');
     this.scenaQ = new THREE.Scene(); this.camQ = new THREE.Camera(); this.quad = new THREE.Mesh(tri, null); this.quad.frustumCulled = false; this.scenaQ.add(this.quad); this.scala = 1; this.ds = false; this.raggi = [8.5, 27, 105]; this.n = 0; this.oscura = false; this.q = LIVELLI[2]; this.scenaT = new THREE.Scene(); this.scenaT.matrixWorldAutoUpdate = true; this.specchi = [];
     const u = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }])), px = () => new THREE.Vector2(); const vuota = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); vuota.needsUpdate = true; this.vuota = vuota; const bianca = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianca.needsUpdate = true; this.bianca = bianca;
@@ -64,10 +65,19 @@ export class Motore {
   }
   // prepara tutti i programmi della scheda grafica prima del primo disegno, senza bloccare la pagina (su Windows il primo giro puo' durare qualche secondo)
   async scalda(scena, cam) {
-    while (FOGLI.coda.length) this.r.initTexture(FOGLI.coda.shift());
+    while (FOGLI.coda.length) { this.r.initTexture(FOGLI.coda.shift()); await new Promise((x) => setTimeout(x, 0)); }
     const r = this.r, q = new THREE.Scene(); for (const m of Object.values(this.p)) { const k = new THREE.Mesh(tri, m); k.frustumCulled = false; q.add(k); }
-    const l = [[q, this.camQ], [scena, cam], [this.scenaT, cam]]; try { if (!r.getContext().getExtension('KHR_parallel_shader_compile')) for (const [s, c] of l) r.compile(s, c); else await Promise.race([Promise.all(l.map(([s, c]) => r.compileAsync(s, c))), new Promise((x) => setTimeout(x, 25000))]); } catch (e) { console.warn('scalda', e); }
+    const l = [[q, this.camQ], [scena, cam], [this.scenaT, cam]]; try { if (!r.getContext().getExtension('KHR_parallel_shader_compile')) for (const [s, c] of l) r.compile(s, c); else await Promise.race([Promise.all(l.map(([s, c]) => r.compileAsync(s, c))), new Promise((x) => setTimeout(x, 90000))]); } catch (e) { console.warn('scalda', e); }
   }
+  // accende la scheda video su una tela; se si ferma lo dice a sistema/luce.js, che la riaccende
+  _accendi(canvas) {
+    const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'default' }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false; r.setClearColor(0x000000, 1);
+    this.r = r; this.canvas = canvas; this.perso = false; canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (this.canvas === canvas) { this.perso = true; this.suPersa?.(); } }); canvas.addEventListener('webglcontextrestored', () => { if (this.canvas !== canvas) return; if (this.suTornata) this.suTornata(); else this.rimetti().then(() => { this.perso = false; }); }); return r;
+  }
+  spento() { return this.perso || this.r.getContext().isContextLost(); }
+  // su una tela nuova: forme, colori ed effetti sono ancora nella memoria del gioco e risalgono da soli
+  riaccendi(canvas) { const v = this.r; this._accendi(canvas); this.togli(); for (const b of this.rtU || []) b.dispose(); this.rtU = null; try { v.dispose(); } catch { /* era gia' spenta */ } }
+  async rimetti() { await FOGLI.rimetti((t) => this.r.initTexture(t)); this.primaOmbra = true; }
   livello(q) { this.q = LIVELLI[q] || LIVELLI[2]; this.oscura = false; this.togli(); }
   togli() { for (const k of ['rtO', 'rtA', 'rtB', 'rtL', 'rtR', 'rtN', 'rtN2', 'rtS', 'rtF']) { this[k]?.depthTexture?.dispose(); this[k]?.dispose(); this[k] = null; } for (const b of this.rtG || []) b.dispose(); this.rtG = null; }
   misura(w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1) {
