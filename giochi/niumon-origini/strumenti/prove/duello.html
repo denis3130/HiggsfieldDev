@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Prova del duello</title><style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// un duello vero mosso a mano o da un giocatore finto: duello.html?q=2&chi=eco ; passo(n) manda avanti n fotogrammi da 1/30, foto() disegna.
+const Q = new URLSearchParams(location.search); if (Q.get('caso') !== 'vero') { let seme = +(Q.get('seme') || 7); Math.random = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647; }; }
+const { Gioco } = await import('../../gioco/js/sistema/gioco.js'); const G = window.G = new Gioco(document.getElementById('c'), { qualita: +(Q.get('q') || 2) }); await G.prepara();
+const X = +(Q.get('x') || -3), Z = +(Q.get('z') || 79), g = +(Q.get('g') || 0.3); G.vai(G.valle, X, Z, g); for (const [i, c] of (Q.get('chi') || 'eco').split(',').entries()) { const a = g + (i - ((Q.get('chi') || 'eco').split(',').length - 1) / 2) * 0.5; G.nemico(c, +(Q.get('liv') || 1), X + Math.sin(a) * 5.5, Z + Math.cos(a) * 5.5, a + Math.PI); }
+// un giocatore finto: 0 fermo, 1 attacca e basta, 2 schiva quando vede il lampo, 3 para
+const B = window.B = { tipo: +(Q.get('bot') || 0), t: 0, giu: [], reazione: +(Q.get('rea') || 0.16) }; const premi = (a, d = 0.06) => { G.in.giu(a); B.giu.push([a, d]); };
+let visto = null; function bot(dt) { for (let i = B.giu.length - 1; i >= 0; i--) { B.giu[i][1] -= dt; if (B.giu[i][1] <= 0) { G.in.su(B.giu[i][0]); B.giu.splice(i, 1); } } if (!B.tipo || G.eroe.morto) return; const E = G.eroe; if (!E.aggancio) { const n = G.nemici.find((q) => !q.morto && !q.fuori); if (n) E.aggancio = n; return; } B.t -= dt; const q = E.aggancio, d = E.distanza(q); G.in.giuTasti.delete('su'); G.in.giuTasti.delete('sin'); if (d > 2.6) G.in.giuTasti.add('su');
+  if (B.tipo > 1) { const A = q.att; if (A && A.avvisato && visto !== A) { visto = A; B.rea = B.reazione; B.per = A; } if (B.per) { B.rea -= dt; if (B.rea <= 0) { if (B.tipo === 3 && B.per.parabile) premi('para', 0.12); else { G.in.giuTasti.add('sin'); G.in.mx = -1; premi('schiva'); } B.per = null; B.t = 0.25; return; } } if (A && A.a.t < A.contatto + 0.1 && d < 4) return; }
+  if (B.t <= 0 && d < 3.2) { if (q.aperto > 0) { premi('pesante'); B.t = 0.6; } else { premi(Math.random() < 0.12 ? 'pesante' : 'attacca'); B.t = 0.2; } } }
+window.passo = (n = 1, dt = 1 / 30) => { for (let i = 0; i < n; i++) { G.in.leggi(0); bot(dt); G.passo(dt); } return stato(); };
+// cine(chi, distanza, altezza, angolo, fov): camera ferma su qualcuno (0 = protagonista, 1.. = nemici)
+window.cine = (chi, d = 2.2, h = 1.2, a = 0.4, fov = 34, y = 1.1) => { const V = G.eroe.pos.constructor; G.camera.inquadra(() => { const q = chi ? G.nemici[chi - 1] : G.eroe; if (!q) return {}; const g = q.giro + a; return { pos: new V(q.pos.x + Math.sin(g) * d, q.pos.y + h, q.pos.z + Math.cos(g) * d), guarda: new V(q.pos.x, q.pos.y + y, q.pos.z), fov }; }, 0); return 1; };
+if (Q.get('cine')) window.dopo = () => window.cine(...Q.get('cine').split(',').map(Number));
+window.foto = () => { G.motore.primaOmbra = true; G.disegna(); G.motore.r.getContext().finish(); return 1; };
+const stato = window.stato = () => ({ t: +G.t.toFixed(2), eroe: [Math.round(G.eroe.vita), G.eroe.an.att?.nome || '-', +G.eroe.fiato.toFixed(0), +G.eroe.energia.toFixed(0)], loro: G.nemici.map((n) => [n.id, Math.round(n.vita), n.an.att?.nome || '-', +n.tenuta.toFixed(0), +n.distanza(G.eroe).toFixed(1), n.morto]) });
+if (Q.get('gioca')) { addEventListener('resize', () => G.misura()); G.parti(); } else { for (let i = 0; i < 40; i++) { G.luogo.aggiorna(0.1, G.camera.cam, G.eroe.pos); } window.passo(1); } window.dopo?.(); window.pronto = true;
+</script>

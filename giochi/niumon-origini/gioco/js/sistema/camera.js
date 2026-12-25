@@ -18,13 +18,13 @@ export class Camera {
   libera(dur = 0.7) { if (!this.regia) return; this.passa(dur); this.regia = null; this.incl = 0; if (dur < 0.05) this.nuovo = true; }
 
   aggiorna(dt, gx = 0, gy = 0) {
-    const G = this.G, E = G.eroe, L = G.luogo, k = (v) => 1 - Math.exp(-dt * v); this.tt += dt; if (!E) return; const q = E.aggancio && !E.aggancio.fuori && !E.aggancio.morto ? E.aggancio : null; let dist = 4.3, fov = 50, lato = this.asp < 0.9 ? 0.16 : 0.44, alto = 1.36, px = E.pos.x, pz = E.pos.z;
+    const G = this.G, E = G.eroe, L = G.luogo, k = (v) => 1 - Math.exp(-dt * v); this.tt += dt; if (!E) return; const q = E.aggancio && !E.aggancio.fuori && !E.aggancio.morto ? E.aggancio : null; let dist = 3.55, fov = 50, lato = this.asp < 0.9 ? 0.16 : 0.46, alto = 1.42, px = E.pos.x, pz = E.pos.z;
     if (Math.abs(gx) + Math.abs(gy) > 0.0005) this.fermo = 0; else this.fermo += dt;
     if (q) {
-      const dx = q.pos.x - px, dz = q.pos.z - pz, l = H(dx, dz) || 1, gr = q.alto / 1.75, vuole = Math.atan2(-dx, -dz), d = avv(vuole - this.yaw), m = 0.05; this.yaw = avv(this.yaw + (Math.abs(d) > m ? d - Math.sign(d) * m : 0) * k(l < 1.6 ? 3.2 : 6.5)); this.pitch = mix(this.pitch, lim(0.235 - (gr - 1) * 0.13 - l * 0.006, 0.02, 0.26), k(3)); this.pitch = lim(this.pitch + gy * 0.4, -0.2, 0.7);
-      const s = Math.min(1.9, l * 0.30) / l; px += dx * s; pz += dz * s; dist = 4.35 + Math.min(1.8, l * 0.16) + (gr - 1) * 2.0; lato = this.asp < 0.9 ? 0.25 : 0.95; alto = 1.30 + Math.min(0.9, (gr - 1) * 0.6); fov = 52;
+      const dx = q.pos.x - px, dz = q.pos.z - pz, l = H(dx, dz) || 1, gr = q.alto / 1.75, vuole = Math.atan2(-dx, -dz) + (this.asp < 0.9 ? 0.06 : 0.16 * lisc(7, 1.6, l) + 0.06), d = avv(vuole - this.yaw), m = 0.05; this.yaw = avv(this.yaw + (Math.abs(d) > m ? d - Math.sign(d) * m : 0) * k(l < 1.6 ? 3.2 : 6.5)); this.pitch = mix(this.pitch, lim(0.175 - (gr - 1) * 0.15 - l * 0.004, -0.04, 0.2), k(3)); this.pitch = lim(this.pitch + gy * 0.4, -0.2, 0.7);
+      const s = Math.min(1.6, l * 0.26) / l; px += dx * s; pz += dz * s; dist = 3.35 + Math.min(1.7, l * 0.20) + (gr - 1) * 1.9; lato = this.asp < 0.9 ? 0.25 : 0.92; alto = 1.22 + Math.min(0.9, (gr - 1) * 0.6); fov = 50;
     } else {
-      this.yaw = avv(this.yaw - gx); this.pitch = lim(this.pitch + gy, -0.5, 1.15); if (E.v > 5.4) { fov = 56; dist = 4.7; } if (G.inLotta) { dist = 5.1; fov = 53; lato = this.asp < 0.9 ? 0.1 : 0.3; }
+      this.yaw = avv(this.yaw - gx); this.pitch = lim(this.pitch + gy, -0.5, 1.15); if (E.v > 5.4) { fov = 56; dist = 3.9; } if (G.inLotta) { dist = 4.2; fov = 53; lato = this.asp < 0.9 ? 0.1 : 0.3; }
       if (this.fermo > (G.in.tocco ? 0.8 : 2.4) && E.v > 1.2) { const d = avv(E.giro + PI - this.yaw); this.yaw = avv(this.yaw + d * k(0.75) * lisc(3.0, 1.2, Math.abs(d))); this.pitch = mix(this.pitch, 0.17, k(0.7)); }
     }
     if (this.asp < 0.9) dist *= 1.12; const K = this.nuovo ? 1 : 0; this.lato = K ? lato : mix(this.lato, lato, k(5)); this.fov = K ? fov : mix(this.fov, fov, k(5)); this.dv = K ? dist : mix(this.dv, dist, k(4)); const P = this.p, py = E.pos.y + alto; if (K) P.set(px, py, pz); else { P.x = mix(P.x, px, k(15)); P.z = mix(P.z, pz, k(15)); P.y = mix(P.y, py, k(9)); }

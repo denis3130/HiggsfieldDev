@@ -2,7 +2,7 @@
 // parabile: lampo bianco, altrimenti rosso (solo schivare); dopo: quanto resta scoperto; peso: quanto spesso lo sceglie; fase: da quale fase della vita.
 const c = (m, carica, o = {}) => ({ m, carica, ...o }), ROSSO = { parabile: false };
 export const SCHEMI = {
-  eco: { giro: [2.6, 4.6], ritmo: [0.7, 1.5], para: 0.22, schiva: 0.22, impara: true, armi: [
+  eco: { giro: [2.6, 4.6], ritmo: [0.6, 1.3], regge: 3, para: 0.22, schiva: 0.20, impara: true, armi: [
     { id: 'due', da: 0, a: 2.6, peso: 3, colpi: [c('combo1', 0.62), c('combo2', 0.44)], dopo: 0.85 },
     { id: 'tre', da: 0, a: 2.6, peso: 2, colpi: [c('combo1', 0.62), c('combo2', 0.42), c('combo3', 0.55)], dopo: 1.0 },
     { id: 'lungo', da: 2.2, a: 6.5, peso: 3, colpi: [c('affondo', 0.72, { cerca: 5 })], dopo: 0.9 },
@@ -15,7 +15,7 @@ export const SCHEMI = {
     { id: 'due', da: 0, a: 2.4, peso: 2, colpi: [c('combo1', 0.70), c('combo2', 0.50)], dopo: 1.15 },
     { id: 'lungo', da: 2.6, a: 5.6, peso: 2, colpi: [c('affondo', 0.85, { cerca: 4.4 })], dopo: 1.2 },
   ] },
-  guizzo: { giro: [3.6, 6.4], ritmo: [1.0, 2.2], para: 0, schiva: 0.42, corre: 1.25, armi: [
+  guizzo: { giro: [3.6, 6.4], ritmo: [1.0, 2.2], regge: 2, para: 0, schiva: 0.42, corre: 1.25, armi: [
     { id: 'lampo', da: 2.4, a: 7.2, peso: 4, colpi: [c('affondo', 0.55, { cerca: 6.4 })], dopo: 0.6, poi: 'indietro' },
     { id: 'due', da: 0, a: 2.2, peso: 3, colpi: [c('combo2', 0.50), c('combo3', 0.42)], dopo: 0.7, poi: 'indietro' },
     { id: 'gira', da: 0, a: 2.6, peso: 1, colpi: [c('montante', 0.62)], dopo: 0.8 },
@@ -25,7 +25,7 @@ export const SCHEMI = {
     { id: 'spazza', da: 0, a: 3.2, peso: 3, colpi: [c('combo3', 0.95), c('combo1', 0.85)], dopo: 1.3 },
     { id: 'salta', da: 3.4, a: 8, peso: 2, colpi: [c('giudizio', 1.25, { cerca: 6.5, ...ROSSO, r: { danno: 1.7, tenuta: 20, area: 2.7, atterra: true, spinta: 3, fermo: 0.1, scossa: 0.3 } })], dopo: 1.8 },
   ] },
-  primo: { giro: [2.8, 5.2], ritmo: [0.8, 1.7], para: 0.16, schiva: 0.08, corre: 0.95, duro: true, armi: [
+  primo: { giro: [2.8, 5.2], ritmo: [0.8, 1.7], regge: 3, para: 0.16, schiva: 0.08, corre: 0.95, duro: true, armi: [
     { id: 'due', da: 0, a: 3.6, peso: 3, colpi: [c('combo1', 0.78), c('combo2', 0.52)], dopo: 1.05 },
     { id: 'tre', da: 0, a: 3.6, peso: 2, colpi: [c('combo1', 0.72), c('combo2', 0.48), c('combo3', 0.70)], dopo: 1.25 },
     { id: 'lungo', da: 3, a: 9, peso: 3, colpi: [c('affondo', 0.85, { cerca: 7 })], dopo: 1.1 },

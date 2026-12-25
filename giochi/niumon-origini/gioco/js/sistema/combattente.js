@@ -61,7 +61,7 @@ export class Combattente {
   }
   // figura, spada e scia, dopo che le ossa sono al loro posto
   figura(dt) {
-    const f = this.f, S = this.spada, m = S.mesh; f.aggiorna(); this.forma = lim(this.forma + (this.armato ? dt / 0.24 : -dt / 0.4)); this.an.lama = this.forma > 0.05; m.visible = this.forma > 0.01 && f.mesh.visible; if (!m.visible) { this.scia.mesh.visible = false; this.lamaPronta = false; return; }
+    const f = this.f, S = this.spada, m = S.mesh; { const b = f.u.uBotta.value; b.w *= Math.exp(-dt * 13); if (b.w < 0.01) b.w = 0; } f.aggiorna(); this.forma = lim(this.forma + (this.armato ? dt / 0.24 : -dt / 0.4)); this.an.lama = this.forma > 0.05; m.visible = this.forma > 0.01 && f.mesh.visible; if (!m.visible) { this.scia.mesh.visible = false; this.lamaPronta = false; return; }
     S.impugna(f, 1); S.u.uForma.value = this.forma >= 1 ? 1 : this.forma; S.u.uLampo.value *= Math.exp(-dt * 9); this.a0.copy(this.a1); this.b0.copy(this.b1); S.punto(LAMA.base, this.a1); S.punto(LAMA.punta * this.portata, this.b1); const at = this.an.colpo !== null && !!this.att; this.scia.punto(this.a1, this.b1, at || this.sciaOn > 0, dt); if (this.sciaOn > 0) this.sciaOn -= dt; if (at && this.lamaPronta) this.G.colpi.lama(this); this.lamaPronta = true;
   }
   // l'aspetto d'ombra: 0 = persona, 1 = tutto notte e luce

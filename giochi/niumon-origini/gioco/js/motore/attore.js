@@ -2,7 +2,7 @@
 // palpebre e sguardo vivi, capelli e cappuccio che seguono con un attimo di ritardo. Ha la stessa porta d'ingresso di Figura (modello.js).
 // Le rotazioni delle ossa sono assolute (nello spazio della figura, a partire dal riposo): sfumare due pose non rompe mai la catena.
 import * as THREE from '../../vendor/three.module.min.js';
-import { materiale, b64, leggiJson, leggiTex, U } from './comune.js';
+import { materiale, b64, leggiJson, leggiTex, U, FRAG_PROF, TRASPARENTE } from './comune.js';
 import { PEZZI, QUALITA } from './modello.js';
 
 // ---------- lettura del file: numeri compressi, sciolti dal browser ----------
@@ -65,12 +65,13 @@ const FRAG = `float gPelle = 0.0; vec3 ambVivo(vec3 n) { vec3 a = ambiente(n); r
 #define ambiente ambVivo
 ${PEZZI}
 uniform sampler2D tTes, tOcc; uniform vec3 uIrS, uIrD; uniform vec4 uGuarda, uPalp; uniform vec3 uOcLume; uniform float uChiaro; in vec3 vN, vP, vR; in vec2 vUv; in vec4 vK; flat in int vZ;
-uniform vec4 uOmbra; uniform vec2 uFumo;
+uniform vec4 uOmbra, uFilo, uBotta; uniform vec2 uFumo;
 vec3 spettro(vec3 o, vec3 n, vec3 p) {
-  if (uOmbra.a <= 0.0) return o; float fr = 1.0 - max(0.0, dot(normalize(uOcchio - p), n)), y = vR.y; vec2 q = vec2(atan(vR.z, vR.x) * 0.55, y * 1.15 - uTempo * 0.34); float a = rum(q * vec2(1.7, 0.9)).r, b = rum(q * vec2(3.1, 1.7) + 0.37).a, v = 1.0 - abs(a + (b - 0.5) * 0.45 - 0.5) * 2.0, vene = smoothstep(0.93, 0.995, v) * smoothstep(0.1, 0.9, y), l = dot(o, vec3(0.2126, 0.7152, 0.0722));
-  vec3 nero = vec3(0.0045, 0.0060, 0.0125) + uOmbra.rgb * 0.018 * b + l * vec3(0.030, 0.036, 0.055); return mix(o, nero + uOmbra.rgb * (pow(fr, 2.6) * 1.25 + pow(fr, 7.0) * 1.6 + vene * (0.30 + uFumo.x)), uOmbra.a);
+  if (uOmbra.a <= 0.0) return o; float fr = 1.0 - max(0.0, dot(normalize(uOcchio - p), n)), y = vR.y; vec2 q = vec2(atan(vR.z, vR.x) * 0.55, y * 1.15 - uTempo * 0.34); float a = rum(q * vec2(1.7, 0.9)).r, b = rum(q * vec2(3.1, 1.7) + 0.37).a, vene = smoothstep(0.50, 0.95, a * 0.75 + b * 0.45) * smoothstep(0.0, 0.7, y), l = dot(o, vec3(0.2126, 0.7152, 0.0722));
+  vec3 nero = vec3(0.0045, 0.0060, 0.0125) + uOmbra.rgb * 0.018 * b + l * vec3(0.030, 0.036, 0.055); return mix(o, nero + uOmbra.rgb * (pow(fr, 2.8) * 1.05 + pow(fr, 7.0) * 1.15 + vene * (0.07 + uFumo.x)), uOmbra.a);
 }
-vec3 effVivo(vec3 c, vec3 n, vec3 p, float b) { return effetti(spettro(c, n, p), n, p, b); }
+// un filo di luce sul contorno: nella lotta stacca chi gioca dal fondo scuro
+vec3 effVivo(vec3 c, vec3 n, vec3 p, float b) { if (uBotta.a > 0.0) { float f = 1.0 - max(0.0, dot(normalize(uOcchio - p), n)); vec3 q = effetti(spettro(c, n, p), n, p, b); return mix(q, uBotta.rgb, uBotta.a * (0.30 + 0.55 * f)) + uBotta.rgb * uBotta.a * pow(f, 2.2) * 1.5; } if (uFilo.a > 0.0) c += uFilo.rgb * uFilo.a * pow(1.0 - max(0.0, dot(normalize(uOcchio - p), n)), 3.2) * (0.45 + 0.55 * smoothstep(-0.4, 0.7, n.y)); return effetti(spettro(c, n, p), n, p, b); }
 #define effetti effVivo
 const float LUCIDO[10] = float[10](0.30, 0.07, 0.12, 0.08, 0.40, 0.08, 0.46, 0.42, 0.6, 0.2); const float VIVA[10] = float[10](0.80, 0.0, 0.0, 0.12, 0.0, 0.16, 0.0, 0.10, 0.2, 0.0); const vec3 ALZA[11] = vec3[11](vec3(1.52, 2.10, 2.12), vec3(1.40, 1.50, 1.30), vec3(1.36, 1.46, 1.68), vec3(1.05), vec3(1.0), vec3(1.05), vec3(1.35), vec3(1.28, 1.44, 1.74), vec3(1.0), vec3(1.0), vec3(1.24, 1.42, 1.52));
 // i colori che ogni materia puo' avere: da lontano i ritagli vicini nel foglio si mescolano, e un puntino bianco sulla felpa si vedrebbe
@@ -109,7 +110,7 @@ export class Attore {
   constructor(mod) {
     this.mod = mod; this.vero = true; const j = mod.j, N = mod.N, o1 = j.occhi['1'], o2 = j.occhi['-1']; this.n = N; this.q = new Float64Array(N * 4); for (let i = 0; i < N; i++) this.q[i * 4 + 3] = 1; this.x = new Float64Array(N * 3); this.bacino = new THREE.Vector3(mod.rip[0], mod.rip[1], mod.rip[2]); this.dita = new Float32Array(10); this.presa = new Float32Array(2); this.mondo = new Float64Array(NT * 12); this.R = new Float64Array(NT * 9); this.dati = new Float32Array(NT * 12);
     const t = this.tOssa = new THREE.DataTexture(this.dati, NT * 3, 1, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; this.pos = new THREE.Vector3(); this.giro = 0; this.scala = 1; this.inclina = 0; this.rolla = 0; this.schiaccia = 1; this.id = idLibero; idLibero = idLibero >= 60 ? 40 : idLibero + 1;
-    const u = this.u = { tOssa: { value: t }, uMin: { value: v3(j.min) }, uDim: { value: v3(j.dim) }, tCol: { value: mod.tCol }, tTes: { value: mod.tTes }, tOcc: { value: mod.tOcc }, tNor: { value: null }, uOcS: { value: v4(o1.c) }, uOcD: { value: v4(o2.c) }, uIrS: { value: v3(o1.iride) }, uIrD: { value: v3(o2.iride) }, uPalp: { value: v4([0, 0, 0.36, 0.022]) }, uGuarda: { value: v4([0, 0, 1, 0]) }, uOcLume: { value: v3([0, 0, 0]) }, uChiaro: { value: 1 }, uLampoM: { value: 0 }, uLampoC: { value: v3([1, 1, 1]) }, uDissolvi: { value: 0 }, uTinta: { value: v3([1, 1, 1]) }, uOrlo: { value: v4([0, 0, 0, 0]) }, uOmbra: { value: v4([0.10, 0.42, 1.0, 0]) }, uFumo: { value: new THREE.Vector2(0, 0) } };
+    const u = this.u = { tOssa: { value: t }, uMin: { value: v3(j.min) }, uDim: { value: v3(j.dim) }, tCol: { value: mod.tCol }, tTes: { value: mod.tTes }, tOcc: { value: mod.tOcc }, tNor: { value: null }, uOcS: { value: v4(o1.c) }, uOcD: { value: v4(o2.c) }, uIrS: { value: v3(o1.iride) }, uIrD: { value: v3(o2.iride) }, uPalp: { value: v4([0, 0, 0.36, 0.022]) }, uGuarda: { value: v4([0, 0, 1, 0]) }, uOcLume: { value: v3([0, 0, 0]) }, uChiaro: { value: 1 }, uLampoM: { value: 0 }, uLampoC: { value: v3([1, 1, 1]) }, uDissolvi: { value: 0 }, uTinta: { value: v3([1, 1, 1]) }, uOrlo: { value: v4([0, 0, 0, 0]) }, uOmbra: { value: v4([0.10, 0.42, 1.0, 0]) }, uFumo: { value: new THREE.Vector2(0, 0) }, uFilo: { value: v4([0.34, 0.50, 0.78, 0]) }, uBotta: { value: v4([1, 1, 1, 0]) } };
     const m = this.materia = materiale({ nome: 'attore', vert: VERT, frag: FRAG, uniforms: u }), pezzo = (g) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.matrixAutoUpdate = false; return q; }; this.mesh = pezzo(mod.vicino); this.mesh.name = mod.id; this.ombra = pezzo(mod.medio); this.ombra.layers.set(1); this.mesh.add(this.ombra);
     this.occhi = 0; this.bocca = 0; this.t = 0; this.batte = 1.5; this.sg = [0, 0, 0, 0, 1]; this.pal = [0, 0]; this.ultimo = U.uTempo.value; this.molle = MOLLE.map(() => ({ x: new Float64Array(3), v: new Float64Array(3), ok: false })); this.aggiorna();
   }
@@ -166,4 +167,17 @@ export class Attore {
   impugna(s, centro, verso, filo) { const M = this.mod.mani[s], h = M.H * 12, m = M.manico, W = this.mondo, c = m.centro, d = (a, o) => o.set(W[h] * a[0] + W[h + 1] * a[1] + W[h + 2] * a[2], W[h + 4] * a[0] + W[h + 5] * a[1] + W[h + 6] * a[2], W[h + 8] * a[0] + W[h + 9] * a[1] + W[h + 10] * a[2]); d(c, centro); centro.x += W[h + 3]; centro.y += W[h + 7]; centro.z += W[h + 11]; d(m.asse, verso).normalize(); if (filo) { d(m.avanti, filo); filo.addScaledVector(verso, -filo.dot(verso)).normalize(); } }
   lampo(q, r = 1, g = 1, b = 1) { this.u.uLampoM.value = q; this.u.uLampoC.value.set(r, g, b); }
   butta() { this.mesh.removeFromParent(); this.materia.dispose(); this.tOssa.dispose(); }
+}
+// ---------- le ombre che restano dietro: la stessa figura, ferma dov'era, che svanisce ----------
+const FRAG_OMBRA = FRAG_PROF + `uniform vec3 uC; uniform float uV; in vec3 vN, vP, vR; in vec2 vUv; in vec4 vK; flat in int vZ;
+void main() { if (PASSATA_OMBRA || vZ == 9) discard; if (profSotto() - profMia() < -0.01) discard; float f = 1.0 - abs(dot(normalize(uOcchio - vP), normalize(vN))), r = rum(vec2(vR.x + vR.z, vR.y) * 0.9 + uV).r; float a = smoothstep(1.0 - uV * 1.5, 1.25 - uV, r + 0.25) * uV * smoothstep(0.05, 0.55, profSotto() - profMia()); oCol = vec4((uC * (0.16 + 1.5 * f * f) + vec3(0.7, 0.9, 1.0) * pow(f, 5.0) * 0.8) * a, a * 0.22); }`;
+export class Ombre {
+  constructor(scena, n = 7) { this.scena = scena; this.L = Array.from({ length: n }, () => null); this.i = 0; }
+  // scatta: copia la posa di questo istante
+  scatta(f, c = [0.10, 0.42, 1.0], dura = 0.42) {
+    let o = this.L[this.i]; if (!o || o.mod !== f.mod) { o?.m.removeFromParent(); const d = new Float32Array(f.dati.length), t = new THREE.DataTexture(d, f.dati.length / 4, 1, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; const u = { tOssa: { value: t }, uMin: f.u.uMin, uDim: f.u.uDim, uOcS: f.u.uOcS, uOcD: f.u.uOcD, uPalp: { value: new THREE.Vector4(0, 0, 0.36, 0.022) }, uC: { value: new THREE.Vector3() }, uV: { value: 1 } }, m = new THREE.Mesh(f.mod.medio, materiale({ nome: 'ombra che resta', vert: VERT, frag: FRAG_OMBRA, uniforms: u, ...TRASPARENTE })); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 17; this.scena.add(m); o = this.L[this.i] = { mod: f.mod, m, u, d, t }; }
+    this.i = (this.i + 1) % this.L.length; o.d.set(f.dati); o.t.needsUpdate = true; o.u.uC.value.set(...c); o.v = 1; o.dura = dura; o.m.visible = true;
+  }
+  aggiorna(dt) { for (const o of this.L) if (o?.m.visible) { o.v -= dt / o.dura; o.u.uV.value = Math.max(0, o.v); if (o.v <= 0) o.m.visible = false; } }
+  svuota() { for (const o of this.L) if (o) o.m.visible = false; }
 }
