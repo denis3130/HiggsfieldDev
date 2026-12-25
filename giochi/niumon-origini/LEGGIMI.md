@@ -35,9 +35,10 @@ Pagine in `strumenti/prove/`: `storia.html` (tutto il gioco: `?da=inizio|titolo|
 - `corri.mjs` gioca da solo senza disegnare (venti minuti di gioco in pochi minuti veri) e stampa livello, missione, nemici; `missioni.mjs` controlla la fila delle missioni in un secondo;
 - `momenti.mjs` fotografa i momenti importanti (abilità, compagno, sconfitta, penalità, richiamo, menu, tocco); `posti.mjs`, `terra.mjs`, `piano.mjs`, `mappa.mjs` guardano i luoghi dei varchi;
 - `prova.mjs` apre la pagina vera con le regole severe del sito e segna ogni errore; `peso.mjs` conta quanto si scarica e quando;
+- `racconto.mjs` gioca da solo e scatta una foto ogni pochi secondi, come un video; `gruppi.mjs` i nemici nella valle; `auto.mjs` la qualità automatica sulla pagina vera; `attesa.mjs` entra in un varco prima che la cripta sia arrivata, anche con la rete che cade;
 - `misura.mjs` fa lottare un giocatore automatico contro ogni nemico molte volte: serve per la difficoltà; `film.mjs` e `suono_gioco.py` fanno un video con l'audio.
 
-Il browser delle prove non ha scheda grafica: i fotogrammi al secondo veri, su un telefono o su un PC, sono ancora da misurare. Se il gioco va piano, in automatico abbassa prima la nitidezza e poi i dettagli (`qualita()` in `gioco.js`).
+Il browser delle prove non ha scheda grafica: i fotogrammi al secondo veri, su un telefono o su un PC, sono ancora da misurare. Se il gioco va piano, in automatico abbassa prima la nitidezza e poi i dettagli, e risale quando avanza potenza; riconosce gli schermi fermi a 30 fotogrammi (risparmio energetico) e lì non toglie niente (`sistema/qualita.js`, provata su dispositivi finti con `node strumenti/prove/qualita.mjs`).
 
 ---
 

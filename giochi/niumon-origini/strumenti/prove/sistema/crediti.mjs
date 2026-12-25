@@ -1,0 +1,6 @@
+import { createRequire } from 'module'; const { chromium } = createRequire('/opt/node22/lib/node_modules/x.js')('playwright'); const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+for (const [n, w, h] of [['pc', 1280, 720], ['tel', 390, 844]]) { const p = await b.newPage({ viewport: { width: w, height: h } }); p.setDefaultTimeout(60000); p.on('pageerror', (e) => console.log(n, 'ERR', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(n, 'CON', m.text().slice(0, 200)));
+  await p.goto('http://127.0.0.1:8123/strumenti/prove/storia.html?q=0&ui=1&seme=3&da=dopo&liv=5'); for (let i = 0; i < 200 && !(await p.evaluate(() => !!window.pronto)); i++) await p.waitForTimeout(200);
+  await p.evaluate(async () => { await window.passo(20); window.G.ui.velo(false, 0); window.G.ui.menu('opzioni'); }); await p.waitForTimeout(900);
+  const sotto = await p.evaluate(() => { const c = document.querySelector('.crediti'); if (!c) return 'manca'; c.scrollIntoView({ block: 'end' }); const r = c.getBoundingClientRect(); return JSON.stringify([r.x, r.y, r.width, r.height].map(Math.round)); }); console.log(n, sotto); await p.waitForTimeout(300); await p.screenshot({ path: `cred_${n}.png` }); await p.close(); }
+await b.close();

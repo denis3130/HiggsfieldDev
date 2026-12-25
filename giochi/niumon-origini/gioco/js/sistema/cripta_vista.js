@@ -160,23 +160,23 @@ export const VERT_CERA = `in vec3 position; in vec4 iP; in vec2 iD; out vec3 vP,
 export const FRAG_CERA = `${COMUNE}
 in vec3 vP, vN; in vec2 vH; void main() { if (PASSATA_OMBRA) discard; vec3 n = normalize(vN), V = normalize(uOcchio - vP); float g = exp(-max(vH.x, 0.0) * 15.0), t = trema(vP); vec3 c = vec3(0.86, 0.74, 0.56) * (uNotteC * 1.8 + uCaldo * (0.052 + 0.07 * max(n.y, 0.0)) + lampi(vP, n)); c += vec3(1.0, 0.54, 0.20) * exp(-max(vH.x, 0.0) * 4.5) * t * 0.40 + vec3(1.0, 0.42, 0.10) * g * t * 1.7 + vec3(1.0, 0.62, 0.26) * exp(-max(vH.x, 0.0) * 60.0) * t * 1.6; c += vec3(1.0, 0.5, 0.2) * pow(1.0 - max(dot(n, V), 0.0), 3.0) * 0.10; scrivi(nebbia(c, vP)); }`;
 // ---- fiamme: una lingua che trema, il blu alla base, l'alone attorno ----
-export const VERT_FIAMMA = `in vec2 position; in vec4 iP; in vec2 iD; uniform float uAlto; out vec2 vU; out vec3 vK; void main() { bool br = iD.y > 8.0; float s = br ? iD.x : 0.052 + iD.x * 0.30, sm = fract(iD.y * 7.13); vec3 b = iP.xyz + vec3(0.0, iP.w, 0.0); if (iD.y >= 2.0 && !br) b.y += sin(uTempo * 0.9 + iD.y * 30.0) * 0.008; vec3 v = uOcchio - b; vec3 dx = normalize(vec3(v.z, 0.0, -v.x)), dy = normalize(mix(vec3(0.0, 1.0, 0.0), normalize(cross(normalize(v), dx)), 0.25)); float vento = (rum(vec2(uTempo * 0.35 + sm, sm * 3.0)).r - 0.5); vU = position;
+export const VERT_FIAMMA = `in vec2 position; in vec4 iP; in vec2 iD; uniform float uAlto; out vec2 vU; out vec3 vK; out float vLungi; void main() { bool br = iD.y > 8.0; float s = br ? iD.x : 0.052 + iD.x * 0.30, sm = fract(iD.y * 7.13); vec3 b = iP.xyz + vec3(0.0, iP.w, 0.0); if (iD.y >= 2.0 && !br) b.y += sin(uTempo * 0.9 + iD.y * 30.0) * 0.008; vec3 v = uOcchio - b; vec3 dx = normalize(vec3(v.z, 0.0, -v.x)), dy = normalize(mix(vec3(0.0, 1.0, 0.0), normalize(cross(normalize(v), dx)), 0.25)); float vento = (rum(vec2(uTempo * 0.35 + sm, sm * 3.0)).r - 0.5); vU = position;
 #ifdef ALONE
   float R = br ? 2.6 : 0.42 + iD.x * 2.0; vec3 p = b + vec3(0.0, s * 0.9, 0.0) + normalize(v) * min(0.22, length(v) * 0.4) + (dx * position.x + normalize(cross(normalize(v), dx)) * position.y) * R;
 #else
   vec3 p = b + dx * (position.x * s * (br ? 1.25 : 0.62) + vento * s * 0.5 * max(position.y + 1.0, 0.0)) + dy * (position.y * 0.5 + 0.44) * s * 2.1;
 #endif
-  vK = vec3(sm, br ? 1.0 : 0.0, s); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
-export const FRAG_FIAMMA = `in vec2 vU; in vec3 vK; void main() { if (PASSATA_OMBRA) discard; bool br = vK.y > 0.5; float t = uTempo * (br ? 1.0 : 0.75) + vK.x * 13.0;
+  vLungi = br ? smoothstep(0.9, 2.6, length(v)) : smoothstep(0.15, 0.55, length(v)); vK = vec3(sm, br ? 1.0 : 0.0, s); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;   // vicino all'obiettivo la fiamma svanisce
+export const FRAG_FIAMMA = `in vec2 vU; in vec3 vK; in float vLungi; void main() { if (PASSATA_OMBRA) discard; bool br = vK.y > 0.5; float t = uTempo * (br ? 1.0 : 0.75) + vK.x * 13.0;
 #ifdef ALONE
-  float l = length(vU); if (l > 1.0) discard; float a = pow(1.0 - l, 3.0) * (0.86 + 0.28 * rum(vec2(t * 0.5, vK.x)).r); oCol = vec4(vec3(1.0, 0.44, 0.13) * a * (br ? 0.26 : 0.105), 0.0);
+  float l = length(vU); if (l > 1.0) discard; float a = pow(1.0 - l, 3.0) * (0.86 + 0.28 * rum(vec2(t * 0.5, vK.x)).r); oCol = vec4(vec3(1.0, 0.44, 0.13) * a * (br ? 0.26 : 0.105) * (0.35 + 0.65 * vLungi), 0.0);
 #else
   float y = vU.y * 0.5 + 0.5; vec2 q = vU; float a; vec3 c;
   if (br) { // fuoco grande: lingue che salgono e si strappano, il cuore resta nella coppa
     float n1 = rum(vec2(q.x * 0.12 + vK.x, y * 0.15 - t * 0.46)).g, n2 = rum(vec2(q.x * 0.30 - vK.x, y * 0.30 - t * 0.98)).g, n3 = rum(vec2(q.x * 0.62 + 0.3, y * 0.5 - t * 1.7)).g; q.x += (n1 - 0.5) * 1.5 * y; float w = 0.74 * sqrt(smoothstep(-0.02, 0.16, y)) * (1.0 - 0.45 * y); float d = (1.0 - abs(q.x) / max(w, 0.02)) * 1.15 - y * 0.95 - (n2 * 0.62 + n3 * 0.38 - 0.42) * (0.35 + 3.1 * y);
     a = smoothstep(0.0, 0.34, d) * smoothstep(1.0, 0.80, abs(vU.x)) * smoothstep(1.0, 0.72, y); if (a < 0.004) discard; c = mix(vec3(1.0, 0.20, 0.025), vec3(1.0, 0.50, 0.12), smoothstep(0.05, 0.45, d)); c = mix(c, vec3(1.0, 0.80, 0.44), smoothstep(0.42, 0.95, d)); c *= 2.0 + 3.4 * smoothstep(0.2, 0.9, d); }
   else { float n = rum(vec2(q.x * 0.10 + vK.x, y * 0.13 - t * 0.55)).r - 0.5, m = rum(vec2(q.x * 0.22 - vK.x, y * 0.30 - t * 1.05)).g - 0.5; q.x += (n * 0.9 + m * 0.5) * y * 0.35; float w = 0.46 * pow(y + 0.02, 0.45) * pow(max(1.0 - y, 0.0), 0.62) * 1.7, d = abs(q.x) / max(w, 0.01); a = smoothstep(1.0, 0.45, d) * smoothstep(0.0, 0.08, y); if (a < 0.004) discard; c = mix(vec3(1.0, 0.34, 0.05), vec3(1.0, 0.78, 0.40), smoothstep(1.0, 0.15, d + y * 0.35)) * 7.0; c = mix(c, vec3(0.10, 0.22, 1.0) * 1.3, smoothstep(0.20, 0.02, y) * 0.8); }
-  oCol = vec4(c * a, a * (br ? 0.55 : 0.25));
+  oCol = vec4(c * a, a * (br ? 0.55 : 0.25)) * vLungi;
 #endif
 }`;
 // ---- faville che salgono dai bracieri ----

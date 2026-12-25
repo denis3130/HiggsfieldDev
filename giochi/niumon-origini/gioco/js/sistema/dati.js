@@ -127,3 +127,10 @@ export const BRANCHI = [
   { x: 26, z: 8, chi: ['vuoto'], dal: 1 }, { x: -34, z: 44, chi: ['vuoto', 'guizzo'], dal: 3 }, { x: 44, z: 40, chi: ['vuoto', 'vuoto'], dal: 3 }, { x: -92, z: 14, chi: ['guizzo', 'guizzo'], dal: 5 }, { x: 8, z: -30, chi: ['boia'], dal: 5 },
   { x: -48, z: -30, chi: ['vuoto', 'guizzo', 'vuoto'], dal: 7 }, { x: 60, z: -30, chi: ['boia', 'vuoto'], dal: 8 }, { x: 4, z: -76, chi: ['guizzo', 'boia', 'guizzo'], dal: 10 },
 ];
+
+// chi c'e' dietro: si legge in fondo alle Opzioni
+export const CREDITI = [
+  'Storia, mondo, musiche e interfaccia sono originali, fatti per questo gioco. Il protagonista e i suoi movimenti sono stati generati con Higgsfield e poi rifiniti.',
+  'Rumori: registrazioni di pubblico dominio (CC0) di Freesound, dall’archivio FSD50K di Fonseca e altri (CC BY 4.0).',
+  'Strumenti delle musiche: Fluid R3 GM di Frank Wen (licenza MIT). Grafica 3D: three.js (licenza MIT). Caratteri: Faculty Glyphic e Commissioner (SIL Open Font License 1.1).',
+];
