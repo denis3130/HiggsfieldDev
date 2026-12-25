@@ -41,6 +41,10 @@ export class Stato {
   }
   daiPunti(n) { this.p.punti += n; this.di('punti', n); this.presto(); }
   spendi(stat, n = 1) { const p = this.p; n = Math.min(n, p.punti); if (n < 1 || !(stat in p.stat)) return false; p.stat[stat] += n; p.punti -= n; this.di('punti', -n); this.presto(); return true; }
+  // tra un esame e l'altro: una missione alla volta, e se e' gia' fatta senza saperlo si passa oltre
+  _altre() {
+    const p = this.p; if (p.missione || !p.fatte.includes('esameD')) return; for (const id of ['lama', 'indue']) { if (p.fatte.includes(id)) continue; if (id === 'lama' ? Object.keys(p.armi).length > 1 : p.niumon.length > 1) { p.fatte.push(id); continue; } this.apri(id); return; }
+  }
   _esame() { const p = this.p, m = { E: 'esameD', D: 'esameC' }[p.rango]; if (m && p.fatte.includes('risposta') && p.livello >= R.esame[p.rango] && !p.fatte.includes(m) && p.missione !== m && !p.missione) this.apri(m); }
 
   // --- zaino, armi ---
@@ -51,7 +55,7 @@ export class Stato {
   bottino(id, tanto = 1) { const o = []; for (const [k, q] of Object.entries(MOSTRI[id]?.premio || {})) { const v = q * tanto, n = Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); if (n) { this.dai(k, n); o.push([k, n]); } } return o; }
   costo(id) { const l = this.p.armi[id]; return l === undefined ? ARMI[id].costo : l >= POTENZIA.massimo ? null : { cristallo: POTENZIA.cristalli[l] }; }
   puoForgiare(id) { const c = this.costo(id); return !!c && Object.entries(c).every(([k, n]) => this.quante(k) >= n); }
-  forgia(id) { if (!this.puoForgiare(id)) return false; for (const [k, n] of Object.entries(this.costo(id))) this.togli(k, n); this.p.armi[id] = (this.p.armi[id] ?? -1) + 1; if (this.p.armi[id] === 0) this.p.arma = id; this.di('arma', id); this.presto(); return true; }
+  forgia(id) { if (!this.puoForgiare(id)) return false; for (const [k, n] of Object.entries(this.costo(id))) this.togli(k, n); this.p.armi[id] = (this.p.armi[id] ?? -1) + 1; if (this.p.armi[id] === 0) { this.p.arma = id; this.passo('forgia'); } this.di('arma', id); this.presto(); return true; }
   impugna(id) { if (this.p.armi[id] === undefined || this.p.arma === id) return false; this.p.arma = id; this.di('arma', id); this.presto(); return true; }
 
   // --- quello che il Sistema conta: da qui nascono abilita', titoli e passi delle missioni ---
@@ -70,14 +74,20 @@ export class Stato {
     const p = this.p, m = MISSIONI[p.missione]; if (m) { const f = m.fai.find((q) => q.id === cosa); if (f && (p.passi[cosa] || 0) < f.quante) { p.passi[cosa] = Math.min(f.quante, (p.passi[cosa] || 0) + n); this.di('passo', { missione: p.missione, cosa, ora: p.passi[cosa], quante: f.quante }); if (m.fai.every((q) => (p.passi[q.id] || 0) >= q.quante)) this._fatta(p.missione, m); } }
     const g = p.giornaliera, q = !g.finita && GIORNALIERA.fai.find((f) => f.id === cosa); if (q) { const a = g.passi[cosa] || 0; if (a < q.quante) { g.passi[cosa] = Math.min(q.quante, a + n); this.di('giornaliera', { cosa, ora: g.passi[cosa], quante: q.quante }); if (GIORNALIERA.fai.every((f) => (g.passi[f.id] || 0) >= f.quante)) { g.finita = true; g.premio = true; this.conta('giornaliere'); this.di('giornaliera', { finita: true }); this.presto(); } } }
   }
-  _fatta(id, m) { const p = this.p; p.fatte.push(id); p.missione = null; const d = m.premio || {}; if (d.rango) { p.rango = d.rango; this.di('rango', d.rango); } if (d.punti) this.daiPunti(d.punti); for (const k in d) if (MATERIALI[k]) this.dai(k, d[k]); this.di('missioneFatta', { id, ...m }); if (d.esp) this.daiEsp(d.esp); this._esame(); this.presto(); }
+  _fatta(id, m) { const p = this.p; p.fatte.push(id); p.missione = null; const d = m.premio || {}; if (d.rango) { p.rango = d.rango; this.di('rango', d.rango); } if (d.punti) this.daiPunti(d.punti); for (const k in d) if (MATERIALI[k]) this.dai(k, d[k]); this.di('missioneFatta', { id, ...m }); if (d.esp) this.daiEsp(d.esp); this._esame(); this._altre(); this.presto(); }
   premioGiornaliero(id) { const g = this.p.giornaliera; if (!g.premio) return null; g.premio = false; if (id === 'punti') this.daiPunti(3); else if (id === 'scatola') { const k = ['cristallo', 'vetro', 'basalto', 'porcellana', 'oro', 'pozione'], q = k[Math.floor(Math.random() * k.length)]; this.dai(q, q === 'cristallo' ? 4 : 2); return q; } this.presto(); return id; }
   // comincia un giorno nuovo: torna true se quello prima non era finito (allora tocca alla Zona di Penalita')
   nuovoGiorno() { const g = this.p.giornaliera, male = g.giorno > 0 && !g.finita; this.p.giornaliera = { giorno: g.giorno + 1, passi: {}, finita: false }; this.di('giornaliera', { nuova: true }); this.presto(); return male; }
 
   // --- i Niumon: mostri che hanno risposto ---
   rispostaProbabile(id, livello) { return Math.max(0.12, Math.min(0.95, R.richiamo.base + R.richiamo.perSpirito * (this.p.stat.spirito - 5) + R.richiamo.perLivello * (this.p.livello - livello) - (MOSTRI[id]?.boss ? 0.12 : 0))); }
-  aggiungiNiumon(id, livello) { const era = this.p.niumon.findIndex((q) => q.id === id); let n; if (era >= 0) { n = this.p.niumon[era]; n.livello = Math.max(n.livello, livello) + 1; this.p.compagno = era; } else { n = { id, livello, nome: MOSTRI[id].nome, k: Date.now() % 1e9 }; this.p.niumon.push(n); this.p.compagno = this.p.niumon.length - 1; } this.conta('richiami'); this.passo('richiamo'); this.di('niumon', n); this.presto(); return n; }
+  aggiungiNiumon(id, livello) {
+    const p = this.p, c = this.compagno, era = p.niumon.findIndex((q) => q.id === id); let n; if (era >= 0) { n = p.niumon[era]; n.livello = Math.max(n.livello, livello) + 1; } else { n = { id, livello, nome: MOSTRI[id].nome, k: Date.now() % 1e9 }; p.niumon.push(n); }
+    if (!c || MOSTRI[id].vita > MOSTRI[c.id].vita) p.compagno = p.niumon.indexOf(n); this.conta('richiami'); this.passo('richiamo'); if (this.schiera.length > 1) this.passo('schiera'); this.di('niumon', n); this.presto(); return n;
+  }
+  // chi cammina con te: quello scelto, poi i piu' forti, finche' il rango lo permette
+  get quanti() { return R.niumon.insieme[this.p.rango] || 1; }
+  get schiera() { const c = this.compagno, forza = (n) => MOSTRI[n.id].vita * (1 + 0.1 * n.livello); return c ? [c, ...this.p.niumon.filter((n) => n !== c).sort((a, b) => forza(b) - forza(a))].slice(0, this.quanti) : []; }
   get compagno() { return this.p.niumon[this.p.compagno] || null; }
 
   // --- salvataggio ---

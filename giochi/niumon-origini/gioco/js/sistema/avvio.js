@@ -14,7 +14,7 @@ const pezzo = (da, a) => (k) => occhio.fino(da + (a - da) * k);
 try {
   const prova = document.createElement('canvas').getContext('webgl2'); if (!prova) throw new Error('webgl'); prova.getExtension('WEBGL_lose_context')?.loseContext(); occhio.fino(0.02);
   const [{ Gioco }, { Storia }, { Interfaccia }, { Suono }, { creaCripta }, { collega }] = await Promise.all([import('./gioco.js'), import('./storia.js'), import('./finestre.js'), import('./suono.js'), import('./cripta.js'), import('./comandi.js')]);
-  const G = window.gioco = new Gioco(tela); await G.prepara(pezzo(0.04, 0.6)); const S = new Storia(G), I = G.in;
+  const G = window.gioco = new Gioco(tela); await G.prepara(pezzo(0.04, 0.94)); const S = new Storia(G), I = G.in;
   const ui = G.ui = new Interfaccia(G.s, { suona: (n) => G.suona(n), proietta: (x, y, z) => G.camera.proietta(x, y, z), comando: (n, giu) => (giu ? I.giu(n) : I.su(n)) });
   G.audio = new Suono(G); G.audio.prepara(); collega(G, S);
   I.collega(ui.e.zonaSx, ui.e.zonaDx, ui.e.levetta, ui.e.pomello); I.cambiaModo = (si) => ui.tocco(si); ui.tocco(I.tocco);
@@ -22,7 +22,8 @@ try {
   G.s.su('daCapo', async () => { await ui.velo(true, 0.4); S.nuova(); });
   addEventListener('resize', () => G.misura()); addEventListener('pagehide', () => G.salva());
   document.addEventListener('visibilitychange', () => { const via = document.hidden; G.audio.zitto(via); if (via) { G.salva(); if (G.scena !== 'titolo' && !ui.occupata && !G.filmato && !G.eroe.morto) ui.menu('opzioni'); } });
-  S.cripta = await creaCripta(G.motore, pezzo(0.6, 0.94)); S.titolo(!G.s.salvata); await G.motore.scalda(G.valle.scena, G.camera.cam); occhio.fino(1);
-  G.parti(); await aspetta(260); car.classList.add('via'); setTimeout(() => car.remove(), 800); window.pronto = true;
+  S.arriva = () => (S.viaggio ||= creaCripta(G.motore).then(async (c) => { await G.motore.scalda(c.scena, G.camera.cam); S.cripta = c; }).catch((e) => { console.error(e); S.viaggio = null; }));   // la cripta arriva mentre guardi la copertina
+  S.titolo(!G.s.salvata); await G.motore.scalda(G.valle.scena, G.camera.cam); occhio.fino(1);
+  G.parti(); await aspetta(260); car.classList.add('via'); setTimeout(() => car.remove(), 800); window.pronto = true; setTimeout(S.arriva, 700);
   S.salpa(await ui.titolo({ continua: G.s.salvata }));
 } catch (e) { console.error(e); car.classList.add('errore'); frase.textContent = e.message === 'webgl' ? 'Questo browser non riesce a mostrare il 3D. Prova con Chrome, Safari o Firefox aggiornati.' : 'Qualcosa non si è caricato. Ricarica la pagina per riprovare.'; }

@@ -61,6 +61,8 @@ export const MISSIONI = {
   varco1:  { tipo: 'principale', titolo: 'Il primo varco', testo: 'Un varco di rango E si è aperto vicino al sentiero. Chiudilo.', fai: [{ id: 'varco', testo: 'Chiudi un varco', quante: 1 }], premio: { esp: 120, cristallo: 3 } },
   risposta:{ tipo: 'principale', titolo: 'Chi risponde?', testo: 'I mostri battuti lasciano una fiamma. Nessuno ha mai provato a chiamarla.', fai: [{ id: 'richiamo', testo: 'Richiama un mostro caduto', quante: 1 }], premio: { esp: 150, punti: 1 } },
   esameD:  { tipo: 'esame', titolo: 'Esame di rango D', testo: 'Chiudi un varco senza cadere. Il Sistema guarda.', fai: [{ id: 'varcoVivo', testo: 'Chiudi un varco senza morire', quante: 1 }], premio: { rango: 'D', punti: 3 } },
+  lama:    { tipo: 'principale', titolo: 'Una lama tua', testo: 'Quello che lasciano i mostri taglia meglio di quello che ti ho dato io. Apri il menu, pagina Armi.', fai: [{ id: 'forgia', testo: 'Forgia un’arma', quante: 1 }], premio: { esp: 260, cristallo: 4 } },
+  indue:   { tipo: 'principale', titolo: 'Non più da solo', testo: 'Adesso possono camminare con te in due. Trova il secondo.', fai: [{ id: 'schiera', testo: 'Tieni due Niumon con te', quante: 1 }], premio: { esp: 320, punti: 2 } },
   esameC:  { tipo: 'esame', titolo: 'Esame di rango C', testo: 'Un varco instabile. Dentro non funziona il ritorno.', fai: [{ id: 'instabile', testo: 'Chiudi un varco instabile', quante: 1 }], premio: { rango: 'C', punti: 4 } },
 };
 export const GIORNALIERA = {
@@ -69,7 +71,9 @@ export const GIORNALIERA = {
   premi: [{ id: 'cura', nome: 'Ripristino completo' }, { id: 'punti', nome: '3 punti' }, { id: 'scatola', nome: 'Scatola a sorpresa' }],
   sbaglio: 'Zona di Penalità.',
 };
-export const SEGRETE = {
+// le missioni segrete compaiono nel menu solo quando il loro mostro esiste: queste due aspettano i modelli nuovi
+export const SEGRETE = {};
+export const SEGRETE_PROSSIME = {
   collare: { titolo: '???', vero: 'Il collare rotto', indizio: 'Di notte qualcosa beve al lago. Non attaccare per primo.', mostro: 'tigre' },
   notte:   { titolo: '???', vero: 'Notte Intera', indizio: 'Porta alla montagna sette fiamme che ti rispondono.', mostro: 'drago' },
 };
@@ -77,7 +81,7 @@ export const SEGRETE = {
 export const TITOLI = {
   nessuno:    { nome: 'Senza titolo', dice: '' },
   sestesso:   { nome: 'Chi ha battuto sé stesso', dice: '+4% danni', danno: 0.04, conta: { cosa: 'vinto:eco', quante: 1 } },
-  maschere:   { nome: 'Rompimaschere', dice: '+8% danni alle Schegge', contro: { scheggia: 0.08 }, conta: { cosa: 'vinto:scheggia', quante: 30 } },
+  maschere:   { nome: 'Rompimaschere', dice: '+8% danni ai Caduti', contro: { vuoto: 0.08, guizzo: 0.08, boia: 0.08, primo: 0.08 }, conta: { cosa: 'maschere', quante: 30 } },
   intoccato:  { nome: 'Intoccato', dice: '+5% critici', critico: 0.05, conta: { cosa: 'bossSenzaDanni', quante: 1 } },
   instancabile:{ nome: 'Instancabile', dice: '+20% fiato', fiato: 0.2, conta: { cosa: 'giornaliere', quante: 3 } },
   chiamato:   { nome: 'Quello a cui rispondono', dice: '+15% danni dei Niumon', niumon: 0.15, conta: { cosa: 'richiami', quante: 3 } },
@@ -106,7 +110,7 @@ export const VARCHI = {
   sentiero:  { x: 11, z: 27, giro: -0.55, nome: 'Varco del sentiero' },
   bosco:     { x: -86, z: 40, giro: 1.2, nome: 'Varco del bosco' },
   lago:      { x: 62, z: 60, giro: -1.9, nome: 'Varco del lago' },
-  balze:     { x: -66, z: -58, giro: 0.9, nome: 'Varco delle balze' },
+  balze:     { x: -46, z: -52, giro: 0.6, nome: 'Varco delle balze' },
   altopiano: { x: 80, z: -66, giro: -0.8, nome: 'Varco dell’altopiano' },
   cerchio:   { x: 0, z: -118, giro: 0, nome: 'Varco del cerchio' },
 };

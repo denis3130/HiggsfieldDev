@@ -18,7 +18,7 @@ export class Varco {
     // un passo, un altro, poi il varco ti prende
     E.copione = { dir: g, mf: 0.5 }; this.r.intorno(E, { da: PI - 0.55, a: PI - 0.28, d0: 3.3, d1: 2.5, h0: 1.5, h1: 1.2, y0: 1.2, y1: 1.35, f0: 44, f1: 38, dura: 1.9 }, 0.45); G.suona('tiroOmbra', { vol: 0.8, tono: 0.6 }); v.luce.u.uInst.value = 1;
     let t = 0; yield (dt) => { t += dt * 1; return E.distanza({ pos: v.p }) < 0.75 || t > 2.6; }; G.suona('apre', { vol: 0.9, tono: 0.7 }); G.lampo(0.9, 0.5); ui?.velo(true, 0.28); yield 0.45; E.copione = null; v.luce.u.uInst.value = 0;
-    G.vai(L, a.x, a.z, a.giro); E.armato = false; for (const s of this.stanze) L.porta(s.id, false); L.porta(this.stanze[0].id, true); this.sala = 0; this.stato = 'cerca'; for (const n of G.amici) { n.metti(a.x - Math.sin(a.giro) * 0.4 + Math.cos(a.giro), a.z - Math.cos(a.giro) * 0.4 - Math.sin(a.giro), a.giro); }
+    G.vai(L, a.x, a.z, a.giro); E.armato = false; for (const s of this.stanze) L.porta(s.id, false); L.porta(this.stanze[0].id, true); this.sala = 0; this.stato = 'cerca'; for (const n of G.amici) n.affianca();
     // alle spalle il varco si chiude
     const col = hex3(R.coloriRango[this.dati.rango]), P = V3(a.x - Math.sin(a.giro) * 1.6, L.base(a.x, a.z), a.z - Math.cos(a.giro) * 1.6), lv = this.uscita = new LuceVarco(G.motore.scenaT, col); lv.metti(P, a.giro); lv.u.uApre.value = 1; G.brano = 'cripta'; this.t = 0;
     E.copione = { dir: a.giro, mf: 0.45 }; this.r.intorno(E, { da: 0.42, a: 0.16, d0: 2.0, d1: 3.4, h0: 1.05, h1: 1.35, y0: 1.35, y1: 1.2, f0: 36, f1: 42, dura: 3.6 }, 0); ui?.velo(false, 0.9); yield 0.9; let k = 1; G.suona('rientra', { vol: 0.7, tono: 0.7 }); yield (dt) => { k -= dt * 1.43; lv.u.uApre.value = Math.max(0, k * k); lv.u.uInst.value = 1 - k; return k <= 0; }; lv.butta(); this.uscita = null; G.scossa(0.12); E.copione = null; G.fx.onda(P.x, P.z, { r0: 0.3, r1: 3.5, dur: 0.6, w: 0.3, c1: '#58b8ff', c2: '#ffffff' });
@@ -80,7 +80,7 @@ export class Varco {
   }
   // si riparte dall'ingresso della sala, tutto pieno
   riprova() {
-    const G = this.G, E = G.eroe, q = this.ripresa; this.cadute++; this.r.ferma('boss'); this.r.ferma('porta'); this.boss = null; this.inArrivo = 0; G.colpi.svuota(); this.fatte = new Set(q.fatte); this.sala = Math.max(0, q.sala); const s = this.stanze[this.sala], a = s.ingresso; this.stato = 'cerca'; this.ondate = null; G.vai(this.L, a.x - Math.sin(a.giro) * 1.2, a.z - Math.cos(a.giro) * 1.2, a.giro); this.L.porta(s.id, true); G.brano = 'cripta'; for (const n of G.amici) n.metti(E.pos.x + 0.9, E.pos.z, a.giro);
+    const G = this.G, E = G.eroe, q = this.ripresa; this.cadute++; this.r.ferma('boss'); this.r.ferma('porta'); this.boss = null; this.inArrivo = 0; G.colpi.svuota(); this.fatte = new Set(q.fatte); this.sala = Math.max(0, q.sala); const s = this.stanze[this.sala], a = s.ingresso; this.stato = 'cerca'; this.ondate = null; G.vai(this.L, a.x - Math.sin(a.giro) * 1.2, a.z - Math.cos(a.giro) * 1.2, a.giro); this.L.porta(s.id, true); G.brano = 'cripta'; for (const n of G.amici) n.affianca();
   }
 }
 void mix; void avv; void Colonna;

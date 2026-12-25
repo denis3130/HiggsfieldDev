@@ -69,7 +69,7 @@ ${PEZZI}
 uniform sampler2D tTes, tOcc; uniform vec3 uIrS, uIrD; uniform vec4 uGuarda, uPalp; uniform vec3 uOcLume; uniform float uChiaro; in vec3 vN, vP, vR; in vec2 vUv; in vec4 vK; flat in int vZ;
 uniform vec4 uOmbra, uFilo, uBotta; uniform vec2 uFumo;
 vec3 spettro(vec3 o, vec3 n, vec3 p) {
-  if (uOmbra.a <= 0.0) return o; float fr = 1.0 - max(0.0, dot(normalize(uOcchio - p), n)), y = vR.y; vec2 q = vec2(atan(vR.z, vR.x) * 0.55, y * 1.15 - uTempo * 0.34); float a = rum(q * vec2(1.7, 0.9)).r, b = rum(q * vec2(3.1, 1.7) + 0.37).a, vene = smoothstep(0.50, 0.95, a * 0.75 + b * 0.45) * smoothstep(0.0, 0.7, y), l = dot(o, vec3(0.2126, 0.7152, 0.0722));
+  if (uOmbra.a <= 0.0) return o; float fr = 1.0 - abs(dot(normalize(uOcchio - p), n)), y = vR.y; vec2 q = vec2(atan(vR.z, vR.x) * 0.55, y * 1.15 - uTempo * 0.34); float a = rum(q * vec2(1.7, 0.9)).r, b = rum(q * vec2(3.1, 1.7) + 0.37).a, vene = smoothstep(0.50, 0.95, a * 0.75 + b * 0.45) * smoothstep(0.0, 0.7, y), l = dot(o, vec3(0.2126, 0.7152, 0.0722));
   vec3 nero = vec3(0.0045, 0.0060, 0.0125) + uOmbra.rgb * 0.018 * b + l * vec3(0.030, 0.036, 0.055); return mix(o, nero + uOmbra.rgb * (pow(fr, 2.8) * 1.05 + pow(fr, 7.0) * 1.15 + vene * (0.07 + uFumo.x)), uOmbra.a);
 }
 // un filo di luce sul contorno: nella lotta stacca chi gioca dal fondo scuro

@@ -43,7 +43,7 @@ export const REGOLE = {
   bruciaCadavere: 7,                              // quanto resta la fiamma blu da richiamare
 
   richiamo: { tentativi: 3, base: 0.42, perSpirito: 0.012, perLivello: 0.03 },
-  niumon: { danno: 0.45, vita: 0.8, torna: 25 },
+  niumon: { danno: 0.45, vita: 0.8, torna: 25, insieme: { E: 1, D: 2, C: 3, B: 3, A: 3, S: 4 }, cala: [1, 0.72, 0.58, 0.5] },   // insieme: quanti camminano con te a ogni rango; cala: il danno del primo, del secondo...
 
   ranghi: ['E', 'D', 'C', 'B', 'A', 'S'],
   coloriRango: { E: '#7fd0ff', D: '#62e6b0', C: '#ffe08a', B: '#ff9f5a', A: '#ff5a6a', S: '#c78bff' },

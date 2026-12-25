@@ -59,7 +59,7 @@ export class Gioco {
   passoTerra(x, z, v) { this.audio?.passo?.(this.luogo.passo?.(x, z) || 'erba', lim(v / 6, 0.25, 1)); }
   lampo(q, dur = 0.25) { this.lampoQ = q; this.lampoT = this.lampoDur = dur; }
   caduto(da) { this.rallenta(0.25, 0.9); this.storia?.caduto(da); }
-  vinto(n, c) { this.rallenta(n.boss ? 0.12 : 0.35, n.boss ? 1.5 : 0.28); this.suona(n.boss ? 'schianto' : 'botto', { pos: n.pos, vol: 0.8 }); this.camera.calcio(n.boss ? -10 : -4); if (this.eroe.vita < this.eroe.vitaMax * 0.12) this.s.conta('vittoriaAlLimite'); this.s.conta('vinto:' + n.id); this.storia?.vinto(n, c); }
+  vinto(n, c) { this.rallenta(n.boss ? 0.12 : 0.35, n.boss ? 1.5 : 0.28); this.suona(n.boss ? 'schianto' : 'botto', { pos: n.pos, vol: 0.8 }); this.camera.calcio(n.boss ? -10 : -4); if (this.eroe.vita < this.eroe.vitaMax * 0.12) this.s.conta('vittoriaAlLimite'); this.s.conta('vinto:' + n.id); if (n.M.maschera) this.s.conta('maschere'); this.storia?.vinto(n, c); }
   faseBoss(n, f) { this.storia?.fase?.(n, f); }
 
   // --- il battito: un passo di mondo lungo "vero" secondi ---
