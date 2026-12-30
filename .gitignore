@@ -14,3 +14,5 @@ scripts/parts.txt
 scripts/guida.ass
 # audio mandati dall'utente (musiche protette, registrazioni): restano solo sulla macchina
 scripts/bivio/musica/utente/
+# cache generata da graphify
+graphify-out/
