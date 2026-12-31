@@ -80,7 +80,7 @@ export class Branco {
 
   // Dove compare: fuori, nel buio di lato all'apertura, senza che tu lo veda apparire. Da lì deve poter andare dritto fin davanti al vano.
   nascosto(e) {
-    const { spazio, giocatore: g } = this.partita, r = this.r, k = this.k, q = k.compare, [ox, oy, oz] = this.partita.occhi(), ax = e.x - e.fx * 2, az = e.z - e.fz * 2; let meglio = null, voto = Infinity;
+    const { spazio, giocatore: g } = this.partita, r = this.partita.caso.nascite, k = this.k, q = k.compare, [ox, oy, oz] = this.partita.occhi(), ax = e.x - e.fx * 2, az = e.z - e.fz * 2; let meglio = null, voto = Infinity;
     for (let i = 0; i < q.prove; i++) {
       const u = (r() < 0.5 ? -1 : 1) * mescola(q.lato, r()) * (i < q.prove * 0.7 ? 1 : r()), v = mescola(q.fondo, r()), x = e.nascita[0] - e.fx * v + e.ux * u, z = e.nascita[1] - e.fz * v + e.uz * u;
       if (spazio.stanza(x, z) || spazio.solidi.some(s => s.y0 < 1.6 && s.y1 > 0.2 && s.distanza(x, z) < k.raggio + 0.15)) continue;

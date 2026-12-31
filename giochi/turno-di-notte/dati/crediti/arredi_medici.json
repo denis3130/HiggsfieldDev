@@ -4,7 +4,7 @@
   "autore": "meeww",
   "licenza": "CC BY 4.0",
   "fonte": "https://sketchfab.com/3d-models/aecf349e49864d8492cf320e5b8d063c",
-  "modifiche": "raddrizzata, in metri, alleggerita, materiali e texture rifatti da zero"
+  "modifiche": "del modello restano materasso, cinghie e guscio della base, rimessi in metri e alleggeriti; telaio, sponde, colonne, ruote, pedali, materiali e texture rifatti da zero"
  },
  {
   "cosa": "Sedia a rotelle: modello «WhellChair»",
@@ -68,6 +68,13 @@
   "licenza": "CC0 1.0",
   "fonte": "https://ambientcg.com",
   "modifiche": "usate a pezzi dentro gli atlanti degli arredi"
+ },
+ {
+  "cosa": "Sagoma per la simulazione del telo sul corpo: «Male_Adult_03» di Microsoft Rocketbox",
+  "autore": "Microsoft",
+  "licenza": "MIT",
+  "fonte": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "modifiche": "messa supina; non compare nel modello"
  },
  {
   "cosa": "Inter: carattere delle etichette disegnate sugli arredi",

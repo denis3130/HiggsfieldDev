@@ -223,7 +223,7 @@ test('vita: 40 a colpo, risale dopo qualche secondo, al terzo si muore', () => {
   p.vai(4.4); assert.equal(g.vita, 60); p.vai(1.2); assert.equal(g.vita, 100); assert.equal(p.di('guarito').length, 1);
   const z = metti(p, CAMPO[0], CAMPO[1] - 1, { giro: 0 }); p.vai(CONFIG.zombie.attacco.colpo + 0.1); assert.equal(g.vita, 60); assert.deepEqual(p.di('zombie_colpo'), [{ id: z.id }]); p.vai(6, { avanti: 0 });
   assert.equal(p.stato, 'morto'); const [m] = p.di('morto'); assert.equal(p.di('morto').length, 1); assert.deepEqual(Object.keys(m).sort(), ['ondata', 'punti', 'tempo', 'teste', 'uccisioni']); circa(m.tempo, p.tempo, 0.02);
-  const f = partita(); f.ondate.numero = 1; f.sposta(...CAMPO, 0); metti(f, CAMPO[0], CAMPO[1] - 1, { giro: 0 }); f.vai(CONFIG.zombie.attacco.colpo + 0.1); assert.equal(f.giocatore.vita, 68, 'alla prima ondata picchiano più piano');
+  const f = partita(); f.ondate.numero = 1; f.sposta(...CAMPO, 0); metti(f, CAMPO[0], CAMPO[1] - 1, { giro: 0 }); f.vai(CONFIG.zombie.attacco.colpo + 0.1); assert.equal(f.giocatore.vita, 100 - 40 * CONFIG.ondate.forza(1), 'alla prima ondata picchiano più piano');
   const prima = p.log.length; p.vai(2, { avanti: 1, spara: true, usa: true }); assert.ok(!p.log.slice(prima).some(e => ['sparo', 'ferito', 'passo', 'morto'].includes(e[0]))); assert.equal(p.prossima, null);
 });
 

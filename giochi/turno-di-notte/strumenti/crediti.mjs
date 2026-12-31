@@ -7,7 +7,7 @@ for (const f of file) {
   const voci = JSON.parse(readFileSync(new URL(`dati/crediti/${f}.json`, G))), area = AREE[f] || f; md.push(`## ${area}`, '');
   for (const v of voci) {
     for (const k of ['cosa', 'autore', 'licenza', 'fonte']) if (!v[k]) { male++; console.log(`manca «${k}» in ${f}: ${v.cosa || JSON.stringify(v).slice(0, 80)}`); }
-    if (!/^(CC BY(?!-)|CC0|MIT|SIL OFL|Pubblico dominio|BSD|Apache)/i.test(v.licenza || '')) { male++; console.log(`licenza da controllare in ${f}: ${v.licenza} (${v.cosa})`); }
+    if (!/^(CC BY(?!-)|CC0|MIT|SIL O(FL|pen Font)|Pubblico dominio|BSD|Apache)/i.test(v.licenza || '')) { male++; console.log(`licenza da controllare in ${f}: ${v.licenza} (${v.cosa})`); }
     const cosa = v.cosa.replace(/(: |, )[\w]+\.mp3/g, ''); tutti.push({ area, cosa, autore: v.autore, licenza: v.licenza, fonte: v.fonte }); md.push(`- ${cosa}. Autore: ${v.autore}. Licenza: ${v.licenza}. ${v.fonte}${v.modifiche ? `. Modifiche: ${v.modifiche}` : ''}`);
   }
   md.push('');

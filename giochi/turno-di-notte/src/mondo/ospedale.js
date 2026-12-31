@@ -9,7 +9,7 @@ const OBLO = /oblo|vetrat|arco/;
 
 export class Ospedale {
   static async carica({ motore, luci, mappa, arredi }) {
-    const mondo = luci.dati ? await luci.costruisci() : await (await import('../../lab/mondo_finto.js')).mondoFinto({ motore, luci, mappa }), o = new Ospedale({ motore, luci, mappa, arredi, mondo }); await o.armi(); return o;
+    const mondo = await luci.costruisci(), o = new Ospedale({ motore, luci, mappa, arredi, mondo }); await o.armi(); return o;
   }
   constructor({ motore, luci, mappa, arredi, mondo }) {
     Object.assign(this, { motore, luci, mappa, arredi, mondo, gruppo: new THREE.Group(), ante: {}, assi: {}, mosse: [], lampi: [], esposte: {} }); this.gruppo.name = 'mondo'; this.gruppo.add(mondo.gruppo);

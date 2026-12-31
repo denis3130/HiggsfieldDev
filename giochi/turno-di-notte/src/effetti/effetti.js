@@ -39,9 +39,10 @@ export class Effetti {
   }
   // sangue: goccioli pesanti nel verso del colpo, una nebbiolina, e la macchia su quello che c'è dietro
   sangue(p, d, { forza = 1, testa = false } = {}) {
-    const P = _p1.set(...p), D = _p2.set(...d).normalize(), l = this.luce(P), n = Math.round((this.telefono ? 12 : 30) * Math.min(1.8, .7 + forza * .4) * (testa ? 1.5 : 1)), rosso = [.36, .012, .010];
-    for (let i = 0; i < n; i++) { const via = r() < .32 ? -1.4 : 1, a = tra(1.2, 5.2) * Math.sqrt(forza); _v2.set(D.x * a * via * (via < 0 ? .3 : 1) + tra(-1.1, 1.1), D.y * a + tra(-.4, 1.9), D.z * a * via * (via < 0 ? .3 : 1) + tra(-1.1, 1.1)); this.metti(GOCCIA, P, _v2, { colore: rosso, luce: l, misura: .0011 + .0058 * r() ** 2.6, dura: tra(.5, 1.1), cade: 9.8, frena: .7, allunga: .014, suolo: true }); }
-    for (let i = 0; i < (testa ? 7 : 4); i++) this.metti(NUBE, P, _v2.set(D.x * tra(.4, 1.3) + tra(-.2, .2), D.y + tra(-.1, .4), D.z * tra(.4, 1.3) + tra(-.2, .2)), { colore: [.30, .016, .013], luce: l, copre: .62, misura: tra(.03, .075), cresce: tra(.35, .85), dura: tra(.20, .46), frena: 5, cade: .9 });
+    // due schizzi: quello della ferita verso chi spara (e' quello che si vede) e quello che esce dall'altra parte
+    const D = _p2.set(...d).normalize(), P = _p1.set(...p).addScaledVector(D, -.05), l = this.luce(P), q = Math.sqrt(forza), n = Math.round((this.telefono ? 16 : 40) * Math.min(1.8, .7 + forza * .4) * (testa ? 1.5 : 1)), rosso = [.20, .008, .007];
+    for (let i = 0; i < n; i++) { const avanti = r() < .5, a = tra(.5, avanti ? 2.6 : 5.0) * q * (avanti ? -1 : 1), w = avanti ? 1.5 : 1.1; _v2.set(D.x * a + tra(-w, w), D.y * a + tra(-.5, 2.1), D.z * a + tra(-w, w)); this.metti(GOCCIA, P, _v2, { colore: rosso, luce: l, misura: .0014 + .0075 * r() ** 2.4, dura: tra(.5, 1.1), cade: 9.8, frena: .7, allunga: .014, suolo: true }); }
+    for (let i = 0; i < (testa ? 10 : 7); i++) { const avanti = i % 3 < 2, a = avanti ? -tra(.35, 1.2) * q : tra(.5, 1.5) * q, w = avanti ? .5 : .25; this.metti(NUBE, P, _v2.set(D.x * a + tra(-w, w), D.y * a + tra(-.15, .5), D.z * a + tra(-w, w)), { colore: [.165, .010, .009], luce: l, copre: avanti ? .80 : .6, misura: tra(.028, .065), cresce: tra(.45, .95), dura: tra(.24, .52), frena: 5.5, cade: 1.2 }); }
     if (r() < (testa ? .95 : .55)) { const c = this.spazio.raggio(P.x, P.y, P.z, D.x, D.y - .06, D.z, 2.6); if (c) this.macchia(r() < .5 ? 'schizzo' : 'schizzo2', _v2.set(P.x + D.x * c.t, P.y + (D.y - .06) * c.t, P.z + D.z * c.t), _n.set(...c.n), tra(.34, .66) * (testa ? 1.3 : 1) * (1 - c.t * .12)); }
   }
   impatto(p, n, materiale) {

@@ -140,7 +140,7 @@ export const CONFIG = {
     quanti: n => Math.round(4.7 + 1.9 * n + 0.07 * n * n),
     vita: n => (n <= 9 ? 50 + 100 * n : Math.round(950 * 1.1 ** (n - 9))),
     ogni: n => Math.max(0.50, 2.1 * 0.96 ** (n - 1)),          // tra una nascita e l'altra
-    forza: n => (n === 1 ? 0.8 : 1),                           // quanto picchiano: alla prima ondata servono quattro colpi per buttarti giù, dopo tre
+    forza: n => [0.6, 0.7, 0.85][n - 1] ?? 1,                  // quanto picchiano: alla prima ondata servono cinque colpi per buttarti giù, alla seconda quattro, dopo tre
     // quota di chi cammina svelto e di chi corre
     medio: n => Math.min(0.75, Math.max(0, 0.13 * (n - 2))),
     corsa: n => Math.min(0.85, Math.max(0, 0.05 * (n - 4))),

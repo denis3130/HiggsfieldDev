@@ -19,7 +19,7 @@ const GIRO = Math.PI * 2;
 export class Partita {
   constructor({ mappa, arredi = {}, config = CONFIG, seme = 1 }) {
     Object.assign(this, { mappa, config, seme, eventi: new Eventi(), tempo: 0, stato: 'gioco', corrente: false, zombie: [], flebo: [], prossima: null, guadagnati: 0 });
-    this.caso = Object.fromEntries(['armi', 'zombie', 'ondate', 'premi'].map(n => [n, caso(`${seme} ${n}`)])); // ognuno il suo: sparare non cambia chi nasce
+    this.caso = Object.fromEntries(['armi', 'zombie', 'ondate', 'premi', 'nascite'].map(n => [n, caso(`${seme} ${n}`)])); // ognuno il suo: sparare non cambia chi nasce
     this.spazio = new Spazio(mappa, arredi, config);
     this.porte = Object.fromEntries(mappa.aperture.filter(a => a.tipo === 'porta').map(a => [a.id, { aperta: false, t: 0, costo: a.costo, tra: a.tra }]));
     this.entrate = this.spazio.entrate;
