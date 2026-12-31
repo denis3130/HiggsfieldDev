@@ -1,0 +1,4 @@
+[
+ {"cosa": "three.js: motore grafico", "autore": "three.js authors", "licenza": "MIT", "fonte": "https://github.com/mrdoob/three.js", "modifiche": "nessuna"},
+ {"cosa": "Barlow: carattere delle scritte", "autore": "The Barlow Project Authors", "licenza": "SIL OFL 1.1", "fonte": "https://github.com/jpt/barlow", "modifiche": "solo i segni usati nel gioco"}
+]

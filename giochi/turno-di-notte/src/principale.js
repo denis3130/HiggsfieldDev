@@ -17,7 +17,7 @@ const q = new URLSearchParams(location.search), TELEFONO = matchMedia('(pointer:
 if (TELEFONO) document.documentElement.classList.add('tocco');
 
 class Gioco {
-  constructor() { this.opzioni = leggiOpzioni(); if (q.has('qualita')) this.opzioni.qualita = q.get('qualita'); this.stato = 'carica'; this.tempo = 0; this.scossa = 0; this.colpoVista = 0; this.sparati = this.aSegno = 0; this.schermo = new Schermo({ opzioni: this.opzioni, alCambio: k => this.cambiata(k), vai: n => this.vai(n) }); }
+  constructor() { this.opzioni = leggiOpzioni(); if (q.has('qualita')) this.opzioni.qualita = q.get('qualita'); this.stato = 'carica'; this.tempo = 0; this.scossa = 0; this.colpoVista = 0; this.sparati = this.aSegno = 0; this.schermo = new Schermo({ opzioni: this.opzioni, alCambio: k => this.cambiata(k), vai: n => this.vai(n) }); this.schermo.fps = () => this.fps ? `${Math.round(this.fps)} fotogrammi al secondo, grafica ${this.motore?.nomeQualita || ''}` : ''; }
 
   // ---- caricamento ----
   async carica() {
@@ -66,7 +66,7 @@ class Gioco {
 
   // ---- stati ----
   vai(n) {
-    const S = this.suono; S.avvia(); S.suona('tocco'); if (n === 'gioca') { this.nuovaPartita(); this.entra(); this.ambiente(); } else if (n === 'riprendi') this.entra(); else if (n === 'menu') { this.stato = 'menu'; this.nuovaPartita(); for (const c of this.cicli || []) c.ferma(); this.cicli = []; this.schermo.mostra('menu'); }
+    const S = this.suono; S.avvia(); S.suona('tocco'); if (n === 'gioca') { this.nuovaPartita(); this.entra(); this.ambiente(); this.vista.avvia('prende', { durata: .7 }); this.dopo(1.1, () => { this.apertura = true; }); } else if (n === 'riprendi') this.entra(); else if (n === 'menu') { this.stato = 'menu'; this.nuovaPartita(); for (const c of this.cicli || []) c.ferma(); this.cicli = []; this.schermo.mostra('menu'); }
   }
   entra() { this.stato = 'gioco'; document.documentElement.dataset.stato = 'gioco'; this.schermo.mostra(null); this.comandi.attivo = true; this.comandi.blocca(); this.suono.pausa(false); document.activeElement?.blur?.(); if (TELEFONO && !PROVA) { try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch { /* si gioca nella finestra */ } } }
   pausa() { if (this.stato !== 'gioco') return; this.stato = 'pausa'; this.comandi.attivo = false; this.comandi.azzera(); this.comandi.sblocca(); this.suono.pausa(true); $('#stato_pausa').textContent = `Ondata ${this.partita.ondata || 1}, ${Math.round(this.partita.giocatore.punti).toLocaleString('it-IT')} punti.`; this.schermo.mostra('pausa'); }
@@ -79,7 +79,7 @@ class Gioco {
   fotogramma(ora) { requestAnimationFrame(t => this.fotogramma(t)); const vero = (ora - this.prima) / 1000; this.prima = ora; if (vero <= 0) return; this.adatta(vero); this.avanza(Math.min(vero, .1)); }
   avanza(dt, mostra = true) {
     const { motore: M, partita: P, comandi: C, vista: W, luci: L, orda: O, effetti: E, schermo: H, suono: S } = this, g = P.giocatore, cam = M.camera; this.tempo += dt; const vive = this.stato === 'gioco' || this.stato === 'morte';
-    if (vive) { P.aggiorna(dt, this.stato === 'gioco' ? C.leggi(dt, P) : null); for (const a of this.attese) a.t -= dt; const ora = this.attese.filter(a => a.t <= 0); this.attese = this.attese.filter(a => a.t > 0); for (const a of ora) a.fn(); }
+    if (vive) { const c = this.stato === 'gioco' ? C.leggi(dt, P) : null; if (c && this.apertura) { c.ispeziona = true; this.apertura = false; } P.aggiorna(dt, c); for (const a of this.attese) a.t -= dt; const ora = this.attese.filter(a => a.t <= 0); this.attese = this.attese.filter(a => a.t > 0); for (const a of ora) a.fn(); }
     if (this.stato === 'menu' || (this.stato === 'carica')) this.ospedale.giraMenu(this.tempo, cam, dt); else this.guarda(dt, g, cam);
     if (this.stato !== 'pausa') { O.aggiorna(dt, P.zombie, cam); if (O.ombre) L.corpi(O.ombre()); L.aggiorna(dt, cam); this.occhioTorcia(dt); E.aggiorna(dt, cam); } this.ospedale.aggiorna(dt, cam, P);
     const vel = Math.hypot(g.vx, g.vz), dy = angolo(g.yaw - this.passato.yaw), dp = g.pitch - this.passato.pitch; this.passato.yaw = g.yaw; this.passato.pitch = g.pitch; if (vive) W.aggiorna(dt, { mira: g.mira, corre: g.corre, vel, aTerra: g.aTerra, caduta: this.caduta, dyaw: dy, dpitch: dp, spara: C.spara && P.armi.stato === 'pronta' }); for (const [n, d] of W.uscite.splice(0)) this.uscita(n, d);
@@ -105,7 +105,7 @@ class Gioco {
   }
   // tiene i 60 fotogrammi al secondo abbassando prima la nitidezza, poi la qualità
   adatta(dt) {
-    if (this.opzioni.qualita !== 'auto' || document.hidden || this.stato === 'carica') return; const a = this.misura ||= { n: 0, s: 0, calmo: 0 }; if (dt > .25) return; a.n++; a.s += dt; if (a.s < 1.2) return; const fps = a.n / a.s, M = this.motore; a.n = a.s = 0; this.fps = fps;
+    if (document.hidden || this.stato === 'carica') return; const a = this.misura ||= { n: 0, s: 0, calmo: 0 }; if (dt > .25) return; a.n++; a.s += dt; if (a.s < 1.2) return; const fps = a.n / a.s, M = this.motore; a.n = a.s = 0; this.fps = fps; if (this.opzioni.qualita !== 'auto') return;
     if (fps < 52) { a.calmo = 0; if (M.scala > .62) { M.scala = Math.max(.6, M.scala - (fps < 38 ? .2 : .1)); M.ridimensiona(); } else if (M.nomeQualita !== 'bassa') { M.scala = .85; M.impostaQualita(M.nomeQualita === 'alta' ? 'media' : 'bassa'); this.orda.imposta?.(M.nomeQualita); } } else if (fps > 58.5 && M.scala < 1 && ++a.calmo > 6) { a.calmo = 0; M.scala = Math.min(1, M.scala + .1); M.ridimensiona(); }
   }
 }
