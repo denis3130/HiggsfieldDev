@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laboratorio: i suoni</title>
+<style>
+:root{--fondo:#0e1113;--carta:#171b1e;--riga:#262c30;--testo:#d9dedb;--piano:#87918f;--verde:#7fd6a2;--rosso:#e06a5a}
+*{box-sizing:border-box}html{background:var(--fondo);color:var(--testo);font:14px/1.4 system-ui,sans-serif}body{margin:0;padding:0 16px 48px;max-width:1440px;margin-inline:auto}
+header{position:sticky;top:0;z-index:2;background:var(--fondo);padding:12px 0;border-bottom:1px solid var(--riga)}h1{font-size:18px;margin:0 0 8px;font-weight:600}h2{font-size:15px;margin:28px 0 10px;font-weight:600}
+.comandi{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}label{display:flex;align-items:center;gap:8px;color:var(--piano)}label output{min-width:3.2em;color:var(--testo);font-variant-numeric:tabular-nums}
+input[type=range]{width:120px;accent-color:var(--verde)}select,button{background:var(--carta);color:var(--testo);border:1px solid var(--riga);border-radius:6px;padding:8px 12px;font:inherit;min-height:36px}button{cursor:pointer}button:hover{border-color:var(--verde)}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+#stato{color:var(--piano);font-variant-numeric:tabular-nums;margin-top:8px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.suono{background:var(--carta);border:1px solid var(--riga);border-radius:8px;padding:10px}.suono.attivo{border-color:var(--verde)}
+.suono header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.suono button{flex:1;text-align:left;padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suono small{color:var(--piano);white-space:nowrap;font-variant-numeric:tabular-nums}
+.forme{display:flex;gap:4px}.forme canvas{flex:1;min-width:0;height:44px;background:#0b0e10;border-radius:4px;cursor:pointer;display:block}
+@media(max-width:600px){body>header{position:static}.comandi label{flex:1 1 100%;justify-content:space-between}.comandi label:has([type=checkbox]){flex-direction:row-reverse}input[type=range]{flex:1}.griglia{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1>I suoni di «Turno di notte»</h1>
+<div class="comandi" id="comandi"></div><div id="stato">Carico i suoni…</div></header>
+<main id="tutti"></main>
+<script type="module" src="./suoni.js"></script></body></html>

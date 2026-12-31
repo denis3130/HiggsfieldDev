@@ -1,0 +1,717 @@
+{
+ "intonaco": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.6,
+  "suono": "intonaco",
+  "colore": "materiali/intonaco_c.webp",
+  "normale": "materiali/intonaco_n.webp",
+  "normaleForza": 0.36,
+  "orm": "materiali/intonaco_orm.webp"
+ },
+ "smalto_verde": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.6,
+  "suono": "intonaco",
+  "colore": "materiali/smalto_verde_c.webp",
+  "normale": "materiali/smalto_n.webp",
+  "normaleForza": 0.1875,
+  "orm": "materiali/smalto_orm.webp"
+ },
+ "smalto_crema": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.6,
+  "suono": "intonaco",
+  "colore": "materiali/smalto_crema_c.webp",
+  "normale": "materiali/smalto_n.webp",
+  "normaleForza": 0.1875,
+  "orm": "materiali/smalto_orm.webp"
+ },
+ "piastrelle": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.4,
+  "suono": "piastrella",
+  "colore": "materiali/piastrelle_c.webp",
+  "normale": "materiali/piastrelle_n.webp",
+  "normaleForza": 0.2333,
+  "orm": "materiali/piastrelle_orm.webp"
+ },
+ "linoleum": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 4.0,
+  "suono": "linoleum",
+  "colore": "materiali/linoleum_c.webp",
+  "normale": "materiali/linoleum_n.webp",
+  "normaleForza": 0.0375,
+  "orm": "materiali/linoleum_orm.webp"
+ },
+ "linoleum_verde": {
+  "tinta": [
+   0.7,
+   0.9,
+   0.8
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 4.0,
+  "suono": "linoleum",
+  "colore": "materiali/linoleum_c.webp",
+  "normale": "materiali/linoleum_n.webp",
+  "normaleForza": 0.0375,
+  "orm": "materiali/linoleum_orm.webp"
+ },
+ "graniglia": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.4,
+  "suono": "piastrella",
+  "colore": "materiali/graniglia_c.webp",
+  "normale": "materiali/graniglia_n.webp",
+  "normaleForza": 0.05,
+  "orm": "materiali/graniglia_orm.webp"
+ },
+ "controsoffitto": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.94,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.4,
+  "suono": "carta",
+  "colore": "materiali/controsoffitto_c.webp",
+  "normale": "materiali/controsoffitto_n.webp",
+  "normaleForza": 1.0
+ },
+ "cemento": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 3.0,
+  "suono": "intonaco",
+  "colore": "materiali/cemento_c.webp",
+  "normale": "materiali/cemento_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/cemento_orm.webp"
+ },
+ "grezzo": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.93,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.5,
+  "suono": "intonaco",
+  "colore": "materiali/grezzo_c.webp",
+  "normale": "materiali/grezzo_n.webp",
+  "normaleForza": 1.0
+ },
+ "blocchi": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.4,
+  "suono": "intonaco",
+  "colore": "materiali/blocchi_c.webp",
+  "normale": "materiali/blocchi_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/blocchi_orm.webp"
+ },
+ "blocchi_scuri": {
+  "tinta": [
+   0.3,
+   0.4,
+   0.38
+  ],
+  "ruvido": 0.7,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.4,
+  "suono": "intonaco",
+  "colore": "materiali/blocchi_c.webp",
+  "normale": "materiali/blocchi_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/blocchi_orm.webp"
+ },
+ "bianco": {
+  "tinta": [
+   0.88,
+   0.88,
+   0.85
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "telaio": {
+  "tinta": [
+   0.085,
+   0.165,
+   0.17
+  ],
+  "ruvido": 0.95,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "grigio": {
+  "tinta": [
+   0.36,
+   0.39,
+   0.39
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "filetto": {
+  "tinta": [
+   0.06,
+   0.135,
+   0.135
+  ],
+  "ruvido": 0.95,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "intonaco",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "veneziana": {
+  "tinta": [
+   0.74,
+   0.7,
+   0.58
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp",
+  "doppio": true
+ },
+ "plastica": {
+  "tinta": [
+   0.8,
+   0.79,
+   0.73
+  ],
+  "ruvido": 1.05,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "plastica",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "gomma": {
+  "tinta": [
+   0.125,
+   0.165,
+   0.165
+  ],
+  "ruvido": 1.45,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "plastica",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "cavo": {
+  "tinta": [
+   0.018,
+   0.018,
+   0.02
+  ],
+  "ruvido": 1.4,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "plastica",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "rosso": {
+  "tinta": [
+   0.42,
+   0.03,
+   0.024
+  ],
+  "ruvido": 0.95,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "sguscia": {
+  "tinta": [
+   0.52,
+   0.56,
+   0.55
+  ],
+  "ruvido": 1.15,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 4.0,
+  "suono": "linoleum",
+  "colore": "materiali/linoleum_c.webp",
+  "normale": "materiali/linoleum_n.webp",
+  "normaleForza": 0.0375,
+  "orm": "materiali/linoleum_orm.webp"
+ },
+ "acciaio": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 1.0,
+  "alfa": "no",
+  "passo": 0.6,
+  "suono": "metallo",
+  "colore": "materiali/acciaio_c.webp",
+  "normale": "materiali/acciaio_n.webp",
+  "normaleForza": 0.02,
+  "orm": "materiali/acciaio_orm.webp"
+ },
+ "alluminio": {
+  "tinta": [
+   0.8,
+   0.8,
+   0.79
+  ],
+  "ruvido": 1.35,
+  "metallo": 0.95,
+  "alfa": "no",
+  "passo": 0.6,
+  "suono": "metallo",
+  "colore": "materiali/acciaio_c.webp",
+  "normale": "materiali/acciaio_n.webp",
+  "normaleForza": 0.0167,
+  "orm": "materiali/acciaio_orm.webp"
+ },
+ "ferro": {
+  "tinta": [
+   0.62,
+   0.66,
+   0.64
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/ferro_c.webp",
+  "normale": "materiali/ferro_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/ferro_orm.webp"
+ },
+ "tubo_rosso": {
+  "tinta": [
+   0.55,
+   0.065,
+   0.045
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/ferro_c.webp",
+  "normale": "materiali/ferro_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/ferro_orm.webp"
+ },
+ "tubo_verde": {
+  "tinta": [
+   0.13,
+   0.3,
+   0.19
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/ferro_c.webp",
+  "normale": "materiali/ferro_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/ferro_orm.webp"
+ },
+ "tubo_giallo": {
+  "tinta": [
+   0.62,
+   0.42,
+   0.06
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "metallo",
+  "colore": "materiali/ferro_c.webp",
+  "normale": "materiali/ferro_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/ferro_orm.webp"
+ },
+ "porte": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.2,
+  "suono": "legno",
+  "colore": "materiali/porte_c.webp",
+  "normale": "materiali/porte_n.webp",
+  "normaleForza": 0.1167,
+  "orm": "materiali/porte_orm.webp"
+ },
+ "legno": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 2.2,
+  "suono": "legno",
+  "colore": "materiali/legno_c.webp",
+  "normale": "materiali/legno_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/legno_orm.webp"
+ },
+ "vetro": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.1,
+  "metallo": 0.0,
+  "alfa": "sfuma",
+  "passo": 1.0,
+  "suono": "vetro",
+  "colore": "materiali/vetro_c.webp",
+  "doppio": true
+ },
+ "vetro_rete": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.12,
+  "metallo": 0.0,
+  "alfa": "sfuma",
+  "passo": 0.4,
+  "suono": "vetro",
+  "colore": "materiali/vetro_rete_c.webp",
+  "doppio": true
+ },
+ "cartelli": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.42,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "plastica",
+  "colore": "materiali/cartelli_c.webp"
+ },
+ "strisce": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.36,
+  "metallo": 0.0,
+  "alfa": "sfuma",
+  "passo": 2.0,
+  "suono": "linoleum",
+  "colore": "materiali/strisce_c.webp"
+ },
+ "sangue": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "sfuma",
+  "passo": 1.5,
+  "suono": "linoleum",
+  "colore": "materiali/sangue_c.webp",
+  "normale": "materiali/sangue_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/sangue_orm.webp"
+ },
+ "sporco": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.82,
+  "metallo": 0.0,
+  "alfa": "sfuma",
+  "passo": 1.6,
+  "suono": "intonaco",
+  "colore": "materiali/sporco_c.webp"
+ },
+ "danni": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 0.92,
+  "metallo": 0.0,
+  "alfa": "sfuma",
+  "passo": 1.1,
+  "suono": "intonaco",
+  "colore": "materiali/danni_c.webp",
+  "normale": "materiali/danni_n.webp",
+  "normaleForza": 1.0
+ },
+ "asfalto": {
+  "tinta": [
+   1,
+   1,
+   1
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 5.0,
+  "suono": "intonaco",
+  "colore": "materiali/asfalto_c.webp",
+  "normale": "materiali/asfalto_n.webp",
+  "normaleForza": 1.0,
+  "orm": "materiali/asfalto_orm.webp"
+ },
+ "notte": {
+  "tinta": [
+   0,
+   0,
+   0
+  ],
+  "ruvido": 1.0,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "intonaco",
+  "emissiva": "materiali/notte_c.webp",
+  "emissivo": [
+   0.075,
+   0.075,
+   0.075
+  ]
+ },
+ "neon": {
+  "tinta": [
+   0.8,
+   0.81,
+   0.78
+  ],
+  "ruvido": 0.35,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 0.6,
+  "suono": "vetro",
+  "colore": "materiali/neon_c.webp",
+  "emissiva": "materiali/neon_c.webp",
+  "emissivo": [
+   11.2,
+   12.6,
+   13.0
+  ]
+ },
+ "neon_emergenza": {
+  "tinta": [
+   0.8,
+   0.81,
+   0.78
+  ],
+  "ruvido": 0.35,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 0.3,
+  "suono": "vetro",
+  "colore": "materiali/neon_c.webp",
+  "emissiva": "materiali/neon_c.webp",
+  "emissivo": [
+   5.2,
+   5.6,
+   5.0
+  ]
+ },
+ "neon_spento": {
+  "tinta": [
+   0.62,
+   0.63,
+   0.61
+  ],
+  "ruvido": 0.35,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 0.6,
+  "suono": "vetro",
+  "colore": "materiali/neon_c.webp"
+ },
+ "neon_vasca": {
+  "tinta": [
+   0.8,
+   0.81,
+   0.8
+  ],
+  "ruvido": 0.3,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 0.6,
+  "suono": "metallo",
+  "colore": "materiali/neon_c.webp",
+  "emissivo": [
+   1.75,
+   1.98,
+   2.05
+  ]
+ },
+ "taglio_vetro": {
+  "tinta": [
+   0.24,
+   0.36,
+   0.32
+  ],
+  "ruvido": 0.35,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 1.0,
+  "suono": "vetro",
+  "colore": "materiali/metallo_c.webp",
+  "normale": "materiali/metallo_n.webp",
+  "normaleForza": 0.06,
+  "orm": "materiali/metallo_orm.webp"
+ },
+ "uscita": {
+  "tinta": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "ruvido": 0.35,
+  "metallo": 0.0,
+  "alfa": "no",
+  "passo": 0.42,
+  "suono": "plastica",
+  "colore": "materiali/uscita_c.webp",
+  "emissiva": "materiali/uscita_c.webp",
+  "emissivo": [
+   1.7,
+   4.6,
+   2.9
+  ]
+ }
+}

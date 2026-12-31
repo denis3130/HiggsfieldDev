@@ -1,0 +1,79 @@
+[
+ {
+  "cosa": "Barella: modello «Gourney - Hospital Bed»",
+  "autore": "meeww",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/aecf349e49864d8492cf320e5b8d063c",
+  "modifiche": "raddrizzata, in metri, alleggerita, materiali e texture rifatti da zero"
+ },
+ {
+  "cosa": "Sedia a rotelle: modello «WhellChair»",
+  "autore": "DutraBR98",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/256ef6e691624a42a18a3946fa72a28c",
+  "modifiche": "raddrizzato, in metri, alleggerito, marchi tolti, colori e usura rifatti, texture in un atlante solo"
+ },
+ {
+  "cosa": "Carrello delle emergenze: modello «Pediatric Code Cart»",
+  "autore": "Mikpultro",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/e55eb8ea1d6c47f1a4880e5532983850",
+  "modifiche": "raddrizzato, in metri, alleggerito, marchi tolti, colori e usura rifatti, texture in un atlante solo, etichette nuove in italiano"
+ },
+ {
+  "cosa": "Armadietto dei medicinali: dal gruppo «Doctor's Office - Assets»",
+  "autore": "Evan Petrov",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/3facd48dff0945f7b96f95ad31c4beb5",
+  "modifiche": "raddrizzato, in metri, alleggerito, marchi tolti, colori e usura rifatti, texture in un atlante solo, medicinali e vetri rifatti"
+ },
+ {
+  "cosa": "Separè: dal gruppo «Autopsy Lab - Assets»",
+  "autore": "Evan Petrov",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/5ceaaa4482a84774b9922366cfb228e7",
+  "modifiche": "raddrizzato, in metri, alleggerito, marchi tolti, colori e usura rifatti, texture in un atlante solo"
+ },
+ {
+  "cosa": "Lastre del negativoscopio: immagini dal modello «Medical X-ray Image Viewer - 200 Uploads!»",
+  "autore": "re1monsen",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/1caaa90f0e6b48d08109e517ddd8aab0",
+  "modifiche": "solo le immagini delle lastre, ripulite da scritte e adesivi; il mobile e' rifatto da zero"
+ },
+ {
+  "cosa": "Bombola dell'ossigeno: modello «Oxygen Cylinder»",
+  "autore": "Alexander Troianovskyi",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/e7419671f8124cab870d7a1a4d68b180",
+  "modifiche": "raddrizzato, in metri, alleggerito, marchi tolti, colori e usura rifatti, texture in un atlante solo, etichetta nuova"
+ },
+ {
+  "cosa": "Apparecchio per anestesia: modello «Anesthesia_SF Gamicon21»",
+  "autore": "DGLENN43",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/7ae35c7d5b9b4872af390969292f7914",
+  "modifiche": "raddrizzato, in metri, alleggerito, materiali, texture e schermo rifatti da zero"
+ },
+ {
+  "cosa": "Ferri chirurgici del carrello: modello «SURGICAL INSTRUMENT»",
+  "autore": "ferofluid",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/2971a44d334b45ff926792e92a6bcee7",
+  "modifiche": "separati, alleggeriti, materiale rifatto; il carrello e il resto sono fatti da zero"
+ },
+ {
+  "cosa": "Foto di materiali (stoffe, pelle, metallo, legno, plastica, gomma, ceramica): Fabric032, Fabric045, Fabric048, Fabric060, Fingerprints004, Leather018, Leather026, Metal009, Metal049A, Plastic013A, Scratches003, Scratches005, Smear002, Smear004, Wood056",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com",
+  "modifiche": "usate a pezzi dentro gli atlanti degli arredi"
+ },
+ {
+  "cosa": "Inter: carattere delle etichette disegnate sugli arredi",
+  "autore": "The Inter Project Authors",
+  "licenza": "SIL OFL 1.1",
+  "fonte": "https://github.com/rsms/inter",
+  "modifiche": "solo disegnato dentro le immagini"
+ }
+]

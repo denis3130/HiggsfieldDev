@@ -1,0 +1,68 @@
+{
+ "medico1": {
+  "sesso": "m",
+  "altezza": 1.806,
+  "storia": "Medico di guardia: ha provato a calmare il paziente del letto 7 ed è stato morso al collo.",
+  "file": "medico1.json"
+ },
+ "medico3": {
+  "sesso": "m",
+  "altezza": 1.795,
+  "storia": "Primario: morso all'avambraccio, si è chiuso nello studio ed è morto di febbre prima dell'alba.",
+  "file": "medico3.json"
+ },
+ "chirurgo": {
+  "sesso": "m",
+  "altezza": 1.817,
+  "storia": "Chirurgo: il paziente si è svegliato sotto i ferri e gli ha strappato la guancia attraverso la mascherina.",
+  "file": "chirurgo.json"
+ },
+ "barelliere": {
+  "sesso": "m",
+  "altezza": 1.831,
+  "storia": "Soccorritore: ha portato qui il paziente zero in ambulanza, morso alla spalla durante il viaggio.",
+  "file": "barelliere.json"
+ },
+ "infermiera": {
+  "sesso": "f",
+  "altezza": 1.736,
+  "storia": "Infermiera: stava cambiando la flebo al letto 4; si è difesa con le braccia, e lì l'hanno morsa.",
+  "file": "infermiera.json"
+ },
+ "dottoressa": {
+  "sesso": "f",
+  "altezza": 1.73,
+  "storia": "Dottoressa: era al telefono a chiedere aiuto e li dava di spalle; morsa tra il collo e la spalla.",
+  "file": "dottoressa.json"
+ },
+ "guardia": {
+  "sesso": "m",
+  "altezza": 1.831,
+  "storia": "Vigilante: ha tenuto chiusa la porta d'ingresso finché ha potuto; morso al viso e alla mano.",
+  "file": "guardia.json"
+ },
+ "paziente1": {
+  "sesso": "m",
+  "altezza": 1.806,
+  "storia": "Paziente zero, letto 7: morto di polmonite alle 2:40, alle 2:55 si è rialzato.",
+  "file": "paziente1.json"
+ },
+ "paziente2": {
+  "sesso": "m",
+  "altezza": 1.802,
+  "storia": "Motociclista: morto durante il massaggio cardiaco, ha ancora addosso gli elettrodi e una piastra.",
+  "file": "paziente2.json"
+ },
+ "paziente3": {
+  "sesso": "m",
+  "altezza": 1.805,
+  "storia": "Sala d'attesa: nascondeva sotto la felpa un morso all'avambraccio, e l'infezione è salita dalle vene.",
+  "file": "paziente3.json"
+ },
+ "paziente4": {
+  "sesso": "f",
+  "altezza": 1.735,
+  "storia": "In osservazione dopo un'operazione: morsa alla spalla nel sonno, non si è mai svegliata.",
+  "file": "paziente4.json"
+ }
+}

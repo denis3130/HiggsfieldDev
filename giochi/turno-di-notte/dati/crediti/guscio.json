@@ -1,0 +1,156 @@
+[
+ {
+  "cosa": "Linoleum Brown: struttura del linoleum",
+  "autore": "Poly Haven",
+  "licenza": "CC0 1.0",
+  "fonte": "https://polyhaven.com/a/linoleum_brown",
+  "modifiche": "colore, ruvidità, teli, segni e giunti rifatti"
+ },
+ {
+  "cosa": "Worn Plaster Wall: vernice caduta e scrostature",
+  "autore": "Poly Haven",
+  "licenza": "CC0 1.0",
+  "fonte": "https://polyhaven.com/a/worn_plaster_wall",
+  "modifiche": "ritagliate le zone senza vernice, ingrandite, ricolorate"
+ },
+ {
+  "cosa": "Plastered Wall: intonaco delle pareti",
+  "autore": "Poly Haven (Amal Kumar)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://polyhaven.com/a/plastered_wall",
+  "modifiche": "ricolorata, resa ripetibile, rilievo attenuato"
+ },
+ {
+  "cosa": "Raw Plank Wall: assi inchiodate",
+  "autore": "Poly Haven (Dimitrios Savva)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://polyhaven.com/a/raw_plank_wall",
+  "modifiche": "singole tavole raddrizzate e rimontate in un atlante"
+ },
+ {
+  "cosa": "Concrete Floor Worn 001: cemento e davanzali",
+  "autore": "Poly Haven (Dimitrios Savva, Rico Cilliers)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "modifiche": "ricolorata, macchie aggiunte"
+ },
+ {
+  "cosa": "Plaster 36: smalto lavabile dello zoccolo",
+  "autore": "ShareTextures",
+  "licenza": "CC0 1.0",
+  "fonte": "https://www.sharetextures.com/",
+  "modifiche": "ricolorata in due tinte, graffi e segni aggiunti"
+ },
+ {
+  "cosa": "Terrazzo Light: marmette di graniglia",
+  "autore": "ShareTextures",
+  "licenza": "CC0 1.0",
+  "fonte": "https://www.sharetextures.com/",
+  "modifiche": "tagliata in marmette 40 x 40 con fughe, crepe e segni"
+ },
+ {
+  "cosa": "Fingerprints004: impronte di mani e dita nel sangue",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Fingerprints004",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Fingerprints009: ditate su vetri, acciaio e smalto",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Fingerprints009",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "SurfaceImperfections001: lucidità irregolare dei pavimenti",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/SurfaceImperfections001",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "SurfaceImperfections003: vetri sporchi",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/SurfaceImperfections003",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "SurfaceImperfections009: sporco e aloni",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/SurfaceImperfections009",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "SurfaceImperfections010: sporco e aloni",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/SurfaceImperfections010",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "SurfaceImperfections012: sporco su vetri e vernici",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/SurfaceImperfections012",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Smear001: strisciate",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Smear001",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Smear002: passate di straccio",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Smear002",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Leaking003: colature",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Leaking003",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Leaking010A: colature",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Leaking010A",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Leaking011A: colature",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Leaking011A",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "PaintedMetal010: ferro verniciato",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/PaintedMetal010",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Concrete034: solette grezze",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Concrete034",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ },
+ {
+  "cosa": "Asphalt025C: asfalto del cortile",
+  "autore": "ambientCG (Lennart Demes)",
+  "licenza": "CC0 1.0",
+  "fonte": "https://ambientcg.com/a/Asphalt025C",
+  "modifiche": "usata come maschera o come base, ridimensionata e ricolorata"
+ }
+]

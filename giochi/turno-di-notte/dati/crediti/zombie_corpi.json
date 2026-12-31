@@ -1,0 +1,16 @@
+[
+ {
+  "cosa": "Undici persone (corpi, volti, scheletro, pesi, texture di partenza): Medical_Male_01, Medical_Male_03, Medical_Male_04, Medical_Male_02, Medical_Female_01, Medical_Female_02, Security_Male_01, Male_Adult_03, Male_Adult_11, Male_Adult_20, Female_Adult_08",
+  "autore": "Microsoft (Microsoft Rocketbox Avatar Library)",
+  "licenza": "MIT",
+  "fonte": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "modifiche": "Espressioni e volti scavati, scheletro ridotto a 43 ossa, tre livelli di dettaglio, texture ridipinte (pelle, occhi, ferite, sangue, sporco), marchi e nomi tolti"
+ },
+ {
+  "cosa": "Corpi scalzi e tunica da cui sono ricavati i camici dei degenti: Sports_Male_01, Sports_Female_01, Male_Adult_21",
+  "autore": "Microsoft (Microsoft Rocketbox Avatar Library)",
+  "licenza": "MIT",
+  "fonte": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "modifiche": "Uniti alle teste dei pazienti; tunica accorciata, ritagliata, stampata e strappata"
+ }
+]
