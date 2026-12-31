@@ -4,6 +4,9 @@ Il progetto è in `docs/superpowers/specs/2026-12-31-turno-di-notte-design.md`. 
 in parallelo con gli altri senza parlarsi. Metro di giudizio, parole di Denis: **«voglio che sia fatto benissimo»**, **«deve essere mega
 realistico bro»**. Un pezzo è finito quando in foto sembra vero, non quando lo script gira.
 
+> **Aggiornamento del 31/12, 15:10 UTC.** L'area `armi` (pompa, mitra, fucile, coltello, caricatori, cartucce, bossoli, torcia) è passata a chi coordina, che la sta già
+> costruendo. Se sei il responsabile «armi»: non costruire e non scaricare niente, compila subito il rapporto con «area passata a chi coordina» e finisci lì.
+
 ## 1. Regole per tutti
 - Italiano nei nomi, nei testi e nei commenti. Codice semplice, senza righe morte. Niente cenni a modelli di IA nei file.
 - **Ognuno scrive solo nei file della sua area** (§9). Non fare `git add/commit/push`: ci pensa chi coordina. Lavori e scarti stanno in
