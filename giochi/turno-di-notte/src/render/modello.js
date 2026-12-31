@@ -1,5 +1,6 @@
 // Legge i modelli del gioco (formato «tdn1», scritti da strumenti/esporta.py) e ne fa oggetti di three.js.
 import * as THREE from '../../lib/three/three.module.js';
+import { latoPer } from './lati.js';
 
 export function daBase64(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
@@ -12,22 +13,19 @@ const come = (T, s) => { const a = daBase64(s); return new T(a.buffer, a.byteOff
 
 // ---- texture: una sola copia per file; `lato` massimo secondo la qualita' ----
 const texture = new Map();
-export const opzioniTexture = { lato: 4096, anisotropia: 8, qualita: null };
-// lato massimo [colore, rilievo e ruvidezza] per genere: i mobili sono tanti e si vedono da lontano, armi e zombie stanno davanti agli occhi. Sul telefono la memoria della scheda video e' poca (oltre 1 GB la pagina si chiude).
-const GENERI = [['/arredi/', 'arredi'], ['/materiali/', 'materiali'], ['/armi/', 'armi'], ['/braccia/', 'armi'], ['/zombie/', 'zombie']], LATI = {
-  bassa: { arredi: [256, 128], materiali: [512, 256], armi: [1024, 512], zombie: [512, 256] },
-  media: { arredi: [512, 256], materiali: [1024, 512], armi: [1024, 1024], zombie: [1024, 512] },
-  alta: { arredi: [1024, 512], materiali: [2048, 1024], armi: [2048, 2048], zombie: [2048, 1024] } };
-const latoPer = (url, colore) => { const g = GENERI.find(([k]) => url.includes(k))?.[1], l = LATI[opzioniTexture.qualita]?.[g]; return l ? l[colore ? 0 : 1] : opzioniTexture.lato; };
+export const opzioniTexture = { lato: 4096, anisotropia: 8, qualita: null, leggere: null };
+// copie gia' rimpicciolite per il telefono (assets/tel, fatte da strumenti/impacchetta.mjs): si scarica la meta'
+const leggera = url => { const l = opzioniTexture.leggere; if (!l?.size) return url; const u = new URL(url, document.baseURI).href, i = u.lastIndexOf('/assets/'); return i > 0 && l.has(u.slice(i + 8)) ? `${u.slice(0, i)}/assets/tel/${u.slice(i + 8)}` : url; };
 
-export function caricaTexture(url, { colore = false, ripeti = true, lato = latoPer(url, colore), mip = true } = {}) {
+export function caricaTexture(url, { colore = false, ripeti = true, lato = latoPer(url, colore, opzioniTexture.qualita, opzioniTexture.lato), mip = true } = {}) {
   const k = `${url}|${colore}|${ripeti}|${lato}`;
   if (texture.has(k)) return texture.get(k);
   const p = (async () => {
-    const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    const r = await fetch(leggera(url)); if (!r.ok) throw new Error(`${url}: ${r.status}`);
     const blob = await r.blob(), base = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-    let bmp = await createImageBitmap(blob, base); const m = Math.max(bmp.width, bmp.height);
-    if (m > lato) { const f = lato / m, w = Math.round(bmp.width * f), h = Math.round(bmp.height * f); bmp.close(); bmp = await createImageBitmap(blob, { ...base, resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }); }
+    const apri = o => createImageBitmap(blob, o).catch(() => createImageBitmap(blob));  // qualche telefono non conosce tutte le opzioni
+    let bmp = await apri(base); const m = Math.max(bmp.width, bmp.height);
+    if (m > lato) { const f = lato / m, w = Math.round(bmp.width * f), h = Math.round(bmp.height * f); bmp.close(); bmp = await apri({ ...base, resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }); }
     const t = new THREE.Texture(bmp);
     t.flipY = false; t.colorSpace = colore ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = ripeti ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;

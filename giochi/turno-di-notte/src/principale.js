@@ -2,6 +2,7 @@
 import * as THREE from '../lib/three/three.module.js';
 import { Motore } from './render/motore.js';
 import { Luci } from './render/luci.js';
+import { opzioniTexture } from './render/modello.js';
 import { Vista } from './arma/vista.js';
 import { Effetti } from './effetti/effetti.js';
 import { disegni } from './effetti/macchie.js';
@@ -23,7 +24,7 @@ class Gioco {
   async carica() {
     const passi = 7; let fatti = 0; const s = this.schermo, conta = (p, testo) => p.then(x => { s.caricamento(.04 + .96 * ++fatti / passi, testo); return x; }); s.caricamento(.04); let prima = performance.now(); const penna = ora => { if (this.stato !== 'carica') return; s.penna(Math.min(.05, (ora - prima) / 1000)); prima = ora; requestAnimationFrame(penna); }; requestAnimationFrame(penna);
     const [mappa, arredi] = await Promise.all([json('dati/mappa.json'), json('dati/arredi.json').catch(() => ({})), conta(caricaCaratteri('assets/caratteri.json').catch(() => null))]); this.mappa = mappa; this.arredi = arredi;
-    const M = this.motore = new Motore($('#tela'), { qualita: this.qualitaScelta() }); this.config = structuredCloneConFunzioni(CONFIG); if (TELEFONO) this.config.ondate.vivi = 12;
+    const M = this.motore = new Motore($('#tela'), { qualita: this.qualitaScelta() }); this.config = structuredCloneConFunzioni(CONFIG); if (TELEFONO) this.config.ondate.vivi = 12; if (M.nomeQualita === 'bassa') opzioniTexture.leggere = new Set(await json('assets/tel/indice.json').catch(() => []));  // le copie leggere ci sono solo nella versione pubblicata
     const suoni = conta(Suono.carica('assets/suoni/'), 'Porto le voci in corsia…'), luci = this.luci = await conta(Luci.carica(PROVA && q.get('mondo') || 'assets/mondo/', M), 'Appendo le lampade…');
     const { Orda } = await import('./zombie/orda.js').catch(() => import('../lab/orda_finta.js')); const [ospedale, orda, vista, suono] = await Promise.all([conta(Ospedale.carica({ motore: M, luci, mappa, arredi }), 'Sistemo i letti…'), conta(Orda.carica({ dir: 'assets/', qualita: M.nomeQualita, materiale: m => luci.mobile(m), luci }), 'Sveglio i pazienti…'), conta(Vista.carica({ motore: M, dir: 'assets/', dati: 'dati/', luci }), 'Carico le armi…'), suoni]);
     Object.assign(this, { ospedale, orda, vista, suono }); M.scena.add(ospedale.gruppo, orda.gruppo); this.effetti = new Effetti({ motore: M, luci, spazio: { raggio: (...a) => this.partita?.spazio.raggio(...a) }, telefono: TELEFONO }); M.post.finale.u.tSangue.value = disegni.schermo(); this.effetti.alRimbalzo = (p, k) => suono.suona(k > 1.3 ? 'bossolo_pompa' : 'bossolo', { p: p.toArray() });
