@@ -23,7 +23,7 @@ export const caricatore = o => (vista, { arma: a, vuota = false, durata }) => {
   const vecchio = { matrice: M(), visibile: true }, nuovo = { matrice: M(), visibile: true }, cade = V();
   return {
     durata: T, entra: .001, uscita: .10, finisce: true, fermo: true,
-    eventi: [[u(.085), 'suono', 'sgancio'], [u(.25), 'suono', 'stoffa'], [u(.612), 'suono', 'innesto'], ...(!vuota ? [] : o.chiude === 'leva' ? [[leva.presa - .02, 'suono', 'mano'], [leva.fine - .04, 'suono', 'carrello_avanti']] : [[colpo - .01, 'suono', 'carrello_avanti']])],
+    eventi: [[u(.085), 'suono', 'sgancio'], [u(.25), 'suono', 'stoffa'], [u(.612), 'suono', 'innesto'], ...(!vuota ? [] : o.chiude === 'leva' ? [[leva.presa - .02, 'suono', 'mano'], [leva.presa + .03, 'suono', 'carrello_indietro'], [leva.fine - .01, 'suono', 'carrello_avanti']] : [[colpo - .01, 'suono', 'carrello_avanti']])],
     posa(t, e, _, v) {
       arma.a(t, A); e.arma.multiply(A); const G = e.arma, S = e.sinistra; e.staccata = true;
       if (vuota && o.chiude === 'schiaffo') { e.carrello = t < colpo ? 1 : Math.max(0, 1 - (t - colpo) / .035); v.vuota = t < colpo; }

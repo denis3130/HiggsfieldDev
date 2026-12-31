@@ -8,10 +8,10 @@ const come = (T, s) => { const a = daBase64(s); return new T(a.buffer, a.byteOff
 
 // ---- texture: una sola copia per file; `lato` massimo secondo la qualita' ----
 const texture = new Map();
-export const opzioniTexture = { lato: 4096, anisotropia: 8, qualita: null };
+export const opzioniTexture = { lato: 4096, anisotropia: 8, qualita: null, scala: 1 };
 
 export function caricaTexture(url, { colore = false, ripeti = true, lato = latoPer(url, colore, opzioniTexture.qualita, opzioniTexture.lato), mip = true } = {}) {
-  const k = `${url}|${colore}|${ripeti}|${lato}`;
+  lato = Math.round(lato * opzioniTexture.scala); const k = `${url}|${colore}|${ripeti}|${lato}`;
   if (texture.has(k)) return texture.get(k);
   const p = (async () => {
     const r = await prendi(url); if (!r.ok) throw new Error(`${url}: ${r.status}`);

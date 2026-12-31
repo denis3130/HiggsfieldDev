@@ -44,10 +44,14 @@ export const disegni = {
   // sangue sulla vista quando si viene feriti: rosso e verde = pendenza (piega l'immagine), blu = spessore, alfa = quanto tardi compare ogni goccia
   schermo() {
     const L = LATO * 2, h = new Float32Array(L * L), a = new Uint8Array(L * L).fill(255), d = new Uint8Array(L * L * 4), r = casuale(404), z = rumore(91);
-    for (let i = 0; i < 520; i++) {
-      const q = r() * 6.28, dove = .30 + .42 * r() ** .6, x = L * (.5 + Math.cos(q) * dove), y = L * (.5 + Math.sin(q) * dove), g = L * mescola(.0018, .021, r() ** 5), k = r() * 255, R = Math.ceil(g * 3.4); if (x < 0 || y < 0 || x > L || y > L) continue;
-      goccia(h, L, x, y, g, 1 + r() * .5, q, .45 + r() * .5, z); if (g > L * .009 && r() < .5) { let px = x, w = g * .42, l = L * mescola(.03, .16, r()); for (let t = 0; t < l; t += w * .7) { px += (r() - .5) * w * .3; goccia(h, L, px, y - t, w * (1 - .3 * t / l), 1.2, 1.57, .30); } }
-      for (let j = Math.max(0, Math.floor(y - R * 4)); j < Math.min(L, y + R); j++) for (let u = Math.max(0, Math.floor(x - R)); u < Math.min(L, x + R); u++) a[j * L + u] = Math.min(a[j * L + u], k);
+    // schizzi a gruppi: una goccia grossa storta, le piu' fini sparse a ventaglio nel verso del colpo; tutto il gruppo compare insieme
+    const segna = (x, y, R, k) => { for (let j = Math.max(0, Math.floor(y - R)); j < Math.min(L, y + R); j++) for (let u = Math.max(0, Math.floor(x - R)); u < Math.min(L, x + R); u++) if ((u - x) ** 2 + (j - y) ** 2 < R * R) a[j * L + u] = Math.min(a[j * L + u], k); };
+    const metti = (x, y, g, lungo, ang, alto, k) => { if (x < 0 || y < 0 || x > L || y > L) return; g = Math.max(g, 1.3); goccia(h, L, x, y, g, lungo, ang, alto, g > 4 ? z : null); segna(x, y, g * lungo * 1.35 + 2, k); };
+    for (let i = 0; i < 46; i++) {
+      const q = i * 2.39996 + r() * .5, dove = .27 + .33 * r() ** .8, x = L * (.5 + Math.cos(q) * dove), y = L * (.5 + Math.sin(q) * dove), verso = q + (r() - .5) * 1.9, tardi = r(), forza = .35 + .65 * r() ** 1.5, k = () => 255 * Math.min(1, tardi * .86 + r() * .14);
+      const g = L * mescola(.0045, .0165, forza ** 2) * (.7 + .5 * r()); metti(x, y, g, 1.1 + r() * .7, verso, .55 + r() * .45, k()); for (let j = 0; j < 3; j++) metti(x + Math.cos(verso + (r() - .5) * 2) * g * (.6 + r()), y + Math.sin(verso + (r() - .5) * 2) * g * (.6 + r()), g * (.3 + .4 * r()), 1 + r() * .8, verso, .4 + r() * .5, k());
+      for (let j = 0, n = 12 + 30 * forza; j < n; j++) { const v = verso + (r() - .5) * (1.1 + r()), D = L * (.012 + .105 * forza * r() ** 1.5), px = x + Math.cos(v) * D, py = y + Math.sin(v) * D; metti(px, py, L * mescola(.0011, .0052, r() ** 3) * (1.15 - .5 * D / (L * .117)), 1 + 1.7 * r() * D / (L * .117), v, .35 + r() * .5, k()); }
+      if (g > L * .009 && r() < .55) { const kk = k(); let px = x, w = g * .36, l = L * mescola(.03, .13, r()); for (let t = 0; t < l; t += w * .7) { px += (r() - .5) * w * .3; goccia(h, L, px, y - t, w * (1 - .35 * t / l), 1.2, 1.57, .30); segna(px, y - t, w * 1.6 + 1, kk); } }
     }
     const H = (x, y) => h[Math.min(L - 1, Math.max(0, y)) * L + Math.min(L - 1, Math.max(0, x))]; for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const i = y * L + x, m = L / 90; d[i * 4] = 127.5 + 127.5 * Math.max(-1, Math.min(1, (H(x + 1, y) - H(x - 1, y)) * m)); d[i * 4 + 1] = 127.5 + 127.5 * Math.max(-1, Math.min(1, (H(x, y + 1) - H(x, y - 1)) * m)); d[i * 4 + 2] = 255 * Math.min(1, h[i]); d[i * 4 + 3] = a[i]; }
     const t = new THREE.DataTexture(d, L, L, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;

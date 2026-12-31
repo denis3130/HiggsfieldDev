@@ -32,5 +32,8 @@ Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'u
 - Provare il pacchetto come lo apre chi gioca: `prove/server.mjs` usa le stesse regole severe della pagina pubblicata.
 - È un artifact privato su claude.ai: slug `0a64e6ec-0bc4-42ea-b120-604d0bb67d65`. Per aggiornarlo si caricano solo i file cambiati (e i pacchi toccati, con `pacchi/indice.json`).
 - Memoria del telefono: le texture stanno a circa 415 MB (prima erano 815, troppe per un iPhone). Le misure sono la voce `telefono` di `src/render/lati.js`; sul telefono si caricano 8 persone a caso su 11 e al massimo 12 zombie vivi.
+- Se il telefono chiude la pagina o ferma la grafica per troppo peso, la volta dopo il gioco riparte da solo più leggero (`PESO` in `src/principale.js`: livello 1 = immagini a metà, 6 persone, 10 zombie, qualità bassa; livello 2 = 4 persone, 8 zombie). Il livello resta scritto nel telefono (`turno-di-notte-peso`); per provarlo: `index.html?prova=1&tocco=1&peso=1`.
+- Suoni: ogni suono di `assets/suoni/indice.json` deve essere chiesto da qualcuno. I nomi `['suono', …]` nelle animazioni passano dalla tabella in `src/principale.js` (`uscita`): un nome che lì manca resta muto senza dare errore (era successo al giro della pistola sul dito). I piccoli rumori d'ambiente stanno in `src/audio/atmosfera.js`: i neon crepitano quando sfarfallano davvero, gocce, monitor, lamenti da fuori, fiato corto.
+- Varchi: il giocatore è largo 60 cm. Dopo aver spostato un mobile, un varco di quella misura esatta lo blocca: si cerca facendo giocare il robot (`prove/logica_robot.mjs`) e guardando dove resta fermo pur volendo camminare (è successo tra la barella e la transenna dell'atrio).
 
 Regole tecniche comuni in `CONTRATTO.md`, autori e licenze in `CREDITI.md`.

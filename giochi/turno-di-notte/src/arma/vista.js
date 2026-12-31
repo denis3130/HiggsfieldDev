@@ -44,7 +44,7 @@ export class Vista {
     if (pezzi.caricatore) { const c = pezzi.caricatore.clone(); c.name = 'caricatore2'; c.visible = false; pezzi.caricatore2 = c; g.add(c); }
     const a = { id, def, potenza, gruppo: g, pezzi, punti: P, corse: P.corse || {} }; this.scena.add(g); a.anca = matrice(def.anca.p, def.anca.r); a.corsa = matrice(def.corsa.p, def.corsa.r); a.giu = matrice(def.giu.p, def.giu.r);
     // in mira: le due tacche sull'asse della vista
-    const mr = V(...(P.mirino_dietro || [0, .08, 0])), mf = V(...(P.mirino_davanti || [0, .08, -.15])), d = v1.subVectors(mf, mr).normalize(), su = Math.asin(d.y), lat = Math.atan2(-d.x, -d.z); a.mira = matrice([0, 0, 0], [-su, -lat, 0]); const o = mr.clone().applyMatrix4(a.mira); a.mira.setPosition(-o.x, -o.y - (def.mira.sotto || 0), -def.mira.distanza - o.z);
+    const mr = V(...(P.mirino_dietro || [0, .08, 0])), mf = V(...(P.mirino_davanti || [0, .08, -.15])); mr.y += def.mira.alza || 0; /* occhio piu' alto della tacca: si vede la canna in fuga */ const d = v1.subVectors(mf, mr).normalize(), su = Math.asin(d.y), lat = Math.atan2(-d.x, -d.z); a.mira = matrice([0, 0, 0], [-su, -lat, 0]); const o = mr.clone().applyMatrix4(a.mira); a.mira.setPosition(-o.x, -o.y - (def.mira.sotto || 0), -def.mira.distanza - o.z);
     a.destra = this.mani[def.destra] || M(); a.sinistra = this.mani[def.sinistra] || M(); a.bocca = V(...(P.bocca || [0, .06, -.2])); a.espelle = V(...(P.espulsione || [0, .06, -.05])); this.armi[id] = a; return a;
   }
   // la lama e' una sola e vale per tutte le armi: sta nella sinistra

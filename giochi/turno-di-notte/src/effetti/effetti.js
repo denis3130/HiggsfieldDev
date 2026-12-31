@@ -14,7 +14,7 @@ void main() { // a: posto, grandezza   b: colore, copertura   c: forma, giro, al
 const FRAMMENTO = `
 varying vec4 vC; varying vec3 vU; uniform sampler2D tFumo;
 void main() { float f = floor(vU.z), seme = fract(vU.z), d = length(vU.xy), al;
-  if (f < .5) { vec4 n = texture2D(tFumo, vU.xy * .23 + vec2(seme * 7.1, seme * 3.7)); al = smoothstep(1., .12, d + (n.r - .5) * .9) * (.35 + .9 * n.g); al *= al; }
+  if (f < .5) { vec4 n = texture2D(tFumo, vU.xy * .23 + vec2(seme * 7.1, seme * 3.7)); al = smoothstep(1., 0., d + (n.r - .5) * .7) * (.55 + .5 * n.g); al *= al; }
   else if (f < 1.5) al = smoothstep(1., .72, d); else if (f < 2.5) al = exp(-dot(vU.xy * vec2(3.2, 1.1), vU.xy * vec2(3.2, 1.1)) * 1.4); else al = step(abs(vU.x) + abs(vU.y) * .8, .8);
   al *= abs(vC.a); if (al < .004) discard; gl_FragColor = vec4(vC.rgb * al, vC.a < 0. ? 0. : al); }`;
 
@@ -35,7 +35,7 @@ export class Effetti {
     return e.map(x => x / Math.PI + .0015);
   }
   metti(forma, p, v, { colore = [.5, .5, .5], luce = null, copre = 1, misura = .02, cresce = 0, dura = 1, cade = 0, frena = 0, allunga = 0, gira = 0, accende = 0, suolo = false }) {
-    const x = this.P[this.giro]; this.giro = (this.giro + 1) % this.P.length; const l = accende ? [accende, accende, accende] : luce || this.luce(p); x.vivo = true; x.p.copy(p); x.v.copy(v); x.c = colore.map((c, i) => c * l[i]); Object.assign(x, { forma, copre, misura, cresce, dura, t: 0, cade, frena, allunga, gira, angolo: r() * 6.28, seme: r(), accende, suolo }); return x;
+    const x = this.P[this.giro]; this.giro = (this.giro + 1) % this.P.length; const l = accende ? [accende, accende, accende] : luce || this.luce(p); x.vivo = true; x.p.copy(p); x.v.copy(v); x.c = colore.map((c, i) => c * l[i]); x.tinta = accende ? null : colore; Object.assign(x, { forma, copre, misura, cresce, dura, t: 0, cade, frena, allunga, gira, angolo: r() * 6.28, seme: r(), accende, suolo }); return x;
   }
   // sangue: goccioli pesanti nel verso del colpo, una nebbiolina, e la macchia su quello che c'è dietro
   sangue(p, d, { forza = 1, testa = false } = {}) {
@@ -47,7 +47,8 @@ export class Effetti {
   }
   impatto(p, n, materiale) {
     const P = _p1.set(...p), N = _n.set(...n), l = this.luce(_v3.copy(P).addScaledVector(N, .06)), c = POLVERE[materiale] || POLVERE.intonaco, duro = materiale === 'metallo', k = this.telefono ? .5 : 1; if (materiale === 'carne') return;
-    for (let i = 0; i < (duro ? 1 : 3) * k; i++) this.metti(NUBE, P, _v2.copy(N).multiplyScalar(tra(.35, 1.1)).add(_v.set(tra(-.25, .25), tra(-.1, .3), tra(-.25, .25))), { colore: c, luce: l, copre: duro ? .18 : .42, misura: tra(.02, .045), cresce: tra(.25, .5), dura: tra(.5, 1.0), frena: 4.5, cade: -.08 });
+    this.raffica = this.tempo - (this.ultimo ?? -9) < .06 ? this.raffica + 1 : 0; this.ultimo = this.tempo; const lieve = 1 / (1 + this.raffica * .55); // i pallini della stessa rosa si dividono la polvere
+    for (let i = 0; i < (duro ? 1 : 3) * k; i++) this.metti(NUBE, P, _v2.copy(N).multiplyScalar(tra(.35, 1.1)).add(_v.set(tra(-.25, .25), tra(-.1, .3), tra(-.25, .25))), { colore: c, luce: l, copre: (duro ? .16 : .30) * lieve, misura: tra(.02, .045), cresce: tra(.28, .62), dura: tra(.6, 1.3), frena: 4.5, cade: .05 });
     if (duro) for (let i = 0; i < 9 * k; i++) this.metti(SCINTILLA, P, _v2.copy(N).multiplyScalar(tra(.6, 3.2)).add(_v.set(tra(-2.2, 2.2), tra(-1, 2.6), tra(-2.2, 2.2))), { colore: [1, .62, .26], copre: -1, accende: tra(4, 13), misura: tra(.0018, .0034), dura: tra(.10, .34), cade: 9.8, frena: 1, allunga: .030 });
     else for (let i = 0; i < 7 * k; i++) this.metti(SCHEGGIA, P, _v2.copy(N).multiplyScalar(tra(.5, 2.4)).add(_v.set(tra(-.9, .9), tra(-.2, 1.7), tra(-.9, .9))), { colore: c.map(x => x * tra(.6, 1)), luce: l, misura: tra(.0018, .0055), dura: tra(.35, .8), cade: 9.8, frena: .4, gira: tra(-14, 14), suolo: true });
     this.macchia(duro ? 'foro_metallo' : materiale === 'vetro' ? 'foro_vetro' : 'foro', P, N, duro ? .042 : materiale === 'vetro' ? .17 : tra(.075, .11));
@@ -109,7 +110,7 @@ export class Effetti {
   aggiorna(dt, camera) {
     this.tempo += dt; const G = this.uG; G.t.value = this.tempo % 900; G.occhio.value.copy(camera.position); G.pixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (this.motore.H || 720); G.lampo.value = this.lampo || 0; if (this.blu) G.blu.value.copy(this.blu); const { a, b, c } = this.A; let n = 0; _x.set(1, 0, 0).applyQuaternion(camera.quaternion); _y.set(0, 1, 0).applyQuaternion(camera.quaternion);
     for (const x of this.P) {
-      if (!x.vivo) continue; x.t += dt; const u = x.t / x.dura; if (u >= 1) { x.vivo = false; continue; } x.v.y -= x.cade * dt; if (x.frena) x.v.multiplyScalar(Math.exp(-x.frena * dt)); x.p.addScaledVector(x.v, dt); x.angolo += x.gira * dt;
+      if (!x.vivo) continue; x.t += dt; const u = x.t / x.dura; if (u >= 1) { x.vivo = false; continue; } x.v.y -= x.cade * dt; if (x.frena) x.v.multiplyScalar(Math.exp(-x.frena * dt)); x.p.addScaledVector(x.v, dt); x.angolo += x.gira * dt; if (x.forma === NUBE && x.tinta && x.p.distanceToSquared(camera.position) < 200) { const l = this.luce(x.p), k = 1 - Math.exp(-14 * dt); for (let i = 0; i < 3; i++) x.c[i] += (x.tinta[i] * l[i] - x.c[i]) * k; } // la torcia si sposta: la polvere non resta accesa
       if (x.suolo && x.p.y < .004) { if (x.forma === GOCCIA) { x.vivo = false; if (r() < .10) this.macchia('schizzo2', _v3.set(x.p.x, 0, x.p.z), SU, tra(.02, .07)); continue; } x.p.y = .004; x.v.set(x.v.x * .4, Math.abs(x.v.y) * .22, x.v.z * .4); x.gira *= .4; }
       const s = x.misura + x.cresce * x.t * (1 - u * .4), A = n * 4; let lungo = 1, ang = x.angolo; if (x.allunga) { const sx = x.v.dot(_x), sy = x.v.dot(_y); lungo = 1 + Math.hypot(sx, sy) * x.allunga / Math.max(s * 2, .003); ang = Math.atan2(sy, sx) - Math.PI / 2; }
       a.array[A] = x.p.x; a.array[A + 1] = x.p.y; a.array[A + 2] = x.p.z; a.array[A + 3] = s; const f = x.forma === NUBE ? Math.min(1, u * 12) * (1 - u) ** 1.6 : x.accende ? 1 - u * u : 1; b.array[A] = x.c[0]; b.array[A + 1] = x.c[1]; b.array[A + 2] = x.c[2]; b.array[A + 3] = x.copre * f; c.array[A] = x.forma; c.array[A + 1] = ang; c.array[A + 2] = Math.min(lungo, 26); c.array[A + 3] = x.seme; n++;

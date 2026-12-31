@@ -49,7 +49,7 @@ void main(){
   float asp=misura.x/misura.y; vec2 v=d*vec2(min(asp,1.6)/1.6*1.15,1.15); c*=mix(1.,smoothstep(1.05,.18,length(v)*1.25),vignetta);
   if(danno>.004){ // ferito: gocce sulla vista che piegano l'immagine, bordi bui, colori che si spengono
     float q=length(d*vec2(1.06,1.16))*1.45; vec4 g=texture(tSangue,d*vec2(asp,1.)/max(asp,1.)+.5); float k=g.b*smoothstep(0.,.16,q+.42-g.a*.62-mix(1.35,.62,danno)); vec2 n=g.rg*2.-1.;
-    if(k>.01){ vec3 s=unito(vUv+n*k*.035)*esposizione; float m=smoothstep(.03,.34,k); c=mix(c,s*mix(vec3(.62,.05,.04),vec3(.13,.004,.004),k)+vec3(.010,.0002,.0002),m); c+=vec3(.9,.75,.72)*pow(max(dot(normalize(vec3(-n,.75)),vec3(-.36,.66,.66)),0.),30.)*m*.03; }
+    if(k>.01){ vec3 s=unito(vUv+n*k*.035)*esposizione; float m=smoothstep(.03,.34,k); c=mix(c,s*mix(vec3(.46,.030,.026),vec3(.11,.004,.004),k)+vec3(.010,.0002,.0002),m); c+=vec3(.9,.75,.72)*pow(max(dot(normalize(vec3(-n,.75)),vec3(-.36,.66,.66)),0.),30.)*m*.03; }
     float l=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(l)*vec3(1.06,.93,.90),danno*.55); c*=mix(vec3(1.),vec3(.34,.10,.09),smoothstep(.42,1.05,q)*danno); }
   c+=lampo; c=agx(c); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(c*tintaOmbre,c*tintaLuci,smoothstep(0.,.55,l)); c=max(c-nero,0.)/(1.-nero);
   c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));

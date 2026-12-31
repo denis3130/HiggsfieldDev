@@ -23,7 +23,7 @@ export const ARMI = {
   },
   pompa: {
     ...LUNGA, destra: 'pompa_d', sinistra: 'pompa_s', prende: .42, bossolo: false, fermoAperto: false, pompa: { da: .17, indietro: .150, ferma: .035, avanti: .150 },
-    anca: { p: [.090, -.114, -.200], r: [2 * g, 3 * g, 1 * g] }, mira: { distanza: .085, sotto: .0050 }, rinculo: { t: 1.15, r: 4.6 }, vampata: { misura: .30, lunga: .42, luce: 5.5, forza: 1.5 }, inciso: { z: [-.228, -.030], y: .0480, alto: .0098, battito: .050, tratto: .0005 },
+    anca: { p: [.090, -.114, -.200], r: [2 * g, 3 * g, 1 * g] }, mira: { distanza: .108, sotto: .0030, alza: .015 }, luce: { colore: 1.9, metallo: .6, ombre: .75 }, rinculo: { t: 1.15, r: 4.6 }, vampata: { misura: .30, lunga: .42, luce: 5.5, forza: 1.5 }, inciso: { z: [-.228, -.030], y: .0480, alto: .0098, battito: .050, tratto: .0005 },
     clip: { ricarica: cartucce, prende: imbraccia, ispeziona: guarda({ pompa: true }), coltello },
   },
 };

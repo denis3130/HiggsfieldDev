@@ -146,7 +146,7 @@ class Neon {
     let resto = dt;
     while (resto > 0) {
       if (!this.coda.length) { if (!this.su) { this.meta = 0; break; } this.scegli(); }
-      const s = this.coda[0], k = Math.min(resto, s[0]); this.meta = s[1]; s[0] -= k; resto -= k; if (s[0] <= 1e-5) this.coda.shift();
+      const s = this.coda[0], k = Math.min(resto, s[0]); this.meta = s[1]; if (s[1] > .9) this.calmo = true; else if (this.calmo && this.su && s[1] < .5) { this.calmo = false; this.scatto = true; } /* inizia una crisi: chi fa i suoni lo legge e lo azzera */ s[0] -= k; resto -= k; if (s[0] <= 1e-5) this.coda.shift();
     }
     this.caldo += (1 - this.caldo) * (1 - Math.exp(-dt / 2.5)); this.v += (this.meta * (this.su ? this.livello * this.caldo : 1) - this.v) * (1 - Math.exp(-dt / .014)); return this.v;
   }

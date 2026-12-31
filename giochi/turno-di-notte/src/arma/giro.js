@@ -44,9 +44,11 @@ export function ispeziona(vista, { arma: a }) {
   const pos = new Curva(p), rot = new Curva(r, { giro: true }), theta = THETA.map(t => new Curva(morbida(t))), sPresa = a.sinistra, GP = M(), GL = M(), SA = M();
   // sinistra: lascia l'arma, esce in basso, rientra aperta da sotto a sinistra e richiude la presa
   const sin = (px, py, pz, d, s) => specchiaMatrice(polso([-px, py, pz], [-d[0], d[1], d[2]], [-s[0], s[1], s[2]]), M()), FUORI = sin(-.02, -.36, -.20, [.25, .35, -.90], [-.75, .1, -.4]), ENTRA = sin(.020, -.215, -.245, [.30, .55, -.78], [-.92, .15, -.30]), VICINA = sin(.052, -.128, -.268, [.38, .42, -.82], [-.90, .20, -.36]), apertaS = daAngoli(vista.B.dati, { palmo: .06, pollice: [-.35, -.1, .1, -.15, -.15], indice: [.02, .35, .40, .22], medio: [0, .40, .45, .25], anulare: [0, .45, .48, .25], mignolo: [-.02, .48, .45, .22] });
+  // un fruscio a ogni giro completo della pistola attorno al dito: cosi' il suono segue la velocita' vera
+  const giri = []; LIBERA.forEach(([i, , , f], j) => { let prima = theta[j].a(i); for (let t = i; t < f; t += 1 / 120) { const v = theta[j].a(t); if (Math.abs(v - prima) >= 360) { giri.push([t - INIZIO, 'suono', 'giro']); prima = v; } } });
   return {
     durata: FINE - INIZIO, entra: .10, uscita: .16, fermo: true,
-    eventi: [[.30, 'suono', 'stoffa'], [.60, 'suono', 'molla'], [3.62, 'suono', 'presa'], [4.35, 'suono', 'molla'], [5.17, 'suono', 'presa'], [5.52, 'suono', 'molla'], [7.47, 'suono', 'presa'], [7.62, 'suono', 'mano']],
+    eventi: [...giri, [.30, 'suono', 'stoffa'], [.60, 'suono', 'molla'], [3.62, 'suono', 'presa'], [4.35, 'suono', 'molla'], [5.17, 'suono', 'presa'], [5.52, 'suono', 'molla'], [7.47, 'suono', 'presa'], [7.62, 'suono', 'mano']],
     posa(t0, e, k, v) {
       const t = t0 + INIZIO, D = e.destra; pos.a(t, P); rot.a(t, q); D.compose(P, q, UNO); GP.multiplyMatrices(D, inv);
       // dita
