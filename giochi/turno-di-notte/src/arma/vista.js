@@ -16,10 +16,10 @@ const daPosa = p => M().compose(V(...p.p), Q().set(...p.q), V(1, 1, 1));
 const N = 15, [TRX, TRY, TRZ, RX, RY, RZ, MIRA, CORSA, GIU, CARR, CANE, GRIL, TCLIP, SPARO, FASE] = Array(N).keys();
 
 export class Vista {
-  static async carica({ motore, dir = '../assets/', dati = '../dati/', armi = Object.keys(ARMI) }) {
+  static async carica({ motore, dir = '../assets/', dati = '../dati/', armi = Object.keys(ARMI), luci = null }) {
     const json = f => fetch(dati + f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
     const [pose, B] = await Promise.all([json('pose.json'), caricaBraccia(dir + 'braccia/braccio.json')]);
-    const v = new Vista(motore, B, pose, dir); await Promise.all(armi.map(id => v.prepara(id))); return v;
+    const v = new Vista(motore, B, pose, dir); v.luci = luci; if (luci) for (const m of B.materiali) luci.mobile(m, { arma: true }); await Promise.all(armi.map(id => v.prepara(id))); return v;
   }
   constructor(motore, braccia, pose, dir) {
     this.motore = motore; this.dir = dir; this.scena = motore.scenaArma; this.B = braccia; this.scena.add(braccia.destra.gruppo, braccia.sinistra.gruppo);
@@ -31,7 +31,7 @@ export class Vista {
     this.e = { arma: this.G, destra: this.D, sinistra: this.S, ditaD: this.Ds, ditaS: this.Ss, libera: false, carrello: 0, cane: 1, grilletto: 0, caric: null, caric2: null, spallaD: V(), versoD: V(), spallaS: V(), versoS: V(), pesoD: 0, pesoS: 0 };
   }
   async prepara(id) {
-    const def = ARMI[id], mod = await caricaModello(`${this.dir}armi/${def.file || id}.json`), g = new THREE.Group(); g.matrixAutoUpdate = false; g.visible = false; g.name = 'arma_' + id; const pezzi = {};
+    const def = ARMI[id], mod = await caricaModello(`${this.dir}armi/${def.file || id}.json`), g = new THREE.Group(); if (this.luci) for (const m of mod.materiali) this.luci.mobile(m, { arma: true }); g.matrixAutoUpdate = false; g.visible = false; g.name = 'arma_' + id; const pezzi = {};
     for (const o of [...mod.gruppo.children]) { if (!o.isMesh) continue; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const n = o.name; (pezzi[n] ||= new THREE.Group()).add(o); }
     for (const [n, p] of Object.entries(pezzi)) { p.name = n; p.matrixAutoUpdate = false; g.add(p); }
     if (pezzi.caricatore) { const c = pezzi.caricatore.clone(); c.name = 'caricatore2'; c.visible = false; pezzi.caricatore2 = c; g.add(c); }
@@ -52,7 +52,7 @@ export class Vista {
   // ---- tempo ----  s: { mira 0..1, corre, vel, aTerra, dyaw, dpitch (radianti nel fotogramma), colpi }
   aggiorna(dt, s = {}) {
     const a = this.arma; if (!a) return; const x = this.ora; this.prima.set(x); this.dt = dt; this.tempo += dt; const d = a.def, vel = s.vel || 0, mira = s.mira || 0;
-    this.passo += vel * dt / (s.corre ? 1.18 : .78) * Math.PI; x[MIRA] = mira; x[CORSA] = smorza(x[CORSA], s.corre && !this.clip ? 1 : 0, s.corre ? 9 : 13, dt); x[GIU] = limita(x[GIU] + dt * (this.prossima ? 1 / .15 : -1 / (a.def.prende || .28)), 0, 1);
+    this.passo += vel * dt / (s.corre ? 1.18 : .78) * Math.PI; x[MIRA] = mira; x[CORSA] = smorza(x[CORSA], s.corre && !this.clip ? 1 : 0, s.corre ? 9 : 13, dt); x[GIU] = limita(x[GIU] + dt * (this.prossima || this.posata ? 1 / .15 : -1 / (a.def.prende || .28)), 0, 1);
     if (this.prossima && x[GIU] >= 1) { const id = this.prossima; this.prossima = null; this.impugna(id, true); this.clip = null; if (this.avvia('prende')) x[GIU] = this.prima[GIU] = 0; }
     // inerzia: l'arma resta indietro rispetto allo sguardo
     const f = 1 / Math.max(dt, .004), r = 1 - .72 * mira; this.inerzia.avanza(dt, [limita(-(s.dpitch || 0) * f * .020, -.075, .075) * r, limita(-(s.dyaw || 0) * f * .022, -.10, .10) * r, limita((s.dyaw || 0) * f * .016, -.09, .09) * r]);

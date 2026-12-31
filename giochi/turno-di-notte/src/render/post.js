@@ -35,7 +35,7 @@ void main(){ vec3 r=texture(t,vUv).rgb*4.; r+=(texture(t,vUv+vec2(passo.x,0)).rg
 r+=texture(t,vUv+passo).rgb+texture(t,vUv-passo).rgb+texture(t,vUv+vec2(passo.x,-passo.y)).rgb+texture(t,vUv+vec2(-passo.x,passo.y)).rgb; uscita=vec4(r/16.*forza,1.); }`;
 
 const FINALE = `${UNISCI}
-uniform sampler2D tBagliore; uniform float bagliore, esposizione, tempo, grana, vignetta, aberrazione, danno, lampo, saturazione, contrasto, nero; uniform vec2 misura; uniform vec3 tintaOmbre, tintaLuci;
+uniform sampler2D tBagliore, tSangue; uniform float bagliore, esposizione, tempo, grana, vignetta, aberrazione, danno, lampo, saturazione, contrasto, nero; uniform vec2 misura; uniform vec3 tintaOmbre, tintaLuci;
 const mat3 A=mat3(.6274,.0691,.0164,.3293,.9195,.0880,.0433,.0113,.8956), B=mat3(1.6605,-.1246,-.0182,-.5876,1.1329,-.1006,-.0728,-.0083,1.1187);
 const mat3 I=mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859);
 const mat3 O=mat3(1.1271005818144368,-.1413297634984383,-.14132976349843826,-.11060664309660323,1.157823702216272,-.11060664309660294,-.016493938717834573,-.016493938717834257,1.2519364065950405);
@@ -47,7 +47,10 @@ void main(){
   if(aberrazione>0.){ vec2 s=d*r2*aberrazione; c=vec3(unito(vUv+s).r,unito(vUv).g,unito(vUv-s).b); } else c=unito(vUv);
   c+=texture(tBagliore,vUv).rgb*bagliore; c*=esposizione;
   float asp=misura.x/misura.y; vec2 v=d*vec2(min(asp,1.6)/1.6*1.15,1.15); c*=mix(1.,smoothstep(1.05,.18,length(v)*1.25),vignetta);
-  if(danno>0.){ float b=smoothstep(.16,.62,length(d*vec2(1.,1.08))); float l=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(l)*vec3(1.05,.72,.68),danno*.55); c=mix(c,vec3(.22,.004,.002)*(.35+l*2.),b*danno*.85); }
+  if(danno>.004){ // ferito: gocce sulla vista che piegano l'immagine, bordi bui, colori che si spengono
+    float q=length(d*vec2(1.06,1.16))*1.45; vec4 g=texture(tSangue,d*vec2(asp,1.)/max(asp,1.)+.5); float k=g.b*smoothstep(0.,.16,q+.42-g.a*.62-mix(1.35,.62,danno)); vec2 n=g.rg*2.-1.;
+    if(k>.01){ vec3 s=unito(vUv+n*k*.035)*esposizione; float m=smoothstep(.03,.34,k); c=mix(c,s*mix(vec3(.62,.05,.04),vec3(.13,.004,.004),k)+vec3(.010,.0002,.0002),m); c+=vec3(.9,.75,.72)*pow(max(dot(normalize(vec3(-n,.75)),vec3(-.36,.66,.66)),0.),30.)*m*.03; }
+    float l=dot(c,vec3(.3,.6,.1)); c=mix(c,vec3(l)*vec3(1.06,.93,.90),danno*.55); c*=mix(vec3(1.),vec3(.34,.10,.09),smoothstep(.42,1.05,q)*danno); }
   c+=lampo; c=agx(c); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(c*tintaOmbre,c*tintaLuci,smoothstep(0.,.55,l)); c=max(c-nero,0.)/(1.-nero);
   c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));
   float g=caso(gl_FragCoord.xy+fract(tempo*vec2(13.7,7.9))*311.)+caso(gl_FragCoord.xy*1.7+fract(tempo*vec2(3.1,17.3))*173.)-1.; float lum=dot(c,vec3(.3,.6,.1)); c+=g*grana*(1.-.65*lum);
@@ -77,7 +80,7 @@ export class Post {
     this.giu = new Passaggio(GIU(false), { t: null, passo: new THREE.Vector2(), soglia: 0 });
     this.su = new Passaggio(SU, { t: null, passo: new THREE.Vector2(), forza: 1 }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, transparent: true });
     this.somma = new Passaggio(SOMMA, { t: null, peso: 1 }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, blendEquation: THREE.AddEquation, transparent: true });
-    this.finale = new Passaggio(FINALE, { tScena: null, tArma: null, tBagliore: null, bagliore: .09, esposizione: 1, tempo: 0, grana: .035, vignetta: .55, aberrazione: .012, danno: 0, lampo: 0,
+    this.finale = new Passaggio(FINALE, { tScena: null, tArma: null, tBagliore: null, tSangue: null, bagliore: .09, esposizione: 1, tempo: 0, grana: .013, vignetta: .55, aberrazione: .012, danno: 0, lampo: 0,
       saturazione: 1.12, contrasto: 1.18, nero: .0, misura: new THREE.Vector2(), tintaOmbre: new THREE.Color(.93, 1.0, 1.05), tintaLuci: new THREE.Color(1.02, 1.0, .97) });
     this.bordi = new Passaggio(BORDI, { t: null, passo: new THREE.Vector2(), nitido: .25 });
     this.livelli = []; this.w = this.h = 0;

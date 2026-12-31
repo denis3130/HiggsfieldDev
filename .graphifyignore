@@ -1,0 +1,7 @@
+# roba che non serve a capire il codice: librerie di altri, modelli, immagini, suoni, tempi di voce
+giochi/*/lib/
+giochi/*/assets/
+node_modules/
+*.webp
+*.mp3
+*.glb
