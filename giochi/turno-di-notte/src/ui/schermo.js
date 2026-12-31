@@ -1,6 +1,6 @@
 // Quello che si legge sullo schermo: vita, colpi, punti, avvisi, menù. Non decide niente: mostra quello che dice la partita.
 const $ = s => document.querySelector(s), limita = (v, a, b) => Math.min(b, Math.max(a, v)), num = n => Math.round(n).toLocaleString('it-IT');
-const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, record: null };
+const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, luminosita: 1, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, record: null };
 const LIQUIDI = { ossigeno: '#7fc4e8', morfina: '#8d8fe0', caffeina: '#b8793a', adrenalina: '#e2483a' };
 
 export function leggiOpzioni() { try { const d = JSON.parse(localStorage.getItem(CHIAVE)); if (d?.versione === VERSIONE) return { ...PREDEFINITE, ...d.opzioni }; } catch { /* memoria non disponibile: si usano le predefinite */ } return { ...PREDEFINITE }; }
@@ -50,7 +50,7 @@ export class Schermo {
     const o = this.opzioni, cambia = (k, v) => { o[k] = v; salvaOpzioni(o); this.alCambio(k, v); }, riga = (nome, fine) => { const d = document.createElement('div'); d.className = 'riga opzione'; const l = document.createElement('label'); l.textContent = nome; d.append(l, fine); t.append(d); return l; };
     const barra = (nome, k, min, max, passo) => { const i = Object.assign(document.createElement('input'), { type: 'range', min, max, step: passo, value: o[k], id: 'o_' + k }); i.addEventListener('input', () => cambia(k, +i.value)); riga(nome, i).htmlFor = i.id; };
     const scelte = (nome, k, voci) => { const d = document.createElement('div'); d.className = 'scelte'; for (const [v, s] of voci) { const b = document.createElement('button'); b.textContent = s; b.setAttribute('aria-pressed', o[k] === v); b.addEventListener('click', () => { cambia(k, v); for (const x of d.children) x.setAttribute('aria-pressed', x === b); }); d.append(b); } riga(nome, d); };
-    barra('Sensibilità dello sguardo', 'sensibilita', .3, 2.5, .05); barra('Volume', 'volume', 0, 1, .05); barra('Campo visivo', 'campo', 62, 92, 1); scelte('Grafica', 'qualita', [['auto', 'Auto'], ['bassa', 'Bassa'], ['media', 'Media'], ['alta', 'Alta']]); if (this.fps?.()) { const n = document.createElement('p'); n.className = 'nota'; n.textContent = `Adesso: ${this.fps()}`; t.append(n); } scelte('Sguardo invertito', 'inverti', [[false, 'No'], [true, 'Sì']]);
+    barra('Sensibilità dello sguardo', 'sensibilita', .3, 2.5, .05); barra('Volume', 'volume', 0, 1, .05); barra('Luminosità', 'luminosita', .6, 1.8, .05); barra('Campo visivo', 'campo', 62, 92, 1); scelte('Grafica', 'qualita', [['auto', 'Auto'], ['bassa', 'Bassa'], ['media', 'Media'], ['alta', 'Alta']]); if (this.fps?.()) { const n = document.createElement('p'); n.className = 'nota'; n.textContent = `Adesso: ${this.fps()}`; t.append(n); } scelte('Sguardo invertito', 'inverti', [[false, 'No'], [true, 'Sì']]);
     if (document.documentElement.classList.contains('tocco')) { scelte('Aiuto alla mira', 'aiuto', [[true, 'Sì'], [false, 'No']]); scelte('Sparo automatico', 'sparoAutomatico', [[false, 'No'], [true, 'Sì']]); }
   }
   record() { const r = this.opzioni.record; $('#record').textContent = r ? `Record: ondata ${r.ondata}, ${num(r.punti)} punti` : ''; }

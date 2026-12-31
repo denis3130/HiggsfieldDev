@@ -12,9 +12,15 @@ const come = (T, s) => { const a = daBase64(s); return new T(a.buffer, a.byteOff
 
 // ---- texture: una sola copia per file; `lato` massimo secondo la qualita' ----
 const texture = new Map();
-export const opzioniTexture = { lato: 4096, anisotropia: 8 };
+export const opzioniTexture = { lato: 4096, anisotropia: 8, qualita: null };
+// lato massimo [colore, rilievo e ruvidezza] per genere: i mobili sono tanti e si vedono da lontano, armi e zombie stanno davanti agli occhi. Sul telefono la memoria della scheda video e' poca (oltre 1 GB la pagina si chiude).
+const GENERI = [['/arredi/', 'arredi'], ['/materiali/', 'materiali'], ['/armi/', 'armi'], ['/braccia/', 'armi'], ['/zombie/', 'zombie']], LATI = {
+  bassa: { arredi: [256, 128], materiali: [512, 256], armi: [1024, 512], zombie: [512, 256] },
+  media: { arredi: [512, 256], materiali: [1024, 512], armi: [1024, 1024], zombie: [1024, 512] },
+  alta: { arredi: [1024, 512], materiali: [2048, 1024], armi: [2048, 2048], zombie: [2048, 1024] } };
+const latoPer = (url, colore) => { const g = GENERI.find(([k]) => url.includes(k))?.[1], l = LATI[opzioniTexture.qualita]?.[g]; return l ? l[colore ? 0 : 1] : opzioniTexture.lato; };
 
-export function caricaTexture(url, { colore = false, ripeti = true, lato = opzioniTexture.lato, mip = true } = {}) {
+export function caricaTexture(url, { colore = false, ripeti = true, lato = latoPer(url, colore), mip = true } = {}) {
   const k = `${url}|${colore}|${ripeti}|${lato}`;
   if (texture.has(k)) return texture.get(k);
   const p = (async () => {

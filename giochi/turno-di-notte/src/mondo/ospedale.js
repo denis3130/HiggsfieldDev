@@ -1,5 +1,6 @@
 // Quello che nell'ospedale si muove: ante, assi alle finestre, armi al muro, distributore e tavolo operatorio, il lampo del temporale, la ripresa del menu.
 import * as THREE from '../../lib/three/three.module.js';
+import { Lampeggio } from '../render/lampeggio.js';
 import { caricaModello } from '../render/modello.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b) => a + (b - a) * Math.random(), morbido = t => t * t * (3 - 2 * t), SU = V(0, 1, 0);
@@ -73,10 +74,13 @@ export class Ospedale {
     const luci = punti.map(P => { const x = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { P: { value: P }, k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
       vertexShader: 'uniform vec3 P; varying vec2 u; void main() { u = position.xy; vec4 a = viewMatrix * vec4(P, 1.); a.xy += position.xy * vec2(2.4, 1.1); a.z += .12; gl_Position = projectionMatrix * a; }',
       fragmentShader: 'uniform float k; varying vec2 u; void main() { vec2 q = u * vec2(2.4, 1.1); float r = length(q), bordo = smoothstep(1., .55, max(abs(u.x), abs(u.y))), nucleo = smoothstep(.085, .035, length(q * vec2(.62, 1.))), alone = .0042 / (r * r + .012) + .05 * exp(-abs(q.y) * 34.) * exp(-abs(q.x) * 2.3); gl_FragColor = vec4((vec3(.45, .72, 1.) * nucleo * 5. + vec3(.04, .19, 1.) * alone) * k * bordo, 1.); }' })); x.frustumCulled = false; x.renderOrder = 17; x.name = 'lampeggiante'; return x; }); this.gruppo.add(suolo, ...luci); this.soccorso = { punti, u, luci, t: 0 }; this.blu = V(punti[0].x, 0, punti[0].z);
+    this.lampeggio = new Lampeggio(this.mappa.aperture); for (const [id, e] of Object.entries(this.assi)) this.lampeggio.assi(id, e.l);
   }
+  // il blu si vede addosso a tutto quello che sta nell'atrio o fuori: va chiamata quando i materiali ci sono tutti
+  vesti() { if (this.lampeggio) for (const m of this.luci.materiali) if (m.userData.luce !== 'arma') this.lampeggio.veste(m); }
   lampeggia(dt, cam) {
     const A = this.soccorso; if (!A) return; A.t = (A.t + dt) % 1.24; const colpo = t0 => { const t = A.t - t0; return t < 0 ? 0 : t < .055 ? 1 : Math.exp(-(t - .055) / .035); }, due = t0 => Math.min(1, colpo(t0) + colpo(t0 + .13)), k = [due(0), due(.62), due(.33) * .8]; A.u.k.value.set(...k); A.u.occhio.value.copy(cam.position);
-    A.luci.forEach((x, i) => { x.material.uniforms.k.value = k[i]; x.visible = k[i] > .004; }); const i = k[0] > k[1] ? 0 : 1; this.blu.set(A.punti[i].x, k[0] + k[1] + k[2], A.punti[i].z); this.colpi = k;
+    A.luci.forEach((x, i) => { x.material.uniforms.k.value = k[i]; x.visible = k[i] > .004; }); const i = k[0] > k[1] ? 0 : 1; this.blu.set(A.punti[i].x, k[0] + k[1] + k[2], A.punti[i].z); this.colpi = k; this.lampeggio.aggiorna(A.punti, k);
   }
 
   // ---- temporale: due o tre lampi ravvicinati dalle finestre

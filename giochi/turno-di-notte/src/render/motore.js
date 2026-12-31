@@ -21,7 +21,7 @@ export class Motore {
     this.impostaQualita(qualita);
   }
   impostaQualita(nome) {
-    this.nomeQualita = nome; this.q = { ...QUALITA[nome] }; opzioniTexture.lato = this.q.texture; opzioniTexture.anisotropia = Math.min(this.q.anisotropia, this.renderer.capabilities.getMaxAnisotropy());
+    this.nomeQualita = nome; this.q = { ...QUALITA[nome] }; opzioniTexture.lato = this.q.texture; opzioniTexture.qualita = nome; opzioniTexture.anisotropia = Math.min(this.q.anisotropia, this.renderer.capabilities.getMaxAnisotropy());
     this.W = 0; this.ridimensiona();
   }
   ridimensiona(w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight, dpr = Math.min(globalThis.devicePixelRatio || 1, this.q.dpr)) {
