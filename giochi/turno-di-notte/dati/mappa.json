@@ -1,0 +1,2259 @@
+{
+ "versione": 1,
+ "stanze": [
+  {
+   "id": "atrio",
+   "nome": "Pronto soccorso",
+   "x0": -10,
+   "z0": 0,
+   "x1": 10,
+   "z1": 11,
+   "h": 3.6
+  },
+  {
+   "id": "corridoio",
+   "nome": "Corridoio",
+   "x0": -1.8,
+   "z0": -16,
+   "x1": 1.8,
+   "z1": 0,
+   "h": 2.8
+  },
+  {
+   "id": "ambulatorio",
+   "nome": "Ambulatorio",
+   "x0": 1.8,
+   "z0": -7.5,
+   "x1": 10,
+   "z1": 0,
+   "h": 2.8
+  },
+  {
+   "id": "radiologia",
+   "nome": "Radiologia",
+   "x0": 1.8,
+   "z0": -16,
+   "x1": 10,
+   "z1": -7.5,
+   "h": 2.8
+  },
+  {
+   "id": "caldaia",
+   "nome": "Locale tecnico",
+   "x0": -10,
+   "z0": -7,
+   "x1": -1.8,
+   "z1": 0,
+   "h": 3.2
+  },
+  {
+   "id": "farmacia",
+   "nome": "Farmacia",
+   "x0": -10,
+   "z0": -16,
+   "x1": -1.8,
+   "z1": -7,
+   "h": 2.8
+  },
+  {
+   "id": "trasversale",
+   "nome": "Corridoio nord",
+   "x0": -10,
+   "z0": -19.6,
+   "x1": 10,
+   "z1": -16,
+   "h": 2.8
+  },
+  {
+   "id": "degenza",
+   "nome": "Degenza",
+   "x0": -13,
+   "z0": -30,
+   "x1": 1,
+   "z1": -19.6,
+   "h": 3.2
+  },
+  {
+   "id": "operatoria",
+   "nome": "Sala operatoria",
+   "x0": 1,
+   "z0": -30,
+   "x1": 10,
+   "z1": -19.6,
+   "h": 3.2
+  }
+ ],
+ "muri": [
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -13,
+   "b": -11.4,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -11.4,
+   "b": -9.6,
+   "y0": 0,
+   "y1": 0.8,
+   "di": "e_degenza_1"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -11.4,
+   "b": -9.6,
+   "y0": 2.5,
+   "y1": 3.5,
+   "di": "e_degenza_1"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -9.6,
+   "b": -8.4,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -8.4,
+   "b": -6.6,
+   "y0": 0,
+   "y1": 0.8,
+   "di": "f_degenza_3"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -8.4,
+   "b": -6.6,
+   "y0": 2.5,
+   "y1": 3.5,
+   "di": "f_degenza_3"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -6.6,
+   "b": -5.4,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -5.4,
+   "b": -3.6,
+   "y0": 0,
+   "y1": 0.8,
+   "di": "f_degenza_4"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -5.4,
+   "b": -3.6,
+   "y0": 2.5,
+   "y1": 3.5,
+   "di": "f_degenza_4"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -3.6,
+   "b": -2.5,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -2.5,
+   "b": -0.7,
+   "y0": 0,
+   "y1": 0.8,
+   "di": "e_degenza_2"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -2.5,
+   "b": -0.7,
+   "y0": 2.5,
+   "y1": 3.5,
+   "di": "e_degenza_2"
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -0.7,
+   "b": 1,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -30,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "operatoria",
+   "a": 1,
+   "b": 10,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -19.6,
+   "s": 0.3,
+   "prima": "degenza",
+   "dopo": null,
+   "a": -13,
+   "b": -10,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -19.6,
+   "s": 0.2,
+   "prima": "degenza",
+   "dopo": "trasversale",
+   "a": -10,
+   "b": -6,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -19.6,
+   "s": 0.2,
+   "prima": "degenza",
+   "dopo": "trasversale",
+   "a": -6,
+   "b": -4,
+   "y0": 2.2,
+   "y1": 3.5,
+   "di": "p_degenza"
+  },
+  {
+   "asse": "x",
+   "q": -19.6,
+   "s": 0.2,
+   "prima": "degenza",
+   "dopo": "trasversale",
+   "a": -4,
+   "b": 1,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -19.6,
+   "s": 0.2,
+   "prima": "operatoria",
+   "dopo": "trasversale",
+   "a": 1,
+   "b": 5,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -19.6,
+   "s": 0.2,
+   "prima": "operatoria",
+   "dopo": "trasversale",
+   "a": 5,
+   "b": 7,
+   "y0": 2.2,
+   "y1": 3.5,
+   "di": "p_operatoria"
+  },
+  {
+   "asse": "x",
+   "q": -19.6,
+   "s": 0.2,
+   "prima": "operatoria",
+   "dopo": "trasversale",
+   "a": 7,
+   "b": 10,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "farmacia",
+   "a": -10,
+   "b": -6.65,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "farmacia",
+   "a": -6.65,
+   "b": -5.35,
+   "y0": 2.2,
+   "y1": 3.1,
+   "di": "p_farmacia_n"
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "farmacia",
+   "a": -5.35,
+   "b": -1.8,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "corridoio",
+   "a": -1.8,
+   "b": -1.3,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "corridoio",
+   "a": -1.3,
+   "b": 1.3,
+   "y0": 2.4,
+   "y1": 3.1,
+   "di": "v_nord"
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "corridoio",
+   "a": 1.3,
+   "b": 1.8,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "radiologia",
+   "a": 1.8,
+   "b": 5.35,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "radiologia",
+   "a": 5.35,
+   "b": 6.65,
+   "y0": 2.2,
+   "y1": 3.1,
+   "di": "p_radiologia_n"
+  },
+  {
+   "asse": "x",
+   "q": -16,
+   "s": 0.2,
+   "prima": "trasversale",
+   "dopo": "radiologia",
+   "a": 6.65,
+   "b": 10,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -7.5,
+   "s": 0.2,
+   "prima": "radiologia",
+   "dopo": "ambulatorio",
+   "a": 1.8,
+   "b": 5.35,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -7.5,
+   "s": 0.2,
+   "prima": "radiologia",
+   "dopo": "ambulatorio",
+   "a": 5.35,
+   "b": 6.65,
+   "y0": 2.2,
+   "y1": 3.1,
+   "di": "p_radiologia_s"
+  },
+  {
+   "asse": "x",
+   "q": -7.5,
+   "s": 0.2,
+   "prima": "radiologia",
+   "dopo": "ambulatorio",
+   "a": 6.65,
+   "b": 10,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "x",
+   "q": -7,
+   "s": 0.2,
+   "prima": "farmacia",
+   "dopo": "caldaia",
+   "a": -10,
+   "b": -6.65,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": -7,
+   "s": 0.2,
+   "prima": "farmacia",
+   "dopo": "caldaia",
+   "a": -6.65,
+   "b": -5.35,
+   "y0": 2.2,
+   "y1": 3.5,
+   "di": "p_farmacia_s"
+  },
+  {
+   "asse": "x",
+   "q": -7,
+   "s": 0.2,
+   "prima": "farmacia",
+   "dopo": "caldaia",
+   "a": -5.35,
+   "b": -1.8,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "caldaia",
+   "dopo": "atrio",
+   "a": -10,
+   "b": -7.05,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "caldaia",
+   "dopo": "atrio",
+   "a": -7.05,
+   "b": -5.75,
+   "y0": 2.2,
+   "y1": 3.9,
+   "di": "p_caldaia"
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "caldaia",
+   "dopo": "atrio",
+   "a": -5.75,
+   "b": -1.8,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "corridoio",
+   "dopo": "atrio",
+   "a": -1.8,
+   "b": -1,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "corridoio",
+   "dopo": "atrio",
+   "a": -1,
+   "b": 1,
+   "y0": 2.2,
+   "y1": 3.9,
+   "di": "p_corridoio"
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "corridoio",
+   "dopo": "atrio",
+   "a": 1,
+   "b": 1.8,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "ambulatorio",
+   "dopo": "atrio",
+   "a": 1.8,
+   "b": 5.75,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "ambulatorio",
+   "dopo": "atrio",
+   "a": 5.75,
+   "b": 7.05,
+   "y0": 2.2,
+   "y1": 3.9,
+   "di": "p_ambulatorio"
+  },
+  {
+   "asse": "x",
+   "q": 0,
+   "s": 0.2,
+   "prima": "ambulatorio",
+   "dopo": "atrio",
+   "a": 7.05,
+   "b": 10,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": -10,
+   "b": -7.6,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": -7.6,
+   "b": -5.4,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "e_atrio_so"
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": -7.6,
+   "b": -5.4,
+   "y0": 2.35,
+   "y1": 3.9,
+   "di": "e_atrio_so"
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": -5.4,
+   "b": -1.6,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": -1.6,
+   "b": 1.6,
+   "y0": 2.5,
+   "y1": 3.9,
+   "di": "e_ingresso"
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 1.6,
+   "b": 5.4,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 5.4,
+   "b": 7.6,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "e_atrio_se"
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 5.4,
+   "b": 7.6,
+   "y0": 2.35,
+   "y1": 3.9,
+   "di": "e_atrio_se"
+  },
+  {
+   "asse": "x",
+   "q": 11,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 7.6,
+   "b": 10,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "z",
+   "q": -13,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -30,
+   "b": -25.9,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": -13,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -25.9,
+   "b": -24.1,
+   "y0": 0,
+   "y1": 0.8,
+   "di": "e_degenza_o"
+  },
+  {
+   "asse": "z",
+   "q": -13,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -25.9,
+   "b": -24.1,
+   "y0": 2.5,
+   "y1": 3.5,
+   "di": "e_degenza_o"
+  },
+  {
+   "asse": "z",
+   "q": -13,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "degenza",
+   "a": -24.1,
+   "b": -19.6,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "trasversale",
+   "a": -19.6,
+   "b": -18.7,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "trasversale",
+   "a": -18.7,
+   "b": -16.9,
+   "y0": 0,
+   "y1": 0.7,
+   "di": "e_nord_o"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "trasversale",
+   "a": -18.7,
+   "b": -16.9,
+   "y0": 2.3,
+   "y1": 3.1,
+   "di": "e_nord_o"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "trasversale",
+   "a": -16.9,
+   "b": -16,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "farmacia",
+   "a": -16,
+   "b": -13.4,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "farmacia",
+   "a": -13.4,
+   "b": -11.8,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "e_farmacia"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "farmacia",
+   "a": -13.4,
+   "b": -11.8,
+   "y0": 2.25,
+   "y1": 3.1,
+   "di": "e_farmacia"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "farmacia",
+   "a": -11.8,
+   "b": -7,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "caldaia",
+   "a": -7,
+   "b": -3.4,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "caldaia",
+   "a": -3.4,
+   "b": -1.8,
+   "y0": 0,
+   "y1": 0.6,
+   "di": "e_caldaia"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "caldaia",
+   "a": -3.4,
+   "b": -1.8,
+   "y0": 2.1,
+   "y1": 3.5,
+   "di": "e_caldaia"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "caldaia",
+   "a": -1.8,
+   "b": 0,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "atrio",
+   "a": 0,
+   "b": 5.6,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "atrio",
+   "a": 5.6,
+   "b": 7.4,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "e_atrio_o"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "atrio",
+   "a": 5.6,
+   "b": 7.4,
+   "y0": 2.35,
+   "y1": 3.9,
+   "di": "e_atrio_o"
+  },
+  {
+   "asse": "z",
+   "q": -10,
+   "s": 0.3,
+   "prima": null,
+   "dopo": "atrio",
+   "a": 7.4,
+   "b": 11,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "z",
+   "q": -1.8,
+   "s": 0.2,
+   "prima": "farmacia",
+   "dopo": "corridoio",
+   "a": -16,
+   "b": -7,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": -1.8,
+   "s": 0.2,
+   "prima": "caldaia",
+   "dopo": "corridoio",
+   "a": -7,
+   "b": 0,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": 1,
+   "s": 0.2,
+   "prima": "degenza",
+   "dopo": "operatoria",
+   "a": -30,
+   "b": -25.9,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": 1,
+   "s": 0.2,
+   "prima": "degenza",
+   "dopo": "operatoria",
+   "a": -25.9,
+   "b": -24.1,
+   "y0": 2.2,
+   "y1": 3.5,
+   "di": "p_scambio"
+  },
+  {
+   "asse": "z",
+   "q": 1,
+   "s": 0.2,
+   "prima": "degenza",
+   "dopo": "operatoria",
+   "a": -24.1,
+   "b": -19.6,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": 1.8,
+   "s": 0.2,
+   "prima": "corridoio",
+   "dopo": "radiologia",
+   "a": -16,
+   "b": -7.5,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 1.8,
+   "s": 0.2,
+   "prima": "corridoio",
+   "dopo": "ambulatorio",
+   "a": -7.5,
+   "b": 0,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "operatoria",
+   "dopo": null,
+   "a": -30,
+   "b": -26.8,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "operatoria",
+   "dopo": null,
+   "a": -26.8,
+   "b": -25.2,
+   "y0": 0,
+   "y1": 0.95,
+   "di": "e_operatoria"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "operatoria",
+   "dopo": null,
+   "a": -26.8,
+   "b": -25.2,
+   "y0": 2.35,
+   "y1": 3.5,
+   "di": "e_operatoria"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "operatoria",
+   "dopo": null,
+   "a": -25.2,
+   "b": -19.6,
+   "y0": 0,
+   "y1": 3.5
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "trasversale",
+   "dopo": null,
+   "a": -19.6,
+   "b": -18.7,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "trasversale",
+   "dopo": null,
+   "a": -18.7,
+   "b": -16.9,
+   "y0": 0,
+   "y1": 0.7,
+   "di": "e_nord_e"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "trasversale",
+   "dopo": null,
+   "a": -18.7,
+   "b": -16.9,
+   "y0": 2.3,
+   "y1": 3.1,
+   "di": "e_nord_e"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "trasversale",
+   "dopo": null,
+   "a": -16.9,
+   "b": -16,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "radiologia",
+   "dopo": null,
+   "a": -16,
+   "b": -12.8,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "radiologia",
+   "dopo": null,
+   "a": -12.8,
+   "b": -11.2,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "e_radiologia"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "radiologia",
+   "dopo": null,
+   "a": -12.8,
+   "b": -11.2,
+   "y0": 2.25,
+   "y1": 3.1,
+   "di": "e_radiologia"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "radiologia",
+   "dopo": null,
+   "a": -11.2,
+   "b": -7.5,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "ambulatorio",
+   "dopo": null,
+   "a": -7.5,
+   "b": -4.6,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "ambulatorio",
+   "dopo": null,
+   "a": -4.6,
+   "b": -3,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "e_ambulatorio"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "ambulatorio",
+   "dopo": null,
+   "a": -4.6,
+   "b": -3,
+   "y0": 2.25,
+   "y1": 3.1,
+   "di": "e_ambulatorio"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "ambulatorio",
+   "dopo": null,
+   "a": -3,
+   "b": -2.2,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "ambulatorio",
+   "dopo": null,
+   "a": -2.2,
+   "b": -1,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "f_ambulatorio"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "ambulatorio",
+   "dopo": null,
+   "a": -2.2,
+   "b": -1,
+   "y0": 2.25,
+   "y1": 3.1,
+   "di": "f_ambulatorio"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "ambulatorio",
+   "dopo": null,
+   "a": -1,
+   "b": 0,
+   "y0": 0,
+   "y1": 3.1
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 0,
+   "b": 5.6,
+   "y0": 0,
+   "y1": 3.9
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 5.6,
+   "b": 7.4,
+   "y0": 0,
+   "y1": 0.85,
+   "di": "e_atrio_e"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 5.6,
+   "b": 7.4,
+   "y0": 2.35,
+   "y1": 3.9,
+   "di": "e_atrio_e"
+  },
+  {
+   "asse": "z",
+   "q": 10,
+   "s": 0.3,
+   "prima": "atrio",
+   "dopo": null,
+   "a": 7.4,
+   "b": 11,
+   "y0": 0,
+   "y1": 3.9
+  }
+ ],
+ "aperture": [
+  {
+   "id": "p_corridoio",
+   "tipo": "porta",
+   "stile": "doppia_oblo",
+   "asse": "x",
+   "x": 0,
+   "z": 0,
+   "l": 2,
+   "h": 2.2,
+   "costo": 750,
+   "d": 0,
+   "tra": [
+    "corridoio",
+    "atrio"
+   ]
+  },
+  {
+   "id": "p_ambulatorio",
+   "tipo": "porta",
+   "stile": "singola",
+   "asse": "x",
+   "x": 6.4,
+   "z": 0,
+   "l": 1.3,
+   "h": 2.2,
+   "costo": 750,
+   "d": 0,
+   "tra": [
+    "ambulatorio",
+    "atrio"
+   ]
+  },
+  {
+   "id": "p_caldaia",
+   "tipo": "porta",
+   "stile": "metallo",
+   "asse": "x",
+   "x": -6.4,
+   "z": 0,
+   "l": 1.3,
+   "h": 2.2,
+   "costo": 1000,
+   "d": 0,
+   "tra": [
+    "caldaia",
+    "atrio"
+   ]
+  },
+  {
+   "id": "v_nord",
+   "tipo": "varco",
+   "stile": "arco",
+   "asse": "x",
+   "x": 0,
+   "z": -16,
+   "l": 2.6,
+   "h": 2.4,
+   "costo": 0,
+   "d": 0,
+   "tra": [
+    "trasversale",
+    "corridoio"
+   ]
+  },
+  {
+   "id": "p_radiologia_s",
+   "tipo": "porta",
+   "stile": "singola",
+   "asse": "x",
+   "x": 6,
+   "z": -7.5,
+   "l": 1.3,
+   "h": 2.2,
+   "costo": 1000,
+   "d": 0,
+   "tra": [
+    "radiologia",
+    "ambulatorio"
+   ]
+  },
+  {
+   "id": "p_radiologia_n",
+   "tipo": "porta",
+   "stile": "singola",
+   "asse": "x",
+   "x": 6,
+   "z": -16,
+   "l": 1.3,
+   "h": 2.2,
+   "costo": 1000,
+   "d": 0,
+   "tra": [
+    "trasversale",
+    "radiologia"
+   ]
+  },
+  {
+   "id": "p_farmacia_s",
+   "tipo": "porta",
+   "stile": "metallo",
+   "asse": "x",
+   "x": -6,
+   "z": -7,
+   "l": 1.3,
+   "h": 2.2,
+   "costo": 750,
+   "d": 0,
+   "tra": [
+    "farmacia",
+    "caldaia"
+   ]
+  },
+  {
+   "id": "p_farmacia_n",
+   "tipo": "porta",
+   "stile": "singola",
+   "asse": "x",
+   "x": -6,
+   "z": -16,
+   "l": 1.3,
+   "h": 2.2,
+   "costo": 1000,
+   "d": 0,
+   "tra": [
+    "trasversale",
+    "farmacia"
+   ]
+  },
+  {
+   "id": "p_degenza",
+   "tipo": "porta",
+   "stile": "doppia_oblo",
+   "asse": "x",
+   "x": -5,
+   "z": -19.6,
+   "l": 2,
+   "h": 2.2,
+   "costo": 1250,
+   "d": 0,
+   "tra": [
+    "degenza",
+    "trasversale"
+   ]
+  },
+  {
+   "id": "p_operatoria",
+   "tipo": "porta",
+   "stile": "doppia_oblo",
+   "asse": "x",
+   "x": 6,
+   "z": -19.6,
+   "l": 2,
+   "h": 2.2,
+   "costo": 1500,
+   "d": 0,
+   "tra": [
+    "operatoria",
+    "trasversale"
+   ]
+  },
+  {
+   "id": "p_scambio",
+   "tipo": "porta",
+   "stile": "doppia_oblo",
+   "asse": "z",
+   "x": 1,
+   "z": -25,
+   "l": 1.8,
+   "h": 2.2,
+   "costo": 1000,
+   "d": 0,
+   "tra": [
+    "degenza",
+    "operatoria"
+   ]
+  },
+  {
+   "id": "e_ingresso",
+   "tipo": "entrata",
+   "stile": "ingresso_vetrato",
+   "asse": "x",
+   "x": 0,
+   "z": 11,
+   "l": 3.2,
+   "h": 2.5,
+   "d": 0,
+   "assi": 6,
+   "tra": [
+    "atrio",
+    null
+   ],
+   "stanza": "atrio",
+   "dentro": [
+    0,
+    -1
+   ],
+   "nascita": [
+    0,
+    16
+   ]
+  },
+  {
+   "id": "e_atrio_so",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "x",
+   "x": -6.5,
+   "z": 11,
+   "l": 2.2,
+   "h": 1.5,
+   "d": 0.85,
+   "assi": 6,
+   "tra": [
+    "atrio",
+    null
+   ],
+   "stanza": "atrio",
+   "dentro": [
+    0,
+    -1
+   ],
+   "nascita": [
+    -6.5,
+    16
+   ]
+  },
+  {
+   "id": "e_atrio_se",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "x",
+   "x": 6.5,
+   "z": 11,
+   "l": 2.2,
+   "h": 1.5,
+   "d": 0.85,
+   "assi": 6,
+   "tra": [
+    "atrio",
+    null
+   ],
+   "stanza": "atrio",
+   "dentro": [
+    0,
+    -1
+   ],
+   "nascita": [
+    6.5,
+    16
+   ]
+  },
+  {
+   "id": "e_atrio_o",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": -10,
+   "z": 6.5,
+   "l": 1.8,
+   "h": 1.5,
+   "d": 0.85,
+   "assi": 6,
+   "tra": [
+    null,
+    "atrio"
+   ],
+   "stanza": "atrio",
+   "dentro": [
+    1,
+    0
+   ],
+   "nascita": [
+    -15,
+    6.5
+   ]
+  },
+  {
+   "id": "e_atrio_e",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": 10,
+   "z": 6.5,
+   "l": 1.8,
+   "h": 1.5,
+   "d": 0.85,
+   "assi": 6,
+   "tra": [
+    "atrio",
+    null
+   ],
+   "stanza": "atrio",
+   "dentro": [
+    -1,
+    0
+   ],
+   "nascita": [
+    15,
+    6.5
+   ]
+  },
+  {
+   "id": "e_ambulatorio",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": 10,
+   "z": -3.8,
+   "l": 1.6,
+   "h": 1.4,
+   "d": 0.85,
+   "assi": 6,
+   "tra": [
+    "ambulatorio",
+    null
+   ],
+   "stanza": "ambulatorio",
+   "dentro": [
+    -1,
+    0
+   ],
+   "nascita": [
+    15,
+    -3.8
+   ]
+  },
+  {
+   "id": "e_radiologia",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": 10,
+   "z": -12,
+   "l": 1.6,
+   "h": 1.4,
+   "d": 0.85,
+   "assi": 6,
+   "tra": [
+    "radiologia",
+    null
+   ],
+   "stanza": "radiologia",
+   "dentro": [
+    -1,
+    0
+   ],
+   "nascita": [
+    15,
+    -12
+   ]
+  },
+  {
+   "id": "e_caldaia",
+   "tipo": "entrata",
+   "stile": "grata",
+   "asse": "z",
+   "x": -10,
+   "z": -2.6,
+   "l": 1.6,
+   "h": 1.5,
+   "d": 0.6,
+   "assi": 6,
+   "tra": [
+    null,
+    "caldaia"
+   ],
+   "stanza": "caldaia",
+   "dentro": [
+    1,
+    0
+   ],
+   "nascita": [
+    -15,
+    -2.6
+   ]
+  },
+  {
+   "id": "e_farmacia",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": -10,
+   "z": -12.6,
+   "l": 1.6,
+   "h": 1.4,
+   "d": 0.85,
+   "assi": 6,
+   "tra": [
+    null,
+    "farmacia"
+   ],
+   "stanza": "farmacia",
+   "dentro": [
+    1,
+    0
+   ],
+   "nascita": [
+    -15,
+    -12.6
+   ]
+  },
+  {
+   "id": "e_nord_o",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": -10,
+   "z": -17.8,
+   "l": 1.8,
+   "h": 1.6,
+   "d": 0.7,
+   "assi": 6,
+   "tra": [
+    null,
+    "trasversale"
+   ],
+   "stanza": "trasversale",
+   "dentro": [
+    1,
+    0
+   ],
+   "nascita": [
+    -15,
+    -17.8
+   ]
+  },
+  {
+   "id": "e_nord_e",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": 10,
+   "z": -17.8,
+   "l": 1.8,
+   "h": 1.6,
+   "d": 0.7,
+   "assi": 6,
+   "tra": [
+    "trasversale",
+    null
+   ],
+   "stanza": "trasversale",
+   "dentro": [
+    -1,
+    0
+   ],
+   "nascita": [
+    15,
+    -17.8
+   ]
+  },
+  {
+   "id": "e_degenza_1",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "x",
+   "x": -10.5,
+   "z": -30,
+   "l": 1.8,
+   "h": 1.7,
+   "d": 0.8,
+   "assi": 6,
+   "tra": [
+    null,
+    "degenza"
+   ],
+   "stanza": "degenza",
+   "dentro": [
+    0,
+    1
+   ],
+   "nascita": [
+    -10.5,
+    -35
+   ]
+  },
+  {
+   "id": "e_degenza_2",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "x",
+   "x": -1.6,
+   "z": -30,
+   "l": 1.8,
+   "h": 1.7,
+   "d": 0.8,
+   "assi": 6,
+   "tra": [
+    null,
+    "degenza"
+   ],
+   "stanza": "degenza",
+   "dentro": [
+    0,
+    1
+   ],
+   "nascita": [
+    -1.6,
+    -35
+   ]
+  },
+  {
+   "id": "e_degenza_o",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": -13,
+   "z": -25,
+   "l": 1.8,
+   "h": 1.7,
+   "d": 0.8,
+   "assi": 6,
+   "tra": [
+    null,
+    "degenza"
+   ],
+   "stanza": "degenza",
+   "dentro": [
+    1,
+    0
+   ],
+   "nascita": [
+    -18,
+    -25
+   ]
+  },
+  {
+   "id": "e_operatoria",
+   "tipo": "entrata",
+   "stile": "finestra",
+   "asse": "z",
+   "x": 10,
+   "z": -26,
+   "l": 1.6,
+   "h": 1.4,
+   "d": 0.95,
+   "assi": 6,
+   "tra": [
+    "operatoria",
+    null
+   ],
+   "stanza": "operatoria",
+   "dentro": [
+    -1,
+    0
+   ],
+   "nascita": [
+    15,
+    -26
+   ]
+  },
+  {
+   "id": "f_degenza_3",
+   "tipo": "finestra",
+   "stile": "finestra",
+   "asse": "x",
+   "x": -7.5,
+   "z": -30,
+   "l": 1.8,
+   "h": 1.7,
+   "d": 0.8,
+   "tra": [
+    null,
+    "degenza"
+   ],
+   "stanza": "degenza",
+   "dentro": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "f_degenza_4",
+   "tipo": "finestra",
+   "stile": "finestra",
+   "asse": "x",
+   "x": -4.5,
+   "z": -30,
+   "l": 1.8,
+   "h": 1.7,
+   "d": 0.8,
+   "tra": [
+    null,
+    "degenza"
+   ],
+   "stanza": "degenza",
+   "dentro": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "f_ambulatorio",
+   "tipo": "finestra",
+   "stile": "finestra",
+   "asse": "z",
+   "x": 10,
+   "z": -1.6,
+   "l": 1.2,
+   "h": 1.4,
+   "d": 0.85,
+   "tra": [
+    "ambulatorio",
+    null
+   ],
+   "stanza": "ambulatorio",
+   "dentro": [
+    -1,
+    0
+   ]
+  }
+ ],
+ "interazioni": [
+  {
+   "id": "distributore",
+   "tipo": "distributore",
+   "stanza": "atrio",
+   "x": -9.45,
+   "z": 2.6,
+   "giro": 90,
+   "costo": 950
+  },
+  {
+   "id": "m_pompa",
+   "tipo": "arma_muro",
+   "arma": "pompa",
+   "stanza": "atrio",
+   "x": 9.8,
+   "z": 3,
+   "giro": -90,
+   "costo": 1000
+  },
+  {
+   "id": "m_mitra",
+   "tipo": "arma_muro",
+   "arma": "mitra",
+   "stanza": "corridoio",
+   "x": -1.7,
+   "z": -9,
+   "giro": 90,
+   "costo": 1300
+  },
+  {
+   "id": "m_fucile",
+   "tipo": "arma_muro",
+   "arma": "fucile",
+   "stanza": "degenza",
+   "x": 0.9,
+   "z": -21.6,
+   "giro": -90,
+   "costo": 1800
+  },
+  {
+   "id": "generatore",
+   "tipo": "generatore",
+   "stanza": "caldaia",
+   "x": -8.6,
+   "z": -5.4,
+   "giro": 90,
+   "costo": 0
+  },
+  {
+   "id": "fl_morfina",
+   "tipo": "flebo",
+   "quale": "morfina",
+   "stanza": "trasversale",
+   "x": 0.4,
+   "z": -19.3,
+   "giro": 0,
+   "costo": 2500
+  },
+  {
+   "id": "fl_adrenalina",
+   "tipo": "flebo",
+   "quale": "adrenalina",
+   "stanza": "radiologia",
+   "x": 2.6,
+   "z": -8,
+   "giro": 180,
+   "costo": 3000
+  },
+  {
+   "id": "fl_ossigeno",
+   "tipo": "flebo",
+   "quale": "ossigeno",
+   "stanza": "farmacia",
+   "x": -2.4,
+   "z": -7.6,
+   "giro": 180,
+   "costo": 2000
+  },
+  {
+   "id": "fl_caffeina",
+   "tipo": "flebo",
+   "quale": "caffeina",
+   "stanza": "degenza",
+   "x": -12.5,
+   "z": -20.4,
+   "giro": 90,
+   "costo": 2000
+  },
+  {
+   "id": "tavolo",
+   "tipo": "tavolo_operatorio",
+   "stanza": "operatoria",
+   "x": 5.5,
+   "z": -25.6,
+   "giro": 0,
+   "costo": 5000
+  }
+ ],
+ "luci": [
+  {
+   "id": "l0",
+   "stanza": "atrio",
+   "tipo": "pannello",
+   "x": -6.6,
+   "z": 3,
+   "sf": 0,
+   "emergenza": true
+  },
+  {
+   "id": "l1",
+   "stanza": "atrio",
+   "tipo": "pannello",
+   "x": -6.6,
+   "z": 8,
+   "sf": 0.35,
+   "emergenza": true
+  },
+  {
+   "id": "l2",
+   "stanza": "atrio",
+   "tipo": "pannello",
+   "x": 0,
+   "z": 3,
+   "sf": 0.9,
+   "emergenza": true
+  },
+  {
+   "id": "l3",
+   "stanza": "atrio",
+   "tipo": "pannello",
+   "x": 0,
+   "z": 8,
+   "sf": 0,
+   "emergenza": true
+  },
+  {
+   "id": "l4",
+   "stanza": "atrio",
+   "tipo": "pannello",
+   "x": 6.6,
+   "z": 3,
+   "sf": 0,
+   "emergenza": true
+  },
+  {
+   "id": "l5",
+   "stanza": "atrio",
+   "tipo": "pannello",
+   "x": 6.6,
+   "z": 8,
+   "sf": 1,
+   "emergenza": true
+  },
+  {
+   "id": "l6",
+   "stanza": "corridoio",
+   "tipo": "plafoniera",
+   "x": 0,
+   "z": -2,
+   "sf": 0
+  },
+  {
+   "id": "l7",
+   "stanza": "corridoio",
+   "tipo": "plafoniera",
+   "x": 0,
+   "z": -5.5,
+   "sf": 1
+  },
+  {
+   "id": "l8",
+   "stanza": "corridoio",
+   "tipo": "plafoniera",
+   "x": 0,
+   "z": -9,
+   "sf": 0
+  },
+  {
+   "id": "l9",
+   "stanza": "corridoio",
+   "tipo": "plafoniera",
+   "x": 0,
+   "z": -12.5,
+   "sf": 0.5
+  },
+  {
+   "id": "l10",
+   "stanza": "ambulatorio",
+   "tipo": "pannello",
+   "x": 4,
+   "z": -3.7,
+   "sf": 0
+  },
+  {
+   "id": "l11",
+   "stanza": "ambulatorio",
+   "tipo": "pannello",
+   "x": 7.8,
+   "z": -3.7,
+   "sf": 0.6
+  },
+  {
+   "id": "l12",
+   "stanza": "radiologia",
+   "tipo": "pannello",
+   "x": 4,
+   "z": -11.7,
+   "sf": 0.8
+  },
+  {
+   "id": "l13",
+   "stanza": "radiologia",
+   "tipo": "pannello",
+   "x": 7.8,
+   "z": -11.7,
+   "sf": 0
+  },
+  {
+   "id": "l14",
+   "stanza": "caldaia",
+   "tipo": "tubo",
+   "x": -7.6,
+   "z": -3.5,
+   "sf": 0.4
+  },
+  {
+   "id": "l15",
+   "stanza": "caldaia",
+   "tipo": "tubo",
+   "x": -4,
+   "z": -3.5,
+   "sf": 0
+  },
+  {
+   "id": "l16",
+   "stanza": "farmacia",
+   "tipo": "plafoniera",
+   "x": -7.8,
+   "z": -11.5,
+   "sf": 0
+  },
+  {
+   "id": "l17",
+   "stanza": "farmacia",
+   "tipo": "plafoniera",
+   "x": -4,
+   "z": -11.5,
+   "sf": 0.7
+  },
+  {
+   "id": "l18",
+   "stanza": "trasversale",
+   "tipo": "plafoniera",
+   "x": -7.5,
+   "z": -17.8,
+   "sf": 0.6
+  },
+  {
+   "id": "l19",
+   "stanza": "trasversale",
+   "tipo": "plafoniera",
+   "x": -3.5,
+   "z": -17.8,
+   "sf": 0
+  },
+  {
+   "id": "l20",
+   "stanza": "trasversale",
+   "tipo": "plafoniera",
+   "x": 0.2,
+   "z": -17.8,
+   "sf": 0
+  },
+  {
+   "id": "l21",
+   "stanza": "trasversale",
+   "tipo": "plafoniera",
+   "x": 3.8,
+   "z": -17.8,
+   "sf": 1
+  },
+  {
+   "id": "l22",
+   "stanza": "trasversale",
+   "tipo": "plafoniera",
+   "x": 7.6,
+   "z": -17.8,
+   "sf": 0
+  },
+  {
+   "id": "l23",
+   "stanza": "degenza",
+   "tipo": "pannello",
+   "x": -10,
+   "z": -27.4,
+   "sf": 0
+  },
+  {
+   "id": "l24",
+   "stanza": "degenza",
+   "tipo": "pannello",
+   "x": -10,
+   "z": -22.4,
+   "sf": 0.9
+  },
+  {
+   "id": "l25",
+   "stanza": "degenza",
+   "tipo": "pannello",
+   "x": -6,
+   "z": -27.4,
+   "sf": 0
+  },
+  {
+   "id": "l26",
+   "stanza": "degenza",
+   "tipo": "pannello",
+   "x": -6,
+   "z": -22.4,
+   "sf": 0
+  },
+  {
+   "id": "l27",
+   "stanza": "degenza",
+   "tipo": "pannello",
+   "x": -2,
+   "z": -27.4,
+   "sf": 0.5
+  },
+  {
+   "id": "l28",
+   "stanza": "degenza",
+   "tipo": "pannello",
+   "x": -2,
+   "z": -22.4,
+   "sf": 0
+  },
+  {
+   "id": "l29",
+   "stanza": "operatoria",
+   "tipo": "pannello",
+   "x": 3.4,
+   "z": -22,
+   "sf": 0.3
+  },
+  {
+   "id": "l30",
+   "stanza": "operatoria",
+   "tipo": "pannello",
+   "x": 7.8,
+   "z": -22,
+   "sf": 0
+  },
+  {
+   "id": "l31",
+   "stanza": "operatoria",
+   "tipo": "scialitica",
+   "x": 5.5,
+   "z": -25.6,
+   "sf": 0
+  }
+ ],
+ "giocatore": {
+  "x": 0,
+  "z": 6.2,
+  "sguardo": 0
+ }
+}
