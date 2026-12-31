@@ -1,0 +1,15 @@
+# Personaggio realistico (donna col mantello rosso), 31/12/2026
+Base anatomica MakeHuman/MPFB2 (CC0), tutto il resto procedurale; render con Cycles sul processore, 0 crediti.
+Da lanciare dentro questa cartella:
+```
+uv venv -p 3.13 v && uv pip install -p v/bin/python bpy numpy scipy pillow
+pip download anny==0.6.2 --no-deps -d giu && unzip -q giu/anny-*.whl 'anny/data/mpfb2/*' -d anny_x
+curl -o base.obj https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/3dobjs/base.obj
+v/bin/python posa.py 50 330                                            # posa e stoffa -> stoffa.npz (circa 3 min)
+v/bin/python intero.py 1600 32 $PWD/ritratto.png 4 24 .5 ritratto       # larghezza, campioni, file, suddivisione, angolo, esposizione, vista
+v/bin/python intero.py 1400 32 $PWD/intera.png 3 14 .3 intera
+```
+Prove veloci: larghezza 640, 10 campioni, suddivisione 2 (30-40 s). Il ritaglio x0,x1,y0,y1 (0-1) come ultimo argomento controlla un dettaglio a grandezza piena.
+- `forma.py`: lineamenti (RIC); RIC0 e' il volto di riferimento su cui sono disegnate le maschere (labbra, sopracciglia, capelli): non toccarlo.
+- `pg.py`: pelle, occhi, ciglia, capelli. `posa.py`: braccia e simulazione. `intero.py`: tunica, cintura, fermagli, luci.
+Da migliorare: chiazza rosa davanti all'orecchio, colletto rigido, mani coperte dal mantello, niente unghie ai piedi.
