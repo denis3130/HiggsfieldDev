@@ -162,8 +162,10 @@ def insieme(mano, campo, c, verboso=True):
     M0 = np.eye(4); M0[:3, :3] = base(c['dita'], c['dorso']); M0[:3, 3] = c['polso']; x0 = np.zeros(Mano.NX); x0[6] = c.get('coppa', .12); x0[7:12] = c.get('pollice', [0, 0, 0, .15, .1]); K = {d: 12 + 4 * i for i, d in enumerate(DITA[1:])}; g = gruppi_di(mano); iR = {n: i for i, n in enumerate(mano.n)}
     for d in DITA[1:]: x0[K[d]:K[d] + 4] = c.get('x0', {}).get(d, [0, .7, .9, .55])
     if c.get('grezza'): return scrivi(mano, x0, M0), x0, None
+    if c.get('prima'):  # prima un dito alla volta col polso fermo, da piu' partenze: poi tutto insieme si sistema da li'
+        x0 = risolvi(mano, campo, {**{k: v for k, v in c.items() if k not in ('punti', 'fisse', 'chiudi', 'pollice')}, 'polso_fermo': 1, 'pollice': c.get('pollice', [0, 0, 0, .15, .1]), **c['prima']}, verboso)[1].copy()
     L1 = [LIMITI[k][0] for k in ('ap', 'p1', 'p2', 'p3')]; H1 = [LIMITI[k][1] for k in ('ap', 'p1', 'p2', 'p3')]; lo = np.concatenate([[-.06] * 3, [-.7] * 3, [0], [-1.4] * 3, [-.35, -.6], L1 * 4]); hi = np.concatenate([[.06] * 3, [.7] * 3, [.4], [1.4] * 3, [1., 1.35], H1 * 4]); x0 = np.clip(x0, lo + 1e-3, hi - 1e-3); fer = c.get('polso_libero', 1.)
-    pr = np.concatenate([np.full(3, 14. / fer), np.full(3, .45 / fer), [.2], np.full(3, .10), [.10, .12], np.tile([.30, .06, .06, .06], 4)]) * c.get('priori', 1.); tocca = c.get('tocca') or {**{d + n: w for d in DITA[1:] for n, w in zip('123', (.35, 1., 1.))}, 'palmo': 1., 'pollice2': .4, 'pollice3': .8}; molle = c.get('molle', .0012); coppie = [('indice', 'medio'), ('medio', 'anulare'), ('anulare', 'mignolo')]
+    pr = np.concatenate([np.full(3, 14. / fer), np.full(3, .45 / fer), [.2], np.full(3, .10), [.10, .12], np.tile([.30, .06, .06, .06], 4)]) * c.get('priori', 1.); tocca = c.get('tocca') or {**{d + n: w for d in DITA[1:] for n, w in zip('123', (.35, 1., 1.))}, 'palmo': 1., 'pollice2': .4, 'pollice3': .8}; molle = c.get('molle', .0012); coppie = c.get('coppie', [('indice', 'medio'), ('medio', 'anulare'), ('anulare', 'mignolo')])
     def asse(W, h): J = [W[iR[h + n]][:3, 3] for n in '123'] + [W[iR[h + '3']][:3, 3] + W[iR[h + '3']][:3, 1] * (mano.lungo[h] - .008)]; return np.array([J[a] + (J[a + 1] - J[a]) * u for a in range(3) for u in (.25, .6, .95)])
     def res(x, parti=False):
         W, _ = mano.ossa(x, M0); D = campo(mano.pelle(W)); r = [np.clip(-D - molle, 0, None) * 230., (x - x0) * pr, (x[15::4] - .62 * np.clip(x[14::4], 0, None)) * .22, [np.clip(np.sort(D[g[n]])[:4].mean() + .0008, -.002, .03) * 110. * w for n, w in tocca.items()]]
@@ -186,7 +188,6 @@ if __name__ == '__main__':
         if c['arma'] is None: r = prese.libera(mano, c)
         else:
             if k not in campi: campi[k] = Campo(os.path.join(G, 'assets', 'armi', c['arma'] + '.json'), k[1], escludi=k[2], solo=k[4] or None, mani=mano.maglia(D[k[3]]) if k[3] else (), ingombri=c.get('ingombri', ()))
-            fai = insieme if c.get('insieme') else risolvi; D[n + '_x0'] = fai(mano, campi[k], {**c, 'grezza': 1})[0]
+            fai = insieme if c.get('insieme') else risolvi; D[n + '_x0'] = fai(mano, campi[k], {**c, 'grezza': 1})[0] if '--grezza' in sys.argv else None
             r = fai(mano, campi[k], c)[0] if '--grezza' not in sys.argv else D[n + '_x0']
-        D[n] = r; print(f'  {time.time() - t:.1f} s')
-    json.dump(D, open(f, 'w'), separators=(',', ':'))
+        D = json.load(open(f)) if os.path.exists(f) else {}; D[n] = r; json.dump(D, open(f + '.tmp', 'w'), separators=(',', ':')); os.replace(f + '.tmp', f); print(f'  {time.time() - t:.1f} s', flush=True)

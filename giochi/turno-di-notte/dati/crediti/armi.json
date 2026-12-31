@@ -1,0 +1,37 @@
+[
+ {
+  "cosa": "«SLR AR-15»: forma di partenza del fucile",
+  "autore": "AlexFinsher",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/429b6ef8516b46dca8992e78c4bf7a55",
+  "modifiche": "marchi e scritte tolti, texture riunite e ridipinte, pezzi mobili separati"
+ },
+ {
+  "cosa": "«Saiga-9mm»: forma di partenza della mitraglietta",
+  "autore": "rwroclav",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/3d031dfeb2ad45beb19e89977225a631",
+  "modifiche": "raddrizzata, silenziatore e marchi tolti, freno di bocca nuovo, colori e usura ridipinti"
+ },
+ {
+  "cosa": "«Shotgun MR-133 (animated)»: forma di partenza del fucile a pompa",
+  "autore": "VITALIY MARUSEV",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/567b79c2367e4b0d8090a1bafd7cafcc",
+  "modifiche": "marchi tolti, legno e acciaio ridipinti, texture raddoppiate, pezzi mobili separati, cartuccia nuova"
+ },
+ {
+  "cosa": "«Tactical knife»: forma di partenza del coltello",
+  "autore": "TristanGybels",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://sketchfab.com/3d-models/dbad940f2f284db18065cee66d3bcb12",
+  "modifiche": "laccio e marchi tolti, lama e manico ridipinti"
+ },
+ {
+  "cosa": "Barlow Condensed: scritte incise sulle armi",
+  "autore": "Jeremy Tribby (The Barlow Project Authors)",
+  "licenza": "SIL Open Font License 1.1",
+  "fonte": "https://github.com/jpt/barlow",
+  "modifiche": "nessuna"
+ }
+]
