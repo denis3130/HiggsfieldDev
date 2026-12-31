@@ -2322,12 +2322,71 @@
    "giro": 0
   },
   {
-   "id": "sedia_1",
-   "modello": "sedia",
+   "id": "sedia_ufficio_1",
+   "modello": "sedia_ufficio",
    "stanza": "atrio",
    "x": 2.75,
    "z": 1.05,
    "giro": 205
+  },
+  {
+   "id": "telefono_1",
+   "modello": "telefono",
+   "stanza": "atrio",
+   "x": 2.95,
+   "z": 2.16,
+   "giro": 170,
+   "solidi": [],
+   "y": 0.755
+  },
+  {
+   "id": "pianta_1",
+   "modello": "pianta",
+   "stanza": "atrio",
+   "x": -9.35,
+   "z": 10.35,
+   "giro": 40
+  },
+  {
+   "id": "pianta_2",
+   "modello": "pianta",
+   "stanza": "atrio",
+   "x": 9.3,
+   "z": 4.55,
+   "giro": 200,
+   "scala": 0.92
+  },
+  {
+   "id": "giornali_riviste_1",
+   "modello": "giornali_riviste",
+   "stanza": "atrio",
+   "x": -4.15,
+   "z": 5.55,
+   "giro": 65
+  },
+  {
+   "id": "divano_1",
+   "modello": "divano",
+   "stanza": "atrio",
+   "x": -3.3,
+   "z": 0.651,
+   "giro": 0
+  },
+  {
+   "id": "giornali_riviste_2",
+   "modello": "giornali_riviste",
+   "stanza": "atrio",
+   "x": -2.55,
+   "z": 1.45,
+   "giro": 210
+  },
+  {
+   "id": "stampelle_1",
+   "modello": "stampelle",
+   "stanza": "atrio",
+   "x": 9.84,
+   "z": 4.0,
+   "giro": -90
   },
   {
    "id": "cestino_1",
@@ -2663,7 +2722,7 @@
    "id": "carrello_medico_1",
    "modello": "carrello_medico",
    "stanza": "corridoio",
-   "x": 1.361,
+   "x": 1.362,
    "z": -7.55,
    "giro": -90
   },
@@ -2781,12 +2840,62 @@
    "y": 2.35
   },
   {
-   "id": "barella_4",
-   "modello": "barella",
+   "id": "cestino_rifiuti_1",
+   "modello": "cestino_rifiuti",
+   "stanza": "corridoio",
+   "x": 1.38,
+   "z": -6.45,
+   "giro": -90
+  },
+  {
+   "id": "defibrillatore_1",
+   "modello": "defibrillatore",
+   "stanza": "corridoio",
+   "x": 1.42,
+   "z": -7.55,
+   "giro": -90,
+   "solidi": [],
+   "y": 1.13
+  },
+  {
+   "id": "lettino_visita_1",
+   "modello": "lettino_visita",
    "stanza": "ambulatorio",
-   "x": 2.55,
+   "x": 2.6,
    "z": -4.35,
    "giro": 0
+  },
+  {
+   "id": "lavandino_1",
+   "modello": "lavandino",
+   "stanza": "ambulatorio",
+   "x": 4.3,
+   "z": -0.112,
+   "giro": 180
+  },
+  {
+   "id": "negativoscopio_1",
+   "modello": "negativoscopio",
+   "stanza": "ambulatorio",
+   "x": 8.55,
+   "z": -0.112,
+   "giro": 180
+  },
+  {
+   "id": "cestino_rifiuti_2",
+   "modello": "cestino_rifiuti",
+   "stanza": "ambulatorio",
+   "x": 5.1,
+   "z": -0.42,
+   "giro": 180
+  },
+  {
+   "id": "stampelle_2",
+   "modello": "stampelle",
+   "stanza": "ambulatorio",
+   "x": 1.91,
+   "z": -1.7,
+   "giro": 90
   },
   {
    "id": "separe_1",
@@ -2849,7 +2958,7 @@
    "y": 0.745
   },
   {
-   "id": "sedia_2",
+   "id": "sedia_1",
    "modello": "sedia",
    "stanza": "ambulatorio",
    "x": 8.35,
@@ -2857,7 +2966,7 @@
    "giro": 24
   },
   {
-   "id": "sedia_3",
+   "id": "sedia_2",
    "modello": "sedia",
    "stanza": "ambulatorio",
    "x": 4.75,
@@ -2924,7 +3033,7 @@
    "modello": "carrello_medico",
    "stanza": "ambulatorio",
    "x": 4.25,
-   "z": -7.061,
+   "z": -7.062,
    "giro": 0
   },
   {
@@ -2932,7 +3041,7 @@
    "modello": "bombola_ossigeno",
    "stanza": "ambulatorio",
    "x": 7.55,
-   "z": -7.197,
+   "z": -7.196,
    "giro": 0
   },
   {
@@ -2984,20 +3093,36 @@
    "giro": 110
   },
   {
-   "id": "barella_5",
+   "id": "tac_1",
+   "modello": "tac",
+   "stanza": "radiologia",
+   "x": 3.72,
+   "z": -11.75,
+   "giro": 90
+  },
+  {
+   "id": "barella_4",
    "modello": "barella",
    "stanza": "radiologia",
-   "x": 4.45,
-   "z": -11.7,
-   "giro": 118
+   "x": 4.2,
+   "z": -14.15,
+   "giro": 97
   },
   {
    "id": "separe_2",
    "modello": "separe",
    "stanza": "radiologia",
-   "x": 3.1,
-   "z": -10.15,
-   "giro": 24
+   "x": 4.75,
+   "z": -9.85,
+   "giro": 12
+  },
+  {
+   "id": "negativoscopio_2",
+   "modello": "negativoscopio",
+   "stanza": "radiologia",
+   "x": 8.75,
+   "z": -7.612,
+   "giro": 180
   },
   {
    "id": "scrivania_2",
@@ -3028,7 +3153,7 @@
    "y": 0.745
   },
   {
-   "id": "sedia_4",
+   "id": "sedia_3",
    "modello": "sedia",
    "stanza": "radiologia",
    "x": 8.6,
@@ -3039,8 +3164,8 @@
    "id": "sgabello_3",
    "modello": "sgabello",
    "stanza": "radiologia",
-   "x": 5.9,
-   "z": -11.0,
+   "x": 6.15,
+   "z": -10.75,
    "giro": 0
   },
   {
@@ -3048,7 +3173,7 @@
    "modello": "monitor_parametri",
    "stanza": "radiologia",
    "x": 2.233,
-   "z": -13.0,
+   "z": -9.75,
    "giro": 90
   },
   {
@@ -3095,8 +3220,8 @@
    "id": "sedia_rotelle_3",
    "modello": "sedia_rotelle",
    "stanza": "radiologia",
-   "x": 2.9,
-   "z": -14.3,
+   "x": 7.85,
+   "z": -11.4,
    "giro": 130
   },
   {
@@ -3104,7 +3229,7 @@
    "modello": "fogli_2",
    "stanza": "radiologia",
    "x": 5.6,
-   "z": -9.5,
+   "z": -9.0,
    "giro": 30
   },
   {
@@ -3144,12 +3269,20 @@
    "id": "asta_flebo_4",
    "modello": "asta_flebo",
    "stanza": "radiologia",
-   "x": 3.35,
-   "z": -12.7,
+   "x": 5.2,
+   "z": -12.55,
    "giro": 10
   },
   {
-   "id": "sedia_5",
+   "id": "cestino_rifiuti_3",
+   "modello": "cestino_rifiuti",
+   "stanza": "radiologia",
+   "x": 7.5,
+   "z": -15.65,
+   "giro": 0
+  },
+  {
+   "id": "sedia_4",
    "modello": "sedia",
    "stanza": "radiologia",
    "x": 7.45,
@@ -3251,6 +3384,15 @@
    "z": -5.95,
    "giro": 90,
    "y": 1.9
+  },
+  {
+   "id": "tubi_curva_1",
+   "modello": "tubi_curva",
+   "stanza": "caldaia",
+   "x": -1.91,
+   "z": -4.95,
+   "giro": -90,
+   "y": 1.6
   },
   {
    "id": "cestino_6",
@@ -3444,7 +3586,7 @@
    "y": 0.745
   },
   {
-   "id": "sedia_6",
+   "id": "sedia_5",
    "modello": "sedia",
    "stanza": "farmacia",
    "x": -3.35,
@@ -3456,7 +3598,7 @@
    "modello": "bombola_ossigeno",
    "stanza": "farmacia",
    "x": -8.95,
-   "z": -7.303,
+   "z": -7.304,
    "giro": 180
   },
   {
@@ -3464,7 +3606,7 @@
    "modello": "bombola_ossigeno",
    "stanza": "farmacia",
    "x": -8.4,
-   "z": -7.303,
+   "z": -7.304,
    "giro": 180
   },
   {
@@ -3556,7 +3698,7 @@
    "giro": 0
   },
   {
-   "id": "barella_6",
+   "id": "barella_5",
    "modello": "barella",
    "stanza": "trasversale",
    "x": 2.95,
@@ -3576,7 +3718,7 @@
    "modello": "carrello_medico",
    "stanza": "trasversale",
    "x": 3.55,
-   "z": -19.161,
+   "z": -19.162,
    "giro": 0
   },
   {
@@ -3733,33 +3875,70 @@
    "id": "asta_flebo_7",
    "modello": "asta_flebo",
    "stanza": "degenza",
-   "x": -7.02,
-   "z": -29.4,
+   "x": -7.12,
+   "z": -28.75,
    "giro": 0
   },
   {
    "id": "asta_flebo_8",
    "modello": "asta_flebo",
    "stanza": "degenza",
-   "x": -4.35,
-   "z": -29.45,
+   "x": -4.42,
+   "z": -28.7,
    "giro": 0
   },
   {
-   "id": "separe_3",
-   "modello": "separe",
+   "id": "tenda_aperta_1",
+   "modello": "tenda_aperta",
    "stanza": "degenza",
-   "x": -7.35,
-   "z": -27.5,
-   "giro": 88
+   "x": -7.42,
+   "z": -28.72,
+   "giro": 90
   },
   {
-   "id": "separe_4",
-   "modello": "separe",
+   "id": "tenda_raccolta_1",
+   "modello": "tenda_raccolta",
    "stanza": "degenza",
-   "x": -4.75,
-   "z": -27.6,
-   "giro": 101
+   "x": -4.72,
+   "z": -28.72,
+   "giro": -90
+  },
+  {
+   "id": "comodino_1",
+   "modello": "comodino",
+   "stanza": "degenza",
+   "x": -6.9,
+   "z": -29.6,
+   "giro": 0
+  },
+  {
+   "id": "comodino_2",
+   "modello": "comodino",
+   "stanza": "degenza",
+   "x": -4.12,
+   "z": -29.6,
+   "giro": 0
+  },
+  {
+   "id": "comodino_3",
+   "modello": "comodino",
+   "stanza": "degenza",
+   "x": -11.9,
+   "z": -28.1,
+   "giro": 62,
+   "alza": -88,
+   "piega": 0,
+   "solidi": [
+    [
+     -0.239,
+     -0.003,
+     -0.947,
+     0.277,
+     0.483,
+     0.006
+    ]
+   ],
+   "y": 0.203
   },
   {
    "id": "letto_degenza_3",
@@ -3789,12 +3968,44 @@
    "id": "asta_flebo_9",
    "modello": "asta_flebo",
    "stanza": "degenza",
-   "x": -10.35,
-   "z": -20.05,
+   "x": -10.85,
+   "z": -20.35,
    "giro": 0
   },
   {
-   "id": "separe_5",
+   "id": "comodino_4",
+   "modello": "comodino",
+   "stanza": "degenza",
+   "x": -10.38,
+   "z": -19.98,
+   "giro": 180
+  },
+  {
+   "id": "comodino_5",
+   "modello": "comodino",
+   "stanza": "degenza",
+   "x": -2.57,
+   "z": -20.0,
+   "giro": 180
+  },
+  {
+   "id": "comodino_6",
+   "modello": "comodino",
+   "stanza": "degenza",
+   "x": -7.55,
+   "z": -19.99,
+   "giro": 176
+  },
+  {
+   "id": "tenda_raccolta_2",
+   "modello": "tenda_raccolta",
+   "stanza": "degenza",
+   "x": -11.6,
+   "z": -20.88,
+   "giro": 90
+  },
+  {
+   "id": "separe_3",
    "modello": "separe",
    "stanza": "degenza",
    "x": -8.2,
@@ -3818,7 +4029,7 @@
    "giro": 128
   },
   {
-   "id": "separe_6",
+   "id": "separe_4",
    "modello": "separe",
    "stanza": "degenza",
    "x": -10.2,
@@ -3828,12 +4039,12 @@
    "piega": 0,
    "solidi": [
     [
-     -0.761,
-     0.002,
-     -0.014,
+     -0.76,
+     0.001,
+     -0.013,
      0.761,
-     0.577,
-     1.717
+     0.578,
+     1.718
     ]
    ],
    "y": 0.287
@@ -3866,12 +4077,28 @@
    "id": "bombola_ossigeno_4",
    "modello": "bombola_ossigeno",
    "stanza": "degenza",
-   "x": 0.697,
+   "x": 0.696,
    "z": -29.35,
    "giro": -90
   },
   {
-   "id": "sedia_7",
+   "id": "lavandino_2",
+   "modello": "lavandino",
+   "stanza": "degenza",
+   "x": 0.888,
+   "z": -26.98,
+   "giro": -90
+  },
+  {
+   "id": "cestino_rifiuti_4",
+   "modello": "cestino_rifiuti",
+   "stanza": "degenza",
+   "x": 0.5,
+   "z": -23.35,
+   "giro": -90
+  },
+  {
+   "id": "sedia_6",
    "modello": "sedia",
    "stanza": "degenza",
    "x": -9.95,
@@ -3879,7 +4106,7 @@
    "giro": 190
   },
   {
-   "id": "sedia_8",
+   "id": "sedia_7",
    "modello": "sedia",
    "stanza": "degenza",
    "x": -5.05,
@@ -3900,7 +4127,7 @@
    "y": 0.298
   },
   {
-   "id": "sedia_9",
+   "id": "sedia_8",
    "modello": "sedia",
    "stanza": "degenza",
    "x": -8.05,
@@ -4037,8 +4264,66 @@
    "modello": "sgabello",
    "stanza": "operatoria",
    "x": 4.05,
-   "z": -24.65,
+   "z": -24.45,
    "giro": 0
+  },
+  {
+   "id": "apparecchio_anestesia_1",
+   "modello": "apparecchio_anestesia",
+   "stanza": "operatoria",
+   "x": 5.3,
+   "z": -28.6,
+   "giro": 6
+  },
+  {
+   "id": "carrello_strumenti_1",
+   "modello": "carrello_strumenti",
+   "stanza": "operatoria",
+   "x": 4.35,
+   "z": -25.6,
+   "giro": 84
+  },
+  {
+   "id": "lavandino_3",
+   "modello": "lavandino",
+   "stanza": "operatoria",
+   "x": 2.35,
+   "z": -19.712,
+   "giro": 180
+  },
+  {
+   "id": "lavandino_4",
+   "modello": "lavandino",
+   "stanza": "operatoria",
+   "x": 3.4,
+   "z": -19.712,
+   "giro": 180
+  },
+  {
+   "id": "negativoscopio_3",
+   "modello": "negativoscopio",
+   "stanza": "operatoria",
+   "x": 1.112,
+   "z": -22.75,
+   "giro": 90
+  },
+  {
+   "id": "defibrillatore_2",
+   "modello": "defibrillatore",
+   "stanza": "operatoria",
+   "x": 8.62,
+   "z": -20.15,
+   "giro": 180,
+   "solidi": [],
+   "y": 1.13
+  },
+  {
+   "id": "cestino_rifiuti_5",
+   "modello": "cestino_rifiuti",
+   "stanza": "operatoria",
+   "x": 4.45,
+   "z": -20.1,
+   "giro": 180
   },
   {
    "id": "sgabello_8",
@@ -4065,7 +4350,7 @@
    "id": "bombola_ossigeno_5",
    "modello": "bombola_ossigeno",
    "stanza": "operatoria",
-   "x": 1.303,
+   "x": 1.304,
    "z": -28.35,
    "giro": 90
   },
@@ -4073,7 +4358,7 @@
    "id": "bombola_ossigeno_6",
    "modello": "bombola_ossigeno",
    "stanza": "operatoria",
-   "x": 1.303,
+   "x": 1.304,
    "z": -27.85,
    "giro": 90
   },
@@ -4102,7 +4387,7 @@
    "giro": 0
   },
   {
-   "id": "barella_7",
+   "id": "barella_6",
    "modello": "barella",
    "stanza": "operatoria",
    "x": 3.05,
@@ -4110,7 +4395,7 @@
    "giro": 74
   },
   {
-   "id": "separe_7",
+   "id": "separe_5",
    "modello": "separe",
    "stanza": "operatoria",
    "x": 8.75,
@@ -4122,7 +4407,7 @@
    "modello": "carrello_medico",
    "stanza": "operatoria",
    "x": 8.65,
-   "z": -20.039,
+   "z": -20.038,
    "giro": 180
   },
   {
@@ -4170,7 +4455,7 @@
    "id": "asta_flebo_11",
    "modello": "asta_flebo",
    "stanza": "operatoria",
-   "x": 3.3,
+   "x": 6.9,
    "z": -28.3,
    "giro": 80,
    "alza": 84,
@@ -4186,6 +4471,124 @@
     ]
    ],
    "y": 0.256
+  },
+  {
+   "id": "ambulanza_1",
+   "modello": "ambulanza",
+   "stanza": "fuori",
+   "x": -3.6,
+   "z": 16.9,
+   "giro": 7,
+   "y": -0.1
+  },
+  {
+   "id": "lampione_1",
+   "modello": "lampione",
+   "stanza": "fuori",
+   "x": 4.63,
+   "z": 20.65,
+   "giro": -159,
+   "y": -0.1,
+   "scala": 1.15
+  },
+  {
+   "id": "siepe_1",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": -12.2,
+   "z": 23.7,
+   "giro": 0,
+   "y": -0.1
+  },
+  {
+   "id": "siepe_2",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": -10.2,
+   "z": 23.7,
+   "giro": 180,
+   "y": -0.1
+  },
+  {
+   "id": "siepe_3",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": -8.2,
+   "z": 23.7,
+   "giro": 0,
+   "y": -0.1
+  },
+  {
+   "id": "siepe_4",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": -6.2,
+   "z": 23.7,
+   "giro": 180,
+   "y": -0.1
+  },
+  {
+   "id": "siepe_5",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": 7.6,
+   "z": 23.7,
+   "giro": 0,
+   "y": -0.1
+  },
+  {
+   "id": "siepe_6",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": 9.6,
+   "z": 23.7,
+   "giro": 180,
+   "y": -0.1
+  },
+  {
+   "id": "siepe_7",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": 11.6,
+   "z": 23.7,
+   "giro": 0,
+   "y": -0.1
+  },
+  {
+   "id": "siepe_8",
+   "modello": "siepe",
+   "stanza": "fuori",
+   "x": 13.6,
+   "z": 23.7,
+   "giro": 180,
+   "y": -0.1
+  },
+  {
+   "id": "muretto_1",
+   "modello": "muretto",
+   "stanza": "fuori",
+   "x": 5.6,
+   "z": 21.9,
+   "giro": 180,
+   "y": -0.1
+  },
+  {
+   "id": "muretto_2",
+   "modello": "muretto",
+   "stanza": "fuori",
+   "x": 7.6,
+   "z": 21.9,
+   "giro": 180,
+   "y": -0.1
+  },
+  {
+   "id": "muretto_3",
+   "modello": "muretto",
+   "stanza": "fuori",
+   "x": 9.6,
+   "z": 21.9,
+   "giro": 180,
+   "y": -0.1
   },
   {
    "id": "flebo_1",
