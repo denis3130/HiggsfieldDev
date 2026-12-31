@@ -1,0 +1,7 @@
+[
+  {"cosa": "«First Person arms»: forma di partenza di braccia e guanti", "autore": "DJMaesen", "licenza": "CC BY 4.0", "fonte": "https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987", "modifiche": "maglia rifinita, guanto tagliato alle dita, scheletro nuovo a 21 ossa, materiali ridipinti"},
+  {"cosa": "«FN509 Pistol»: forma di partenza della pistola", "autore": "lokeig", "licenza": "CC BY 4.0", "fonte": "https://sketchfab.com/3d-models/fe77cf93173e42bf932d96d91ad1b3a6", "modifiche": "marchi e scritte tolti, colori e usura ridipinti, pezzi mobili separati, caricatore e cartucce rifatti"},
+  {"cosa": "Corpo umano di MakeHuman (MPFB2): proporzioni di mani e avambracci", "autore": "MakeHuman Community", "licenza": "CC0 1.0", "fonte": "https://static.makehumancommunity.org/mpfb.html", "modifiche": "misure e forma delle dita"},
+  {"cosa": "Microsoft Rocketbox: pelle degli avambracci", "autore": "Microsoft", "licenza": "MIT", "fonte": "https://github.com/microsoft/Microsoft-Rocketbox", "modifiche": "ritagliata, ripulita e ricolorata"},
+  {"cosa": "Pelle conciata dei guanti", "autore": "Poly Haven", "licenza": "CC0 1.0", "fonte": "https://polyhaven.com/textures", "modifiche": "scurita e adattata"}
+]

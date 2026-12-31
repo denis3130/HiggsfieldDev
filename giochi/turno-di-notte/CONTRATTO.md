@@ -114,3 +114,5 @@ Interfaccia: `punti`, `acquisto`, `negato`, `ondata_inizio`, `ondata_fine`, `toc
 ```js
 // src/audio/suono.js  class Suono { static carica(dir); avvia() (in un clic); suona(nome, {p:[x,y,z], vol, tono, ritardo}) → istanza; ciclo(nome, {p, vol}) → {vol(v), ferma()}; ascolta(p, yaw, pitch); stanza(id); volumi({generale, effetti, ambiente}); }
 ```
+
+Nota (31/12): `src/render/modello.js` ora legge bene le normali OpenGL (+Y): `normalScale = (f, -f)`. Nelle texture il verde non si gira mai.

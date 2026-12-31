@@ -136,7 +136,7 @@ def modello(uscita, oggetti, armatura=None, ossa=None, materiali=None, punti=Non
         for mi in np.unique(d['tm']):
             m = ob.data.materials[mi].name if len(ob.data.materials) > mi and ob.data.materials[mi] else 'senza'
             if m not in MI: MI[m] = len(ML); ML.append({**MATERIALE, 'nome': m, **materiali.get(m, {})})
-            PZ.append(pezzo(ob.name, MI[m], co, d['no'], d['uv'], d['tl'][d['tm'] == mi], pe, legato))
+            PZ.append(pezzo(ob.get('pezzo') or ob.name, MI[m], co, d['no'], d['uv'], d['tl'][d['tm'] == mi], pe, legato))
     j = dict(formato='tdn1', nome=nome or os.path.splitext(os.path.basename(uscita))[0], materiali=ML, pezzi=PZ)
     if ossa: j['ossa'] = scheletro(ossa)
     if punti: j['punti'] = punti

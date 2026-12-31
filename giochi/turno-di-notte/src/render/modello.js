@@ -40,7 +40,8 @@ export async function creaMateriale(d, dir = '', opz = {}) {
     aoMap: orm || null, roughnessMap: orm || null, metalnessMap: orm || null, roughness: d.ruvido ?? 1, metalness: d.metallo ?? 0,
     emissive: new THREE.Color().fromArray(d.emissivo || [0, 0, 0]), emissiveMap: emissiva || null, side: d.doppio ? THREE.DoubleSide : THREE.FrontSide,
   });
-  if (normale) m.normalScale.setScalar(d.normaleForza ?? 1);
+  // uv con v verso il basso e tangenti ricavate dalle derivate: il verde (+Y, OpenGL) va rovesciato, come fa GLTFLoader
+  if (normale) { const f = d.normaleForza ?? 1; m.normalScale.set(f, -f); }
   if (d.alfa === 'taglio') m.alphaTest = d.soglia ?? .5;
   if (d.alfa === 'sfuma') { m.transparent = true; m.depthWrite = false; }
   m.userData.def = d; return m;

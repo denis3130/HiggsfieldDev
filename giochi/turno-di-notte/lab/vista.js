@@ -1,0 +1,18 @@
+// Prova delle braccia in prima persona, con la telecamera vera del gioco. ?arma=pistola&clip=ispeziona&t=1.2&mira=0&corre=0&sfondo=studio&ferma=1
+addEventListener('unhandledrejection', e => { window.ERRORE = String(e.reason?.stack || e.reason); });
+import * as THREE from '../lib/three/three.module.js';
+import { Motore } from '../src/render/motore.js';
+import { ambienteProva } from '../src/render/ambiente_prova.js';
+import { Vista } from '../src/arma/vista.js';
+import { MANI, CHIAVI } from '../src/arma/giro.js'; Object.assign(window, { MANI, CHIAVI });
+const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d, m = new Motore(document.getElementById('c'), { qualita: q.get('qualita') || 'alta' }); window.m = m; window.THREE = THREE;
+const studio = q.get('sfondo') !== 'notte', amb = ambienteProva(m.renderer, studio ? 'studio' : 'notte'); m.scenaArma.environment = amb; m.scena.background = new THREE.Color(studio ? 0x3b434c : 0x0b0d10); m.scenaArma.environmentIntensity = n('amb', studio ? .55 : .5);
+if (studio) { // cielo grigio come nel video di riferimento
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#77818f'); g.addColorStop(.45, '#545c66'); g.addColorStop(1, '#14161a'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; m.scena.background = t; }
+const k = new THREE.DirectionalLight(studio ? 0xfff4e8 : 0xcfe0ff, n('chiave', studio ? 2.2 : 1.1)); k.position.set(-.35, 1, .55); m.scenaArma.add(k, k.target); k.target.position.set(.05, -.1, -.35); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -.45, right: .45, top: .45, bottom: -.45, near: .1, far: 3 }); k.shadow.bias = -.0004; k.shadow.normalBias = .0012; k.shadow.radius = 4;
+const v = window.v = await Vista.carica({ motore: m, armi: (q.get('armi') || q.get('arma') || 'pistola').split(',') }); v.impugna(q.get('arma') || 'pistola', true); v.x.fill(0); v.ora.fill(0); v.sparoT = 9; m.post.finale.u.grana.value = n('grana', .012);
+const misura = () => { m.ridimensiona(innerWidth, innerHeight, Math.min(devicePixelRatio, 2)); m.aggiornaCampo(74, n('fov', 56)); }; misura(); addEventListener('resize', misura);
+// `istante`: porta la clip al tempo t e disegna una volta sola (con la sfocatura di movimento di un fotogramma da 1/60)
+window.istante = (clip, t, s = {}) => { const dt = s.dt || 1 / 60; v.inerzia.ferma(); v.colpoT.ferma(); v.colpoR.ferma(); v.sparoT = s.sparo ?? 9; v.tempo = s.tempo ?? 0; v.ampiezza = 0; v.vuota = false; v.ora.fill(0); if (clip) { v.avvia(clip, { ...s.opz, da: Math.max(0, t - dt) }); v.clip.k = s.k ?? 1; } else v.clip = null; v.ora[6] = v.prima[6] = s.mira || 0; v.ora[7] = v.prima[7] = s.corsa || 0; v.aggiorna(dt, { mira: s.mira || 0, corre: !!s.corsa, vel: s.vel || 0 }); m.disegna(dt, { sottoscatti: s.sotto ?? 8, sottoscatto: (i, n) => v.sottoscatto(i, n) }); return { G: v.G.toArray().map(x => +x.toFixed(4)), D: v.D.toArray().map(x => +x.toFixed(4)), torsione: [v.B.destra.torsione, v.B.sinistra.torsione] }; };
+istante(q.get('clip'), n('t', 0), { mira: n('mira', 0), corsa: n('corre', 0), tempo: n('tempo', 0) }); window.PRONTO = true;
+if (!q.has('ferma')) { let ta = performance.now(); const giro = o => { const dt = Math.min(.05, (o - ta) / 1000); ta = o; v.aggiorna(dt, { mira: +!!window.mira, vel: window.vel || 0, corre: !!window.corre }); m.disegna(dt, { sottoscatti: 3, sottoscatto: (i, n) => v.sottoscatto(i, n) }); requestAnimationFrame(giro); }; requestAnimationFrame(giro); }
