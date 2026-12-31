@@ -14,16 +14,16 @@ const IDENTITA = M();
 export const caricatore = o => (vista, { arma: a, vuota = false, durata }) => {
   const T = durata || (vuota ? o.vuota : o.tattica), q = vuota ? .78 : 1, u = x => x * T * q, d = a.def, pos = vista.mani, dita = vista.dita, apertaS = daAngoli(vista.B.dati, RIPOSO_S), asse = V(...(a.corse.caricatore_asse || [0, -1, 0]));
   const s = o.sposta || [0, 0, 0], k = (t, x, y, z, su, sin, rol) => [t, x + s[0], y + s[1], z + s[2], su, sin, rol];
-  const giu = u(.10), prende = u(.33), sotto = u(.505), dentro = u(.625), lascia = u(.70), colpo = T * .690, torna = T * (vuota ? o.chiude === 'leva' ? .66 : .90 : .93), leva = { va: T * .60, presa: T * .715, fine: T * .800, torna: T * .945 };
+  const giu = u(.10), prende = u(.27), sotto = u(.49), dentro = u(.625), lascia = u(.70), colpo = T * .690, torna = T * (vuota ? o.chiude === 'leva' ? .66 : .90 : .93), leva = { va: T * .60, presa: T * .715, fine: T * .800, torna: T * .945 };
   const fine = !vuota ? [[u(.85), -.012, .012, .006, 5, 4, -8]] : o.chiude === 'leva'
-    ? [[T * .64, -.010, .018, .010, 7, 6, 8], [T * .715, -.004, .022, .008, 7, 8, 17], [T * .795, .004, .018, .030, 9, 6, 20], [T * .835, -.006, .020, -.006, 5, 8, 14], [T * .92, -.002, .006, .002, 2, 2, 4]]
+    ? [[T * .64, -.012, .010, -.004, 6, 7, 6], [T * .715, -.012, .006, -.022, 5, 10, 16], [T * .795, -.006, .002, -.004, 8, 8, 20], [T * .835, -.012, .004, -.026, 3, 10, 14], [T * .92, -.002, .002, -.004, 1, 2, 4]]
     : [[T * .635, -.030, .040, .014, 12, 10, -20], [colpo - .02, -.026, .040, .014, 11, 9, -17], [colpo + .035, -.010, .036, .010, 9, 5, -11], [T * .78, -.014, .026, .010, 8, 6, -12], [T * .90, -.004, .007, .003, 2, 2, -4]];
   const arma = new Traccia([[0, 0, 0, 0, 0, 0, 0], [u(.10), -.010, .018, .010, 8, 4, -11], k(u(.25), -.034, .044, .018, 16, 12, -29), k(u(.42), -.040, .050, .020, 18, 13, -33), k(u(.56), -.038, .045, .020, 16, 12, -31), k(u(.632), -.036, .062, .014, 20, 12, -29), k(u(.70), -.034, .050, .018, 16, 11, -26), ...fine, [T, 0, 0, 0, 0, 0, 0]]);
   const HOLD = pos[d.caric], presaC = dita[d.caric], TIRA = pos[d.tira], SCH = manoS([-.046, .044, -.006], [.10, .40, -.91], [-.98, .10, -.06]);
   const vecchio = { matrice: M(), visibile: true }, nuovo = { matrice: M(), visibile: true }, cade = V();
   return {
     durata: T, entra: .001, uscita: .10, finisce: true, fermo: true,
-    eventi: [[u(.085), 'suono', 'sgancio'], [u(.29), 'suono', 'stoffa'], [u(.612), 'suono', 'innesto'], ...(!vuota ? [] : o.chiude === 'leva' ? [[leva.presa - .02, 'suono', 'mano'], [leva.fine - .04, 'suono', 'carrello_avanti']] : [[colpo - .01, 'suono', 'carrello_avanti']])],
+    eventi: [[u(.085), 'suono', 'sgancio'], [u(.25), 'suono', 'stoffa'], [u(.612), 'suono', 'innesto'], ...(!vuota ? [] : o.chiude === 'leva' ? [[leva.presa - .02, 'suono', 'mano'], [leva.fine - .04, 'suono', 'carrello_avanti']] : [[colpo - .01, 'suono', 'carrello_avanti']])],
     posa(t, e, _, v) {
       arma.a(t, A); e.arma.multiply(A); const G = e.arma, S = e.sinistra; e.staccata = true;
       if (vuota && o.chiude === 'schiaffo') { e.carrello = t < colpo ? 1 : Math.max(0, 1 - (t - colpo) / .035); v.vuota = t < colpo; }
@@ -32,7 +32,7 @@ export const caricatore = o => (vista, { arma: a, vuota = false, durata }) => {
       // il nuovo arriva dalla cintura e sale nel pozzetto
       const manca = t < sotto ? o.corsa : t < dentro ? o.corsa * (1 - liscio(tra(t, sotto, dentro - .035)) * .82) - o.corsa * .18 * tra(t, dentro - .035, dentro) : 0, m = Math.max(0, manca);
       D.multiplyMatrices(G, sposta(asse.x * m, asse.y * m, asse.z * m)); I.multiplyMatrices(D, HOLD);
-      if (t < prende) { const w = liscio(tra(t, u(.02), prende)); C.multiplyMatrices(G, a.sinistra); mescolaMatrici(C, BASSO, w, S, v0.set(-.05, -.02, .03)); if (t < u(.18)) e.ditaS.mescola(dita[d.sinistra], apertaS, liscio(tra(t, 0, u(.10)))); else e.ditaS.mescola(apertaS, presaC, liscio(tra(t, u(.22), prende))); }
+      if (t < prende) { const w = liscio(tra(t, u(.02), prende)); C.multiplyMatrices(G, a.sinistra); mescolaMatrici(C, BASSO, w, S, v0.set(-.05, -.02, .03)); if (t < u(.18)) e.ditaS.mescola(dita[d.sinistra], apertaS, liscio(tra(t, 0, u(.10)))); else e.ditaS.mescola(apertaS, presaC, liscio(tra(t, u(.18), prende))); }
       else if (t < dentro) { mescolaMatrici(BASSO, I, liscissimo(tra(t, prende, sotto)), S, v0.set(-.040, -.030, .035)); e.ditaS.copia(presaC); }
       else {
         // spinge, apre la mano, si stacca verso di se'
@@ -101,11 +101,11 @@ class Lama { // chiavi [t, impugnatura, verso della lama, verso del filo]
   a(t, out) { return out.compose(this.p.a(t, this.v), this.q.a(t, this.g), UNO); }
 }
 export function coltello(vista, { arma: a, durata = .72 }) {
-  const T = durata, c = T / .72, HOLD = vista.mani.coltello_s, presa = vista.dita.coltello_s, apertaS = daAngoli(vista.B.dati, RIPOSO_S), K = M(), via = new Traccia([[0, 0, 0, 0, 0, 0, 0], [.10 * c, .040, -.030, .030, -8, -13, -14], [.32 * c, .052, -.042, .036, -11, -17, -18], [.56 * c, .014, -.012, .010, -3, -4, -5], [T, 0, 0, 0, 0, 0, 0]]);
-  const lama = new Lama([[0, [-.26, -.34, -.20], [.05, .62, -.78], [.80, .10, -.30]], [.055 * c, [-.215, -.150, -.265], [-.12, .52, -.84], [.92, .10, -.10]], [.115 * c, [-.110, -.070, -.365], [.12, .30, -.95], [.95, -.10, .10]], [.165 * c, [.005, -.075, -.420], [.42, .08, -.90], [.86, -.30, .38]], [.235 * c, [.105, -.115, -.365], [.82, -.16, -.54], [.50, -.45, .70]], [.33 * c, [.095, -.190, -.285], [.86, -.20, -.46], [.45, -.60, .60]], [.46 * c, [-.060, -.300, -.215], [.55, .20, -.80], [.70, -.50, .30]], [.56 * c, [-.20, -.44, -.18], [.20, .50, -.84], [.80, -.20, .10]]]), e2 = { matrice: K, visibile: true };
+  const T = durata, c = T / .72, HOLD = vista.mani.coltello_s, presa = vista.dita.coltello_s, apertaS = daAngoli(vista.B.dati, RIPOSO_S), K = M(), via = new Traccia([[0, 0, 0, 0, 0, 0, 0], [.10 * c, .060, -.060, .040, -13, -18, -18], [.32 * c, .070, -.075, .046, -16, -22, -22], [.56 * c, .018, -.018, .012, -4, -5, -6], [T, 0, 0, 0, 0, 0, 0]]);
+  const lama = new Lama([[0, [-.36, -.30, -.20], [-.20, .80, -.56], [.75, .0, -.60]], [.055 * c, [-.340, -.200, -.250], [-.15, .85, -.50], [.75, -.05, -.60]], [.110 * c, [-.190, -.058, -.350], [.05, .86, -.50], [.80, -.20, -.50]], [.165 * c, [-.062, -.052, -.415], [.60, .62, -.50], [.55, -.55, -.55]], [.235 * c, [.030, -.095, -.390], [.93, .16, -.32], [.05, -.60, -.75]], [.33 * c, [.035, -.200, -.300], [.95, -.12, -.25], [-.20, -.70, -.65]], [.46 * c, [-.100, -.345, -.220], [.60, .30, -.70], [.30, -.60, -.60]], [.56 * c, [-.22, -.47, -.18], [.20, .50, -.84], [.70, -.20, -.50]]]), e2 = { matrice: K, visibile: true };
   return { durata: T, entra: .001, uscita: .08, finisce: true, fermo: true, eventi: [], posa(t, e) {
     via.a(t, A); e.arma.multiply(A); const S = e.sinistra; e.staccata = true; lama.a(t, K); I.multiplyMatrices(K, HOLD); C.multiplyMatrices(e.arma, a.sinistra);
-    if (t < .055 * c) { const w = liscio(t / (.055 * c)); mescolaMatrici(C, I, w, S, v0.set(-.03, -.10, .03)); e.ditaS.mescola(vista.dita[a.def.sinistra], presa, Math.min(1, w * 2)); K.multiplyMatrices(S, inversa(HOLD)); e2.visibile = w > .35; }
+    if (t < .055 * c) { const w = liscio(t / (.055 * c)); mescolaMatrici(C, I, w, S, v0.set(-.03, -.10, .03)); e.ditaS.mescola(vista.dita[a.def.sinistra], presa, Math.min(1, w * 2)); K.multiplyMatrices(S, inversa(HOLD)); e2.visibile = false; }
     else if (t < .54 * c) { S.copy(I); e.ditaS.copia(presa); e2.visibile = true; }
     else { const w = liscio(tra(t, .54 * c, T * .97)); mescolaMatrici(I, C, w, S, v0.set(-.05, -.02, .02)); e.ditaS.mescola(t < .60 * c ? presa : apertaS, vista.dita[a.def.sinistra], liscio(tra(t, .60 * c, T * .97))); e2.visibile = t < .565 * c; }
     e.lama = e2;

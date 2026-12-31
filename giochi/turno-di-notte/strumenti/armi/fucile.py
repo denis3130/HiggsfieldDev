@@ -30,7 +30,7 @@ for l in P.values():
     for o in l: T.uv(o)
 T.mappa([o for l in P.values() for o in l])
 # ---- colori e usura ----
-su, giu = T.spigoli(1.4); n1, n2, n3 = T.rumore(.045, 5, 1), T.rumore(.008, 4, 2), T.rumore(.0016, 3, 3); graffi = T.rumore(.02, 4, 4, (1, .08, 1)); me = T.O[..., 2] > .5; ao = T.O[..., 0]
+T.via3d(.1975, .2115, .1005, .1135, 3, .45); su, giu = T.spigoli(1.4); n1, n2, n3 = T.rumore(.045, 5, 1), T.rumore(.008, 4, 2), T.rumore(.0016, 3, 3); graffi = T.rumore(.02, 4, 4, (1, .08, 1)); me = T.O[..., 2] > .5; ao = T.O[..., 0]
 car, ott = T.solo('caricatore'), np.zeros_like(me); ott[1024:, 1024:] = True; lum = T.C.mean(-1); scuro = (lum < .5) & (np.ptp(T.C, axis=-1) < .08) & T.m
 T.C[scuro] = (.285 + (T.C[scuro] - .33) * .45) * (.90 + .20 * n1[scuro])[:, None]; T.C[scuro & ~me] *= .66
 T.C[..., 2][scuro] *= 1.03

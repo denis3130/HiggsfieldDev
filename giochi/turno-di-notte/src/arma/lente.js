@@ -11,7 +11,7 @@ export function materialeLente(punti) {
     fragmentShader: `uniform float forza, raggio, riflesso; varying vec3 vP, vN, vA; varying float vF;
       void main() {
         vec3 r = normalize(vP), a = normalize(vA); float s = dot(r, a), ang = s > 0. ? length(r - a * s) : 1., w = max(fwidth(ang), 1e-5);
-        float punto = (1. - smoothstep(raggio - w * .7, raggio + w * .7, ang)) * vF, alone = exp(-ang * ang / (raggio * raggio * 16.)) * .045 * vF, bordo = pow(1. - abs(dot(normalize(vN), r)), 3.);
+        float q = max(raggio, w * 1.35), punto = (1. - smoothstep(q - w * .7, q + w * .7, ang)) * vF, alone = exp(-ang * ang / (q * q * 14.)) * .06 * vF, bordo = pow(1. - abs(dot(normalize(vN), r)), 3.);
         vec3 vetro = mix(vec3(.10, .16, .24), vec3(.30, .16, .34), bordo) * riflesso * (.10 + 1.4 * bordo);
         gl_FragColor = vec4(vetro + vec3(1., .055, .025) * forza * (punto + alone), clamp(.05 + .35 * bordo + punto, 0., 1.));
       }`,

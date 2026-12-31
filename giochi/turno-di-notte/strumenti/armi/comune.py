@@ -118,9 +118,9 @@ class Tela:
              Q = (slice(max(0, q[0].start - b), q[0].stop + b), slice(max(0, q[1].start - b), q[1].stop + b)); m = np.zeros(s.O[Q].shape[:2], bool); m[q[0].start - Q[0].start:q[0].stop - Q[0].start, q[1].start - Q[1].start:q[1].stop - Q[1].start] = True; r = liscia(s.O[Q], m); s.O[Q][m] = r[m]; return
         m = np.zeros((s.H, s.L), bool); a, b, c, d = int(x + x0 * l) - margine, int(y + y0 * l) - margine, int(x + x1 * l) + margine, int(y + y1 * l) + margine; m[max(0, b):d, max(0, a):c] = True; q = (slice(max(0, b - 90), d + 90), slice(max(0, a - 90), c + 90))
         for im in (s.C, s.N, s.O): r = liscia(im[q], m[q]); im[q][m[q]] = r[m[q]]
-    def via3d(s, y0, y1, z0, z1, margine=3):
+    def via3d(s, y0, y1, z0, z1, margine=3, piano=.75):
         """toglie una scritta su un fianco piano dandone il posto sull'arma (metri): vale per i due lati"""
-        m = s.m & (np.abs(s.G[..., 0]) > .75) & (s.P[..., 1] > y0) & (s.P[..., 1] < y1) & (s.P[..., 2] > z0) & (s.P[..., 2] < z1); m = cv2.dilate(m.astype(np.uint8), np.ones((margine * 2 + 1,) * 2, np.uint8)) > 0; n, et, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8))
+        m = s.m & (np.abs(s.G[..., 0]) > piano) & (s.P[..., 1] > y0) & (s.P[..., 1] < y1) & (s.P[..., 2] > z0) & (s.P[..., 2] < z1); m = cv2.dilate(m.astype(np.uint8), np.ones((margine * 2 + 1,) * 2, np.uint8)) > 0; n, et, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8))
         for k in range(1, n):
             x, y, w, h, ar = st[k]
             if ar < 60: continue
