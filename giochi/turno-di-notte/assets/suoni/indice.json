@@ -1,0 +1,1315 @@
+{
+ "pistola_sparo": {
+  "file": [
+   "armi.mp3#0-20158",
+   "armi.mp3#20158-41048",
+   "armi.mp3#41048-60841",
+   "armi.mp3#60841-71856"
+  ],
+  "vol": 1.557,
+  "raggio": 60,
+  "ciclo": false,
+  "tipo": "sparo",
+  "peso": 3
+ },
+ "pompa_sparo": {
+  "file": [
+   "armi.mp3#71856-91649",
+   "armi.mp3#91649-114002",
+   "armi.mp3#114002-135623",
+   "armi.mp3#135623-156513"
+  ],
+  "vol": 1.66,
+  "raggio": 60,
+  "ciclo": false,
+  "tipo": "sparo",
+  "peso": 3
+ },
+ "mitra_sparo": {
+  "file": [
+   "armi.mp3#156513-162774",
+   "armi.mp3#162774-168669",
+   "armi.mp3#168669-174930",
+   "armi.mp3#174930-180825"
+  ],
+  "vol": 1.518,
+  "raggio": 60,
+  "ciclo": false,
+  "tipo": "sparo",
+  "peso": 3
+ },
+ "fucile_sparo": {
+  "file": [
+   "armi.mp3#180825-203178",
+   "armi.mp3#203178-226262",
+   "armi.mp3#226262-247883",
+   "armi.mp3#247883-270236"
+  ],
+  "vol": 1.584,
+  "raggio": 60,
+  "ciclo": false,
+  "tipo": "sparo",
+  "peso": 3
+ },
+ "pistola_vuota": {
+  "file": [
+   "armi.mp3#270236-273415",
+   "armi.mp3#273415-275967",
+   "armi.mp3#275967-278519",
+   "armi.mp3#278519-282639"
+  ],
+  "vol": 0.299,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pistola_caricatore_via": {
+  "file": [
+   "armi.mp3#282639-285818",
+   "armi.mp3#285818-289938",
+   "armi.mp3#289938-292804",
+   "armi.mp3#292804-295356"
+  ],
+  "vol": 0.531,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pistola_caricatore_dentro": {
+  "file": [
+   "armi.mp3#295356-301043",
+   "armi.mp3#301043-306417",
+   "armi.mp3#306417-311477",
+   "armi.mp3#311477-316224"
+  ],
+  "vol": 0.668,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pistola_carrello": {
+  "file": [
+   "armi.mp3#316224-320657",
+   "armi.mp3#320657-327598",
+   "armi.mp3#327598-331404",
+   "armi.mp3#331404-336151"
+  ],
+  "vol": 0.75,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "mitra_vuota": {
+  "file": [
+   "armi.mp3#336151-338390",
+   "armi.mp3#338390-340315",
+   "armi.mp3#340315-342554"
+  ],
+  "vol": 0.299,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "mitra_caricatore_via": {
+  "file": [
+   "armi.mp3#342554-345420",
+   "armi.mp3#345420-348599"
+  ],
+  "vol": 0.531,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "mitra_caricatore_dentro": {
+  "file": [
+   "armi.mp3#348599-352092",
+   "armi.mp3#352092-354644",
+   "armi.mp3#354644-357196"
+  ],
+  "vol": 0.668,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "mitra_carrello": {
+  "file": [
+   "armi.mp3#357196-361002",
+   "armi.mp3#361002-364808",
+   "armi.mp3#364808-368928",
+   "armi.mp3#368928-376496"
+  ],
+  "vol": 0.69,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "fucile_vuota": {
+  "file": [
+   "armi.mp3#376496-379048",
+   "armi.mp3#379048-381600",
+   "armi.mp3#381600-384152"
+  ],
+  "vol": 0.299,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "fucile_caricatore_via": {
+  "file": [
+   "armi.mp3#384152-386704",
+   "armi.mp3#386704-388943",
+   "armi.mp3#388943-393376"
+  ],
+  "vol": 0.531,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "fucile_caricatore_dentro": {
+  "file": [
+   "armi.mp3#393376-396242",
+   "armi.mp3#396242-400989",
+   "armi.mp3#400989-404482"
+  ],
+  "vol": 0.75,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "fucile_carrello": {
+  "file": [
+   "armi.mp3#404482-411736",
+   "armi.mp3#411736-417736",
+   "armi.mp3#417736-422169",
+   "armi.mp3#422169-427856"
+  ],
+  "vol": 0.833,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_vuota": {
+  "file": [
+   "armi.mp3#427856-429781",
+   "armi.mp3#429781-431706",
+   "armi.mp3#431706-433945"
+  ],
+  "vol": 0.335,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_caricatore_via": {
+  "file": [
+   "armi.mp3#433945-438378",
+   "armi.mp3#438378-441871"
+  ],
+  "vol": 0.531,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_caricatore_dentro": {
+  "file": [
+   "armi.mp3#441871-445050",
+   "armi.mp3#445050-448229"
+  ],
+  "vol": 0.513,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_carrello": {
+  "file": [
+   "armi.mp3#448229-458305",
+   "armi.mp3#458305-467754"
+  ],
+  "vol": 0.842,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_pompa": {
+  "file": [
+   "armi.mp3#467754-473441",
+   "armi.mp3#473441-479755",
+   "armi.mp3#479755-485442",
+   "armi.mp3#485442-492383"
+  ],
+  "vol": 0.449,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_cartuccia": {
+  "file": [
+   "armi.mp3#492383-499010",
+   "armi.mp3#499010-506578",
+   "armi.mp3#506578-512578"
+  ],
+  "vol": 0.596,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pistola_carrello_indietro": {
+  "file": [
+   "armi.mp3#512578-514817",
+   "armi.mp3#514817-517056",
+   "armi.mp3#517056-519295",
+   "armi.mp3#519295-521220"
+  ],
+  "vol": 0.668,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pistola_carrello_avanti": {
+  "file": [
+   "armi.mp3#521220-523459",
+   "armi.mp3#523459-525698",
+   "armi.mp3#525698-527937",
+   "armi.mp3#527937-530803"
+  ],
+  "vol": 0.841,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "mitra_carrello_indietro": {
+  "file": [
+   "armi.mp3#530803-534609",
+   "armi.mp3#534609-538415"
+  ],
+  "vol": 0.668,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "mitra_carrello_avanti": {
+  "file": [
+   "armi.mp3#538415-541908",
+   "armi.mp3#541908-545401",
+   "armi.mp3#545401-548580",
+   "armi.mp3#548580-550819"
+  ],
+  "vol": 0.841,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "fucile_carrello_indietro": {
+  "file": [
+   "armi.mp3#550819-553998",
+   "armi.mp3#553998-556550"
+  ],
+  "vol": 0.668,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "fucile_carrello_avanti": {
+  "file": [
+   "armi.mp3#556550-559416",
+   "armi.mp3#559416-562909",
+   "armi.mp3#562909-567342",
+   "armi.mp3#567342-570835"
+  ],
+  "vol": 0.835,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_pompa_indietro": {
+  "file": [
+   "armi.mp3#570835-573701",
+   "armi.mp3#573701-576253",
+   "armi.mp3#576253-578805",
+   "armi.mp3#578805-582611"
+  ],
+  "vol": 0.355,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "pompa_pompa_avanti": {
+  "file": [
+   "armi.mp3#582611-586417",
+   "armi.mp3#586417-589283",
+   "armi.mp3#589283-593403",
+   "armi.mp3#593403-597523"
+  ],
+  "vol": 0.415,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "bossolo": {
+  "file": [
+   "armi.mp3#597523-608852",
+   "armi.mp3#608852-620495",
+   "armi.mp3#620495-630257",
+   "armi.mp3#630257-640646",
+   "armi.mp3#640646-650722"
+  ],
+  "vol": 0.168,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "bossolo_pompa": {
+  "file": [
+   "armi.mp3#650722-660171",
+   "armi.mp3#660171-670247",
+   "armi.mp3#670247-680323",
+   "armi.mp3#680323-690712"
+  ],
+  "vol": 0.211,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "rotazione": {
+  "file": [
+   "armi.mp3#690712-695145",
+   "armi.mp3#695145-699578",
+   "armi.mp3#699578-704011",
+   "armi.mp3#704011-708444"
+  ],
+  "vol": 0.168,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "presa_guanto": {
+  "file": [
+   "armi.mp3#708444-713191",
+   "armi.mp3#713191-717938",
+   "armi.mp3#717938-722685"
+  ],
+  "vol": 0.299,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "stoffa": {
+  "file": [
+   "armi.mp3#722685-729626",
+   "armi.mp3#729626-737194",
+   "armi.mp3#737194-742254",
+   "armi.mp3#742254-751389"
+  ],
+  "vol": 0.076,
+  "raggio": 8,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "caricatore_cade": {
+  "file": [
+   "armi.mp3#751389-758643",
+   "armi.mp3#758643-765270",
+   "armi.mp3#765270-770017"
+  ],
+  "vol": 0.422,
+  "raggio": 18,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "arma_cambia": {
+  "file": [
+   "armi.mp3#770017-781033",
+   "armi.mp3#781033-792989",
+   "armi.mp3#792989-801184",
+   "armi.mp3#801184-809692"
+  ],
+  "vol": 0.335,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "coltello_fendente": {
+  "file": [
+   "armi.mp3#809692-813185",
+   "armi.mp3#813185-816991",
+   "armi.mp3#816991-820797"
+  ],
+  "vol": 0.376,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "meccanica",
+  "peso": 3
+ },
+ "coltello_colpo": {
+  "file": [
+   "mondo.mp3#0-4433",
+   "mondo.mp3#4433-7926",
+   "mondo.mp3#7926-12673",
+   "mondo.mp3#12673-18673"
+  ],
+  "vol": 0.739,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_intonaco": {
+  "file": [
+   "mondo.mp3#18673-24987",
+   "mondo.mp3#24987-31301",
+   "mondo.mp3#31301-37928",
+   "mondo.mp3#37928-44242"
+  ],
+  "vol": 0.75,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_piastrella": {
+  "file": [
+   "mondo.mp3#44242-53377",
+   "mondo.mp3#53377-57810",
+   "mondo.mp3#57810-63810",
+   "mondo.mp3#63810-71064",
+   "mondo.mp3#71064-77378",
+   "mondo.mp3#77378-83065"
+  ],
+  "vol": 0.712,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_metallo": {
+  "file": [
+   "mondo.mp3#83065-88752",
+   "mondo.mp3#88752-93812",
+   "mondo.mp3#93812-102634",
+   "mondo.mp3#102634-108634"
+  ],
+  "vol": 0.615,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_legno": {
+  "file": [
+   "mondo.mp3#108634-111186",
+   "mondo.mp3#111186-113738",
+   "mondo.mp3#113738-117544",
+   "mondo.mp3#117544-121037"
+  ],
+  "vol": 0.75,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_vetro": {
+  "file": [
+   "mondo.mp3#121037-132680",
+   "mondo.mp3#132680-145577",
+   "mondo.mp3#145577-158474",
+   "mondo.mp3#158474-166982"
+  ],
+  "vol": 0.849,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_stoffa": {
+  "file": [
+   "mondo.mp3#166982-170788",
+   "mondo.mp3#170788-174908",
+   "mondo.mp3#174908-179028"
+  ],
+  "vol": 0.531,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_plastica": {
+  "file": [
+   "mondo.mp3#179028-182521",
+   "mondo.mp3#182521-186327",
+   "mondo.mp3#186327-190133"
+  ],
+  "vol": 0.75,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_carta": {
+  "file": [
+   "mondo.mp3#190133-193939",
+   "mondo.mp3#193939-198372",
+   "mondo.mp3#198372-202492",
+   "mondo.mp3#202492-207866"
+  ],
+  "vol": 0.531,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_linoleum": {
+  "file": [
+   "mondo.mp3#207866-211359",
+   "mondo.mp3#211359-216106",
+   "mondo.mp3#216106-219912"
+  ],
+  "vol": 0.596,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "impatto_carne": {
+  "file": [
+   "mondo.mp3#219912-224032",
+   "mondo.mp3#224032-230346",
+   "mondo.mp3#230346-234779",
+   "mondo.mp3#234779-239526"
+  ],
+  "vol": 0.718,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 1
+ },
+ "colpo_testa": {
+  "file": [
+   "mondo.mp3#239526-245526",
+   "mondo.mp3#245526-252467",
+   "mondo.mp3#252467-258154",
+   "mondo.mp3#258154-264781"
+  ],
+  "vol": 1.087,
+  "raggio": 40,
+  "ciclo": false,
+  "tipo": "impatto",
+  "peso": 2
+ },
+ "passo_linoleum": {
+  "file": [
+   "mondo.mp3#264781-267700",
+   "mondo.mp3#267700-270619",
+   "mondo.mp3#270619-273538",
+   "mondo.mp3#273538-276457",
+   "mondo.mp3#276457-279376",
+   "mondo.mp3#279376-282295"
+  ],
+  "vol": 0.299,
+  "raggio": 18,
+  "ciclo": false,
+  "tipo": "passo",
+  "peso": 1
+ },
+ "passo_piastrella": {
+  "file": [
+   "mondo.mp3#282295-285475",
+   "mondo.mp3#285475-288655",
+   "mondo.mp3#288655-291835",
+   "mondo.mp3#291835-295015",
+   "mondo.mp3#295015-298195",
+   "mondo.mp3#298195-301114"
+  ],
+  "vol": 0.335,
+  "raggio": 18,
+  "ciclo": false,
+  "tipo": "passo",
+  "peso": 1
+ },
+ "passo_cemento": {
+  "file": [
+   "mondo.mp3#301114-304033",
+   "mondo.mp3#304033-307213",
+   "mondo.mp3#307213-310132",
+   "mondo.mp3#310132-313051",
+   "mondo.mp3#313051-315970",
+   "mondo.mp3#315970-318889"
+  ],
+  "vol": 0.335,
+  "raggio": 18,
+  "ciclo": false,
+  "tipo": "passo",
+  "peso": 1
+ },
+ "z_fermo_m": {
+  "file": [
+   "zombie.mp3#0-29511",
+   "zombie.mp3#29511-48364",
+   "zombie.mp3#48364-89473",
+   "zombie.mp3#89473-120238",
+   "zombie.mp3#120238-155078",
+   "zombie.mp3#155078-174558"
+  ],
+  "vol": 0.312,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_cammina_m": {
+  "file": [
+   "zombie.mp3#174558-205009",
+   "zombie.mp3#205009-233266",
+   "zombie.mp3#233266-265284",
+   "zombie.mp3#265284-296989",
+   "zombie.mp3#296989-328694",
+   "zombie.mp3#328694-360399"
+  ],
+  "vol": 0.438,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_insegue_m": {
+  "file": [
+   "zombie.mp3#360399-399000",
+   "zombie.mp3#399000-426943",
+   "zombie.mp3#426943-469933",
+   "zombie.mp3#469933-505713",
+   "zombie.mp3#505713-524566",
+   "zombie.mp3#524566-559719"
+  ],
+  "vol": 0.615,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_attacca_m": {
+  "file": [
+   "zombie.mp3#559719-583274",
+   "zombie.mp3#583274-604008",
+   "zombie.mp3#604008-622234",
+   "zombie.mp3#622234-646416",
+   "zombie.mp3#646416-658059",
+   "zombie.mp3#658059-675971"
+  ],
+  "vol": 1.203,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_colpito_m": {
+  "file": [
+   "zombie.mp3#675971-681345",
+   "zombie.mp3#681345-688599",
+   "zombie.mp3#688599-695226",
+   "zombie.mp3#695226-702480",
+   "zombie.mp3#702480-709734",
+   "zombie.mp3#709734-717302"
+  ],
+  "vol": 0.712,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_muore_m": {
+  "file": [
+   "zombie.mp3#717302-781294",
+   "zombie.mp3#781294-834001",
+   "zombie.mp3#834001-890157",
+   "zombie.mp3#890157-939103"
+  ],
+  "vol": 0.864,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_fermo_f": {
+  "file": [
+   "zombie.mp3#939103-972062",
+   "zombie.mp3#972062-1005334",
+   "zombie.mp3#1005334-1031083",
+   "zombie.mp3#1031083-1045547",
+   "zombie.mp3#1045547-1069102"
+  ],
+  "vol": 0.295,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_cammina_f": {
+  "file": [
+   "zombie.mp3#1069102-1092343",
+   "zombie.mp3#1092343-1115271",
+   "zombie.mp3#1115271-1141960",
+   "zombie.mp3#1141960-1157678",
+   "zombie.mp3#1157678-1172142",
+   "zombie.mp3#1172142-1185039"
+  ],
+  "vol": 0.417,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_insegue_f": {
+  "file": [
+   "zombie.mp3#1185039-1206086",
+   "zombie.mp3#1206086-1214594",
+   "zombie.mp3#1214594-1234387",
+   "zombie.mp3#1234387-1247597",
+   "zombie.mp3#1247597-1256732",
+   "zombie.mp3#1256732-1269629"
+  ],
+  "vol": 0.869,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_attacca_f": {
+  "file": [
+   "zombie.mp3#1269629-1289422",
+   "zombie.mp3#1289422-1302319",
+   "zombie.mp3#1302319-1314589",
+   "zombie.mp3#1314589-1327486",
+   "zombie.mp3#1327486-1336935",
+   "zombie.mp3#1336935-1348264"
+  ],
+  "vol": 1.262,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_colpito_f": {
+  "file": [
+   "zombie.mp3#1348264-1355832",
+   "zombie.mp3#1355832-1359952",
+   "zombie.mp3#1359952-1370968",
+   "zombie.mp3#1370968-1379163",
+   "zombie.mp3#1379163-1385477",
+   "zombie.mp3#1385477-1390224"
+  ],
+  "vol": 0.675,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "z_muore_f": {
+  "file": [
+   "zombie.mp3#1390224-1420989",
+   "zombie.mp3#1420989-1463665",
+   "zombie.mp3#1463665-1476248",
+   "zombie.mp3#1476248-1513282"
+  ],
+  "vol": 0.859,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "atterra": {
+  "file": [
+   "corpo.mp3#0-4433",
+   "corpo.mp3#4433-8866",
+   "corpo.mp3#8866-13299",
+   "corpo.mp3#13299-17732"
+  ],
+  "vol": 0.531,
+  "raggio": 12,
+  "ciclo": false,
+  "tipo": "giocatore",
+  "peso": 3
+ },
+ "z_passo": {
+  "file": [
+   "zombie.mp3#1513282-1519282",
+   "zombie.mp3#1519282-1525909",
+   "zombie.mp3#1525909-1531909",
+   "zombie.mp3#1531909-1537283",
+   "zombie.mp3#1537283-1542970"
+  ],
+  "vol": 0.17,
+  "raggio": 18,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 1
+ },
+ "respiro_corsa": {
+  "file": [
+   "corpo.mp3#17732-30629",
+   "corpo.mp3#30629-43212",
+   "corpo.mp3#43212-55795",
+   "corpo.mp3#55795-69005"
+  ],
+  "vol": 0.127,
+  "raggio": 12,
+  "ciclo": false,
+  "tipo": "giocatore",
+  "peso": 3
+ },
+ "cuore": {
+  "file": [
+   "corpo.mp3#69005-75946",
+   "corpo.mp3#75946-82887",
+   "corpo.mp3#82887-89828"
+  ],
+  "vol": 0.299,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "testa",
+  "peso": 3
+ },
+ "ferito": {
+  "file": [
+   "corpo.mp3#89828-96455",
+   "corpo.mp3#96455-106217",
+   "corpo.mp3#106217-112844"
+  ],
+  "vol": 0.451,
+  "raggio": 12,
+  "ciclo": false,
+  "tipo": "giocatore",
+  "peso": 3
+ },
+ "morte": {
+  "file": [
+   "corpo.mp3#112844-137966",
+   "corpo.mp3#137966-154311"
+  ],
+  "vol": 0.505,
+  "raggio": 12,
+  "ciclo": false,
+  "tipo": "giocatore",
+  "peso": 3
+ },
+ "fischio": {
+  "file": [
+   "corpo.mp3#154311-228961"
+  ],
+  "vol": 0.045,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "testa",
+  "peso": 3
+ },
+ "z_corpo_a_terra": {
+  "file": [
+   "zombie.mp3#1542970-1549284",
+   "zombie.mp3#1549284-1554031",
+   "zombie.mp3#1554031-1560972",
+   "zombie.mp3#1560972-1572615"
+  ],
+  "vol": 0.702,
+  "raggio": 26,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 1
+ },
+ "asse_strappata": {
+  "file": [
+   "mondo.mp3#318889-327084",
+   "mondo.mp3#327084-338413",
+   "mondo.mp3#338413-348802",
+   "mondo.mp3#348802-359818"
+  ],
+  "vol": 0.823,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "asse_cade": {
+  "file": [
+   "mondo.mp3#359818-370834",
+   "mondo.mp3#370834-378715",
+   "mondo.mp3#378715-387537",
+   "mondo.mp3#387537-396672"
+  ],
+  "vol": 0.841,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "asse_inchiodata": {
+  "file": [
+   "mondo.mp3#396672-405807",
+   "mondo.mp3#405807-415569",
+   "mondo.mp3#415569-424704",
+   "mondo.mp3#424704-433839"
+  ],
+  "vol": 0.786,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "vetro_rotto": {
+  "file": [
+   "mondo.mp3#433839-448617",
+   "mondo.mp3#448617-468724",
+   "mondo.mp3#468724-484442"
+  ],
+  "vol": 1.21,
+  "raggio": 45,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "passo_vetro": {
+  "file": [
+   "mondo.mp3#484442-488928",
+   "mondo.mp3#488928-492891",
+   "mondo.mp3#492891-496854",
+   "mondo.mp3#496854-499773",
+   "mondo.mp3#499773-503736",
+   "mondo.mp3#503736-507699"
+  ],
+  "vol": 0.376,
+  "raggio": 22,
+  "ciclo": false,
+  "tipo": "passo",
+  "peso": 1
+ },
+ "porta_apre": {
+  "file": [
+   "mondo.mp3#507699-522790",
+   "mondo.mp3#522790-540075",
+   "mondo.mp3#540075-551091"
+  ],
+  "vol": 0.731,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "porta_doppia": {
+  "file": [
+   "mondo.mp3#551091-562420",
+   "mondo.mp3#562420-580959",
+   "mondo.mp3#580959-593229"
+  ],
+  "vol": 0.755,
+  "raggio": 40,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "porta_metallo": {
+  "file": [
+   "mondo.mp3#593229-620232",
+   "mondo.mp3#620232-640339"
+  ],
+  "vol": 0.814,
+  "raggio": 45,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "corrente_su": {
+  "file": [
+   "mondo.mp3#640339-692419"
+  ],
+  "vol": 0.944,
+  "raggio": 60,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "generatore_avvio": {
+  "file": [
+   "mondo.mp3#692419-776787"
+  ],
+  "vol": 0.846,
+  "raggio": 60,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "neon_sfarfallio": {
+  "file": [
+   "mondo.mp3#776787-795640",
+   "mondo.mp3#795640-813239",
+   "mondo.mp3#813239-833032",
+   "mondo.mp3#833032-846556"
+  ],
+  "vol": 0.188,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 1
+ },
+ "flebo": {
+  "file": [
+   "mondo.mp3#846556-870424"
+  ],
+  "vol": 0.375,
+  "raggio": 16,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "monitor_bip": {
+  "file": [
+   "mondo.mp3#870424-873917"
+  ],
+  "vol": 0.216,
+  "raggio": 22,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "monitor_piatto": {
+  "file": [
+   "mondo.mp3#873917-922863"
+  ],
+  "vol": 0.111,
+  "raggio": 22,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "goccia": {
+  "file": [
+   "mondo.mp3#922863-929177",
+   "mondo.mp3#929177-934969",
+   "mondo.mp3#934969-941283",
+   "mondo.mp3#941283-945508",
+   "mondo.mp3#945508-948427"
+  ],
+  "vol": 0.15,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 0
+ },
+ "tuono": {
+  "file": [
+   "mondo.mp3#948427-1026056",
+   "mondo.mp3#1026056-1108648",
+   "mondo.mp3#1108648-1187322"
+  ],
+  "vol": 0.323,
+  "raggio": 400,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 1
+ },
+ "sirena_lontana": {
+  "file": [
+   "mondo.mp3#1187322-1351938",
+   "mondo.mp3#1351938-1510546"
+  ],
+  "vol": 0.049,
+  "raggio": 400,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 0
+ },
+ "distributore_gira": {
+  "file": [
+   "mondo.mp3#1510546-1560119"
+  ],
+  "vol": 0.473,
+  "raggio": 26,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "distributore_cade": {
+  "file": [
+   "mondo.mp3#1560119-1580226",
+   "mondo.mp3#1580226-1589361"
+  ],
+  "vol": 0.636,
+  "raggio": 26,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "tavolo": {
+  "file": [
+   "mondo.mp3#1589361-1639561"
+  ],
+  "vol": 0.566,
+  "raggio": 26,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "neon_ronzio": {
+  "file": [
+   "fondi.mp3#0-43670"
+  ],
+  "vol": 0.116,
+  "raggio": 9,
+  "ciclo": true,
+  "tipo": "ambiente",
+  "peso": 0,
+  "giro": [
+   4.0
+  ]
+ },
+ "generatore_ciclo": {
+  "file": [
+   "fondi.mp3#43670-107454"
+  ],
+  "vol": 0.331,
+  "raggio": 30,
+  "ciclo": true,
+  "tipo": "ambiente",
+  "peso": 0,
+  "giro": [
+   6.0
+  ]
+ },
+ "notte": {
+  "file": [
+   "fondi.mp3#107454-311254"
+  ],
+  "vol": 0.132,
+  "raggio": 0,
+  "ciclo": true,
+  "tipo": "ambiente",
+  "peso": 0,
+  "giro": [
+   20.0
+  ]
+ },
+ "pioggia": {
+  "file": [
+   "fondi.mp3#311254-515054"
+  ],
+  "vol": 0.115,
+  "raggio": 0,
+  "ciclo": true,
+  "tipo": "ambiente",
+  "peso": 0,
+  "giro": [
+   20.0
+  ]
+ },
+ "punti": {
+  "file": [
+   "corpo.mp3#228961-231200",
+   "corpo.mp3#231200-233439"
+  ],
+  "vol": 0.211,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "interfaccia",
+  "peso": 3
+ },
+ "tocco": {
+  "file": [
+   "corpo.mp3#233439-235678"
+  ],
+  "vol": 0.211,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "interfaccia",
+  "peso": 3
+ },
+ "acquisto": {
+  "file": [
+   "corpo.mp3#235678-251083"
+  ],
+  "vol": 0.363,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "interfaccia",
+  "peso": 3
+ },
+ "negato": {
+  "file": [
+   "corpo.mp3#251083-260845",
+   "corpo.mp3#260845-271861"
+  ],
+  "vol": 0.285,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "interfaccia",
+  "peso": 3
+ },
+ "ondata_inizio": {
+  "file": [
+   "corpo.mp3#271861-370021"
+  ],
+  "vol": 0.33,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "interfaccia",
+  "peso": 3
+ },
+ "ondata_fine": {
+  "file": [
+   "corpo.mp3#370021-429625"
+  ],
+  "vol": 0.185,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "interfaccia",
+  "peso": 3
+ },
+ "eco_corridoio": {
+  "file": [
+   "corpo.mp3#429625-457254"
+  ],
+  "tipo": "eco",
+  "vol": 1
+ },
+ "eco_stanza": {
+  "file": [
+   "corpo.mp3#457254-474434"
+  ],
+  "tipo": "eco",
+  "vol": 1
+ },
+ "eco_sala": {
+  "file": [
+   "corpo.mp3#474434-490778"
+  ],
+  "tipo": "eco",
+  "vol": 1
+ }
+}

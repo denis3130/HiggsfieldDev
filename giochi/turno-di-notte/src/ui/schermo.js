@@ -68,8 +68,9 @@ export class Schermo {
   // i premi dello stesso colpo si sommano; quelli dopo si mettono in fila sopra, poi volano nel contatore
   guadagno(delta) {
     if (!delta) return; const ora = performance.now(), scrivi = (s, v) => { s.v = v; s.textContent = (v > 0 ? '+' : '−') + num(Math.abs(v)); s.style.color = v > 0 ? 'var(--ambra)' : 'var(--sangue)'; }, u = this.premio;
-    if (u?.isConnected && ora - u.nato < 90 && Math.sign(u.v) === Math.sign(delta)) return scrivi(u, u.v + delta);
-    const s = this.premio = document.createElement('span'); s.nato = ora; scrivi(s, delta); const posto = Math.min(3, [...this.el.aggiunte.children].filter(x => ora - x.nato < 420).length); this.el.aggiunte.append(s);
+    const vicini = [...this.el.aggiunte.children].filter(x => ora - x.nato < 420).length;
+    if (u?.isConnected && (ora - u.nato < 90 || vicini > 3) && Math.sign(u.v) === Math.sign(delta)) return scrivi(u, u.v + delta);
+    const s = this.premio = document.createElement('span'); s.nato = ora; scrivi(s, delta); const posto = Math.min(3, vicini); this.el.aggiunte.append(s);
     s.animate([{ transform: `translate(4px, ${-posto * 23}px)`, opacity: 1 }, { transform: `translate(4px, ${-posto * 23}px)`, opacity: 1, offset: .45 }, { transform: 'translate(0, 26px)', opacity: 0 }], { duration: 680, easing: 'cubic-bezier(.5,0,.8,.5)' }).onfinish = () => { s.remove(); this.tPunti = 0; };
   }
 

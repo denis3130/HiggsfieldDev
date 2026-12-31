@@ -1,27 +1,20 @@
 // Legge i modelli del gioco (formato «tdn1», scritti da strumenti/esporta.py) e ne fa oggetti di three.js.
 import * as THREE from '../../lib/three/three.module.js';
 import { latoPer } from './lati.js';
-
-export function daBase64(s) {
-  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
-  const b = atob(s), n = b.length, a = new Uint8Array(n);
-  for (let i = 0; i < n; i++) a[i] = b.charCodeAt(i);
-  return a;
-}
+import { daBase64, prendi } from './pacchi.js';
+export { daBase64 };
 
 const come = (T, s) => { const a = daBase64(s); return new T(a.buffer, a.byteOffset, a.byteLength / T.BYTES_PER_ELEMENT); };
 
 // ---- texture: una sola copia per file; `lato` massimo secondo la qualita' ----
 const texture = new Map();
-export const opzioniTexture = { lato: 4096, anisotropia: 8, qualita: null, leggere: null };
-// copie gia' rimpicciolite per il telefono (assets/tel, fatte da strumenti/impacchetta.mjs): si scarica la meta'
-const leggera = url => { const l = opzioniTexture.leggere; if (!l?.size) return url; const u = new URL(url, document.baseURI).href, i = u.lastIndexOf('/assets/'); return i > 0 && l.has(u.slice(i + 8)) ? `${u.slice(0, i)}/assets/tel/${u.slice(i + 8)}` : url; };
+export const opzioniTexture = { lato: 4096, anisotropia: 8, qualita: null };
 
 export function caricaTexture(url, { colore = false, ripeti = true, lato = latoPer(url, colore, opzioniTexture.qualita, opzioniTexture.lato), mip = true } = {}) {
   const k = `${url}|${colore}|${ripeti}|${lato}`;
   if (texture.has(k)) return texture.get(k);
   const p = (async () => {
-    const r = await fetch(leggera(url)); if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    const r = await prendi(url); if (!r.ok) throw new Error(`${url}: ${r.status}`);
     const blob = await r.blob(), base = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
     const apri = o => createImageBitmap(blob, o).catch(() => createImageBitmap(blob));  // qualche telefono non conosce tutte le opzioni
     let bmp = await apri(base); const m = Math.max(bmp.width, bmp.height);
@@ -68,7 +61,7 @@ export function creaGeometria(p) {
   g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
 
-export async function leggiModello(url) { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const j = await r.json(); if (j.formato !== 'tdn1') throw new Error(`${url}: formato ${j.formato}`); return j; }
+export async function leggiModello(url) { const r = await prendi(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const j = await r.json(); if (j.formato !== 'tdn1') throw new Error(`${url}: formato ${j.formato}`); return j; }
 
 // Costruisce il modello: gruppo con le mesh; se ha ossa, uno scheletro e SkinnedMesh. `ossa` e' una mappa nome -> Bone.
 export async function caricaModello(url, { dirTexture = url.replace(/[^/]*$/, ''), materiali: sostituti = {}, lato } = {}) {

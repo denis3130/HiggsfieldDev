@@ -37,6 +37,7 @@ export class Vista {
   async prepara(id) {
     const def = ARMI[id], mod = await caricaModello(`${this.dir}armi/${def.file || id}.json`), g = new THREE.Group(); if (this.luci) for (const m of mod.materiali) this.luci.mobile(m, { arma: true }); g.matrixAutoUpdate = false; g.visible = false; g.name = 'arma_' + id; const pezzi = {};
     const potenza = def.inciso ? mod.materiali.filter(m => m.name === (def.file || id)).map(m => chirurgico(m, def.inciso)) : [];
+    if (def.luce) for (const m of mod.materiali) { m.color.multiplyScalar(def.luce.colore); m.metalness *= def.luce.metallo; m.aoMapIntensity = def.luce.ombre; } // plastica nera: al buio deve restare leggibile, non una sagoma
     const P = mod.punti || {}, lente = P.ottica ? materialeLente(P) : null;
     for (const o of [...mod.gruppo.children]) { if (!o.isMesh) continue; const vetro = lente && o.material.name === 'lente'; if (vetro) o.material = lente; o.castShadow = o.receiveShadow = !vetro; o.frustumCulled = false; const n = o.name; (pezzi[n] ||= new THREE.Group()).add(o); }
     for (const [n, p] of Object.entries(pezzi)) { p.name = n; p.matrixAutoUpdate = false; g.add(p); }

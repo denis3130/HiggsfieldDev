@@ -1,5 +1,5 @@
 // I movimenti degli zombie: legge assets/clip/zombie.json («clip1», CONTRATTO.md §7) e ne ricava le pose. Niente oggetti nuovi a ogni fotogramma.
-import { daBase64 } from '../render/modello.js';
+import { daBase64, prendi } from '../render/pacchi.js';
 
 const come = (T, s) => { const a = daBase64(s); return new T(a.buffer, a.byteOffset, a.byteLength / T.BYTES_PER_ELEMENT); };
 const ALTRO_PIEDE = { piede_sx: 'piede_dx', piede_dx: 'piede_sx', mano_sx: 'mano_dx', mano_dx: 'mano_sx' };
@@ -51,6 +51,6 @@ export class Clip {
 }
 
 export async function leggiClip(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const j = await r.json(); if (j.formato !== 'clip1') throw new Error(`${url}: formato ${j.formato}`);
+  const r = await prendi(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const j = await r.json(); if (j.formato !== 'clip1') throw new Error(`${url}: formato ${j.formato}`);
   const clip = {}; for (const d of j.clip) clip[d.n] = new Clip(d, j.ossa.length, j.fps); return { ossa: j.ossa, clip };
 }

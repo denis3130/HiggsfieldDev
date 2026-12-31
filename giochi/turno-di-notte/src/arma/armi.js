@@ -13,12 +13,12 @@ export const ARMI = {
   },
   fucile: {
     ...LUNGA, destra: 'fucile_d', sinistra: 'fucile_s', caric: 'fucile_caric_s', prende: .42, ciclo: .070, fermoAperto: true,
-    anca: { p: [.094, -.186, -.205], r: [2.5 * g, 3.5 * g, 1.5 * g] }, mira: { distanza: .092 }, rinculo: { t: .40, r: 1.15 }, vampata: { misura: .19, lunga: .30, luce: 4 }, inciso: { z: [-.222, .014], y: .0915, alto: .0095, battito: .060 },
+    anca: { p: [.094, -.186, -.205], r: [2.5 * g, 3.5 * g, 1.5 * g] }, mira: { distanza: .092 }, luce: { colore: 2, metallo: .6, ombre: .7 }, rinculo: { t: .40, r: 1.15 }, vampata: { misura: .19, lunga: .30, luce: 4 }, inciso: { z: [-.222, .014], y: .0915, alto: .0095, battito: .060 },
     clip: { ricarica: caricatore({ corsa: .115, chiude: 'schiaffo', tattica: 2.05, vuota: 2.75, sposta: [-.020, .030, -.012] }), prende: imbraccia, ispeziona: guarda(), coltello },
   },
   mitra: {
     ...LUNGA, destra: 'mitra_d', sinistra: 'mitra_s', caric: 'mitra_caric_s', tira: 'mitra_tira_d', prende: .36, ciclo: .058, fermoAperto: false,
-    anca: { p: [.096, -.196, -.200], r: [2.5 * g, 3.5 * g, 1.5 * g] }, mira: { distanza: .088 }, rinculo: { t: .27, r: .85 }, vampata: { misura: .13, lunga: .20, luce: 2.8 }, inciso: { z: [-.196, .044], y: .1070, alto: .0125, battito: .060, tratto: .0005 },
+    anca: { p: [.096, -.196, -.200], r: [2.5 * g, 3.5 * g, 1.5 * g] }, mira: { distanza: .088 }, luce: { colore: 2.3, metallo: .45, ombre: .7 }, rinculo: { t: .27, r: .85 }, vampata: { misura: .13, lunga: .20, luce: 2.8 }, inciso: { z: [-.196, .044], y: .1070, alto: .0125, battito: .060, tratto: .0005 },
     clip: { ricarica: caricatore({ corsa: .090, chiude: 'leva', tattica: 1.85, vuota: 2.45, sposta: [-.020, .030, -.012] }), prende: imbraccia, ispeziona: guarda(), coltello },
   },
   pompa: {

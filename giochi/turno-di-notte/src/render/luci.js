@@ -11,6 +11,7 @@
 //   luci.mira = (origine, direzione) => distanza    (facoltativa: dove batte la torcia; se manca si usano i muri della stanza)
 import * as THREE from '../../lib/three/three.module.js';
 import { caricaTexture, creaMateriale, daBase64 } from './modello.js';
+import { prendi } from './pacchi.js';
 import { GLSL_RIFLESSO, Riflesso } from './riflesso.js';
 
 export const REGOLE = {
@@ -178,7 +179,7 @@ const V4 = (...a) => ({ value: new THREE.Vector4(...a) }), _p = new THREE.Vector
 export class Luci {
   static async carica(dir, motore) {
     let m = null, dati = null;
-    try { const r = await fetch(dir + 'mondo.json'); if (r.ok) { m = await r.json(); dati = await leggiPacco(dir + m.luce); } } catch { m = null; }
+    try { const r = await prendi(dir + 'mondo.json'); if (r.ok) { m = await r.json(); dati = await leggiPacco(dir + m.luce); } } catch { m = null; }
     const l = new Luci(dir, motore, m, dati); await l.textures(); return l;
   }
 
@@ -383,7 +384,7 @@ const tinti = (m, g) => { if (g.attributes.color) { m.vertexColors = true; (m.de
 // File con la descrizione in JSON e tutti i numeri in un blocco compresso (scrivi_pacco() in cuoci.py)
 const TIPI = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, u4: Uint32Array };
 async function leggiPacco(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const j = await r.json(), b = new Uint8Array(await new Response(new Blob([daBase64(j.b)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); delete j.b;
+  const r = await prendi(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); const j = await r.json(), b = new Uint8Array(await new Response(new Blob([daBase64(j.b)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); delete j.b;
   const tabella = ([da, n, tipo, c, modo]) => {
     const x = new TIPI[tipo](n * c), u = new Uint8Array(x.buffer), w = c * x.BYTES_PER_ELEMENT; for (let k = 0; k < w; k++) for (let i = 0, q = da + k * n; i < n; i++) u[i * w + k] = b[q + i];
     if (modo === 1) for (let i = c; i < x.length; i++) x[i] += x[i - c]; if (modo === 2) for (let i = 0; i < x.length; i++) x[i] = (i && x[i - 1]) + (x[i] >>> 1 ^ -(x[i] & 1)); return x;
@@ -398,7 +399,7 @@ function geometria(p) {
 
 // Luce dei vertici di una stanza: otto fogli grigi uno sull'altro (L0: quanta, rosso, blu; L1: uguale; quote dei gruppi 1 e 2), ogni 64 vertici un quadretto di 8x8 a serpentina (quadretti() in cuoci.py)
 async function leggiVertici(url, n) {
-  const b = await createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); b.close();
+  const b = await createImageBitmap(await (await prendi(url)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); b.close();
   const d = x.getImageData(0, 0, c.width, c.height).data, luce0 = new Uint8Array(n * 4), luce1 = new Uint8Array(n * 4), foglio = Math.ceil(n / 4096) * 8 * c.width * 4; if (foglio * 3 === d.length) return vecchi(d, foglio, n, c.width);
   for (let i = 0; i < n; i++) { const k = posto(i, c.width); for (let j = 0; j < 3; j++) { luce0[i * 4 + j] = d[k + j * foglio]; luce1[i * 4 + j] = d[k + (3 + j) * foglio]; } luce0[i * 4 + 3] = d[k + 6 * foglio]; luce1[i * 4 + 3] = d[k + 7 * foglio]; }
   return { luce0, luce1 };

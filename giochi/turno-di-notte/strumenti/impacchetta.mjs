@@ -1,6 +1,7 @@
 // Prepara la cartella da pubblicare: solo i file che il gioco usa davvero, controllati uno per uno.   node strumenti/impacchetta.mjs <cartella di uscita>
 // Parte da index.html e segue gli import dei moduli; per i dati e i modelli segue i nomi di file scritti nei JSON e nel codice. Segnala tipi non ammessi, file troppo grandi e quello che resta fuori.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync, statSync, rmSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, posix, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { latoPer } from '../src/render/lati.js';
@@ -16,12 +17,22 @@ const nomina = f => { const d = JSON.stringify(JSON.parse(readFileSync(c(f), 'ut
 for (const d of ['assets/mondo', 'assets/zombie', 'assets/clip', 'assets/armi', 'assets/braccia', 'assets/suoni', 'assets/effetti']) for (const f of tutti(d)) if (AMMESSI.test(f)) { prendi(f); if (f.endsWith('.json')) nomina(f); }
 for (const f of [...presi]) if (f.endsWith('.js')) for (const m of readFileSync(c(f), 'utf8').matchAll(/['"`](?:\.\.\/)*(assets\/[\w./-]+\.(?:webp|json|mp3))['"`]/g)) if (!m[1].startsWith('assets/tel/') && prendi(m[1]) && m[1].endsWith('.json')) nomina(m[1]);
 const lista = [...presi].sort(), pesi = lista.map(f => statSync(c(f)).size), male = lista.filter((f, i) => !AMMESSI.test(f) || pesi[i] > 32 * 2 ** 20);
-rmSync(U, { recursive: true, force: true }); for (const f of lista) { mkdirSync(dirname(join(U, f)), { recursive: true }); copyFileSync(c(f), join(U, f)); }
-// copie leggere per il telefono: assets/tel/<stesso percorso>, con l'elenco che il gioco legge sul telefono e con la grafica «bassa»
-const fuori = lista.filter(f => /^assets\/(arredi|materiali|armi|braccia|zombie)\/.*\.webp$/.test(f)).map(f => { const colore = /_(c|e)\.webp$/.test(f); return [join(U, f), join(U, f.replace('assets/', 'assets/tel/')), latoPer(f, colore, 'media', 4096), colore]; });
-const fatte = JSON.parse(execFileSync('python3', ['-I', join(G, 'strumenti/leggeri.py')], { input: JSON.stringify(fuori), maxBuffer: 2 ** 26 })), leggere = fatte.map(([a]) => posix.relative('assets/tel', posix.relative(U, a))).sort();
-mkdirSync(join(U, 'assets/tel'), { recursive: true }); writeFileSync(join(U, 'assets/tel/indice.json'), JSON.stringify(leggere)); console.log(`telefono: ${leggere.length} copie leggere, da ${(fatte.reduce((n, x) => n + x[1], 0) / 2 ** 20).toFixed(1)} a ${(fatte.reduce((n, x) => n + x[2], 0) / 2 ** 20).toFixed(1)} MB`);
-const per = {}; lista.forEach((f, i) => { const k = f.split('/').slice(0, 2).join('/'); (per[k] ||= [0, 0])[0]++; per[k][1] += pesi[i]; }); for (const [k, [n, b]] of Object.entries(per).filter(([k]) => !/^(index|src|lib|dati)/.test(k) || k === 'src')) console.log(`${(b / 2 ** 20).toFixed(1).padStart(6)} MB  ${String(n).padStart(4)} file  ${k}`);
-console.log(`totale ${(pesi.reduce((a, b) => a + b, 0) / 2 ** 20).toFixed(1)} MB in ${lista.length} file → ${U}`); if (male.length) console.log('NON AMMESSI:', male); if (mancanti.length) console.log('MANCANO:', [...new Set(mancanti)].slice(0, 20));
+// pacchi: immagini, modelli e dati in pochi JSON (src/render/pacchi.js); con «@» due versioni, tel_ (copie leggere, alle misure «telefono» di lati.js) e pc_ (piene)
+const pacco = f => {
+  const [, a, n] = f.split('/'), w = f.endsWith('.webp'); if (!f.startsWith('assets/') || !n || a === 'suoni') return null;
+  if (a === 'mondo') return w ? 'luce' : 'mondo'; if (a === 'zombie') return `@z_${n.split(/[_.]/)[0]}`; if (a === 'arredi' || a === 'materiali') return w ? `@${a}` : 'arredi'; return w ? '@armi' : 'armi';
+};
+const L = mkdtempSync(join(tmpdir(), 'leggeri-')), copie = lista.filter(f => pacco(f)?.startsWith('@') && f.endsWith('.webp')).map(f => { const colore = /_(c|e)\.webp$/.test(f); return [c(f), join(L, f), latoPer(f, colore, 'telefono', 4096), colore]; });
+const fatte = JSON.parse(execFileSync('python3', ['-I', join(G, 'strumenti/leggeri.py')], { input: JSON.stringify(copie), maxBuffer: 2 ** 26 })); console.log(`telefono: ${fatte.length} copie leggere, da ${(fatte.reduce((n, x) => n + x[1], 0) / 2 ** 20).toFixed(1)} a ${(fatte.reduce((n, x) => n + x[2], 0) / 2 ** 20).toFixed(1)} MB`);
+rmSync(U, { recursive: true, force: true }); mkdirSync(join(U, 'pacchi'), { recursive: true }); const dentro = {}, indice = { file: {}, pesi: {} }, usciti = [];
+for (const f of lista) { const n = pacco(f); if (n) { indice.file[f] = n; (dentro[n] ||= []).push(f); continue; } mkdirSync(dirname(join(U, f)), { recursive: true }); copyFileSync(c(f), join(U, f)); usciti.push(f); }
+writeFileSync(join(U, 'index.html'), pagina.replace('<html lang="it">', '<html lang="it" data-pacchi="si">'));
+for (const [n, l] of Object.entries(dentro)) for (const v of n[0] === '@' ? ['tel_', 'pc_'] : ['']) {
+  const nome = v + n.replace('@', ''), o = {}; for (const f of l) { const x = v === 'tel_' && existsSync(join(L, f)) ? join(L, f) : c(f); o[f] = f.endsWith('.json') ? JSON.stringify(JSON.parse(readFileSync(x, 'utf8'))) : readFileSync(x).toString('base64'); }
+  const t = JSON.stringify(o); indice.pesi[nome] = Buffer.byteLength(t); writeFileSync(join(U, `pacchi/${nome}.json`), t); usciti.push(`pacchi/${nome}.json`); if (indice.pesi[nome] > 31 * 2 ** 20) male.push(nome);
+}
+rmSync(L, { recursive: true, force: true }); writeFileSync(join(U, 'pacchi/indice.json'), JSON.stringify(indice)); usciti.push('pacchi/indice.json');
+const mega = b => (b / 2 ** 20).toFixed(1), quanto = v => Object.entries(indice.pesi).filter(([n]) => !n.startsWith(v)).reduce((s, [, b]) => s + b, 0); for (const [n, b] of Object.entries(indice.pesi)) if (!/z_/.test(n)) console.log(`${mega(b).padStart(6)} MB  ${n}`);
+console.log(`${usciti.length} file → ${U}; pacchi: telefono ${mega(quanto('pc_'))} MB (con tutti gli zombie), computer ${mega(quanto('tel_'))} MB`); if (male.length) console.log('NON AMMESSI:', male); if (mancanti.length) console.log('MANCANO:', [...new Set(mancanti)].slice(0, 20));
 // gruppi per la pubblicazione: al massimo 250 file e 60 MB per volta, index.html nel primo
-const gruppi = [[]]; let n = 0, b = 0; for (const f of ['index.html', ...lista.filter(f => f !== 'index.html'), 'assets/tel/indice.json', ...leggere.map(f => `assets/tel/${f}`)]) { const s = statSync(join(U, f)).size; if (n >= 250 || b + s > 60 * 2 ** 20) { gruppi.push([]); n = b = 0; } gruppi.at(-1).push({ as: f, path: join(U, f) }); n++; b += s; } writeFileSync(join(U, '..', 'pubblica_gruppi.json'), JSON.stringify(gruppi)); console.log(`${gruppi.length} gruppi`);
+const gruppi = [[]]; let n = 0, b = 0; for (const f of ['index.html', ...usciti.filter(f => f !== 'index.html')]) { const s = statSync(join(U, f)).size; if (n >= 250 || b + s > 60 * 2 ** 20) { gruppi.push([]); n = b = 0; } gruppi.at(-1).push({ as: f, path: join(U, f) }); n++; b += s; } writeFileSync(join(U, '..', 'pubblica_gruppi.json'), JSON.stringify(gruppi)); console.log(`${gruppi.length} gruppi`);

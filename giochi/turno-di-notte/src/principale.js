@@ -3,6 +3,7 @@ import * as THREE from '../lib/three/three.module.js';
 import { Motore } from './render/motore.js';
 import { Luci } from './render/luci.js';
 import { opzioniTexture } from './render/modello.js';
+import { apriPacchi, chiudiPacchi } from './render/pacchi.js';
 import { Vista } from './arma/vista.js';
 import { Effetti } from './effetti/effetti.js';
 import { disegni } from './effetti/macchie.js';
@@ -23,14 +24,15 @@ class Gioco {
 
   // ---- caricamento ----
   async carica() {
-    const passi = 7; let fatti = 0; const s = this.schermo, conta = (p, testo) => p.then(x => { s.caricamento(.04 + .96 * ++fatti / passi, testo); return x; }); s.caricamento(.04); let prima = performance.now(); const penna = ora => { if (this.stato !== 'carica') return; s.penna(Math.min(.05, (ora - prima) / 1000)); prima = ora; requestAnimationFrame(penna); }; requestAnimationFrame(penna);
+    const passi = 7; let fatti = 0; const s = this.schermo, avanti = testo => s.caricamento(.04 + (byte === null ? .96 * fatti / passi : .62 * byte + .34 * fatti / passi), testo), conta = (p, testo) => p.then(x => { fatti++; avanti(testo); return x; }); let byte = null; s.caricamento(.04); let prima = performance.now(); const penna = ora => { if (this.stato !== 'carica') return; s.penna(Math.min(.05, (ora - prima) / 1000)); prima = ora; requestAnimationFrame(penna); }; requestAnimationFrame(penna);
     const [mappa, arredi] = await Promise.all([json('dati/mappa.json'), json('dati/arredi.json').catch(() => ({})), conta(caricaCaratteri('assets/caratteri.json').catch(() => null))]); this.mappa = mappa; this.arredi = arredi;
-    const M = this.motore = new Motore($('#tela'), { qualita: this.qualitaScelta() }); this.config = structuredCloneConFunzioni(CONFIG); if (TELEFONO) this.config.ondate.vivi = 12; if (TELEFONO || M.nomeQualita === 'bassa') opzioniTexture.leggere = new Set(await json('assets/tel/indice.json').catch(() => []));  // le copie leggere ci sono solo nella versione pubblicata
+    const M = this.motore = new Motore($('#tela'), { qualita: this.qualitaScelta() }); this.config = structuredCloneConFunzioni(CONFIG); if (TELEFONO) { const k = this.config; k.ondate.vivi = 12; opzioniTexture.qualita = 'telefono'; k.zombie.corpi = Object.fromEntries(Object.entries(k.zombie.corpi).map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(c => c[1])); /* meno memoria: 8 persone su 11, diverse ogni volta */ }
+    const pieni = await apriPacchi({ leggeri: TELEFONO || M.nomeQualita === 'bassa', corpi: Object.keys(this.config.zombie.corpi), avanza: f => { byte = f; avanti(); } }); if (pieni) byte ??= 0;
     const suoni = conta(Suono.carica('assets/suoni/'), 'Porto le voci in corsia…'), luci = this.luci = await conta(Luci.carica(PROVA && q.get('mondo') || 'assets/mondo/', M), 'Appendo le lampade…');
-    const [ospedale, orda, vista, suono] = await Promise.all([conta(Ospedale.carica({ motore: M, luci, mappa, arredi }), 'Sistemo i letti…'), conta(Orda.carica({ dir: 'assets/', qualita: M.nomeQualita, materiale: m => luci.mobile(m), luci }), 'Sveglio i pazienti…'), conta(Vista.carica({ motore: M, dir: 'assets/', dati: 'dati/', luci }), 'Carico le armi…'), suoni]);
+    const [ospedale, orda, vista, suono] = await Promise.all([conta(Ospedale.carica({ motore: M, luci, mappa, arredi }), 'Sistemo i letti…'), conta(Orda.carica({ dir: 'assets/', corpi: Object.keys(this.config.zombie.corpi), qualita: M.nomeQualita, materiale: m => luci.mobile(m), luci }), 'Sveglio i pazienti…'), conta(Vista.carica({ motore: M, dir: 'assets/', dati: 'dati/', luci }), 'Carico le armi…'), suoni]);
     Object.assign(this, { ospedale, orda, vista, suono }); M.scena.add(ospedale.gruppo, orda.gruppo); this.effetti = new Effetti({ motore: M, luci, spazio: { raggio: (...a) => this.partita?.spazio.raggio(...a) }, telefono: TELEFONO }); M.post.finale.u.tSangue.value = disegni.schermo(); this.effetti.alRimbalzo = (p, k) => suono.suona(k > 1.3 ? 'bossolo_pompa' : 'bossolo', { p: p.toArray() });
     this.comandi = new Comandi({ tela: $('#tela'), strato: $('#dita'), opzioni: this.opzioni, avvisa: n => this.avviso(n) }); this.comandi.tocco ||= TELEFONO; this.invito(); await conta(Promise.resolve()); this.nuovaPartita(); M.ridimensiona(); addEventListener('resize', () => M.ridimensiona());
-    ospedale.vesti(); this.riscalda(); this.resto = vista.resto().catch(e => console.warn('armi:', e.message)); this.stato = 'menu'; s.pronto(); s.mostra('menu'); document.addEventListener('visibilitychange', () => { if (document.hidden && this.stato === 'gioco') this.pausa(); }); this.prima = performance.now(); if (!PROVA) requestAnimationFrame(t => this.fotogramma(t));
+    ospedale.vesti(); this.riscalda(); this.resto = vista.resto().catch(e => console.warn('armi:', e.message)).finally(chiudiPacchi); this.stato = 'menu'; s.pronto(); s.mostra('menu'); document.addEventListener('visibilitychange', () => { if (document.hidden && this.stato === 'gioco') this.pausa(); }); this.prima = performance.now(); if (!PROVA) requestAnimationFrame(t => this.fotogramma(t));
   }
   qualitaScelta() { const o = this.opzioni.qualita; return o !== 'auto' ? o : TELEFONO ? 'media' : 'alta'; }
   // tutti i programmi della scheda video si preparano prima di cominciare, per non avere scatti al primo sparo
@@ -94,7 +96,7 @@ class Gioco {
   // l'occhio si abitua: quando la torcia batte su qualcosa di vicino la luce cala, se no i visi bruciano
   // l'occhio si abitua: nelle stanze buie l'immagine sale piano, quando torna la luce scende in fretta; la torcia cala di quanto serve per non bruciare
   abitua(dt, cam) {
-    const L = this.luci; if (!L.irradianza || !L.dati) { this.occhio = 1; return; } const p = cam.position, e = L.irradianza(p.x, p.y, p.z), y = Math.max(.002, .25 * e[0] + .65 * e[1] + .1 * e[2]), meta = limita((.17 / (y + .012)) ** .60, .95, 4); this.occhio = smorza(this.occhio ?? meta, meta, meta < (this.occhio ?? meta) ? 2.4 : .9, dt);
+    const L = this.luci; if (!L.irradianza || !L.dati) { this.occhio = 1; return; } const p = cam.position, e = L.irradianza(p.x, p.y, p.z), y = Math.max(.002, .25 * e[0] + .65 * e[1] + .1 * e[2]), meta = limita((.21 / (y + .012)) ** .60, 1.05, 4.4); this.occhio = smorza(this.occhio ?? meta, meta, meta < (this.occhio ?? meta) ? 2.4 : .9, dt);
   }
   occhioTorcia(dt, cam) {
     const L = this.luci, f = L.faro, lu = this.ospedale.lampeggio?.u; if (lu) { lu.alone.value = 1.1 * (L.vTorcia || 0); lu.cade.value = 1.15 * (L.vTorcia || 0) * (this.occhio || 1) ** -.8; } if (!(f.intensity > 0)) return; const o = f.position, d = _c.subVectors(f.target.position, o).normalize(), muro = this.partita.spazio.raggio(o.x, o.y, o.z, d.x, d.y, d.z, 9)?.t ?? 9, nel = v => { const x = v.x - o.x, y = (v.striscia ? .3 : 1.35) - o.y, w = v.z - o.z, D = Math.hypot(x, y, w); return D < 7 && x * d.x + y * d.y + w * d.z > .90 * D ? D - .25 : 9; }, z = this.partita.zombie.reduce((m, v) => Math.min(m, nel(v)), muro);  // lo zombie piu' vicino dentro il fascio
