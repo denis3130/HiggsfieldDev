@@ -90,13 +90,18 @@ LIMITI = dict(ap=(-.30, .30), p1=(-.45, 1.75), p2=(-.05, 1.95), p3=(-.10, 1.35))
 RAGGI = {'pollice': (.0135, .0118, .0105), 'indice': (.0115, .0098, .0085), 'medio': (.0115, .0100, .0088), 'anulare': (.0110, .0096, .0084), 'mignolo': (.0100, .0086, .0076)}
 
 
+# In questo scheletro la Z delle dita va verso il dorso, quella del pollice verso il polpastrello: l'unghia del pollice sta a -Z. Nelle prese si scrive tutto come per le altre dita (z negativa = polpastrello, asse 2 = verso dell'unghia) e il segno si gira qui.
+def su(osso): return -1. if osso.startswith('pollice') else 1.
+BASE_POLLICE = np.array([1.4, .55, 1.4])  # quanto può girare la base (giro per asse): attorno a se stesso un pollice vero gira poco, se no finisce con l'unghia contro l'oggetto
+
+
 def scrivi(mano, x, M0): W, L = mano.ossa(x, M0); m = W[mano.ip]; return dict(p=[round(float(v), 5) for v in m[:3, 3]], q=[round(float(v), 6) for v in qr(m[:3, :3])], dita=[round(float(v), 5) for n in OSSA_DITA for v in qr(mano.R[mano.n.index(n)] @ L[n])])
 
 
 def gruppi_di(mano):
     g = {}
     for n, (idx, loc, nl) in mano.locale.items():
-        if n[:-1] in DITA: k = nl[:, 2] < -.35; g[n] = idx[k & (loc[:, 1] > .2 * loc[:, 1].max())]; g[n + '*'] = idx[loc[:, 1] > (.0 if n[-1] != '1' else .35) * loc[:, 1].max()]
+        if n[:-1] in DITA: k = nl[:, 2] * su(n) < -.35; g[n] = idx[k & (loc[:, 1] > .2 * loc[:, 1].max())]; g[n + '*'] = idx[loc[:, 1] > (.0 if n[-1] != '1' else .35) * loc[:, 1].max()]
     ip, lp, np_ = mano.locale['polso']; i2, l2, n2 = mano.locale['palmo']; g['palmo'] = np.concatenate([ip[np_[:, 2] < -.5], i2[n2[:, 2] < -.5]]); g['mano*'] = np.concatenate([ip, i2]); return g
 
 
@@ -133,14 +138,14 @@ def risolvi(mano, campo, c, verboso=True):
         x[k:k + 4] = meglio.x; fatte.append(d)
         if verboso: print(f"  {d}: costo {meglio.cost:.3f}", meglio.x.round(2).tolist())
     for d, q in c.get('punti', {}).items():
-        J = slice(7, 12) if d == 'pollice' else slice(K[d], K[d] + 4); lo, hi = (np.array([-1.4] * 3 + [-.35, -.6]), np.array([1.4] * 3 + [1., 1.35])) if d == 'pollice' else (np.array([LIMITI[k][0] for k in ('ap', 'p1', 'p2', 'p3')]), np.array([LIMITI[k][1] for k in ('ap', 'p1', 'p2', 'p3')])); meglio = None
+        J = slice(7, 12) if d == 'pollice' else slice(K[d], K[d] + 4); lo, hi = (np.r_[-BASE_POLLICE, -.35, -.35], np.r_[BASE_POLLICE, 1., 1.35]) if d == 'pollice' else (np.array([LIMITI[k][0] for k in ('ap', 'p1', 'p2', 'p3')]), np.array([LIMITI[k][1] for k in ('ap', 'p1', 'p2', 'p3')])); meglio = None
         for x0 in q['x0']:
             x0 = np.clip(np.array(x0, float), lo + 1e-3, hi - 1e-3); w = np.array([.10] * 3 + [.10, .12]) if d == 'pollice' else np.array([.30, .06, .06, .06])
             def res(z):
                 y = x.copy(); y[J] = z; W, _ = mano.ossa(y, M0); i = np.concatenate([g[d + k + '*'] for k in '123']); P = sum(np.einsum('nij,nj->ni', W[mano.I[i, k]][:, :3], mano.B[i, k]) for k in range(4)); D = campo(P); F = W[iR[d + '3']]; r = [sotto(D) * 300., (z - x0) * w * q.get('priori', 1.)]
-                r.append((F[:3, :3] @ np.array(q.get('loc', [0, mano.lungo[d] * .55, -RAGGI[d][2]])) + F[:3, 3] - np.array(q['p'])) * 100. * q.get('peso', 1.))
+                r.append((F[:3, :3] @ np.array(q.get('loc', [0, mano.lungo[d] * .55, -RAGGI[d][2] * su(d)])) + F[:3, 3] - np.array(q['p'])) * 100. * q.get('peso', 1.))
                 if 'verso' in q: v = np.array(q['verso'], float); r.append((F[:3, 1] - v / np.linalg.norm(v)) * q.get('peso_verso', .5))
-                if 'dorso' in q: v = np.array(q['dorso'], float); r.append((F[:3, 2] - v / np.linalg.norm(v)) * q.get('peso_dorso', .35))
+                if 'dorso' in q: v = np.array(q['dorso'], float); r.append((F[:3, 2] * su(d) - v / np.linalg.norm(v)) * q.get('peso_dorso', .35))
                 if 'tocca' in q: L = np.cumsum([0] + [len(g[d + k + '*']) for k in '123']); r.append([(np.sort(D[L[k]:L[k + 1]])[:4].mean() + .0006) * 400. * w for k, w in enumerate(q['tocca']) if w])
                 if d != 'pollice': r.append([(z[3] - .6 * max(z[2], 0)) * .15])
                 # non attraversa le altre dita
@@ -164,13 +169,13 @@ def insieme(mano, campo, c, verboso=True):
     if c.get('grezza'): return scrivi(mano, x0, M0), x0, None
     if c.get('prima'):  # prima un dito alla volta col polso fermo, da piu' partenze: poi tutto insieme si sistema da li'
         x0 = risolvi(mano, campo, {**{k: v for k, v in c.items() if k not in ('punti', 'fisse', 'chiudi', 'pollice')}, 'polso_fermo': 1, 'pollice': c.get('pollice', [0, 0, 0, .15, .1]), **c['prima']}, verboso)[1].copy()
-    L1 = [LIMITI[k][0] for k in ('ap', 'p1', 'p2', 'p3')]; H1 = [LIMITI[k][1] for k in ('ap', 'p1', 'p2', 'p3')]; lo = np.concatenate([[-.06] * 3, [-.7] * 3, [0], [-1.4] * 3, [-.35, -.6], L1 * 4]); hi = np.concatenate([[.06] * 3, [.7] * 3, [.4], [1.4] * 3, [1., 1.35], H1 * 4]); x0 = np.clip(x0, lo + 1e-3, hi - 1e-3); fer = c.get('polso_libero', 1.)
+    L1 = [LIMITI[k][0] for k in ('ap', 'p1', 'p2', 'p3')]; H1 = [LIMITI[k][1] for k in ('ap', 'p1', 'p2', 'p3')]; lo = np.concatenate([[-.06] * 3, [-.7] * 3, [0], -BASE_POLLICE, [-.35, -.35], L1 * 4]); hi = np.concatenate([[.06] * 3, [.7] * 3, [.4], BASE_POLLICE, [1., 1.35], H1 * 4]); x0 = np.clip(x0, lo + 1e-3, hi - 1e-3); fer = c.get('polso_libero', 1.)
     pr = np.concatenate([np.full(3, 14. / fer), np.full(3, .45 / fer), [.2], np.full(3, .10), [.10, .12], np.tile([.30, .06, .06, .06], 4)]) * c.get('priori', 1.); tocca = c.get('tocca') or {**{d + n: w for d in DITA[1:] for n, w in zip('123', (.35, 1., 1.))}, 'palmo': 1., 'pollice2': .4, 'pollice3': .8}; molle = c.get('molle', .0012); coppie = c.get('coppie', [('indice', 'medio'), ('medio', 'anulare'), ('anulare', 'mignolo')])
     def asse(W, h): J = [W[iR[h + n]][:3, 3] for n in '123'] + [W[iR[h + '3']][:3, 3] + W[iR[h + '3']][:3, 1] * (mano.lungo[h] - .008)]; return np.array([J[a] + (J[a + 1] - J[a]) * u for a in range(3) for u in (.25, .6, .95)])
     def res(x, parti=False):
         W, _ = mano.ossa(x, M0); D = campo(mano.pelle(W)); r = [np.clip(-D - molle, 0, None) * 230., (x - x0) * pr, (x[15::4] - .62 * np.clip(x[14::4], 0, None)) * .22, [np.clip(np.sort(D[g[n]])[:4].mean() + .0008, -.002, .03) * 110. * w for n, w in tocca.items()]]
-        for o, loc, t, w in c.get('punti', ()): r.append((W[iR[o]][:3, :3] @ np.array(loc) + W[iR[o]][:3, 3] - np.array(t)) * 100. * w)
-        for o, k, v, w in c.get('versi', ()): r.append((W[iR[o]][:3, k] - np.array(v) / np.linalg.norm(v)) * w)
+        for o, loc, t, w in c.get('punti', ()): r.append((W[iR[o]][:3, :3] @ (np.array(loc) * [1, 1, su(o)]) + W[iR[o]][:3, 3] - np.array(t)) * 100. * w)
+        for o, k, v, w in c.get('versi', ()): r.append((W[iR[o]][:3, k] * (su(o) if k == 2 else 1) - np.array(v) / np.linalg.norm(v)) * w)
         S = {d: asse(W, d) for d in DITA}; R = {d: np.repeat(RAGGI[d], 3) for d in DITA}
         for a, b in coppie: E = np.linalg.norm(S[a][3:] - S[b][3:], axis=1) - (R[a] + R[b])[3:] * .97; r.append(np.where(E < 0, E * 110., E * (22. * c.get('accanto', 1.))))
         for b in ('indice', 'medio', 'anulare'): E = np.linalg.norm(S['pollice'][3:, None] - S[b][None], axis=2) - (R['pollice'][3:, None] + R[b][None]) * .92; r.append(np.clip(-E, 0, None).reshape(-1) * 90.)
@@ -181,6 +186,13 @@ def insieme(mano, campo, c, verboso=True):
     return scrivi(mano, x, M0), x, None
 
 
+def pollice(mano, campo, posa):
+    """quanto distano dall'oggetto il polpastrello e l'unghia del pollice (mm): il polpastrello deve essere il più vicino"""
+    W = mano.W0.copy(); A = np.eye(4); A[:3, :3] = rq(posa['q']); A[:3, 3] = posa['p']; W[mano.ip] = A; q = np.array(posa['dita']).reshape(-1, 4)
+    for i in mano.cat: M = np.eye(4); M[:3, :3] = rq(q[OSSA_DITA.index(mano.n[i])]); M[:3, 3] = mano.t[i]; W[i] = W[mano.p[i]] @ M
+    w = W[mano.n.index('pollice3')]; return [float(campo((w[:3, :3] @ np.array([0, .016, -z * su('pollice3')]) + w[:3, 3])[None])[0] * 1000) for z in (.0105, -.0105)]
+
+
 if __name__ == '__main__':
     import time, prese; scelte = [a for a in sys.argv[1:] if a[0] != '-'] or list(prese.PRESE); f = os.path.join(G, 'dati', 'pose.json'); D = json.load(open(f)) if os.path.exists(f) else {}; mano = Mano(passo=3); campi = {}
     for n in scelte:
@@ -189,5 +201,5 @@ if __name__ == '__main__':
         else:
             if k not in campi: campi[k] = Campo(os.path.join(G, 'assets', 'armi', c['arma'] + '.json'), k[1], escludi=k[2], solo=k[4] or None, mani=mano.maglia(D[k[3]]) if k[3] else (), ingombri=c.get('ingombri', ()))
             fai = insieme if c.get('insieme') else risolvi; D[n + '_x0'] = fai(mano, campi[k], {**c, 'grezza': 1})[0] if '--grezza' in sys.argv else None
-            r = fai(mano, campi[k], c)[0] if '--grezza' not in sys.argv else D[n + '_x0']
+            r = fai(mano, campi[k], c)[0] if '--grezza' not in sys.argv else D[n + '_x0']; a, b = pollice(mano, campi[k], r); print(f"  pollice: polpastrello a {a:.1f} mm dall'oggetto, unghia a {b:.1f} mm" + ('   <-- ATTENZIONE: è girato al contrario' if b < a else ''))
         D = json.load(open(f)) if os.path.exists(f) else {}; D[n] = r; json.dump(D, open(f + '.tmp', 'w'), separators=(',', ':')); os.replace(f + '.tmp', f); print(f'  {time.time() - t:.1f} s', flush=True)

@@ -89,3 +89,13 @@ test('porte e corridoio: 24 zombie passano da una porta sola senza fare tappo e 
   p.ondate.daNascere = 0; let tempo = 0; const lato = []; while (p.zombie.some(dentroCaldaia) && tempo < 90) { p.aggiorna(PASSO, null); tempo += PASSO; for (const z of p.zombie) if (Math.abs(z.vero.z - porta.z) < 0.03) lato.push(z.vero.x - porta.x); }
   const m = media(lato), largo = Math.sqrt(media(lato.map(v => (v - m) ** 2))); t.diagnostic(riga('una porta, 24 zombie', `passati in ${tempo.toFixed(0)} s, sparsi di ±${largo.toFixed(2)} m sulla larghezza di ${porta.l} m`)); assert.ok(tempo < 40, `${tempo} s`); assert.ok(largo > 0.12, `tutti in fila: ±${largo}`);
 });
+
+// Un varco largo quanto il giocatore (60 cm) sembra libero ma ci si resta piantati: successo tra la barella e la transenna dell'atrio (5,5 s; adesso meno di uno).
+function fermate(pianta = mappa, semi = SEMI.slice(0, 8)) {
+  let lunga = 0, dove = ''; for (const seme of semi) { let f = 0, x = 0, z = 0; gioca({ profilo: 'bravo', seme, ondate: 6, minuti: 4, immortale: true, mappa: pianta, controlla(p, r) {
+    const g = p.giocatore, vuole = Math.abs(r.c.avanti) + Math.abs(r.c.lato) > .3; f = vuole && Math.hypot(g.x - x, g.z - z) < .002 ? f + PASSO : 0; x = g.x; z = g.z; if (f > lunga) { lunga = f; dove = `seme ${seme}, ${x.toFixed(1)} ${z.toFixed(1)}`; }
+  } }); } return { lunga, dove };
+}
+test('varchi: chi cammina non resta mai piantato contro un mobile', t => {
+  const { lunga, dove } = fermate(); t.diagnostic(riga('fermata più lunga', `${lunga.toFixed(1)} s (${dove})`)); assert.ok(lunga < 2.5, `fermo ${lunga.toFixed(1)} s a ${dove}`);
+});

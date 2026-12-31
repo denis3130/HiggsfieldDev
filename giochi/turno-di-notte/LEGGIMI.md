@@ -20,7 +20,7 @@ Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'u
 | `assets/` | modelli (formato «tdn1», `CONTRATTO.md`), texture, suoni, movimenti, luce |
 | `strumenti/` | tutto quello che costruisce modelli, ospedale, luce e pacchetto |
 | `lab/` | pagine di prova dei singoli pezzi (non si pubblicano) |
-| `prove/` | prove automatiche delle regole e fotografo |
+| `prove/` | prove automatiche delle regole, fotografo e registratore di clip |
 
 ## Lavorarci
 
@@ -34,6 +34,8 @@ Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'u
 - Memoria del telefono: le texture stanno a circa 415 MB (prima erano 815, troppe per un iPhone). Le misure sono la voce `telefono` di `src/render/lati.js`; sul telefono si caricano 8 persone a caso su 11 e al massimo 12 zombie vivi.
 - Se il telefono chiude la pagina o ferma la grafica per troppo peso, la volta dopo il gioco riparte da solo più leggero (`PESO` in `src/principale.js`: livello 1 = immagini a metà, 6 persone, 10 zombie, qualità bassa; livello 2 = 4 persone, 8 zombie). Il livello resta scritto nel telefono (`turno-di-notte-peso`); per provarlo: `index.html?prova=1&tocco=1&peso=1`.
 - Suoni: ogni suono di `assets/suoni/indice.json` deve essere chiesto da qualcuno. I nomi `['suono', …]` nelle animazioni passano dalla tabella in `src/principale.js` (`uscita`): un nome che lì manca resta muto senza dare errore (era successo al giro della pistola sul dito). I piccoli rumori d'ambiente stanno in `src/audio/atmosfera.js`: i neon crepitano quando sfarfallano davvero, gocce, monitor, lamenti da fuori, fiato corto.
-- Varchi: il giocatore è largo 60 cm. Dopo aver spostato un mobile, un varco di quella misura esatta lo blocca: si cerca facendo giocare il robot (`prove/logica_robot.mjs`) e guardando dove resta fermo pur volendo camminare (è successo tra la barella e la transenna dell'atrio).
+- Prese delle mani: si descrivono in `strumenti/mani/prese.py` e si calcolano con `presa.py <nome>` (serve scipy), che le scrive in `dati/pose.json`. Il pollice ha un segno suo nello scheletro (l'unghia sta a -Z): in cinque prese era finito con l'unghia contro l'arma, e in quella a due mani della pistola nascosto dentro l'altra mano. Ora lo strumento avvisa da solo; comunque ogni presa si guarda ingrandita da tre lati (`lab/braccia.html`) e poi nel gioco, durante la ricarica.
+- Varchi: il giocatore è largo 60 cm. Dopo aver spostato un mobile, un varco di quella misura esatta lo blocca (è successo nell'atrio): lo controlla la prova «varchi» di `prove/logica_partite.mjs`, che fa giocare il robot e misura quanto resta piantato.
+- Clip di gioco vera col suono vero: `node prove/clip.mjs uscita.mp4` (prima il numero con la pistola, poi la lotta; una ventina di minuti senza scheda video, quindi in sottofondo). Seme, durate e larghezza si cambiano: sono spiegati in cima al file.
 
 Regole tecniche comuni in `CONTRATTO.md`, autori e licenze in `CREDITI.md`.
