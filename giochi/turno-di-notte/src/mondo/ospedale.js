@@ -16,7 +16,7 @@ export class Ospedale {
       const l = mondo.mobili[a.id] || []; for (const x of l) { x.userData.p0 = x.position.clone(); x.userData.q0 = x.quaternion.clone(); }
       if (a.tipo === 'porta') this.ante[a.id] = { a, l, t: 1, aperta: false }; else if (a.tipo === 'entrata') { this.assi[a.id] = { a, l }; for (const x of l) { x.userData.piatto = this.spessore(x); } }
     }
-    mondo.chiusa = id => { const p = this.ante[id]; return !!p && !p.aperta && !OBLO.test(p.a.stile || ''); };
+    this.ambulanza(); mondo.chiusa = id => { const p = this.ante[id]; return !!p && !p.aperta && !OBLO.test(p.a.stile || ''); };
   }
   // direzione dello spessore di un'asse: quella in cui e' piu' sottile (serve per stenderla sul pavimento)
   spessore(x) { const b = new THREE.Box3(); for (const q of this.mondo.lotti?.values?.() || []) for (const e of q.l) if (e.x === x) { const g = e.p.box || null; if (g) b.union(g); } if (b.isEmpty()) return V(0, 0, 1); b.getSize(_v); return _v.x < _v.y && _v.x < _v.z ? V(1, 0, 0) : _v.y < _v.z ? V(0, 1, 0) : V(0, 0, 1); }
@@ -61,12 +61,30 @@ export class Ospedale {
   togliArma(quale) { const g = this[`arma_${quale}`]; if (g) { g.removeFromParent(); this[`arma_${quale}`] = null; } }
   corrente() { /* la luce dei cartelli e delle macchine la accende luci.corrente */ }
 
+  // ---- l'ambulanza davanti all'ingresso ha ancora i lampeggianti accesi: due colpi a sinistra, due a destra, e quello sul tetto tra l'uno e l'altro
+  ambulanza() {
+    const a = this.mappa.arredi.find(x => x.modello === 'ambulanza'); if (!a) return; const g = a.giro * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), punti = [[-1, 2.66, -2.92], [1, 2.66, -2.92], [0, 2.70, 1.12]].map(([x, y, z]) => V(a.x + x * c + z * s, (a.y || 0) + y, a.z - x * s + z * c));
+    const u = { P: { value: punti }, k: { value: V() }, occhio: { value: V() } }, suolo = new THREE.Mesh(new THREE.PlaneGeometry(34, 26).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
+      vertexShader: 'varying vec3 q; void main() { vec4 w = modelMatrix * vec4(position, 1.); q = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `uniform vec3 P[3], k, occhio; varying vec3 q; float caso(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); } float onda(vec2 p) { vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(p), caso(p + vec2(1., 0.)), f.x), mix(caso(p + vec2(0., 1.)), caso(p + 1.), f.x), f.y); }
+        void main() { float l = 0.; vec3 v = normalize(occhio - q); float bagnato = smoothstep(.42, .62, onda(q.xz * .9) * .65 + onda(q.xz * 3.1) * .35); vec3 n = normalize(vec3((onda(q.xz * 14.) - .5) * .10, 1., (onda(q.xz * 14. + 9.) - .5) * .10));
+          for (int i = 0; i < 3; i++) { vec3 d = P[i] - q; float r = dot(d, d); d /= sqrt(r); float a = i == 0 ? k.x : i == 1 ? k.y : k.z; l += a * (.020 * max(d.y, 0.) + mix(.03, .85, bagnato) * pow(max(dot(n, normalize(d + v)), 0.), mix(60., 700., bagnato)) * .55) * 9. / (r + .6); }
+          if (q.z < 11.3 && abs(q.x) < 10.3) discard; gl_FragColor = vec4(vec3(.05, .22, 1.) * l * smoothstep(17., 9., length(q.xz - P[0].xz)), 1.); }` })); suolo.position.set(a.x, (a.y || 0) + .006, a.z + 1); suolo.renderOrder = 2; suolo.name = 'riflesso_lampeggianti';
+    const luci = punti.map(P => { const x = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { P: { value: P }, k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+      vertexShader: 'uniform vec3 P; varying vec2 u; void main() { u = position.xy; vec4 a = viewMatrix * vec4(P, 1.); a.xy += position.xy * vec2(2.4, 1.1); a.z += .12; gl_Position = projectionMatrix * a; }',
+      fragmentShader: 'uniform float k; varying vec2 u; void main() { vec2 q = u * vec2(2.4, 1.1); float r = length(q), bordo = smoothstep(1., .55, max(abs(u.x), abs(u.y))), nucleo = smoothstep(.085, .035, length(q * vec2(.62, 1.))), alone = .0042 / (r * r + .012) + .05 * exp(-abs(q.y) * 34.) * exp(-abs(q.x) * 2.3); gl_FragColor = vec4((vec3(.45, .72, 1.) * nucleo * 5. + vec3(.04, .19, 1.) * alone) * k * bordo, 1.); }' })); x.frustumCulled = false; x.renderOrder = 17; x.name = 'lampeggiante'; return x; }); this.gruppo.add(suolo, ...luci); this.soccorso = { punti, u, luci, t: 0 }; this.blu = V(punti[0].x, 0, punti[0].z);
+  }
+  lampeggia(dt, cam) {
+    const A = this.soccorso; if (!A) return; A.t = (A.t + dt) % 1.24; const colpo = t0 => { const t = A.t - t0; return t < 0 ? 0 : t < .055 ? 1 : Math.exp(-(t - .055) / .035); }, due = t0 => Math.min(1, colpo(t0) + colpo(t0 + .13)), k = [due(0), due(.62), due(.33) * .8]; A.u.k.value.set(...k); A.u.occhio.value.copy(cam.position);
+    A.luci.forEach((x, i) => { x.material.uniforms.k.value = k[i]; x.visible = k[i] > .004; }); const i = k[0] > k[1] ? 0 : 1; this.blu.set(A.punti[i].x, k[0] + k[1] + k[2], A.punti[i].z); this.colpi = k;
+  }
+
   // ---- temporale: due o tre lampi ravvicinati dalle finestre
   lampo() { let t = 0; for (let i = 0; i < 2 + Math.random() * 2; i++) { this.lampi.push({ t: -t, d: tra(.05, .13), f: tra(1.2, 4) }); t += tra(.06, .22); } }
 
   aggiorna(dt, cam, P) {
     this.porte(dt); if (this.mosse.length) this.mosse = this.mosse.filter(m => { m.t += dt; return m.fai(m, dt); });
-    let k = 0; for (const l of this.lampi) { l.t += dt; if (l.t > 0) k = Math.max(k, l.f * Math.exp(-l.t / l.d)); } this.lampi = this.lampi.filter(l => l.t < l.d * 6); for (const s of Object.values(this.luci.stanze)) s.u.lStato.value.x = 1 + k; if (this.luci.temporale) this.luci.temporale.value = k; this.mondo.mostra?.(cam);
+    let k = 0; for (const l of this.lampi) { l.t += dt; if (l.t > 0) k = Math.max(k, l.f * Math.exp(-l.t / l.d)); } this.lampi = this.lampi.filter(l => l.t < l.d * 6); this.bagliore = k; this.lampeggia(dt, cam); for (const s of Object.values(this.luci.stanze)) s.u.lStato.value.x = 1 + k; if (this.luci.temporale) this.luci.temporale.value = k; this.mondo.mostra?.(cam);
   }
   // la ripresa del menu: ferma, come la telecamera di sorveglianza che qualcuno ha dimenticato accesa, con un respiro appena
   giraMenu(t, cam) {

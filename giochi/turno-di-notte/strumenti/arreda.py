@@ -86,7 +86,7 @@ libero(s, 'barella', 3.05, -21.55, 74); libero(s, 'separe', 8.75, -22.6, 105); m
 
 # ---------------------------------------------------------------- cortile: l'ambulanza col vano verso l'ingresso, il lampione dove il guscio mette la luce
 s = 'fuori'
-libero(s, 'ambulanza', -3.6, 16.9, 7, -.1); libero(s, 'lampione', 4.63, 20.65, -159, -.1, scala=1.15)
+libero(s, 'ambulanza', -2.6, 18.9, 10, -.1); libero(s, 'lampione', 4.63, 20.65, -159, -.1, scala=1.15)
 for k in range(4): libero(s, 'siepe', -12.2 + 2 * k, 23.7, 180 * (k % 2), -.1)
 for k in range(4): libero(s, 'siepe', 7.6 + 2 * k, 23.7, 180 * (k % 2), -.1)
 for k in range(3): libero(s, 'muretto', 5.6 + 2 * k, 21.9, 180, -.1)

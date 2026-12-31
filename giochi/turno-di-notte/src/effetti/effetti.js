@@ -20,7 +20,7 @@ void main() { float f = floor(vU.z), seme = fract(vU.z), d = length(vU.xy), al;
 
 export class Effetti {
   constructor({ motore, luci, spazio, telefono = false, bossolo = null }) {
-    Object.assign(this, { motore, luci, spazio, telefono, tempo: 0, alRimbalzo: null, alSuolo: null }); this.gruppo = new THREE.Group(); this.gruppo.name = 'effetti'; motore.scena.add(this.gruppo); this.granelli(telefono ? 220 : 520); this.macchie(telefono ? 26 : 60); this.bossoli(bossolo, telefono ? 14 : 30); this.pulviscolo(telefono ? 260 : 900);
+    Object.assign(this, { motore, luci, spazio, telefono, tempo: 0, alRimbalzo: null, alSuolo: null }); this.gruppo = new THREE.Group(); this.gruppo.name = 'effetti'; motore.scena.add(this.gruppo); this.granelli(telefono ? 220 : 520); this.macchie(telefono ? 26 : 60); this.bossoli(bossolo, telefono ? 14 : 30); this.pulviscolo(telefono ? 260 : 900); this.piove(telefono ? 900 : 2600);
   }
 
   // ---- granelli ----
@@ -90,8 +90,23 @@ export class Effetti {
       fragmentShader: 'varying vec3 vC; void main() { vec2 q = gl_PointCoord - .5; float a = smoothstep(.5, .1, length(q)); gl_FragColor = vec4(vC * a, 1.); }' })); m.frustumCulled = false; m.renderOrder = 19; m.name = 'pulviscolo'; this.gruppo.add(m);
   }
 
+  // ---- pioggia ----  solo fuori dai muri: si vede dalle finestre, contro il lampione, nella torcia, nel blu dell'ambulanza e nei lampi
+  piove(n) {
+    const g = new THREE.InstancedBufferGeometry(), a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = r(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('seme', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
+    const u = this.uG = { t: { value: 0 }, pixel: { value: 1 / 700 }, occhio: { value: V() }, faroP: this.uP.faroP, faroD: this.uP.faroD, lampo: { value: 0 }, blu: { value: V() } };
+    const m = this.gocce = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide,
+      vertexShader: `attribute vec4 seme; uniform float t, pixel, lampo; uniform vec3 occhio, blu; uniform vec4 faroP, faroD; varying vec3 vC; varying vec2 vU;
+        float da(vec3 q, vec3 l) { vec3 d = l - q; return 1. / max(dot(d, d), .6); }
+        void main() { vec3 B = vec3(30., 11., 30.), d = vec3(-.13 + .05 * seme.w, -1., .06); float v = 7.6 + 1.8 * seme.w; vec3 q = seme.xyz * B + d * v * t; q = mod(q - occhio + B * .5, B) - B * .5 + occhio;
+          bool casa = (abs(q.x) < 10.3 && q.z > -30.3 && q.z < 11.3) || (q.x > -13.3 && q.x < 10.3 && q.z > -30.3 && q.z < -19.3); vec3 p = q - d * (.10 + .09 * seme.w) * position.y; vec4 a = viewMatrix * vec4(p, 1.); vec3 giu = mat3(viewMatrix) * d, lato = normalize(cross(giu, a.xyz) + vec3(1e-5, 0., 0.)); float z = max(-a.z, .05), largo = .0011, minimo = z * pixel * .5; a.xyz += lato * position.x * max(largo, minimo);
+          vec3 w = q - faroP.xyz; float D = length(w), k = dot(w / D, faroD.xyz), c = inversesqrt(1. + faroD.w * faroD.w), f = faroP.w / max(D * D, .6) * smoothstep(c, mix(c, 1., .5), k);
+          vec3 luce = vec3(.0035, .0045, .0065) + vec3(1., .62, .30) * 1.9 * da(q, vec3(4.2, 5.2, 19.5)) + vec3(1., .95, .86) * f * .10 + vec3(.62, .74, 1.) * lampo * .10 + blu.y * vec3(.05, .22, 1.) * da(q, vec3(blu.x, 2.9, blu.z)) * 2.2;
+          vC = luce * min(1., largo / minimo) * smoothstep(.4, 1.6, z) * smoothstep(15., 9., z); vU = position.xy; gl_Position = casa || q.y < -.1 ? vec4(0., 0., -9., 1.) : projectionMatrix * a; }`,
+      fragmentShader: 'varying vec3 vC; varying vec2 vU; void main() { gl_FragColor = vec4(vC * (1. - vU.x * vU.x) * smoothstep(0., .25, vU.y) * smoothstep(1., .55, vU.y), 1.); }' })); m.frustumCulled = false; m.renderOrder = 18; m.name = 'pioggia'; this.gruppo.add(m);
+  }
+
   aggiorna(dt, camera) {
-    this.tempo += dt; const { a, b, c } = this.A; let n = 0; _x.set(1, 0, 0).applyQuaternion(camera.quaternion); _y.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    this.tempo += dt; const G = this.uG; G.t.value = this.tempo % 900; G.occhio.value.copy(camera.position); G.pixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (this.motore.H || 720); G.lampo.value = this.lampo || 0; if (this.blu) G.blu.value.copy(this.blu); const { a, b, c } = this.A; let n = 0; _x.set(1, 0, 0).applyQuaternion(camera.quaternion); _y.set(0, 1, 0).applyQuaternion(camera.quaternion);
     for (const x of this.P) {
       if (!x.vivo) continue; x.t += dt; const u = x.t / x.dura; if (u >= 1) { x.vivo = false; continue; } x.v.y -= x.cade * dt; if (x.frena) x.v.multiplyScalar(Math.exp(-x.frena * dt)); x.p.addScaledVector(x.v, dt); x.angolo += x.gira * dt;
       if (x.suolo && x.p.y < .004) { if (x.forma === GOCCIA) { x.vivo = false; if (r() < .10) this.macchia('schizzo2', _v3.set(x.p.x, 0, x.p.z), SU, tra(.02, .07)); continue; } x.p.y = .004; x.v.set(x.v.x * .4, Math.abs(x.v.y) * .22, x.v.z * .4); x.gira *= .4; }
