@@ -7,6 +7,7 @@ import { Curva, Molla, liscio, liscissimo, limita, tra, smorza, mescolaMatrici }
 import { ARMI } from './armi.js';
 import { Vampata } from './vampata.js';
 import { materialeLente } from './lente.js';
+import { TEMPO, chirurgico } from './chirurgia.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M = () => new THREE.Matrix4(), UNO = V(1, 1, 1), E = new THREE.Euler(0, 0, 0, 'YXZ');
 const v1 = V(), v2 = V(), q1 = Q(), m1 = M(), m2 = M(), m3 = M();
@@ -17,11 +18,13 @@ const daPosa = p => M().compose(V(...p.p), Q().set(...p.q), V(1, 1, 1));
 const N = 15, [TRX, TRY, TRZ, RX, RY, RZ, MIRA, CORSA, GIU, CARR, CANE, GRIL, TCLIP, SPARO, FASE] = Array(N).keys();
 
 export class Vista {
-  static async carica({ motore, dir = '../assets/', dati = '../dati/', armi = Object.keys(ARMI), luci = null }) {
+  static async carica({ motore, dir = '../assets/', dati = '../dati/', armi = ['pistola'], luci = null }) {
     const json = f => fetch(dati + f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
     const [pose, B] = await Promise.all([json('pose.json'), caricaBraccia(dir + 'braccia/braccio.json')]);
     const v = new Vista(motore, B, pose, dir); v.luci = luci; if (luci) for (const m of B.materiali) luci.mobile(m, { arma: true }); await Promise.all([...armi.map(id => v.prepara(id)), v.preparaColtello()]); return v;
   }
+  // le altre armi arrivano mentre si gioca gia': nella prima ondata c'e' solo la pistola. Ognuna si prepara nella scheda video prima di servire
+  async resto() { for (const id of Object.keys(ARMI)) if (!this.armi[id]) { const a = await this.prepara(id); a.gruppo.visible = true; try { await this.motore.renderer.compileAsync(a.gruppo, this.motore.cameraArma, this.scena); } catch { /* si compila al primo uso */ } a.gruppo.visible = a.id === this.id; } }
   constructor(motore, braccia, pose, dir) {
     this.motore = motore; this.dir = dir; this.scena = motore.scenaArma; this.B = braccia; this.scena.add(braccia.destra.gruppo, braccia.sinistra.gruppo);
     this.dita = Object.fromEntries(Object.entries(pose).map(([n, p]) => [n, new PosaDita(p.dita)])); this.mani = Object.fromEntries(Object.entries(pose).filter(([, p]) => p.p).map(([n, p]) => [n, n.includes('_s') ? specchiaMatrice(daPosa(p), M()) : daPosa(p)])); // le pose della sinistra sono scritte come se fosse una destra sull'arma specchiata
@@ -33,11 +36,12 @@ export class Vista {
   }
   async prepara(id) {
     const def = ARMI[id], mod = await caricaModello(`${this.dir}armi/${def.file || id}.json`), g = new THREE.Group(); if (this.luci) for (const m of mod.materiali) this.luci.mobile(m, { arma: true }); g.matrixAutoUpdate = false; g.visible = false; g.name = 'arma_' + id; const pezzi = {};
+    const potenza = def.inciso ? mod.materiali.filter(m => m.name === (def.file || id)).map(m => chirurgico(m, def.inciso)) : [];
     const P = mod.punti || {}, lente = P.ottica ? materialeLente(P) : null;
     for (const o of [...mod.gruppo.children]) { if (!o.isMesh) continue; const vetro = lente && o.material.name === 'lente'; if (vetro) o.material = lente; o.castShadow = o.receiveShadow = !vetro; o.frustumCulled = false; const n = o.name; (pezzi[n] ||= new THREE.Group()).add(o); }
     for (const [n, p] of Object.entries(pezzi)) { p.name = n; p.matrixAutoUpdate = false; g.add(p); }
     if (pezzi.caricatore) { const c = pezzi.caricatore.clone(); c.name = 'caricatore2'; c.visible = false; pezzi.caricatore2 = c; g.add(c); }
-    const a = { id, def, gruppo: g, pezzi, punti: P, corse: P.corse || {} }; this.scena.add(g); a.anca = matrice(def.anca.p, def.anca.r); a.corsa = matrice(def.corsa.p, def.corsa.r); a.giu = matrice(def.giu.p, def.giu.r);
+    const a = { id, def, potenza, gruppo: g, pezzi, punti: P, corse: P.corse || {} }; this.scena.add(g); a.anca = matrice(def.anca.p, def.anca.r); a.corsa = matrice(def.corsa.p, def.corsa.r); a.giu = matrice(def.giu.p, def.giu.r);
     // in mira: le due tacche sull'asse della vista
     const mr = V(...(P.mirino_dietro || [0, .08, 0])), mf = V(...(P.mirino_davanti || [0, .08, -.15])), d = v1.subVectors(mf, mr).normalize(), su = Math.asin(d.y), lat = Math.atan2(-d.x, -d.z); a.mira = matrice([0, 0, 0], [-su, -lat, 0]); const o = mr.clone().applyMatrix4(a.mira); a.mira.setPosition(-o.x, -o.y - (def.mira.sotto || 0), -def.mira.distanza - o.z);
     a.destra = this.mani[def.destra] || M(); a.sinistra = this.mani[def.sinistra] || M(); a.bocca = V(...(P.bocca || [0, .06, -.2])); a.espelle = V(...(P.espulsione || [0, .06, -.05])); this.armi[id] = a; return a;
@@ -48,6 +52,7 @@ export class Vista {
   corsaPompa(s) { const { da, indietro: a, ferma: f, avanti: b } = this.arma.def.pompa; s -= da; return s < 0 ? 0 : s < a ? liscio(s / a) : s < a + f ? 1 : 1 - liscio((s - a - f) / b); }
   pompata(e) { const c = e.carrello; e.arma.multiply(matrice([-.002 * c, -.007 * c, .012 * c], [.050 * c, .018 * c, -.050 * c], m3)); }
   impugna(id, subito = false) { if (this.id && !subito) { this.prossima = id; return; } this.id = id; for (const a of Object.values(this.armi)) a.gruppo.visible = a.id === id; this.vuota = false; }
+  potenzia(id, si) { for (const u of this.armi[id]?.potenza || []) u.value = si ? 1 : 0; }
   get arma() { return this.armi[this.id]; }
 
   // ---- clip ----
@@ -58,9 +63,9 @@ export class Vista {
 
   // ---- tempo ----  s: { mira 0..1, corre, vel, aTerra, dyaw, dpitch (radianti nel fotogramma), colpi }
   aggiorna(dt, s = {}) {
-    const a = this.arma; if (!a) return; const x = this.ora; this.prima.set(x); this.dt = dt; this.tempo += dt; const d = a.def, vel = s.vel || 0, mira = s.mira || 0;
+    const a = this.arma; if (!a) return; const x = this.ora; this.prima.set(x); this.dt = dt; this.tempo += dt; TEMPO.value = this.tempo; const d = a.def, vel = s.vel || 0, mira = s.mira || 0;
     this.passo += vel * dt / (s.corre ? 1.18 : .78) * Math.PI; x[MIRA] = mira; x[CORSA] = smorza(x[CORSA], s.corre && !this.clip ? 1 : 0, s.corre ? 9 : 13, dt); x[GIU] = limita(x[GIU] + dt * (this.prossima || this.posata ? 1 / .15 : -1 / (a.def.prende || .28)), 0, 1);
-    if (this.prossima && x[GIU] >= 1) { const id = this.prossima; this.prossima = null; this.impugna(id, true); this.clip = null; if (this.avvia('prende')) x[GIU] = this.prima[GIU] = 0; }
+    if (this.prossima && x[GIU] >= 1 && this.armi[this.prossima]) { const id = this.prossima; this.prossima = null; this.impugna(id, true); this.clip = null; if (this.avvia('prende')) x[GIU] = this.prima[GIU] = 0; }
     // inerzia: l'arma resta indietro rispetto allo sguardo
     const f = 1 / Math.max(dt, .004), r = 1 - .72 * mira; this.inerzia.avanza(dt, [limita(-(s.dpitch || 0) * f * .020, -.075, .075) * r, limita(-(s.dyaw || 0) * f * .022, -.10, .10) * r, limita((s.dyaw || 0) * f * .016, -.09, .09) * r]);
     if (s.aTerra === false && this.terra) this.peso.colpo(-.10, .25); if (s.aTerra && this.terra === false) this.peso.colpo(-.42 * limita(s.caduta || 1, .3, 1.6), -.5); this.terra = s.aTerra !== false; this.peso.avanza(dt); this.colpoT.avanza(dt); this.colpoR.avanza(dt);

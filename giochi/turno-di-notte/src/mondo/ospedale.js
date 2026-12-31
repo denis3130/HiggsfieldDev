@@ -50,7 +50,7 @@ export class Ospedale {
   // ---- armi appese, distributore, tavolo ----
   async armi() {
     this.copie = {}; const serve = new Set(['pistola', ...this.mappa.interazioni.filter(i => i.arma).map(i => i.arma)]);
-    await Promise.all([...serve].map(async id => { try { const m = await caricaModello(`assets/armi/${id}.json`); m.gruppo.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; this.luci.mobile(o.material); } }); this.copie[id] = m.gruppo; } catch { /* arma non ancora pronta */ } }));
+    await Promise.all([...serve].map(async id => { try { const m = await caricaModello(`assets/armi/${id}.json`); m.gruppo.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.name === 'cartuccia') o.visible = false; if (o.material.name === 'lente') Object.assign(o.material, { transparent: true, opacity: .22, depthWrite: false, roughness: .06, metalness: 0 }).color.set(0x0b1016); this.luci.mobile(o.material); } }); this.copie[id] = m.gruppo; } catch { /* arma non ancora pronta */ } }));
     for (const i of this.mappa.interazioni) if (i.tipo === 'arma_muro' && this.copie[i.arma]) { const g = this.copie[i.arma].clone(), a = i.giro * Math.PI / 180; g.position.set(i.x + Math.sin(a) * .07, 1.42, i.z + Math.cos(a) * .07); g.rotation.set(0, a + Math.PI / 2, 0, 'YXZ'); this.gruppo.add(g); this.esposte[i.id] = g; }
   }
   macchina(quale, d) {
