@@ -13,3 +13,6 @@ Prove veloci: larghezza 640, 10 campioni, suddivisione 2 (30-40 s). Il ritaglio 
 - `forma.py`: lineamenti (RIC); RIC0 e' il volto di riferimento su cui sono disegnate le maschere (labbra, sopracciglia, capelli): non toccarlo.
 - `pg.py`: pelle, occhi, ciglia, capelli. `posa.py`: braccia e simulazione. `intero.py`: tunica, cintura, fermagli, luci.
 Da migliorare: chiazza rosa davanti all'orecchio, colletto rigido, mani coperte dal mantello, niente unghie ai piedi.
+
+## Seconda versione: `capelli_lunghi/`
+Stessa procedura, da lanciare dentro quella cartella (con `anny_x`, `base.obj` e `stoffa.npz` accanto): lineamenti nuovi, occhi castani, trucco, capelli lunghi a ciocche guida (`capelli.py`). Volto inventato. Ritratto: `intero.py 1600 36 $PWD/r.png 4 18 .6 ritratto` (circa 13 min). Prima bozza giudicata «non ci siamo bro» il 31/12.
