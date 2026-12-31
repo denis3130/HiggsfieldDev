@@ -20,7 +20,10 @@ export class Ospedale {
     this.ambulanza(); mondo.chiusa = id => { const p = this.ante[id]; return !!p && !p.aperta && !OBLO.test(p.a.stile || ''); };
   }
   // direzione dello spessore di un'asse: quella in cui e' piu' sottile (serve per stenderla sul pavimento)
-  spessore(x) { const b = new THREE.Box3(); for (const q of this.mondo.lotti?.values?.() || []) for (const e of q.l) if (e.x === x) { const g = e.p.box || null; if (g) b.union(g); } if (b.isEmpty()) return V(0, 0, 1); b.getSize(_v); return _v.x < _v.y && _v.x < _v.z ? V(1, 0, 0) : _v.y < _v.z ? V(0, 1, 0) : V(0, 0, 1); }
+  spessore(x) {
+    const b = new THREE.Box3(), t = new THREE.Box3(); for (const q of this.mondo.lotti?.values?.() || []) for (const e of q.l) if (e.x === x) { const g = q.g.get(e.p); if (!g?.attributes?.position) continue; g.boundingBox || g.computeBoundingBox(); b.union(t.copy(g.boundingBox).applyMatrix4(e.M)); }
+    if (b.isEmpty()) return V(0, 0, 1); x.userData.scatola = b.clone(); b.getSize(_v); return _v.x < _v.y && _v.x < _v.z ? V(1, 0, 0) : _v.y < _v.z ? V(0, 1, 0) : V(0, 0, 1);
+  }
 
   nuova(P) {
     this.mosse.length = 0; this.P = P; for (const p of Object.values(this.ante)) { p.aperta = false; p.t = 1; for (const x of p.l) x.quaternion.copy(x.userData.q0); }
@@ -77,7 +80,11 @@ export class Ospedale {
     this.lampeggio = new Lampeggio(this.mappa.aperture); for (const [id, e] of Object.entries(this.assi)) this.lampeggio.assi(id, e.l);
   }
   // il blu si vede addosso a tutto quello che sta nell'atrio o fuori: va chiamata quando i materiali ci sono tutti
-  vesti() { if (this.lampeggio) for (const m of this.luci.materiali) if (m.userData.luce !== 'arma') this.lampeggio.veste(m); }
+  // luce blu e alone della torcia su tutti i materiali, anche su quelli che arrivano dopo (le altre armi, i corpi)
+  vesti() {
+    if (!this.lampeggio) return; const L = this.luci; for (const m of L.materiali) m.userData.luce === 'arma' ? this.lampeggio.vesteArma(m) : this.lampeggio.veste(m);
+    if (!this.vestito) { this.vestito = true; const f = L.mobile; L.mobile = (...a) => { const r = f.apply(L, a); this.vesti(); return r; }; }
+  }
   lampeggia(dt, cam) {
     const A = this.soccorso; if (!A) return; A.t = (A.t + dt) % 1.24; const colpo = t0 => { const t = A.t - t0; return t < 0 ? 0 : t < .055 ? 1 : Math.exp(-(t - .055) / .035); }, due = t0 => Math.min(1, colpo(t0) + colpo(t0 + .13)), k = [due(0), due(.62), due(.33) * .8]; A.u.k.value.set(...k); A.u.occhio.value.copy(cam.position);
     A.luci.forEach((x, i) => { x.material.uniforms.k.value = k[i]; x.visible = k[i] > .004; }); const i = k[0] > k[1] ? 0 : 1; this.blu.set(A.punti[i].x, k[0] + k[1] + k[2], A.punti[i].z); this.colpi = k; this.lampeggio.aggiorna(A.punti, k);

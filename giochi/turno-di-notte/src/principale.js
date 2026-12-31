@@ -81,7 +81,7 @@ class Gioco {
     const { motore: M, partita: P, comandi: C, vista: W, luci: L, orda: O, effetti: E, schermo: H, suono: S } = this, g = P.giocatore, cam = M.camera; this.tempo += dt; const vive = this.stato === 'gioco' || this.stato === 'morte';
     if (vive) { const c = this.stato === 'gioco' ? C.leggi(dt, P) : null; if (c && this.apertura) { c.ispeziona = true; this.apertura = false; } P.aggiorna(dt, c); for (const a of this.attese) a.t -= dt; const ora = this.attese.filter(a => a.t <= 0); this.attese = this.attese.filter(a => a.t > 0); for (const a of ora) a.fn(); }
     if (this.stato === 'menu' || (this.stato === 'carica')) this.ospedale.giraMenu(this.tempo, cam, dt); else this.guarda(dt, g, cam);
-    if (this.stato !== 'pausa') { O.aggiorna(dt, P.zombie, cam); if (O.ombre) L.corpi(O.ombre()); L.aggiorna(dt, cam); this.abitua(dt, cam); this.occhioTorcia(dt); E.lampo = this.ospedale.bagliore; E.blu = this.ospedale.blu; E.aggiorna(dt, cam); } this.ospedale.aggiorna(dt, cam, P);
+    if (this.stato !== 'pausa') { O.aggiorna(dt, P.zombie, cam); if (O.ombre) L.corpi(O.ombre()); L.aggiorna(dt, cam); this.abitua(dt, cam); this.occhioTorcia(dt, cam); E.lampo = this.ospedale.bagliore; E.blu = this.ospedale.blu; E.aggiorna(dt, cam); } this.ospedale.aggiorna(dt, cam, P);
     const vel = Math.hypot(g.vx, g.vz), dy = angolo(g.yaw - this.passato.yaw), dp = g.pitch - this.passato.pitch; this.passato.yaw = g.yaw; this.passato.pitch = g.pitch; W.fase = fasePompa(P.armi); for (const a of P.armi.portate) W.potenzia(a.id, a.potenziata); if (vive) W.aggiorna(dt, { mira: g.mira, corre: g.corre, vel, aTerra: g.aTerra, caduta: this.caduta, dyaw: dy, dpitch: dp, spara: C.spara && P.armi.stato === 'pronta' }); for (const [n, d] of W.uscite.splice(0)) this.uscita(n, d);
     if (this.stato === 'gioco') H.aggiorna(dt, P, { apri: 3 + Math.tan(P.armi.dispersione) / Math.tan(cam.fov * Math.PI / 360) * innerHeight / 2, mirino: g.corre || P.armi.stato === 'ricarica' || P.armi.stato === 'ispeziona' ? .25 : limita(1 - g.mira * 1.6, 0, 1) });
     if (this.stato === 'morte') { this.tMorte += dt; if (this.tMorte > 3.4) { this.stato = 'fine'; C.sblocca(); H.fine(this.referto, this.sparati ? Math.min(1, this.aSegno / this.sparati) : 0); } }
@@ -92,12 +92,16 @@ class Gioco {
   // l'occhio si abitua: quando la torcia batte su qualcosa di vicino la luce cala, se no i visi bruciano
   // l'occhio si abitua: nelle stanze buie l'immagine sale piano, quando torna la luce scende in fretta; la torcia cala di quanto serve per non bruciare
   abitua(dt, cam) {
-    const L = this.luci; if (!L.irradianza || !L.dati) { this.occhio = 1; return; } const p = cam.position, e = L.irradianza(p.x, p.y, p.z), y = Math.max(.002, .25 * e[0] + .65 * e[1] + .1 * e[2]), meta = limita((.16 / (y + .02)) ** .60, .95, 3.2); this.occhio = smorza(this.occhio ?? meta, meta, meta < (this.occhio ?? meta) ? 2.4 : .9, dt);
+    const L = this.luci; if (!L.irradianza || !L.dati) { this.occhio = 1; return; } const p = cam.position, e = L.irradianza(p.x, p.y, p.z), y = Math.max(.002, .25 * e[0] + .65 * e[1] + .1 * e[2]), meta = limita((.17 / (y + .012)) ** .60, .95, 4); this.occhio = smorza(this.occhio ?? meta, meta, meta < (this.occhio ?? meta) ? 2.4 : .9, dt);
   }
-  occhioTorcia(dt) {
-    const L = this.luci, f = L.faro; if (!(f.intensity > 0)) return; const o = f.position, d = _c.subVectors(f.target.position, o).normalize(), muro = this.partita.spazio.raggio(o.x, o.y, o.z, d.x, d.y, d.z, 9)?.t ?? 9, z = this.orda.raggio?.(o.x, o.y, o.z, d.x, d.y, d.z, muro)?.t ?? muro;
-    this.quantoVicino = smorza(this.quantoVicino ?? 1, limita(.10 + .90 * (Math.min(muro, z) / 4.2) ** 1.35, .10, 1), z < muro ? 9 : 5, dt); f.intensity *= this.quantoVicino; L.u.lFaroP.value.w *= this.quantoVicino; L.eco.intensity *= .35 + .65 * this.quantoVicino; const k = (this.occhio || 1) ** -.7; f.intensity *= k; L.u.lFaroP.value.w *= k; L.eco.intensity *= 3.4; if (L.u.lEco) L.u.lEco.value.w *= 2.4 * (.35 + .65 * this.quantoVicino);
+  occhioTorcia(dt, cam) {
+    const L = this.luci, f = L.faro, lu = this.ospedale.lampeggio?.u; if (lu) { lu.alone.value = 1.1 * (L.vTorcia || 0); lu.cade.value = 1.15 * (L.vTorcia || 0) * (this.occhio || 1) ** -.8; } if (!(f.intensity > 0)) return; const o = f.position, d = _c.subVectors(f.target.position, o).normalize(), muro = this.partita.spazio.raggio(o.x, o.y, o.z, d.x, d.y, d.z, 9)?.t ?? 9, z = this.orda.raggio?.(o.x, o.y, o.z, d.x, d.y, d.z, muro)?.t ?? muro;
+    this.quantoVicino = smorza(this.quantoVicino ?? 1, limita(.10 + .90 * (Math.min(muro, z) / 4.2) ** 1.35, .10, 1), z < muro ? 9 : 5, dt); f.intensity *= this.quantoVicino; L.u.lFaroP.value.w *= this.quantoVicino; L.eco.intensity *= .35 + .65 * this.quantoVicino;
+    const occhio = this.occhio || 1, k = occhio ** -.7; f.intensity *= k; L.u.lFaroP.value.w *= k; L.eco.intensity *= 3.4;
+    // braccia e arma: la luce che torna dal muro piu' quella che la torcia lascia cadere dall'alto, da dietro la spalla (se no al buio restano una sagoma nera)
+    const e = L.u.lEco?.value; if (e) { const a = e.w * 2.4 * (.35 + .65 * this.quantoVicino), b = .16 * (L.vTorcia ?? 1) * occhio ** -.8; _c.set(.34, .72, .6).normalize().transformDirection(cam.matrixWorld); e.set((e.x * a + _c.x * b) / (a + b), (e.y * a + _c.y * b) / (a + b), (e.z * a + _c.z * b) / (a + b), a + b); }
   }
+
   // occhi: posto della partita, più passo, rinculo, colpi presi e caduta
   guarda(dt, g, cam) {
     const o = this.partita.occhi(), w = this.vista, p = w.passo || 0, k = (w.ampiezza || 0) * (1 - .7 * g.mira), m = this.tMorte ? limita(this.tMorte / 1.05, 0, 1) ** 2 : 0, t = this.tempo; this.scossa = smorza(this.scossa, 0, 7, dt); this.colpoVista = smorza(this.colpoVista, 0, 16, dt); this.caduta = smorza(this.caduta || 0, 0, 7, dt);

@@ -24,7 +24,7 @@ export class Vista {
     const v = new Vista(motore, B, pose, dir); v.luci = luci; if (luci) for (const m of B.materiali) luci.mobile(m, { arma: true }); await Promise.all([...armi.map(id => v.prepara(id)), v.preparaColtello()]); return v;
   }
   // le altre armi arrivano mentre si gioca gia': nella prima ondata c'e' solo la pistola. Ognuna si prepara nella scheda video prima di servire
-  async resto() { for (const id of Object.keys(ARMI)) if (!this.armi[id]) { const a = await this.prepara(id); a.gruppo.visible = true; try { await this.motore.renderer.compileAsync(a.gruppo, this.motore.cameraArma, this.scena); } catch { /* si compila al primo uso */ } a.gruppo.visible = a.id === this.id; } }
+  async resto() { for (const id of Object.keys(ARMI)) if (!this.armi[id]) { const a = await this.prepara(id), g = a.gruppo, casa = g.parent; casa?.remove(g); g.visible = true; try { await this.motore.renderer.compileAsync(g, this.motore.cameraArma, this.scena); } catch { /* si compila al primo uso */ } casa?.add(g); g.visible = a.id === this.id; } }  // fuori dalla scena mentre si prepara: se no si vede per un attimo
   constructor(motore, braccia, pose, dir) {
     this.motore = motore; this.dir = dir; this.scena = motore.scenaArma; this.B = braccia; this.scena.add(braccia.destra.gruppo, braccia.sinistra.gruppo);
     this.dita = Object.fromEntries(Object.entries(pose).map(([n, p]) => [n, new PosaDita(p.dita)])); this.mani = Object.fromEntries(Object.entries(pose).filter(([, p]) => p.p).map(([n, p]) => [n, n.includes('_s') ? specchiaMatrice(daPosa(p), M()) : daPosa(p)])); // le pose della sinistra sono scritte come se fosse una destra sull'arma specchiata
