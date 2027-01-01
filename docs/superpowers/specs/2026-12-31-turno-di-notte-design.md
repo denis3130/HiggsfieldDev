@@ -51,3 +51,22 @@ altri file mandati da Denis non entrano nel repository. Pubblicazione come pagin
 ## Come si verifica
 Prove automatiche per le regole; un robot che gioca più ondate da solo; foto confrontate col reel per braccia e arma; critici che
 guardano ogni ambiente e ogni zombie da vicino; prova su schermi da telefono; nessun errore e nessun blocco di sicurezza della pagina.
+
+## Dopo la prima versione: renderlo più divertente (proposta del 1/1/2027, in attesa dell'ok)
+Denis: «come possiamo migliorarlo? per renderlo più intrattenente».
+
+**Misure** (giocatore automatico, `prove/ritmo.mjs`; profilo «normale», 32 partite): 6,4 minuti, ondata 6 o 7, 8-10 mila punti contro
+circa 20 mila di prezzi senza contare le porte; nessuno entro 10 m per più di un quarto del tempo, fino a 20-29 s di fila; mai entrato in
+ambulatorio, radiologia, degenza e operatoria (21 partite controllate). Nel codice: gli undici aspetti degli zombie non cambiano il
+comportamento, il numero con la pistola è solo da vedere, l'orologio compare solo nel referto finale, non si può vincere.
+
+**Proposta: la notte a ore.** Un'ondata è un'ora, dalle 22 alle 6, con l'ora sempre visibile; ogni ora porta una cosa nuova e alle 6 si vince.
+22 pazienti lenti · 23 guardie col giubbotto (conta la testa) · 24 va via la luce finché non si accende il generatore · 1 l'infermiera che
+urla e fa correre gli altri · 2 il chirurgo che si muove solo quando non lo guardi · 3 il giro del primario (lento, non si uccide, si scappa) ·
+4 tutti insieme · 5 il primario torna e si può abbattere · 6 alba, arrivano i soccorsi. Prezzi più bassi e pause più corte, così in una notte
+si gira tutto l'ospedale. La luce lo permette già: due strati, emergenza e neon, regolabili (`CONTRATTO.md`); per l'alba ne serve un terzo.
+
+**Dopo, nell'ordine:** premi lasciati dagli zombie; il numero con la pistola che, finito con uno zombie vicino, dà punti doppi; tre sfide a
+notte che sbloccano guanti, pistole e numeri nuovi. **Non adesso:** un'altra mappa o altre modalità.
+
+**Da sistemare se si fa:** il fucile si chiama già «Primario»: cambiargli nome.

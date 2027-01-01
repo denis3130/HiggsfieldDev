@@ -38,5 +38,6 @@ Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'u
 - Varchi: il giocatore è largo 60 cm. Dopo aver spostato un mobile, un varco di quella misura esatta lo blocca (è successo nell'atrio): lo controlla la prova «varchi» di `prove/logica_partite.mjs`, che fa giocare il robot e misura quanto resta piantato.
 - Clip di gioco vera col suono vero: `node prove/clip.mjs uscita.mp4` (prima il numero con la pistola, poi la lotta; una ventina di minuti senza scheda video, quindi in sottofondo). Seme, durate e larghezza si cambiano: sono spiegati in cima al file.
 - Partita vera sul pacchetto pronto: `node prove/vero.mjs /opt/lab/pubblica tel 740 360` (o `pc 640 360`): regole severe della pagina, tocchi o mouse veri, peso scaricato, errori e tre foto. Da rifare dopo ogni pacchetto, prima di aggiornare la pagina.
+- Quanto è varia una partita: `node prove/ritmo.mjs normale 1 4` dà durata, tempi morti, stanze e novità viste dal giocatore automatico. Da rifare prima e dopo ogni cambio alle regole.
 
 Regole tecniche comuni in `CONTRATTO.md`, autori e licenze in `CREDITI.md`.
