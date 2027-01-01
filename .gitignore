@@ -16,3 +16,11 @@ scripts/guida.ass
 scripts/bivio/musica/utente/
 # cache generata da graphify
 graphify-out/
+# foto private mandate dall'utente e tutto quello che se ne ricava (ricalchi, mappe, confronti): restano solo sulla macchina
+scripts/pg_realistico/**/tracce_locali.py
+scripts/pg_realistico/**/foto.*
+!scripts/pg_realistico/**/foto.py
+scripts/pg_realistico/**/*.npz
+scripts/pg_realistico/**/*.exr
+scripts/pg_realistico/**/*.pkl
+scripts/pg_realistico/**/*.png

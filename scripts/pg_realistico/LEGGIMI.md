@@ -16,3 +16,6 @@ Da migliorare: chiazza rosa davanti all'orecchio, colletto rigido, mani coperte 
 
 ## Seconda versione: `capelli_lunghi/`
 Stessa procedura, da lanciare dentro quella cartella (con `anny_x`, `base.obj` e `stoffa.npz` accanto): lineamenti nuovi, occhi castani, trucco, capelli lunghi a ciocche guida (`capelli.py`). Volto inventato. Ritratto: `intero.py 1600 36 $PWD/r.png 4 18 .6 ritratto` (circa 13 min). Prima bozza giudicata «non ci siamo bro» il 31/12.
+
+## Terza versione: `come_in_foto/` (31/12/2026 – 1/1/2027)
+Rifatta da capo dopo «non ci siamo bro» e «migliora in 3d», poi «falla come questa mia amica» con una foto: volto inventato, capelli neri con la frangia, trucco, luce e inquadratura presi dalla foto. Ritratto e figura intera nel campo di grano, maglione fatto di filo vero, jeans simulati, mani e stivaletti veri. 0 crediti. Comandi, lezioni e **autori da citare** in `come_in_foto/LEGGIMI.md`. La foto è privata: lì dentro non c'è, e non ci va.
