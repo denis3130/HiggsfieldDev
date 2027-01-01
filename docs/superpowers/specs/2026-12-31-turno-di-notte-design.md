@@ -52,7 +52,7 @@ altri file mandati da Denis non entrano nel repository. Pubblicazione come pagin
 Prove automatiche per le regole; un robot che gioca più ondate da solo; foto confrontate col reel per braccia e arma; critici che
 guardano ogni ambiente e ogni zombie da vicino; prova su schermi da telefono; nessun errore e nessun blocco di sicurezza della pagina.
 
-## Dopo la prima versione: renderlo più divertente (proposta del 1/1/2027, in attesa dell'ok)
+## Dopo la prima versione: renderlo più divertente (proposta del 1/1/2027, superata lo stesso giorno: vedi «Codice rosso»)
 Denis: «come possiamo migliorarlo? per renderlo più intrattenente».
 
 **Misure** (giocatore automatico, `prove/ritmo.mjs`; profilo «normale», 32 partite): 6,4 minuti, ondata 6 o 7, 8-10 mila punti contro
@@ -70,3 +70,30 @@ si gira tutto l'ospedale. La luce lo permette già: due strati, emergenza e neon
 notte che sbloccano guanti, pistole e numeri nuovi. **Non adesso:** un'altra mappa o altre modalità.
 
 **Da sistemare se si fa:** il fucile si chiama già «Primario»: cambiargli nome.
+
+## «Codice rosso»: partite in singolo, duo, trio e squadra (proposta del 1/1/2027, in attesa dell'ok)
+Risposta di Denis alla notte a ore: «ci serve qualcosa che funzioni davvero bro», «tipo una partita in singolo duo trio e squadre», «qualcosa
+che non sia troppo lenta ma avvolgente e sempre più difficile».
+
+**In una frase:** un paziente vivo è bloccato in un reparto; correte a prenderlo, spingete la barella fino all'ambulanza con l'orda addosso,
+ripartite per il prossimo, ogni volta più lontano e più duro. Formula già provata: il carico da scortare (Overwatch, Team Fortress) più
+l'orda in squadra (Left 4 Dead, World War Z).
+
+- **Giro** (2 minuti circa): chiamata, corsa al reparto, barella (va avanti solo con qualcuno vicino, più veloce in due), carico, scelta di
+  un potenziamento su tre, chiamata dopo. Mai pause: gli zombie nascono di continuo e il cuore del paziente scende.
+- **Squadra:** da 1 a 4. Posti vuoti ai colleghi guidati dal computer (il cervello c'è già: `prove/logica_robot.mjs`). Chi cade striscia e
+  spara con la pistola: 30 secondi per rialzarlo. Da tre in su, a volte due pazienti insieme.
+- **Sempre più difficile:** a ogni paziente più zombie e più veloci, e uno nuovo: guardia col giubbotto, infermiera che urla e fa correre gli
+  altri, chirurgo che si muove solo quando non lo guardi, primario. Poi combinati, al buio, con le strade bloccate.
+- **Fine:** cadete tutti o perdete due pazienti. Record: pazienti salvati, uno per singolo, duo, trio, squadra.
+
+**Modi considerati.** (1) Barella e orda, scelto: chiaro in una frase, sempre in movimento, fa vedere tutto l'ospedale. (2) Ondate senza fine
+con potenziamenti: più facile, ma si sta sempre nella stessa sala. (3) Squadre che si sparano: col ritardo del collegamento i colpi non
+sarebbero precisi; la sfida tra squadre si fa sulla classifica.
+
+**Collegamento.** Capacità `room` degli artifact (`describe_capabilities`): stanze con un nome, stato di ognuno fino a 4 KiB e circa 30 volte al
+secondo, niente server esterni. Uno ospita la partita, gli altri mandano posizione e colpi. Misurato: 24 zombie e un giocatore stanno in
+356 byte, e far girare le regole costa 8 ms per ogni secondo di gioco. Entrano solo persone con un account Claude invitate da lui; non chi ha
+il link pubblico. Dal cloud si può solo simulare: la prova vera è telefono più PC col suo account, poi un amico.
+
+**Ordine:** prima la modalità nuova in singolo e coi colleghi guidati dal computer, poi gli amici in rete, poi classifica e sfide.
