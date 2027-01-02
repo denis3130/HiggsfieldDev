@@ -71,7 +71,7 @@ notte che sbloccano guanti, pistole e numeri nuovi. **Non adesso:** un'altra map
 
 **Da sistemare se si fa:** il fucile si chiama già «Primario»: cambiargli nome.
 
-## «Codice rosso»: partite in singolo, duo, trio e squadra (proposta del 1/1/2027, in attesa dell'ok)
+## «Codice rosso»: partite in singolo, duo, trio e squadra (proposta e approvata l'1/1/2027: «vai bro, costruisci codice rosso»)
 Risposta di Denis alla notte a ore: «ci serve qualcosa che funzioni davvero bro», «tipo una partita in singolo duo trio e squadre», «qualcosa
 che non sia troppo lenta ma avvolgente e sempre più difficile».
 
@@ -97,3 +97,13 @@ secondo, niente server esterni. Uno ospita la partita, gli altri mandano posizio
 il link pubblico. Dal cloud si può solo simulare: la prova vera è telefono più PC col suo account, poi un amico.
 
 **Ordine:** prima la modalità nuova in singolo e coi colleghi guidati dal computer, poi gli amici in rete, poi classifica e sfide.
+
+### Scelte fatte costruendo (mie, da correggere se dice altro)
+
+- Ordine: singolo e squadra col computer, poi amici in rete, poi classifica. Piano: `docs/superpowers/plans/2027-01-01-codice-rosso.md`.
+- La barella corre su una rotaia calcolata: chi la tiene spinge con «avanti» dovunque guardi, con la pistola nella destra e la sinistra sulla sbarra. In due va più forte. Si prende anche da davanti, così una porta stretta non blocca nessuno.
+- L'ambulanza carica il paziente, chiude i portelloni, parte e ne torna una: ogni paziente ha il suo viaggio.
+- Un paziente a cui si ferma il cuore si rialza e diventa uno di loro.
+- Niente soldi in questa modalità: le armi alle pareti si staccano gratis, le munizioni si riempiono a ogni consegna, i miglioramenti sono le carte.
+- Da soli si ha una siringa di adrenalina per rialzarsi; in squadra ti rialza un compagno entro 30 secondi; chi muore torna con l'ambulanza del paziente dopo.
+- Il fucile si chiamava «Primario», come il capo degli zombie: in gioco diventa «Bisturi».
