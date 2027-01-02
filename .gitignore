@@ -17,3 +17,7 @@ scripts/bivio/musica/utente/
 
 # Cache generata da graphify
 graphify-out/
+
+# Promo: render e audio si rifanno col codice
+scripts/promo/out/
+scripts/promo/*/audio/
