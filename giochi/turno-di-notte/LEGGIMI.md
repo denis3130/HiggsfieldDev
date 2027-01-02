@@ -1,12 +1,13 @@
 # Turno di notte
 
-Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'ultimo rimasto in un ospedale di notte: pazienti, medici e infermieri morti si rialzano, strappano le assi dalle finestre ed entrano.
+Sparatutto in prima persona nel browser (computer e telefono), in un ospedale di notte pieno di zombie. Due modalità: **Codice rosso** (salvare pazienti, da soli o in squadra fino a quattro) e **Notte a ondate** (resistere da soli).
 
 ## Come si gioca
 
 - **Computer:** WASD per camminare, mouse per guardare, clic per sparare, clic destro per mirare, R ricarica, F usa (porte, armi, macchine, assi), V coltello, C accucciato, Maiusc corre, Spazio salta, **I ispeziona** (la pistola gira sul dito come nel reel), 1-2 o rotella cambiano arma, Esc pausa.
 - **Telefono:** levetta a sinistra per muoversi, dito a destra per guardare, tasti per sparare, mirare, ricaricare e usare.
-- Colpi e uccisioni danno punti; coi punti si aprono porte, si comprano armi e flebo (potenziamenti). Il generatore nel locale tecnico riaccende la corrente e tutto il reparto cambia luce.
+- **Codice rosso:** arriva una chiamata, si segue la linea a terra fino al paziente, uno spinge la barella (F / tasto mano) e gli altri coprono, fino all'ambulanza. Il cuore del paziente cala. Dopo ogni salvataggio si sceglie una carta su tre. Chi cade si siede, spara e ha 30 secondi per farsi rialzare. Si perde con due pazienti persi o con tutti a terra. Gli zombie crescono a ogni chiamata e arrivano tipi nuovi (guardia col giubbotto, infermiera che urla, chirurgo che si muove quando non lo guardi, primario). I posti vuoti li prendono colleghi guidati dal computer.
+- **Notte a ondate:** colpi e uccisioni danno punti; coi punti si aprono porte, si comprano armi e flebo (potenziamenti). Il generatore nel locale tecnico riaccende la corrente e tutto il reparto cambia luce.
 
 ## Com'è fatto
 
@@ -16,7 +17,8 @@ Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'u
 | `src/logica/` | regole pure, senza grafica: ondate, punti, porte, armi, percorsi. Tutti i valori di bilanciamento in `config.js` |
 | `src/render/` | motore, materiali, luce calcolata, riflessi, resa finale |
 | `src/arma/`, `src/zombie/`, `src/effetti/`, `src/audio/`, `src/ui/`, `src/mondo/` | mani e armi, orda, sangue e fumo, suoni, schermate, ospedale |
-| `dati/` | mappa, arredi, pose, crediti |
+| `src/vivi/` | Codice rosso in scena: colleghi e pazienti vivi, barella, ambulanza, linea a terra (`soccorso.js` li tiene insieme) |
+| `dati/` | mappa, arredi, pose, rotaie della barella, crediti |
 | `assets/` | modelli (formato «tdn1», `CONTRATTO.md`), texture, suoni, movimenti, luce |
 | `strumenti/` | tutto quello che costruisce modelli, ospedale, luce e pacchetto |
 | `lab/` | pagine di prova dei singoli pezzi (non si pubblicano) |
@@ -25,10 +27,12 @@ Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'u
 ## Lavorarci
 
 - Provarlo: `node prove/server.mjs` e aprire la pagina; con `?prova=1` il gioco non parte da solo e si comanda da fuori (`window.gioco`).
-- Prove delle regole: `node prove/logica_regole.mjs`, `logica_spazio.mjs`, `logica_partite.mjs`.
+- Prove delle regole: `node prove/logica_regole.mjs`, `logica_spazio.mjs`, `logica_partite.mjs`, `rosso_regole.mjs`.
+- Codice rosso nelle regole (`src/logica/`): `rosso.js` la missione, `barella.js` e `rotaia.js` la barella su percorsi pronti (`dati/rotaie.json`, li fa `strumenti/genera_rotaie.mjs`), `persona.js` chiunque sia vivo, `collega.js` chi è guidato dal computer, `doti.js` le carte, `azioni.js` cosa si può fare col tasto F, `config_rosso.js` tutti i numeri. Quanto è dura: `node prove/rosso_ritmo.mjs 3 normale 4` (squadra, bravura, partite) fa giocare il computer e conta i salvati.
+- Per sapere che partita è: `partita.modo === 'rosso'`, mai `partita.missione` (esiste sempre).
 - Arredi: posizioni in `strumenti/arreda.py` (deve dire «nessun problema»).
 - Ospedale: `strumenti/guscio/costruisci.py <scena.blend>`, poi la luce con `strumenti/luce/tutto.sh <scena.blend> <lavoro> <uscita>` (circa 20 minuti con 4 processori liberi) e l'uscita va in `assets/mondo/`. Se cambia un modello o una texture di un arredo la luce va rifatta, altrimenti i colori non combaciano.
-- Pubblicarlo: `node strumenti/crediti.mjs`, poi `node strumenti/impacchetta.mjs <cartella>` (circa due minuti): prende solo i file usati e mette immagini, modelli e dati in pochi pacchi (`pacchi/*.json`, li legge `src/render/pacchi.js`), uno per area, con le versioni `tel_` (immagini leggere) e `pc_` (piene). Escono circa 90 file invece di 890 e `pubblica_gruppi.json` con l'elenco da caricare (al massimo 60 MB per volta).
+- Pubblicarlo: `node strumenti/crediti.mjs`, poi `node strumenti/impacchetta.mjs <cartella>` (circa due minuti): prende solo i file usati e mette immagini, modelli e dati in pochi pacchi (`pacchi/*.json`, li legge `src/render/pacchi.js`), uno per area, con le versioni `tel_` (immagini leggere) e `pc_` (piene). I pacchi di Codice rosso (`rosso`, `@rosso`, `@v_<persona>`) non si aspettano: si scaricano mentre si è già nel menu. Lo strumento avvisa se manca un file importato (era successo con `src/vivi`: la pagina restava ferma sul caricamento senza dire niente). Escono circa 130 file invece di 1000 e `pubblica_gruppi.json` con l'elenco da caricare (al massimo 60 MB per volta).
 - Provare il pacchetto come lo apre chi gioca: `prove/server.mjs` usa le stesse regole severe della pagina pubblicata.
 - È un artifact privato su claude.ai: slug `0a64e6ec-0bc4-42ea-b120-604d0bb67d65`. Per aggiornarlo si caricano solo i file cambiati (e i pacchi toccati, con `pacchi/indice.json`).
 - Memoria del telefono: le texture stanno a circa 415 MB (prima erano 815, troppe per un iPhone). Le misure sono la voce `telefono` di `src/render/lati.js`; sul telefono si caricano 8 persone a caso su 11 e al massimo 12 zombie vivi.
@@ -37,7 +41,7 @@ Sparatutto in prima persona a ondate, nel browser (computer e telefono). Sei l'u
 - Prese delle mani: si descrivono in `strumenti/mani/prese.py` e si calcolano con `presa.py <nome>` (serve scipy), che le scrive in `dati/pose.json`. Il pollice ha un segno suo nello scheletro (l'unghia sta a -Z): in cinque prese era finito con l'unghia contro l'arma, e in quella a due mani della pistola nascosto dentro l'altra mano. Ora lo strumento avvisa da solo; comunque ogni presa si guarda ingrandita da tre lati (`lab/braccia.html`) e poi nel gioco, durante la ricarica.
 - Varchi: il giocatore è largo 60 cm. Dopo aver spostato un mobile, un varco di quella misura esatta lo blocca (è successo nell'atrio): lo controlla la prova «varchi» di `prove/logica_partite.mjs`, che fa giocare il robot e misura quanto resta piantato.
 - Clip di gioco vera col suono vero: `node prove/clip.mjs uscita.mp4` (prima il numero con la pistola, poi la lotta; una ventina di minuti senza scheda video, quindi in sottofondo). Seme, durate e larghezza si cambiano: sono spiegati in cima al file.
-- Partita vera sul pacchetto pronto: `node prove/vero.mjs /opt/lab/pubblica tel 740 360` (o `pc 640 360`): regole severe della pagina, tocchi o mouse veri, peso scaricato, errori e tre foto. Da rifare dopo ogni pacchetto, prima di aggiornare la pagina.
+- Partita vera sul pacchetto pronto: `node prove/vero.mjs /opt/lab/pubblica tel 740 360` (o `pc 640 360`; in fondo `rosso` o `ondate`): regole severe della pagina, tocchi o mouse veri, peso scaricato, errori e tre foto. Da rifare dopo ogni pacchetto, prima di aggiornare la pagina.
 - Quanto è varia una partita: `node prove/ritmo.mjs normale 1 4` dà durata, tempi morti, stanze e novità viste dal giocatore automatico. Da rifare prima e dopo ogni cambio alle regole.
 
 Regole tecniche comuni in `CONTRATTO.md`, autori e licenze in `CREDITI.md`.
