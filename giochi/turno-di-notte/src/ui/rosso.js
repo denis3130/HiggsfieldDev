@@ -2,6 +2,7 @@
 import { DOTI } from '../logica/doti.js';
 import { Vector3 } from '../../lib/three/three.module.js';
 import { quota } from '../mondo/quota.js';
+import { ADDII } from './amici.js';
 
 const $ = s => document.querySelector(s), limita = (v, a, b) => Math.min(b, Math.max(a, v)), el = (tag, classe, testo = '') => { const e = document.createElement(tag); if (classe) e.className = classe; e.textContent = testo; return e; };
 const segna = (k, si) => { const d = document.documentElement.dataset; if (si) d[k] = 'si'; else delete d[k]; }; // lo leggono gli stili: con le carte aperte o a terra il resto si fa da parte
@@ -15,7 +16,7 @@ const SPECIE = d => (d.arma ? 'Arma' : d.squadra ? 'Per la squadra' : 'Per te');
 
 export class SchermoRosso {
   constructor(schermo) {
-    Object.assign(this, { schermo, el: Object.fromEntries(['rosso', 'salvati', 'persi', 'caso', 'cuore', 'quanto', 'ordine', 'radio', 'squadra', 'segnale', 'nomi', 'carte', 'giu'].map(n => [n, $('#' + n)])), prima: {}, coda: [], tRadio: 0, aperte: null, righe: [], targhe: [], P: null, battito: 0 });
+    Object.assign(this, { schermo, el: Object.fromEntries(['rosso', 'salvati', 'persi', 'caso', 'cuore', 'quanto', 'ordine', 'radio', 'squadra', 'segnale', 'nomi', 'carte', 'giu', 'linea'].map(n => [n, $('#' + n)])), prima: {}, coda: [], tRadio: 0, aperte: null, righe: [], targhe: [], P: null, battito: 0 });
     this.el.carte.addEventListener('pointerdown', e => { const b = e.target.closest('[data-carta]'); if (b) { e.preventDefault(); this.scegli?.(+b.dataset.carta); } }); this.record(); this.squadraMenu(); this.pronta(false);
   }
   scrivi(k, v, fn) { if (this.prima[k] !== v) { this.prima[k] = v; fn(v); } }
@@ -24,13 +25,13 @@ export class SchermoRosso {
   squadraMenu() {
     const o = this.schermo.opzioni, c = $('#quanti'); for (const b of c.children) { b.setAttribute('aria-pressed', +b.dataset.quanti === o.squadra); b.addEventListener('click', () => { o.squadra = +b.dataset.quanti; this.schermo.salva(); for (const x of c.children) x.setAttribute('aria-pressed', x === b); this.record(); }); }
   }
-  record() { const r = this.schermo.opzioni.recordRosso?.[this.schermo.opzioni.squadra]; this.testo = r ? `Record: ${r.salvati} ${r.salvati === 1 ? 'salvato' : 'salvati'}` : ''; if (this.siPuo) $('#record_rosso').textContent = this.testo; }
+  record() { const r = this.schermo.opzioni.recordRosso?.[this.schermo.opzioni.squadra]; this.testo = r ? `Record: ${r.salvati}` : ''; if (this.siPuo) $('#record_rosso').textContent = this.testo; }
   pronta(si) { this.siPuo = si; $('#record_rosso').textContent = si ? this.testo : 'Arriva l’ambulanza…'; }
 
   // ---- partita nuova ----
   nuova(P) {
-    this.P = P.modo === 'rosso' ? P : null; this.prima = {}; this.volte = {}; this.coda.length = 0; this.tRadio = 0; this.chiudiCarte(); const { radio, squadra, nomi, giu, segnale } = this.el; radio.textContent = ''; radio.classList.remove('vivo'); squadra.replaceChildren(); nomi.replaceChildren(); giu.hidden = true; segna('giu', false); segna('fuori', false); segnale.hidden = true; this.righe = []; this.targhe = []; if (!this.P) return;
-    for (const p of P.squadra) { if (p === P.io) continue; const r = el('div', 'uno'), n = el('span', 'nome', p.nome), b = el('i'), s = el('em'); r.append(n, s, b); squadra.append(r); this.righe.push({ p, r, b, s, v: -1, t: '' }); const t = el('div', 'targa'), c = el('span', '', p.nome), k = el('b'); t.append(k, c); nomi.append(t); this.targhe.push({ p, t, c, k, stato: '' }); }
+    this.P = P.modo === 'rosso' ? P : null; this.prima = {}; this.volte = {}; this.coda.length = 0; this.tRadio = 0; this.chiudiCarte(); const { radio, squadra, nomi, giu, segnale } = this.el; radio.textContent = ''; radio.classList.remove('vivo'); squadra.replaceChildren(); nomi.replaceChildren(); giu.hidden = this.el.linea.hidden = true; segna('giu', false); segna('fuori', false); segnale.hidden = true; this.righe = []; this.targhe = []; if (!this.P) return;
+    for (const p of P.squadra) { if (p === P.io) continue; const r = el('div', 'uno'), n = el('span', 'nome', p.nome), b = el('i'), s = el('em'); r.append(n, s, b); squadra.append(r); this.righe.push({ p, r, n, b, s, v: -1, t: '' }); const t = el('div', 'targa'), c = el('span', '', p.nome), k = el('b'); t.append(k, c); nomi.append(t); this.targhe.push({ p, t, c, k, stato: '' }); }
   }
 
   // ---- messaggi ----
@@ -55,6 +56,9 @@ export class SchermoRosso {
   aTerra(p, mio) { if (!mio) this.dice(p.nome, 'Sono a terra, aiuto!', 2.8, true); }
   rialzato(p, mio, da) { if (mio) { if (da && da !== p) this.dice(da.nome, 'Su, in piedi.', 1.8, true); } else if (da === this.P.io) this.dice(p.nome, 'Grazie. Andiamo.', 1.8); }
   caduto(p, mio) { if (!mio) this.centrale(`${p.nome} non risponde più.`, 3, true); }
+
+  // in rete: qualcuno prende il posto di un collega, o glielo lascia
+  cambiata(d) { for (const r of this.righe) if (r.n.textContent !== r.p.nome) r.n.textContent = r.p.nome; for (const t of this.targhe) if (t.c.textContent !== t.p.nome) t.c.textContent = t.p.nome; if ((d.era ?? d.altro) === d.nome && d.entra || d.chi === this.P.io.id) return; this.centrale(d.entra ? `${d.nome} è in corsia, al posto di ${d.altro}.` : `${d.nome} ha lasciato il turno: al suo posto c’è ${d.altro}.`, 3); }
 
   // ---- carte ----
   carte(lista) {
@@ -88,6 +92,8 @@ export class SchermoRosso {
     }
     // a terra, o morto
     const giu = io.stato === 'a_terra' ? `Sei a terra|${Math.ceil(io.tTerra)}|${this.soccorre(P)}` : io.stato === 'morto' && P.stato === 'gioco' ? `Sei fuori gioco||Torni con la prossima ambulanza${gioco.soccorso.spia ? `. Stai seguendo ${gioco.soccorso.spia.nome}` : ''}` : ''; this.scrivi('giu', giu, v => { e.giu.hidden = !v; segna('giu', !!v); segna('fuori', v.startsWith('Sei fuori')); const [a, b, c] = v.split('|'); e.giu.replaceChildren(el('b', '', a), el('strong', '', b ?? ''), el('span', '', c ?? '')); });
+    // in rete: chi ospita non risponde, o si è persa la linea
+    const rete = gioco.rete, tace = rete?.attesa ?? 0; this.sordo = rete && !rete.collegata ? (this.sordo ?? 0) + dt : 0; this.scrivi('linea', this.sordo > 2.5 ? 'Sei senza collegamento. Riprovo…' : tace > 2.5 ? `Aspetto ${rete.di}: non risponde da ${Math.floor(tace)} secondi` : '', v => { e.linea.hidden = !v; e.linea.textContent = v; });
     if (this.aperte) { const s = m.scelte.get(io); if (!s) this.chiudiCarte(); else e.carte.firstChild.firstChild.style.transform = `scaleX(${limita(s.t / P.config.rosso.tempi.carte, 0, 1)})`; }
   }
   soccorre(P) { const c = P.squadra.find(p => p !== P.io && p.stato === 'vivo' && (p.prossima?.tipo === 'rialza' && p.prossima.chi === P.io.id || p.cervello?.scopo?.tipo === 'rialza' && p.cervello.scopo.chi === P.io)); return c ? `${c.nome} sta arrivando. Intanto spara` : P.io.siringhe ? 'Usa la siringa per rialzarti' : 'Resisti e spara: aspetta un compagno'; }
@@ -103,9 +109,9 @@ export class SchermoRosso {
   // ---- pausa e fine ----
   riassunto(P) { const m = P.missione; return `Chiamata ${Math.max(1, m.numero)}. ${m.salvati === 1 ? 'Un paziente salvato' : `${m.salvati} pazienti salvati`}${m.persi ? `, ${m.persi} perso` : ''}.`; }
   fine(d, mira, sparati) {
-    const o = this.schermo.opzioni, R = o.recordRosso ??= {}, n = d.squadra.length, r = R[n], io = d.squadra[0], meglio = d.salvati > 0 && (!r || d.salvati > r.salvati || (d.salvati === r.salvati && d.tempo > r.tempo)); if (meglio) { R[n] = { salvati: d.salvati, tempo: d.tempo }; this.schermo.salva(); this.record(); } this.chiudiCarte();
-    $('#fine h2').textContent = d.salvati === 1 ? 'Un paziente salvato' : d.salvati ? `${d.salvati} pazienti salvati` : 'Nessuno salvato'; $('#referto').textContent = `${d.perche === 'persi' ? 'Due cuori si sono fermati: il turno finisce qui.' : n > 1 ? 'La squadra è tutta a terra.' : 'Sei a terra, e non c’è nessuno che ti rialzi.'} ${meglio ? 'È il tuo record.' : r ? `Il tuo record è ${r.salvati}.` : ''}`;
+    const o = this.schermo.opzioni, R = o.recordRosso ??= {}, n = d.squadra.length, r = R[n], io = d.squadra.find(p => p.id === this.P.io.id) ?? d.squadra[0], addio = ADDII[d.perche], meglio = d.salvati > 0 && (!r || d.salvati > r.salvati || (d.salvati === r.salvati && d.tempo > r.tempo)); if (meglio) { R[n] = { salvati: d.salvati, tempo: d.tempo }; this.schermo.salva(); this.record(); } this.chiudiCarte();
+    $('#fine h2').textContent = d.salvati === 1 ? 'Un paziente salvato' : d.salvati ? `${d.salvati} pazienti salvati` : 'Nessuno salvato'; $('#referto').textContent = `${addio ? addio(d.di) : d.perche === 'persi' ? 'Due cuori si sono fermati: il turno finisce qui.' : n > 1 ? 'La squadra è tutta a terra.' : 'Sei a terra, e non c’è nessuno che ti rialzi.'} ${meglio ? 'È il tuo record.' : r ? `Il tuo record è ${r.salvati}.` : ''}`;
     const tempo = `${Math.floor(d.tempo / 60)}:${String(Math.floor(d.tempo % 60)).padStart(2, '0')}`; $('#numeri').replaceChildren(...[[d.chiamata, 'chiamate'], [tempo, 'minuti di turno'], [io.uccisioni, 'abbattuti da te'], [io.teste, 'alla testa'], [`${Math.round(mira * 100)}%`, 'colpi a segno'], n > 1 ? [io.rialzati, 'compagni rialzati'] : [sparati, 'colpi sparati']].map(([a, b]) => { const x = el('div'); x.append(el('b', '', String(a)), el('span', '', b)); return x; }));
-    const t = $('#compagni'); t.replaceChildren(...(n > 1 ? d.squadra.slice(1).map(p => { const x = el('div', 'riga'); x.append(el('span', '', p.nome), el('em', '', `${p.uccisioni} ${p.uccisioni === 1 ? 'abbattuto' : 'abbattuti'}${p.rialzati ? `, ${p.rialzati} ${p.rialzati === 1 ? 'rialzato' : 'rialzati'}` : ''}`)); return x; }) : [])); this.schermo.mostra('fine');
+    const t = $('#compagni'); t.replaceChildren(...(n > 1 ? d.squadra.filter(p => p !== io).map(p => { const x = el('div', 'riga'); x.append(el('span', '', p.nome), el('em', '', `${p.uccisioni} ${p.uccisioni === 1 ? 'abbattuto' : 'abbattuti'}${p.rialzati ? `, ${p.rialzati} ${p.rialzati === 1 ? 'rialzato' : 'rialzati'}` : ''}`)); return x; }) : [])); this.schermo.mostra('fine');
   }
 }

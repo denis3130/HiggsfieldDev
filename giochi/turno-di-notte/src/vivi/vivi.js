@@ -4,6 +4,7 @@
 //   a ogni fotogramma: vivi.aggiorna(dt, persone, camera)   (persone = P.squadra senza chi guarda) · eventi: spara(id, arma), ferito(id, da)
 import * as THREE from '../../lib/three/three.module.js';
 import { quota } from '../mondo/quota.js';
+import { CONFIG } from '../logica/config.js';
 import { leggiClip } from '../zombie/clip.js';
 import { Attore, Corpo, Orda } from '../zombie/orda.js';
 import { asse, prodotto, ruota, vettore } from '../zombie/scheletro.js';
@@ -41,7 +42,7 @@ function misto(a, b, k, out) { out.p.lerpVectors(a.p, b.p, k); out.q.slerpQuater
 export class Vivi extends Orda {
   static async carica({ dir = 'assets/', qualita = 'alta', corpi = ['barelliere', 'dottoressa', 'medico1'], materiale = null, prese }) {
     const clip = leggiClip(`${dir}clip/vivi.json`), [c, letti, armi] = await Promise.all([clip, Promise.all(corpi.map(s => Corpo.carica(s, `${dir}vivi/`, materiale, clip, [[1, 1, 1]]).catch(e => { console.warn(`persona ${s}: ${e.message}`); return null; }))), ArmiMondo.carica(`${dir}armi/`, materiale)]);
-    const o = new Vivi(c, letti.filter(Boolean), qualita); o.attrezza(armi, prese); o.scalda(); return o;
+    const o = new Vivi(c, letti.filter(Boolean), qualita); o.nomiOssa = c.ossa; o.attrezza(armi, prese); o.scalda(); return o;
   }
 
   constructor(clip, corpi, qualita) {
@@ -55,9 +56,14 @@ export class Vivi extends Orda {
     for (const [n, h] of Object.entries(prese)) { const f = V3(...h.f); this.prese[n] = { p: V3(...h.p).addScaledVector(f, h.l - .096), q: ternaMano(f, V3(...h.n)), dita: h.dita }; }
   }
 
+  // un corpo in più, scaricato quando serve (chi entra in rete vede anche chi ospita)
+  async aggiungi(sigla, { dir = 'assets/', materiale = null } = {}) { if (this.corpi[sigla]) return; const c = await Corpo.carica(sigla, `${dir}vivi/`, materiale, { ossa: this.nomiOssa }, [[1, 1, 1]]); c.arti = new Arti(c.sch); this.corpi[sigla] = c; }
+  // un corpo che qui non c'è (sul telefono se ne caricano meno): uno dello stesso sesso, paziente per paziente
+  simile(p) { const s = this.corpi, l = Object.values(s), di = c => CONFIG.zombie.corpi[c], v = l.filter(c => c.sigla.startsWith('paziente') === String(p.corpo).startsWith('paziente')), u = v.filter(c => di(c.sigla) === di(p.corpo)); return (u.length ? u : v.length ? v : l)[0]; }
+
   // ---- chi entra ----
   entra(p) {
-    const c = this.corpi[p.corpo] ?? Object.values(this.corpi)[p.id % Object.keys(this.corpi).length], a = c.liberi.pop() ?? new Attore(c), g = p.giocatore, giro = g.yaw + Math.PI;
+    const c = this.corpi[p.corpo] ?? this.simile(p), a = c.liberi.pop() ?? new Attore(c), g = p.giocatore, giro = g.yaw + Math.PI;
     Object.assign(a, { id: p.id, scala: 1, specchio: false, x: g.x, z: g.z, giro, xP: g.x, zP: g.z, giroP: giro, dtP: 1 / 60, bx: g.x, bz: g.z, bg: giro, ux: 0, uz: 0, v: 0, wg: 0, omega: 0, lg: giro, gira: false, indietro: false, fam: '', tFam: 0, ora: null, sfuma: 0, tDa: 9, w: 1, gy: 0, gp: 0, scosso: 0, striscia: false, attesa: 0, dettaglio: -1, d: 9, vista: true, caduta: null, affonda: 0, dove: null, pronto: false, tStato: 9, stato: '', avanti: 0, sx: 0, sz: 0, numero: null, caso: () => Math.random() });
     Object.assign(a, { verso: 0, su: 0, torce: 0, china: 0, kM: 0, kC: 0, kR: 0, kB: 0, kS: 1, kG: 0, kT: 0, kX: 0, tSparo: -9, rinc: 0, vRinc: 0, tPompa: 9, idArma: null, fuori: null, cade: null, alzato: 0, aiuta: null, supino: false }); a.armi ??= {};
     a.ks = c.k; a.molle.fill(0); a.scatti.fill(0); a.schiva.fill(0); a.porta.fill(0); a.passi = c.piedi.nuovo(); for (const l of a.livelli) for (const m of l) { m.material = c.materiali[0][m.userData.m]; m.visible = false; } for (const r of Object.values(a.armi)) r.gruppo.visible = false;

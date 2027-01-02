@@ -1,8 +1,9 @@
 // Quello che si legge sullo schermo: vita, colpi, punti, avvisi, menù. Non decide niente: mostra quello che dice la partita.
+import { Amici } from './amici.js';
 import { SchermoRosso } from './rosso.js';
 
 const $ = s => document.querySelector(s), limita = (v, a, b) => Math.min(b, Math.max(a, v)), num = n => Math.round(n).toLocaleString('it-IT');
-const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, luminosita: 1, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, squadra: 3, recordRosso: null, record: null };
+const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, luminosita: 1, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, squadra: 3, nome: '', recordRosso: null, record: null };
 const LIQUIDI = { ossigeno: '#7fc4e8', morfina: '#8d8fe0', caffeina: '#b8793a', adrenalina: '#e2483a' };
 
 export function leggiOpzioni() { try { const d = JSON.parse(localStorage.getItem(CHIAVE)); if (d?.versione === VERSIONE) return { ...PREDEFINITE, ...d.opzioni }; } catch { /* memoria non disponibile: si usano le predefinite */ } return { ...PREDEFINITE }; }
@@ -29,7 +30,7 @@ export class Schermo {
     Object.assign(this, { opzioni, alCambio, vai, pila: [], prima: {}, tSegno: 9, tAnnuncio: 9, tAvviso: 9, danni: [], punti: 0, tPunti: 9 }); this.vita = new Tracciato($('#vita')); this.barra = new Tracciato($('#carica canvas')); this.fatto = 0;
     document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) this.scegli(b.dataset.vai); }); this.el = Object.fromEntries(['hud', 'mirino', 'segno', 'danni', 'ondata', 'annuncio', 'punti', 'aggiunte', 'arma', 'flebo', 'invito', 'avviso', 'dita'].map(n => [n, $('#' + n)]));
     for (let i = 0; i < 4; i++) { this.el.danni.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 260 260"><path d="M84 24a116 116 0 0 1 92 0"/></svg>'); this.danni.push({ el: this.el.danni.lastChild, t: 9, da: [0, 0] }); }
-    this.record(); this.rosso = new SchermoRosso(this);
+    this.record(); this.rosso = new SchermoRosso(this); this.amici = new Amici(this);
   }
   salva() { salvaOpzioni(this.opzioni); }
 
@@ -42,7 +43,11 @@ export class Schermo {
   attendi(testo) { const c = $('#carica'); c.hidden = testo === null; c.classList.toggle('via', testo === null); if (testo !== null) $('#carica p').textContent = testo; }
 
   // ---- cartelli ----
-  mostra(quale) { for (const n of ['menu', 'pausa', 'fine', 'foglio']) $('#' + n).hidden = n !== quale; this.aperto = quale; const g = quale === null; this.el.hud.classList.toggle('via', !g); this.el.dita.classList.toggle('vivo', g); if (!g) { this.el.invito.hidden = true; $('#' + quale)?.querySelector('button.prima, button')?.focus({ preventScroll: true }); } }
+  mostra(quale) { for (const n of ['menu', 'pausa', 'fine', 'foglio', 'amici']) $('#' + n).hidden = n !== quale; this.aperto = quale; this.amici?.aggiorna(); const g = quale === null; this.el.hud.classList.toggle('via', !g); this.el.dita.classList.toggle('vivo', g); if (!g) { this.el.invito.hidden = true; $('#' + quale)?.querySelector('button.prima, button')?.focus({ preventScroll: true }); } }
+  // le parole dei cartelli quando si gioca con gli amici: chi ospita chiude per tutti, chi entra esce da solo
+  conAmici(ruolo = null) {
+    const scrivi = (s, t, vai) => { const b = $(s); b.lastChild.textContent = t; if (vai) b.dataset.vai = vai; }; scrivi('#pausa_via', ruolo === 'capo' ? 'Chiudi il turno per tutti' : ruolo ? 'Esci dalla squadra' : 'Abbandona il turno', ruolo ? 'lascia' : 'menu'); scrivi('#fine_via', ruolo ? 'Torna alla squadra' : 'Torna al menù', ruolo ? 'sala' : 'menu'); $('#fine_ancora').hidden = ruolo === 'amico';
+  }
   scegli(n) {
     if (['comandi', 'opzioni', 'crediti'].includes(n)) { this.da = this.aperto; this.foglio(n); } else if (n === 'indietro') this.mostra(this.da || 'menu'); else this.vai(n);
   }

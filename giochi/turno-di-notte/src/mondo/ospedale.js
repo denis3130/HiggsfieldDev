@@ -30,7 +30,7 @@ export class Ospedale {
   }
 
   nuova(P) {
-    const rosso = P.modo === 'rosso'; this.mosse.length = 0; this.P = P; for (const p of Object.values(this.ante)) { p.aperta = false; p.t = 1; for (const x of p.l) x.quaternion.copy(x.userData.q0); }
+    const rosso = P.modo === 'rosso'; this.mosse.length = 0; this.P = P; for (const p of Object.values(this.ante)) { p.aperta = false; p.t = 1; for (const x of p.l) x.quaternion.copy(x.userData.q0); } for (const id in P.porte) if (P.porte[id].aperta && this.ante[id]) Object.assign(this.ante[id], { aperta: true, t: 1.5 }); // chi entra a turno iniziato trova le porte già aperte
     for (const [id, e] of Object.entries(this.assi)) e.l.forEach((x, i) => { this.rimetti(x); x.visible = i < (P.entrate[id]?.assi ?? (rosso ? 0 : 99)); }); for (const [id, x] of Object.entries(this.mondo.aParte)) x.visible = !rosso; if (this.soccorso) this.fermaAmbulanza(); for (const k of ['distributore', 'tavolo']) this.togliArma(k);
   }
   rimetti(x) { x.position.copy(x.userData.p0); x.quaternion.copy(x.userData.q0); }

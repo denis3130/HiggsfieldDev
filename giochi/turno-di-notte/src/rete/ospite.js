@@ -33,8 +33,8 @@ class Filo {
 }
 
 export class Ospite {
-  constructor(partita, { nome = 'Amico', orologio = () => performance.now() / 1000, giro = 1 } = {}) {
-    const ora = orologio(); Object.assign(this, { partita, nome: nomePulito(nome), orologio, giro: giro % 85, nato: ora, prossima: ora, conta: 0, fili: partita.squadra.map(() => null), loro: partita.squadra.map(p => p.nome), posti: new Map(), ingressi: partita.squadra.map(() => 0), coda: new Coda() });
+  constructor(partita, { nome = 'Amico', orologio = () => performance.now() / 1000, giro = 1, loro = null } = {}) { // loro: come si chiamano i colleghi del computer
+    const ora = orologio(); Object.assign(this, { partita, nome: nomePulito(nome), orologio, giro: giro % 85, nato: ora, prossima: ora, conta: 0, fili: partita.squadra.map(() => null), loro: loro ?? partita.squadra.map(p => p.nome), posti: new Map(), ingressi: partita.squadra.map(() => 0), coda: new Coda() });
     partita.io.corpo ??= CORPO_OSPITE; this.via = partita.eventi.su('*', (d, nome) => this.registra(nome, d));
   }
   chiudi() { this.via(); this.fili.forEach((f, i) => { if (f) this.esce(i); }); }
@@ -53,9 +53,9 @@ export class Ospite {
 
   // Il filo si attacca (la guida lui) o si stacca (la guida il computer).
   collega(i, si) {
-    const { partita } = this, f = this.fili[i], p = partita.squadra[i]; f.muto = !si; p.lascia(); p.prossima = null; partita.interazioni.tieni.delete(p); Object.assign(p.comandi, FERMO, { yaw: p.comandi.yaw });
+    const { partita } = this, f = this.fili[i], p = partita.squadra[i], era = p.nome; f.muto = !si; p.lascia(); p.prossima = null; partita.interazioni.tieni.delete(p); Object.assign(p.comandi, FERMO, { yaw: p.comandi.yaw });
     if (si) { f.sposta(); this.ingressi[i] = f.ingresso; Object.assign(p, { tipo: 'remoto', nome: f.nome, filo: f, cervello: null, potenza: 1 }); } else { Object.assign(p, { tipo: 'collega', nome: this.loro[i], filo: null }); p.armi.cambiaStato('pronta'); p.cervello = new Collega(p); }
-    partita.limite = Math.min(...this.fili.map(q => (q && !q.muto ? q.regge : Infinity))); partita.eventi.invia('squadra', { chi: i, nome: f.nome, altro: this.loro[i], entra: si });
+    partita.limite = Math.min(...this.fili.map(q => (q && !q.muto ? q.regge : Infinity))); partita.eventi.invia('squadra', { chi: i, nome: f.nome, altro: this.loro[i], era, entra: si });
   }
   esce(i) { const f = this.fili[i]; if (!f) return; if (!f.muto) this.collega(i, false); this.fili[i] = null; }
 

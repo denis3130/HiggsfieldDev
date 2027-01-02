@@ -13,7 +13,7 @@ import { ManoBarella } from './mano_barella.js';
 import { Vivi } from './vivi.js';
 
 const V = () => new THREE.Vector3(), _p = V(), _d = V(), _q = V(), _o = V();
-const COLLEGHI = ['dottoressa', 'barelliere', 'medico1'];
+const COLLEGHI = ['dottoressa', 'barelliere', 'medico1'], CORPI_IN_RETE = [...COLLEGHI, 'infermiera'];
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), json = async u => (await prendi(u)).json();
 
 export class Soccorso {
@@ -30,6 +30,10 @@ export class Soccorso {
     ambulanza.sposta = (x, y, z, giro) => gioco.ospedale.spostaAmbulanza(x, y, z, giro); ambulanza.evento = n => this.suona(n === 'apre' ? 'ambulanza_apre' : 'ambulanza_chiude', this.porte(), 1);
     barella.alBattito = cuore => { if (this.P?.missione.fase !== 'corri' || this.vicina() < 14) this.suona('monitor_bip', this.cuore(), .55, { tono: 1 + .12 * (1 - cuore / 100) }); };
   }
+
+  // i corpi che servono per questa squadra e non ci sono ancora
+  mancano(corpi) { return [...new Set(corpi)].filter(c => CORPI_IN_RETE.includes(c) && !this.vivi.corpi[c]); }
+  async servono(corpi) { const materiale = m => this.gioco.luci.mobile(m); await Promise.all(this.mancano(corpi).map(c => this.vivi.aggiungi(c, { materiale }).catch(e => console.warn(`persona ${c}: ${e.message}`)))); }
 
   // ---- partita ----
   nuova(P) {
@@ -87,6 +91,7 @@ export class Soccorso {
     su('ferito', altri((d, p) => { vivi.ferito(d.chi, d.da); const t = this.testa(p, 1.35); this.suona(`compagno_ferito_${p.corpo === 'dottoressa' || p.corpo === 'infermiera' ? 'f' : 'm'}`, t, .9); E.sangue(t, this.verso(d.da, p), { forza: .35 }); }));
     su('ricarica', altri((d, p) => { const a = p.armi.mano.id; if (a === 'pompa') return; this.suona(`${a}_caricatore_via`, this.testa(p, 1.3), .7); dopo((d.durata ?? 2) * .62, () => this.suona(`${a}_caricatore_dentro`, this.testa(p, 1.3), .7)); })); su('cartuccia', altri((d, p) => this.suona('pompa_cartuccia', this.testa(p, 1.3), .6))); su('coltello', altri((d, p) => this.suona('coltello_fendente', this.testa(p, 1.3), .7)));
     su('a_terra', chi((d, p, mio) => { this.suona('z_corpo_a_terra', this.testa(p, .2), .9); if (mio) { S.suona('fischio', { vol: .8 }); G.scossa = 1; } H.aTerra(p, mio); })); su('rialzato', chi((d, p, mio) => { this.suona('flebo', this.testa(p, 1), mio ? 1 : .6); if (mio) S.salute(p.giocatore.vita / p.giocatore.vitaMax); H.rialzato(p, mio, P.squadra[d.da]); })); su('caduto', chi((d, p, mio) => { if (mio) S.suona('morte'); H.caduto(p, mio); }));
+    su('squadra', d => H.cambiata(d));
     // la missione
     su('chiamata', d => { S.suona('radio_apre'); this.guida.accendi(m.barella.rotaia); H.chiamata(d); }); su('sbloccata', () => { this.suona('barella_sblocca', this.cuore()); H.sbloccata(); }); su('barella_presa', chi((d, p) => this.suona('barella_presa', this.testa(p, 1), .8))); su('fase', d => H.fase(d));
     su('urto', d => { B.urto(0, .55); this.suona('barella_urto', d.p); const z = P.zombie.find(o => Math.hypot(o.x - d.p[0], o.z - d.p[2]) < .05); if (z) E.sangue(d.p, [Math.sin(m.barella.giro), .1, Math.cos(m.barella.giro)], { forza: .5 }); });
