@@ -20,7 +20,7 @@ export class ManoBarella {
     const io = P.io, t = io.tiene, g = io.giocatore, su = io.stato === 'vivo' && t && t.k > .55 && io.armi.stato !== 'ricarica' && io.armi.stato !== 'coltello'; this.k = smorza(this.k, su ? 1 : 0, su ? 9 : 14, dt); if (this.k < .004) this.k = 0; if (this.k > .996) this.k = 1; this.vista.sbarra = this.k;
     if (t) { const b = t.barella; this.b = b; this.psi = b.giro + (t.posto === 'dietro' ? Math.PI : 0); this.z = t.posto === 'dietro' ? MANIGLIA.dietro : MANIGLIA.davanti; } const b = this.b; if (!b || !this.k) { this.gruppo.visible = false; return; }
     // chi tira ha la sbarra dietro la schiena: la mano si vede solo se si gira verso la barella
-    const gira = angolo(g.yaw - this.psi), psi = this.psi; if (Math.abs(gira) > 2.1) { this.gruppo.visible = false; return; } this.gruppo.visible = true; const k = liscio(this.k), W = this.vista, q = b.quota ?? quota(b.z);
+    const gira = angolo(g.yaw - this.psi), psi = this.psi; if (Math.abs(gira) > 2.1) { this.gruppo.visible = false; return; } this.gruppo.visible = true; const k = liscio(this.k), W = this.vista, q = quota(b.z);
     // la sbarra: origine al centro dell'impugnatura di sinistra, -z = verso la barella
     const s = Math.sin(b.giro), c = Math.cos(b.giro), x = this.z < 0 ? MANIGLIA.x : -MANIGLIA.x; _g.makeRotationY(psi).setPosition(b.x + x * c + this.z * s, q + MANIGLIA.y, b.z - x * s + this.z * c); this.S.multiplyMatrices(_g, W.mani.barella_s);
     // prima di prenderla la mano arriva da sotto, aperta

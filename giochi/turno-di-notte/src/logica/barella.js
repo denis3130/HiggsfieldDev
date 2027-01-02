@@ -20,7 +20,6 @@ export class Barella {
   togli() { this.lasciaTutti(); this.attiva = false; this.solido.attivo = false; this.v = this.vx = this.vz = 0; }
 
   posa() { const { qui } = this; this.rotaia.posa(this.s, qui); this.x = qui.x; this.z = qui.z; this.giro = qui.giro; this.solido.sposta(qui.x, qui.z, qui.giro); }
-  get quota() { return this.lungo ? this.s / this.lungo : 0; }   // quanta strada ha fatto
 
   // ---- disegno ----
   segna() { const { prima: p } = this; p.x = this.x; p.z = this.z; p.giro = this.giro; }
