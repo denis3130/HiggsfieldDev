@@ -46,10 +46,12 @@ export function offri(partita, persona, r) {
   return scelte;
 }
 
-export function prendi(partita, persona, id) {
+export function prendi(partita, persona, id) { if (DOTI[id].arma) persona.armi.prendi(DOTI[id].arma); indossa(partita, persona, id); }
+
+// Quello che una carta lascia addosso (l'arma no: arriva a parte).
+export function indossa(partita, persona, id) {
   const d = DOTI[id], { armi, giocatore: g } = persona, { missione } = partita, dove = d.squadra ? missione.doti : persona.doti; dove[id] = (dove[id] ?? 0) + 1;
-  if (d.arma) armi.prendi(d.arma);
-  else if (id === 'potenziata') { const a = migliore(armi.portate.filter(q => !q.potenziata)); if (a) armi.potenzia(a); }
+  if (id === 'potenziata') { const a = migliore(armi.portate.filter(q => !q.potenziata)); if (a) armi.potenzia(a); }
   else if (id === 'ossigeno') { g.vitaMax += 50; g.vita += 50; }
   else if (id === 'siringa') persona.siringhe++;
   else if (d.effetto) { persona.effetti[id] = d.effetto(dove[id]); if (id === 'caricatori') for (const a of armi.portate) { armi.misura(a); armi.rifornisci(a); } }

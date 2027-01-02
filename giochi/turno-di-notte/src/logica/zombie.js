@@ -11,6 +11,9 @@ export const vivo = z => z.stato !== 'cade' && z.stato !== 'via';
 // chi sta dentro ed è libero di muoversi
 export const dentro = z => z.stato === 'insegue' || z.stato === 'attacca' || z.stato === 'urla' || (z.stato === 'barcolla' && z.torna === 'insegue');
 
+// A che punto è chi sta scavalcando: dalla parte di fuori a quella di dentro, passando sopra il davanzale.
+export function scavalcando(z, e, dura) { const u = z.tStato / dura, s = morbido((u - 0.06) / 0.86); z.x = z.xa + (z.xb - z.xa) * s; z.z = z.za + (z.zb - z.za) * s; z.y = e.davanzale * morbido(u / 0.42) * (1 - morbido((u - 0.6) / 0.32)); return u; }
+
 export class Zombie {
   constructor(id, corpo, sesso, seme, r) {
     this.id = id; this.corpo = corpo; this.sesso = sesso; this.seme = seme;
@@ -293,8 +296,7 @@ export class Branco {
   }
 
   scavalca(z, dt) {
-    const e = this.partita.spazio.entrate[z.entrata], u = z.tStato / this.k.scavalca, s = morbido((u - 0.06) / 0.86);
-    z.x = z.xa + (z.xb - z.xa) * s; z.z = z.za + (z.zb - z.za) * s; z.y = e.davanzale * morbido(u / 0.42) * (1 - morbido((u - 0.6) / 0.32)); this.voltati(z, e.fx, e.fz, 6, dt);
+    const e = this.partita.spazio.entrate[z.entrata], u = scavalcando(z, e, this.k.scavalca); this.voltati(z, e.fx, e.fz, 6, dt);
     if (u >= 0.8) this.liberaPosto(z);
     if (u >= 1) { z.y = 0; z.v = 0; z.torna = 'insegue'; z.tPensa = 0; this.cambia(z, 'insegue'); }
   }
@@ -406,8 +408,8 @@ export class Branco {
 
   // La barella gli è finita addosso: barcolla di lato.
   urta(z, dx, dz, forza, danno = 0) {
-    if (z.tipo === 'primario' || z.stato === 'scavalca' || z.stato === 'strappa' || z.stato === 'arriva') return; const L = Math.hypot(dx, dz) || 1;
-    if (danno) { this.partita.colpisci(z, { zona: 'busto', osso: 'Bip01 Spine', p: [z.x, 0.9, z.z], d: [dx / L, 0, dz / L], danno, forza: 2, arma: 'barella', altri: [] }); if (!vivo(z)) return; }
+    if (z.tipo === 'primario' || z.stato === 'scavalca' || z.stato === 'strappa' || z.stato === 'arriva') return; const L = Math.hypot(dx, dz) || 1, b = this.partita.missione.barella;
+    if (danno) { this.partita.colpisci(z, { zona: 'busto', osso: 'Bip01 Spine', p: [z.x, 0.9, z.z], d: [dx / L, 0, dz / L], danno, forza: 2, arma: 'barella', altri: [] }, b.dietro ?? b.davanti ?? undefined); if (!vivo(z)) return; }
     if (z.stato !== 'barcolla' && z.stato !== 'attacca') z.torna = 'insegue'; z.tBarcolla = 0; z.durata = 0.5; z.bx = dx / L * forza; z.bz = dz / L * forza; this.cambia(z, 'barcolla');
   }
 

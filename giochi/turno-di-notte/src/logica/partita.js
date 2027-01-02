@@ -19,8 +19,8 @@ import { Sagome } from './sagome.js';
 const GIRO = Math.PI * 2;
 
 export class Partita {
-  // squadra: quante persone, o la lista [{ tipo: 'umano' | 'collega' | 'remoto', nome, corpo }, …]; la prima è chi gioca qui
-  constructor({ mappa, arredi = {}, config = CONFIG, seme = 1, modo = 'ondate', squadra = 1, rotaie = null }) {
+  // squadra: quante persone, o la lista [{ tipo: 'umano' | 'collega' | 'remoto', nome, corpo }, …]; `posto`: quale di loro gioca qui; `cervelli`: falso se i colleghi li muove un altro (src/rete)
+  constructor({ mappa, arredi = {}, config = CONFIG, seme = 1, modo = 'ondate', squadra = 1, posto = 0, rotaie = null, cervelli = true }) {
     const rosso = modo === 'rosso', gente = typeof squadra === 'number' ? config.rosso.squadra.slice(0, rosso ? squadra : 1) : squadra; if (rosso) { mappa = mappaRossa(mappa); config = configura({ armiMassime: config.rosso.armiMassime, pistolaFissa: true, giocatore: { rigeneraDopo: config.rosso.rigeneraDopo } }, config); }
     Object.assign(this, { mappa, config, seme, modo, sola: !rosso, eventi: new Eventi(), tempo: 0, stato: 'gioco', corrente: rosso, zombie: [], flebo: [], guadagnati: 0, squadra: [], bocche: [] });
     const { orda } = config.rosso; this.leggi = rosso ? { ...orda, vita: n => orda.vita(n) * orda.tempra[Math.min(4, gente.length) - 1] * (this.missione?.eccesso ?? 1) } : config.ondate; this.corpi = rosso ? config.rosso.corpi.filter(c => !gente.some(q => q.corpo === c)) : Object.keys(config.zombie.corpi); // leggi: quanta vita, quanto picchiano, da dove arrivano
@@ -28,9 +28,10 @@ export class Partita {
     this.spazio = new Spazio(mappa, arredi, config);
     this.porte = Object.fromEntries(mappa.aperture.filter(a => a.tipo === 'porta').map(a => [a.id, { aperta: false, t: 0, costo: a.costo, tra: a.tra }]));
     this.entrate = this.spazio.entrate;
-    gente.forEach((q, i) => this.squadra.push(new Persona(this, { ...q, id: i, inizio: rosso ? mappa.partenze[i] : mappa.giocatore }))); this.io = this.squadra[0];
+    gente.forEach((q, i) => this.squadra.push(new Persona(this, { ...q, id: i, inizio: rosso ? mappa.partenze[i] : mappa.giocatore }))); this.io = this.squadra[posto];
+    this.limite = Infinity;                   // zombie vivi insieme, se in rete c'è chi ne regge meno di noi
     this.branco = new Branco(this, mappa.aperture);
-    if (rosso) { this.missione = this.ondate = new CodiceRosso(this, rotaie); this.interazioni = new Azioni(this); for (const p of this.squadra) if (p.tipo === 'collega') p.cervello = new Collega(p); }
+    if (rosso) { this.missione = this.ondate = new CodiceRosso(this, rotaie); this.interazioni = new Azioni(this); if (cervelli) for (const p of this.squadra) if (p.tipo === 'collega') p.cervello = new Collega(p); }
     else { this.missione = this.ondate = new Ondate(this); this.interazioni = new Interazioni(this, mappa); }
     this.bersagli = new Sagome(this.zombie);  // il gioco ci mette le sagome attaccate alle ossa
     this.resto = 0; this.tCampo = 0; this.mostra(1);
@@ -75,8 +76,8 @@ export class Partita {
     this.tCampo -= dt;
     if (!spazio.strada.aperto && this.tCampo <= 0) { this.branco.segnaFolla(); this.tCampo = this.config.campo.ogni; spazio.campoDa(this.arrivi()); } else if (spazio.strada.aperto) spazio.strada.avanza(this.config.campo.perPasso);
     if (!this.sola) { if (this.stato === 'gioco') for (const p of squadra) p.cervello?.avanza(dt); missione.muovi(dt); } // la barella va prima di chi la tiene
-    for (const p of squadra) if (p.stato !== 'morto' || this.sola) p.giocatore.avanza(dt, p);
-    if (this.stato === 'gioco') { for (const p of squadra) if (p.stato !== 'morto') { p.sanguina(dt); p.armi.avanza(dt); } this.interazioni.avanza(dt); missione.avanza(dt); }
+    for (const p of squadra) if (p.stato !== 'morto' || this.sola) p.filo && !p.tiene ? p.filo.muovi(dt) : p.giocatore.avanza(dt, p); // un amico in rete si muove da sé: qui si copia dov'è
+    if (this.stato === 'gioco') { for (const p of squadra) if (p.stato !== 'morto') { p.sanguina(dt); if (!p.filo) p.armi.avanza(dt); } this.interazioni.avanza(dt); missione.avanza(dt); }
     this.branco.avanza(dt);
     for (const p of squadra) p.dimentica();
   }

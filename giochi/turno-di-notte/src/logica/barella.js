@@ -41,6 +41,10 @@ export class Barella {
   lascia(persona) {
     const t = persona.tiene; if (!t) return; this[t.posto] = null; persona.tiene = null; persona.armi.riprendiArma(); persona.eventi.invia('barella_lasciata', { posto: t.posto });
   }
+  // Chi si sposta di lato per un attimo molla la sbarra da solo.
+  molla(p, dt) {
+    const { comandi: c, tiene: t } = p; t.via = t.k > 0.9 && Math.abs(c.lato) > this.k.lascia && Math.abs(c.avanti) < 0.45 ? (t.via ?? 0) + dt : 0; if (t.via <= 0.28) return false; this.lascia(p); return true;
+  }
   lasciaTutti() { for (const q of ['dietro', 'davanti']) if (this[q]) this.lascia(this[q]); }
 
   // Il punto del paziente più vicino a (x, z), con la sua velocità.
@@ -55,7 +59,7 @@ export class Barella {
   muovi(dt) {
     this.segna(); if (!this.attiva) return; const { k, partita } = this, fermi = this.partita.missione.fase !== 'spingi'; let avanti = 0, indietro = 0; this.frenata = Math.max(0, this.frenata - dt);
     for (const quale of ['dietro', 'davanti']) {
-      const p = this[quale]; if (!p) continue; const c = p.comandi; if (p.tiene.k > 0.9 && Math.abs(c.lato) > k.lascia && Math.abs(c.avanti) < 0.45) { if ((p.tiene.via = (p.tiene.via ?? 0) + dt) > 0.28) { this.lascia(p); continue; } } else p.tiene.via = 0;
+      const p = this[quale]; if (!p || this.molla(p, dt)) continue; const c = p.comandi;
       if (fermi || p.tiene.k < 0.6 || p.armi.stato === 'ricarica' || p.armi.stato === 'coltello' || p.giocatore.tDanno < k.colpito) continue; // per ricaricare serve anche la mano sulla sbarra
       if (c.avanti > 0.3) avanti++; else if (c.avanti < -0.3) indietro++;
     }

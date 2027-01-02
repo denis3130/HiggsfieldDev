@@ -202,12 +202,12 @@ export class Armeria {
     this.partita.eventi.invia('arma_cambia', { da, a: this.mano.id, durata: this.durata });
   }
 
-  // Un'arma nuova: se c'è posto si aggiunge, se no prende il posto di quella in mano.
-  prendi(id, potenziata = false) {
+  // Un'arma nuova: se c'è posto si aggiunge, se no prende il posto di quella in mano. (`dove`: il posto deciso da chi ospita, in rete.)
+  prendi(id, potenziata = false, dove = null) {
     const da = this.mano?.id ?? null, nuova = creaArma(id, this.config, potenziata), gia = this.portate.findIndex(a => a.id === id);
     if (this.stato === 'ricarica') this.fineRicarica(false);
-    const i = gia >= 0 ? gia : this.portate.length < this.config.armiMassime ? this.portate.length : this.config.pistolaFissa && this.mano.id === 'pistola' ? 1 : this.indice;
-    this.portate[i] = nuova; this.misura(nuova); nuova.colpi = nuova.caricatore + nuova.dati.canna; nuova.riserva = nuova.riservaMax; this.partita.eventi.invia('arma_presa', { arma: id, potenziata });
+    const i = dove ?? (gia >= 0 ? gia : this.portate.length < this.config.armiMassime ? this.portate.length : this.config.pistolaFissa && this.mano.id === 'pistola' ? 1 : this.indice);
+    this.portate[i] = nuova; this.misura(nuova); nuova.colpi = nuova.caricatore + nuova.dati.canna; nuova.riserva = nuova.riservaMax; this.partita.eventi.invia('arma_presa', { arma: id, potenziata, dove: i });
     if (this.partita.soloPistola) this.tornaA = id; else this.passaA(i, da); // con una mano sulla barella la impugna dopo
   }
 

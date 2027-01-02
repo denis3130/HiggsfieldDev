@@ -92,14 +92,19 @@ export class CodiceRosso {
 
   // ---- chiamata ----
   chiama(quale = null) {
-    const { partita, k } = this, n = ++this.numero, id = quale ?? this.sceglie(n), posto = POSTI[id], R = this.rotaia(id), b = this.barella;
-    for (const d of posto.porte) partita.apri(d);
+    const { partita, k } = this, n = ++this.numero, id = quale ?? this.sceglie(n);
     const ci = partita.config.zombie.corpi, corpi = ['paziente1', 'paziente2', 'paziente3', 'paziente4'].filter(c => ci[c]), ultimo = this.paziente?.corpo, altri = corpi.length > 1 ? corpi.filter(c => c !== ultimo) : corpi, corpo = altri[Math.floor(this.r() * altri.length)]; // sul telefono ce ne sono meno
-    this.posto = id; this.reparto = posto.stanza; this.ultimi.push(posto.stanza); this.paziente = { corpo, sesso: partita.config.zombie.corpi[corpo] }; b.prepara(R, this.paziente); this.cuore = 1;
-    const { corsa, spinta, fisso, largo } = k.cuore; this.strada = R.lungo; this.tempoCuore = fisso + (R.lungo / corsa + R.lungo / spinta) * largo(n);
+    this.ultimi.push(POSTI[id].stanza);
     this.attesi.length = 0; const boss = n % k.speciali.primario.ogni === 0; if (boss) this.attesi.push('primario'); for (const t of ['guardia', 'infermiera', 'chirurgo']) if (n === k.speciali[t].dal) this.attesi.push(t); // chi compare per la prima volta arriva di sicuro, allo sblocco
     if (n >= k.buio.dal && (n === k.buio.dal || this.r() < k.buio.quota)) this.buio.fra = k.buio.dopo[0] + this.r() * (k.buio.dopo[1] - k.buio.dopo[0]);
-    this.cambia('corri'); partita.eventi.invia('chiamata', { n, reparto: posto.stanza, nome: partita.mappa.stanze.find(s => s.id === posto.stanza).nome, tempo: this.tempoCuore, strada: R.lungo });
+    this.prepara(n, id, { corpo, sesso: ci[corpo] });
+  }
+
+  // La chiamata numero n: porte aperte, paziente al suo posto, avviso per radio. (La usa anche chi vede la partita di un altro: src/rete/specchio.js.)
+  prepara(n, id, paziente) {
+    const { partita, k: { cuore: { corsa, spinta, fisso, largo } }, barella: b } = this, { stanza, porte } = POSTI[id]; for (const d of porte) partita.apri(d); const R = this.rotaia(id);
+    Object.assign(this, { numero: n, posto: id, reparto: stanza, paziente, cuore: 1, strada: R.lungo, tempoCuore: fisso + (R.lungo / corsa + R.lungo / spinta) * largo(n) }); b.prepara(R, paziente);
+    this.cambia('corri'); partita.eventi.invia('chiamata', { n, reparto: stanza, nome: partita.mappa.stanze.find(s => s.id === stanza).nome, tempo: this.tempoCuore, strada: R.lungo });
   }
 
   // Un posto in un reparto diverso dagli ultimi due.
@@ -127,10 +132,14 @@ export class CodiceRosso {
 
   // ---- arrivo ----
   arriva() {
-    const { partita, k } = this; this.dirigi(this.cuore < k.orda.regia.cuoreMale || this.cadute > this.persone / 2 ? 'male' : this.cuore > k.orda.regia.cuoreBene && !this.cadute ? 'bene' : null); this.salvati++; this.barella.lasciaTutti(); this.cambia('carica', k.tempi.carica); partita.eventi.invia('paziente_salvato', { n: this.numero, salvati: this.salvati, cuore: this.cuore });
-    this.ritornano(); this.ambulanza.fase = 'carica'; this.ambulanza.t = 0;
-    for (const p of partita.squadra) { for (const a of p.armi.portate) p.armi.rifornisci(a); this.scelte.set(p, { carte: offri(partita, p, this.r), t: k.tempi.carte, pensa: 0.8 + this.r() * 2.2 }); if (p.tipo !== 'collega') partita.eventi.invia('carte', { chi: p.id, carte: this.scelte.get(p).carte }); }
-    partita.eventi.invia('rifornito', { chi: null });
+    const { partita, k } = this; this.dirigi(this.cuore < k.orda.regia.cuoreMale || this.cadute > this.persone / 2 ? 'male' : this.cuore > k.orda.regia.cuoreBene && !this.cadute ? 'bene' : null); this.salvati++; this.consegna(); this.ritornano();
+    for (const p of partita.squadra) { this.scelte.set(p, { carte: offri(partita, p, this.r), t: k.tempi.carte, pensa: 0.8 + this.r() * 2.2 }); if (p.tipo !== 'collega') partita.eventi.invia('carte', { chi: p.id, carte: this.scelte.get(p).carte }); }
+  }
+
+  // Il paziente è all'ambulanza: lo caricano, e i soccorritori riempiono a tutti le tasche di colpi.
+  consegna() {
+    const { partita } = this; this.barella.lasciaTutti(); this.cambia('carica', this.k.tempi.carica); this.ambulanza.fase = 'carica'; this.ambulanza.t = 0; for (const p of partita.squadra) for (const a of p.armi.portate) p.armi.rifornisci(a);
+    partita.eventi.invia('paziente_salvato', { n: this.numero, salvati: this.salvati, cuore: this.cuore }); partita.eventi.invia('rifornito', { chi: null });
   }
 
   // Chi è a terra si rialza, chi era morto torna con la squadra nuova dell'ambulanza.
@@ -142,9 +151,11 @@ export class CodiceRosso {
   dirigi(come) { const r = this.k.orda.regia; if (come) this.regia = Math.max(r.da, Math.min(r.a, this.regia * r[come])); this.cadute = 0; }
 
   perde() {
-    const { partita, k } = this; this.dirigi('perso'); this.cuore = 0; this.persi++; this.barella.lasciaTutti(); this.barella.v = 0; this.cambia('perso', k.tempi.perso); this.ultimi.pop(); partita.eventi.invia('paziente_perso', { n: this.numero, persi: this.persi, restano: k.persiMassimi - this.persi });
-    if (this.persi < k.persiMassimi) this.ritornano();
+    this.dirigi('perso'); this.persi++; this.ultimi.pop(); this.piatto(); if (this.persi < this.k.persiMassimi) this.ritornano();
   }
+
+  // Il cuore si è fermato.
+  piatto() { const { k, barella: b } = this; this.cuore = 0; b.lasciaTutti(); b.v = 0; this.cambia('perso', k.tempi.perso); this.partita.eventi.invia('paziente_perso', { n: this.numero, persi: this.persi, restano: k.persiMassimi - this.persi }); }
 
   finisce(perche) {
     const { partita } = this; if (partita.stato !== 'gioco') return; partita.stato = 'morto'; this.perche = perche; for (const p of partita.squadra) { p.prossima = null; p.giocatore.corre = false; } this.barella.lasciaTutti();
@@ -167,7 +178,7 @@ export class CodiceRosso {
   voluti() {
     const { k: { orda: o }, numero: n, fase } = this; let v = o.quanti(Math.max(1, n)) * o.gente[this.persone - 1] * o.ritmo[fase] * this.regia;
     if (fase === 'spingi') v *= this.tFase < o.assalto.dura ? o.assalto.per : 1 + o.onda.alta * Math.sin((this.tFase - o.assalto.dura) / o.onda.periodo * Math.PI * 2);
-    const tetto = this.partita.config.ondate.vivi; this.eccesso = Math.max(1, v / tetto) ** o.stretti; return Math.min(tetto, Math.round(v));
+    const tetto = Math.min(this.partita.limite, this.partita.config.ondate.vivi); this.eccesso = Math.max(1, v / tetto) ** o.stretti; return Math.min(tetto, Math.round(v));
   }
 
   semina(dt) {

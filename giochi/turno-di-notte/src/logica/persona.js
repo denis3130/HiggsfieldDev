@@ -17,7 +17,7 @@ class Voce {
 export class Persona {
   constructor(partita, { id = 0, tipo = 'umano', nome = '', corpo = null, profilo = null, armi = [], inizio }) {
     const { config, spazio, caso, zombie } = partita;
-    Object.assign(this, { partita, id, tipo, nome, corpo, profilo, potenza: 1, config, spazio, caso, zombie, prossima: null, cervello: null });
+    Object.assign(this, { partita, id, tipo, nome, corpo, profilo, potenza: 1, config, spazio, caso, zombie, prossima: null, cervello: null, filo: null }); // cervello: la guida il computer; filo: la guida un amico in rete
     this.stato = 'vivo';                                    // vivo | a_terra | morto
     this.tTerra = 0;                                        // secondi che restano a chi è a terra
     this.siringhe = 0; this.doti = {}; this.effetti = null; // effetti: in «Codice rosso» quello che danno le carte; se no valgono le flebo della partita
@@ -58,7 +58,7 @@ export class Persona {
     g.x = p.x + (v.x - p.x) * u; g.y = p.y + (v.y - p.y) * u; g.z = p.z + (v.z - p.z) * u; g.altezza = p.altezza + (v.altezza - p.altezza) * u;
     g.yaw = c.yaw + armi.rinculo.lato; g.pitch = c.pitch + armi.rinculo.su; occhio[0] = g.x; occhio[1] = g.y + g.altezza + quota(g.z); occhio[2] = g.z;
   }
-  metti(x, z) { const g = this.giocatore; this.riprendi(); g.vx = g.vz = 0; g.x = this.prima.x = x; g.z = this.prima.z = z; this.mostra(1); }
+  metti(x, z) { const g = this.giocatore; this.riprendi(); g.vx = g.vz = 0; g.x = this.prima.x = x; g.z = this.prima.z = z; this.mostra(1); this.filo?.sposta(); }
 
   // ---- colpi presi, a terra, in piedi ----
   ferisci(danno, da) {
@@ -70,7 +70,7 @@ export class Persona {
 
   // Giù: striscia e spara con la pistola finché qualcuno la rialza o finisce il tempo.
   crolla() { const g = this.giocatore; this.lascia(); this.stato = 'a_terra'; this.tTerra = this.config.rosso.terra.dura; g.corre = false; g.vy = 0; this.armi.impugnaPistola(); this.eventi.invia('a_terra', {}); }
-  rialzati(quota = this.config.rosso.terra.vita, da = null) { const g = this.giocatore; if (da != null && da !== this.id) { const c = this.partita.squadra[da]; c.rialzi = (c.rialzi ?? 0) + 1; } this.stato = 'vivo'; g.vita = Math.max(1, Math.round(g.vitaMax * quota)); g.tDanno = 0; this.armi.riprendiArma(); this.eventi.invia('rialzato', { da }); }
+  rialzati(quota = this.config.rosso.terra.vita, da = null) { const g = this.giocatore; this.aiutato = da; if (da != null && da !== this.id) { const c = this.partita.squadra[da]; c.rialzi = (c.rialzi ?? 0) + 1; } this.stato = 'vivo'; g.vita = Math.max(1, Math.round(g.vitaMax * quota)); g.tDanno = 0; this.armi.riprendiArma(); this.eventi.invia('rialzato', { da }); }
   muori() { this.lascia(); this.stato = 'morto'; this.prossima = null; this.eventi.invia('caduto', {}); }
   lascia() { this.tiene?.barella.lascia(this); }
 
