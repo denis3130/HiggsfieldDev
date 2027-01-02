@@ -205,7 +205,7 @@ test('distributore: quattro secondi, un\'arma che non hai, dieci secondi per pre
 
 test('tavolo operatorio: danni doppi, caricatore più grande, nome nuovo; serve un\'altra arma in mano', () => {
   const p = apri(partita({ giocatore: { armi: ['pistola', 'fucile'] } })), g = p.giocatore; g.punti = 11000; p.accendi(); p.tocca({ arma: 1 }).vai(1); davanti(p, 'tavolo_operatorio', 1.4).vai(0.15);
-  assert.match(p.prossima.testo, /Primario/); p.tocca({ usa: true }); assert.equal(g.punti, 6000); assert.deepEqual(p.armi.portate.map(a => a.id), ['pistola']); p.vai(0.2).tocca({ usa: true }); assert.equal(p.di('negato')[0].motivo, 'occupato');
+  assert.match(p.prossima.testo, /Bisturi/); p.tocca({ usa: true }); assert.equal(g.punti, 6000); assert.deepEqual(p.armi.portate.map(a => a.id), ['pistola']); p.vai(0.2).tocca({ usa: true }); assert.equal(p.di('negato')[0].motivo, 'occupato');
   p.vai(CONFIG.tavolo.lavora); p.tocca({ usa: true }).vai(1); const a = p.armi.mano; assert.deepEqual([a.id, a.potenziata, a.nome, a.colpi], ['fucile', true, 'Autopsia', 45]); assert.equal(p.armi.danno(a, 'busto', 5), CONFIG.armi.fucile.danno * 2);
   assert.deepEqual(p.di('tavolo').map(e => e.fase), ['gira', 'pronta', 'presa']); p.tocca({ usa: true }); assert.equal(p.di('negato').at(-1).motivo, 'gia_potenziata');
   p.tocca({ arma: 0 }).vai(1).tocca({ usa: true }).vai(0.5); assert.equal(g.punti, 1000); p.vai(4).tocca({ usa: true }).vai(1); assert.deepEqual(p.armi.portate.map(q => q.nome).sort(), ['Autopsia', 'Ultimo respiro']);

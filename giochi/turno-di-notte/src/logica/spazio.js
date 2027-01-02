@@ -7,7 +7,7 @@ const GRADI = Math.PI / 180, PELLE = 1e-4, GRADINO = 0.25, TESTA = 1.7, BORDO = 
 const stringe = (v, m) => (v < -m ? -m : v > m ? m : v);
 
 // Una scatola appoggiata nel mondo, girata attorno alla verticale (giro come rotation.y di three.js). hx, hz: mezze misure.
-class Solido {
+export class Solido {
   constructor(id, tipo, x, z, giro, hx, hz, y0, y1, materiale) {
     this.id = id; this.tipo = tipo; this.x = x; this.z = z; this.c = Math.cos(giro); this.s = Math.sin(giro);
     this.hx = hx; this.hz = hz; this.y0 = y0; this.y1 = y1; this.materiale = materiale;
@@ -17,6 +17,8 @@ class Solido {
     this.muro = null;                                   // per i muri: { asse, prima, dopo } (le stanze sulle due facce)
     this.visto = 0;
   }
+
+  sposta(x, z, giro) { this.x = x; this.z = z; this.c = Math.cos(giro); this.s = Math.sin(giro); }
 
   // Distanza in pianta da un punto (0 = dentro).
   distanza(x, z) {
@@ -35,9 +37,9 @@ export function assiDi(apertura, { alta, sborda } = CONFIG.assi) {
 
 export class Spazio {
   constructor(mappa, arredi = {}, config = CONFIG) {
-    Object.assign(this, { config, stanze: mappa.stanze, solidi: [], porte: {}, entrate: {} });
+    Object.assign(this, { config, stanze: mappa.stanze, solidi: [], mobili: [], porte: {}, entrate: {} }); // mobili: solidi che si spostano (la barella); fermano chi cammina, non i proiettili
     for (const m of mappa.muri) this.muro(m);
-    for (const s of mappa.stanze) this.aggiungi(new Solido(`soffitto_${s.id}`, 'soffitto', (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, 0, (s.x1 - s.x0) / 2, (s.z1 - s.z0) / 2, s.h, s.h + 0.3, config.superfici[s.id].soffitto));
+    for (const s of mappa.stanze) if (!s.aperto) this.aggiungi(new Solido(`soffitto_${s.id}`, 'soffitto', (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2, 0, (s.x1 - s.x0) / 2, (s.z1 - s.z0) / 2, s.h, s.h + 0.3, config.superfici[s.id].soffitto));
     for (const a of mappa.aperture) this.apertura(a, mappa.muri.find(m => m.di === a.id)?.s ?? 0.2);
     for (const a of mappa.arredi ?? []) this.arredo(a, arredi[a.modello]);
     this.settori(); this.giro = 0;
@@ -49,10 +51,10 @@ export class Spazio {
   // ---- costruzione ----
   aggiungi(s) { this.solidi.push(s); return s; }
 
-  muro({ asse, q, s, a, b, y0, y1, prima, dopo, di }) {
+  muro({ asse, q, s, a, b, y0, y1, prima, dopo, di, finto }) {
     const m = (a + b) / 2, l = (b - a) / 2;
     const o = this.aggiungi(asse === 'x' ? new Solido(di ?? 'muro', 'muro', m, q, 0, l, s / 2, y0, y1, 'intonaco') : new Solido(di ?? 'muro', 'muro', q, m, 0, s / 2, l, y0, y1, 'intonaco'));
-    o.muro = { asse, prima, dopo };
+    o.muro = { asse, prima, dopo }; if (finto) o.colpi = false; // ferma solo chi cammina: il confine del piazzale, i vetri dell'ingresso
   }
 
   apertura(a, spessore) {
@@ -102,20 +104,20 @@ export class Spazio {
     for (let i = 0; i < n; i++) {
       const px = esito.x, pz = esito.z;
       esito.x += dx / n; esito.z += dz / n;
-      if (!this.libera(raggio, zombie, esito)) { esito.x = px; esito.z = pz; } // incastrato tra due spigoli: resta dov'era
+      if (!this.libera(raggio, zombie, esito, opzioni?.senza)) { esito.x = px; esito.z = pz; } // incastrato tra due spigoli: resta dov'era
     }
     return esito;
   }
 
   // Tira fuori dai solidi il cerchio in `p`: ogni volta dalla compenetrazione più profonda, così sugli spigoli scivola invece di impuntarsi.
-  libera(raggio, zombie, p) {
+  libera(raggio, zombie, p, senza = null) {
     for (let giro = 0; giro < 9; giro++) {
       let fondo = 1e-7, nx = 0, nz = 0; const visto = ++this.giro;
       const i0 = Math.max(0, Math.floor(p.x - raggio - this.x0)), i1 = Math.min(this.nx - 1, Math.floor(p.x + raggio - this.x0)), j0 = Math.max(0, Math.floor(p.z - raggio - this.z0)), j1 = Math.min(this.nz - 1, Math.floor(p.z + raggio - this.z0));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const q = this.quadri[j * this.nx + i];
+      for (let j = j0; j <= j1 + (this.mobili.length ? 1 : 0); j++) for (let i = i0; i <= (j > j1 ? i0 : i1); i++) {
+        const q = j > j1 ? this.mobili : this.quadri[j * this.nx + i];
         for (let k = 0; k < q.length; k++) {
-          const s = q[k]; if (s.visto === visto) continue; s.visto = visto;
+          const s = q[k]; if (s.visto === visto || s === senza) continue; s.visto = visto;
           if (!s.attivo || !s.cammino || (zombie && s.tipo === 'entrata' && this.entrate[s.id].assi === 0)) continue;
           const ax = p.x - s.x, az = p.z - s.z, lx = ax * s.c - az * s.s, lz = ax * s.s + az * s.c;
           let ex = lx - stringe(lx, s.hx), ez = lz - stringe(lz, s.hz), dentro; const d2 = ex * ex + ez * ez;
@@ -237,10 +239,11 @@ export class Spazio {
 
   // ---- strada verso il giocatore ----
   // Porta avanti il campo di flusso verso (x, z): un pezzo per volta, `perPasso` caselle. `tutto` lo finisce subito.
-  campo(x, z, tutto = false) {
+  campo(x, z, tutto = false) { return this.campoDa([[x, z, 0]], tutto); }
+  campoDa(arrivi, tutto = false) {
     const s = this.strada;
-    if (tutto) { s.inizia(x, z); s.avanza(); return true; }
-    if (!s.aperto) s.inizia(x, z);
+    if (tutto) { s.iniziaDa(arrivi); s.avanza(); return true; }
+    if (!s.aperto) s.iniziaDa(arrivi);
     return s.avanza(this.config.campo.perPasso);
   }
 

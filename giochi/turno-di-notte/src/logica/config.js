@@ -1,6 +1,9 @@
 // Tutti i numeri del gioco stanno qui. Metri, secondi, radianti; «al secondo» dove c'è un tasso. I prezzi di porte, armi e flebo stanno
 // nella pianta (dati/pianta.mjs), perché dipendono dal posto.
+import { ROSSO } from './config_rosso.js';
+
 export const CONFIG = {
+  rosso: ROSSO,         // i numeri di «Codice rosso» (config_rosso.js)
   passo: 1 / 60,        // durata del passo interno: la partita va avanti solo a passi di questa misura
   dtMassimo: 0.25,      // un fotogramma più lungo di così (scheda in secondo piano) non fa recuperare tempo
 
@@ -77,7 +80,7 @@ export const CONFIG = {
       rinculo: { su: 0.0085, lato: 0.0065, ritorno: 8 },
     },
     fucile: {
-      nome: 'Primario', nomePotenziata: 'Autopsia', auto: true, palle: 1, cadenza: 10,
+      nome: 'Bisturi', nomePotenziata: 'Autopsia', auto: true, palle: 1, cadenza: 10,
       caricatore: 30, canna: 0, riserva: 180, caricatorePotenziata: 45, riservaPotenziata: 300,
       danno: 130, zone: { testa: 3.6, collo: 2.4, busto: 1, braccio: 0.75, gamba: 0.7 }, distanza: [24, 50, 0.75], passa: 3, dopo: 0.6, forza: 1.5,
       ricarica: { tattica: 2.05, vuota: 2.75, inserito: 0.66 },
@@ -178,6 +181,7 @@ export const CONFIG = {
     degenza: { muro: 'intonaco', pavimento: 'linoleum', soffitto: 'carta', passo: 'linoleum' },
     operatoria: { muro: 'intonaco', zoccolo: 2.10, pavimento: 'linoleum', soffitto: 'carta', passo: 'linoleum' },
     fuori: { muro: 'intonaco', pavimento: 'intonaco', soffitto: 'intonaco', passo: 'cemento' },
+    piazzale: { muro: 'intonaco', pavimento: 'intonaco', soffitto: 'intonaco', passo: 'cemento' },
   },
   vetriRotti: 1.1,         // fin dove, dentro una finestra rotta, si cammina sui vetri
 };

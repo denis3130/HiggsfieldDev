@@ -1,4 +1,5 @@
 // Gli zombie: nascono fuori, strappano le assi, scavalcano, inseguono, colpiscono, cadono. Qui c'è anche la folla: chi si scansa, chi spinge, chi aspetta.
+// Ognuno ha la sua preda: da soli sei sempre tu, in squadra la persona più vicina o la barella col paziente. I tipi speciali (`tipo`) stanno in config.rosso.speciali.
 import { pesca } from './caso.js';
 
 const GIRO = Math.PI * 2;
@@ -8,7 +9,7 @@ const morbido = v => { const u = tra(v, 0, 1); return u * u * (3 - 2 * u); };
 const mescola = ([a, b], u) => a + (b - a) * u;
 export const vivo = z => z.stato !== 'cade' && z.stato !== 'via';
 // chi sta dentro ed è libero di muoversi
-const dentro = z => z.stato === 'insegue' || z.stato === 'attacca' || (z.stato === 'barcolla' && z.torna === 'insegue');
+export const dentro = z => z.stato === 'insegue' || z.stato === 'attacca' || z.stato === 'urla' || (z.stato === 'barcolla' && z.torna === 'insegue');
 
 export class Zombie {
   constructor(id, corpo, sesso, seme, r) {
@@ -28,13 +29,16 @@ export class Zombie {
     this.gambe = 0; this.provato = false; this.bx = 0; this.bz = 0;
     this.rx = 0; this.rz = 0; this.tFermo = 0; this.tLontano = 0; this.sblocchi = 0;
     this.prima = { x: 0, y: 0, z: 0, giro: 0 }; this.vero = { x: 0, y: 0, z: 0, giro: 0 };
+    // squadra e tipi speciali
+    this.preda = null; this.suBarella = null; this.vuole = (seme % 997) / 997;  // vuole: quanto gli piace il paziente (basso = va dritto alla barella)
+    this.tipo = null; this.tFuria = 0; this.tUrlo = 0; this.guardato = false; this.urtato = 0;
   }
 }
 
 export class Branco {
   constructor(partita, aperture) {
     const { config, spazio } = partita, k = config.zombie;
-    Object.assign(this, { partita, k, folla: config.folla, zombie: partita.zombie, r: partita.caso.zombie, attivi: [], conta: 0, sblocchi: 0, ricollocati: 0 });
+    Object.assign(this, { partita, k, leggi: partita.leggi, speciali: config.rosso.speciali, folla: config.folla, zombie: partita.zombie, r: partita.caso.zombie, attivi: [], conta: 0, sblocchi: 0, ricollocati: 0 });
     this.esito = { x: 0, z: 0, toccato: false }; this.meta = { x: 0, z: 0, largo: 0 };
     for (const a of aperture) if (a.tipo === 'entrata') { // posti di chi strappa, e dove atterra chi entra
       const e = spazio.entrate[a.id], n = a.l >= 3 ? 3 : 2, fuori = e.spessore / 2 + k.fuori;
@@ -53,10 +57,11 @@ export class Branco {
   }
 
   // ---- nascita ----
-  nasci(ondata) {
-    const { config, eventi, spazio, giocatore: g } = this.partita, { ondate } = config, k = this.k, r = this.r;
+  nasci(ondata, { tipo = null, corpi: soli = null } = {}) {
+    const { eventi, spazio } = this.partita, ondate = this.leggi, k = this.k, r = this.r, s = tipo ? this.speciali[tipo] : null;
     // solo aperture di stanze raggiungibili, meglio se vicine al giocatore e se non c'è già coda
     const pesi = {}; let vicine = 0;
+    for (const b of this.partita.bocche) if (!this.allaLuce(b)) { const d = spazio.strada.distanza(b.x, b.z); if (d < 1e9) { pesi[b.id] = 0.5 ** (d / ondate.vicino) * (b.peso ?? 1) * (d > ondate.oltre ? 1e-6 : 1); vicine++; } }
     for (const id in spazio.entrate) {
       const e = spazio.entrate[id]; if (!e.attiva) continue;
       const d = spazio.strada.distanza(e.posti[0].dx, e.posti[0].dz); if (d === Infinity) continue;
@@ -64,29 +69,79 @@ export class Branco {
       pesi[id] = 0.5 ** (d / ondate.vicino) / (1 + coda * 1.2 / e.posti.length) * (d > ondate.oltre ? 1e-6 : 1); vicine++;
     }
     if (!vicine) return null;
-    const e = spazio.entrate[pesca(pesi, r())];
+    const scelta = pesca(pesi, r()), e = spazio.entrate[scelta], b = e ? null : this.partita.bocche.find(q => q.id === scelta);
     // il corpo meno visto tra i vivi
     const usati = {}; for (const z of this.zombie) usati[z.corpo] = (usati[z.corpo] ?? 0) + (vivo(z) ? 1 : 0.5);
-    const corpi = Object.keys(k.corpi), minimo = Math.min(...corpi.map(c => usati[c] ?? 0)), liberi = corpi.filter(c => (usati[c] ?? 0) === minimo), corpo = liberi[Math.floor(r() * liberi.length)];
+    const corpi = s ? [s.corpo] : soli ?? this.partita.corpi, minimo = Math.min(...corpi.map(c => usati[c] ?? 0)), liberi = corpi.filter(c => (usati[c] ?? 0) === minimo), corpo = liberi[Math.floor(r() * liberi.length)];
     const z = new Zombie(++this.conta, corpo, k.corpi[corpo], Math.floor(r() * 2 ** 31), r);
     const q = r(), corsa = ondate.corsa(ondata), medio = ondate.medio(ondata);
     z.passo = q < corsa ? 'corsa' : q < corsa + (1 - corsa) * medio ? 'medio' : 'lento'; z.passoSuo = mescola(k.passi[z.passo].vel, r());
-    z.vita = z.vitaMax = ondate.vita(ondata); z.entrata = e.id;
-    const p0 = this.nascosto(e); z.x = p0.x; z.z = p0.z; z.giro = Math.atan2(e.x - e.fx * 2 - z.x, e.z - e.fz * 2 - z.z); z.tAsse = r() * 0.5;
+    z.vita = z.vitaMax = ondate.vita(ondata) * (s?.vita ?? 1); z.entrata = e?.id ?? null;
+    if (s) { z.tipo = tipo; z.passo = s.passo; z.passoSuo = mescola(s.vel, r()); z.tUrlo = s.urlo?.primo ?? 0; }
+    if (e) { const p0 = this.nascosto(e); z.x = p0.x; z.z = p0.z; z.giro = Math.atan2(e.x - e.fx * 2 - z.x, e.z - e.fz * 2 - z.z); z.tAsse = r() * 0.5; }
+    else { z.x = b.x + (r() * 2 - 1) * b.largo; z.z = b.z + (r() * 2 - 1) * b.fondo; z.giro = b.giro; z.stato = 'insegue'; } // dal piazzale arriva già camminando
     for (const p of [z.prima, z.vero]) { p.x = z.x; p.z = z.z; p.giro = z.giro; }
-    this.zombie.push(z); eventi.invia('zombie_nato', { id: z.id });
+    this.zombie.push(z); eventi.invia('zombie_nato', { id: z.id, tipo });
     return z;
+  }
+
+  // Una bocca del piazzale si usa solo se nessuno ci sta guardando da vicino.
+  allaLuce({ x, z }) {
+    const { spazio, squadra } = this.partita, q = this.k.compare;
+    return squadra.some(p => { if (p.stato === 'morto') return false; const { giocatore: g, occhio: [ox, oy, oz] } = p, D = Math.hypot(x - ox, z - oz); if (D < 9) return true; if (p.tipo === 'collega' || D > 21) return false; return (-Math.sin(g.yaw) * (x - ox) - Math.cos(g.yaw) * (z - oz)) / D > q.sguardo && spazio.vede(ox, oy, oz, x, 1.2, z); });
+  }
+
+  // Un paziente a cui si è fermato il cuore: si alza dalla barella ed è uno di loro.
+  rialza(corpo, sesso, x, z, giro, livello) {
+    const k = this.k, r = this.r, q = new Zombie(++this.conta, corpo, sesso, Math.floor(r() * 2 ** 31), r); q.passo = 'corsa'; q.passoSuo = mescola(k.passi.corsa.vel, 0.6); q.vita = q.vitaMax = this.leggi.vita(livello) * 1.5;
+    for (const p of [q, q.prima, q.vero]) { p.x = x; p.z = z; p.giro = giro; } q.stato = 'barcolla'; q.torna = 'insegue'; q.durata = 1.3; q.tBarcolla = 0; this.zombie.push(q); this.partita.eventi.invia('zombie_nato', { id: q.id, tipo: 'paziente' }); return q;
+  }
+
+  // ---- preda ----
+  // Chi sta inseguendo adesso. Per la barella conta il punto del paziente più vicino a lui.
+  bersaglio(z) {
+    const { partita } = this; if (partita.sola) return partita.giocatore;
+    if (!z.preda || (z.preda.persona ? z.preda.persona.stato === 'morto' : z.preda.barella !== partita.missione.esposta)) this.sceglie(z);
+    if (z.preda === z.suBarella && z.suBarella) z.preda.barella.vicino(z.x, z.z, z.preda); return z.preda;
+  }
+
+  // La persona o il paziente più comodo da raggiungere; non cambia idea per poco.
+  sceglie(z) {
+    const { squadra, missione } = this.partita, b = missione.esposta; let meglio = null, voto = Infinity;
+    for (const p of squadra) {
+      if (p.stato === 'morto') continue; const g = p.giocatore, v = Math.hypot(g.x - z.x, g.z - z.z) * (p.stato === 'a_terra' ? 1.9 : 1) * (g === z.preda ? 0.75 : 1); if (v < voto) { voto = v; meglio = g; }
+    }
+    if (b) {
+      const q = z.suBarella?.barella === b ? z.suBarella : (z.suBarella = { x: 0, z: 0, vx: 0, vz: 0, barella: b }); b.vicino(z.x, z.z, q);
+      const v = (Math.hypot(q.x - z.x, q.z - z.z) + 0.3) * (z.tipo === 'primario' ? 0.35 : z.vuole < missione.golosi ? 0.6 : 1.5) * (q === z.preda ? 0.75 : 1); if (v < voto) meglio = q;
+    }
+    z.preda = meglio ?? this.partita.giocatore;
+  }
+
+  // Il colpo è arrivato: a una persona o al paziente.
+  colpisce(z, g, danno) { const da = [z.x, z.z]; if (g.persona) g.persona.ferisci(danno, da); else if (g.barella) this.partita.missione.ferisci(z); else this.partita.ferisci(danno, da); }
+
+  // Qualcuno della squadra lo sta guardando?
+  visto(z) {
+    const { squadra, spazio } = this.partita, { cono } = this.speciali.chirurgo;
+    for (const p of squadra) {
+      if (p.stato === 'morto') continue; const [ox, oy, oz] = p.occhio, dx = z.x - ox, dz = z.z - oz, D = Math.hypot(dx, dz), { yaw } = p.giocatore;
+      if (D < 24 && (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / (D || 1) > cono && (spazio.vede(ox, oy, oz, z.x, 1.6, z.z) || spazio.vede(ox, oy, oz, z.x, 0.9, z.z))) return true;
+    }
+    return false;
   }
 
   // Dove compare: fuori, nel buio di lato all'apertura, senza che tu lo veda apparire. Da lì deve poter andare dritto fin davanti al vano.
   nascosto(e) {
-    const { spazio, giocatore: g } = this.partita, r = this.partita.caso.nascite, k = this.k, q = k.compare, [ox, oy, oz] = this.partita.occhi(), ax = e.x - e.fx * 2, az = e.z - e.fz * 2; let meglio = null, voto = Infinity;
+    const { spazio, sguardi } = this.partita, r = this.partita.caso.nascite, k = this.k, q = k.compare, ax = e.x - e.fx * 2, az = e.z - e.fz * 2; let meglio = null, voto = Infinity;
     for (let i = 0; i < q.prove; i++) {
       const u = (r() < 0.5 ? -1 : 1) * mescola(q.lato, r()) * (i < q.prove * 0.7 ? 1 : r()), v = mescola(q.fondo, r()), x = e.nascita[0] - e.fx * v + e.ux * u, z = e.nascita[1] - e.fz * v + e.uz * u;
       if (spazio.stanza(x, z) || spazio.solidi.some(s => s.y0 < 1.6 && s.y1 > 0.2 && s.distanza(x, z) < k.raggio + 0.15)) continue;
       const L = Math.hypot(ax - x, az - z), dx = (ax - x) / L, dz = (az - z) / L; if ([0.35, 1.1].some(h => [-0.3, 0.3].some(l => spazio.raggio(x - dz * l, h, z + dx * l, dx, 0, dz, L, { assi: false })))) continue;
-      const D = Math.hypot(x - ox, z - oz), verso = (-Math.sin(g.yaw) * (x - ox) - Math.cos(g.yaw) * (z - oz)) / D, visto = verso > q.sguardo && [0.4, 1.1, 1.7].some(h => spazio.vede(ox, oy, oz, x, h, z)); if (!visto) return { x, z };
-      const n = verso - D * 0.03; if (n < voto) { voto = n; meglio = { x, z }; }
+      let peggio = -Infinity; // il più attento tra chi guarda
+      for (const p of sguardi) { const [ox, oy, oz] = p.occhi(), g = p.giocatore, D = Math.hypot(x - ox, z - oz), verso = (-Math.sin(g.yaw) * (x - ox) - Math.cos(g.yaw) * (z - oz)) / D; if (verso > q.sguardo && [0.4, 1.1, 1.7].some(h => spazio.vede(ox, oy, oz, x, h, z))) peggio = Math.max(peggio, verso - D * 0.03); }
+      if (peggio === -Infinity) return { x, z };
+      if (peggio < voto) { voto = peggio; meglio = { x, z }; }
     }
     return meglio ?? { x: e.nascita[0], z: e.nascita[1] };
   }
@@ -109,6 +164,7 @@ export class Branco {
         case 'insegue': this.insegue(z, dt); break;
         case 'attacca': this.attacca(z, dt); break;
         case 'barcolla': this.barcolla(z, dt); break;
+        case 'urla': this.urla(z, dt); break;
         case 'cade': if (z.tStato >= this.k.resta || corpi > this.k.corpi_a_terra) { corpi--; this.cambia(z, 'via'); } break; // i più vecchi stanno in testa alla lista
         case 'via': if (z.tStato >= this.k.sparisce) zombie.splice(i, 1); break;
       }
@@ -131,7 +187,7 @@ export class Branco {
 
   // Cammina verso un punto: gira piano, accelera piano, sbanda un po', si scansa.
   cammina(z, tx, tz, vel, dt) {
-    const k = z.striscia ? this.k.striscia : this.k.passi[z.passo], dx = tx - z.x, dz = tz - z.z, L = Math.hypot(dx, dz) || 1e-6;
+    const k = z.striscia ? this.k.striscia : this.k.passi[z.tFuria > 0 ? 'corsa' : z.passo], dx = tx - z.x, dz = tz - z.z, L = Math.hypot(dx, dz) || 1e-6;
     const s = Math.sin(this.partita.tempo * z.ritmo + z.fase) * k.sbanda * Math.min(1, L / 2.5), c = Math.cos(s), n = Math.sin(s);
     const ax = (dx * c + dz * n) / L + z.scx, az = (dz * c - dx * n) / L + z.scz;
     const manca = angolo(Math.atan2(ax, az) - z.giro), gira = k.gira * dt * (Math.abs(manca) > 1.2 ? 1.5 : 1);
@@ -225,9 +281,9 @@ export class Branco {
 
   // Se sei a ridosso della finestra ti colpisce attraverso le assi.
   sporgi(z) {
-    const { giocatore: g } = this.partita;
-    if (z.tPausa > 0 || !this.partita.bersaglio || Math.hypot(g.x - z.x, g.z - z.z) > this.k.attacco.arriva - 0.05) return false;
-    z.torna = 'strappa'; this.comincia(z); return true;
+    if (z.tPausa > 0 || !this.partita.bersaglio) return false;
+    const p = this.partita.squadra.find(({ stato, giocatore: g }) => stato !== 'morto' && Math.hypot(g.x - z.x, g.z - z.z) <= this.k.attacco.arriva - 0.05); if (!p) return false;
+    z.preda = p.giocatore; z.torna = 'strappa'; this.comincia(z); return true;
   }
 
   entra(z, e) {
@@ -245,8 +301,8 @@ export class Branco {
 
   // ---- dentro ----
   insegue(z, dt) {
-    const { partita, k } = this, { giocatore: g } = partita, dx = g.x - z.x, dz = g.z - z.z, d = Math.hypot(dx, dz);
-    z.tPensa -= dt; if (z.tPensa <= 0) { const t = k.pensa * (0.8 + 0.4 * this.r()); z.tPensa += t; if (!this.pensa(z, d, t)) return; }
+    const { partita, k } = this, g = this.bersaglio(z), dx = g.x - z.x, dz = g.z - z.z, d = Math.hypot(dx, dz);
+    z.tPensa -= dt; z.tFuria -= dt; if (z.tipo && this.speciale(z, d, dt)) return; if (z.tPensa <= 0) { const t = k.pensa * (0.8 + 0.4 * this.r()); z.tPensa += t; if (!this.pensa(z, d, t)) return; }
     let tx = z.mx, tz = z.mz;
     if (z.attorno) { // il posto davanti a lui è preso: gira attorno al giocatore finché trova un varco
       const a = Math.atan2(-dx, -dz) + z.attorno * 0.75, r = Math.max(k.ferma + 0.55, d * 0.88); tx = g.x + Math.sin(a) * r; tz = g.z + Math.cos(a) * r;
@@ -254,7 +310,7 @@ export class Branco {
       const t = Math.min(k.anticipo * z.occhio, d / (z.passoSuo + 1)), l = z.scarto * tra((d - 1.4) * 0.3, 0, 1.2) / (d || 1);
       tx = g.x + g.vx * t - dz * l; tz = g.z + g.vz * t + dx * l;
     }
-    let v = z.passoSuo * (z.tFrena > 0 ? k.frenata.fattore : 1);
+    let v = (z.tFuria > 0 && !z.striscia ? Math.max(z.passoSuo, k.passi.corsa.vel[0]) : z.passoSuo) * (z.tFrena > 0 ? k.frenata.fattore : 1);
     if (d < 1.7 && !z.attorno) v *= tra((d - k.ferma) / (1.7 - k.ferma) + 0.15, d <= k.ferma ? 0 : 0.15, 1);
     this.cammina(z, tx, tz, v, dt);
     if (partita.bersaglio && z.tPausa <= 0 && d < (z.striscia ? k.striscia.portata : k.attacco.inizia) && this.davanti(z, dx, dz, 1) && this.arrivaA(z, g)) { z.torna = 'insegue'; this.comincia(z); }
@@ -265,7 +321,7 @@ export class Branco {
 
   // Ogni tanto rivede la strada; si accorge se è fermo o se il giocatore se n'è andato lontano. false = è stato spostato altrove.
   pensa(z, d, t) {
-    const { spazio, giocatore: g } = this.partita, { strada, griglia } = spazio, k = this.k;
+    const { spazio } = this.partita, { strada, griglia } = spazio, k = this.k; if (!this.partita.sola) this.sceglie(z); const g = this.bersaglio(z);
     z.dist = strada.distanza(z.x, z.z); z.diretto = d < 13 && griglia.dritto(z.x, z.z, g.x, g.z);
     z.attorno = z.diretto && d < k.accerchia ? this.varco(z, g, d) : 0;
     if (z.diretto) z.dist = Math.min(z.dist, d);
@@ -298,8 +354,8 @@ export class Branco {
 
   // Toglie di mezzo uno zombie che non si vede e lo fa rinascere vicino al giocatore.
   ricolloca(z) {
-    const { spazio, giocatore: g, ondate } = this.partita;
-    if (spazio.vede(g.x, g.occhi, g.z, z.x, 1.4, z.z)) return false;
+    const { spazio, sguardi, ondate } = this.partita;
+    if (z.tipo || sguardi.some(({ giocatore: g }) => spazio.vede(g.x, g.occhi, g.z, z.x, 1.4, z.z))) return false; // gli speciali arrivano sempre a piedi
     this.liberaPosto(z); this.cambia(z, 'via'); this.zombie.splice(this.zombie.indexOf(z), 1); ondate.daNascere++; this.ricollocati++;
     return true;
   }
@@ -308,7 +364,7 @@ export class Branco {
   comincia(z) { z.sferrato = false; this.cambia(z, 'attacca'); }
 
   attacca(z, dt) {
-    const { partita, k } = this, { giocatore: g } = partita, a = k.attacco, dx = g.x - z.x, dz = g.z - z.z, d = Math.hypot(dx, dz), libero = z.torna === 'insegue';
+    const { partita, k } = this, g = this.bersaglio(z), a = k.attacco, dx = g.x - z.x, dz = g.z - z.z, d = Math.hypot(dx, dz), libero = z.torna === 'insegue';
     if (z.tStato < a.colpo + 0.1) this.voltati(z, dx, dz, k.passi[z.passo].gira, dt);
     if (libero) { // mentre alza il braccio continua a venirti addosso
       const v = z.tStato < a.colpo + 0.1 && d > k.ferma ? Math.max(0.6, z.passoSuo * a.avanza) : 0;
@@ -316,7 +372,7 @@ export class Branco {
     }
     if (!z.sferrato && z.tStato >= a.colpo) {
       z.sferrato = true; partita.eventi.invia('zombie_colpo', { id: z.id });
-      if (d < a.arriva && this.davanti(z, dx, dz, a.cono) && this.arrivaA(z, g)) partita.ferisci(a.danno * partita.config.ondate.forza(partita.ondata) * (z.striscia ? k.striscia.danno : 1), [z.x, z.z]);
+      if (d < a.arriva && this.davanti(z, dx, dz, a.cono) && this.arrivaA(z, g)) this.colpisce(z, g, a.danno * this.leggi.forza(partita.ondata) * (z.striscia ? k.striscia.danno : 1) * (this.speciali[z.tipo]?.danno ?? 1));
     }
     if (z.tStato >= a.durata) { z.tPausa = mescola(a.pausa, this.r()) + (libero ? 0 : 0.6); this.cambia(z, z.torna); z.tPensa = 0; }
   }
@@ -324,6 +380,35 @@ export class Branco {
   barcolla(z, dt) {
     const q = Math.exp(-6 * dt); z.dx = z.bx * dt; z.dz = z.bz * dt; z.bx *= q; z.bz *= q; z.v = 0;
     if (z.tStato >= z.durata) { z.tPensa = 0; this.cambia(z, z.torna); }
+  }
+
+  // ---- tipi speciali ----
+  // true = questo passo l'ha già deciso lui.
+  speciale(z, d, dt) {
+    const s = this.speciali[z.tipo]; if (!s) return false;
+    if (s.urlo) { // l'infermiera: appena ti vede si ferma e urla, e chi la sente corre
+      if ((z.tUrlo -= dt) <= 0 && d < s.urlo.vede && !z.striscia && this.arrivaA(z, this.bersaglio(z))) { z.tUrlo = s.urlo.ogni; z.sferrato = false; this.cambia(z, 'urla'); return true; }
+    } else if (s.cono) { // il chirurgo: se lo guardi sta immobile, appena ti giri ti corre addosso
+      if ((z.tVista = (z.tVista ?? 0) - dt) <= 0) { z.tVista = 0.1; z.guardato = !z.striscia && this.visto(z); }
+      if (z.guardato) { z.v = 0; z.velocita = 0; z.dx = z.dz = 0; z.tFermo = 0; return true; }
+    }
+    return false;
+  }
+
+  urla(z, dt) {
+    const { urlo: u } = this.speciali[z.tipo] ?? this.speciali.infermiera, g = this.bersaglio(z); z.v *= Math.exp(-8 * dt); this.voltati(z, g.x - z.x, g.z - z.z, 4, dt);
+    if (!z.sferrato && z.tStato >= u.parte) { // da qui in poi è tardi per fermarla
+      z.sferrato = true; this.partita.eventi.invia('urlo', { id: z.id, p: [z.x, 1.6, z.z] });
+      for (const o of this.attivi) if (o !== z && dentro(o) && Math.hypot(o.x - z.x, o.z - z.z) < u.raggio) o.tFuria = u.furia * (0.8 + 0.4 * this.r());
+    }
+    if (z.tStato >= u.dura) { z.tPensa = 0; this.cambia(z, 'insegue'); }
+  }
+
+  // La barella gli è finita addosso: barcolla di lato.
+  urta(z, dx, dz, forza, danno = 0) {
+    if (z.tipo === 'primario' || z.stato === 'scavalca' || z.stato === 'strappa' || z.stato === 'arriva') return; const L = Math.hypot(dx, dz) || 1;
+    if (danno) { this.partita.colpisci(z, { zona: 'busto', osso: 'Bip01 Spine', p: [z.x, 0.9, z.z], d: [dx / L, 0, dz / L], danno, forza: 2, arma: 'barella', altri: [] }); if (!vivo(z)) return; }
+    if (z.stato !== 'barcolla' && z.stato !== 'attacca') z.torna = 'insegue'; z.tBarcolla = 0; z.durata = 0.5; z.bx = dx / L * forza; z.bz = dz / L * forza; this.cambia(z, 'barcolla');
   }
 
   // ---- colpi presi ----

@@ -1,0 +1,72 @@
+// I numeri di «Codice rosso». Metri, secondi, quote da 0 a 1. `n` è il numero della chiamata (1, 2, 3…), `q` quante persone ci sono in squadra.
+const tetto = (a, v, b) => Math.max(a, Math.min(b, v));
+
+export const ROSSO = {
+  // Chi c'è in squadra: il primo è chi gioca, gli altri posti li prendono i colleghi guidati dal computer. `corpo`: il loro aspetto.
+  squadra: [
+    { tipo: 'umano', nome: 'Tu', corpo: null },
+    { tipo: 'collega', nome: 'Marta', corpo: 'dottoressa', profilo: 'svelta' },
+    { tipo: 'collega', nome: 'Bruno', corpo: 'barelliere', profilo: 'forte' },
+    { tipo: 'collega', nome: 'Elio', corpo: 'medico1', profilo: 'calmo' },
+  ],
+  // aspetto degli zombie normali: gli altri corpi (guardia, infermiera, chirurgo, primario) sono solo dei tipi speciali, così si riconoscono
+  corpi: ['paziente1', 'paziente2', 'paziente3', 'paziente4', 'medico1', 'barelliere', 'dottoressa'],
+  armiMassime: 3,                                              // pistola più due
+
+  tempi: { attesa: 3.5, carica: 2.6, respiro: 6.0, perso: 4.0, rinasce: 1.5, carte: 14 }, // rinasce: dopo quanto si alza il paziente perso
+
+  // Il cuore del paziente: secondi che ha prima di fermarsi, dalla strada da fare (corsa per arrivare, spinta per tornare)
+  cuore: {
+    corsa: 4.6, spinta: 1.6, fisso: 24, largo: n => Math.max(1.5, 2.5 - 0.09 * n),
+    colpo: 0.06,                                               // quanto perde a ogni colpo di zombie
+    critico: 0.3,                                              // sotto questa quota suona l'allarme
+  },
+  persiMassimi: 2,                                             // al secondo paziente perso è finita
+  golosi: 0.35,                                                // quota di zombie che preferisce il paziente alle persone
+
+  terra: { dura: 30, colpo: 4, vita: 0.5, occhi: 0.42, vel: 0.62 }, // a terra: secondi prima di morire; quanti ne toglie un colpo; con quanta vita ci si rialza
+  azioni: { rialza: 2.5, siringa: 1.5, sblocca: 2.0, distanza: { rialza: 1.35, barella: 1.15, sblocca: 1.5, arma: 1.7 }, cono: 1.25 },
+  siringhe: q => (q === 1 ? 1 : 0),                            // chi è da solo ne ha una, per rialzarsi
+  muro: { pompa: 0, mitra: 2, fucile: 4 },                     // armi appese: dopo quanti pazienti salvati si possono staccare
+
+  barella: {
+    largo: 0.72, lungo: 1.98, mezzo: 0.7,                      // mezzo: dal centro agli assi delle ruote
+    dietro: -1.42, davanti: 1.40,                              // dove sta chi la tiene
+    vel: 1.75, indietro: 0.6, indue: 1.35,                     // velocità a mano; all'indietro; in due
+    spinta: 2.3, freno: 2.6,                                   // accelerazione; quando nessuno spinge si ferma da sola
+    curva: 1.05,                                               // quanto può girare in fretta: radianti al secondo
+    lascia: 0.75,                                              // spostandosi di lato così forte la si lascia
+    colpito: 0.45,                                             // chi prende un colpo non spinge per questo tempo
+    urto: { da: 1.15, ogni: 0.8, resta: 0.62, forza: 2.7, danno: 18, piano: 0.42 }, // investire: da che velocità, ogni quanto lo stesso, quanta velocità resta; piano: velocità con qualcuno davanti che non si sposta
+  },
+
+  // Zombie: vita, forza, velocità e da dove arrivano
+  orda: {
+    vita: n => (n <= 8 ? 62 + 52 * n : 478 * 1.1 ** (n - 8)),
+    forza: n => [0.5, 0.6, 0.7, 0.8, 0.9][n - 1] ?? 1,
+    corsa: n => tetto(0, 0.06 + 0.085 * (n - 1), 0.85),
+    medio: n => tetto(0.15, 0.62 - 0.03 * n, 0.62),
+    vicino: 8, oltre: 24,
+    quanti: n => 4.6 + 1.55 * n,                               // vivi insieme, per uno; gli altri moltiplicano
+    gente: [1, 1.45, 1.8, 2.1],
+    ogni: n => Math.max(0.42, 1.7 * 0.93 ** (n - 1)),          // tra una nascita e l'altra, per uno
+    ritmo: { attesa: 0, corri: 0.65, spingi: 1, carica: 0.5, respiro: 0.4, perso: 0.5 },
+    assalto: { dura: 11, per: 1.3 },                           // appena si sblocca la barella arrivano tutti
+    onda: { periodo: 23, alta: 0.24 },                         // poi a ondate: si spara e si respira
+    assi: [1, 3],                                              // assi che restano alle finestre all'inizio
+  },
+
+  // Tipi speciali: `dal` = da che chiamata; `peso` = quanti ne nascono ogni cento; `insieme` = quanti al massimo vivi
+  speciali: {
+    guardia: { nome: 'La guardia', consiglio: 'ha il giubbotto: mira alla testa', dal: 2, peso: n => 8 + n, insieme: n => 1 + Math.floor(n / 4), corpo: 'guardia', passo: 'medio', vel: [1.6, 2.0], vita: 1.7, danno: 1.2, difesa: { busto: 0.25, braccio: 0.6 } },
+    infermiera: { nome: "L'infermiera", consiglio: 'se urla, tutti corrono: falla tacere', dal: 3, peso: n => 7 + n * 0.6, insieme: n => 1 + Math.floor(n / 6), corpo: 'infermiera', passo: 'medio', vel: [2.0, 2.4], vita: 0.9, danno: 0.8, urlo: { primo: 0.5, vede: 13, ogni: 10, parte: 0.75, dura: 2.2, raggio: 18, furia: 7 } },
+    chirurgo: { nome: 'Il chirurgo', consiglio: 'si muove solo quando non lo guardi', dal: 4, peso: n => 5 + n * 0.5, insieme: n => 1 + Math.floor(n / 7), corpo: 'chirurgo', passo: 'corsa', vel: [4.3, 4.7], vita: 2.6, danno: 1.3, cono: 0.74 },
+    primario: { nome: 'Il primario', consiglio: 'sbarra la strada alla barella', ogni: 5, corpo: 'medico3', passo: 'medio', vel: [1.45, 1.6], vita: 13, danno: 1.7, scala: 1.09 },
+  },
+
+  // Blackout: dalla quarta chiamata ogni tanto va via la corrente per un po'
+  buio: { dal: 4, quota: 0.3, dopo: [6, 16], dura: [16, 26] },
+
+  // Ambulanza: dopo il carico parte e ne arriva un'altra
+  ambulanza: { ferma: 1.1, parte: 4.2, via: 3.2, torna: 5.0, lontano: 17 }, // ferma: portelli che si chiudono
+};

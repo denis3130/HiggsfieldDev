@@ -21,6 +21,7 @@ export class Armeria {
     this.attesa = 0; this.memoria = 0; this.fiorita = 0; this.verso = { su: 0, lato: 0 }; this.tVuoto = 0; this.tLama = 0;
     this.vuota = false; this.dentro = false; this.preda = null; this.dato = false;
     this.raccolta = [];                       // zombie presi dal colpo in corso
+    this.tornaA = null;                       // l'arma lasciata per tenere la barella o perché si è a terra
   }
 
   get mano() { return this.portate[this.indice]; }
@@ -38,7 +39,7 @@ export class Armeria {
       this.cambiaStato('pronta'); eventi.invia('ferma_ispeziona');
     }
     if (premuti.coltello && this.stato !== 'coltello' && this.tLama <= 0) this.fendente();
-    else if (premuti.arma != null && this.portate[premuti.arma] && premuti.arma !== this.indice && this.stato !== 'coltello') this.passaA(premuti.arma);
+    else if (premuti.arma != null && this.portate[premuti.arma] && premuti.arma !== this.indice && this.stato !== 'coltello' && !partita.soloPistola) this.passaA(premuti.arma);
 
     if (this.stato === 'cambia' && this.tStato >= this.durata) this.cambiaStato('pronta');
     if (this.stato === 'coltello') {
@@ -80,7 +81,7 @@ export class Armeria {
     }
     for (const colpo of this.raccolta) partita.colpisci(colpo.zombie, colpo);
     // rinculo e cono che si allarga
-    const mira = 1 - 0.3 * g.mira;
+    const mira = (1 - 0.3 * g.mira) * (partita.effetto('mani_ferme')?.cono ?? 1);
     this.verso.su += d.rinculo.su * mira * (0.85 + 0.3 * r()); this.verso.lato += d.rinculo.lato * mira * (r() * 2 - 1);
     this.fiorita = Math.min(d.dispersione.massima, this.fiorita + d.dispersione.colpo);
   }
@@ -96,7 +97,7 @@ export class Armeria {
         if (!z || !VIVO(z)) return eventi.invia('impatto', { p: punto(t), n: [-dx, -dy, -dz], materiale: 'carne' }); // un corpo a terra
         if (z.id !== ultimo) {
           ultimo = z.id; this.segna(z, b, punto(t), [dx, dy, dz], this.danno(a, b.zona, t) * resto, d.forza * resto, a.id);
-          if (++passati >= d.passa) return;
+          if (++passati >= d.passa + (partita.effetto('perforanti')?.passa ?? 0)) return;
           resto *= d.dopo;
         }
         da = t + 0.12; continue; // esce dal corpo e prosegue
@@ -202,9 +203,13 @@ export class Armeria {
   prendi(id, potenziata = false) {
     const da = this.mano?.id ?? null, nuova = creaArma(id, this.config, potenziata), gia = this.portate.findIndex(a => a.id === id);
     if (this.stato === 'ricarica') this.fineRicarica(false);
-    const i = gia >= 0 ? gia : this.portate.length < this.config.armiMassime ? this.portate.length : this.indice;
-    this.portate[i] = nuova; this.partita.eventi.invia('arma_presa', { arma: id, potenziata }); this.passaA(i, da);
+    const i = gia >= 0 ? gia : this.portate.length < this.config.armiMassime ? this.portate.length : this.config.pistolaFissa && this.mano.id === 'pistola' ? 1 : this.indice;
+    this.portate[i] = nuova; this.misura(nuova); nuova.colpi = nuova.caricatore + nuova.dati.canna; nuova.riserva = nuova.riservaMax; this.partita.eventi.invia('arma_presa', { arma: id, potenziata });
+    if (this.partita.soloPistola) this.tornaA = id; else this.passaA(i, da); // con una mano sulla barella la impugna dopo
   }
+
+  // La stessa arma, che da ora fa il doppio.
+  potenzia(a) { a.potenziata = true; a.nome = a.dati.nomePotenziata; this.misura(a); a.colpi = a.caricatore + a.dati.canna; a.riserva = a.riservaMax; this.partita.eventi.invia('arma_potenziata', { arma: a.id }); }
 
   // Lascia l'arma in mano (sul tavolo operatorio) e impugna l'altra.
   lascia() {
@@ -215,13 +220,20 @@ export class Armeria {
 
   rifornisci(a) { a.riserva = a.riservaMax; a.colpi = Math.max(a.colpi, a.caricatore); }
 
+  // Quanti colpi tiene un'arma, carte comprese.
+  misura(a) { const { dati: d, potenziata: p } = a, k = this.partita.effetto('caricatori')?.colpi ?? 1; a.caricatore = Math.round((p ? d.caricatorePotenziata : d.caricatore) * k); a.riservaMax = Math.round((p ? d.riservaPotenziata : d.riserva) * k); }
+
+  // Una mano sulla barella, o a terra: resta la pistola. Dopo torna in mano l'arma di prima.
+  impugnaPistola() { const i = this.portate.findIndex(a => a.id === 'pistola'); if (i < 0) return; if (i !== this.indice) { this.tornaA = this.mano.id; this.passaA(i); } }
+  riprendiArma() { const i = this.portate.findIndex(a => a.id === this.tornaA); this.tornaA = null; if (i >= 0 && i !== this.indice) this.passaA(i); }
+
   // ---- mira, cono e rinculo ----
   mirino(dt) {
     const { partita } = this, { giocatore: g, comandi: c } = partita, d = this.mano.dati, s = d.dispersione, vuole = c.mira && !g.corre && (this.stato === 'pronta') ? 1 : 0, passo = dt / d.mira.tempo;
     g.mira += Math.max(-passo, Math.min(passo, vuole - g.mira));
     this.fiorita *= Math.exp(-s.ritorno * dt);
     const fermo = s.fianco + (s.mira - s.fianco) * g.mira, moto = s.moto * Math.min(1.5, Math.hypot(g.vx, g.vz) / g.k.cammina) * (1 - 0.75 * g.mira);
-    this.dispersione = Math.min(0.2, fermo * (g.accucciato ? 0.8 : 1) + moto + (g.aTerra ? 0 : s.aria) + this.fiorita * (1 - 0.6 * g.mira));
+    this.dispersione = (partita.effetto('mani_ferme')?.cono ?? 1) * Math.min(0.2, fermo * (g.accucciato ? 0.8 : 1) + moto + (g.aTerra ? 0 : s.aria) + this.fiorita * (1 - 0.6 * g.mira));
     // la vista insegue il punto in cui l'ha buttata il colpo, che intanto torna a zero
     const q = 1 - Math.exp(-45 * dt), via = Math.exp(-d.rinculo.ritorno * dt);
     this.rinculo.su += (this.verso.su - this.rinculo.su) * q; this.rinculo.lato += (this.verso.lato - this.rinculo.lato) * q;

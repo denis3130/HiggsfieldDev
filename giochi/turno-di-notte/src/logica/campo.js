@@ -107,11 +107,11 @@ export class Campo {
     this.k = 0; this.restano = 0; this.aperto = false;
   }
 
-  // Comincia un campo nuovo verso (x, z).
-  inizia(x, z) {
-    const g = this.griglia, c = g.aperta(x, z);
-    this.nuovo.fill(LONTANO); this.secchi.fill(-1); this.k = 0; this.restano = 0; this.aperto = true;
-    if (c >= 0) this.metti(c, 0);
+  // Comincia un campo nuovo verso (x, z), o verso il più vicino di tanti arrivi: [[x, z, svantaggio in metri], …].
+  inizia(x, z) { this.iniziaDa([[x, z, 0]]); }
+  iniziaDa(arrivi) {
+    const g = this.griglia, { nuovo } = this; nuovo.fill(LONTANO); this.secchi.fill(-1); this.k = 0; this.restano = 0; this.aperto = true;
+    for (const [x, z, piu = 0] of arrivi) { const c = g.aperta(x, z), d = Math.min(SECCHI - 130, Math.round(piu * 10 / g.lato)); if (c >= 0 && d < nuovo[c]) this.metti(c, d); }
   }
 
   metti(v, d) {
