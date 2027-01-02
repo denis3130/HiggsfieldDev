@@ -29,7 +29,7 @@ const BASSA = posa([[.17, -.60, -.14], [-58, 10, 0]]), IN_GREMBO = posa([[.13, -
 // Mani che non stanno sull'arma: dita chiuse su una sbarra, mano aperta e appoggiata, mano che cerca in tasca.
 const DITA_SBARRA = [[[.42, -.72, .55], [.80, -.30, -.40]], [[.42, -.91, .04], [-.72, -.69, .02]], [[.40, -.92, 0], [-.76, -.65, 0]], [[.38, -.92, -.03], [-.78, -.63, -.02]], [[.36, -.93, -.07], [-.78, -.62, -.05]]];
 const DITA_PIATTE = [[[.62, -.18, .76], [.86, -.22, .46]], [[.97, -.20, .12], [.90, -.43, .05]], [[.98, -.20, .02], [.90, -.43, 0]], [[.97, -.21, -.10], [.89, -.45, -.05]], [[.94, -.22, -.24], [.86, -.48, -.14]]];
-const MANIGLIA = { x: .205, y: .985, dietro: -1.065, davanti: 1.065 };   // dove si afferra la barella, nel suo riferimento
+export const MANIGLIA = { x: .205, y: .985, dietro: -1.065, davanti: 1.065 };   // dove si afferra la barella, nel suo riferimento
 const PASSI = { avanti: .30, svelto: 1.80, corsa: 3.25 };                // m/s a cui si passa a quel movimento
 
 const presa = () => ({ p: V3(), q: Q4(), dita: null });

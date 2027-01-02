@@ -2,6 +2,7 @@
 // `Giocatore` e `Armeria` la usano come se fosse la partita: chiedono a lei comandi, eventi, spazio, effetti.
 import { Giocatore } from './giocatore.js';
 import { Armeria } from './armi.js';
+import { quota } from '../mondo/quota.js';
 
 export const FERMO = { avanti: 0, lato: 0, yaw: 0, pitch: 0, corri: false, salta: false, accuccia: false, spara: false, mira: false, ricarica: false, usa: false, coltello: false, ispeziona: false, arma: null, carta: null };
 export const TOCCHI = ['salta', 'spara', 'ricarica', 'usa', 'coltello', 'ispeziona'];   // di questi conta il momento in cui si preme
@@ -55,7 +56,7 @@ export class Persona {
     const { giocatore: g, vero: v, prima: p, comandi: c, armi, occhio } = this;
     v.x = g.x; v.y = g.y; v.z = g.z; v.altezza = g.altezza;
     g.x = p.x + (v.x - p.x) * u; g.y = p.y + (v.y - p.y) * u; g.z = p.z + (v.z - p.z) * u; g.altezza = p.altezza + (v.altezza - p.altezza) * u;
-    g.yaw = c.yaw + armi.rinculo.lato; g.pitch = c.pitch + armi.rinculo.su; occhio[0] = g.x; occhio[1] = g.y + g.altezza; occhio[2] = g.z;
+    g.yaw = c.yaw + armi.rinculo.lato; g.pitch = c.pitch + armi.rinculo.su; occhio[0] = g.x; occhio[1] = g.y + g.altezza + quota(g.z); occhio[2] = g.z;
   }
   metti(x, z) { const g = this.giocatore; this.riprendi(); g.vx = g.vz = 0; g.x = this.prima.x = x; g.z = this.prima.z = z; this.mostra(1); }
 

@@ -14,6 +14,8 @@ const v1 = V(), v2 = V(), q1 = Q(), m1 = M(), m2 = M(), m3 = M();
 export const matrice = (p, r = [0, 0, 0], out = M()) => out.compose(v1.set(...p), q1.setFromEuler(E.set(r[0], r[1], r[2])), UNO); // r = [su, sinistra, rollio antiorario]
 const daPosa = p => M().compose(V(...p.p), Q().set(...p.q), V(1, 1, 1));
 
+const SOTTO = matrice([-.24, -.60, -.16], [.9, -.35, .55]); // la sinistra che lascia la pistola per la sbarra della barella
+
 // parametri continui sommati alla posa: si tengono i valori del fotogramma prima per la sfocatura
 const N = 15, [TRX, TRY, TRZ, RX, RY, RZ, MIRA, CORSA, GIU, CARR, CANE, GRIL, TCLIP, SPARO, FASE] = Array(N).keys();
 
@@ -21,7 +23,7 @@ export class Vista {
   static async carica({ motore, dir = '../assets/', dati = '../dati/', armi = ['pistola'], luci = null }) {
     const json = f => fetch(dati + f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.json(); });
     const [pose, B] = await Promise.all([json('pose.json'), caricaBraccia(dir + 'braccia/braccio.json')]);
-    const v = new Vista(motore, B, pose, dir); v.luci = luci; if (luci) for (const m of B.materiali) luci.mobile(m, { arma: true }); await Promise.all([...armi.map(id => v.prepara(id)), v.preparaColtello()]); return v;
+    const v = new Vista(motore, B, pose, dir); v.luci = luci; B.mondo = B.materiali.map(m => m.clone()); if (luci) for (const m of B.materiali) luci.mobile(m, { arma: true }); await Promise.all([...armi.map(id => v.prepara(id)), v.preparaColtello()]); return v;
   }
   // le altre armi arrivano mentre si gioca gia': nella prima ondata c'e' solo la pistola. Ognuna si prepara nella scheda video prima di servire
   async resto() { for (const id of Object.keys(ARMI)) if (!this.armi[id]) { const a = await this.prepara(id), g = a.gruppo, casa = g.parent; casa?.remove(g); g.visible = true; try { await this.motore.renderer.compileAsync(g, this.motore.cameraArma, this.scena); } catch { /* si compila al primo uso */ } casa?.add(g); g.visible = a.id === this.id; } }  // fuori dalla scena mentre si prepara: se no si vede per un attimo
@@ -94,13 +96,13 @@ export class Vista {
     this.G.copy(this.G0); e.ditaD.copia(this.dita[d.destra]); if (this.tieni > .01) e.ditaD.mescola(this.dita[d.destra], this.dita[d.destra + '_tira'], this.tieni); e.ditaS.copia(this.dita[d.sinistra]); e.libera = false; e.caric = e.caric2 = e.cart = e.lama = null; e.elevatore = 0; e.pesoD = e.pesoS = 0;
     // pezzi che si muovono a ogni colpo
     const s = x[SPARO], ciclo = d.ciclo || .08; e.carrello = d.pompa ? this.vuota ? 0 : this.corsaPompa(s) : this.vuota && d.fermoAperto !== false ? Math.min(1, s / .018) : s < .016 ? s / .016 : s < .024 ? 1 : s < ciclo ? 1 - liscio((s - .024) / (ciclo - .024)) : 0; e.cane = s < .012 ? 0 : Math.min(1, e.carrello * 1.6 + (s > .03 ? 1 : 0)); e.grilletto = Math.max(this.tieni, s < .05 ? 1 : 0);
-    if (d.pompa && e.carrello > 0) this.pompata(e); m1.multiplyMatrices(this.G, a.destra); this.D.copy(m1); this.sulPosto(a, e, this.S); let staccaS = corsa * (d.corsa.unaMano ? 1 : 0);
-    if (staccaS > 0) { this.fuoriSinistra(m3, x[FASE]); mescolaMatrici(this.S, m3, staccaS, this.S, v2.set(-.03, -.04, .02)); e.ditaS.mescola(this.dita[d.sinistra], this.dita.riposo_s || this.dita[d.sinistra], staccaS); }
+    if (d.pompa && e.carrello > 0) this.pompata(e); m1.multiplyMatrices(this.G, a.destra); this.D.copy(m1); this.sulPosto(a, e, this.S); const sbarra = liscio(this.sbarra || 0); let staccaS = Math.max(corsa * (d.corsa.unaMano ? 1 : 0), sbarra);
+    if (staccaS > 0) { this.fuoriSinistra(m3, x[FASE]); if (sbarra > 0) mescolaMatrici(m3, SOTTO, sbarra, m3); mescolaMatrici(this.S, m3, staccaS, this.S, v2.set(-.03, -.04, .02)); e.ditaS.mescola(this.dita[d.sinistra], this.dita.riposo_s || this.dita[d.sinistra], staccaS); }
     const cl = this.clip; if (cl) { const k = liscio(cl.k); cl.posa(x[TCLIP], e, k, this); if (!e.libera) { this.D.multiplyMatrices(this.G, e.prende || a.destra); if (!e.staccata) this.sulPosto(a, e, this.S); } e.prende = null; e.staccata = false; }
     // strato comune: inerzia, passi, respiro, rinculo; si gira attorno a un punto vicino al petto
     matrice([x[TRX], x[TRY], x[TRZ]], [x[RX], x[RY], x[RZ]], m1); const px = .06, py = -.16, pz = -.12; m2.makeTranslation(px, py, pz); m1.premultiply(m2).multiply(m2.makeTranslation(-px, -py, -pz)); this.G.premultiply(m1); this.D.premultiply(m1); this.S.premultiply(m1); if (e.caric) e.caric.matrice.premultiply(m1); if (e.caric2) e.caric2.matrice.premultiply(m1); if (e.lama) { e.lama.matrice.premultiply(m1); this.lama.matrix.copy(e.lama.matrice); this.lama.updateMatrixWorld(true); } this.lama.visible = !!e.lama?.visibile;
     // braccia
-    const R = this.B.destra, L = this.B.sinistra; gomito(R, e.spallaD, e.versoD, e.pesoD, .20, d.gomitoD); gomito(L, e.spallaS, e.versoS, e.pesoS, -.20, d.gomitoS); R.posa(this.D, this.Ds); L.gruppo.visible = this.S.elements[13] > -.62 && this.S.elements[14] < .1; if (L.gruppo.visible) L.posa(this.S, this.Ss);
+    const R = this.B.destra, L = this.B.sinistra; gomito(R, e.spallaD, e.versoD, e.pesoD, .20, d.gomitoD); gomito(L, e.spallaS, e.versoS, e.pesoS, -.20, d.gomitoS); R.posa(this.D, this.Ds); L.gruppo.visible = sbarra < .97 && this.S.elements[13] > -.62 && this.S.elements[14] < .1; if (L.gruppo.visible) L.posa(this.S, this.Ss);
     // arma e pezzi
     a.gruppo.matrix.copy(this.G); const z = a.pezzi, c = a.corse;
     if (z.carrello && c.carrello) z.carrello.matrix.makeTranslation(c.carrello[0] * e.carrello, c.carrello[1] * e.carrello, c.carrello[2] * e.carrello);

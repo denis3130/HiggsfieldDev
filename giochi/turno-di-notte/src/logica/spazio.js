@@ -2,6 +2,7 @@
 import { CONFIG } from './config.js';
 import { caso } from './caso.js';
 import { Griglia, Campo } from './campo.js';
+import { PEDANA } from '../mondo/quota.js';
 
 const GRADI = Math.PI / 180, PELLE = 1e-4, GRADINO = 0.25, TESTA = 1.7, BORDO = 10;
 const stringe = (v, m) => (v < -m ? -m : v > m ? m : v);
@@ -165,7 +166,7 @@ export class Spazio {
   // Il primo ostacolo lungo una direzione (di lunghezza 1). `passa` > 0: è un'asse, il proiettile prosegue con quella quota di danno.
   raggio(ox, oy, oz, dx, dy, dz, max = 100, { assi = true } = {}) {
     let t = max, chi = null, asse = 0, segno = 0;
-    if (dy < -1e-9 && -oy / dy < t && oy >= 0) { t = -oy / dy; chi = 'pavimento'; }
+    if (dy < -1e-9) for (const y of [0, PEDANA.giu]) { const k = (y - oy) / dy; if (k >= 0 && k < t && (oz + dz * k > PEDANA.z) === y < 0) { t = k; chi = 'pavimento'; } } // nel piazzale il suolo è più giù
     const visto = ++this.giro, su = Math.sign(dx), giu = Math.sign(dz), px = dx ? 1 / Math.abs(dx) : Infinity, pz = dz ? 1 / Math.abs(dz) : Infinity;
     let i = Math.floor(ox - this.x0), j = Math.floor(oz - this.z0);
     let tx = dx ? (dx > 0 ? this.x0 + i + 1 - ox : ox - this.x0 - i) * px : Infinity, tz = dz ? (dz > 0 ? this.z0 + j + 1 - oz : oz - this.z0 - j) * pz : Infinity, da = 0;

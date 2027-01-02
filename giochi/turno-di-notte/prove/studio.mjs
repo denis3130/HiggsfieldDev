@@ -8,14 +8,14 @@ const { chromium } = createRequire(import.meta.url)('playwright'), porta = +(pro
 const lancia = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let b, p, log = [], coda = Promise.resolve();
 const apri = async () => {
   await b?.close().catch(() => {}); b = await lancia(); p = await b.newPage({ viewport: { width: 960, height: 540 } });
-  p.on('console', m => m.type() !== 'debug' && log.push(`${m.type()}: ${m.text()}`)); p.on('pageerror', e => log.push('errore: ' + (e.stack || e.message)));
+  p.on('console', m => m.type() !== 'debug' && log.push(`${m.type()}: ${m.text()}`)); p.on('pageerror', e => { log.push('errore: ' + (e.stack || e.message)); p.evaluate(m => { window.ERRORE ??= m; }, e.message).catch(() => {}); }); // un errore durante il caricamento si sa subito, non dopo l'attesa
   await p.addInitScript(() => addEventListener('securitypolicyviolation', e => console.error('CSP', e.violatedDirective, e.blockedURI)));
 };
 await apri();
 const fai = async o => {
   log = []; let v; const t = Date.now();
   if (o.nuovo) await apri();
-  if (o.w) await p.setViewportSize({ width: o.w, height: o.h });
+  if (o.w) { const v = p.viewportSize(); if (v.width !== o.w || v.height !== o.h) { await p.setViewportSize({ width: o.w, height: o.h }); await p.waitForTimeout(120); } } // il ridimensionamento svuota la tela: deve arrivare prima del disegno
   if (o.pagina) { await p.goto(s.url + o.pagina, { waitUntil: 'commit' }); await p.waitForFunction(() => window.PRONTO || window.ERRORE, null, { timeout: (o.attesa || 90) * 1000 }); const e = await p.evaluate(() => window.ERRORE); if (e) log.push('pagina: ' + e); }
   if (o.js) v = await p.evaluate(`(async()=>{${/\breturn\b|;|\n/.test(o.js) ? o.js : 'return ' + o.js}})()`);
   if (o.foto) await p.evaluate(() => window.FINE?.());  // la scheda video finta deve avere finito prima della foto

@@ -43,7 +43,7 @@ if (cade > .001) { IncidentLight cL; cL.color = vec3(1., .93, .82) * cade; cL.di
       const c = g.getCenter(new THREE.Vector3()).applyMatrix4(x.matrixWorld), d = new THREE.Vector3(1, 0, 0).transformDirection(x.matrixWorld), pend = d.y / (Math.abs(d.x) > .2 ? d.x : 1); this.u.bluA.value[i * 6 + k].set(c.y - pend * (c.x - this.vani[i].x), pend, (g.max.y - g.min.y) / 2, 1); return { x, k: i * 6 + k, y: x.position.y }; });
   }
   // la luce bianca che esce dal vano aperto dell'ambulanza («Codice rosso»): p, verso d, quanto k (0 = chiusa)
-  vano(l) { this.u.vanoP.value.set(l.p.x, l.p.y, l.p.z, l.k * VANO); this.u.vanoD.value.copy(l.d); }
+  vano(l) { if (!l) { this.u.vanoP.value.w = 0; return; } this.u.vanoP.value.set(l.p.x, l.p.y, l.p.z, l.k * VANO); this.u.vanoD.value.copy(l.d); }
   aggiorna(punti, colpi) {
     let m = 0; colpi.forEach((k, i) => { this.u.bluP.value[i].set(punti[i].x, punti[i].y, punti[i].z, k * FORZA); m = Math.max(m, k); }); this.u.bluMax.value = m; for (const l of Object.values(this.legni)) for (const a of l) if (a) this.u.bluA.value[a.k].w = a.x.visible && Math.abs(a.x.position.y - a.y) < .06 ? 1 : 0;
   }

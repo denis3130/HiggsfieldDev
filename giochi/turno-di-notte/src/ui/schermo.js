@@ -1,6 +1,8 @@
 // Quello che si legge sullo schermo: vita, colpi, punti, avvisi, menù. Non decide niente: mostra quello che dice la partita.
+import { SchermoRosso } from './rosso.js';
+
 const $ = s => document.querySelector(s), limita = (v, a, b) => Math.min(b, Math.max(a, v)), num = n => Math.round(n).toLocaleString('it-IT');
-const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, luminosita: 1, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, record: null };
+const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, luminosita: 1, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, squadra: 3, recordRosso: null, record: null };
 const LIQUIDI = { ossigeno: '#7fc4e8', morfina: '#8d8fe0', caffeina: '#b8793a', adrenalina: '#e2483a' };
 
 export function leggiOpzioni() { try { const d = JSON.parse(localStorage.getItem(CHIAVE)); if (d?.versione === VERSIONE) return { ...PREDEFINITE, ...d.opzioni }; } catch { /* memoria non disponibile: si usano le predefinite */ } return { ...PREDEFINITE }; }
@@ -8,6 +10,7 @@ export function salvaOpzioni(opzioni) { try { localStorage.setItem(CHIAVE, JSON.
 export async function caricaCaratteri(url) { const l = await (await fetch(url)).json(); await Promise.all(l.map(async c => { const b = Uint8Array.from(atob(c.dati), x => x.charCodeAt(0)); document.fonts.add(await new FontFace(c.famiglia, b.buffer, { weight: String(c.peso) }).load()); })); }
 
 // Il tracciato di un elettrocardiogramma, disegnato come sui monitor veri: la penna corre verso destra e cancella davanti a sé.
+const NIENTE = { testo: '', costo: 0, puo: true, progresso: 0 };
 const gobba = (f, c, l) => Math.exp(-(((f - c) / l) ** 2)), battito = f => .11 * gobba(f, .17, .028) - .11 * gobba(f, .283, .011) + gobba(f, .31, .0125) - .24 * gobba(f, .338, .013) + .25 * gobba(f, .54, .05);
 class Tracciato {
   constructor(tela) { this.tela = tela; this.c = tela.getContext('2d'); this.x = 0; this.f = .6; this.y = null; }
@@ -26,13 +29,17 @@ export class Schermo {
     Object.assign(this, { opzioni, alCambio, vai, pila: [], prima: {}, tSegno: 9, tAnnuncio: 9, tAvviso: 9, danni: [], punti: 0, tPunti: 9 }); this.vita = new Tracciato($('#vita')); this.barra = new Tracciato($('#carica canvas')); this.fatto = 0;
     document.addEventListener('click', e => { const b = e.target.closest('[data-vai]'); if (b) this.scegli(b.dataset.vai); }); this.el = Object.fromEntries(['hud', 'mirino', 'segno', 'danni', 'ondata', 'annuncio', 'punti', 'aggiunte', 'arma', 'flebo', 'invito', 'avviso', 'dita'].map(n => [n, $('#' + n)]));
     for (let i = 0; i < 4; i++) { this.el.danni.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 260 260"><path d="M84 24a116 116 0 0 1 92 0"/></svg>'); this.danni.push({ el: this.el.danni.lastChild, t: 9, da: [0, 0] }); }
-    this.record();
+    this.record(); this.rosso = new SchermoRosso(this);
   }
+  salva() { salvaOpzioni(this.opzioni); }
 
   // ---- caricamento ----
   caricamento(k, testo) { this.fatto = k; if (testo) $('#carica p').textContent = testo; }
   penna(dt) { const b = this.barra; if (!b.misura()) return; const meta = this.fatto * b.tela.width; if (b.x < meta) b.passo(dt, { bpm: 60, velocita: Math.max(60, (meta - b.x) / b.k * 2.2), giro: false }); }
   pronto() { $('#carica').classList.add('via'); setTimeout(() => { $('#carica').hidden = true; }, 700); }
+
+  // un'attesa dal menu (la squadra che arriva); null: finita
+  attendi(testo) { const c = $('#carica'); c.hidden = testo === null; c.classList.toggle('via', testo === null); if (testo !== null) $('#carica p').textContent = testo; }
 
   // ---- cartelli ----
   mostra(quale) { for (const n of ['menu', 'pausa', 'fine', 'foglio']) $('#' + n).hidden = n !== quale; this.aperto = quale; const g = quale === null; this.el.hud.classList.toggle('via', !g); this.el.dita.classList.toggle('vivo', g); if (!g) { this.el.invito.hidden = true; $('#' + quale)?.querySelector('button.prima, button')?.focus({ preventScroll: true }); } }
@@ -56,12 +63,12 @@ export class Schermo {
   record() { const r = this.opzioni.record; $('#record').textContent = r ? `Record: ondata ${r.ondata}, ${num(r.punti)} punti` : ''; }
   fine(d, precisione) {
     const o = this.opzioni, meglio = !o.record || d.ondata > o.record.ondata || (d.ondata === o.record.ondata && d.punti > o.record.punti); if (meglio) { o.record = { ondata: d.ondata, punti: d.punti }; salvaOpzioni(o); this.record(); }
-    const min = 22 * 60 + d.tempo * .2, ora = `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`; $('#referto').textContent = `Ora del decesso ${ora}. ${meglio ? 'È il tuo turno più lungo.' : `Il tuo record resta l’ondata ${o.record.ondata}.`}`;
+    const min = 22 * 60 + d.tempo * .2, ora = `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`; $('#fine h2').textContent = 'Sei morto'; $('#compagni').replaceChildren(); $('#referto').textContent = `Ora del decesso ${ora}. ${meglio ? 'È il tuo turno più lungo.' : `Il tuo record resta l’ondata ${o.record.ondata}.`}`;
     $('#numeri').innerHTML = [[d.ondata, 'ondata raggiunta'], [num(d.punti), 'punti guadagnati'], [d.uccisioni, 'abbattuti'], [d.teste, 'alla testa'], [`${Math.round(precisione * 100)}%`, 'colpi a segno'], [`${Math.floor(d.tempo / 60)}:${String(Math.floor(d.tempo % 60)).padStart(2, '0')}`, 'minuti di turno']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join(''); this.mostra('fine');
   }
 
   // ---- avvisi del momento ----
-  segno({ testa = false, morto = false } = {}) { const s = this.el.segno.classList; s.toggle('testa', testa && !morto); s.toggle('morto', morto); this.tSegno = 0; this.forte = morto ? 1 : testa ? .8 : .6; }
+  segno({ testa = false, morto = false, parato = false } = {}) { const s = this.el.segno.classList; s.toggle('parato', parato && !morto); s.toggle('testa', testa && !morto); s.toggle('morto', morto); this.tSegno = 0; this.forte = morto ? 1 : testa ? .8 : .6; }
   annuncia(testo, sotto = '') { const [a, b] = this.el.annuncio.children; a.textContent = testo; b.textContent = sotto; this.tAnnuncio = 0; }
   avvisa(testo) { this.el.avviso.textContent = testo; this.tAvviso = 0; }
   ferito(da) { const d = this.danni.reduce((a, b) => b.t > a.t ? b : a); d.t = 0; d.da = da; }
@@ -77,7 +84,7 @@ export class Schermo {
   // ---- a ogni fotogramma ----
   scrivi(k, v, fn) { if (this.prima[k] !== v) { this.prima[k] = v; fn(v); } }
   aggiorna(dt, p, { apri = 8, mirino = 1 } = {}) {
-    const e = this.el, g = p.giocatore, a = p.armi.mano, m = p.interazioni.scheda;
+    const e = this.el, g = p.giocatore, a = p.armi.mano, m = p.modo === 'rosso' ? p.io.prossima || NIENTE : p.interazioni.scheda;
     this.scrivi('ondata', p.ondata, v => { e.ondata.lastChild.textContent = v || 1; }); this.scrivi('nome', a.potenziata ? a.dati.nomePotenziata || a.nome : a.nome, v => { e.arma.querySelector('.nome').textContent = v; }); this.scrivi('colpi', a.colpi, v => { e.arma.querySelector('b').textContent = v; }); this.scrivi('riserva', a.riserva, v => { e.arma.querySelector('small').textContent = v; }); this.scrivi('poche', a.colpi <= a.caricatore * .25, v => e.arma.classList.toggle('poche', v));
     this.scrivi('flebo', p.flebo.join(), () => { e.flebo.innerHTML = p.flebo.map(f => `<span style="--liquido:${LIQUIDI[f] || '#57c98c'}" title="${p.config.flebo[f].nome}">${p.config.flebo[f].nome[0]}</span>`).join(''); });
     // i punti corrono verso il valore vero
@@ -86,7 +93,7 @@ export class Schermo {
     this.tSegno += dt; const ts = this.tSegno / (.16 + .16 * this.forte); e.segno.style.opacity = ts < 1 ? 1 - ts * ts : 0; if (ts < 1) e.segno.style.transform = `scale(${1.25 - .35 * Math.min(1, ts * 2.4) + .2 * this.forte})`;
     for (const d of this.danni) { d.t += dt; d.el.style.opacity = d.t < 1.1 ? .9 * (1 - (d.t / 1.1) ** 2) : 0; if (d.t < 1.1) d.el.style.transform = `rotate(${g.yaw - Math.atan2(-(d.da[0] - g.x), -(d.da[1] - g.z))}rad)`; }
     this.tAnnuncio += dt; const n = this.tAnnuncio; e.annuncio.style.opacity = n < .3 ? n / .3 : n < 2.6 ? 1 : Math.max(0, 1 - (n - 2.6) / .8); this.tAvviso += dt; e.avviso.style.opacity = this.tAvviso < 1.3 ? 1 : Math.max(0, 1 - (this.tAvviso - 1.3) / .4);
-    const si = !!m.testo && p.stato === 'gioco' && !this.aperto; this.scrivi('invito', si, v => { e.invito.hidden = !v; }); if (si) { this.scrivi('che', m.testo, v => { e.invito.querySelector('.che').textContent = v; }); this.scrivi('costo', m.costo, v => { e.invito.querySelector('.costo').textContent = v ? num(v) : ''; }); this.scrivi('puo', m.puo, v => e.invito.classList.toggle('no', !v)); this.scrivi('fatto', Math.round((m.progresso || 0) * 50) / 50, v => e.invito.style.setProperty('--fatto', v)); }
+    const si = !!m.testo && p.stato === 'gioco' && !this.aperto; this.scrivi('invito', si, v => { e.invito.hidden = !v; }); if (si) { this.scrivi('che', m.testo, v => { e.invito.querySelector('.che').textContent = v; }); this.scrivi('costo', m.costo, v => { e.invito.querySelector('.costo').textContent = v ? num(v) : ''; }); this.scrivi('puo', m.puo, v => e.invito.classList.toggle('no', !v)); this.scrivi('piano', m.tipo === 'lascia', v => e.invito.classList.toggle('piano', v)); this.scrivi('fatto', Math.round((m.progresso || 0) * 50) / 50, v => e.invito.style.setProperty('--fatto', v)); }
     const vita = limita(g.vita / g.vitaMax, 0, 1), rosso = 1 - limita((vita - .25) / .5, 0, 1); this.vita.passo(dt, { bpm: p.stato === 'morto' ? 0 : 62 + 88 * (1 - vita), ampiezza: p.stato === 'morto' ? 0 : .55 + .45 * vita, colore: `rgb(${Math.round(131 + 95 * rosso)},${Math.round(230 - 158 * rosso)},${Math.round(173 - 115 * rosso)})` });
   }
 }

@@ -51,7 +51,7 @@ test('contro i muri si scivola, gli spigoli non trattengono', () => {
 test('raggi: stessa risposta di un calcolo indipendente, con arredi girati, porte chiuse e assi tolte', () => {
   const s = spazio(false), r = caso('raggi'); for (const id in s.entrate) s.entrate[id].assi = 0;
   const lento = (o, d, max) => { // entrata nella scatola con i punti trasformati, faccia per faccia
-    let t = max, id = null; if (d[1] < 0) { const q = -o[1] / d[1]; if (q < t) { t = q; id = 'pavimento'; } }
+    let t = max, id = null; if (d[1] < 0) for (const fuori of [false, true]) { const q = ((fuori ? -0.1 : 0) - o[1]) / d[1]; if (q < t && (o[2] + d[2] * q > 11.13) === fuori) { t = q; id = 'pavimento'; } } // il piazzale sta dieci centimetri più giù
     for (const b of s.solidi) {
       if (!b.attivo || !b.colpi) continue; const g = Math.atan2(b.s, b.c), gira = (x, z) => [x * Math.cos(g) - z * Math.sin(g), x * Math.sin(g) + z * Math.cos(g)];
       const [px, pz] = gira(o[0] - b.x, o[2] - b.z), [vx, vz] = gira(d[0], d[2]), P = [px, o[1], pz], V = [vx, d[1], vz], A = [-b.hx, b.y0, -b.hz], B = [b.hx, b.y1, b.hz];

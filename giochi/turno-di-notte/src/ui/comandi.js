@@ -9,7 +9,7 @@ const RAGGIO = 56; // corsa del cursore, in punti dello schermo
 
 export class Comandi {
   constructor({ tela, strato, opzioni, avvisa }) {
-    Object.assign(this, { tela, strato, opzioni, avvisa, giu: new Set(), occhi: { yaw: 0, pitch: 0 }, attivo: false, mira: false, spara: false, accucciato: false, arma: null, dita: new Map(), passo: { x: 0, y: 0, id: null }, tocco: matchMedia('(pointer: coarse)').matches, libero: false, bordo: [0, 0], correSempre: false });
+    Object.assign(this, { tela, strato, opzioni, avvisa, giu: new Set(), occhi: { yaw: 0, pitch: 0 }, attivo: false, mira: false, spara: false, accucciato: false, arma: null, carta: null, carte: null, dita: new Map(), passo: { x: 0, y: 0, id: null }, tocco: matchMedia('(pointer: coarse)').matches, libero: false, bordo: [0, 0], correSempre: false });
     this.tastiera(); this.mouse(); this.schermo();
   }
   azzera() { this.giu.clear(); this.spara = this.mira = this.accucciato = this.correSempre = false; this.dita.clear(); this.passo.id = null; this.passo.x = this.passo.y = 0; this.bordo = [0, 0]; this.disegnaCursore(); this.accendi('mira', false); this.accendi('accuccia', false); }
@@ -19,7 +19,7 @@ export class Comandi {
     addEventListener('keydown', e => {
       if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat && (e.code === 'KeyP' || !document.pointerLockElement)) this.avvisa('pausa'); return; }
       if (!this.attivo) return; const n = TASTI[e.code]; if (n) { this.giu.add(n); e.preventDefault(); } if (e.repeat) return;
-      if (e.code === 'Digit1' || e.code === 'Digit2') this.arma = +e.code.at(-1) - 1; if (e.code === 'KeyT' || e.code === 'KeyL') this.avvisa('torcia');
+      if (/^(Digit|Numpad)[123]$/.test(e.code)) { const n = +e.code.at(-1) - 1; if (this.carte?.()) this.carta = n; else this.arma = n; } if (e.code === 'KeyT' || e.code === 'KeyL') this.avvisa('torcia');
     });
     addEventListener('keyup', e => { const n = TASTI[e.code]; if (n) this.giu.delete(n); }); addEventListener('blur', () => { this.giu.clear(); this.spara = false; });
   }
@@ -81,9 +81,9 @@ export class Comandi {
     const g = this.giu, p = this.passo, o = this.occhi, G = partita.giocatore, A = partita.armi; if (this.bordo[0] || this.bordo[1]) this.gira(this.bordo[0] * 900 * dt, this.bordo[1] * 900 * dt);
     let avanti = (g.has('su') ? 1 : 0) - (g.has('giu') ? 1 : 0), lato = (g.has('dx') ? 1 : 0) - (g.has('sx') ? 1 : 0); if (p.id !== null) { const l = Math.hypot(p.x, p.y), m = l < .14 ? 0 : Math.min(1, (l - .14) / .72) / l; avanti = -p.y * m; lato = p.x * m; }
     this.ingrandisce = 1 + (A.mano.dati.mira.zoom - 1) * G.mira; const auto = this.aiuta(dt, partita);
-    let arma = null; if (this.arma === 'altra') arma = (A.indice + 1) % A.portate.length; else if (this.arma != null) arma = this.arma; this.arma = null;
+    let arma = null; if (this.arma === 'altra') arma = (A.indice + 1) % A.portate.length; else if (this.arma != null && this.arma < A.portate.length) arma = this.arma; this.arma = null; const carta = this.carta; this.carta = null;
     const corri = g.has('corri') || this.correSempre; if (corri && this.mira && this.tocco && avanti > .5 && this.correSempre) { this.mira = false; this.accendi('mira', false); } if (g.has('salta') && this.accucciato) { this.accucciato = false; this.accendi('accuccia', false); }
-    return { avanti, lato, yaw: o.yaw, pitch: o.pitch, corri, salta: g.has('salta'), accuccia: g.has('accuccia') || this.accucciato, spara: this.spara || auto, mira: this.mira, ricarica: g.has('ricarica'), usa: g.has('usa'), coltello: g.has('coltello'), ispeziona: g.has('ispeziona'), arma };
+    return { avanti, lato, yaw: o.yaw, pitch: o.pitch, corri, salta: g.has('salta'), accuccia: g.has('accuccia') || this.accucciato, spara: this.spara || auto, mira: this.mira, ricarica: g.has('ricarica'), usa: g.has('usa'), coltello: g.has('coltello'), ispeziona: g.has('ispeziona'), arma, carta };
   }
 
   // Con le dita la mira ha un aiuto leggero: lo sguardo rallenta quando passa sopra uno zombie e, mirando, lo segue appena. Con «sparo automatico» spara da solo.

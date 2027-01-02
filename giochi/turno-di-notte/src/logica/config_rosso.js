@@ -74,5 +74,5 @@ export const ROSSO = {
   buio: { dal: 4, quota: 0.3, dopo: [6, 16], dura: [16, 26] },
 
   // Ambulanza: dopo il carico parte e ne arriva un'altra
-  ambulanza: { ferma: 1.1, parte: 4.2, via: 3.2, torna: 5.0, lontano: 17 }, // ferma: portelli che si chiudono
+  ambulanza: { ferma: 2.0, parte: 4.2, via: 3.2, torna: 5.0, lontano: 17 }, // ferma: portelli che si chiudono
 };

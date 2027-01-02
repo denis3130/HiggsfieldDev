@@ -283,8 +283,8 @@ export class Orda {
   raggio(ox, oy, oz, dx, dy, dz, max = 100) {
     let chi = null, zona = '', osso = '';
     for (const a of this.attori.values()) {
-      if (a.caduta || !a.ora) continue; const x = a.x - ox, y = .9 - oy, z = a.z - oz, t = x * dx + y * dy + z * dz; if (t < -1.35 || t > max + 1.35 || x * x + y * y + z * z - t * t > 1.9) continue;
-      const si = Math.sin(a.giro), co = Math.cos(a.giro), k = 1 / a.scala; if (!a.corpo.bersagli.raggio(a.W, a.P, (z * si - x * co) * k, oy * k, -(x * si + z * co) * k, (dx * co - dz * si) * k, dy * k, (dx * si + dz * co) * k, max, ESITO)) continue; max = ESITO.t; zona = ESITO.zona; osso = ESITO.osso; chi = a.id;
+      if (a.caduta || !a.ora) continue; const h = oy - quota(a.z), x = a.x - ox, y = .9 - h, z = a.z - oz, t = x * dx + y * dy + z * dz; if (t < -1.35 || t > max + 1.35 || x * x + y * y + z * z - t * t > 1.9) continue;
+      const si = Math.sin(a.giro), co = Math.cos(a.giro), k = 1 / a.scala; if (!a.corpo.bersagli.raggio(a.W, a.P, (z * si - x * co) * k, h * k, -(x * si + z * co) * k, (dx * co - dz * si) * k, dy * k, (dx * si + dz * co) * k, max, ESITO)) continue; max = ESITO.t; zona = ESITO.zona; osso = ESITO.osso; chi = a.id;
     }
     return chi === null ? null : { id: chi, zona, t: max, osso };
   }

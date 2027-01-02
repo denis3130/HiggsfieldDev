@@ -2,6 +2,7 @@
 // Tutto a posti contati: niente si crea durante il gioco. La luce di ogni granello è quella vera del punto in cui si trova.
 import * as THREE from '../../lib/three/three.module.js';
 import { disegni } from './macchie.js';
+import { quota } from '../mondo/quota.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), r = Math.random, tra = (a, b) => a + (b - a) * r(), _v = V(), _n = V(), _u = V(), _q = Q(), _m = new THREE.Matrix4(), _s = V(), SU = V(0, 1, 0), AVANTI = V(0, 0, 1);
 const [NUBE, GOCCIA, SCINTILLA, SCHEGGIA] = [0, 1, 2, 3];
@@ -69,7 +70,7 @@ export class Effetti {
     const o = { p: V().copy(p).addScaledVector(_u, .0035 + (k % 7) * .0003), q: Q().copy(_q), misura, m, k, t: 0, cresce }; this.scriviMacchia(o, cresce ? .12 : 1); if (cresce) this.crescono.push(o); return o;
   }
   scriviMacchia(o, k) { m4.compose(o.p, o.q, _s.set(o.misura * k, o.misura * k, 1)); o.m.i.setMatrixAt(o.k, m4); o.m.i.instanceMatrix.needsUpdate = true; }
-  pozza(x, z, misura = 1) { this.macchia('pozza', _v3.set(x, 0, z), SU, misura * tra(.75, 1.15), { cresce: tra(5, 9) }); }
+  pozza(x, z, misura = 1) { this.macchia('pozza', _v3.set(x, quota(z), z), SU, misura * tra(.75, 1.15), { cresce: tra(5, 9) }); }
   pulisci() { for (const m of Object.values(this.M)) { m.i.count = 0; m.giro = 0; } this.crescono.length = 0; for (const x of this.P) x.vivo = false; for (const b of this.B) b.vivo = false; }
 
   // ---- bossoli ----
@@ -111,7 +112,7 @@ export class Effetti {
     this.tempo += dt; const G = this.uG; G.t.value = this.tempo % 900; G.occhio.value.copy(camera.position); G.pixel.value = 2 * Math.tan(camera.fov * Math.PI / 360) / (this.motore.H || 720); G.lampo.value = this.lampo || 0; if (this.blu) G.blu.value.copy(this.blu); const { a, b, c } = this.A; let n = 0; _x.set(1, 0, 0).applyQuaternion(camera.quaternion); _y.set(0, 1, 0).applyQuaternion(camera.quaternion);
     for (const x of this.P) {
       if (!x.vivo) continue; x.t += dt; const u = x.t / x.dura; if (u >= 1) { x.vivo = false; continue; } x.v.y -= x.cade * dt; if (x.frena) x.v.multiplyScalar(Math.exp(-x.frena * dt)); x.p.addScaledVector(x.v, dt); x.angolo += x.gira * dt; if (x.forma === NUBE && x.tinta && x.p.distanceToSquared(camera.position) < 200) { const l = this.luce(x.p), k = 1 - Math.exp(-14 * dt); for (let i = 0; i < 3; i++) x.c[i] += (x.tinta[i] * l[i] - x.c[i]) * k; } // la torcia si sposta: la polvere non resta accesa
-      if (x.suolo && x.p.y < .004) { if (x.forma === GOCCIA) { x.vivo = false; if (r() < .10) this.macchia('schizzo2', _v3.set(x.p.x, 0, x.p.z), SU, tra(.02, .07)); continue; } x.p.y = .004; x.v.set(x.v.x * .4, Math.abs(x.v.y) * .22, x.v.z * .4); x.gira *= .4; }
+      if (x.suolo && x.p.y < .004 + quota(x.p.z)) { const y = quota(x.p.z); if (x.forma === GOCCIA) { x.vivo = false; if (r() < .10) this.macchia('schizzo2', _v3.set(x.p.x, y, x.p.z), SU, tra(.02, .07)); continue; } x.p.y = y + .004; x.v.set(x.v.x * .4, Math.abs(x.v.y) * .22, x.v.z * .4); x.gira *= .4; }
       const s = x.misura + x.cresce * x.t * (1 - u * .4), A = n * 4; let lungo = 1, ang = x.angolo; if (x.allunga) { const sx = x.v.dot(_x), sy = x.v.dot(_y); lungo = 1 + Math.hypot(sx, sy) * x.allunga / Math.max(s * 2, .003); ang = Math.atan2(sy, sx) - Math.PI / 2; }
       a.array[A] = x.p.x; a.array[A + 1] = x.p.y; a.array[A + 2] = x.p.z; a.array[A + 3] = s; const f = x.forma === NUBE ? Math.min(1, u * 12) * (1 - u) ** 1.6 : x.accende ? 1 - u * u : 1; b.array[A] = x.c[0]; b.array[A + 1] = x.c[1]; b.array[A + 2] = x.c[2]; b.array[A + 3] = x.copre * f; c.array[A] = x.forma; c.array[A + 1] = ang; c.array[A + 2] = Math.min(lungo, 26); c.array[A + 3] = x.seme; n++;
     }
@@ -119,7 +120,7 @@ export class Effetti {
     for (const o of this.crescono) { o.t += dt; const u = Math.min(1, o.t / o.cresce); this.scriviMacchia(o, .12 + .88 * (1 - (1 - u) ** 2.4)); o.fatto = u >= 1; } this.crescono = this.crescono.filter(o => !o.fatto);
     let mosso = false; this.B.forEach((o, i) => {
       if (!o.vivo) { if (i < this.iB.count) { m4.makeScale(0, 0, 0); this.iB.setMatrixAt(i, m4); this.iC.setMatrixAt(i, m4); } return; } if (o.fermo) return; mosso = true; o.t += dt; o.v.y -= 9.8 * dt; o.p.addScaledVector(o.v, dt); const w = o.w.length(); if (w > .01) o.q.premultiply(_q.setFromAxisAngle(_v.copy(o.w).divideScalar(w), w * dt));
-      const terra = o.k > 1.3 ? .0112 : .006; if (o.p.y < terra) { o.p.y = terra; if (!o.suonato) { o.suonato = true; this.alRimbalzo?.(o.p, o.k); } if (Math.abs(o.v.y) < .5) { o.fermo = true; _u.set(0, 1, 0).applyQuaternion(o.q); _v.set(_u.x, 0, _u.z); if (_v.lengthSq() < .01) _v.set(1, 0, 0); o.q.premultiply(_q.setFromUnitVectors(_u, _v.normalize())); } else { o.v.set(o.v.x * .55 + tra(-.2, .2), -o.v.y * .36, o.v.z * .55 + tra(-.2, .2)); o.w.multiplyScalar(-.6).add(_v.set(tra(-8, 8), tra(-8, 8), tra(-8, 8))); } }
+      const terra = quota(o.p.z) + (o.k > 1.3 ? .0112 : .006); if (o.p.y < terra) { o.p.y = terra; if (!o.suonato) { o.suonato = true; this.alRimbalzo?.(o.p, o.k); } if (Math.abs(o.v.y) < .5) { o.fermo = true; _u.set(0, 1, 0).applyQuaternion(o.q); _v.set(_u.x, 0, _u.z); if (_v.lengthSq() < .01) _v.set(1, 0, 0); o.q.premultiply(_q.setFromUnitVectors(_u, _v.normalize())); } else { o.v.set(o.v.x * .55 + tra(-.2, .2), -o.v.y * .36, o.v.z * .55 + tra(-.2, .2)); o.w.multiplyScalar(-.6).add(_v.set(tra(-8, 8), tra(-8, 8), tra(-8, 8))); } }
       const grande = o.k > 1.3; m4.compose(o.p, o.q, _s.setScalar(1)); (grande ? this.iC : this.iB).setMatrixAt(i, m4); m4.makeScale(0, 0, 0); (grande ? this.iB : this.iC).setMatrixAt(i, m4);
     }); if (mosso) this.iB.instanceMatrix.needsUpdate = this.iC.instanceMatrix.needsUpdate = true;
     const u = this.uP, f = this.luci.faro; u.t.value = this.tempo % 2000; u.occhio.value.copy(camera.position); u.alto.value = this.motore.H || 720; if (f) { u.faroP.value.set(f.position.x, f.position.y, f.position.z, f.intensity); _v.subVectors(f.target.position, f.position).normalize(); u.faroD.value.set(_v.x, _v.y, _v.z, Math.tan(f.angle)); } if (((this.giroP = (this.giroP || 0) + 1) & 7) === 0 && this.luci.irradianza) u.fondo.value.set(...this.luci.irradianza(camera.position.x, camera.position.y, camera.position.z));

@@ -1,5 +1,7 @@
 // Sagome semplici degli zombie per i proiettili: servono finché il gioco non mette le sue, attaccate alle ossa vere (partita.bersagli).
 
+import { quota } from '../mondo/quota.js';
+
 // zona, osso, capo a, capo b, raggio. In piedi e strisciando; x = sinistra, y = alto, z = avanti.
 const lati = (zona, osso, [ax, ay, az], [bx, by, bz], r) => [[zona, `Bip01 L ${osso}`, [ax, ay, az], [bx, by, bz], r], [zona, `Bip01 R ${osso}`, [-ax, ay, az], [-bx, by, bz], r]];
 const IN_PIEDI = [
@@ -23,7 +25,7 @@ export class Sagome {
     let t = max, preso = null, chi = null;
     for (const z of this.zombie) {
       if (z.stato === 'cade' || z.stato === 'via') continue;
-      const x = ox - z.x, y = oy - z.y, w = oz - z.z, my = y - 0.9, lungo = x * dx + my * dy + w * dz;
+      const x = ox - z.x, y = oy - z.y - quota(z.z), w = oz - z.z, my = y - 0.9, lungo = x * dx + my * dy + w * dz;
       if (x * x + my * my + w * w - lungo * lungo > 1.9) continue; // passa lontano
       const c = Math.cos(z.giro), s = Math.sin(z.giro), lx = x * c - w * s, lz = x * s + w * c, vx = dx * c - dz * s, vz = dx * s + dz * c;
       for (const f of z.striscia ? A_TERRA : IN_PIEDI) {

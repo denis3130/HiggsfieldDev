@@ -13,7 +13,7 @@ const LAMPEGGIANTI = [[-1, 2.66, -2.92], [1, 2.66, -2.92], [0, 2.70, 1.12]];   /
 
 export class Ospedale {
   static async carica({ motore, luci, mappa, arredi }) {
-    const aParte = Object.fromEntries(mappa.arredi.filter(a => SPARISCONO.includes(a.id)).map(a => [a.id, [a.x, a.z]])), mondo = await luci.costruisci({ aParte }), o = new Ospedale({ motore, luci, mappa, arredi, mondo }); await o.armi(); return o;
+    const aParte = Object.fromEntries(mappa.arredi.filter(a => SPARISCONO.includes(a.id)).map(a => [a.id, [a.x, a.z, a.modello === 'ambulanza' ? /^ambulanza\// : null]])), mondo = await luci.costruisci({ aParte }), o = new Ospedale({ motore, luci, mappa, arredi, mondo }); await o.armi(); return o;
   }
   constructor({ motore, luci, mappa, arredi, mondo }) {
     Object.assign(this, { motore, luci, mappa, arredi, mondo, gruppo: new THREE.Group(), ante: {}, assi: {}, mosse: [], lampi: [], esposte: {} }); this.gruppo.name = 'mondo'; this.gruppo.add(mondo.gruppo);
@@ -30,8 +30,8 @@ export class Ospedale {
   }
 
   nuova(P) {
-    this.mosse.length = 0; this.P = P; for (const p of Object.values(this.ante)) { p.aperta = false; p.t = 1; for (const x of p.l) x.quaternion.copy(x.userData.q0); }
-    for (const [id, e] of Object.entries(this.assi)) e.l.forEach((x, i) => { this.rimetti(x); x.visible = i < (P.entrate[id]?.assi ?? (P.missione ? 0 : 99)); }); for (const [id, x] of Object.entries(this.mondo.aParte)) x.visible = !P.missione; if (this.soccorso) this.fermaAmbulanza(); for (const k of ['distributore', 'tavolo']) this.togliArma(k);
+    const rosso = P.modo === 'rosso'; this.mosse.length = 0; this.P = P; for (const p of Object.values(this.ante)) { p.aperta = false; p.t = 1; for (const x of p.l) x.quaternion.copy(x.userData.q0); }
+    for (const [id, e] of Object.entries(this.assi)) e.l.forEach((x, i) => { this.rimetti(x); x.visible = i < (P.entrate[id]?.assi ?? (rosso ? 0 : 99)); }); for (const [id, x] of Object.entries(this.mondo.aParte)) x.visible = !rosso; if (this.soccorso) this.fermaAmbulanza(); for (const k of ['distributore', 'tavolo']) this.togliArma(k);
   }
   rimetti(x) { x.position.copy(x.userData.p0); x.quaternion.copy(x.userData.q0); }
 

@@ -127,7 +127,7 @@ test('fuori si resta nel piazzale, e si passa solo dalla porta', () => {
 });
 
 test('ambulanza: dopo il carico parte e ne torna un\'altra; intanto il posto è libero e nessuno ci resta dentro', () => {
-  const p = spingi(rosso()), m = p.missione, a = m.ambulanza; m.barella.s = m.barella.lungo; p.vai(0.1, [{ avanti: 1 }]); p.vai(3.8); assert.equal(a.fase, 'parte'); p.vai(4.5); assert.equal(a.fase, 'via'); assert.ok(a.d > 15); p.metti(0, -2.8, 18); p.vai(0.2); assert.ok(Math.abs(p.giocatore.x + 2.8) < 0.1, 'ci si passa'); p.vai(9); assert.equal(a.fase, 'qui'); const s = p.spazio.solidi.find(q => q.id === 'ambulanza_1'); assert.ok(s.distanza(p.giocatore.x, p.giocatore.z) > 0.25, 'spostato fuori'); assert.equal(p.spazio.mobili.length, 1);
+  const p = spingi(rosso()), m = p.missione, a = m.ambulanza; m.barella.s = m.barella.lungo; p.vai(0.1, [{ avanti: 1 }]); p.vai(4.7); assert.equal(a.fase, 'parte'); p.vai(4.5); assert.equal(a.fase, 'via'); assert.ok(a.d > 15); p.metti(0, -2.8, 18); p.vai(0.2); assert.ok(Math.abs(p.giocatore.x + 2.8) < 0.1, 'ci si passa'); p.vai(9); assert.equal(a.fase, 'qui'); const s = p.spazio.solidi.find(q => q.id === 'ambulanza_1'); assert.ok(s.distanza(p.giocatore.x, p.giocatore.z) > 0.25, 'spostato fuori'); assert.equal(p.spazio.mobili.length, 1);
 });
 
 test('armi appese: gratis, si sbloccano salvando pazienti; i colpi una volta per chiamata', () => {

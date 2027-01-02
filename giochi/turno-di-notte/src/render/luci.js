@@ -295,7 +295,7 @@ export class Luci {
   _vampata(dt) { const F = REGOLE.vampata; this.tLampo += dt; const k = Math.max(0, 1 - this.tLampo / F.durata); this.lampo.intensity = F.forza * this.fLampo * k * k; }  // sulle braccia la fa src/arma/vampata.js
 
   // ---- ospedale: legge la geometria esportata, la unisce per stanza e materiale e le da' la luce
-  // `aParte`: { nome: [x, z] } arredi che si possono far sparire (restano in `aParte[nome].visible`) senza rifare la stanza.
+  // `aParte`: { nome: [x, z, materiali?] } arredi che si possono far sparire (restano in `aParte[nome].visible`) senza rifare la stanza; `materiali`: nome dei materiali che ha solo lui, per i pezzi fusi con la stanza.
   async costruisci({ aParte = {} } = {}) {
     const m = this.dati, w = new Mondo(this); if (!m) return w;
     const [mats, modelli, vertici, ...geo] = await Promise.all([Promise.all(m.materiali.map(d => creaMateriale(d, this.dir))), leggiPacco(this.dir + m.modelli), Promise.all(m.ordine.map(id => m.stanze[id].v ? leggiVertici(`${this.dir}${id}_v.webp`, m.stanze[id].v) : null)), ...m.ordine.map(id => m.stanze[id].geo ? leggiPacco(this.dir + m.stanze[id].geo) : null)]);
@@ -310,7 +310,7 @@ export class Luci {
         }
         if (sagoma.length) g.add(this.sagoma(sagoma, id));
       };
-      for (const p of geo[i]?.pezzi || []) aggiungi(per, `${p.m}|${p.g ?? ''}|${p.dec ?? ''}`, { p });
+      for (const p of geo[i]?.pezzi || []) { const solo = Object.keys(aParte).find(n => aParte[n][2]?.test(mats[p.m].name)); if (solo && !soli.has(solo)) soli.set(solo, new Map()); aggiungi(solo ? soli.get(solo) : per, `${p.m}|${p.g ?? ''}|${p.dec ?? ''}`, { p }); }
       for (const [k, M, x, y, giro, gr, base] of d.copie || []) {
         const solo = Object.keys(aParte).find(n => Math.hypot(aParte[n][0] - M[3], aParte[n][1] - M[11]) < .01); if (solo && !soli.has(solo)) soli.set(solo, new Map());
         for (const p of modelli.modelli[k]) aggiungi(solo ? soli.get(solo) : per, `${p.m}|${p.acc ? gr : ''}|`, { p, M, x, y, giro, base });
