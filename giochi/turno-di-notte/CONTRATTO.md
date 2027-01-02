@@ -37,6 +37,8 @@ Per vedere un modello nel motore vero (3 secondi): `pesante node prove/foto.mjs 
 ## 4. Pagina pubblicata: limiti
 Si pubblicano solo `.html .js .json .webp .mp3 .mp4`. Niente `data:` o `blob:` negli indirizzi, niente risorse esterne, niente WASM, niente `eval`. Moduli ES semplici,
 three.js r188 già in `lib/three/`. Audio, puntatore bloccato e schermo intero solo dentro un clic. `localStorage` sempre in try/catch. `prove/foto.mjs` applica già le regole severe.
+`window.claude` c'è solo nella pagina online: `await claude.use('room' | 'db' | 'user')` può metterci un minuto o dare `null`, e il gioco deve andare lo stesso (le voci «Con gli amici» e «Classifica» restano nascoste).
+Tutto quello che arriva dal canale o dall'archivio l'ha scritto qualcun altro: si controlla (`src/rete/codice.js`, `leggi()` in `classifica.js`) e si mostra solo con `textContent`.
 
 ## 5. Pesi
 Scaricamento totale ≤ 90 MB. Triangoli in vista ≤ 700 mila (PC), ≤ 250 mila (telefono); chiamate di disegno ≤ 250. Denis gioca anche da iPhone:
@@ -100,6 +102,7 @@ File: `assets/zombie/<sigla>.json` con pezzi `lod0`, `lod1`, `lod2`. Assi delle 
 | `zombie_corpi` | `strumenti/zombie_corpi/`, `assets/zombie/` |
 | `zombie_moto` | `strumenti/zombie_moto/`, `assets/clip/`, `src/zombie/`, `lab/zombie.*` |
 | `logica` | `src/logica/`, `prove/logica*.mjs` |
+| `rete` | `src/rete/`, `prove/rete_*.mjs`, `prove/classifica.mjs`, `prove/due_pagine.mjs`, `prove/finto_claude.js` |
 | `suoni` | `assets/suoni/`, `src/audio/`, `strumenti/suoni/`, `lab/suoni.*` |
 | `armi` | `strumenti/armi/`, `assets/armi/` |
 | coordinamento | `index.html`, `src/principale.js`, `src/render/{motore,post,modello,ambiente_prova}.js`, `src/arma/`, `assets/braccia/`, `src/ui/`, `prove/{server,foto}.mjs`, `lab/modello.*` |

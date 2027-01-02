@@ -1,5 +1,6 @@
 // Registra una clip di «Codice rosso» col suono vero: piu' pezzi della stessa partita, giocata dal computer, attaccati uno dopo l'altro.
 //   node prove/clip_rosso.mjs <uscita.mp4> [seme 4] [squadra 3] [larghezza 1280] [qualita media] [pezzi: fase:chiamata:dopo quanti secondi:durata, separati da virgole]
+// Se l'uscita e' un .jpg fa solo i provini: un fotogramma ogni mezzo secondo, tutti su un foglio, senza suono. Da guardare prima di una clip lunga.
 // Due passate della stessa partita (il caso e' a seme, quindi sono identiche): una suona in un OfflineAudioContext, l'altra fotografa ogni fotogramma. Senza scheda video: circa due secondi a fotogramma.
 import { createRequire } from 'node:module'; import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { execFileSync } from 'node:child_process'; import { avvia } from './server.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright'), [uscita, seme = 4, squadra = 3, largo = 1280, qualita = 'media', taglio = 'corri:2:3.2:3,spingi:2:1:7,spingi:3:9:5,carica:3:0:4.5'] = process.argv.slice(2), PEZZI = taglio.split(',').map(x => { const [fase, n, dopo, dura] = x.split(':'); return { fase, n: +n, dopo: +dopo, dura: Math.round(+dura * 30) }; }); if (!uscita) throw new Error('manca il file di uscita');
@@ -21,6 +22,8 @@ async function pagina(suono) {
 }
 const inizi = []; { let a = 0; for (const q of PEZZI) { inizi.push(a); a += q.dura; } }
 try {
+  if (uscita.endsWith('.jpg')) { const p = await pagina(false); let n = 0; for (let i = 0; i < N; i++) { const k = inizi.indexOf(i); if (k >= 0) console.log('pezzo', k, 'dal provino', n, JSON.stringify(await p.evaluate(q => salta(q), PEZZI[k]))); const si = (i - inizi.findLast(a => a <= i)) % 15 === 0; await p.evaluate(si => { passo(si); if (si) window.FINE?.(); }, si); if (si) await p.screenshot({ path: join(dir, String(n++).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 88 }); }
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', 1, '-i', join(dir, '%04d.jpg'), '-vf', `scale=400:-2,tile=5x${Math.ceil(n / 5)}:padding=4`, '-frames:v', 1, uscita].map(String)); console.log('provini', n); await b.close(); s.chiudi(); rmSync(dir, { recursive: true, force: true }); process.exit(0); }
   const q = await pagina(true), r = await q.evaluate(async ({ N, PEZZI, inizi }) => {
     let guasto = null; const salto = []; for (let i = 0; i < N; i++) ctx.suspend(Math.floor(i / 30 * 44100 / 128) * 128 / 44100).then(() => { try { const k = inizi.indexOf(i); if (k >= 0) salto.push(salta(PEZZI[k])); passo(false); } catch (e) { guasto ??= String(e.stack); } ctx.resume(); });
     const a = await ctx.startRendering(), L = a.getChannelData(0), D = a.getChannelData(1), o = new Int16Array(L.length * 2); for (let i = 0; i < L.length; i++) { o[2 * i] = Math.max(-1, Math.min(1, L[i])) * 32767; o[2 * i + 1] = Math.max(-1, Math.min(1, D[i])) * 32767; }
