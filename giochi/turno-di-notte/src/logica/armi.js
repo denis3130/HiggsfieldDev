@@ -24,6 +24,9 @@ export class Armeria {
     this.tornaA = null;                       // l'arma lasciata per tenere la barella o perché si è a terra
   }
 
+  // Le armi che uno ha già cominciando, oltre a quelle di tutti.
+  dota(armi) { for (const id of armi) if (!this.portate.some(a => a.id === id)) this.portate.push(creaArma(id, this.config)); }
+
   get mano() { return this.portate[this.indice]; }
   // chi mira, spara o usa il coltello non corre
   get occupa() { const c = this.partita.comandi; return !!c.mira || !!c.spara || this.memoria > 0 || this.stato === 'coltello'; }

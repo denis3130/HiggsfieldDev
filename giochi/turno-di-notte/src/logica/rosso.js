@@ -52,7 +52,7 @@ export function mappaRossa(mappa) {
 export class CodiceRosso {
   constructor(partita, rotaie) {
     const { config, mappa, squadra, spazio } = partita, k = config.rosso;
-    Object.assign(this, { partita, k, rotaie: rotaie?.posti ? rotaie.posti : rotaie, r: partita.caso.missione, numero: 0, fase: 'attesa', t: k.tempi.attesa, tFase: 0, salvati: 0, persi: 0, doti: {}, posto: null, reparto: null, paziente: null, cuore: 1, tempoCuore: 1, strada: 0, daNascere: 0, tNascita: 0, visti: {}, attesi: [], perche: null });
+    Object.assign(this, { partita, k, rotaie: rotaie?.posti ? rotaie.posti : rotaie, r: partita.caso.missione, numero: 0, fase: 'attesa', t: k.tempi.attesa, tFase: 0, salvati: 0, persi: 0, doti: {}, posto: null, reparto: null, paziente: null, cuore: 1, tempoCuore: 1, strada: 0, daNascere: 0, tNascita: 0, regia: k.orda.regia.inizio, eccesso: 1, cadute: 0, visti: {}, attesi: [], perche: null });
     this.barella = new Barella(partita); this.ambulanza = { fase: 'qui', t: 0, d: 0 }; this.buio = { attivo: false, t: 0, fra: 0 }; this.scelte = new Map(); this.ultimi = []; this.conta = { guardia: 0, infermiera: 0, chirurgo: 0, primario: 0 };
     this.furgone = spazio.solidi.filter(s => s.id === AMBULANZA.id); this.mobile = null; partita.bocche = mappa.bocche; spazio.recinto = mappa.recinto;
     for (const p of squadra) { p.effetti = {}; p.siringhe = k.siringhe(squadra.length); }
@@ -65,6 +65,8 @@ export class CodiceRosso {
   get critico() { return (this.fase === 'corri' || this.fase === 'spingi') && this.cuore < this.k.cuore.critico; }
   get meta() { const b = this.barella; return this.fase === 'corri' ? { x: b.x, z: b.z } : this.fase === 'spingi' || this.fase === 'carica' ? { x: FINE.x, z: FINE.z } : null; } // dove bisogna andare
   get golosi() { return this.k.golosi; }
+  // C'è ancora posto attorno al paziente per questo zombie?
+  accoglie(z) { let n = 0; for (const o of this.partita.zombie) if (o !== z && o.preda && o.preda === o.suBarella && vivo(o) && Math.hypot(o.x - this.barella.x, o.z - this.barella.z) < 4) n++; return n < this.k.cuore.addosso(this.persone); }
   segna() {} riprendi() { this.barella.riprendi(); } mostra(u) { this.barella.mostra(u); }
   muovi(dt) { this.barella.muovi(dt); }
 
@@ -118,14 +120,14 @@ export class CodiceRosso {
 
   // Uno zombie ha colpito il paziente.
   ferisci(z) {
-    if (this.fase !== 'spingi') return; const quota = this.k.cuore.colpo * 0.75 ** (this.doti.coperta ?? 0) * (z.tipo === 'primario' ? 2 : 1); this.cuore -= quota; this.partita.eventi.invia('paziente_colpito', { p: [this.barella.x, 0.9, this.barella.z], cuore: this.cuore });
+    if (this.fase !== 'spingi') return; const quota = this.k.cuore.colpo(this.persone) * 0.75 ** (this.doti.coperta ?? 0) * (z.tipo === 'primario' ? 1.6 : 1); this.cuore -= quota; this.partita.eventi.invia('paziente_colpito', { p: [this.barella.x, 0.9, this.barella.z], cuore: this.cuore });
   }
 
   riparte() { if (!this.doti.defibrillatore) return false; this.doti.defibrillatore--; this.cuore = 0.35; this.partita.eventi.invia('defibrillato'); return true; }
 
   // ---- arrivo ----
   arriva() {
-    const { partita, k } = this; this.salvati++; this.barella.lasciaTutti(); this.cambia('carica', k.tempi.carica); partita.eventi.invia('paziente_salvato', { n: this.numero, salvati: this.salvati, cuore: this.cuore });
+    const { partita, k } = this; this.dirigi(this.cuore < k.orda.regia.cuoreMale || this.cadute > this.persone / 2 ? 'male' : this.cuore > k.orda.regia.cuoreBene && !this.cadute ? 'bene' : null); this.salvati++; this.barella.lasciaTutti(); this.cambia('carica', k.tempi.carica); partita.eventi.invia('paziente_salvato', { n: this.numero, salvati: this.salvati, cuore: this.cuore });
     this.ritornano(); this.ambulanza.fase = 'carica'; this.ambulanza.t = 0;
     for (const p of partita.squadra) { for (const a of p.armi.portate) p.armi.rifornisci(a); this.scelte.set(p, { carte: offri(partita, p, this.r), t: k.tempi.carte, pensa: 0.8 + this.r() * 2.2 }); if (p.tipo !== 'collega') partita.eventi.invia('carte', { chi: p.id, carte: this.scelte.get(p).carte }); }
     partita.eventi.invia('rifornito', { chi: null });
@@ -136,8 +138,11 @@ export class CodiceRosso {
     this.partita.squadra.forEach((p, i) => { if (p.stato === 'vivo') return; if (p.stato === 'morto') { const q = this.partita.mappa.partenze[i]; p.metti(q.x + 1.2, q.z + 0.6); } p.rialzati(0.6); });
   }
 
+  // Quanto è dura la prossima chiamata, da com'è andata questa.
+  dirigi(come) { const r = this.k.orda.regia; if (come) this.regia = Math.max(r.da, Math.min(r.a, this.regia * r[come])); this.cadute = 0; }
+
   perde() {
-    const { partita, k } = this; this.cuore = 0; this.persi++; this.barella.lasciaTutti(); this.barella.v = 0; this.cambia('perso', k.tempi.perso); this.ultimi.pop(); partita.eventi.invia('paziente_perso', { n: this.numero, persi: this.persi, restano: k.persiMassimi - this.persi });
+    const { partita, k } = this; this.dirigi('perso'); this.cuore = 0; this.persi++; this.barella.lasciaTutti(); this.barella.v = 0; this.cambia('perso', k.tempi.perso); this.ultimi.pop(); partita.eventi.invia('paziente_perso', { n: this.numero, persi: this.persi, restano: k.persiMassimi - this.persi });
     if (this.persi < k.persiMassimi) this.ritornano();
   }
 
@@ -160,9 +165,9 @@ export class CodiceRosso {
 
   // Quanti devono essere vivi adesso.
   voluti() {
-    const { k: { orda: o }, numero: n, fase } = this; let v = o.quanti(Math.max(1, n)) * o.gente[this.persone - 1] * o.ritmo[fase];
+    const { k: { orda: o }, numero: n, fase } = this; let v = o.quanti(Math.max(1, n)) * o.gente[this.persone - 1] * o.ritmo[fase] * this.regia;
     if (fase === 'spingi') v *= this.tFase < o.assalto.dura ? o.assalto.per : 1 + o.onda.alta * Math.sin((this.tFase - o.assalto.dura) / o.onda.periodo * Math.PI * 2);
-    return Math.min(this.partita.config.ondate.vivi, Math.round(v));
+    const tetto = this.partita.config.ondate.vivi; this.eccesso = Math.max(1, v / tetto) ** o.stretti; return Math.min(tetto, Math.round(v));
   }
 
   semina(dt) {
@@ -170,7 +175,7 @@ export class CodiceRosso {
     const primo = this.fase === 'spingi' && this.tFase > 1.5 ? this.attesi[0] : null; if (!primo && vivi >= this.voluti()) return;
     const tipo = primo ?? this.tipo(c), z = partita.branco.nasci(n, { tipo }); if (!z) { this.tNascita = 0.3; return; }
     if (primo) this.attesi.shift(); if (tipo && !this.visti[tipo]) { this.visti[tipo] = true; partita.eventi.invia('speciale', { tipo, id: z.id, nome: k.speciali[tipo].nome, consiglio: k.speciali[tipo].consiglio }); }
-    this.tNascita = k.orda.ogni(n) / k.orda.gente[this.persone - 1] * (0.6 + 0.8 * partita.caso.ondate()) * (this.fase === 'spingi' && this.tFase < k.orda.assalto.dura ? 0.55 : 1);
+    this.tNascita = k.orda.ogni(n) / k.orda.gente[this.persone - 1] / this.regia * (0.6 + 0.8 * partita.caso.ondate()) * (this.fase === 'spingi' && this.tFase < k.orda.assalto.dura ? 0.55 : 1);
   }
 
   tipo(c) {

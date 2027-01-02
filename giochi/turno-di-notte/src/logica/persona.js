@@ -14,9 +14,9 @@ class Voce {
 }
 
 export class Persona {
-  constructor(partita, { id = 0, tipo = 'umano', nome = '', corpo = null, inizio }) {
+  constructor(partita, { id = 0, tipo = 'umano', nome = '', corpo = null, profilo = null, armi = [], inizio }) {
     const { config, spazio, caso, zombie } = partita;
-    Object.assign(this, { partita, id, tipo, nome, corpo, config, spazio, caso, zombie, prossima: null, cervello: null });
+    Object.assign(this, { partita, id, tipo, nome, corpo, profilo, potenza: 1, config, spazio, caso, zombie, prossima: null, cervello: null });
     this.stato = 'vivo';                                    // vivo | a_terra | morto
     this.tTerra = 0;                                        // secondi che restano a chi è a terra
     this.siringhe = 0; this.doti = {}; this.effetti = null; // effetti: in «Codice rosso» quello che danno le carte; se no valgono le flebo della partita
@@ -25,7 +25,7 @@ export class Persona {
     this.comandi = { ...FERMO }; this.premuti = { arma: null, carta: null }; this.tenuti = { arma: null, carta: null };
     for (const n of TOCCHI) this.premuti[n] = this.tenuti[n] = false;
     this.giocatore = new Giocatore(config, inizio); Object.defineProperty(this.giocatore, 'persona', { value: this }); this.comandi.yaw = this.giocatore.yaw;
-    this.armi = new Armeria(this);
+    this.armi = new Armeria(this); this.armi.dota(armi);
     const { x, y, z, altezza } = this.giocatore; this.prima = { x, y, z, altezza }; this.vero = { x, y, z, altezza }; this.occhio = [0, 0, 0]; this.mostra(1);
   }
 
@@ -35,7 +35,7 @@ export class Persona {
   get soloPistola() { return !!this.tiene || this.stato === 'a_terra'; }
   effetto(nome) { return this.effetti ? this.effetti[nome] ?? null : this.partita.effetto(nome); }
   occhi() { return this.occhio; }                           // da dove vede e spara: l'ultimo punto disegnato
-  colpisci(z, colpo) { this.partita.colpisci(z, colpo, this); }
+  colpisci(z, colpo) { if (this.potenza !== 1) colpo.danno *= this.potenza; this.partita.colpisci(z, colpo, this); }
 
   // I tasti premuti si ricordano fino al prossimo passo, anche se il fotogramma dura meno di un passo.
   ascolta(c) {

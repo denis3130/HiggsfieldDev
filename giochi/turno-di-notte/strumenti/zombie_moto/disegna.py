@@ -58,7 +58,8 @@ class Corpo:
             if p['n'] != 'lod0': continue
             t = leggi(p['idx'], '<u4' if p['i32'] else '<u2', 3).astype(np.int64); im = cv2.imread(os.path.join(os.path.dirname(f), j['materiali'][p['m']]['colore']), cv2.IMREAD_UNCHANGED); uv = np.array(p['uv']['o']) + leggi(p['uv']['b'], '<u2', 2) * p['uv']['s']; q = (uv[t].mean(1) % 1 * [im.shape[1] - 1, im.shape[0] - 1]).astype(int); c = im[q[:, 1], q[:, 0]].astype(float)
             si = c[:, 3] > 90 if c.shape[1] > 3 else np.ones(len(c), bool); V.append(np.array(p['pos']['o']) + leggi(p['pos']['b'], '<u2', 4)[:, :3] * p['pos']['s']); T.append(t[si] + n); I.append(leggi(p['skin']['i'], 'u1', 4)); W.append(leggi(p['skin']['w'], 'u1', 4) / 255.); C.append(c[si, 2::-1]); n += p['v']
-        s.v, s.t, s.i, s.w, s.c, s.sk = np.concatenate(V), np.concatenate(T), np.concatenate(I).astype(np.int64), np.concatenate(W), (np.concatenate(C) / 255) ** .8 * 255, sk
+        posto = np.array([sk.nomi.index(o['n']) for o in j['ossa']])  # ogni corpo elenca le ossa a modo suo
+        s.v, s.t, s.i, s.w, s.c, s.sk = np.concatenate(V), np.concatenate(T), posto[np.concatenate(I).astype(np.int64)], np.concatenate(W), (np.concatenate(C) / 255) ** .8 * 255, sk
         s.w /= s.w.sum(1, keepdims=True); s.R0 = qmat(sk.W0); s.inv = np.transpose(s.R0, (0, 2, 1)); s.P0 = sk.P0
     def posa(s, W, P):
         """W (43,4), P (43,3) nel mondo → vertici."""

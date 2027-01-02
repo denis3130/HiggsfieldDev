@@ -21,9 +21,9 @@ const GIRO = Math.PI * 2;
 export class Partita {
   // squadra: quante persone, o la lista [{ tipo: 'umano' | 'collega' | 'remoto', nome, corpo }, …]; la prima è chi gioca qui
   constructor({ mappa, arredi = {}, config = CONFIG, seme = 1, modo = 'ondate', squadra = 1, rotaie = null }) {
-    const rosso = modo === 'rosso', gente = typeof squadra === 'number' ? config.rosso.squadra.slice(0, rosso ? squadra : 1) : squadra; if (rosso) { mappa = mappaRossa(mappa); config = configura({ armiMassime: config.rosso.armiMassime, pistolaFissa: true }, config); }
+    const rosso = modo === 'rosso', gente = typeof squadra === 'number' ? config.rosso.squadra.slice(0, rosso ? squadra : 1) : squadra; if (rosso) { mappa = mappaRossa(mappa); config = configura({ armiMassime: config.rosso.armiMassime, pistolaFissa: true, giocatore: { rigeneraDopo: config.rosso.rigeneraDopo } }, config); }
     Object.assign(this, { mappa, config, seme, modo, sola: !rosso, eventi: new Eventi(), tempo: 0, stato: 'gioco', corrente: rosso, zombie: [], flebo: [], guadagnati: 0, squadra: [], bocche: [] });
-    this.leggi = rosso ? config.rosso.orda : config.ondate; this.corpi = rosso ? config.rosso.corpi.filter(c => !gente.some(q => q.corpo === c)) : Object.keys(config.zombie.corpi); // leggi: quanta vita, quanto picchiano, da dove arrivano
+    const { orda } = config.rosso; this.leggi = rosso ? { ...orda, vita: n => orda.vita(n) * orda.tempra[Math.min(4, gente.length) - 1] * (this.missione?.eccesso ?? 1) } : config.ondate; this.corpi = rosso ? config.rosso.corpi.filter(c => !gente.some(q => q.corpo === c)) : Object.keys(config.zombie.corpi); // leggi: quanta vita, quanto picchiano, da dove arrivano
     this.caso = Object.fromEntries(['armi', 'zombie', 'ondate', 'premi', 'nascite', ...(rosso ? ['missione', 'colleghi'] : [])].map(n => [n, caso(`${seme} ${n}`)])); // ognuno il suo: sparare non cambia chi nasce
     this.spazio = new Spazio(mappa, arredi, config);
     this.porte = Object.fromEntries(mappa.aperture.filter(a => a.tipo === 'porta').map(a => [a.id, { aperta: false, t: 0, costo: a.costo, tra: a.tra }]));
@@ -59,7 +59,7 @@ export class Partita {
   // comandi: quelli di chi gioca qui; quelli degli amici arrivano con persona.ascolta(), quelli dei colleghi li decide il loro cervello.
   aggiorna(dt, comandi) {
     const { passo, dtMassimo } = this.config;
-    this.io.ascolta(comandi ?? FERMO); this.riprendi();
+    if (!this.io.cervello) this.io.ascolta(comandi ?? FERMO); this.riprendi();
     this.resto += Math.min(Math.max(dt, 0), dtMassimo);
     while (this.resto >= passo - 1e-9) { this.unPasso(passo); this.resto = Math.max(0, this.resto - passo); }
     this.mostra(this.resto / passo);
@@ -126,7 +126,7 @@ export class Partita {
 
   // Una persona è arrivata a zero: da soli, nelle ondate, è finita; in «Codice rosso» va a terra e aspetta aiuto.
   cade(p) {
-    if (!this.sola) { p.crolla(); return; }
+    if (!this.sola) { this.missione.cadute++; p.crolla(); return; }
     const g = p.giocatore; this.stato = 'morto'; p.prossima = null; g.corre = false;
     this.eventi.invia('morto', { ondata: this.ondata, uccisioni: g.uccisioni, teste: g.teste, punti: this.guadagnati, tempo: this.tempo });
   }

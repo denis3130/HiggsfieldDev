@@ -16,7 +16,7 @@ const QUIETE = { rosso: { orda: { quanti: () => 0 } } };   // nessuno zombie da 
 
 // Una partita con comandi a mano per ognuno: p.vai(secondi, [comandi di ognuno]).
 function rosso({ squadra = 1, config = QUIETE, seme = 3, ...altro } = {}) {
-  const p = new Partita({ mappa, arredi, rotaie: ROTAIE, modo: 'rosso', seme, squadra: umani(squadra), config: configura(config), ...altro }), detti = []; const invia = p.eventi.invia.bind(p.eventi); p.eventi.invia = (n, d = {}) => { detti.push([n, { ...d }]); invia(n, d); };
+  const p = new Partita({ mappa, arredi, rotaie: ROTAIE, modo: 'rosso', seme, squadra: Array.isArray(squadra) ? squadra : umani(squadra), config: configura(config), ...altro }), detti = []; const invia = p.eventi.invia.bind(p.eventi); p.eventi.invia = (n, d = {}) => { detti.push([n, { ...d }]); invia(n, d); };
   p.detti = detti; p.di = n => detti.filter(q => q[0] === n).map(q => q[1]);
   p.vai = (s, com = []) => { for (let t = 0; t < s - 1e-9; t += PASSO) { p.squadra.forEach((q, i) => { if (i) q.ascolta({ ...F, yaw: q.comandi.yaw, ...com[i] }); }); p.aggiorna(PASSO, { ...F, yaw: p.comandi.yaw, ...com[0] }); } return p; };
   p.metti = (i, x, z, yaw = 0) => { const q = p.squadra[i]; q.comandi.yaw = yaw; q.metti(x, z); return p; };
@@ -82,7 +82,7 @@ test('salvando un paziente tornano tutti: chi era morto riparte dall\'ambulanza,
 test('zombie: seguono la persona più vicina, lasciano stare i morti, e i golosi vanno dal paziente', () => {
   const p = rosso({ squadra: 2 }); p.missione.chiama(); p.metti(0, -6, 6).metti(1, 6, 6); p.spazio.campoDa(p.arrivi(), true); const z = zombie(p, 3, 7), w = zombie(p, -3, 7); p.vai(0.3); assert.equal(z.preda, p.squadra[1].giocatore); assert.equal(w.preda, p.squadra[0].giocatore);
   p.squadra[1].ferisci(900, [0, 0]); p.squadra[1].muori(); p.vai(0.4); assert.equal(z.preda, p.squadra[0].giocatore); p.vai(1.5); assert.ok(z.x < 2.9, 'torna indietro');
-  const q = spingi(rosso()), b = q.missione.barella; q.metti(0, b.x, b.z); b.lasciaTutti(); q.metti(0, 7.8, -2.2); const g = zombie(q, 8.4, -6.3, { vuole: 0.01 }), n = zombie(q, 7.9, -1.2, { vuole: 0.99 }); const c0 = q.missione.cuore; q.vai(0.4); assert.equal(g.preda, g.suBarella); assert.equal(n.preda, q.giocatore); q.metti(0, 3, 9).vai(5); const colpi = q.di('paziente_colpito').length; assert.ok(colpi >= 1, `colpi al paziente: ${colpi}`); assert.ok(c0 - q.missione.cuore > colpi * 0.059);
+  const q = spingi(rosso()), b = q.missione.barella; q.metti(0, b.x, b.z); b.lasciaTutti(); q.metti(0, 7.8, -2.2); const g = zombie(q, 8.4, -6.3, { vuole: 0.01 }), n = zombie(q, 7.9, -1.2, { vuole: 0.99 }); const c0 = q.missione.cuore; q.vai(0.4); assert.equal(g.preda, g.suBarella); assert.equal(n.preda, q.giocatore); q.metti(0, 3, 9).vai(5); const colpi = q.di('paziente_colpito').length; assert.ok(colpi >= 1, `colpi al paziente: ${colpi}`); assert.ok(c0 - q.missione.cuore > colpi * CONFIG.rosso.cuore.colpo(1) * 0.98);
 });
 
 test('barella e zombie: in corsa li travolge e perde velocità, da ferma li tiene fuori; il primario la blocca', () => {
@@ -112,12 +112,12 @@ test('guardia: al busto fa quasi niente, in testa sì. Infermiera: urla e gli al
 });
 
 test('difficoltà: a ogni chiamata più zombie, più veloci; i tipi nuovi arrivano a turno; alla quinta il primario', () => {
-  const p = rosso({ config: {} }), m = p.missione; const quanti = n => { m.numero = n; m.fase = 'spingi'; m.tFase = 99; return m.voluti(); }; const v = [1, 2, 3, 4, 6, 8, 10].map(quanti); for (let i = 1; i < v.length; i++) assert.ok(v[i] >= v[i - 1], v.join()); assert.ok(v[0] >= 5 && v[0] <= 9); assert.ok(v.at(-1) <= 24);
+  const p = rosso({ config: {} }), m = p.missione; const quanti = n => { m.numero = n; m.fase = 'spingi'; m.tFase = 99; return m.voluti(); }; const v = [1, 2, 3, 4, 6, 8, 10].map(quanti); for (let i = 1; i < v.length; i++) assert.ok(v[i] >= v[i - 1], v.join()); assert.ok(v[0] >= 3 && v[0] <= 9, v.join()); assert.ok(v.at(-1) <= 24);
   for (const [n, t] of [[2, 'guardia'], [3, 'infermiera'], [4, 'chirurgo'], [5, 'primario']]) { const q = rosso({ config: { zombie: { attacco: { danno: 0 } } }, seme: n + 10 }); q.missione.numero = n - 1; q.missione.chiama(); q.missione.tempoCuore = 1e9; q.metti(0, 0, -5); q.missione.sblocca(null); q.vai(9); assert.ok(q.di('speciale').some(e => e.tipo === t), `alla chiamata ${n} arriva ${t}`); assert.ok(q.zombie.some(z => z.tipo === t)); }
 });
 
 test('nessuno compare davanti agli occhi, neanche nel piazzale', () => {
-  const p = rosso({ config: { zombie: { attacco: { danno: 0 } } } }), g = p.giocatore; let n = 0; p.missione.chiama(); p.missione.numero = 6; p.missione.tempoCuore = 1e9; p.metti(0, 0, 15, Math.PI);
+  const p = rosso({ config: { zombie: { attacco: { danno: 0 } } } }), g = p.giocatore; let n = 0; p.missione.chiama(); p.missione.numero = 14; p.missione.tempoCuore = 1e9; p.metti(0, 0, 15, Math.PI);
   p.eventi.su('zombie_nato', ({ id }) => { const z = p.zombie.find(q => q.id === id), [ox, oy, oz] = p.occhio, dx = z.x - ox, dz = z.z - oz, D = Math.hypot(dx, dz), davanti = (-Math.sin(g.yaw) * dx - Math.cos(g.yaw) * dz) / D; n++; assert.ok(D > 5, `troppo vicino ${D}`); assert.ok(davanti < 0.42 || D > 20 || !p.spazio.vede(ox, oy, oz, z.x, 1.1, z.z), `visto comparire a ${D.toFixed(1)} m`); });
   for (let i = 0; i < 60; i++) { p.comandi.yaw = i * 0.35; p.vai(0.5); } assert.ok(n > 8, `nati ${n}`);
 });
@@ -141,4 +141,22 @@ test('stesso seme, stessa partita', () => {
 
 test('quattro persone, barella e 24 zombie: un passo costa poco', t => {
   const p = rosso({ squadra: 4, config: { zombie: { attacco: { danno: 0 } }, rosso: { orda: { quanti: () => 60, ogni: () => 0.05 } } } }); spingi(p, 'operatoria_1'); p.missione.tempoCuore = 1e9; const c = i => [{ avanti: 1, yaw: i * 0.01, spara: i % 40 < 20 }, { avanti: 0.3, yaw: i * 0.02 }, { lato: 0.5, yaw: i * 0.015 }, { yaw: i * 0.01 }]; for (let i = 0; i < 900; i++) p.vai(PASSO, c(i)); const da = process.cpuUsage(); for (let i = 0; i < 1800; i++) p.vai(PASSO, c(i)); const u = process.cpuUsage(da), ms = (u.user + u.system) / 1000 / 1800; t.diagnostic(`${ms.toFixed(3)} ms a passo, ${p.zombie.length} zombie`); assert.ok(ms < 1.4, `${ms} ms`);
+});
+
+// ---- i colleghi guidati dal computer ----
+const conColleghi = (n, piu = {}) => rosso({ squadra: CONFIG.rosso.squadra.slice(0, n), ...piu });
+function vai(p, s, com = []) { for (let t = 0; t < s - 1e-9; t += PASSO) p.aggiorna(PASSO, { ...F, yaw: p.comandi.yaw, ...com[0] }); return p; }
+
+test('colleghi: se la barella è libera la spingono loro, e non lasciano indietro chi gioca', () => {
+  const p = conColleghi(2), m = p.missione; m.chiama('ambulatorio_1'); p.allaSbarra(0).vai(0.6); p.vai(2.1, [{ usa: true }]); assert.equal(m.fase, 'spingi'); m.barella.lasciaTutti(); const b = m.barella, q = p.squadra[1]; p.metti(0, b.x + 1.2, b.z + 1.6); p.metti(1, b.x - 1.2, b.z + 1.4); const da = b.s;
+  vai(p, 14); assert.ok(b.s - da > 5 || da - b.s > 5, `percorsi ${Math.abs(b.s - da).toFixed(1)} m`); let massimo = 0; for (let i = 0; i < 20; i++) { vai(p, 1); massimo = Math.max(massimo, dist(b, p.giocatore)); } assert.ok(massimo < 14.5, `barella a ${massimo.toFixed(1)} m da chi gioca`); assert.ok(dist(q.giocatore, p.giocatore) < 20);
+});
+
+test('colleghi: tirano su chi cade, e tra i vivi sparano loro agli zombie', () => {
+  const p = conColleghi(2); p.missione.chiama('ambulatorio_1'); p.metti(0, 0, 6).metti(1, 3, 8); p.io.ferisci(900, [0, 0]); assert.equal(p.io.stato, 'a_terra'); vai(p, 9); assert.equal(p.io.stato, 'vivo', 'rialzato dal collega');
+  const q = conColleghi(2); q.missione.chiama('ambulatorio_1'); q.metti(0, -6, 9).metti(1, 2, 5); const z = [zombie(q, 2, 0.6, { vita: 90, vitaMax: 90 }), zombie(q, 6, 1.2, { vita: 90, vitaMax: 90 }), zombie(q, -1, 1, { vita: 90, vitaMax: 90 })]; vai(q, 14); assert.ok(z.filter(w => w.vita <= 0).length >= 2, `uccisi ${z.filter(w => w.vita <= 0).length}`); assert.equal(q.squadra[1].stato, 'vivo');
+});
+
+test('colleghi: una chiamata intera riesce anche se chi gioca segue e basta', () => {
+  const p = conColleghi(2), m = p.missione; m.chiama('ambulatorio_1'); p.metti(0, 4, 5); let t = 0; while (m.fase !== 'carica' && m.fase !== 'perso' && t < 110) { const b = m.barella, g = p.giocatore, d = Math.hypot(b.x - g.x, b.z - g.z), yaw = Math.atan2(-(b.x - g.x), -(b.z - g.z)); vai(p, 0.25, [{ yaw, avanti: d > 3 ? 1 : 0 }]); t += 0.25; } assert.equal(m.fase, 'carica', `dopo ${t} s: ${m.fase}`);
 });

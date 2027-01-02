@@ -113,7 +113,7 @@ export class Branco {
     }
     if (b) {
       const q = z.suBarella?.barella === b ? z.suBarella : (z.suBarella = { x: 0, z: 0, vx: 0, vz: 0, barella: b }); b.vicino(z.x, z.z, q);
-      const v = (Math.hypot(q.x - z.x, q.z - z.z) + 0.3) * (z.tipo === 'primario' ? 0.35 : z.vuole < missione.golosi ? 0.6 : 1.5) * (q === z.preda ? 0.75 : 1); if (v < voto) meglio = q;
+      const v = (Math.hypot(q.x - z.x, q.z - z.z) + 0.3) * (z.tipo === 'primario' ? 0.35 : z.vuole < missione.golosi ? 0.6 : 1.5) * (q === z.preda ? 0.75 : 1); if (v < voto && (z.tipo === 'primario' || missione.accoglie(z))) meglio = q;
     }
     z.preda = meglio ?? this.partita.giocatore;
   }
