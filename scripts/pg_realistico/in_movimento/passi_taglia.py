@@ -1,0 +1,7 @@
+# ritaglia passi singoli da una registrazione e li mette ai tempi dati: passi_taglia.py REG.mp3 USCITA.wav DURATA t1,t2,... [istanti dei passi nella registrazione]
+import sys,subprocess,numpy as np,imageio_ffmpeg,wave; from scipy.signal import butter,sosfiltfilt
+ff=imageio_ffmpeg.get_ffmpeg_exe(); reg,out,dur,tempi=sys.argv[1],sys.argv[2],float(sys.argv[3]),[float(v) for v in sys.argv[4].split(',')]; src=[float(v) for v in sys.argv[5].split(',')]; R=48000
+a=np.frombuffer(subprocess.run([ff,'-v','error','-i',reg,'-ac','2','-ar',str(R),'-af','highpass=f=60','-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2); y=np.zeros((int(dur*R)+R,2),np.float32); B=butter(4,[300,5000],'bp',fs=R,output='sos'); m=int(.1*R); V=[0,-1.2,.8,-.6,1.1,-.3]   # quanto un passo e' diverso dall'altro, in dB
+for i,t in enumerate(tempi):
+    s=src[i%len(src)]; pre,post=.10,.42; i0=int((s-pre)*R); c=a[i0:i0+int((pre+post)*R)].copy(); n=len(c); f=np.ones(n); k=int(.05*R); f[:k]=np.linspace(0,1,k)**2; k=int(.18*R); f[-k:]=np.linspace(1,0,k)**2; c*=f[:,None]; p=np.sqrt(np.convolve(sosfiltfilt(B,c.mean(1))**2,np.ones(m)/m,'same').max()); c*=.05*10**(V[i%6]/20)/p; j=int((t-pre)*R); q=max(0,-j); y[j+q:j+n]+=c[q:]
+y=y[:int(dur*R)]; w=wave.open(out,'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(y,-1,1)*32767).astype('<i2').tobytes()); w.close(); print('scritto',out,len(tempi),'passi')

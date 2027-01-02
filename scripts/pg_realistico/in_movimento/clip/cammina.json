@@ -1,0 +1,163 @@
+{
+ "nota": "clip consegnata il 2/1/2027: cammina verso la camera e sorride. Il testo va passato a testo.py; il ritaglio si fa sulla foto 3072x4608 prima della grana (../foto_vera/)",
+ "testo": {
+  "passo_lento": "Use the provided start image as the first frame. A medium-wide shot at eye level, from the knees up. A woman in her late twenties with long, straight, very dark brown hair and full bangs stands on a dirt path beside a field of ripe wheat at dusk, wearing a thick oatmeal wool turtleneck sweater and blue jeans, both hands resting in her front pockets. She looks into the lens. Soft, low evening light falls evenly over her. She breathes in and starts to walk slowly toward the camera at a calm, natural pace, one step after the other, with both hands still in her pockets and her shoulders moving gently. The camera moves backward at the same speed, so she stays the same size in the frame. Her hair hangs down and sways softly against the sweater with each step, and a light breeze from the side moves a few thin strands. She keeps her eyes on the lens, blinks naturally, and after a few steps the corners of her mouth rise into a small closed-mouth smile. The wheat behind her ripples in slow waves. Soft footsteps on dry dirt and the rustle of wheat are heard. It looks like unedited footage from a real camera, with natural skin texture, true-to-life colors and fine detail in the wool, denim and wheat.",
+  "viso_vicino": "Use the provided start image as the first frame. A close-up at eye level of a woman in her late twenties with long, straight, very dark brown hair and full bangs, wearing a thick oatmeal wool turtleneck sweater, outdoors beside a field of ripe wheat at dusk. She looks into the lens. Soft, low evening light falls evenly over her face. She walks toward the camera at a calm pace and the camera moves backward at the same speed, so her face stays in the middle of the frame and rises and falls gently with each step. Her face is in sharp focus from beginning to end: clear brown irises with small catchlights, separate eyelashes, natural skin texture with visible pores, and fine loose hairs. She keeps her eyes on the lens, blinks naturally, and after a few steps the corners of her mouth rise into a small closed-mouth smile. Her hair sways softly against the sweater, and a light breeze from the side moves a few thin strands. The pale sky behind her is smooth and softly out of focus. Soft footsteps on dry dirt and the rustle of wheat are heard. It looks like unedited footage from a real camera, with true-to-life colors and fine detail in the skin, hair and wool."
+ },
+ "ritaglio": {
+  "x": 690,
+  "y": 80,
+  "larghezza": 1800,
+  "altezza": 3086,
+  "perche": "dalle ginocchia in su: il viso e' grande abbastanza gia' nella prova piccola"
+ },
+ "prova": {
+  "nome": "D_passo",
+  "w": 448,
+  "h": 768,
+  "fotogrammi": 121,
+  "fps": 24,
+  "seme": 1,
+  "eta": 1
+ },
+ "fine": {
+  "nome": "D2_passo",
+  "da": "D_passo",
+  "w": 896,
+  "h": 1536,
+  "seme": 11,
+  "eta": 1,
+  "apertura": "guarda.py D2_passo --finestra 9 --fasce 2"
+ },
+ "suono": {
+  "campo": {
+   "titolo": "Wheat in the Wind",
+   "autore": "bdvictor",
+   "licenza": "CC0 1.0",
+   "pagina": "https://freesound.org/s/240914/",
+   "da_secondi": 33
+  },
+  "passi": {
+   "titolo": "Sneakers onDirt Path:Driveway.wav",
+   "autore": "goochiano",
+   "licenza": "CC0 1.0",
+   "pagina": "https://freesound.org/s/632358/",
+   "istanti_nella_registrazione": [
+    36.2,
+    36.96,
+    37.76,
+    38.57,
+    39.32,
+    40.07
+   ],
+   "tempi_nella_clip": [
+    0.45,
+    1.08,
+    1.68,
+    2.32,
+    2.98,
+    3.68
+   ]
+  },
+  "comandi": [
+   "passi_taglia.py PASSI.mp3 passi.wav 4.0333 0.45,1.08,1.68,2.32,2.98,3.68 36.2,36.96,37.76,38.57,39.32,40.07",
+   "suono.py CAMPO.mp3 33 passi.wav misto.wav --tempi 0.45,1.08,1.68,2.32,2.98,3.68",
+   "finale.py FOTOGRAMMI_lente.npy CLIP.mp4 --pronto misto.wav --fps 30 --grana 1.6 --nitidezza .35 --pari"
+  ]
+ },
+ "montaggio": {
+  "fps": 30,
+  "perche": "a 24 fa 74 passi al minuto, sembra al rallentatore; a 30 sono 93, un'andatura tranquilla",
+  "durata_s": 4.03,
+  "grana": 1.6,
+  "nitidezza": 0.35,
+  "pari": true
+ },
+ "misure": {
+  "somiglianza_viso_con_la_foto": {
+   "prima_clip": {
+    "media": 0.72,
+    "minimo": 0.56
+   },
+   "con_la_lente": {
+    "media": 0.77,
+    "minimo": 0.54
+   },
+   "soglia_altra_persona": 0.36
+  },
+  "viso_largo_punti": "da 167 a 219 su 896",
+  "battito_palpebre_fotogrammi": [
+   8,
+   6
+  ],
+  "tempo_prova_s": 842,
+  "tempo_fine_s": 1774,
+  "tempo_apertura_s": 705,
+  "dettaglio_fine_del_viso": {
+   "prima_clip": 2.66,
+   "con_la_lente": 3.09
+  },
+  "tempo_viso_s": {
+   "primo": 419,
+   "secondo": 583,
+   "apertura_ciascuno": "231-255",
+   "rimettere": 25
+  },
+  "giudici_alla_cieca": {
+   "chi": "agenti, non persone; guardano fotogrammi",
+   "confronto_con_la_prima_clip": "3 su 3 scelgono quella con la lente (3 su 5 di differenza)",
+   "video_vero_per_cento": [
+    72,
+    71,
+    70,
+    71
+   ],
+   "prima_clip_video_vero_per_cento": [
+    72,
+    68,
+    70,
+    71
+   ]
+  }
+ },
+ "viso": {
+  "perche": "nella prima clip gli occhi si impastavano a ogni passo: il viso si rifa' ingrandito al doppio",
+  "riquadro": {
+   "w": 384,
+   "h": 448,
+   "ingrandimento": 2,
+   "liscia_fotogrammi": 3
+  },
+  "testo": "viso_vicino",
+  "primo": {
+   "nome": "D2_viso",
+   "sigma": [
+    0.725,
+    0.421875,
+    0
+   ],
+   "seme": 21,
+   "eta": 1,
+   "crf": 12
+  },
+  "secondo": {
+   "nome": "D2_viso2",
+   "sigma": [
+    0.909375,
+    0.725,
+    0.421875,
+    0
+   ],
+   "seme": 21,
+   "eta": 1,
+   "crf": 12
+  },
+  "misto": "0:1 5:1 8:0 11:0 14:1 69:1 73:0 93:0 97:1 114:1 118:0",
+  "incidi": [
+   0.9,
+   0.35
+  ],
+  "bordo": 96,
+  "pelle": 0.3
+ }
+}
