@@ -149,7 +149,8 @@ function vai(p, s, com = []) { for (let t = 0; t < s - 1e-9; t += PASSO) p.aggio
 
 test('colleghi: se la barella è libera la spingono loro, e non lasciano indietro chi gioca', () => {
   const p = conColleghi(2), m = p.missione; m.chiama('ambulatorio_1'); p.allaSbarra(0).vai(0.6); p.vai(2.1, [{ usa: true }]); assert.equal(m.fase, 'spingi'); m.barella.lasciaTutti(); const b = m.barella, q = p.squadra[1]; p.metti(0, b.x + 1.2, b.z + 1.6); p.metti(1, b.x - 1.2, b.z + 1.4); const da = b.s;
-  vai(p, 14); assert.ok(b.s - da > 5 || da - b.s > 5, `percorsi ${Math.abs(b.s - da).toFixed(1)} m`); let massimo = 0; for (let i = 0; i < 20; i++) { vai(p, 1); massimo = Math.max(massimo, dist(b, p.giocatore)); } assert.ok(massimo < 14.5, `barella a ${massimo.toFixed(1)} m da chi gioca`); assert.ok(dist(q.giocatore, p.giocatore) < 20);
+  vai(p, 8); assert.ok(b.s - da > 5, `percorsi ${(b.s - da).toFixed(1)} m`); vai(p, 6); const ferma = b.s; assert.ok(dist(b, p.giocatore) < 14.5, `barella a ${dist(b, p.giocatore).toFixed(1)} m da chi gioca`); vai(p, 2); assert.ok(b.s - ferma < 0.1, 'aspetta chi è rimasto indietro');
+  vai(p, 14); assert.equal(m.salvati, 1, 'se non arriva nessuno, dopo un po\' salva lui il paziente'); assert.equal(q.stato, 'vivo');
 });
 
 test('colleghi: tirano su chi cade, e tra i vivi sparano loro agli zombie', () => {

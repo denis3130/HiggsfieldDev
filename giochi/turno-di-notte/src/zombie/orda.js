@@ -43,16 +43,16 @@ function ordina(j, ossa) {
 }
 
 // Quello che gli zombie della stessa sigla hanno in comune.
-class Corpo {
-  static async carica(sigla, dir, materiale, clip) {
+export class Corpo {
+  static async carica(sigla, dir, materiale, clip, toni = TONI) {
     const [j, { ossa }] = await Promise.all([leggiModello(`${dir}${sigla}.json`), clip]), posto = ordina(j, ossa), base = await Promise.all(j.materiali.map(d => creaMateriale(d, dir))), c = new Corpo(); c.sigla = sigla;
-    c.materiali = TONI.map(t => base.map(m => { const n = m.clone(); n.name = m.name; n.color.multiply(new THREE.Color().setRGB(...t, THREE.LinearSRGBColorSpace)); return materiale?.(n, 'zombie') ?? n; }));
+    c.materiali = toni.map(t => base.map(m => { const n = m.clone(); n.name = m.name; n.color.multiply(new THREE.Color().setRGB(...t, THREE.LinearSRGBColorSpace)); return materiale?.(n, 'zombie') ?? n; }));
     const lod = [0, 1, 2].map(i => j.pezzi.filter(p => p.n === `lod${i}`)); c.livelli = lod.map((l, i) => l.length ? l.map(p => { const g = creaGeometria(p), s = g.attributes.skinIndex.array; for (let k = 0; k < s.length; k++) s[k] = posto[s[k]]; return { g, m: p.m }; }) : null); c.livelli.forEach((l, i) => { if (!l) c.livelli[i] = c.livelli[i - 1]; });
     c.sch = new Scheletro(j.ossa); c.bersagli = new Bersagli(c.sch, c.livelli[0].map(p => p.g)); c.fisico = new Fisico(c.sch, c.bersagli.pezzi); c.piedi = new Piedi(c.sch); c.k = c.sch.gamba / FEMMINA; c.liberi = []; c.cadute = []; return c;
   }
 }
 
-class Attore {
+export class Attore {
   constructor(corpo) {
     const n = corpo.sch.n, f = k => new Float32Array(k); this.corpo = corpo; this.gruppo = new THREE.Group(); this.ossa = new Ossa(n); this.sfera = new THREE.Sphere();
     this.livelli = []; corpo.livelli.forEach((l, i) => { this.livelli[i] = i && l === corpo.livelli[i - 1] ? this.livelli[i - 1] : l.map(({ g, m }) => { const s = new THREE.SkinnedMesh(g, corpo.materiali[0][m]); s.bindMode = THREE.DetachedBindMode; s.bind(this.ossa, FERMO); s.boundingSphere = this.sfera; s.matrixAutoUpdate = false; s.receiveShadow = true; s.visible = false; s.userData.m = m; this.gruppo.add(s); return s; }); });
@@ -237,12 +237,15 @@ export class Orda {
     if (a.tDa * a.w < 7) { // lo scarto dal movimento di prima si spegne come una molla smorzata, partendo con la velocita' che aveva
       const t = a.tDa, e = Math.exp(-a.w * t), x = (1 + a.w * t) * e, v = t * e; for (let i = 0, j = 0; j < q.length; i += 3, j += 4) { vettore(Q, 0, dq[i] * x + vq[i] * v, dq[i + 1] * x + vq[i + 1] * v, dq[i + 2] * x + vq[i + 2] * v); prodotto(q, j, Q, 0, q, j); } for (let i = 0; i < 3; i++) r[i] += dr[i] * x + vr[i] * v;
     }
-    this.extra(a, O.s1, .15, .5, 0); this.extra(a, O.s2, .20, .5, 0); this.extra(a, O.collo, .25, .45, 3); this.extra(a, O.testa, .40, .55, 3); vettore(E, O.bSx * 4, m[6], m[7], m[8]); vettore(E, O.bDx * 4, m[9], m[10], m[11]);
-    const c = O.collo * 4; for (const l of [O.cSx * 4, O.cDx * 4]) { E[l] = -E[c]; E[l + 1] = -E[c + 1]; E[l + 2] = -E[c + 2]; E[l + 3] = E[c + 3]; } // nello scheletro le clavicole stanno attaccate al collo: il collo gira, le spalle no
+    this.torci(a); const c = O.collo * 4; for (const l of [O.cSx * 4, O.cDx * 4]) { E[l] = -E[c]; E[l + 1] = -E[c + 1]; E[l + 2] = -E[c + 2]; E[l + 3] = E[c + 3]; } // nello scheletro le clavicole stanno attaccate al collo: il collo gira, le spalle no
     [a.W, a.Wp, a.P, a.Pp] = [a.Wp, a.W, a.Pp, a.P]; for (let i = 0; i < 3; i++) RAD[i] = r[i] * k; sch.mondo(q, RAD, a.W, a.P, E, this.ha);
-    const liberi = a.striscia || !!a.dove, giu = l => !liberi && this.appoggi.giu(o.clip, o.t, o.s, l); a.corpo.piedi.pianta(a.passi, a.W, a.P, a.x, a.z, a.giro, a.scala, T, giu(0), giu(1)); if (a.vista && a.d < 12) this.braccia.scansa(a, a.d < 1.7 ? this.occhi : null, liberi || a.stato === 'strappa' ? null : this.collisione, T); else a.schiva.fill(0); sch.matrici(a.W, a.P, a.ossa.boneMatrices); a.ossa.cambiate = true;
+    const liberi = a.striscia || !!a.dove, giu = l => !liberi && this.appoggi.giu(o.clip, o.t, o.s, l); a.corpo.piedi.pianta(a.passi, a.W, a.P, a.x, a.z, a.giro, a.scala, T, giu(0), giu(1)); this.rifinisci(a, T, liberi); sch.matrici(a.W, a.P, a.ossa.boneMatrices); a.ossa.cambiate = true;
     a.dtQ = T; if (!a.pronto) { a.Wp.set(a.W); a.Pp.set(a.P); a.qP.set(q); a.rP.set(r); a.pronto = true; }
   }
+
+  // rotazioni in piu' di busto, collo, testa e braccia prima di calcolare le ossa; ritocchi dopo averle calcolate (qui: braccia che non passano dove non devono)
+  torci(a) { const { o: O, E } = this, { molle: m } = a; this.extra(a, O.s1, .15, .5, 0); this.extra(a, O.s2, .20, .5, 0); this.extra(a, O.collo, .25, .45, 3); this.extra(a, O.testa, .40, .55, 3); vettore(E, O.bSx * 4, m[6], m[7], m[8]); vettore(E, O.bDx * 4, m[9], m[10], m[11]); }
+  rifinisci(a, T, liberi) { if (a.vista && a.d < 12) this.braccia.scansa(a, a.d < 1.7 ? this.occhi : null, liberi || a.stato === 'strappa' ? null : this.collisione, T); else a.schiva.fill(0); }
 
   // ---- colpi ----
   // `d`: dove va il proiettile. Il pezzo colpito si gira attorno alla sua giuntura, il resto lo segue in ritardo.

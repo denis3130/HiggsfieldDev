@@ -62,7 +62,7 @@ class Maglia:
         """Osso del gioco a cui passano i pesi di `n`: quello tenuto piu' vicino salendo."""
         if n in base.OSSA: return n
         k = n[6:]
-        if k[2:8] == 'Finger': return n[:-1] if n[:-1] in base.OSSA else n[:-2]
+        if k[2:8] == 'Finger': return n[:n.index('Finger') + 7] + '1'  # la punta del dito segue la seconda parte, non la prima
         return 'Bip01 MJaw' if k in ('MBottomLip', 'MTongue', 'LMouthBottom', 'RMouthBottom') else 'Bip01 Head'
 
     def quali(s, *m): return np.isin(s.mat, [s.materiali.index(x) for x in m if x in s.materiali])

@@ -74,10 +74,11 @@ def _():
 @clip('steso')  # il paziente sulla barella: respira a fatica, gira un po' la testa, una mano trema
 def _():
     T = 6.; m = Moto.riposo(S, T, True); t = m.t; n = lambda k, b=(1, 2, 3): rumore(m.F, 60, T, 510 + k, b); f = 2 * np.pi * t / T; resp = np.sin(3 * f) + .25 * np.sin(6 * f + .6)
-    m.corpo(-88, 0, 0); m.rad = np.stack([0 * t, .115 + 0 * t, 0 * t], 1); m.busto(6 + 1.7 * resp, .8 * n(1), 1.2 * n(2), testa=False); m.testa([1, 0, 0], 13 + 2 * n(3)); m.testa([0, 1, 0], 15 * n(4, (1, 2))); m.testa([0, 0, 1], 5 * n(5, (1, 2)))
+    # schienale alzato di 32 gradi: il bacino ne prende una parte, il busto il resto
+    m.corpo(-66, 0, 0); m.rad = np.stack([0 * t, .111 + 0 * t, 0 * t], 1); m.busto(15 + 1.5 * resp, .8 * n(1), 1.2 * n(2), testa=False); m.testa([1, 0, 0], -2 + 2 * n(3)); m.testa([0, 1, 0], 15 * n(4, (1, 2))); m.testa([0, 0, 1], 5 * n(5, (1, 2)))
     for l, d in (('L', 1), ('R', -1)):
         W, P = m.mondo(); a = P[:, S.i[f'{l} Thigh']]; m.arto(l, 'gamba', a + np.array([d * .035, -.045, .815]), polo=(d * .25, 1, 0)); m.r[:, S.i[f'{l} Foot']] = S.r[S.i[f'{l} Foot']]; m.cav[l] = m.mondo()[1][:, S.i[f'{l} Foot']]
-    for l, d, p in (('L', 1, (.17, .262, -.13)), ('R', -1, (-.245, .085, .045))):
+    for l, d, p in (('L', 1, (.160, .345, -.120)), ('R', -1, (-.272, .110, -.030))):
         m.arto(l, 'braccio', np.array(p) + np.stack([0 * t, (.007 * resp if l == 'L' else .004 * n(7)), .004 * n(8, (2, 3, 5))], 1), polo=(d * .9, .05, .1)); m.mano(l, (-.75, -.12, .45) if l == 'L' else (.10, -.08, 1), (0, -1, 0))
     m.polsi(60); m.vel = 0.; m.mandibola(5 + 2.5 * np.maximum(0, resp)); return m.dita(11, .55, .5, .6, .8)
 
