@@ -19,6 +19,8 @@ export const PROFILI = {
   bravo: { reazione: 0.20, mano: 0.016, testa: 0.75, gira: 11, clic: 6.0, sente: 7.0, potenza: 1, gioca: true },
 };
 
+const QUASI = 5; // metri dall'ambulanza
+
 export class Collega {
   constructor(persona, profilo = persona.profilo ?? 'svelta') {
     const { partita } = persona; this.p = persona; this.partita = partita; this.k = typeof profilo === 'string' ? PROFILI[profilo] : profilo; this.r = partita.caso.colleghi; persona.potenza = this.k.potenza;
@@ -73,7 +75,7 @@ export class Collega {
     if (m.fase === 'corri') { const v = b.posto('dietro', this.q ??= {}); return primo(b.x, b.z) ? va('sblocca', v.x, v.z, 0.35) : this.scorta(b, 2.6, va); }
     if (m.fase === 'spingi') {
       if (p.tiene) return va('tiene', g.x, g.z, 1);
-      const v = b.posto('dietro', this.q ??= {}), d = b.posto('davanti', this.q2 ??= {}); if (!b.dietro && this.pressione < 2 && this.tSolo > (umano && Math.hypot(umano.giocatore.x - v.x, umano.giocatore.z - v.z) < 2.5 ? 1.6 : 0.3) && primo(v.x, v.z)) return va('spingi', v.x, v.z, 0.4);
+      const v = b.posto('dietro', this.q ??= {}), d = b.posto('davanti', this.q2 ??= {}); const quasi = b.lungo - b.s < QUASI; /* a due passi dall'ambulanza si spinge e basta: dentro, il paziente è salvo */ if (!b.dietro && (quasi || this.pressione < 2) && this.tSolo > (umano && Math.hypot(umano.giocatore.x - v.x, umano.giocatore.z - v.z) < 2.5 ? 1.6 : 0.3) && primo(v.x, v.z)) return va('spingi', v.x, v.z, 0.4);
       if (squadra.length > 3 && !b.davanti && b.dietro && !altri.some(o => o.tiene && o !== b.dietro) && this.addosso < 1 && primo(d.x, d.z)) return va('tira', d.x, d.z, 0.4);
       return this.scorta(b, 3.2, va);
     }
@@ -93,8 +95,8 @@ export class Collega {
   agisci(dt) {
     const { p, c, scopo: s, partita } = this, q = p.prossima; this.tUsa = Math.max(0, (this.tUsa ?? 0) - dt);
     if (p.tiene) { // spinge, e aspetta chi gioca se è rimasto troppo indietro
-      const b = p.tiene.barella, um = partita.squadra.find(o => o !== p && o.tipo !== 'collega' && o.stato === 'vivo'), lungi = um ? Math.hypot(um.giocatore.x - b.x, um.giocatore.z - b.z) : 0; this.sosta = lungi > 12 || (this.sosta && lungi > 7) ? this.sosta + dt : 0;
-      if (s.tipo === 'rialza' || this.pressione > (partita.squadra.some(o => o !== p && o.stato === 'vivo') ? 3 : 2)) { // troppi: la lascia e prende l'arma grossa
+      const b = p.tiene.barella, um = partita.squadra.find(o => o !== p && o.tipo !== 'collega' && o.stato === 'vivo'), lungi = um ? Math.hypot(um.giocatore.x - b.x, um.giocatore.z - b.z) : 0; const quasi = b.lungo - b.s < QUASI; this.sosta = !quasi && (lungi > 12 || (this.sosta && lungi > 7)) ? this.sosta + dt : 0;
+      if (s.tipo === 'rialza' || !quasi && this.pressione > (partita.squadra.some(o => o !== p && o.stato === 'vivo') ? 3 : 2)) { // troppi: la lascia e prende l'arma grossa
         if (!this.tUsa) { c.usa = true; this.tUsa = 0.5; } } else if (!(this.sosta && partita.missione.cuore > 0.25 && this.sosta < 8)) c.avanti = 1; return true;
     }
     if (p.stato === 'a_terra') { if (q?.tipo === 'siringa' && this.addosso < 3) { c.usa = true; return true; } return false; }
