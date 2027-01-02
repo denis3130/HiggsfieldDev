@@ -78,6 +78,12 @@ test('chi ospita si blocca un secondo ogni tanto: la copia si rimette a posto da
   const s = new Banco({ squadra: 2, amici: 1, seme: 3 }); s.avanti(12); const a = s.amici[0]; let peggio = 0, quanti = 0; for (let i = 0; i < 4; i++) { s.dice = null; s.avanti(2); s.tP += 1; s.avanti(1.6); s.dice = q => { const v = s.allora(q); for (const z of q.S.zombie) { const w = z.stato !== 'cade' && z.stato !== 'via' && v.z.get(z.id); if (w) { quanti++; peggio = Math.max(peggio, Math.hypot(w.x - z.x, w.z - z.z)); } } }; s.avanti(1); } assert.ok(quanti > 200, String(quanti)); assert.ok(peggio < 0.3, peggio.toFixed(2)); assert.equal(a.S.missione.fase, s.P.missione.fase);
 });
 
+test('il turno finisce mentre l\'amico ha appena sbloccato e tiene ancora premuto: niente si rompe', () => {
+  const b = aMano({ squadra: 2, amici: 1 }), [a] = b.amici; b.avanti(1); b.P.missione.chiama('operatoria_1'); b.avanti(1); const S = a.S; mettiti(S, ...sbarra(S.missione.barella, S)); b.avanti(0.7); a.fa = { usa: true };
+  for (let i = 0; i < 80 && !(S.interazioni.finito && S.prossima?.progresso === 1); i++) b.avanti(1 / 30); assert.ok(S.interazioni.finito, 'ha finito di tenere premuto'); b.P.missione.finisce('persi'); S.missione.finisce('persi'); S.stato = 'gioco'; S.prossima = null; // la fine arriva a metà di un passo
+  b.avanti(1); assert.equal(S.stato, 'morto'); assert.equal(b.P.stato, 'morto');
+});
+
 test('la fine arriva uguale a tutti', () => {
   const b = new Banco({ squadra: 2, amici: 1, seme: 2, profilo: 'principiante' }), [a] = b.amici; for (let i = 0; i < 60 && b.P.stato === 'gioco'; i++) b.avanti(10); assert.equal(b.P.stato, 'morto'); b.avanti(1); assert.equal(a.S.stato, 'morto'); const vera = b.detti.find(e => e[1] === 'fine')[2], sua = a.eventi.find(e => e[1] === 'fine')[2]; assert.equal(sua.salvati, vera.salvati); assert.equal(sua.perche, vera.perche); assert.equal(sua.chiamata, vera.chiamata); assert.deepEqual(sua.squadra.map(p => [p.uccisioni, p.teste]), vera.squadra.map(p => [p.uccisioni, p.teste])); assert.deepEqual(sua.squadra.map(p => p.nome), ['Denis', 'Amico 1']); assert.equal(conta(a.eventi, 'fine'), 1);
   const s = a.eventi.filter(e => e[1] === 'zombie_morto').length, v = b.detti.filter(e => e[1] === 'zombie_morto').length; assert.ok(Math.abs(s - v) <= v * 0.03 + 1, `morti ${s} ${v}`);

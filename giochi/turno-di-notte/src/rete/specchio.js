@@ -18,7 +18,7 @@ const RITMO = 1 / 18, GIRO = Math.PI * 2, angolo = a => (a > Math.PI ? a - GIRO 
 // Il tasto «usa» in casa propria: la barella si prende e si lascia subito, il resto lo fa chi ospita appena lo sa.
 class Mani extends Azioni {
   una(p, dt) {
-    const q = this.finito; if (q) { const a = this.cerca(p); if (a?.id === q.id && p.comandi.usa && (q.t -= dt) > 0) { p.prossima.progresso = 1; return; } this.finito = null; } super.una(p, dt);
+    const q = this.finito; if (q) { const a = this.cerca(p); if (a?.id === q.id && p.comandi.usa && (q.t -= dt) > 0) { p.prossima = Object.assign(this.schede.get(p), { id: a.id, tipo: a.tipo, testo: a.testo, puo: a.puo !== false, chi: a.chi ?? null, tenere: a.tieni ?? 0, progresso: 1 }); return; } this.finito = null; } super.una(p, dt);
   }
   cerca(p) {
     const a = super.cerca(p); if (!a) return a; const vero = a.fa, { partita } = this;
@@ -87,7 +87,7 @@ export class Specchio extends Partita {
     if (gioco) io.cervello?.avanza(dt); if (gioco && io.stato !== 'morto') { if (io.premuti.usa) this.atti.metti(fatto('u')); if (io.premuti.carta != null && M.scelte.get(io)?.carte[io.premuti.carta]) this.atti.metti(fatto('c', { i: io.premuti.carta })); }
     M.t -= dt; M.tFase += dt; for (const s of M.scelte.values()) s.t -= dt; this.presa = Math.max(0, this.presa - dt);
     const T = this.T = linea.scorre(this.ora - Math.max(0, this.resto - dt), dt), c = linea.coppia(T); if (c) this.segue(c, T, dt); M.guidaAmbulanza(dt);
-    if (io.tiene && M.barella.molla(io, dt)) this.presa = 1.2; if (io.stato !== 'morto') { const g = io.giocatore; g.vita = g.vitaMax; g.avanza(dt, io); g.vita = this.vita; if (gioco) { io.armi.avanza(dt); this.interazioni.una(io, dt); } }
+    if (io.tiene && M.barella.molla(io, dt)) this.presa = 1.2; if (io.stato !== 'morto') { const g = io.giocatore; g.vita = g.vitaMax; g.avanza(dt, io); g.vita = this.vita; if (gioco && this.stato === 'gioco') { /* `segue` può aver appena chiuso il turno */ io.armi.avanza(dt); this.interazioni.una(io, dt); } }
     this.cadaveri(dt); for (const p of squadra) p.dimentica();
   }
 

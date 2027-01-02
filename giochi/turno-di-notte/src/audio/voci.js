@@ -14,7 +14,7 @@ export class Voci {
   constructor(suono) { this.suono = suono; this.schede = new Map(); this.passi = 0; }
 
   scheda(z) {
-    let s = this.schede.get(z.id); if (!s) this.schede.set(z.id, s = { tono: .9 + .2 * (z.id * .618 % 1), t: tra([.2, 2.5]), zitto: 9, voce: null, conta: 0 });
+    let s = this.schede.get(z.id); if (!s) this.schede.set(z.id, s = { tono: (z.tipo === 'primario' ? .8 : 1) * (.9 + .2 * (z.id * .618 % 1)), t: tra([.2, 2.5]), zitto: 9, voce: null, conta: 0 });
     s.z = z; return s;
   }
 
@@ -41,7 +41,7 @@ export class Voci {
     const s = this.schede.get(id); if (!s) return; const { z } = s, { suono } = this, d = Math.hypot(z.x - suono.posto[0], z.z - suono.posto[2]), p = y => [z.x, z.y + y, z.z];
     if (nome.startsWith('piede')) {
       if (d > PASSI.oltre || this.passi < d / PASSI.oltre * PASSI.massimo) return; this.passi--;
-      suono.suona('z_passo', { p: p(.05), vol: z.passo === 'corsa' ? 1 : .65 });
+      suono.suona('z_passo', { p: p(.05), vol: z.passo === 'corsa' ? 2 : 1.2 }); // chi corre si sente arrivare
     } else if (nome.startsWith('mano_')) suono.suona('stoffa', { p: p(.05), vol: 2.5, tono: .8 });
     else if (nome === 'mani' || nome === 'afferra') suono.suona('impatto_legno', { p: p(1.1), vol: .3, tono: .75 });
     else if (nome === 'colpo') suono.suona('coltello_fendente', { p: p(1.3), vol: .6, tono: .72 });
