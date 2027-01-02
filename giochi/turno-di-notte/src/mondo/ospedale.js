@@ -7,9 +7,13 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THR
 const _v = V(), _w = V(), _q = Q(), _r = Q(), _m = new THREE.Matrix4();
 const OBLO = /oblo|vetrat|arco/;
 
+// arredi che in «Codice rosso» non si disegnano: l'ambulanza (al suo posto ce n'è una che si muove, src/vivi/ambulanza.js) e la flebo in mezzo alla strada
+const SPARISCONO = ['ambulanza_1', 'asta_flebo_5'];
+const LAMPEGGIANTI = [[-1, 2.66, -2.92], [1, 2.66, -2.92], [0, 2.70, 1.12]];   // dietro a sinistra, dietro a destra, barra sul tetto (assi del modello)
+
 export class Ospedale {
   static async carica({ motore, luci, mappa, arredi }) {
-    const mondo = await luci.costruisci(), o = new Ospedale({ motore, luci, mappa, arredi, mondo }); await o.armi(); return o;
+    const aParte = Object.fromEntries(mappa.arredi.filter(a => SPARISCONO.includes(a.id)).map(a => [a.id, [a.x, a.z]])), mondo = await luci.costruisci({ aParte }), o = new Ospedale({ motore, luci, mappa, arredi, mondo }); await o.armi(); return o;
   }
   constructor({ motore, luci, mappa, arredi, mondo }) {
     Object.assign(this, { motore, luci, mappa, arredi, mondo, gruppo: new THREE.Group(), ante: {}, assi: {}, mosse: [], lampi: [], esposte: {} }); this.gruppo.name = 'mondo'; this.gruppo.add(mondo.gruppo);
@@ -27,7 +31,7 @@ export class Ospedale {
 
   nuova(P) {
     this.mosse.length = 0; this.P = P; for (const p of Object.values(this.ante)) { p.aperta = false; p.t = 1; for (const x of p.l) x.quaternion.copy(x.userData.q0); }
-    for (const [id, e] of Object.entries(this.assi)) e.l.forEach((x, i) => { this.rimetti(x); x.visible = i < (P.entrate[id]?.assi ?? 99); }); for (const k of ['distributore', 'tavolo']) this.togliArma(k);
+    for (const [id, e] of Object.entries(this.assi)) e.l.forEach((x, i) => { this.rimetti(x); x.visible = i < (P.entrate[id]?.assi ?? (P.missione ? 0 : 99)); }); for (const [id, x] of Object.entries(this.mondo.aParte)) x.visible = !P.missione; if (this.soccorso) this.fermaAmbulanza(); for (const k of ['distributore', 'tavolo']) this.togliArma(k);
   }
   rimetti(x) { x.position.copy(x.userData.p0); x.quaternion.copy(x.userData.q0); }
 
@@ -67,7 +71,7 @@ export class Ospedale {
 
   // ---- l'ambulanza davanti all'ingresso ha ancora i lampeggianti accesi: due colpi a sinistra, due a destra, e quello sul tetto tra l'uno e l'altro
   ambulanza() {
-    const a = this.mappa.arredi.find(x => x.modello === 'ambulanza'); if (!a) return; const g = a.giro * Math.PI / 180, c = Math.cos(g), s = Math.sin(g), punti = [[-1, 2.66, -2.92], [1, 2.66, -2.92], [0, 2.70, 1.12]].map(([x, y, z]) => V(a.x + x * c + z * s, (a.y || 0) + y, a.z - x * s + z * c));
+    const a = this.mappa.arredi.find(x => x.modello === 'ambulanza'); if (!a) return; const punti = LAMPEGGIANTI.map(() => V());
     const u = { P: { value: punti }, k: { value: V() }, occhio: { value: V() } }, suolo = new THREE.Mesh(new THREE.PlaneGeometry(34, 26).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
       vertexShader: 'varying vec3 q; void main() { vec4 w = modelMatrix * vec4(position, 1.); q = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `uniform vec3 P[3], k, occhio; varying vec3 q; float caso(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); } float onda(vec2 p) { vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(p), caso(p + vec2(1., 0.)), f.x), mix(caso(p + vec2(0., 1.)), caso(p + 1.), f.x), f.y); }
@@ -76,9 +80,12 @@ export class Ospedale {
           if (q.z < 11.3 && abs(q.x) < 10.3) discard; gl_FragColor = vec4(vec3(.05, .22, 1.) * l * smoothstep(17., 9., length(q.xz - P[0].xz)), 1.); }` })); suolo.position.set(a.x, (a.y || 0) + .006, a.z + 1); suolo.renderOrder = 2; suolo.name = 'riflesso_lampeggianti';
     const luci = punti.map(P => { const x = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { P: { value: P }, k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
       vertexShader: 'uniform vec3 P; varying vec2 u; void main() { u = position.xy; vec4 a = viewMatrix * vec4(P, 1.); a.xy += position.xy * vec2(2.4, 1.1); a.z += .12; gl_Position = projectionMatrix * a; }',
-      fragmentShader: 'uniform float k; varying vec2 u; void main() { vec2 q = u * vec2(2.4, 1.1); float r = length(q), bordo = smoothstep(1., .55, max(abs(u.x), abs(u.y))), nucleo = smoothstep(.085, .035, length(q * vec2(.62, 1.))), alone = .0042 / (r * r + .012) + .05 * exp(-abs(q.y) * 34.) * exp(-abs(q.x) * 2.3); gl_FragColor = vec4((vec3(.45, .72, 1.) * nucleo * 5. + vec3(.04, .19, 1.) * alone) * k * bordo, 1.); }' })); x.frustumCulled = false; x.renderOrder = 17; x.name = 'lampeggiante'; return x; }); this.gruppo.add(suolo, ...luci); this.soccorso = { punti, u, luci, t: 0 }; this.blu = V(punti[0].x, 0, punti[0].z);
+      fragmentShader: 'uniform float k; varying vec2 u; void main() { vec2 q = u * vec2(2.4, 1.1); float r = length(q), bordo = smoothstep(1., .55, max(abs(u.x), abs(u.y))), nucleo = smoothstep(.085, .035, length(q * vec2(.62, 1.))), alone = .0042 / (r * r + .012) + .05 * exp(-abs(q.y) * 34.) * exp(-abs(q.x) * 2.3); gl_FragColor = vec4((vec3(.45, .72, 1.) * nucleo * 5. + vec3(.04, .19, 1.) * alone) * k * bordo, 1.); }' })); x.frustumCulled = false; x.renderOrder = 17; x.name = 'lampeggiante'; return x; }); this.gruppo.add(suolo, ...luci); this.soccorso = { punti, u, luci, t: 0, a }; this.fermaAmbulanza(); this.blu = V(punti[0].x, 0, punti[0].z);
     this.lampeggio = new Lampeggio(this.mappa.aperture); for (const [id, e] of Object.entries(this.assi)) this.lampeggio.assi(id, e.l);
   }
+  fermaAmbulanza() { const { a } = this.soccorso; this.spostaAmbulanza(a.x, a.y || 0, a.z, a.giro * Math.PI / 180); }
+  // Dove sono adesso le sue luci («Codice rosso»: va e viene).
+  spostaAmbulanza(x0, y0, z0, g) { const c = Math.cos(g), s = Math.sin(g); LAMPEGGIANTI.forEach(([x, y, z], i) => this.soccorso.punti[i].set(x0 + x * c + z * s, y0 + y, z0 - x * s + z * c)); }
   // il blu si vede addosso a tutto quello che sta nell'atrio o fuori: va chiamata quando i materiali ci sono tutti
   // luce blu e alone della torcia su tutti i materiali, anche su quelli che arrivano dopo (le altre armi, i corpi)
   vesti() {

@@ -113,6 +113,14 @@ def camice(sigla, **k): return lambda s: deg.camice(s, **dict(ricette.VESTI[sigl
 TESO, MALE = {ricette.CRUCCIO: .30, ricette.PALPEBRE: .08, ricette.BOCCA: .03}, {ricette.CRUCCIO: .45, ricette.PALPEBRE: .85, ricette.BOCCA: .10, 'SR_32_Mouth_Sad_Left': .3, 'SR_33_Mouth_Sad_Right': .3}
 ricette.VESTI['paziente4'] = dict(orlo=.52, manica=.70, palle=[((0, .04, 1.50), (.098, .12, .085))])     # il camice chiuso sulle spalle
 SANO = dict(orbite=0, guance=0, tempie=0, collo=0); INT = ((.565, -.065, 1.075), (.45, -.55, .7), (.17, .10, .184))
+# La pelle sotto il camice, lontano da scollo, maniche e orlo, non serve: con le braccia alzate lo bucherebbe (e li' non e' dipinta).
+_intero = ricette.corpo
+def _corpo(sigla):
+    m = _intero(sigla)
+    if sigla in ricette.VESTI: print(sigla, 'pelle sotto il camice tolta:', corpi.scopri(m, m.quali('pelle') | m.quali('collo'), m.quali('camice'), margine=.016, profondo=.07))
+    return m
+ricette.corpo = _corpo
+
 RICETTE = dict(
     medico1=dict(seme=3, viso=TESO, magro=SANO, pittura=soccorritore((1, 1, 0), (92, 110, 124))),
     barelliere=dict(seme=9, viso=TESO, magro=SANO, pittura=soccorritore((0, 1, 0), (110, 84, 56))),

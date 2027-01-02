@@ -7,6 +7,7 @@
 import * as THREE from '../../lib/three/three.module.js';
 import { caso } from '../logica/caso.js';
 import { CONFIG } from '../logica/config.js';
+import { quota } from '../mondo/quota.js';
 import { creaGeometria, creaMateriale, leggiModello } from '../render/modello.js';
 import { Bersagli, ZONA } from './bersagli.js';
 import { Braccia } from './braccia.js';
@@ -151,7 +152,7 @@ export class Orda {
     const svelto = liscio((v - 1.2) / 1.5), colpisce = z.stato === 'attacca', w = colpisce ? 14 : 9 + 11 * svelto, massimo = colpisce ? 6 : 3.4 + 4 * svelto; a.wg = stringi(a.wg + (w * w * angolo(giro - a.bg) - 2 * w * a.wg) * dt, -massimo, massimo); a.bg = lontano > 1 ? giro : angolo(a.bg + a.wg * dt);
   }
 
-  posto(a, x, z, giro) { a.x = x; a.z = z; a.giro = giro; a.gruppo.position.set(x, 0, z); a.gruppo.rotation.y = giro; }
+  posto(a, x, z, giro) { a.x = x; a.z = z; a.giro = giro; a.gruppo.position.set(x, quota(z), z); a.gruppo.rotation.y = giro; }
 
   dettaglia(a) {
     const [s, l] = this.livello.dettaglio; let k = Math.max(a.dettaglio, 0); if (k < 2 && a.d > (k ? l : s) * 1.06) k = a.d > l * 1.06 ? 2 : 1; else if (k > 0 && a.d < (k > 1 ? l : s) * .94) k = a.d < s * .94 ? 0 : 1; const ombra = a.d < this.livello.ombra;
@@ -262,7 +263,7 @@ export class Orda {
     K.ox = a.x; K.oz = a.z; K.libero = [a.bx, a.bz]; K.scala = s; K.collisione = this.collisione; K.inizia(this.W1, this.P1, this.W2, this.P2, Math.max(a.dtP, 1 / 240));
     const modo = arma === 'pompa' && forza > 3.5 ? 'pompa' : zona === 'testa' || zona === 'collo' ? 'testa' : zona === 'gamba' ? 'gamba' : 'busto', m = MORTI[modo]; K.spegni(m, a.caso, modo === 'gamba' ? num[osso.includes(' R ') ? 'coscia dx' : 'coscia'] : -1);
     if (d) { let b = fisico.di[sch.indice[osso]]; if (!(b >= 0)) b = zona === 'collo' ? num.testa : num.busto; const q = Math.min(m.corpo * forza, 1.6); K.colpo(b, (p[0] - a.x) / s, p[1] / s, (p[2] - a.z) / s, ...d, Math.min(m.colpo * forza, modo === 'testa' ? 3.5 : 2.4)); K.spinta(d[0] * q, modo === 'pompa' ? .25 : 0, d[2] * q); }
-    a.caduta = K; this.aTerra.push(K); a.W.set(this.W1); a.P.set(this.P1); sch.matrici(a.W, a.P, a.ossa.boneMatrices); a.ossa.cambiate = true; a.gruppo.position.set(a.x, 0, a.z); a.gruppo.rotation.y = 0;
+    a.caduta = K; this.aTerra.push(K); a.W.set(this.W1); a.P.set(this.P1); sch.matrici(a.W, a.P, a.ossa.boneMatrices); a.ossa.cambiate = true; a.gruppo.position.set(a.x, quota(a.z), a.z); a.gruppo.rotation.y = 0;
   }
 
   // Dal riferimento del personaggio agli assi del mondo (l'origine resta ai piedi).
@@ -274,7 +275,7 @@ export class Orda {
     this.qui[0] = cx; this.qui[1] = cz;
     const K = a.caduta, b = this.o.bacino * 3, { sch } = a.corpo; if (K.passo(dt, this.aTerra, this.qui)) { K.scrivi(a.W, a.P); sch.matrici(a.W, a.P, a.ossa.boneMatrices); a.ossa.cambiate = true; a.sfera.center.set(a.P[b], a.P[b + 1], a.P[b + 2]); }
     a.d = Math.hypot(a.x + a.P[b] - cx, a.z + a.P[b + 2] - cz); this.dettaglia(a); if (z.stato === 'via' && !a.affonda) a.affonda = 1e-6;
-    if (a.affonda) { a.affonda += dt / REGOLE.sparisce; a.gruppo.position.y = -.45 * a.affonda * a.affonda; if (a.affonda >= 1) a.gruppo.visible = false; }
+    if (a.affonda) { a.affonda += dt / REGOLE.sparisce; a.gruppo.position.y = quota(a.z) - .45 * a.affonda * a.affonda; if (a.affonda >= 1) a.gruppo.visible = false; }
   }
 
   // ---- domande ----

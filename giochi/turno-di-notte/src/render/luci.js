@@ -295,19 +295,27 @@ export class Luci {
   _vampata(dt) { const F = REGOLE.vampata; this.tLampo += dt; const k = Math.max(0, 1 - this.tLampo / F.durata); this.lampo.intensity = F.forza * this.fLampo * k * k; }  // sulle braccia la fa src/arma/vampata.js
 
   // ---- ospedale: legge la geometria esportata, la unisce per stanza e materiale e le da' la luce
-  async costruisci() {
+  // `aParte`: { nome: [x, z] } arredi che si possono far sparire (restano in `aParte[nome].visible`) senza rifare la stanza.
+  async costruisci({ aParte = {} } = {}) {
     const m = this.dati, w = new Mondo(this); if (!m) return w;
     const [mats, modelli, vertici, ...geo] = await Promise.all([Promise.all(m.materiali.map(d => creaMateriale(d, this.dir))), leggiPacco(this.dir + m.modelli), Promise.all(m.ordine.map(id => m.stanze[id].v ? leggiVertici(`${this.dir}${id}_v.webp`, m.stanze[id].v) : null)), ...m.ordine.map(id => m.stanze[id].geo ? leggiPacco(this.dir + m.stanze[id].geo) : null)]);
     m.ordine.forEach((id, i) => {
-      const g = w.stanze[id] = new THREE.Group(), fini = new THREE.Group(), d = m.stanze[id], per = new Map(), sagoma = [], maglie = w.maglie[id] = [], aggiungi = (k, x) => per.has(k) ? per.get(k).push(x) : per.set(k, [x]); g.name = id; w.gruppo.add(g.add(fini)); this.riflesso.nascondi.add(fini);
-      for (const p of geo[i]?.pezzi || []) aggiungi(`${p.m}|${p.g ?? ''}|${p.dec ?? ''}`, { p });
-      for (const [k, M, x, y, giro, gr, base] of d.copie || []) for (const p of modelli.modelli[k]) aggiungi(`${p.m}|${p.acc ? gr : ''}|`, { p, M, x, y, giro, base });
-      for (const [k, l] of per) {
-        const [im, gr, dec] = k.split('|'), base = mats[im], o = new THREE.Mesh(unisci(l, d.lato, vertici[i]), base.clone()), mt = o.material; maglie.push(o.geometry); mt.userData = { ...base.userData, pavimento: l.some(x => x.p.pav), vero: Math.max(...l.map(x => x.p.sp || 1)) }; tinti(mt, o.geometry); o.name = `${id}_${base.name}`; o.matrixAutoUpdate = false; o.receiveShadow = true;
-        if (gr === '') this.fermo(mt, id); else this.luminoso(this.mobile(mt), id, +gr);  // il vetro di una lampada non ha la sua carta della luce: usa le sonde
-        if (base.transparent) o.renderOrder = dec ? 1 : 2; const acceso = base.emissive.getHex() > 0; (acceso ? g : fini).add(o); if (!base.transparent && !acceso) sagoma.push([o.geometry, base.userData.def.media]);
+      const g = w.stanze[id] = new THREE.Group(), d = m.stanze[id], per = new Map(), soli = new Map(), maglie = w.maglie[id] = [], aggiungi = (l, k, x) => l.has(k) ? l.get(k).push(x) : l.set(k, [x]); g.name = id; w.gruppo.add(g);
+      const monta = (per, g, nome) => {
+        const fini = new THREE.Group(), sagoma = []; g.add(fini); this.riflesso.nascondi.add(fini);
+        for (const [k, l] of per) {
+          const [im, gr, dec] = k.split('|'), base = mats[im], o = new THREE.Mesh(unisci(l, d.lato, vertici[i]), base.clone()), mt = o.material; maglie.push(o.geometry); mt.userData = { ...base.userData, pavimento: l.some(x => x.p.pav), vero: Math.max(...l.map(x => x.p.sp || 1)) }; tinti(mt, o.geometry); o.name = `${nome}_${base.name}`; o.matrixAutoUpdate = false; o.receiveShadow = true;
+          if (gr === '') this.fermo(mt, id); else this.luminoso(this.mobile(mt), id, +gr);  // il vetro di una lampada non ha la sua carta della luce: usa le sonde
+          if (base.transparent) o.renderOrder = dec ? 1 : 2; const acceso = base.emissive.getHex() > 0; (acceso ? g : fini).add(o); if (!base.transparent && !acceso) sagoma.push([o.geometry, base.userData.def.media]);
+        }
+        if (sagoma.length) g.add(this.sagoma(sagoma, id));
+      };
+      for (const p of geo[i]?.pezzi || []) aggiungi(per, `${p.m}|${p.g ?? ''}|${p.dec ?? ''}`, { p });
+      for (const [k, M, x, y, giro, gr, base] of d.copie || []) {
+        const solo = Object.keys(aParte).find(n => Math.hypot(aParte[n][0] - M[3], aParte[n][1] - M[11]) < .01); if (solo && !soli.has(solo)) soli.set(solo, new Map());
+        for (const p of modelli.modelli[k]) aggiungi(solo ? soli.get(solo) : per, `${p.m}|${p.acc ? gr : ''}|`, { p, M, x, y, giro, base });
       }
-      if (sagoma.length) g.add(this.sagoma(sagoma, id));
+      monta(per, g, id); for (const [n, l] of soli) { const x = w.aParte[n] = new THREE.Group(); x.name = n; g.add(x); monta(l, x, n); }
     });
     for (const o of m.mobili || []) {  // ante e assi: ogni gruppo ha l'origine sul suo perno
       const x = new THREE.Group(); x.name = o.n; x.position.fromArray(o.p); x.quaternion.fromArray(o.r); x.userData = { ...o.e, stanza: o.s }; (w.mobili[o.e.apertura || o.n] ||= []).push(x); w.gruppo.add(x);
@@ -340,7 +348,7 @@ export class Luci {
 // L'ospedale nella scena. `gruppo` va aggiunto a motore.scena; `mobili[apertura]` = ante o assi (Object3D: si muovono con position, quaternion, visible);
 // `mostra(camera)` a ogni fotogramma: disegna solo le stanze che si vedono, passando di porta in porta; `chiusa(apertura)` → true se l'anta copre tutto il vano.
 class Mondo {
-  constructor(luci) { this.luci = luci; this.gruppo = new THREE.Group(); this.gruppo.name = 'ospedale'; this.stanze = {}; this.mobili = {}; this.passaggi = {}; this.porte = {}; this.maglie = {}; this.visibili = new Set(); this.chiusa = null; this.lotti = new Map(); }
+  constructor(luci) { this.luci = luci; this.gruppo = new THREE.Group(); this.gruppo.name = 'ospedale'; this.stanze = {}; this.mobili = {}; this.passaggi = {}; this.porte = {}; this.maglie = {}; this.aParte = {}; this.visibili = new Set(); this.chiusa = null; this.lotti = new Map(); }
   // le parti mobili dello stesso materiale si disegnano tutte insieme
   parte(im, base, x, p, M) { if (!this.lotti.has(im)) this.lotti.set(im, { base, l: [], g: new Map() }); const q = this.lotti.get(im); if (!q.g.has(p)) q.g.set(p, geometria(p)); q.l.push({ x, p, M: new THREE.Matrix4().set(...M, 0, 0, 0, 1), ora: new THREE.Matrix4().makeScale(0, 0, 0), vis: true }); }
   chiudi() {

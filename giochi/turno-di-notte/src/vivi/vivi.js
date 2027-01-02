@@ -3,6 +3,7 @@
 //   const vivi = await Vivi.carica({ dir: 'assets/', prese, materiale: m => luci.mobile(m), corpi: [...] }); scena.add(vivi.gruppo); vivi.collisione = …
 //   a ogni fotogramma: vivi.aggiorna(dt, persone, camera)   (persone = P.squadra senza chi guarda) · eventi: spara(id, arma), ferito(id, da)
 import * as THREE from '../../lib/three/three.module.js';
+import { quota } from '../mondo/quota.js';
 import { leggiClip } from '../zombie/clip.js';
 import { Attore, Corpo, Orda } from '../zombie/orda.js';
 import { asse, prodotto, ruota, vettore } from '../zombie/scheletro.js';
@@ -26,7 +27,7 @@ for (const t of Object.values(TENUTE)) for (const n of ['mira', 'pronta', 'corsa
 const BASSA = posa([[.17, -.60, -.14], [-58, 10, 0]]), IN_GREMBO = posa([[.13, -.40, -.30], [-16, 14, 6]]), A_TERRA = posa([[.105, -.10, -.445], [0, 0, 4]]);
 
 // Mani che non stanno sull'arma: dita chiuse su una sbarra, mano aperta e appoggiata, mano che cerca in tasca.
-const DITA_SBARRA = [[[.52, -.52, .67], [.22, -.96, .10]], [[.42, -.91, .04], [-.72, -.69, .02]], [[.40, -.92, 0], [-.76, -.65, 0]], [[.38, -.92, -.03], [-.78, -.63, -.02]], [[.36, -.93, -.07], [-.78, -.62, -.05]]];
+const DITA_SBARRA = [[[.42, -.72, .55], [.80, -.30, -.40]], [[.42, -.91, .04], [-.72, -.69, .02]], [[.40, -.92, 0], [-.76, -.65, 0]], [[.38, -.92, -.03], [-.78, -.63, -.02]], [[.36, -.93, -.07], [-.78, -.62, -.05]]];
 const DITA_PIATTE = [[[.62, -.18, .76], [.86, -.22, .46]], [[.97, -.20, .12], [.90, -.43, .05]], [[.98, -.20, .02], [.90, -.43, 0]], [[.97, -.21, -.10], [.89, -.45, -.05]], [[.94, -.22, -.24], [.86, -.48, -.14]]];
 const MANIGLIA = { x: .205, y: .985, dietro: -1.065, davanti: 1.065 };   // dove si afferra la barella, nel suo riferimento
 const PASSI = { avanti: .30, svelto: 1.80, corsa: 3.25 };                // m/s a cui si passa a quel movimento
@@ -58,7 +59,7 @@ export class Vivi extends Orda {
   entra(p) {
     const c = this.corpi[p.corpo] ?? Object.values(this.corpi)[p.id % Object.keys(this.corpi).length], a = c.liberi.pop() ?? new Attore(c), g = p.giocatore, giro = g.yaw + Math.PI;
     Object.assign(a, { id: p.id, scala: 1, specchio: false, x: g.x, z: g.z, giro, xP: g.x, zP: g.z, giroP: giro, dtP: 1 / 60, bx: g.x, bz: g.z, bg: giro, ux: 0, uz: 0, v: 0, wg: 0, omega: 0, lg: giro, gira: false, indietro: false, fam: '', tFam: 0, ora: null, sfuma: 0, tDa: 9, w: 1, gy: 0, gp: 0, scosso: 0, striscia: false, attesa: 0, dettaglio: -1, d: 9, vista: true, caduta: null, affonda: 0, dove: null, pronto: false, tStato: 9, stato: '', avanti: 0, sx: 0, sz: 0, numero: null, caso: () => Math.random() });
-    Object.assign(a, { verso: 0, su: 0, torce: 0, china: 0, kM: 0, kC: 0, kR: 0, kB: 0, kS: 1, kG: 0, kT: 0, kX: 0, tSparo: -9, rinc: 0, vRinc: 0, tPompa: 9, idArma: null, fuori: null, cade: null, alzato: 0, aiuta: null }); a.armi ??= {};
+    Object.assign(a, { verso: 0, su: 0, torce: 0, china: 0, kM: 0, kC: 0, kR: 0, kB: 0, kS: 1, kG: 0, kT: 0, kX: 0, tSparo: -9, rinc: 0, vRinc: 0, tPompa: 9, idArma: null, fuori: null, cade: null, alzato: 0, aiuta: null, supino: false }); a.armi ??= {};
     a.ks = c.k; a.molle.fill(0); a.scatti.fill(0); a.schiva.fill(0); a.porta.fill(0); a.passi = c.piedi.nuovo(); for (const l of a.livelli) for (const m of l) { m.material = c.materiali[0][m.userData.m]; m.visible = false; } for (const r of Object.values(a.armi)) r.gruppo.visible = false;
     a.sfera.center.set(0, .9, 0); a.sfera.radius = 1.45; a.gruppo.visible = true; a.gruppo.scale.setScalar(1); this.gruppo.add(a.gruppo); this.attori.set(p.id, a); return a;
   }
@@ -68,19 +69,33 @@ export class Vivi extends Orda {
   aggiorna(dt, persone, camera) {
     if (!(dt > 0)) return; this.tempo += dt; this.giri++; camera.updateMatrixWorld(); const { x, y, z } = camera.position; VISTA.setFromProjectionMatrix(PIENA.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const p of persone) {
-      let a = this.attori.get(p.id); if (a?.caduta && p.stato !== 'morto') { this.esce(a); a = null; } a ??= this.entra(p); a.visto = this.giri;
+      let a = this.attori.get(p.id); if (a && (a.caduta && p.stato !== 'morto' || p.stato === 'steso' && a.corpo.sigla !== p.corpo && this.corpi[p.corpo])) { this.esce(a); a = null; } a ??= this.entra(p); a.visto = this.giri; if (p.stato === 'steso') { this.steso(a, p, dt, x, y, z); continue; }
       if (p.stato === 'morto') { if (!a.ora) this.vive(a, p, dt, x, y, z); if (!a.caduta) { this.posaArma(a); this.uccidi({ id: p.id }); } this.giace(a, p, dt, x, z); this.cadeArma(a, dt); } else this.vive(a, p, dt, x, y, z);
     }
     for (const a of this.attori.values()) if (a.visto !== this.giri) this.esce(a); this.armi.avanza(dt, camera);
   }
 
   vive(a, p, dt, cx, cy, cz) {
-    const g = p.giocatore, L = this.livello; a.p = p; this.muove(a, p, dt); a.attesa += dt; a.d = Math.hypot(cx - g.x, cz - g.z); PALLA.center.set(g.x, g.y + .9, g.z); a.vista = VISTA.intersectsSphere(PALLA); this.dettaglia(a); this.posto(a, g.x, g.z, a.bg); a.gruppo.position.y = g.y;
+    const g = p.giocatore, L = this.livello; a.p = p; this.muove(a, p, dt); a.attesa += dt; a.d = Math.hypot(cx - g.x, cz - g.z); PALLA.center.set(g.x, g.y + .9, g.z); a.vista = VISTA.intersectsSphere(PALLA); this.dettaglia(a); this.posto(a, g.x, g.z, a.bg); a.gruppo.position.y += g.y;
     if (a.pronto && a.attesa + 1e-4 < (!a.vista ? (a.d < 4 ? L.ogni : L.nascosto) : a.d > L.lontano ? L.ogni : 0)) return;
     const T = Math.max(a.attesa, 1e-4); a.attesa = 0; a.omega = va(a.omega, angolo(a.bg - a.lg) / T, T, 10); a.lg = a.bg; this.movimento(a, p, T);
     const o = a.ora, t0 = o.t; o.t += T * o.ritmo; if (this.evento) o.clip.passati(t0, o.t, o.s, n => this.evento(p.id, n)); o.nuova = false; this.pesi(a, p, T); if (a.pronto) this.guarda(a, T); this.molleggia(a, T); this.posa(a, T);
     a.xP = a.x; a.zP = a.z; a.giroP = a.giro; a.dtP = T;
   }
+
+  // Il paziente sulla barella: `giocatore` dice dove poggia il bacino, `perno` è il carrello che trema, `respiro` quanto in fretta respira (0: fermo), `sussulto` la scossa.
+  steso(a, p, dt, cx, cy, cz) {
+    const g = p.giocatore, L = this.livello; a.p = p; a.attesa += dt; a.d = Math.hypot(cx - g.x, cz - g.z); PALLA.center.set(g.x, g.y + .3, g.z); a.vista = VISTA.intersectsSphere(PALLA); this.dettaglia(a); a.bx = g.x; a.bz = g.z; a.bg = g.giro; a.xP = a.x = g.x; a.zP = a.z = g.z; a.giroP = a.giro = g.giro;
+    const q = a.gruppo; if (p.perno) { const m = p.perno; m.updateWorldMatrix(true, false); q.position.set(0, p.letto.y, p.letto.z).applyMatrix4(m.matrixWorld); q.quaternion.setFromRotationMatrix(m.matrixWorld); } else { q.position.set(g.x, g.y, g.z); q.rotation.set(0, g.giro, 0); }
+    if (a.pronto && a.attesa + 1e-4 < (!a.vista ? L.nascosto : a.d > L.lontano ? L.ogni : 0)) return; const T = Math.max(a.attesa, 1e-4), u = p.sussulto ?? 0, m = a.molle; a.attesa = 0; if (a.fam !== 'steso') this.passaA(a, 'steso', 0, Math.random() * 5); a.ora.t += T * (p.respiro ?? 1); a.ora.nuova = false;
+    a.striscia = a.supino = true; const s = u > .55 ? Math.sin((1 - u) / .45 * Math.PI) : 0; m[0] = -.34 * s; m[3] = -.5 * s; m[6] = m[9] = -.5 * s; this.molleggia(a, T); this.posa(a, T);   // la schiena si inarca, la testa va indietro
+    a.petto ??= this.pettoFermo(a); const k = a.petto, b = this.o.s2 * 3; ruota(V, 0, a.W, this.o.s2 * 4, ...k.v); k.ora[0] = a.P[b] + V[0] - k.p[0]; k.ora[1] = a.P[b + 1] + V[1] - k.p[1]; k.ora[2] = a.P[b + 2] + V[2] - k.p[2];
+  }
+  // Il punto del petto dove stanno gli elettrodi nella prima posa della clip: lì li ha messi strumenti/arredi_medici/soccorso.py.
+  pettoFermo(a) {
+    const { sch, k } = a.corpo, n = this.o.s2; this.clip.steso.posa(0, this.q1, this.r1, null); const R = [this.r1[0] * k, this.r1[1] * k, this.r1[2] * k]; sch.mondo(this.q1, R, this.W1, this.P1, null, null); const i = n * 4, j = n * 3, p = [0, .435, -.335], d = [p[0] - this.P1[j], p[1] - this.P1[j + 1], p[2] - this.P1[j + 2]], c = [-this.W1[i], -this.W1[i + 1], -this.W1[i + 2], this.W1[i + 3]]; ruota(V, 0, c, 0, ...d); return { p, v: [V[0], V[1], V[2]], ora: [0, 0, 0] };
+  }
+  get petto() { return this.attori.get('paziente')?.petto?.ora ?? null; }
 
   // Velocità vera e direzione del bacino. Da fermo il bacino resta dov'è finché la mira non se ne va troppo; in cammino segue i passi.
   muove(a, p, dt) {
@@ -143,7 +158,7 @@ export class Vivi extends Orda {
     const m = a.molle; vettore(Q, 0, m[i] * parte, m[i + 1] * parte, m[i + 2] * parte); const s = Math.sin(a.verso), c = Math.cos(a.verso); asse(Q, 4, c, 0, -s, -pitch); asse(Q, 8, 0, 1, 0, yaw); prodotto(Q, 4, Q, 4, Q, 8); if (rollio) { asse(Q, 8, s, 0, c, rollio); prodotto(Q, 4, Q, 8, Q, 4); } prodotto(this.E, o * 4, Q, 0, Q, 4);
   }
   torci(a) {
-    const { o: O, E } = this, { molle: m, torce: t, china: c, gy, gp } = a, lungo = a.idArma !== 'pistola' ? a.kM * (1 - a.kR) * .13 : 0; this.storto(a, O.schiena, t * .22, c * .2, 0, .2, 0); this.storto(a, O.s1, t * .36, c * .35, 0, .4, 0); this.storto(a, O.s2, t * .42, c * .45, 0, .4, 0);
+    if (a.supino) { vettore(this.E, this.o.schiena * 4, 0, 0, 0); return super.torci(a); } const { o: O, E } = this, { molle: m, torce: t, china: c, gy, gp } = a, lungo = a.idArma !== 'pistola' ? a.kM * (1 - a.kR) * .13 : 0; this.storto(a, O.schiena, t * .22, c * .2, 0, .2, 0); this.storto(a, O.s1, t * .36, c * .35, 0, .4, 0); this.storto(a, O.s2, t * .42, c * .45, 0, .4, 0);
     this.storto(a, O.collo, gy * .38, gp * .35, lungo * .4, .45, 3); this.storto(a, O.testa, gy * .62, gp * .65, lungo * .6, .55, 3); vettore(E, O.bSx * 4, m[6], m[7], m[8]); vettore(E, O.bDx * 4, m[9], m[10], m[11]);
   }
 
@@ -157,6 +172,7 @@ export class Vivi extends Orda {
   }
 
   rifinisci(a, T) {
+    if (a.supino) return;
     const { W, P, p } = a, { o: O_ } = this, arti = a.corpo.arti, id = a.idArma, t = TENUTE[id] ?? TENUTE.pistola, lungo = id !== 'pistola', fine = a.dettaglio < 2, R = a.fuori; if (!R) return;
     const s = O_.bSx * 3, d = O_.bDx * 3; C.set((P[s] + P[d]) / 2, (P[s + 1] + P[d + 1]) / 2, (P[s + 2] + P[d + 2]) / 2); const verso = a.kB > .5 ? stringi(a.verso, -1.9, 1.2) : a.verso; giri(a.su / G, 180 + verso / G, 0, qA); O.set(0, 0, -.075).applyQuaternion(qA).add(C); O.y += .235;
     // posto dell'arma: pronta → in mira → di traverso mentre corre → ricarica → seduto a terra → abbassata mentre soccorre
@@ -210,7 +226,7 @@ export class Vivi extends Orda {
   // Chi muore lascia cadere l'arma: finisce a terra su un fianco.
   cadeArma(a, dt) {
     const R = a.fuori; if (!R) return; if (!a.cade) { R.gruppo.updateMatrixWorld(true); const p = V3(), q = Q4(), s = V3(); q1.setFromAxisAngle(v1.set(0, 1, 0), a.giroP); R.gruppo.matrix.decompose(p, q, s); p.applyQuaternion(q1); q.premultiply(q1); const fine = V3(0, 0, -1).applyQuaternion(q), yaw = Math.atan2(-fine.x, -fine.z); a.cade = { t: 0, p, q, v: 0, y0: p.y, qF: giri(0, yaw / G, 88), dx: fine.x * .12, dz: fine.z * .12 }; if (a.lamaG) a.lamaG.gruppo.visible = false; if (R.caricatore) { R.caricatore.visible = true; R.caricatore.matrix.identity(); } }
-    const c = a.cade; c.t += dt; c.v -= 9.8 * dt; c.p.y = Math.max(.028, c.p.y + c.v * dt); const k = liscio(c.t / .42); if (c.t < .5) { c.p.x += c.dx * dt * 2; c.p.z += c.dz * dt * 2; } q1.copy(c.q).slerp(c.qF, k); R.gruppo.matrix.compose(c.p, q1, UNO); R.gruppo.matrixWorldNeedsUpdate = true;
+    const c = a.cade; c.t += dt; c.v -= 9.8 * dt; c.p.y = Math.max(quota(c.p.z) + .028, c.p.y + c.v * dt); const k = liscio(c.t / .42); if (c.t < .5) { c.p.x += c.dx * dt * 2; c.p.z += c.dz * dt * 2; } q1.copy(c.q).slerp(c.qF, k); R.gruppo.matrix.compose(c.p, q1, UNO); R.gruppo.matrixWorldNeedsUpdate = true;
   }
 
   // ---- eventi ----

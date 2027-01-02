@@ -25,10 +25,10 @@ def materasso(largo=.285, sotto=.10):
     n = (len(Y) - 1) * 4; return maglia('materasso', V, F + [(3, 2, 1, 0), (n, n + 1, n + 2, n + 3)])
 
 
-def corpi(braccia=False, quali=PAZIENTI):
+def corpi(braccia=False, quali=PAZIENTI, lod=1):
     L = []
     for q in quali:
-        V, T, O = corpo.posa(q, lod=1); V = V + [0, corpo.PIANO, corpo.BACINO]; V[:, 1] = np.maximum(V[:, 1], corpo.schienale(V[:, 2]) + .001); via = np.array([any(k in o for k in ('UpperArm', 'Forearm', 'Hand', 'Finger')) for o in O['osso']])
+        V, T, O = corpo.posa(q, lod=lod); V = V + [0, corpo.PIANO, corpo.BACINO]; V[:, 1] = np.maximum(V[:, 1], corpo.schienale(V[:, 2]) + .001); via = np.array([any(k in o for k in ('UpperArm', 'Forearm', 'Hand', 'Finger')) for o in O['osso']])
         if not braccia: T = T[~via[T].any(1)]
         L.append(maglia(f'corpo_{q}', blender(V), T)); L[-1]['osso'] = 1
     return L
@@ -37,7 +37,7 @@ def corpi(braccia=False, quali=PAZIENTI):
 def stoffe():
     """La coperta cade dall'alto sulle gambe e si ferma tra materasso e sponde; il cuscino si gonfia tra schienale e testa."""
     O = [s.ostacolo(materasso(), .003, 55)] + [s.ostacolo(o, .004, 40) for o in corpi()] + [s.ostacolo(c.scatola((.018, 1.02, .40), (x * .378, -.14, .68), .006, 1, 'x', nome='sponda'), .003, 5) for x in (-1, 1)]; rng = np.random.default_rng(4); f = rng.random(9) * 6.28; L, Y0 = 1.27, .455   # lunga, bordo alto (verso la testa)
-    cus = s.federa(.47, .33, .020, .022, mat=LENZ, nome='cuscino'); c.sposta(cus, (0, .855, Z(.855) + .050), (32, 0, 0)); s.stoffa(cus, .26, 22, .35, 9, pressione=2.6, restringi=-.02, distanza=.003, distanza_se=.004, aria=2, attrito=50)
+    cus = s.federa(.50, .36, .0185, .024, mat=LENZ, nome='cuscino'); c.sposta(cus, (0, .850, Z(.850) + .052), (32, 0, 0)); s.stoffa(cus, .26, 24, .30, 9, pressione=17, restringi=-.03, distanza=.003, distanza_se=.004, aria=2, attrito=50)
     def piega(x, y):
         y = Y0 - L / 2 + y; onda = .012 * math.sin(x * 9 + f[0]) * math.sin(y * 7 + f[1]) + .008 * math.sin(x * 19 + y * 12 + f[2]) + .005 * math.sin(y * 27 + f[3]); g = max(0, abs(x) - .305); top = 1.005 + max(0, y - .02) * .48 + onda; return (math.copysign(min(abs(x), .305) + .010 * math.sin(y * 16 + f[4]) * min(1, g * 20), x), y, top - g)
     cop = s.telo(.98, L, .0185, mat=COPERTA, nome='coperta', piega=piega); s.stoffa(cop, .40, 18, .75, 6, restringi=-.02, distanza=.004, distanza_se=.005, aria=1.2, attrito=30); s.simula([cop, cus], 85); A = s.ferma(cop), s.ferma(cus); [c.bpy.data.objects.remove(o) for o in (cop, cus, *O)]; return [[*A]]
@@ -98,18 +98,27 @@ def ponte():
 
 
 def cavi(z):
+    """I tre cavi del cuore, dallo strumento agli elettrodi sul petto di quel paziente."""
     P = []
     for k, (col, xa, xb, yb) in enumerate((('#b3261c', -.085, -.085, .600), ('#d9b21a', -.070, -.030, .560), ('#2f8f4c', -.055, .060, .610))):
-        Y = np.linspace(-.560, yb, 26); q = [(xa, -.600, .985)] + [(xa + (xb - xa) * ((y + .56) / (yb + .56)) ** 2.2 + .020 * math.sin(y * 6 + k * .5) + .006 * math.sin(y * 17 + k * 2), y, 0) for y in Y]; q = [q[0]] + [(x, y, z(x, y, 1.) + .0035 + (.014 * max(0, 1 - (y + .56) / .07) if y < -.49 else 0)) for x, y, _ in q[1:]]
-        P.append(p.cavo(q, .0021, f'lucida:{col}|r=.35|sporco=.3', 5, 2)); x, y, h = q[-1]; P.append(c.tornio([(.0165, 0), (.0165, .0012), (.0075, .0018), (.0070, .0052), (.0045, .0062), (0, .0064)], (x, y, h - .004), (-36, 0, 0), 14, 'lucida:#dfe2dd|r=.5', 'elettrodo'))
+        Y = np.linspace(-.560, yb, 26); q = [(xa, -.600, .985)] + [(xa + (xb - xa) * ((y + .56) / (yb + .56)) ** 2.2 + .020 * math.sin(y * 6 + k * .5) + .006 * math.sin(y * 17 + k * 2), y, 0) for y in Y]; q = [q[0]] + [(x, y, z(x, y, 1.) + .0050 + (.014 * max(0, 1 - (y + .56) / .07) if y < -.49 else 0)) for x, y, _ in q[1:]]
+        P.append(p.cavo(q, .0021, f'lucida:{col}|r=.35|sporco=.3', 5, 2)); x, y, h = q[-1]; P.append(c.tornio([(.0165, 0), (.0165, .0012), (.0075, .0018), (.0070, .0052), (.0045, .0062), (0, .0064)], (x, y, h - .0052), (-36, 0, 0), 14, 'lucida:#dfe2dd|r=.5', 'elettrodo'))
     return P
 
 
 def principale():
-    c.pulisci(); (Ac, Ak), = s.conserva('soccorso', stoffe); B = corpi(True, ('paziente1',)); _, _, O = corpo.posa('paziente1'); g = lambda n: blender((O[n] + [0, corpo.PIANO, corpo.BACINO])[None])[0]; z = quota(Ac, *B); zc = quota(Ac); polso = g('L Hand') * .72 + g('L Forearm') * .28; polso[2] = z(*polso[:2]) + .003
-    bassa, cus = s.orlo(s.alleggerisci(Ac, 2900, 'coperta'), .007), s.alleggerisci(Ak, 560, 'cuscino'); P = maniglie() + asta(polso) + ponte() + cinghia(zc, .03, fibbia=.06) + cinghia(zc, -.37, fibbia=-.03) + cavi(z); [c.bpy.data.objects.remove(o) for o in B]
-    duro = c.unisci(P, 'soccorso'); print('duro', c.conta(duro), 'stoffe', c.conta(bassa), c.conta(cus), flush=True); tutto = c.unisci([duro, bassa, cus], 'barella_soccorso')
-    m = c.atlante(tutto, 'barella_soccorso', 2048, seme=23, alte=[Ac, Ak], solo_alte='Fabric048', campioni=22, spigolo=40); m['doppio'] = True; c.scrivi('barella_soccorso', [tutto], {'barella_soccorso': m}, [], 'metallo', 'va sopra «barella» (stesso riferimento): maniglie a 0,985 m, flebo, ponte per il defibrillatore, coperta. Testa verso -z', mobile=True)
+    c.pulisci(); (Ac, Ak), = s.conserva('soccorso', stoffe); zc = quota(Ac); g = lambda O, n: blender((O[n] + [0, corpo.PIANO, corpo.BACINO])[None])[0]; C = []
+    for i, q in enumerate(PAZIENTI):
+        B = corpi(True, (q,), 0); z = quota(Ac, *B); K = c.unisci(cavi(z), f'cavi_{q}'); c.marca(K, i + 1); C.append(K)
+        if i == 0: _, _, O = corpo.posa(q); polso = g(O, 'L Hand') * .72 + g(O, 'L Forearm') * .28; polso[2] = z(*polso[:2]) + .003
+        [c.bpy.data.objects.remove(o) for o in B]
+    bassa, cus = s.orlo(s.alleggerisci(Ac, 2900, 'coperta'), .007), s.alleggerisci(Ak, 900, 'cuscino'); P = maniglie() + asta(polso) + ponte() + cinghia(zc, .03, fibbia=.06) + cinghia(zc, -.37, fibbia=-.03); [c.marca(o, 0) for o in P + [bassa, cus]]
+    for i, o in enumerate(C): c.sposta(o, (4 * i + 4, 0, 0))     # lontane una dall'altra mentre si calcolano le ombre: nel gioco se ne vede una
+    tutto = c.unisci(P + [bassa, cus] + C, 'barella_soccorso'); print('triangoli', c.conta(tutto), flush=True)
+    m = c.atlante(tutto, 'barella_soccorso', 2048, seme=23, alte=[Ac, Ak], solo_alte='passo=.1', campioni=22, spigolo=40); m['doppio'] = True; d = c.separa(tutto, {0: 'soccorso', **{i + 1: f'cavi_{q}' for i, q in enumerate(PAZIENTI)}})
+    for i, q in enumerate(PAZIENTI): c.sposta(d[f'cavi_{q}'], (-4 * i - 4, 0, 0))
+    for o in d.values(): o['mat'] = 'barella_soccorso'
+    c.scrivi('barella_soccorso', list(d.values()), {'barella_soccorso': m}, [], 'metallo', 'va sopra «barella» (stesso riferimento): maniglie a 0,985 m, flebo, ponte per il defibrillatore, coperta; «cavi_<paziente>»: si vede solo quello del paziente che c\'e\'. Testa verso -z', mobile=True)
 
 
 if __name__ == '__main__': principale()
