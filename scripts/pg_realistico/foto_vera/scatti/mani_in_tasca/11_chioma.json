@@ -1,0 +1,73 @@
+{
+ "base": "cima.png",
+ "out": "chioma.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "maschera": "viso_masc.png",
+ "giri": [
+  [
+   {
+    "nome": "cima6",
+    "zona": [
+     0.398112,
+     0.041233,
+     0.632487,
+     0.128038
+    ],
+    "lav": [
+     1152,
+     640
+    ],
+    "forza": 0.4,
+    "seme": 91,
+    "passi": 6,
+    "bordo": 46,
+    "tinta": 30,
+    "k_tinta": 0.8,
+    "prompt": "Close detail of a real photograph: the upper half of a woman's head seen straight from the front, with empty pale evening sky above it. Long straight natural black hair with a thick full fringe. The hair comes over the top of the head from behind, following the rounded outline, and falls forward into the fringe without any parting; locks of different widths lie over each other and a few single hairs cross them. Soft light from the pale sky makes a broken, uneven sheen on the upper part of the fringe, slightly warmer and browner on the left side where the low sun reaches it, deep black between the locks; the lower part of the fringe is darker but every strand is still readable. A few tiny flyaway hairs along the outline against the sky. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "lato_sin6",
+    "zona": [
+     0.380859,
+     0.101997,
+     0.481771,
+     0.224392
+    ],
+    "lav": [
+     704,
+     1280
+    ],
+    "forza": 0.38,
+    "seme": 92,
+    "passi": 6,
+    "bordo": 40,
+    "tinta": 30,
+    "k_tinta": 0.8,
+    "prompt": "Close detail of a real photograph: long straight natural black hair hanging down beside a woman's face, seen from the front, with pale evening sky on the left side. Low warm sun from the left reaches the outer locks and gives them a soft brown sheen that fades into deep black towards the face. Many fine readable strands in loose overlapping locks of different widths, falling with their own weight; a few thin single hairs leave the outline and fade against the sky. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "lato_des6",
+    "zona": [
+     0.558268,
+     0.097656,
+     0.636393,
+     0.192274
+    ],
+    "lav": [
+     704,
+     1280
+    ],
+    "forza": 0.34,
+    "seme": 93,
+    "passi": 6,
+    "bordo": 36,
+    "tinta": 30,
+    "k_tinta": 0.8,
+    "prompt": "Close detail of a real photograph: the outer edge of long straight natural black hair against a pale evening sky, seen from the front. The outline is soft and slightly uneven, made of real single hairs; a few thin strands leave it and fade against the sky. Fine readable strands with a faint warm sheen, deep black between them. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "base": "nat21.png",
+ "out": "nat22.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "tem12",
+    "zona": [0.365234, 0.086806, 0.495443, 0.165799],
+    "lav": [704, 640],
+    "forza": 0.4,
+    "seme": 341,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 40,
+    "k_tinta": 0.75,
+    "prompt": "Close detail of a real photograph, in sharp focus: the side of a woman's head seen from the front, with pale evening sky on the left. Long, healthy, mostly straight, nearly black hair falls from the fringe past her temple and cheek. The low sun catches the outer locks, which look soft dark brown with a gentle natural sheen; the hair behind stays brown-black. The strands are long, smooth and continuous, fine single hairs running side by side and curving gently downwards, in a few uneven overlapping locks, with a few thin flyaway hairs crisp against the sky. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_capelli_masc.png"
+   },
+   {
+    "nome": "bor12",
+    "zona": [0.55013, 0.093316, 0.680339, 0.203776],
+    "lav": [704, 896],
+    "forza": 0.4,
+    "seme": 342,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 40,
+    "k_tinta": 0.75,
+    "prompt": "Close detail of a real photograph, in sharp focus: the outer side of a woman's long hair seen from the front, with pale evening sky on the right. Healthy, mostly straight, nearly black hair falls past her cheek and neck towards her shoulder in soft open shade, with a gentle cool sheen from the sky and warm brown depth between the strands. The strands are long, smooth and continuous, fine single hairs running side by side in a few uneven overlapping locks. The outline against the sky is soft and natural, with a few thin flyaway hairs crisp against the sky. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_capelli_masc.png"
+   }
+  ]
+ ]
+}

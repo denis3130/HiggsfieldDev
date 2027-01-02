@@ -1,0 +1,52 @@
+{
+ "base": "testa1.png",
+ "out": "occhi.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "frangia2",
+    "zona": [
+     0.435,
+     0.072,
+     0.6,
+     0.119
+    ],
+    "lav": [
+     1152,
+     512
+    ],
+    "forza": 0.33,
+    "seme": 12,
+    "passi": 6,
+    "bordo": 52,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: the forehead of a young woman completely covered by a thick, full, straight deep-black fringe in soft even shade. Hundreds of fine separate strands fall from the crown down to the eyebrows, with soft uneven tapered tips just touching the dark brows, a few tiny gaps where a little skin shows through, a faint cool sheen on the upper part. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ],
+  [
+   {
+    "nome": "occhi32",
+    "zona": [
+     0.4557,
+     0.1037,
+     0.5781,
+     0.14
+    ],
+    "lav": [
+     1152,
+     512
+    ],
+    "forza": 0.5,
+    "seme": 32,
+    "passi": 6,
+    "bordo": 40,
+    "tinta": 40,
+    "prompt": "Extreme close-up of a real photograph: the eyes of a beautiful 27-year-old woman looking straight into the camera with a warm, slightly amused gaze. Large dark brown eyes, clear whites, a small bright catchlight of the evening sky in each pupil, long separate black mascara lashes, softly smudged black kohl eyeliner around the eyes and a light smoky shadow on the lids. Natural skin texture under the eyes with fine pores. The straight tips of a thick jet-black fringe just touch the dark eyebrows. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}

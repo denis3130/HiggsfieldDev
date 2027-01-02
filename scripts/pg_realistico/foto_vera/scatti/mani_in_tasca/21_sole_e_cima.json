@@ -1,0 +1,38 @@
+{
+ "base": "nat18.png",
+ "out": "nat19.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "sin11",
+    "zona": [0.361979, 0.145833, 0.492188, 0.303602],
+    "lav": [704, 1280],
+    "forza": 0.42,
+    "seme": 331,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 40,
+    "k_tinta": 0.75,
+    "prompt": "Close detail of a real photograph, in sharp focus: long, healthy, mostly straight, nearly black hair falling beside a woman's neck and over her shoulder, on an oatmeal-beige wool turtleneck sweater, with pale evening sky on the left. The low sun catches the outer locks, which look soft dark brown with a gentle natural sheen; the hair behind stays brown-black. The strands are long, smooth and continuous: fine single hairs running side by side from the top of the frame to the bottom, gently curved, gathered in uneven overlapping locks that taper to thin soft points, with a few thin flyaway hairs crisp against the sky. The wool is fuzzy and every stitch is visible. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_capelli_masc.png"
+   },
+   {
+    "nome": "cima11",
+    "zona": [0.428385, 0.042535, 0.604167, 0.107639],
+    "lav": [1152, 640],
+    "forza": 0.36,
+    "seme": 332,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 36,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph: the top of a woman's head seen straight from the front, with empty pale evening sky above it. Long, almost black, mostly straight hair that has dried in the air grows from a small natural parting at the crown and falls forward into a full, soft fringe of separate uneven locks. The hairs are long and smooth and all follow the same direction from the crown down to the forehead, in loose overlapping locks with gentle volume, with a soft cool sheen from the sky on top and soft dark-brown light along the left edge. A few fine single flyaway hairs stand out against the sky above the rounded outline of the head. Every strand is readable and natural. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_cima_masc.png"
+   }
+  ]
+ ]
+}

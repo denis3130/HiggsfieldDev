@@ -1,0 +1,52 @@
+{
+ "base": "capelli1.png",
+ "out": "punte.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "maschera": "viso_masc.png",
+ "giri": [
+  [
+   {
+    "nome": "fine_sin",
+    "zona": [
+     0.37956,
+     0.23655,
+     0.48535,
+     0.32639
+    ],
+    "lav": [
+     704,
+     896
+    ],
+    "forza": 0.38,
+    "seme": 51,
+    "passi": 6,
+    "bordo": 44,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: the ends of long, sleek, smooth, straight natural black hair with a soft healthy sheen, resting on an oatmeal-beige wool sweater, warm low sunlight on the wool at the left. The hair is well combed and falls in several smooth curved locks, each lock tapering to a clean thin point, with the knitted wool clearly visible between the points and a narrow soft natural shadow under the hair. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "fine_masc.png"
+   },
+   {
+    "nome": "bordo_des",
+    "zona": [
+     0.55729,
+     0.11285,
+     0.63542,
+     0.2066
+    ],
+    "lav": [
+     640,
+     1152
+    ],
+    "forza": 0.36,
+    "seme": 52,
+    "passi": 6,
+    "bordo": 40,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: the outer edge of long, sleek, straight natural black hair with a soft healthy sheen against a plain pale evening sky. The edge is made of many fine separate strands lying close together, a few single flyaway hairs curve gently away into the sky, thin and dark and sharp. Cool grey sky highlights run along the strands. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}

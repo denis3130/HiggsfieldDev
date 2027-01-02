@@ -1,6 +1,7 @@
 # Ragazza come nella foto (31/12/2026 – 1/1/2027)
 
 Ritratto e figura intera fatti tutti col codice, 0 crediti: Cycles sul processore, niente immagini generate.
+**L'utente ha giudicato la figura intera «sembra fake» (notte tra l'1 e il 2/1/2027):** per una foto che sembri vera si usa `../foto_vera/`; questo codice resta per un personaggio 3D da muovere.
 L'utente ha mandato una foto («falla come questa mia amica») e poi: «guarda bene i capelli superiori».
 Dalla foto si prendono **capelli, frangia, trucco, mezzo sorriso, luce di finestra e inquadratura**; il **volto è inventato** (non si fa la copia di una persona vera) e i vestiti sono normali (maglione a collo alto, jeans, stivaletti).
 

@@ -1,0 +1,140 @@
+{
+ "base": "base1.png",
+ "out": "corpo.png",
+ "w": 2048,
+ "h": 3072,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "grano",
+    "zona": [
+     0,
+     0.4,
+     0.37,
+     1
+    ],
+    "lav": [
+     704,
+     1536
+    ],
+    "forza": 0.3,
+    "seme": 3,
+    "passi": 5,
+    "prompt": "Close detail of a real photograph: the edge of a field of ripe golden wheat beside a dirt path, real wheat ears with separate grains and long thin awns, dry stalks and leaves crossing each other, a few green weeds at the bottom, the field going softly out of focus in the distance. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 140
+   },
+   {
+    "nome": "sentiero",
+    "zona": [
+     0.66,
+     0.4,
+     1,
+     1
+    ],
+    "lav": [
+     640,
+     1664
+    ],
+    "forza": 0.3,
+    "seme": 4,
+    "passi": 5,
+    "prompt": "Close detail of a real photograph: a narrow dry dirt path with crumbs of earth, straw and small green weeds between two edges of ripe golden wheat, a few wheat ears hanging in from the right, the distance softly out of focus. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 140
+   },
+   {
+    "nome": "maglia",
+    "zona": [
+     0.27,
+     0.2,
+     0.75,
+     0.46
+    ],
+    "lav": [
+     1024,
+     864
+    ],
+    "forza": 0.27,
+    "seme": 5,
+    "passi": 5,
+    "prompt": "Close detail of a real photograph: the torso of a woman wearing a thick oatmeal-beige wool sweater, loose and slightly oversized, with visible knitted stitches, mottled yarn, soft fuzz along the edges, natural creases at the elbows and ribbed cuffs, long straight black hair falling over the chest with thin separate tips. Behind her, a soft out-of-focus wheat field. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 90
+   },
+   {
+    "nome": "jeans",
+    "zona": [
+     0.33,
+     0.44,
+     0.72,
+     0.9
+    ],
+    "lav": [
+     704,
+     1280
+    ],
+    "forza": 0.27,
+    "seme": 6,
+    "passi": 5,
+    "prompt": "Close detail of a real photograph: the legs of a woman standing on a dirt path, wearing loose straight wide-leg mid-blue jeans, sturdy denim with a visible diagonal weave, natural soft fading on the thighs, real folds at the knees, side seams with stitching, frayed raw hems with loose white threads. Ripe wheat on the left, dry soil behind. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 90
+   }
+  ],
+  [
+   {
+    "nome": "frangia",
+    "zona": [
+     0.435,
+     0.072,
+     0.6,
+     0.119
+    ],
+    "lav": [
+     1152,
+     512
+    ],
+    "forza": 0.5,
+    "seme": 11,
+    "passi": 6,
+    "prompt": "Extreme close detail of a real photograph: the forehead of a young woman completely covered by a thick, full, straight jet-black fringe. Hundreds of fine separate strands fall from the crown down to the eyebrows, with soft uneven tips just touching the dark brows, a few tiny gaps where a little warm skin shows through, gentle natural shine on the upper part, a little warm sunlight on the strands at the left. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 34
+   },
+   {
+    "nome": "mani",
+    "zona": [
+     0.32,
+     0.395,
+     0.69,
+     0.515
+    ],
+    "lav": [
+     1024,
+     640
+    ],
+    "forza": 0.25,
+    "seme": 8,
+    "passi": 5,
+    "prompt": "Close detail of a real photograph: the waist of a woman standing with both hands in the front pockets of her blue jeans, thumbs out. Natural hands with real skin texture, knuckle creases, faint veins and short clean natural nails. Ribbed cuffs of an oatmeal-beige wool sweater around the wrists, the hem of the sweater resting directly on the denim waistband. Sturdy mid-blue denim with a visible diagonal weave, a metal shank button, copper rivets, belt loops, orange-tan double stitching. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 60
+   },
+   {
+    "nome": "stivali",
+    "zona": [
+     0.36,
+     0.845,
+     0.79,
+     1
+    ],
+    "lav": [
+     1024,
+     576
+    ],
+    "forza": 0.3,
+    "seme": 9,
+    "passi": 5,
+    "prompt": "Close detail of a real photograph: brown leather chelsea ankle boots standing on a dry dirt path, worn grained leather with creases at the ankle, a little pale dust on the toes, elastic side panels, stitched welt and dark rubber soles firmly on the ground with soft contact shadows, frayed blue denim hems above, scattered straw, small stones, crumbs of earth and dry grass around. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 70
+   }
+  ]
+ ]
+}

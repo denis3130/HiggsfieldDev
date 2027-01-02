@@ -1,0 +1,34 @@
+{
+ "base": "lana.png",
+ "out": "interno.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "maschera": "viso_masc.png",
+ "giri": [
+  [
+   {
+    "nome": "interno",
+    "zona": [
+     0.432943,
+     0.177951,
+     0.507812,
+     0.269097
+    ],
+    "lav": [
+     704,
+     1280
+    ],
+    "forza": 0.4,
+    "seme": 71,
+    "passi": 6,
+    "bordo": 30,
+    "tinta": 24,
+    "k_tinta": 0.9,
+    "maschera": "interno_masc.png",
+    "prompt": "Extreme close detail of a real photograph: long straight natural black hair falling over the folded ribbed collar and the chest of an oatmeal-beige wool turtleneck. The hair ends at a clean edge made of many fine readable strands, a few single thin hairs lie loose on the knitted ribs, with a narrow soft natural shadow on the wool. Soft warm brown sheen along some strands, deep black between them. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "base": "nat29.png",
+ "out": "nat30.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "cima12a",
+    "zona": [0.428385, 0.042535, 0.604167, 0.107639],
+    "lav": [1152, 640],
+    "forza": 0.5,
+    "seme": 351,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 36,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph: the top of a woman's head seen straight from the front, with empty pale evening sky above it. Long, almost black, mostly straight hair that has dried in the air. The top of the head is one smooth, softly rounded dome: the hairs rise over it, lie close to the head and fan out in gentle curves, to the left, to the right and forward into a full, soft fringe of separate uneven locks. No gap and no tuft in the middle. The hairs are long, fine and continuous, in loose overlapping locks, with a soft cool sheen from the sky on top and soft dark-brown light along the left edge. Only a few fine single flyaway hairs stand out against the sky just above the outline. Every strand is readable and natural. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_cima_masc.png"
+   }
+  ]
+ ]
+}

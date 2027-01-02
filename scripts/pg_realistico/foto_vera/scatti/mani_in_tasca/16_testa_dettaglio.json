@@ -1,0 +1,51 @@
+{
+ "base": "nat5.png",
+ "out": "nat6.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "cima9",
+    "zona": [0.398112, 0.041233, 0.632487, 0.128038],
+    "lav": [1152, 640],
+    "forza": 0.38,
+    "seme": 301,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 36,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph: the upper half of a woman's head seen straight from the front, with empty pale evening sky above it. Long, almost black, mostly straight hair that has dried in the air. A full, soft fringe made of separate uneven locks falls to the eyebrows, with small gaps where the forehead shows through. The hair grows from a soft natural parting at the crown and lies in loose overlapping locks with gentle volume, with a soft cool sheen from the sky on top and soft dark-brown light along the left edge. Fine single flyaway hairs stand out against the sky. Every strand is readable, natural and slightly untidy. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_cima_masc.png"
+   },
+   {
+    "nome": "sin10",
+    "zona": [0.345052, 0.101997, 0.488281, 0.275608],
+    "lav": [704, 1280],
+    "forza": 0.38,
+    "seme": 312,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 36,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph, in sharp focus: a long loose lock of nearly black hair falling beside a woman's cheek and neck and over her shoulder, on an oatmeal-beige wool turtleneck sweater, with pale evening sky on the left. Low sun from behind on the left passes through the outer hairs, which look soft dark brown; the inner hair stays brown-black. Matte, natural hair. Every single hair is crisp and readable from top to bottom: fine strands, slightly wavy and untidy, overlapping in uneven locks, with thin flyaway hairs crisp against the sky. The wool is fuzzy and every stitch is visible. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_capelli_masc.png"
+   },
+   {
+    "nome": "des10",
+    "zona": [0.54362, 0.101997, 0.686849, 0.275608],
+    "lav": [704, 1280],
+    "forza": 0.38,
+    "seme": 313,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 36,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph, in sharp focus: a long loose lock of nearly black hair falling beside a woman's cheek and neck and over her shoulder, on an oatmeal-beige wool turtleneck sweater, with pale evening sky on the right. Soft open shade with a gentle cool sheen from the sky and warm brown depth between the strands. Every single hair is crisp and readable from top to bottom: fine strands, slightly wavy and untidy, overlapping in uneven locks, with thin flyaway hairs crisp against the sky. The wool is fuzzy and every stitch is visible. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_capelli_masc.png"
+   }
+  ]
+ ]
+}

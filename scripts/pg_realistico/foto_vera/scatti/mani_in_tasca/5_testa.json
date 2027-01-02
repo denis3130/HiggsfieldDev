@@ -1,0 +1,73 @@
+{
+ "base": "grande1.png",
+ "out": "testa.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "cima",
+    "zona": [
+     0.43,
+     0.046,
+     0.6,
+     0.097
+    ],
+    "lav": [
+     1152,
+     512
+    ],
+    "forza": 0.42,
+    "seme": 21,
+    "passi": 6,
+    "bordo": 52,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: the top of the head of a young woman with straight jet-black hair, seen from the front against a pale evening sky. Thousands of fine separate strands fall forward from the crown into a thick full fringe, a smooth natural rounded crown with a soft sheen, slightly uneven, a few tiny fine flyaway hairs along the outline. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from behind on the left, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ],
+  [
+   {
+    "nome": "viso",
+    "zona": [
+     0.345,
+     0.045,
+     0.675,
+     0.315
+    ],
+    "lav": [
+     896,
+     1152
+    ],
+    "forza": 0.27,
+    "seme": 7,
+    "passi": 6,
+    "prompt": "Head and shoulders detail of a real photograph of a beautiful 27-year-old woman in a wheat field at dusk, looking at the camera with a soft, warm, barely-there closed-mouth smile. Natural skin with fine pores, tiny vellus hairs and a few very faint freckles, a little shine on the nose, real slightly uneven lips, dark brown eyes with a small catchlight, individual eyelashes, smudged black eyeliner. Very long straight jet-black hair made of thousands of separate fine strands, a thick full fringe that ends at the eyebrows in slightly uneven tips, soft shine on the crown, a few thin flyaway hairs against the pale sky, light tapered ends resting on the sweater. Thick oatmeal-beige ribbed wool turtleneck with visible knitted stitches and fuzz. Shot on 35mm film, Kodak Portra 400, 50mm lens, soft evening light just before sunset, warm light from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "bordo": 120,
+    "tinta": 60
+   }
+  ],
+  [
+   {
+    "nome": "volto",
+    "zona": [
+     0.44,
+     0.095,
+     0.6,
+     0.205
+    ],
+    "lav": [
+     896,
+     1024
+    ],
+    "forza": 0.25,
+    "seme": 23,
+    "passi": 6,
+    "bordo": 70,
+    "tinta": 50,
+    "prompt": "Close-up of a real photograph: the face of a beautiful 27-year-old woman under a thick full jet-black fringe, looking straight at the camera with a soft, warm, barely-there closed-mouth smile. Clear natural skin with fine pores, tiny vellus hairs on the cheek catching the warm light, a few very faint freckles on the nose, a soft shine on the nose and lower lip, real full lips with fine vertical lines, large dark brown eyes with a small round catchlight of the sky, separate natural eyelashes, soft smudged black eyeliner. Straight black hair falls on both sides of the face, ribbed wool turtleneck below the chin. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from behind on the left, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}

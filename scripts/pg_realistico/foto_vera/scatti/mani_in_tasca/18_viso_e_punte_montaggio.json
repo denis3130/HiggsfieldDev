@@ -1,0 +1,51 @@
+{
+ "base": "nat9.png",
+ "out": "nat11.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "viso10",
+    "zona": [0.446615, 0.095486, 0.585938, 0.201823],
+    "lav": [896, 1024],
+    "forza": 0.3,
+    "seme": 314,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 50,
+    "k_tinta": 0.7,
+    "prompt": "Close portrait detail of a real photograph: the face of a very beautiful woman in her late twenties, seen straight from the front in soft, even open shade, with a gentle warm glow from the left. Delicate oval face, large dark brown eyes in sharp focus with softly smudged black eyeliner and long natural lashes, soft natural eyebrows partly covered by the loose locks of her dark fringe. Natural skin with fine pores, a tiny mole on the cheek and a healthy, rested look; full lips with a relaxed, barely-there closed-mouth smile. Dark hair falls beside her cheeks and a few thin single hairs cross the skin. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "puntes10",
+    "zona": [0.351562, 0.236545, 0.533854, 0.317491],
+    "lav": [1152, 768],
+    "forza": 0.45,
+    "seme": 315,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 36,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph: the ends of long loose nearly black hair resting on an oatmeal-beige wool sweater, in sharp focus. The hair is mostly straight and ends softly, in uneven feathery wisps of fine single hairs that get thinner and thinner, loose and slightly untidy, lying on the knitted wool with soft natural contact shadows. Low sun from the left makes some of the outer hairs look soft dark brown. The wool is fuzzy, every stitch and fibre crisp. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_punte_masc.png"
+   },
+   {
+    "nome": "punted10",
+    "zona": [0.507812, 0.236545, 0.690104, 0.317491],
+    "lav": [1152, 768],
+    "forza": 0.45,
+    "seme": 316,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 36,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph: the ends of long loose nearly black hair resting on an oatmeal-beige wool sweater, in sharp focus. The hair is mostly straight and ends softly, in uneven feathery wisps of fine single hairs that get thinner and thinner, loose and slightly untidy, lying on the knitted wool with soft natural contact shadows, in soft open shade. The wool is fuzzy, every stitch and fibre crisp. Shot on Kodak Portra 400 with an 85mm lens, soft natural light just before sunset, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "nat_punte_masc.png"
+   }
+  ]
+ ],
+ "solo": 1
+}

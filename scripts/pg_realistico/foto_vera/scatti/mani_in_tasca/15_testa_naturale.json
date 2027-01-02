@@ -1,0 +1,36 @@
+{
+ "base": "nat0.png",
+ "out": "nat_prove.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "testa_a",
+    "zona": [0.338542, 0.025825, 0.690104, 0.32704],
+    "lav": [896, 1152],
+    "forza": 0.46,
+    "seme": 201,
+    "passi": 6,
+    "bordo": 60,
+    "tinta": 60,
+    "k_tinta": 0.5,
+    "prompt": "A candid 35mm photograph, close view of a beautiful woman in her late twenties standing outdoors just before sunset, seen straight from the front from the head to the chest, with a pale empty evening sky behind her.\nHer long, almost black hair has dried in the air: mostly straight but loose and a little untidy, falling over both shoulders in uneven locks onto an oatmeal-beige wool turtleneck sweater and ending in thin, tapered, irregular tips. Her fringe comes down to the eyebrows and is made of separate soft locks of slightly different lengths, with small gaps where the skin of the forehead and her soft natural eyebrows show through. The hair has gentle natural volume at the crown, with fine loose hairs standing out against the sky. Low warm sunlight comes from the left and behind: it glows through the outer hairs on the left and turns them chestnut brown, while the rest of the hair keeps deep dark tones with every strand readable and a soft cool sheen from the sky. A few thin hairs are moved by the breeze on both sides.\nDelicate oval face with natural skin: fine pores, a tiny mole, faint lines, no retouching; large dark eyes with thin soft eyeliner, full lips, a relaxed, barely-there closed-mouth smile. The knitted wool is fuzzy and every stitch is visible.\nShot on Kodak Portra 400 with an 85mm lens, natural colours, soft contrast, fine film grain, sharp focus on the eyes and the hair. An honest, unretouched photograph."
+   },
+   {
+    "nome": "testa_b",
+    "zona": [0.338542, 0.025825, 0.690104, 0.32704],
+    "lav": [896, 1152],
+    "forza": 0.56,
+    "seme": 202,
+    "passi": 6,
+    "bordo": 60,
+    "tinta": 60,
+    "k_tinta": 0.5,
+    "prompt": "A candid 35mm photograph, close view of a beautiful woman in her late twenties standing outdoors just before sunset, seen straight from the front from the head to the chest, with a pale empty evening sky behind her.\nHer long, almost black hair has dried in the air: mostly straight but loose and a little untidy, falling over both shoulders in uneven locks onto an oatmeal-beige wool turtleneck sweater and ending in thin, tapered, irregular tips. Her fringe comes down to the eyebrows and is made of separate soft locks of slightly different lengths, with small gaps where the skin of the forehead and her soft natural eyebrows show through. The hair has gentle natural volume at the crown, with fine loose hairs standing out against the sky. Low warm sunlight comes from the left and behind: it glows through the outer hairs on the left and turns them chestnut brown, while the rest of the hair keeps deep dark tones with every strand readable and a soft cool sheen from the sky. A few thin hairs are moved by the breeze on both sides.\nDelicate oval face with natural skin: fine pores, a tiny mole, faint lines, no retouching; large dark eyes with thin soft eyeliner, full lips, a relaxed, barely-there closed-mouth smile. The knitted wool is fuzzy and every stitch is visible.\nShot on Kodak Portra 400 with an 85mm lens, natural colours, soft contrast, fine film grain, sharp focus on the eyes and the hair. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}

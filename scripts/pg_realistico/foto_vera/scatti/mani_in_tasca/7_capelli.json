@@ -1,0 +1,111 @@
+{
+ "base": "ciocche.png",
+ "out": "capelli.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "cima2",
+    "zona": [
+     0.42643,
+     0.05686,
+     0.60872,
+     0.12587
+    ],
+    "lav": [
+     1152,
+     640
+    ],
+    "forza": 0.42,
+    "seme": 43,
+    "passi": 6,
+    "bordo": 46,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: the top of a young woman's head seen from the front, long straight natural black hair with a soft healthy sheen: many separate fine strands, each one readable, some catching the pale evening sky as cool grey highlights, others deep black, combed forward from the crown into a thick full fringe. A soft curved band of sky reflection crosses the crown, broken up by the strands. A few tiny flyaway hairs along the outline against a pale evening sky. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "lato_sin",
+    "zona": [
+     0.39518,
+     0.11285,
+     0.49609,
+     0.23524
+    ],
+    "lav": [
+     704,
+     1280
+    ],
+    "forza": 0.48,
+    "seme": 41,
+    "passi": 6,
+    "bordo": 44,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: the side of a young woman's face and neck framed by long straight natural black hair with a soft healthy sheen: many separate fine strands, each one readable, some catching the pale evening sky as cool grey highlights, others deep black, with warm brown glints where the low sun touches the outer side. Single fine hairs fall over the edge of the cheek and over the folded ribbed collar of an oatmeal-beige wool turtleneck; the hair ends in crisp separate strands against the skin and against the wool, with a small natural shadow. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "lato_des",
+    "zona": [
+     0.53711,
+     0.11285,
+     0.63802,
+     0.23524
+    ],
+    "lav": [
+     704,
+     1280
+    ],
+    "forza": 0.48,
+    "seme": 42,
+    "passi": 6,
+    "bordo": 44,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: the side of a young woman's face and neck framed by long straight natural black hair with a soft healthy sheen: many separate fine strands, each one readable, some catching the pale evening sky as cool grey highlights, others deep black, in soft open shade. Single fine hairs fall over the edge of the cheek and over the folded ribbed collar of an oatmeal-beige wool turtleneck; the hair ends in crisp separate strands against the skin and against the wool, with a small natural shadow. Pale evening sky behind. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ],
+  [
+   {
+    "nome": "punte_des",
+    "zona": [
+     0.55859,
+     0.20182,
+     0.6888,
+     0.33203
+    ],
+    "lav": [
+     768,
+     1152
+    ],
+    "forza": 0.46,
+    "seme": 44,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: long straight natural black hair with a soft healthy sheen: many separate fine strands, each one readable, some catching the pale evening sky as cool grey highlights, others deep black, falling over the shoulder and chest of an oatmeal-beige wool sweater in soft open shade. The ends are thin, separate and slightly uneven, a few single long hairs lie loose on the fuzzy knitted wool, with small soft natural shadows. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "punte_sin",
+    "zona": [
+     0.36589,
+     0.20182,
+     0.49609,
+     0.33203
+    ],
+    "lav": [
+     768,
+     1152
+    ],
+    "forza": 0.46,
+    "seme": 45,
+    "passi": 6,
+    "bordo": 56,
+    "tinta": 50,
+    "prompt": "Extreme close detail of a real photograph: long straight natural black hair with a soft healthy sheen: many separate fine strands, each one readable, some catching the pale evening sky as cool grey highlights, others deep black, with warm brown glints, falling over the shoulder and chest of an oatmeal-beige wool sweater, warm low sunlight on the wool at the left. The ends are thin, separate and slightly uneven, a few single long hairs lie loose on the fuzzy knitted wool, with small soft natural shadows. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, low warm sun from the left, natural colours, fine film grain. An honest, unretouched photograph.",
+    "maschera": "punte_masc.png"
+   }
+  ]
+ ],
+ "maschera": "viso_masc.png"
+}

@@ -1,0 +1,24 @@
+{
+ "base": "nat10.png",
+ "out": "nat12.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "giri": [
+  [
+   {
+    "nome": "collo11",
+    "zona": [0.455729, 0.173611, 0.579427, 0.232422],
+    "lav": [896, 640],
+    "forza": 0.38,
+    "seme": 317,
+    "passi": 6,
+    "bordo": 44,
+    "tinta": 30,
+    "k_tinta": 0.7,
+    "prompt": "Close detail of a real photograph, in sharp focus: the thick ribbed turtleneck collar of an oatmeal-beige wool sweater, folded once, just under a woman's chin. Regular vertical ribs of soft brushed wool, every stitch visible, tiny fibres catching the light, and a clean fold line with a soft natural shadow where the collar meets the front of the sweater. Long dark brown-black hair falls on both sides, made of fine separate hairs with a few thin loose ones lying across the wool. Soft open shade just before sunset, with a gentle warm light from the left. Shot on Kodak Portra 400 with an 85mm lens, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}

@@ -19,3 +19,6 @@ Stessa procedura, da lanciare dentro quella cartella (con `anny_x`, `base.obj` e
 
 ## Terza versione: `come_in_foto/` (31/12/2026 – 1/1/2027)
 Rifatta da capo dopo «non ci siamo bro» e «migliora in 3d», poi «falla come questa mia amica» con una foto: volto inventato, capelli neri con la frangia, trucco, luce e inquadratura presi dalla foto. Ritratto e figura intera nel campo di grano, maglione fatto di filo vero, jeans simulati, mani e stivaletti veri. 0 crediti. Comandi, lezioni e **autori da citare** in `come_in_foto/LEGGIMI.md`. La foto è privata: lì dentro non c'è, e non ci va.
+
+## Quarta versione: `foto_vera/` (2/1/2027)
+La figura intera in 3D è stata giudicata «sembra fake»: cambiato metodo. L'immagine la disegna un modello fotografico libero (Z-Image-Turbo, Apache 2.0) che gira in locale sul processore, 0 crediti, poi si rifà a zone fino a 3072×4608. Volto inventato, descritto solo a parole; la foto privata non si dà mai al modello. Ricetta completa e lezioni in `foto_vera/LEGGIMI.md`. Il 3D delle versioni prima resta la strada per un personaggio che si deve muovere nei video.

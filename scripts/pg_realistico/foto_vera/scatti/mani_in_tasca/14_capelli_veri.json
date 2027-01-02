@@ -1,0 +1,16 @@
+{
+ "modello": "zimage-int4",
+ "testi": "klein4-int4",
+ "lavori": [
+  {
+   "out": "capelli_veri.png",
+   "w": 832,
+   "h": 1248,
+   "seme": 51,
+   "passi": 8,
+   "prompt": "A candid vertical full-length photograph. A beautiful 27-year-old woman is standing still for a second with her weight on one hip, both thumbs hooked in her jeans pockets, her head tilted slightly, on a narrow dirt path between tall ripe wheat in late July, just before sunset, with low hills far away. Wide full-length shot: she takes up about three quarters of the height of the picture, with plenty of sky above her head, and both boots are fully visible, standing on the path, with a stretch of empty dirt path below them.\nShe has very long, straight, black hair falling over her chest and down past it, with a thick full fringe that just covers her eyebrows; a few loose strands move in the breeze. Delicate oval face, high cheekbones, full lips, large dark eyes with smudged black eyeliner and mascara. Clear natural skin with fine pores, a few very faint freckles and one tiny mole. A soft, barely-there closed-mouth smile.\nShe wears a thick oatmeal-beige wool turtleneck sweater with ribbed cuffs, creased at the elbows and slightly fuzzy, loose wide-leg mid-blue jeans with frayed hems and real wear at the knees, and scuffed brown leather ankle boots dusty from the path.\nThe sun is very low behind her, just out of frame: it draws a thin warm edge on her hair, shoulders and sleeves and lights up the wheat, while her face stays in soft, slightly dim open shade with a warm bounce from the field.\nShot on 35mm film, Kodak Portra 400, 50mm lens at f/2.8, from chest height about five metres away, slightly off-centre, soft natural contrast, fine visible grain. An honest, unposed, everyday snapshot by a friend.",
+   "da": "scatto.png",
+   "forza": 0.55
+  }
+ ]
+}

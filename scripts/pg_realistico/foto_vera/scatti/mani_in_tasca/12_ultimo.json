@@ -1,0 +1,93 @@
+{
+ "base": "intreccio.png",
+ "out": "ultimo0.png",
+ "w": 3072,
+ "h": 4608,
+ "modello": "zimage-int8",
+ "testi": "klein4-int4",
+ "maschera": "frangia_masc.png",
+ "giri": [
+  [
+   {
+    "nome": "cima7",
+    "zona": [
+     0.3981119791666667,
+     0.04123263888888889,
+     0.6324869791666666,
+     0.12803819444444445
+    ],
+    "lav": [
+     1152,
+     640
+    ],
+    "forza": 0.4,
+    "seme": 101,
+    "passi": 6,
+    "bordo": 46,
+    "tinta": 36,
+    "k_tinta": 0.75,
+    "prompt": "Close detail of a real photograph: the upper half of a woman's head seen straight from the front, with empty pale evening sky above it. Long straight natural black hair with a full fringe. The hair grows from the crown at the back of the head, comes over the top and opens like a soft fan down into the fringe and towards the sides; fine strands lie over each other and a few single hairs cross them. One soft continuous sheen from the pale sky curves across the upper part of the fringe, even in colour, slightly warmer on the left side; the rest is natural deep brown-black with every strand still readable down to the slightly uneven tips just above the eyes. A few tiny flyaway hairs along the outline against the sky. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "punte_s7",
+    "zona": [
+     0.390625,
+     0.2658420138888889,
+     0.5078125,
+     0.3092447916666667
+    ],
+    "lav": [
+     1152,
+     640
+    ],
+    "forza": 0.38,
+    "seme": 103,
+    "passi": 6,
+    "bordo": 34,
+    "tinta": 26,
+    "k_tinta": 0.8,
+    "prompt": "Close detail of a real photograph: the ends of long straight natural black hair resting on an oatmeal-beige wool sweater, in sharp focus. The lock ends in several small loose tapered points made of fine single hairs, clearly separate and slightly uneven in length, lying on the knitted wool, with soft natural contact shadows just beside them. The wool is visible between the thin hair ends, every stitch and fibre crisp. Warm light from the left. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "punte_d7",
+    "zona": [
+     0.5208333333333334,
+     0.2680121527777778,
+     0.6380208333333334,
+     0.3114149305555556
+    ],
+    "lav": [
+     1152,
+     640
+    ],
+    "forza": 0.38,
+    "seme": 104,
+    "passi": 6,
+    "bordo": 34,
+    "tinta": 26,
+    "k_tinta": 0.8,
+    "prompt": "Close detail of a real photograph: the ends of long straight natural black hair resting on an oatmeal-beige wool sweater, in sharp focus. The lock ends in several small loose tapered points made of fine single hairs, clearly separate and slightly uneven in length, lying on the knitted wool, with soft natural contact shadows just beside them. The wool is visible between the thin hair ends, every stitch and fibre crisp. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   },
+   {
+    "nome": "guance7",
+    "zona": [
+     0.44921875,
+     0.10850694444444445,
+     0.5826822916666666,
+     0.1909722222222222
+    ],
+    "lav": [
+     896,
+     832
+    ],
+    "forza": 0.33,
+    "seme": 102,
+    "passi": 6,
+    "bordo": 40,
+    "tinta": 30,
+    "k_tinta": 0.8,
+    "prompt": "Close detail of a real photograph: the face of a woman in her late twenties with long straight natural black hair falling beside her cheeks. The edge of the hair against the cheeks is crisp, made of fine single hairs; a few thin loose hairs lie softly on the skin near the edge, with a narrow natural shadow. Natural skin with fine pores and small imperfections, relaxed closed-mouth hint of a smile, warm low light from the left. Shot on 35mm film, Kodak Portra 400, soft evening light just before sunset, natural colours, fine film grain. An honest, unretouched photograph."
+   }
+  ]
+ ]
+}
