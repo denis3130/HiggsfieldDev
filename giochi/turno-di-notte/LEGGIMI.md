@@ -1,12 +1,14 @@
 # Turno di notte
 
-Sparatutto in prima persona nel browser (computer e telefono), in un ospedale di notte pieno di zombie. Due modalità: **Codice rosso** (salvare pazienti, da soli o in squadra fino a quattro) e **Notte a ondate** (resistere da soli).
+Sparatutto in prima persona nel browser (computer e telefono), in un ospedale di notte pieno di zombie. Due modalità: **Codice rosso** (salvare pazienti, da soli o in squadra fino a quattro, coi colleghi del computer o con gli amici in rete) e **Notte a ondate** (resistere da soli).
 
 ## Come si gioca
 
 - **Computer:** WASD per camminare, mouse per guardare, clic per sparare, clic destro per mirare, R ricarica, F usa (porte, armi, macchine, assi), V coltello, C accucciato, Maiusc corre, Spazio salta, **I ispeziona** (la pistola gira sul dito come nel reel), 1-2 o rotella cambiano arma, Esc pausa.
 - **Telefono:** levetta a sinistra per muoversi, dito a destra per guardare, tasti per sparare, mirare, ricaricare e usare.
 - **Codice rosso:** arriva una chiamata, si segue la linea a terra fino al paziente, uno spinge la barella (F / tasto mano) e gli altri coprono, fino all'ambulanza. Il cuore del paziente cala. Dopo ogni salvataggio si sceglie una carta su tre. Chi cade si siede, spara e ha 30 secondi per farsi rialzare. Si perde con due pazienti persi o con tutti a terra. Gli zombie crescono a ogni chiamata e arrivano tipi nuovi (guardia col giubbotto, infermiera che urla, chirurgo che si muove quando non lo guardi, primario). I posti vuoti li prendono colleghi guidati dal computer.
+- **Con gli amici:** menu «Con gli amici». Uno crea la squadra, gli altri aprono la stessa pagina, la vedono ed entrano, anche a turno iniziato: prendono il posto di un collega del computer, che torna quando escono. In squadra la pausa non ferma il turno. Se chi ospita chiude la pagina, il turno finisce per tutti. Per invitare qualcuno si usa Condividi della pagina; ognuno entra col suo account.
+- **Classifica:** il turno migliore di ognuno da solo e di ogni squadra (pazienti salvati, a pari merito gli abbattuti).
 - **Notte a ondate:** colpi e uccisioni danno punti; coi punti si aprono porte, si comprano armi e flebo (potenziamenti). Il generatore nel locale tecnico riaccende la corrente e tutto il reparto cambia luce.
 
 ## Com'è fatto
@@ -18,6 +20,7 @@ Sparatutto in prima persona nel browser (computer e telefono), in un ospedale di
 | `src/render/` | motore, materiali, luce calcolata, riflessi, resa finale |
 | `src/arma/`, `src/zombie/`, `src/effetti/`, `src/audio/`, `src/ui/`, `src/mondo/` | mani e armi, orda, sangue e fumo, suoni, schermate, ospedale |
 | `src/vivi/` | Codice rosso in scena: colleghi e pazienti vivi, barella, ambulanza, linea a terra (`soccorso.js` li tiene insieme) |
+| `src/rete/` | partita in rete: `stanza.js` trovarsi e prendere posto, `ospite.js` chi ospita, `specchio.js` la copia di chi entra, `foto.js` i messaggi, `classifica.js` |
 | `dati/` | mappa, arredi, pose, rotaie della barella, crediti |
 | `assets/` | modelli (formato «tdn1», `CONTRATTO.md`), texture, suoni, movimenti, luce |
 | `strumenti/` | tutto quello che costruisce modelli, ospedale, luce e pacchetto |
@@ -29,6 +32,10 @@ Sparatutto in prima persona nel browser (computer e telefono), in un ospedale di
 - Provarlo: `node prove/server.mjs` e aprire la pagina; con `?prova=1` il gioco non parte da solo e si comanda da fuori (`window.gioco`).
 - Prove delle regole: `node prove/logica_regole.mjs`, `logica_spazio.mjs`, `logica_partite.mjs`, `rosso_regole.mjs`.
 - Codice rosso nelle regole (`src/logica/`): `rosso.js` la missione, `barella.js` e `rotaia.js` la barella su percorsi pronti (`dati/rotaie.json`, li fa `strumenti/genera_rotaie.mjs`), `persona.js` chiunque sia vivo, `collega.js` chi è guidato dal computer, `doti.js` le carte, `azioni.js` cosa si può fare col tasto F, `config_rosso.js` tutti i numeri. Quanto è dura: `node prove/rosso_ritmo.mjs 3 normale 4` (squadra, bravura, partite) fa giocare il computer e conta i salvati.
+- In rete (`src/rete/`): le regole girano da una parte sola, da chi ospita. Chi ospita manda 15 fotografie al secondo della partita (sotto 1 KB); chi entra ha uno `Specchio` (una `Partita` che copia) e manda 18 volte al secondo dove sta, dove guarda e che colpi ha messo a segno. Tutto passa dalla `presence` del canale `room` degli artifact (limite 4 KB a messaggio): la saletta comune dice chi c'è e quali squadre sono aperte, ogni squadra ha la sua stanza `sq-<sigla>`. Chi sta zitto 4 secondi lo guida il computer, dopo 40 perde il posto.
+- La classifica sta nell'archivio `db` dell'artifact (raccolta `turni`). Gli invitati da fuori non ci possono scrivere: mostrano il risultato nella saletta e lo scrive la prima pagina che ne ha il permesso (quella di chi ha fatto il gioco), anche giorni dopo.
+- Prove della rete: `node --test prove/rete_regole.mjs`, `rete_stanza.mjs`, `classifica.mjs` (canale e archivio finti, con ritardi e messaggi persi). Nella pagina, con amici finti: `prove/lab_amici.js`. Due pagine vere insieme, in tempo reale: `node prove/due_pagine.mjs /opt/lab/pubblica 25 /opt/lab/foto/due`.
+- L'artifact deve dichiarare `room`, `user` e `db` (strumento `declare_capabilities`, sempre prima di caricare il codice che li usa). Ogni aggiornamento ricarica la pagina a tutti e svuota le stanze: non si aggiorna mentre qualcuno gioca.
 - Per sapere che partita è: `partita.modo === 'rosso'`, mai `partita.missione` (esiste sempre).
 - Arredi: posizioni in `strumenti/arreda.py` (deve dire «nessun problema»).
 - Ospedale: `strumenti/guscio/costruisci.py <scena.blend>`, poi la luce con `strumenti/luce/tutto.sh <scena.blend> <lavoro> <uscita>` (circa 20 minuti con 4 processori liberi) e l'uscita va in `assets/mondo/`. Se cambia un modello o una texture di un arredo la luce va rifatta, altrimenti i colori non combaciano.
