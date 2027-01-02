@@ -3,7 +3,7 @@
 // Lo stesso cervello, con un profilo più bravo, fa la parte di chi gioca nelle prove (prove/rosso_ritmo.mjs).
 import { Campo } from './campo.js';
 import { dentro, vivo } from './zombie.js';
-import { quota } from '../mondo/quota.js';
+import { centro } from './sagome.js';
 
 const angolo = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -134,7 +134,8 @@ export class Collega {
     const corre = c.corri; if (!z || corre) { // guarda dove va; da fermo si guarda attorno
       const b = this.partita.missione.barella; if (p.tiene) this.guarda(b.giro + Math.PI + Math.sin(this.t * 0.7 + p.id) * 0.5, 0, dt); else if (this.forza > 0.2 && !occupato) this.guarda(Math.atan2(-this.vx, -this.vz), 0, dt); else if (occupato && this.scopo.tipo !== 'aspetta') this.guarda(Math.atan2(g.x - (this.scopo.chi?.giocatore.x ?? b.x), g.z - (this.scopo.chi?.giocatore.z ?? b.z)), -0.5, dt); else this.guarda(this.yaw + Math.sin(this.t * 0.5 + p.id * 2) * 1.6 * dt * 8, 0, dt); return;
     }
-    const alto = z.striscia ? (this.testa ? 0.42 : 0.24) : this.testa ? 1.65 : 1.2, av = z.striscia ? 0.5 : 0.05, dx = z.x + Math.sin(z.giro) * av - g.x, dy = z.y + quota(z.z) + alto - p.occhi()[1], dz = z.z + Math.cos(z.giro) * av - g.z, d = Math.hypot(dx, dz), Y = Math.atan2(-dx, -dz), P = Math.atan2(dy, d); this.guarda(Y + this.ex, P + this.ey, dt);
+    const zona = this.testa ? 'testa' : 'busto', m = this.partita.bersagli.centro(z, zona) ?? centro(z, zona), dx = m[0] - g.x, dy = m[1] - p.occhi()[1], dz = m[2] - g.z, // mira al corpo com'è adesso
+      d = Math.hypot(dx, dz), Y = Math.atan2(-dx, -dz), P = Math.atan2(dy, d); this.guarda(Y + this.ex, P + this.ey, dt);
     if (occupato && !p.tiene && p.stato === 'vivo') return; const errore = Math.hypot(angolo(Y - this.yaw) * Math.cos(P), P - this.pitch), largo = Math.atan((this.testa ? 0.13 : 0.26) / Math.max(0.6, d)) + (a.id === 'pompa' ? 0.05 : 0.012 + k.mano * 0.35), vede = this.visti.get(z.id)?.vede;
     if (!p.tiene && p.stato === 'vivo' && d < 1.5 && this.addosso < 3 && Math.abs(angolo(Y - this.yaw)) < 0.5 && (!a.colpi || z.vita <= this.partita.config.coltello.danno * k.potenza) && !z.tipo) { c.coltello = this.t % 0.2 < 0.1; return; }
     c.mira = !p.tiene && d > 6 && !this.addosso; if (!vede || errore > largo || d > a.dati.distanza[0] * 1.25 + 1) return; if (a.dati.auto) c.spara = true; else if (this.tClic <= 0) { c.spara = true; this.tClic = (0.8 + 0.4 * this.r()) / Math.min(k.clic, a.dati.cadenza); }

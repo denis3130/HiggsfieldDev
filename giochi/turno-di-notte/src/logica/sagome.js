@@ -17,8 +17,14 @@ const A_TERRA = [
   ...lati('gamba', 'Thigh', [0.1, 0.13, -0.25], [0.12, 0.1, -0.62], 0.08), ...lati('gamba', 'Calf', [0.12, 0.1, -0.62], [0.12, 0.07, -1.02], 0.06),
 ];
 
+// Il centro della testa o del petto nel mondo: lì mirano i colleghi.
+export function centro(z, zona) {
+  const [, , a, b] = (z.striscia ? A_TERRA : IN_PIEDI).find(f => f[0] === zona), c = Math.cos(z.giro), s = Math.sin(z.giro), x = (a[0] + b[0]) / 2, w = (a[2] + b[2]) / 2; return [z.x + x * c + w * s, z.y + quota(z.z) + (a[1] + b[1]) / 2, z.z + w * c - x * s];
+}
+
 export class Sagome {
   constructor(zombie) { this.zombie = zombie; }
+  centro(z, zona) { return centro(z, zona); }
 
   // La prima sagoma lungo una direzione di lunghezza 1.
   raggio(ox, oy, oz, dx, dy, dz, max = 100) {

@@ -8,6 +8,7 @@ import { CONFIG, configura } from '../src/logica/config.js';
 import { POSTI, FINE } from '../src/logica/rosso.js';
 import { DOTI, offri, prendi } from '../src/logica/doti.js';
 import { largo } from '../src/logica/rotaia.js';
+import { Sagome } from '../src/logica/sagome.js';
 import { mappa, arredi } from './logica_robot.mjs';
 
 const ROTAIE = JSON.parse(readFileSync(new URL('../dati/rotaie.json', import.meta.url))), PASSO = CONFIG.passo, F = { avanti: 0, lato: 0, pitch: 0 };
@@ -167,6 +168,11 @@ test('colleghi: chi gioca può prendere il loro posto alla barella, loro non si 
 test('colleghi: tirano su chi cade, e tra i vivi sparano loro agli zombie', () => {
   const p = conColleghi(2); p.missione.chiama('ambulatorio_1'); p.metti(0, 0, 6).metti(1, 3, 8); p.io.ferisci(900, [0, 0]); assert.equal(p.io.stato, 'a_terra'); vai(p, 9); assert.equal(p.io.stato, 'vivo', 'rialzato dal collega');
   const q = conColleghi(2); q.missione.chiama('ambulatorio_1'); q.metti(0, -6, 9).metti(1, 2, 5); const z = [zombie(q, 2, 0.6, { vita: 90, vitaMax: 90 }), zombie(q, 6, 1.2, { vita: 90, vitaMax: 90 }), zombie(q, -1, 1, { vita: 90, vitaMax: 90 })]; vai(q, 14); assert.ok(z.filter(w => w.vita <= 0).length >= 2, `uccisi ${z.filter(w => w.vita <= 0).length}`); assert.equal(q.squadra[1].stato, 'vivo');
+});
+
+test('colleghi: mirano al corpo com\'è davvero, anche quando pende da una parte', () => {
+  const giro = storto => { const p = conColleghi(2); if (storto) { p.bersagli = new (class extends Sagome { raggio(ox, ...k) { return super.raggio(ox - storto, ...k); } centro(...k) { const c = super.centro(...k); return c && [c[0] + storto, c[1], c[2]]; } })(p.zombie); } p.missione.chiama('ambulatorio_1'); p.metti(0, -6, 9).metti(1, 2, 7); const z = zombie(p, 2, 1.5); for (let i = 0; i < 90; i++) { vai(p, 0.1); z.x = 2; z.z = 1.5; } const mio = d => d.chi === 1; return p.di('colpito').filter(mio).length / p.di('sparo').filter(mio).length; };
+  const dritti = giro(0), storti = giro(0.32); assert.ok(dritti > 0.55, `dritti ${dritti.toFixed(2)}`); assert.ok(storti > dritti * 0.8, `storti ${storti.toFixed(2)} contro ${dritti.toFixed(2)}`);
 });
 
 test('colleghi: una chiamata intera riesce anche se chi gioca segue e basta', () => {

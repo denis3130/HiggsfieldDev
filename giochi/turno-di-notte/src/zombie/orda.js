@@ -25,11 +25,11 @@ const LIVELLI = {
 };
 const TONI = [[1, 1, 1], [.84, .83, .78], [.93, .99, .95]]; // la stessa persona con la roba un po' piu' sporca o piu' fredda
 const ANDATURE = ['ferma', 'cammina', 'svelta', 'corsa'], SU = [.2, 1.5, 2.7], GIU = [0, .11, 1.25, 2.35], STRISCIA = 4; // m/s a cui si passa all'andatura dopo e a quella prima
-const SGUARDO = { arriva: .6, strappa: .4, scavalca: .35, insegue: .8, attacca: .75, barcolla: .2 };
+const SGUARDO = { arriva: .6, strappa: .4, scavalca: .35, insegue: .8, attacca: .75, barcolla: .2, urla: .9 }; // ogni stato deve esserci: senza, lo sguardo diventa NaN e il corpo sparisce
 const FEMMINA = .7957; // lunghezza della gamba con cui sono fatte le clip: sugli altri corpi la strada si allunga in proporzione
 const OMEGA = 14, SMORZA = 2 * .42 * OMEGA; // molla dei sussulti
 const FERMO = new THREE.Matrix4(), PIENA = new THREE.Matrix4(), VISTA = new THREE.Frustum(), PALLA = new THREE.Sphere(new THREE.Vector3(), 1.35);
-const Q = new Float32Array(12), V = new Float32Array(6), RAD = new Float32Array(3), ESITO = { t: 0, zona: '', osso: '' };
+const Q = new Float32Array(12), V = new Float32Array(6), RAD = new Float32Array(3), ESITO = { t: 0, zona: '', osso: '' }, CENTRO = new Float64Array(3);
 // O[o…] = rotazione (vettore) che porta B su A
 function scarto(O, o, A, B, j) {
   const ax = A[j], ay = A[j + 1], az = A[j + 2], aw = A[j + 3], bx = -B[j], by = -B[j + 1], bz = -B[j + 2], bw = B[j + 3]; let x = aw * bx + ax * bw + ay * bz - az * by, y = aw * by - ax * bz + ay * bw + az * bx, z = aw * bz + ax * by - ay * bx + az * bw, w = aw * bw - ax * bx - ay * by - az * bz;
@@ -132,6 +132,7 @@ export class Orda {
       case 'scavalca': this.scavalca(a, z, T, nuovo); break;
       case 'attacca': this.attacca(a, z, nuovo); break;
       case 'barcolla': this.barcolla(a, z, T, nuovo); break;
+      case 'urla': this.urla(a, z, nuovo); break;
       default: this.cammina(a, z, T, a.v);
     }
     // la clip va avanti; se porta il corpo piu' in la' di dove lo mette la partita, la differenza resta in `avanti`
@@ -197,6 +198,11 @@ export class Orda {
       this.suona(a, this.clip[n], z.tStato, a.caso() < .5, .24); a.fam = -1; a.numero = null;
     }
     a.fisso = !!z.torna && z.torna !== 'insegue'; this.aTempo(a, z.tStato); // attraverso la finestra resta dov'e'
+  }
+
+  // L'infermiera si ferma e urla: la clip dura quanto l'urlo.
+  urla(a, z, nuovo) {
+    if (a.striscia) return this.cammina(a, z, 1e-4, 0); if (nuovo) { this.suona(a, this.clip.urlo, z.tStato, a.caso() < .5, .2); a.fam = -1; a.numero = null; } this.aTempo(a, z.tStato);
   }
 
   aTempo(a, t) { a.ora.ritmo = stringi(1 + (t - a.ora.t) * 5, .5, 2); } // la clip insegue l'orologio della partita senza saltare
@@ -287,6 +293,11 @@ export class Orda {
       const si = Math.sin(a.giro), co = Math.cos(a.giro), k = 1 / a.scala; if (!a.corpo.bersagli.raggio(a.W, a.P, (z * si - x * co) * k, h * k, -(x * si + z * co) * k, (dx * co - dz * si) * k, dy * k, (dx * si + dz * co) * k, max, ESITO)) continue; max = ESITO.t; zona = ESITO.zona; osso = ESITO.osso; chi = a.id;
     }
     return chi === null ? null : { id: chi, zona, t: max, osso };
+  }
+
+  // Il centro della testa o del petto nel mondo, com'è in questo istante: lì mirano i colleghi.
+  centro(z, zona) {
+    const a = this.attori.get(z.id); if (!a || a.caduta || !a.ora) return null; const c = a.corpo.bersagli.centro(a.W, a.P, zona, CENTRO), si = Math.sin(a.giro), co = Math.cos(a.giro), k = a.scala; return [a.x + (c[0] * co + c[2] * si) * k, quota(a.z) + c[1] * k, a.z + (c[2] * co - c[0] * si) * k];
   }
 
   // Dove sta un osso nel mondo.

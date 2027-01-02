@@ -1,6 +1,6 @@
 // Le sagome per i proiettili. Ogni pezzo del corpo ha un involucro (capsula a sezione ovale attaccata all'osso, misurata sulla maglia quando si carica)
 // e i suoi triangoli veri: l'involucro scarta in fretta, i triangoli dicono dove entra il colpo. La testa vale solo se la tocca davvero.
-import { ruotaInv } from './scheletro.js';
+import { ruota, ruotaInv } from './scheletro.js';
 
 // osso di riferimento, zona, ossa di cui raccoglie i triangoli
 const PEZZI = [
@@ -32,8 +32,11 @@ export class Bersagli {
       const [X, Y, Z] = punti[i].map(a => Float32Array.from(a).sort()); if (!X.length) return null;
       const [a, b, c] = [X, Y, Z].map(L => [quota(L, .01), quota(L, .99)]), ry = (b[1] - b[0]) / 2, rz = (c[1] - c[0]) / 2, rx = Math.min(zona === 'testa' ? 1 : Math.min(ry, rz), (a[1] - a[0]) / 2);
       return { osso, zona, i: sch.indice[osso], x0: a[0] + rx, x1: a[1] - rx, cy: (b[0] + b[1]) / 2, cz: (c[0] + c[1]) / 2, rx, ry, rz, triangoli: Float32Array.from(T[i]) };
-    }).filter(Boolean);
+    }).filter(Boolean); this.mira = { testa: this.pezzi.find(p => p.zona === 'testa'), busto: this.pezzi.find(p => p.zona === 'busto') };
   }
+
+  // Il centro della testa o del petto nel riferimento del personaggio, in `o`.
+  centro(W, P, zona, o) { const s = this.mira[zona], k = s.i * 3; ruota(o, 0, W, s.i * 4, (s.x0 + s.x1) / 2, s.cy, s.cz); for (let j = 0; j < 3; j++) o[j] += P[k + j]; return o; }
 
   // Raggio nel riferimento del personaggio (direzione lunga quanto si vuole: `t` resta nella sua misura). Mette in `esito` il primo pezzo toccato entro `max`.
   raggio(W, P, ox, oy, oz, dx, dy, dz, max, esito) {
