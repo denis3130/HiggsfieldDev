@@ -85,7 +85,7 @@ export class SchermoRosso {
     this.scrivi('segnale', !!meta, v => { e.segnale.hidden = !v; }); if (meta) { this.scrivi('tipo', tipo, v => { e.segnale.dataset.tipo = v; }); const d = Math.hypot(meta[0] - g.x, meta[2] - g.z); this.punta(e.segnale, meta, cam, limita((d - 1.4) / 1.6, 0, 1)); }
     // la squadra: una riga ciascuno, e il nome sopra la testa
     for (const r of this.righe) {
-      const p = r.p, v = Math.round(p.giocatore.vita / p.giocatore.vitaMax * 50), t = p.stato === 'a_terra' ? `a terra ${Math.ceil(p.tTerra)}` : p.stato === 'morto' ? 'torna con l’ambulanza' : p.tiene ? 'spinge' : ''; if (r.v !== v) { r.v = v; r.b.style.transform = `scaleX(${v / 50})`; } if (r.t !== t) { r.t = t; r.s.textContent = t; r.r.dataset.stato = p.stato; }
+      const p = r.p, v = Math.round(p.giocatore.vita / p.giocatore.vitaMax * 50), t = p.stato === 'a_terra' ? `a terra ${Math.ceil(p.tTerra)}` : p.stato === 'morto' ? 'torna dopo' : p.tiene ? 'spinge' : ''; if (r.v !== v) { r.v = v; r.b.style.transform = `scaleX(${v / 50})`; } if (r.t !== t) { r.t = t; r.s.textContent = t; r.r.dataset.stato = p.stato; }
     }
     for (const t of this.targhe) {
       const p = t.p, o = p.giocatore; if (t.stato !== p.stato) { t.stato = p.stato; t.t.dataset.stato = p.stato; } const giu = p.stato === 'a_terra'; if (p.stato === 'morto' || p === gioco.soccorso.spia && io.stato === 'morto' || io.stato === 'a_terra' && !giu) { t.t.style.opacity = 0; continue; }
