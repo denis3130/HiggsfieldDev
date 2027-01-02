@@ -12,7 +12,7 @@ export const ADDII = { sciolta: d => `${d} ha chiuso la squadra.`, uscito: d => 
 export class Amici {
   constructor(schermo) {
     Object.assign(this, { schermo, stanza: null, stato: 'niente', avviso: '', disegnato: '' }); const n = this.campo = $('#amici_nome'); n.value = schermo.opzioni.nome ||= `Turnista ${10 + Math.floor(Math.random() * 89)}`;
-    n.addEventListener('input', () => { schermo.opzioni.nome = n.value.trim() || schermo.opzioni.nome; schermo.salva(); this.stanza?.chiama(schermo.opzioni.nome); }); n.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') n.blur(); }); n.addEventListener('blur', () => { n.value = schermo.opzioni.nome; }); this.riga();
+    n.addEventListener('input', () => schermo.chiama(n.value)); n.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') n.blur(); }); n.addEventListener('blur', () => schermo.chiama(n.value, true)); this.riga();
   }
   // stato: «niente» la pagina non può (aperta fuori da Claude) · «cerco» · «pronta» · «no» qui il collegamento non c'è
   collega(stato, stanza = null) { Object.assign(this, { stato, stanza }); this.aggiorna(); }

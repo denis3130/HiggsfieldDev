@@ -18,6 +18,7 @@ import { Ospedale } from './mondo/ospedale.js';
 import { Orda } from './zombie/orda.js';
 import { Soccorso } from './vivi/soccorso.js';
 import { Stanza } from './rete/stanza.js';
+import { Classifica } from './rete/classifica.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), $ = s => document.querySelector(s), limita = (v, a, b) => Math.min(b, Math.max(a, v)), smorza = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
 const q = new URLSearchParams(location.search), TELEFONO = matchMedia('(pointer: coarse)').matches || q.has('tocco'), PROVA = q.has('prova');
@@ -28,7 +29,7 @@ if (TELEFONO) PESO.apri();
 if (TELEFONO) document.documentElement.classList.add('tocco');
 
 class Gioco {
-  constructor() { this.opzioni = leggiOpzioni(); if (q.has('qualita')) this.opzioni.qualita = q.get('qualita'); this.stato = 'carica'; this.stanza = this.rete = null; this.tempo = 0; this.scossa = 0; this.colpoVista = 0; this.sparati = this.aSegno = 0; this.schermo = new Schermo({ opzioni: this.opzioni, alCambio: k => this.cambiata(k), vai: n => this.vai(n) }); this.schermo.fps = () => this.fps ? `${Math.round(this.fps)} fotogrammi al secondo, grafica ${this.motore?.nomeQualita || ''}` : ''; }
+  constructor() { this.opzioni = leggiOpzioni(); if (q.has('qualita')) this.opzioni.qualita = q.get('qualita'); this.stato = 'carica'; this.stanza = this.rete = this.classifica = this.canale = null; this.tempo = 0; this.scossa = 0; this.colpoVista = 0; this.sparati = this.aSegno = 0; this.schermo = new Schermo({ opzioni: this.opzioni, alCambio: k => this.cambiata(k), vai: n => this.vai(n) }); this.schermo.fps = () => this.fps ? `${Math.round(this.fps)} fotogrammi al secondo, grafica ${this.motore?.nomeQualita || ''}` : ''; }
 
   // ---- caricamento ----
   async carica() {
@@ -40,7 +41,7 @@ class Gioco {
     const [ospedale, orda, vista, suono] = await Promise.all([conta(Ospedale.carica({ motore: M, luci, mappa, arredi }), 'Sistemo i letti…'), conta(Orda.carica({ dir: 'assets/', corpi: Object.keys(this.config.zombie.corpi), qualita: M.nomeQualita, materiale: m => luci.mobile(m), luci }), 'Sveglio i pazienti…'), conta(Vista.carica({ motore: M, dir: 'assets/', dati: 'dati/', luci }), 'Carico le armi…'), suoni]);
     Object.assign(this, { ospedale, orda, vista, suono }); this.atmosfera = new Atmosfera({ suono, luci, mappa, verso: id => ospedale.verso(id) }); M.scena.add(ospedale.gruppo, orda.gruppo); this.effetti = new Effetti({ motore: M, luci, spazio: { raggio: (...a) => this.partita?.spazio.raggio(...a) }, telefono: TELEFONO }); M.post.finale.u.tSangue.value = disegni.schermo(); this.effetti.alRimbalzo = (p, k) => suono.suona(k > 1.3 ? 'bossolo_pompa' : 'bossolo', { p: p.toArray() });
     this.comandi = new Comandi({ tela: $('#tela'), strato: $('#dita'), opzioni: this.opzioni, avvisa: n => this.avviso(n) }); this.comandi.tocco ||= TELEFONO; this.comandi.carte = () => !!s.rosso.aperte; s.rosso.scegli = i => { this.comandi.carta = i; }; this.invito(); await conta(Promise.resolve()); this.nuovaPartita(); M.ridimensiona(); addEventListener('resize', () => M.ridimensiona());
-    ospedale.vesti(); this.riscalda(); this.resto = Promise.all([vista.resto().catch(e => console.warn('armi:', e.message)), this.preparaRosso().catch(e => console.warn('codice rosso:', e.message))]).finally(chiudiPacchi); this.stato = 'menu'; s.pronto(); s.mostra('menu'); this.cercaAmici(); document.addEventListener('visibilitychange', () => { if (document.hidden && this.stato === 'gioco') this.pausa(); }); this.prima = performance.now(); if (!PROVA) requestAnimationFrame(t => this.fotogramma(t));
+    ospedale.vesti(); this.riscalda(); this.resto = Promise.all([vista.resto().catch(e => console.warn('armi:', e.message)), this.preparaRosso().catch(e => console.warn('codice rosso:', e.message))]).finally(chiudiPacchi); this.stato = 'menu'; s.pronto(); s.mostra('menu'); this.cercaAmici(); this.cercaClassifica(); document.addEventListener('visibilitychange', () => { if (document.hidden && this.stato === 'gioco') this.pausa(); }); this.prima = performance.now(); if (!PROVA) requestAnimationFrame(t => this.fotogramma(t));
   }
   // «Codice rosso» (squadra, barella, ambulanza) arriva mentre si guarda il menu: chi lo sceglie prima che sia pronto aspetta qualche secondo
   preparaRosso() {
@@ -55,10 +56,22 @@ class Gioco {
   // ---- con gli amici ----
   // Il canale arriva quando vuole (anche dopo un minuto, o mai): il menu intanto funziona lo stesso.
   async cercaAmici() {
-    const A = this.schermo.amici; if (!window.claude?.use) return; A.collega('cerco'); let room = null; try { room = await window.claude.use('room'); } catch { /* come se non ci fosse */ } if (!room) return A.collega('no');
+    const A = this.schermo.amici; if (!window.claude?.use) return; A.collega('cerco'); let room = null; try { room = await window.claude.use('room'); } catch { /* come se non ci fosse */ } if (!room) return A.collega('no'); this.canale = room; if (this.classifica) this.classifica.room = room;
     let chiave = null; try { chiave = sessionStorage.getItem('turno-di-notte-posto'); } catch { /* ne avrà una nuova */ } const s = this.stanza = new Stanza(room, { nome: this.opzioni.nome, regge: this.config.ondate.vivi, chiave, orologio: PROVA ? () => window.ORA ?? performance.now() / 1000 : undefined }); try { sessionStorage.setItem('turno-di-notte-posto', s.chiave); } catch { /* ricaricando prenderà un altro posto */ }
     s.al = { cambio: () => A.aggiorna(), via: () => this.comincia('rosso'), perso: (motivo, di) => this.persi(motivo, di) }; A.collega('pronta', s);
   }
+  async cercaClassifica() {
+    const usa = async n => { try { return await window.claude.use(n); } catch { return null; } }; if (!window.claude?.use) return; const H = this.schermo, o = this.opzioni, [db, user] = await Promise.all([usa('db'), usa('user')]); if (!db) return;
+    const io = (await user?.id()) || (o.sigla ||= `x${Math.random().toString(36).slice(2, 14)}`), c = this.classifica = new Classifica({ db, io, room: this.canale, puo: (await user?.can('data.write')) ?? null, tasca: o.tasca }); c.al = { cambio: () => H.conClassifica(c), tasca: l => { if (!l.length && !o.tasca.length) return; o.tasca = l; H.salva(); } }; c.apri(); H.conClassifica(c);
+  }
+  // il turno appena finito entra in classifica: per la squadra ci pensa chi ospita
+  inClassifica(d) {
+    const c = this.classifica, s = this.rete; if (!c || s?.ruolo === 'amico' || ADDII[d.perche]) return 0; const g = [{ n: this.opzioni.nome, u: c.io }]; if (s) for (const a of s.sala) if (a.posto > 0 && g.length < d.squadra.length) g.push({ n: a.n, u: a.by ?? `x${a.k}` });
+    return c.registra({ v: d.salvati, a: d.squadra.reduce((n, p) => n + p.uccisioni, 0), p: d.squadra.length, g });
+  }
+  // chi chiude il turno a metà non perde quello che ha fatto
+  chiudiConti() { const P = this.partita; if (P.modo !== 'rosso' || P.stato !== 'gioco' || (this.stato !== 'gioco' && this.stato !== 'pausa') || !P.missione.salvati) return; const d = P.missione.conto('chiuso'); this.schermo.rosso.segna(d); this.inClassifica(d); }
+
   // fuori dalla squadra senza averlo chiesto: se si stava giocando il turno finisce con quello che si è fatto
   persi(motivo, di) { const P = this.partita, mia = this.rete; this.rete = null; this.schermo.conAmici(); if (!motivo) return; if (mia && (this.stato === 'gioco' || this.stato === 'pausa') && P.stato === 'gioco') { this.addio = di; P.missione.finisce(motivo); } else this.schermo.amici.dice(ADDII[motivo](di)); }
 
@@ -94,9 +107,9 @@ class Gioco {
 
   // ---- stati ----
   vai(n) {
-    const S = this.suono, H = this.schermo, s = this.stanza; S.avvia(); S.suona('tocco'); if (n === 'rosso' || n === 'ondate' || n === 'gioca') this.comincia(n === 'gioca' ? this.modo : n); else if (n === 'riprendi') this.entra(); else if (n === 'menu') { this.aCasa(); H.mostra('menu'); }
+    const S = this.suono, H = this.schermo, s = this.stanza; S.avvia(); S.suona('tocco'); if (n === 'rosso' || n === 'ondate' || n === 'gioca') this.comincia(n === 'gioca' ? this.modo : n); else if (n === 'riprendi') this.entra(); else if (n === 'menu') { this.chiudiConti(); this.aCasa(); H.mostra('menu'); }
     else if (n === 'amici') { s?.saluta(); H.amici.avviso = ''; H.mostra('amici'); } else if (n === 'indietro_menu') H.mostra('menu'); else if (n === 'crea') { H.amici.avviso = ''; s?.crea(); } else if (n.startsWith('entra:')) { H.amici.avviso = ''; s?.entra(n.slice(6)); } else if (n.startsWith('posti:')) s?.quanti(+n.slice(6));
-    else if (n === 'parti') { if (s?.ruolo === 'capo') this.comincia('rosso'); } else if (n === 'sala') { s?.inSala(); this.aCasa(); H.mostra('amici'); } else if (n === 'lascia') { s?.esci(); if (this.stato !== 'menu') this.aCasa(); H.mostra('amici'); }
+    else if (n === 'parti') { if (s?.ruolo === 'capo') this.comincia('rosso'); } else if (n === 'sala') { s?.inSala(); this.aCasa(); H.mostra('amici'); } else if (n === 'lascia') { this.chiudiConti(); s?.esci(); if (this.stato !== 'menu') this.aCasa(); H.mostra('amici'); }
   }
   // dietro i cartelli del menu: l'ospedale vuoto, niente suoni del turno
   aCasa() {
@@ -118,14 +131,14 @@ class Gioco {
   // ---- un fotogramma ----
   fotogramma(ora) { requestAnimationFrame(t => this.fotogramma(t)); const vero = (ora - this.prima) / 1000; this.prima = ora; if (vero <= 0) return; this.adatta(vero); this.avanza(Math.min(vero, .1)); }
   avanza(dt, mostra = true) {
-    const { motore: M, partita: P, comandi: C, vista: W, luci: L, orda: O, effetti: E, schermo: H, suono: S } = this, g = P.giocatore, cam = M.camera; this.tempo += dt; this.stanza?.passo(); const rete = this.rete, viva = !!rete && this.stato === 'pausa' /* in squadra il turno non si ferma per uno solo */, vive = this.stato === 'gioco' || this.stato === 'morte' || viva, R = P.modo === 'rosso' ? this.soccorso : null, fuori = !!R && P.io.stato === 'morto', giu = !!R && P.io.stato === 'a_terra';
+    const { motore: M, partita: P, comandi: C, vista: W, luci: L, orda: O, effetti: E, schermo: H, suono: S } = this, g = P.giocatore, cam = M.camera; this.tempo += dt; this.stanza?.passo(); this.classifica?.passo(); const rete = this.rete, viva = !!rete && this.stato === 'pausa' /* in squadra il turno non si ferma per uno solo */, vive = this.stato === 'gioco' || this.stato === 'morte' || viva, R = P.modo === 'rosso' ? this.soccorso : null, fuori = !!R && P.io.stato === 'morto', giu = !!R && P.io.stato === 'a_terra';
     if (vive) { const c = this.stato === 'gioco' ? C.leggi(dt, P) : viva ? {} : null; if (c && this.apertura) { c.ispeziona = true; this.apertura = false; } rete?.prima(); P.aggiorna(dt, c); rete?.dopo(); for (const a of this.attese) a.t -= dt; const ora = this.attese.filter(a => a.t <= 0); this.attese = this.attese.filter(a => a.t > 0); for (const a of ora) a.fn(); }
     if (this.stato === 'menu' || this.stato === 'carica' || this.stato === 'attesa') this.ospedale.giraMenu(this.tempo, cam, dt); else if (!(fuori && this.tempo > (this.daMorto ??= this.tempo + 1.3) && R.segui(dt, P, cam, C.occhi))) this.guarda(dt, g, cam); if (!fuori) this.daMorto = null;
     if (this.stato !== 'pausa' || viva) { O.aggiorna(dt, P.zombie, cam); R?.aggiorna(dt, P, cam); L.corpi(R ? [...O.ombre(), ...R.ombre()] : O.ombre()); L.aggiorna(dt, cam); this.abitua(dt, cam); this.occhioTorcia(dt, cam); E.lampo = this.ospedale.bagliore; E.blu = this.ospedale.blu; E.aggiorna(dt, cam); } this.ospedale.aggiorna(dt, cam, P);
     const vel = Math.hypot(g.vx, g.vz), dy = angolo(g.yaw - this.passato.yaw), dp = g.pitch - this.passato.pitch; this.passato.yaw = g.yaw; this.passato.pitch = g.pitch; W.fase = fasePompa(P.armi); for (const a of P.armi.portate) W.potenzia(a.id, a.potenziata); if (vive) W.aggiorna(dt, { mira: g.mira, corre: g.corre, vel, aTerra: g.aTerra, caduta: this.caduta, dyaw: dy, dpitch: dp, spara: C.spara && P.armi.stato === 'pronta' }); for (const [n, d] of W.uscite.splice(0)) this.uscita(n, d);
     if (this.stato === 'gioco' || viva) this.atmosfera.aggiorna(dt, P);
     if (this.stato === 'gioco') H.aggiorna(dt, P, { apri: 3 + Math.tan(P.armi.dispersione) / Math.tan(cam.fov * Math.PI / 360) * innerHeight / 2, mirino: fuori ? 0 : g.corre || P.armi.stato === 'ricarica' || P.armi.stato === 'ispeziona' ? .25 : limita(1 - g.mira * 1.6, 0, 1) });
-    if (R && vive) H.rosso.aggiorna(dt, P, this); if (this.stato === 'morte') { this.tMorte += dt; if (this.tMorte > 3.4) { const mira = this.sparati ? Math.min(1, this.aSegno / this.sparati) : 0; this.stato = 'fine'; rete?.finito(); C.sblocca(); if (R) H.rosso.fine(this.referto, mira, this.sparati); else H.fine(this.referto, mira); } }
+    if (R && vive) H.rosso.aggiorna(dt, P, this); if (this.stato === 'morte') { this.tMorte += dt; if (this.tMorte > 3.4) { const mira = this.sparati ? Math.min(1, this.aSegno / this.sparati) : 0; this.stato = 'fine'; rete?.finito(); C.sblocca(); if (R) H.rosso.fine(this.referto, mira, this.sparati, this.inClassifica(this.referto)); else H.fine(this.referto, mira); } }
     const f = M.post.finale.u, vita = g.vita / g.vitaMax; this.dannoVisto = smorza(this.dannoVisto || 0, 0, 2.2, dt); this.lampoFlebo = smorza(this.lampoFlebo || 0, 0, 3, dt); f.danno.value = fuori ? 0 : giu ? .58 + .09 * Math.sin(this.tempo * 4.2) : vive ? limita(Math.max((1 - vita) ** 1.3 * (.92 + .08 * Math.sin(this.tempo * 6.6)), this.dannoVisto * .55), 0, 1) : 0; f.esposizione.value = (this.stato === 'morte' ? limita(1.15 - this.tMorte / 3, .12, 1) : 1) * (1 + .25 * this.lampoFlebo) * (this.occhio || 1) * (this.opzioni.luminosita || 1) * (vive ? 1 : 1.3);
     S.ascolta(cam.position.toArray(), vive ? g.yaw : cam.rotation.y, vive ? g.pitch : 0); const st = P.spazio.stanza(cam.position.x, cam.position.z); if (st && st !== this.dove) { this.dove = st; S.stanza(st); } if (this.stato === 'gioco' && this.tempo > (this.prossimoTuono ??= 20)) { this.prossimoTuono = this.tempo + 24 + Math.random() * 40; if (Math.random() < .8) { const l = Math.random(); if (l < .8) this.ospedale.lampo?.(); this.dopo(.35 + l * 3, () => S.suona('tuono', { vol: 1 - l * .55 })); } else S.suona('sirena_lontana', { vol: .5 + Math.random() * .4 }); }
     if (mostra) M.disegna(dt, { arma: !fuori && (this.stato === 'gioco' || this.stato === 'pausa' || (this.stato === 'morte' && this.tMorte < .5)), sottoscatti: this.stato === 'gioco' ? 8 : 1, sottoscatto: (i, n) => W.sottoscatto(i, n) });

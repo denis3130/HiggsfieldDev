@@ -159,8 +159,10 @@ export class CodiceRosso {
 
   finisce(perche) {
     const { partita } = this; if (partita.stato !== 'gioco') return; partita.stato = 'morto'; this.perche = perche; for (const p of partita.squadra) { p.prossima = null; p.giocatore.corre = false; } this.barella.lasciaTutti();
-    partita.eventi.invia('fine', { perche, salvati: this.salvati, chiamata: this.numero, tempo: partita.tempo, squadra: partita.squadra.map(p => ({ id: p.id, nome: p.nome, uccisioni: p.giocatore.uccisioni, teste: p.giocatore.teste, rialzati: p.rialzi ?? 0 })) });
+    partita.eventi.invia('fine', this.conto(perche));
   }
+  // com'è andata fin qui
+  conto(perche) { const { partita } = this; return { perche, salvati: this.salvati, chiamata: this.numero, tempo: partita.tempo, squadra: partita.squadra.map(p => ({ id: p.id, nome: p.nome, uccisioni: p.giocatore.uccisioni, teste: p.giocatore.teste, rialzati: p.rialzi ?? 0 })) }; }
 
   // ---- carte ----
   carte(dt) {

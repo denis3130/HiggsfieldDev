@@ -3,6 +3,7 @@ import { DOTI } from '../logica/doti.js';
 import { Vector3 } from '../../lib/three/three.module.js';
 import { quota } from '../mondo/quota.js';
 import { ADDII } from './amici.js';
+import { POSTI } from './classifica.js';
 
 const $ = s => document.querySelector(s), limita = (v, a, b) => Math.min(b, Math.max(a, v)), el = (tag, classe, testo = '') => { const e = document.createElement(tag); if (classe) e.className = classe; e.textContent = testo; return e; };
 const segna = (k, si) => { const d = document.documentElement.dataset; if (si) d[k] = 'si'; else delete d[k]; }; // lo leggono gli stili: con le carte aperte o a terra il resto si fa da parte
@@ -108,9 +109,11 @@ export class SchermoRosso {
 
   // ---- pausa e fine ----
   riassunto(P) { const m = P.missione; return `Chiamata ${Math.max(1, m.numero)}. ${m.salvati === 1 ? 'Un paziente salvato' : `${m.salvati} pazienti salvati`}${m.persi ? `, ${m.persi} perso` : ''}.`; }
-  fine(d, mira, sparati) {
-    const o = this.schermo.opzioni, R = o.recordRosso ??= {}, n = d.squadra.length, r = R[n], io = d.squadra.find(p => p.id === this.P.io.id) ?? d.squadra[0], addio = ADDII[d.perche], meglio = d.salvati > 0 && (!r || d.salvati > r.salvati || (d.salvati === r.salvati && d.tempo > r.tempo)); if (meglio) { R[n] = { salvati: d.salvati, tempo: d.tempo }; this.schermo.salva(); this.record(); } this.chiudiCarte();
-    $('#fine h2').textContent = d.salvati === 1 ? 'Un paziente salvato' : d.salvati ? `${d.salvati} pazienti salvati` : 'Nessuno salvato'; $('#referto').textContent = `${addio ? addio(d.di) : d.perche === 'persi' ? 'Due cuori si sono fermati: il turno finisce qui.' : n > 1 ? 'La squadra è tutta a terra.' : 'Sei a terra, e non c’è nessuno che ti rialzi.'} ${meglio ? 'È il tuo record.' : r ? `Il tuo record è ${r.salvati}.` : ''}`;
+  // il record di questo telefono, per numero di persone in squadra
+  segna(d) { const R = this.schermo.opzioni.recordRosso ??= {}, n = d.squadra.length, r = R[n], meglio = d.salvati > 0 && (!r || d.salvati > r.salvati || (d.salvati === r.salvati && d.tempo > r.tempo)); if (meglio) { R[n] = { salvati: d.salvati, tempo: d.tempo }; this.schermo.salva(); this.record(); } return { r, meglio }; }
+  fine(d, mira, sparati, posto = 0) {
+    const n = d.squadra.length, { r, meglio } = this.segna(d), io = d.squadra.find(p => p.id === this.P.io.id) ?? d.squadra[0], addio = ADDII[d.perche]; this.chiudiCarte();
+    $('#fine h2').textContent = d.salvati === 1 ? 'Un paziente salvato' : d.salvati ? `${d.salvati} pazienti salvati` : 'Nessuno salvato'; $('#referto').textContent = `${addio ? addio(d.di) : d.perche === 'persi' ? 'Due cuori si sono fermati: il turno finisce qui.' : n > 1 ? 'La squadra è tutta a terra.' : 'Sei a terra, e non c’è nessuno che ti rialzi.'} ${meglio ? 'È il tuo record.' : r ? `Il tuo record è ${r.salvati}.` : ''}${POSTI[posto] ? ` È il ${POSTI[posto]} posto in classifica.` : ''}`;
     const tempo = `${Math.floor(d.tempo / 60)}:${String(Math.floor(d.tempo % 60)).padStart(2, '0')}`; $('#numeri').replaceChildren(...[[d.chiamata, 'chiamate'], [tempo, 'minuti di turno'], [io.uccisioni, 'abbattuti da te'], [io.teste, 'alla testa'], [`${Math.round(mira * 100)}%`, 'colpi a segno'], n > 1 ? [io.rialzati, 'compagni rialzati'] : [sparati, 'colpi sparati']].map(([a, b]) => { const x = el('div'); x.append(el('b', '', String(a)), el('span', '', b)); return x; }));
     const t = $('#compagni'); t.replaceChildren(...(n > 1 ? d.squadra.filter(p => p !== io).map(p => { const x = el('div', 'riga'); x.append(el('span', '', p.nome), el('em', '', `${p.uccisioni} ${p.uccisioni === 1 ? 'abbattuto' : 'abbattuti'}${p.rialzati ? `, ${p.rialzati} ${p.rialzati === 1 ? 'rialzato' : 'rialzati'}` : ''}`)); return x; }) : [])); this.schermo.mostra('fine');
   }

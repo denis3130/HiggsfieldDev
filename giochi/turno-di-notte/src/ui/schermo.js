@@ -1,9 +1,11 @@
 // Quello che si legge sullo schermo: vita, colpi, punti, avvisi, menù. Non decide niente: mostra quello che dice la partita.
 import { Amici } from './amici.js';
+import { aggiorna as aggiornaClassifica, disegna as disegnaClassifica } from './classifica.js';
 import { SchermoRosso } from './rosso.js';
+import { nomePulito } from '../rete/codice.js';
 
 const $ = s => document.querySelector(s), limita = (v, a, b) => Math.min(b, Math.max(a, v)), num = n => Math.round(n).toLocaleString('it-IT');
-const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, luminosita: 1, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, squadra: 3, nome: '', recordRosso: null, record: null };
+const CHIAVE = 'turno-di-notte', VERSIONE = 1, PREDEFINITE = { sensibilita: 1, qualita: 'auto', volume: .9, luminosita: 1, campo: 74, aiuto: true, sparoAutomatico: false, inverti: false, squadra: 3, nome: '', recordRosso: null, record: null, sigla: '', tasca: [] };
 const LIQUIDI = { ossigeno: '#7fc4e8', morfina: '#8d8fe0', caffeina: '#b8793a', adrenalina: '#e2483a' };
 
 export function leggiOpzioni() { try { const d = JSON.parse(localStorage.getItem(CHIAVE)); if (d?.versione === VERSIONE) return { ...PREDEFINITE, ...d.opzioni }; } catch { /* memoria non disponibile: si usano le predefinite */ } return { ...PREDEFINITE }; }
@@ -49,15 +51,19 @@ export class Schermo {
     const scrivi = (s, t, vai) => { const b = $(s); b.lastChild.textContent = t; if (vai) b.dataset.vai = vai; }; scrivi('#pausa_via', ruolo === 'capo' ? 'Chiudi il turno per tutti' : ruolo ? 'Esci dalla squadra' : 'Abbandona il turno', ruolo ? 'lascia' : 'menu'); scrivi('#fine_via', ruolo ? 'Torna alla squadra' : 'Torna al menù', ruolo ? 'sala' : 'menu'); $('#fine_ancora').hidden = ruolo === 'amico';
   }
   scegli(n) {
-    if (['comandi', 'opzioni', 'crediti'].includes(n)) { this.da = this.aperto; this.foglio(n); } else if (n === 'indietro') this.mostra(this.da || 'menu'); else this.vai(n);
+    if (['comandi', 'opzioni', 'crediti', 'classifica'].includes(n)) { this.da = this.aperto; this.foglio(n); } else if (n === 'indietro') this.mostra(this.da || 'menu'); else this.vai(n);
   }
   async foglio(n) {
-    const t = $('#foglio_testo'), dita = document.documentElement.classList.contains('tocco'); $('#foglio_titolo').textContent = { comandi: 'Comandi', opzioni: 'Opzioni', crediti: 'Crediti' }[n]; $('#foglio_sotto').textContent = { comandi: 'Più colpi alla testa, più punti. I punti servono per porte, armi e flebo.', opzioni: '', crediti: 'Persone, armi, stanze e suoni vengono da autori che li hanno condivisi con licenze libere.' }[n]; $('#foglio_sotto').hidden = n === 'opzioni'; t.innerHTML = '';
+    const t = $('#foglio_testo'), dita = document.documentElement.classList.contains('tocco'); $('#foglio_titolo').textContent = { comandi: 'Comandi', opzioni: 'Opzioni', crediti: 'Crediti', classifica: 'Classifica' }[n]; this.quale = $('#foglio').dataset.foglio = n; $('#foglio_sotto').textContent = { comandi: 'Più colpi alla testa, più punti. I punti servono per porte, armi e flebo.', opzioni: '', crediti: 'Persone, armi, stanze e suoni vengono da autori che li hanno condivisi con licenze libere.', classifica: 'Pazienti salvati in un solo turno di Codice rosso.' }[n]; $('#foglio_sotto').hidden = n === 'opzioni'; t.innerHTML = '';
     if (n === 'comandi') t.innerHTML = `<div class="testo"><dl>${(dita ? [['Pollice sinistro', 'cammina; spinto a fondo in avanti, corri'], ['Pollice destro', 'guarda; anche tenendo premuto il fuoco'], ['Cartello al centro', 'tienilo premuto per porte, assi, armi e flebo'], ['Colpi in basso', 'tocca per cambiare arma'], ['Pallottola, mirino', 'spara, prendi la mira']] : [['W A S D', 'cammina'], ['Mouse', 'guarda; sinistro spara, destro prende la mira'], ['Maiusc', 'corri'], ['F', 'usa: porte, assi, armi, flebo'], ['R', 'ricarica'], ['1, 2, rotella', 'cambia arma'], ['V', 'bisturi'], ['Spazio, C', 'salta, accucciati'], ['T', 'torcia'], ['X', 'fai roteare la pistola'], ['P', 'pausa']]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>Riaccendi la corrente dal generatore: senza, distributore, flebo e sala operatoria restano spenti.</p></div>`;
-    if (n === 'opzioni') this.opzioniIn(t);
+    if (n === 'opzioni') this.opzioniIn(t); if (n === 'classifica') disegnaClassifica(t, this.classifica, this.opzioni.nome, v => this.chiama(v, true));
     if (n === 'crediti') { t.innerHTML = '<div class="testo">…</div>'; try { const l = await (await fetch('dati/crediti.json')).json(), v = document.createElement('div'); let area, ul; for (const c of l) { if (c.area !== area) { const h = document.createElement('h3'); h.textContent = area = c.area; ul = document.createElement('ul'); v.append(h, ul); } const li = document.createElement('li'); li.textContent = `${c.cosa}. ${c.autore}, ${c.licenza}. ${c.fonte.replace(/^https?:\/\//, '')}`; ul.append(li); } t.firstChild.replaceChildren(v); } catch { t.firstChild.textContent = 'Elenco completo nel file CREDITI.md del progetto.'; } }
     this.mostra('foglio');
   }
+  // la classifica c'è (o è cambiata mentre la si guarda)
+  conClassifica(c) { this.classifica = c; $('#voce_classifica').hidden = !c; if (c && this.aperto === 'foglio' && this.quale === 'classifica') aggiornaClassifica(c); }
+  // il nome con cui mi vedono gli altri; finito = non sto più scrivendo
+  chiama(v, finito = false) { const o = this.opzioni, n = nomePulito(v, '') || o.nome; if (n !== o.nome) { o.nome = n; this.salva(); } this.amici.stanza?.chiama(n); if (finito) { this.amici.campo.value = n; this.classifica?.rinomina(n); } return n; }
   opzioniIn(t) {
     const o = this.opzioni, cambia = (k, v) => { o[k] = v; salvaOpzioni(o); this.alCambio(k, v); }, riga = (nome, fine) => { const d = document.createElement('div'); d.className = 'riga opzione'; const l = document.createElement('label'); l.textContent = nome; d.append(l, fine); t.append(d); return l; };
     const barra = (nome, k, min, max, passo) => { const i = Object.assign(document.createElement('input'), { type: 'range', min, max, step: passo, value: o[k], id: 'o_' + k }); i.addEventListener('input', () => cambia(k, +i.value)); riga(nome, i).htmlFor = i.id; };
