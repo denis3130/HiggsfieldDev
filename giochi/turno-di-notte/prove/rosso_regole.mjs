@@ -60,7 +60,7 @@ test('alla sbarra si usa solo la pistola, e mollandola torna l\'arma di prima; r
 
 test('a terra: si striscia e si spara, un compagno rialza in due secondi e mezzo; senza aiuto si muore in trenta secondi', () => {
   const p = rosso({ squadra: 3 }), [a, b, c] = p.squadra; p.missione.chiama(); p.metti(0, 0, 6).metti(1, 0.8, 6.3, Math.PI / 2).metti(2, 5, 8); b.ferisci(500, [0, 0]); assert.equal(b.stato, 'a_terra'); assert.equal(p.stato, 'gioco'); assert.equal(p.di('a_terra')[0].chi, 1);
-  p.vai(2, [{}, { avanti: 1, corri: true }]); assert.ok(b.giocatore.altezza < 0.5); const v = Math.hypot(b.giocatore.vx, b.giocatore.vz); assert.ok(v > 0.4 && v < 0.7, `striscia ${v}`); p.metti(1, 0.8, 6.3).vai(0.2, [{}, { spara: true }]); assert.ok(p.di('sparo').some(e => e.chi === 1));
+  p.vai(2, [{}, { avanti: 1, corri: true }]); assert.ok(b.giocatore.altezza > 0.7 && b.giocatore.altezza < 0.85, 'occhi di chi sta seduto'); const v = Math.hypot(b.giocatore.vx, b.giocatore.vz); assert.ok(v > 0.4 && v < 0.7, `striscia ${v}`); p.metti(1, 0.8, 6.3).vai(0.2, [{}, { spara: true }]); assert.ok(p.di('sparo').some(e => e.chi === 1));
   p.metti(0, 0, 6, Math.atan2(-0.8, -0.3)).vai(0.1); assert.equal(p.prossima.tipo, 'rialza'); assert.match(p.prossima.testo, /P1/); p.vai(2.6, [{ usa: true }]); assert.equal(b.stato, 'vivo'); assert.equal(b.giocatore.vita, 50); assert.equal(a.rialzi, 1);
   c.ferisci(500, [0, 0]); p.vai(29.5); assert.equal(c.stato, 'a_terra'); p.vai(1); assert.equal(c.stato, 'morto'); assert.equal(p.stato, 'gioco');
   a.giocatore.tDanno = b.giocatore.tDanno = 9; a.ferisci(500, [0, 0]); b.ferisci(500, [0, 0]); p.vai(0.1); assert.equal(p.stato, 'morto'); assert.equal(p.di('fine')[0].perche, 'squadra');
@@ -94,6 +94,11 @@ test('barella e zombie: in corsa li travolge e perde velocità, da ferma li tien
 test('chi cammina non passa attraverso la barella e non ci resta incastrato', () => {
   const p = spingi(rosso({ squadra: 2 }), 'operatoria_1'), b = p.missione.barella; p.missione.tempoCuore = 1e9; while (b.s < 20) p.vai(0.1, [{ avanti: 1 }]);
   const g = p.squadra[1].giocatore; p.metti(1, b.x + Math.sin(b.giro) * 2.2, b.z + Math.cos(b.giro) * 2.2); let min = 9; for (let i = 0; i < 80; i++) { p.vai(0.05, [{ avanti: 1 }, {}]); min = Math.min(min, b.solido.distanza(g.x, g.z)); } assert.ok(min > 0.2, `dentro la barella: ${min}`); assert.ok(b.s > 23, 'chi sta davanti viene spostato, la barella passa');
+});
+
+test('pazienti: solo quelli che ci sono (sul telefono se ne caricano meno), mai lo stesso due volte di fila', () => {
+  const p = rosso({ config: { ...QUIETE } }); for (const c of ['paziente2', 'paziente3']) delete p.config.zombie.corpi[c]; const visti = [];
+  for (let i = 0; i < 8; i++) { p.missione.chiama(); visti.push(p.missione.paziente.corpo); assert.ok(['m', 'f'].includes(p.missione.paziente.sesso)); } assert.deepEqual([...new Set(visti)].sort(), ['paziente1', 'paziente4']); assert.ok(visti.every((c, i) => !i || c !== visti[i - 1]));
 });
 
 test('carte: tre diverse, alla prima c\'è un\'arma, e ognuna fa quello che dice', () => {
@@ -151,6 +156,12 @@ test('colleghi: se la barella è libera la spingono loro, e non lasciano indietr
   const p = conColleghi(2), m = p.missione; m.chiama('ambulatorio_1'); p.allaSbarra(0).vai(0.6); p.vai(2.1, [{ usa: true }]); assert.equal(m.fase, 'spingi'); m.barella.lasciaTutti(); const b = m.barella, q = p.squadra[1]; p.metti(0, b.x + 1.2, b.z + 1.6); p.metti(1, b.x - 1.2, b.z + 1.4); const da = b.s;
   vai(p, 8); assert.ok(b.s - da > 5, `percorsi ${(b.s - da).toFixed(1)} m`); vai(p, 6); const ferma = b.s; assert.ok(dist(b, p.giocatore) < 14.5, `barella a ${dist(b, p.giocatore).toFixed(1)} m da chi gioca`); vai(p, 2); assert.ok(b.s - ferma < 0.1, 'aspetta chi è rimasto indietro');
   vai(p, 14); assert.equal(m.salvati, 1, 'se non arriva nessuno, dopo un po\' salva lui il paziente'); assert.equal(q.stato, 'vivo');
+});
+
+test('colleghi: chi gioca può prendere il loro posto alla barella, loro non si rubano il posto a vicenda', () => {
+  const p = conColleghi(2), m = p.missione, b = m.barella, q = p.squadra[1]; m.chiama('ambulatorio_1'); p.allaSbarra(0).vai(0.6); p.vai(2.1, [{ usa: true }]); b.lasciaTutti(); p.allaSbarra(1); assert.ok(b.tiene(q, 'dietro')); p.allaSbarra(0); q.comandi.yaw = p.comandi.yaw; p.vai(0.05);
+  assert.equal(p.io.prossima.tipo, 'cambio'); assert.match(p.io.prossima.testo, /Dai il cambio a/); p.vai(0.1, [{ usa: true }]); assert.equal(b.dietro, p.io, 'ora la tiene chi gioca'); assert.equal(q.tiene, null);
+  const r = conColleghi(3), c = r.missione.barella; r.missione.chiama('ambulatorio_1'); r.allaSbarra(0).vai(0.6); r.vai(2.1, [{ usa: true }]); c.lasciaTutti(); r.allaSbarra(1); c.tiene(r.squadra[1], 'dietro'); r.allaSbarra(2); assert.notEqual(r.interazioni.cerca(r.squadra[2])?.tipo, 'cambio');
 });
 
 test('colleghi: tirano su chi cade, e tra i vivi sparano loro agli zombie', () => {

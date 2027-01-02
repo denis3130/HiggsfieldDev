@@ -35,8 +35,10 @@ export class Azioni {
     let meglio = null, voto = Infinity; const prova = (v, a) => { if (v < voto) { voto = v; meglio = a; } };
     for (const o of partita.squadra) if (o !== p && o.stato === 'a_terra') prova(this.aTiro(p, o.giocatore.x, o.giocatore.z, D.rialza) - 1, { id: `rialza_${o.id}`, tipo: 'rialza', chi: o.id, testo: `Tieni premuto: rialza ${o.nome}`, tieni: k.rialza * (p.doti.morfina ? 0.7 : 1), fa: () => o.rialzati(undefined, p.id) });
     if (b.attiva && missione.fase === 'corri') { const q = b.vicino(p.giocatore.x, p.giocatore.z, this.punto ??= {}); prova(this.aTiro(p, q.x, q.z, D.sblocca) - 0.5, { id: 'sblocca', tipo: 'sblocca', testo: 'Tieni premuto: sblocca la barella', tieni: k.sblocca, fa: () => missione.sblocca(p) }); }
-    if (b.attiva && missione.fase === 'spingi') for (const [posto, testo] of [['dietro', 'Spingi la barella'], ['davanti', 'Tira la barella']]) if (!b[posto]) {
-      const d = b.k[posto] * 0.86; prova(this.aTiro(p, b.x + Math.sin(b.giro) * d, b.z + Math.cos(b.giro) * d, D.barella) - 0.2, { id: posto, tipo: 'barella', testo, fa: () => b.tiene(p, posto) });
+    if (b.attiva && missione.fase === 'spingi') for (const [posto, testo] of [['dietro', 'Spingi la barella'], ['davanti', 'Tira la barella']]) {
+      const chi = b[posto]; if (chi && (chi.tipo !== 'collega' || p.tipo === 'collega')) continue; // il posto di un collega del computer lo può prendere chi gioca
+      const d = b.k[posto] * 0.86; if (chi) prova(this.aTiro(p, b.x + Math.sin(b.giro) * d, b.z + Math.cos(b.giro) * d, D.barella) + 0.6, { id: posto, tipo: 'cambio', testo: `Dai il cambio a ${chi.nome}`, fa: () => { if (b[posto] === chi) b.lascia(chi); b.tiene(p, posto); } });
+      else prova(this.aTiro(p, b.x + Math.sin(b.giro) * d, b.z + Math.cos(b.giro) * d, D.barella) - 0.2, { id: posto, tipo: 'barella', testo, fa: () => b.tiene(p, posto) });
     }
     for (const a of this.armi) {
       const v = this.aTiro(p, a.x, a.z, D.arma); if (v === Infinity || v >= voto) continue; const manca = partita.config.rosso.muro[a.arma] - missione.salvati, mia = p.armi.portate.find(q => q.id === a.arma), nome = partita.config.armi[a.arma].nome, gia = this.rifornite.get(`${p.id} ${a.arma}`) === missione.numero;

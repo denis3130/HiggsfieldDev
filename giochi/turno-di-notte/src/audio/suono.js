@@ -212,6 +212,7 @@ export class Suono {
   // Un ciclo esiste anche quando non suona: ogni quarto di secondo suonano davvero solo i più forti (i neon sono decine). Senza «p» è un fondo: due copie
   // sfasate, a sinistra e a destra, così sta tutto intorno.
   ciclo(nome, { p = null, vol = 1, tono = 1 } = {}) {
+    if (!this.indice[nome]) { this.sbagliato(nome, 'non esiste'); return MUTO; }
     const c = { nome, p, base: vol, tono, voci: [], ferma: () => { this.cicli = this.cicli.filter(z => z !== c); this.zitto(c); }, vol: x => { c.base = x; for (const v of c.voci) this.livella(v, x); }, sposta: q => { c.p = q; for (const v of c.voci) { v.p = q; metti(v.n, q); } } };
     this.cicli.push(c); this.prossimoGiro = 0; return { ferma: c.ferma, vol: c.vol, sposta: c.sposta };
   }

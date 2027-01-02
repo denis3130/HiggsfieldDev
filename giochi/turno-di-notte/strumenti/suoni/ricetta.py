@@ -250,11 +250,38 @@ SUONI['generatore_ciclo'] = dict(tipo='ambiente', forza=-24, raggio=30, file=[{'
 SUONI['notte'] = dict(tipo='ambiente', forza=-33, raggio=0, file=[{'ciclo': [(537767, 55, 20.0, {'hp': 35, 'incrocio': 2}), (459146, 8, 20.0, {'hp': 60, 'incrocio': 2, 'db': -9, 'tono': .8})]}])
 SUONI['pioggia'] = dict(tipo='ambiente', forza=-34, raggio=0, file=[{'ciclo': [(81818, 10, 20.0, {'hp': 60, 'incrocio': 2})]}])
 
+# ---- codice rosso: barella, ambulanza, radio, cuore, voci ------------------------------------------------------------------------------------
+# Barella: il carrello di un corridoio d'ospedale vero (67287). Ambulanza: un furgone diesel fermo che poi se ne va (102858), portellone e sportello veri, sirena di Roma.
+SUONI['barella_ruote'] = dict(tipo='ambiente', forza=-25, raggio=18, file=[{'ciclo': [(67287, 13.2, 3.6, {'hp': 70, 'incrocio': .5})]}])
+SUONI['barella_presa'] = dict(tipo='mondo', forza=-27, raggio=14, file=[v((67287, 1.4, 1.8, {'hp': 140, 'esce': 120})), v((67287, 31.2, 31.5, {'hp': 140, 'esce': 120}))])
+SUONI['barella_sblocca'] = dict(tipo='mondo', forza=-20, raggio=22, file=[v((451933, .14, .5, {'hp': 90, 'esce': 120}), (67287, 1.28, 1.9, {'hp': 120, 'db': -5, 'dopo': .16, 'esce': 200}))])
+SUONI['barella_urto'] = dict(tipo='mondo', forza=-16, raggio=30, file=[
+    v((67287, 33.33, 33.95, {'hp': 60, 'esce': 220}), (346695, .1, .45, {'db': -5, 'esce': 120})), v((67287, 12.3, 12.95, {'hp': 60, 'esce': 250}), (346695, .1, .45, {'db': -4, 'tono': 1.08, 'esce': 120})),
+    v((67287, 28.07, 28.65, {'hp': 60, 'esce': 250}), (346695, .1, .45, {'db': -4, 'tono': .94, 'esce': 120}))])
+SUONI['ambulanza_motore'] = dict(tipo='ambiente', forza=-24, raggio=34, file=[{'ciclo': [(102858, 2.5, 2.8, {'hp': 40, 'incrocio': .5})]}])
+SUONI['ambulanza_apre'] = dict(tipo='mondo', forza=-19, raggio=34, file=[v((398460, .5, 3.0, {'hp': 50, 'esce': 900}))])
+SUONI['ambulanza_chiude'] = dict(tipo='mondo', forza=-14, raggio=40, file=[v((138398, .45, 2.0, {'hp': 45, 'esce': 300}), (322923, .18, 1.2, {'hp': 40, 'db': -1, 'dopo': 1.22, 'esce': 350}))])
+SUONI['ambulanza_parte'] = dict(tipo='mondo', forza=-15, raggio=60, file=[v((102858, 5.5, 13.5, {'hp': 40, 'entra': 250, 'esce': 2500, 'attacco': False}))])
+SUONI['ambulanza_sirena'] = dict(tipo='mondo', forza=-20, raggio=120, kbps=80, file=[v((123085, .6, 9.5, {'hp': 260, 'entra': 700, 'esce': 3500, 'attacco': False}))])
+SUONI['radio_apre'] = dict(tipo='testa', forza=-29, file=[v((321906, 0, .158, {'hp': 300, 'esce': 12}))])
+# Allarme del monitor: il tono continuo di un cardiografo vero, a tre colpi e due colpi come fanno gli apparecchi quando c'è pericolo.
+SUONI['monitor_allarme'] = dict(tipo='mondo', forza=-25, raggio=26, file=[v(*[(61792, 131, 131.13, {'entra': 5, 'esce': 14, 'attacco': False, 'dopo': t}) for t in (0, .2, .4, .78, .98)])])
+# Defibrillatore: la ricarica vera di un flash (stesso condensatore, stesso fischio che sale) dopo lo scatto, e il corpo che sobbalza.
+SUONI['defibrillatore'] = dict(tipo='mondo', forza=-15, raggio=34, file=[v((125326, .98, 1.16, {'hp': 120, 'esce': 60}), (346695, .1, .5, {'db': 0, 'lp': 1800, 'esce': 150}), (125326, 1.5, 4.3, {'hp': 2600, 'db': -17, 'dopo': .16, 'entra': 120, 'esce': 500, 'attacco': False}))])
+SUONI['urlo'] = dict(tipo='zombie', forza=-10, raggio=70, peso=3, file=[v((222537, 0, 2.3, {'hp': 200, 'esce': 650}), (432762, .1, 1.6, {'db': -7, 'tono': 1.1, 'esce': 400}))])
+# Salta la corrente: lo scatto del quadro e una ventola che si ferma.
+SUONI['corrente_giu'] = dict(tipo='mondo', forza=-15, raggio=400, peso=3, file=[v((451933, 1.55, 2.6, {'hp': 40, 'esce': 300}), (395881, 7.2, 12.6, {'hp': 45, 'db': -6, 'entra': 20, 'esce': 3200, 'attacco': False}))])
+SUONI['compagno_ferito_m'] = dict(tipo='zombie', forza=-20, raggio=30, file=[v((404327, a, b, {'hp': 80, 'esce': 90})) for a, b in ((.14, .5), (.64, 1.12), (1.48, 2.12), (2.7, 3.3))])
+SUONI['compagno_ferito_f'] = dict(tipo='zombie', forza=-20, raggio=30, file=[v((277562, .33, .78, {'hp': 120, 'esce': 110})), v((333267, .02, .5, {'hp': 120, 'esce': 100})), v((345045, 4.62, 5.02, {'hp': 120, 'esce': 80}))])
+SUONI['paziente_m'] = dict(tipo='zombie', forza=-19, raggio=34, file=[v((319341, .12, 1.0, {'hp': 80, 'esce': 150})), v((319341, 3.98, 4.62, {'hp': 80, 'esce': 120})), v((404327, 3.74, 4.3, {'hp': 80, 'esce': 110}))])
+SUONI['paziente_f'] = dict(tipo='zombie', forza=-19, raggio=34, file=[v((345045, 12.1, 12.95, {'hp': 120, 'esce': 220})), v((345045, 6.9, 7.5, {'hp': 120, 'esce': 120})), v((345045, 5.15, 5.6, {'hp': 120, 'esce': 110}))])
+
 # ---- interfaccia ---------------------------------------------------------------------------------------------------------------------------
 SUONI['punti'] = dict(tipo='interfaccia', forza=-31, file=[v((457207, .2, .35, {'hp': 500, 'esce': 60})), v((457207, .48, .63, {'hp': 500, 'esce': 60}))])
 SUONI['tocco'] = dict(tipo='interfaccia', forza=-31, file=[v((278204, .01, .13, {'hp': 150, 'esce': 50}))])
 SUONI['acquisto'] = dict(tipo='interfaccia', forza=-24, file=[v((201159, .05, 1.3, {'hp': 120, 'esce': 500}))])
 SUONI['negato'] = dict(tipo='interfaccia', forza=-27, file=[v((104530, .05, .8, {'hp': 90, 'esce': 150})), v((104531, .05, .9, {'hp': 90, 'esce': 150}))])
+SUONI['carte'] = dict(tipo='interfaccia', forza=-27, file=[v((426815, .86, 1.3, {'hp': 200, 'esce': 160})), v((426815, 2.84, 3.3, {'hp': 200, 'esce': 160}))])
 SUONI['ondata_inizio'] = dict(tipo='interfaccia', forza=-20, file=[v((349379, 25.7, 32.2, {'tono': .8, 'esce': 4000}), (73678, 0, 4.5, {'tono': .74, 'db': -7, 'esce': 3000}))])
 SUONI['ondata_fine'] = dict(tipo='interfaccia', forza=-24, file=[v((73678, 0, 4.6, {'tono': .94, 'lp': 1500, 'entra': 8, 'esce': 2500}))])
 

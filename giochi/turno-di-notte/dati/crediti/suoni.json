@@ -11,6 +11,62 @@
   ]
  },
  {
+  "cosa": "«sliding_door_opening.wav» (Freesound 398460)",
+  "autore": "bigwinky",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/bigwinky/sounds/398460/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 398460,
+  "suoni": [
+   "ambulanza_apre"
+  ]
+ },
+ {
+  "cosa": "«Shutting van sliding door.wav» (Freesound 138398)",
+  "autore": "cameronmusic",
+  "licenza": "CC BY 3.0",
+  "fonte": "https://freesound.org/people/cameronmusic/sounds/138398/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 138398,
+  "suoni": [
+   "ambulanza_chiude"
+  ]
+ },
+ {
+  "cosa": "«Shutting car hatchback door inside garage (2003 Subaru Forester)» (Freesound 322923)",
+  "autore": "jedspear",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/jedspear/sounds/322923/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 322923,
+  "suoni": [
+   "ambulanza_chiude"
+  ]
+ },
+ {
+  "cosa": "«20100804.van.idling.departing.wav» (Freesound 102858)",
+  "autore": "dobroide",
+  "licenza": "CC BY 3.0",
+  "fonte": "https://freesound.org/people/dobroide/sounds/102858/",
+  "modifiche": "chiuso ad anello con un incrocio, filtrato, volume pareggiato, a un canale; tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 102858,
+  "suoni": [
+   "ambulanza_motore",
+   "ambulanza_parte"
+  ]
+ },
+ {
+  "cosa": "«AMBULANZA.wav» (Freesound 123085)",
+  "autore": "extrafonia",
+  "licenza": "CC BY 3.0",
+  "fonte": "https://freesound.org/people/extrafonia/sounds/123085/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 123085,
+  "suoni": [
+   "ambulanza_sirena"
+  ]
+ },
+ {
   "cosa": "«Foley take gun from body.wav» (Freesound 182270)",
   "autore": "martian",
   "licenza": "CC0 1.0",
@@ -171,8 +227,42 @@
    "atterra_2",
    "atterra_3",
    "atterra_4",
+   "barella_urto_1",
+   "barella_urto_2",
+   "barella_urto_3",
+   "defibrillatore",
    "z_corpo_a_terra_2",
    "z_corpo_a_terra_4"
+  ]
+ },
+ {
+  "cosa": "«HOSPITAL TROLLEY 1.wav» (Freesound 67287)",
+  "autore": "hja",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/hja/sounds/67287/",
+  "modifiche": "chiuso ad anello con un incrocio, filtrato, volume pareggiato, a un canale; tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 67287,
+  "suoni": [
+   "barella_presa_1",
+   "barella_presa_2",
+   "barella_ruote",
+   "barella_sblocca",
+   "barella_urto_1",
+   "barella_urto_2",
+   "barella_urto_3"
+  ]
+ },
+ {
+  "cosa": "«switch big breaker metal click on, off.flac» (Freesound 451933)",
+  "autore": "kyles",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/kyles/sounds/451933/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 451933,
+  "suoni": [
+   "barella_sblocca",
+   "corrente_giu",
+   "corrente_su"
   ]
  },
  {
@@ -228,6 +318,18 @@
    "caricatore_cade_1",
    "caricatore_cade_2",
    "caricatore_cade_3"
+  ]
+ },
+ {
+  "cosa": "«paper_rustle_2.wav» (Freesound 426815)",
+  "autore": "StarTowerStudio",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/StarTowerStudio/sounds/426815/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 426815,
+  "suoni": [
+   "carte_1",
+   "carte_2"
   ]
  },
  {
@@ -420,14 +522,65 @@
   ]
  },
  {
-  "cosa": "«switch big breaker metal click on, off.flac» (Freesound 451933)",
-  "autore": "kyles",
-  "licenza": "CC0 1.0",
-  "fonte": "https://freesound.org/people/kyles/sounds/451933/",
+  "cosa": "«Woman in Pain.mp3» (Freesound 277562)",
+  "autore": "Coral_Island_Studios",
+  "licenza": "CC BY 3.0",
+  "fonte": "https://freesound.org/people/Coral_Island_Studios/sounds/277562/",
   "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
-  "freesound": 451933,
+  "freesound": 277562,
   "suoni": [
-   "corrente_su"
+   "compagno_ferito_f_1"
+  ]
+ },
+ {
+  "cosa": "«Surprised Woman ogg» (Freesound 333267)",
+  "autore": "silversatyr",
+  "licenza": "CC BY 3.0",
+  "fonte": "https://freesound.org/people/silversatyr/sounds/333267/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 333267,
+  "suoni": [
+   "compagno_ferito_f_2"
+  ]
+ },
+ {
+  "cosa": "«Women being grabbed» (Freesound 345045)",
+  "autore": "11linda",
+  "licenza": "CC BY 3.0",
+  "fonte": "https://freesound.org/people/11linda/sounds/345045/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 345045,
+  "suoni": [
+   "compagno_ferito_f_3",
+   "paziente_f_1",
+   "paziente_f_2",
+   "paziente_f_3"
+  ]
+ },
+ {
+  "cosa": "«Male grunts and groans» (Freesound 404327)",
+  "autore": "pfranzen",
+  "licenza": "CC BY 3.0",
+  "fonte": "https://freesound.org/people/pfranzen/sounds/404327/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 404327,
+  "suoni": [
+   "compagno_ferito_m_1",
+   "compagno_ferito_m_2",
+   "compagno_ferito_m_3",
+   "compagno_ferito_m_4",
+   "paziente_m_3"
+  ]
+ },
+ {
+  "cosa": "«Ventilation shut down.wav» (Freesound 395881)",
+  "autore": "jokallset",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/jokallset/sounds/395881/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 395881,
+  "suoni": [
+   "corrente_giu"
   ]
  },
  {
@@ -476,6 +629,17 @@
    "cuore_1",
    "cuore_2",
    "cuore_3"
+  ]
+ },
+ {
+  "cosa": "«camera flash charge.wav» (Freesound 125326)",
+  "autore": "adeluc4",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/adeluc4/sounds/125326/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 125326,
+  "suoni": [
+   "defibrillatore"
   ]
  },
  {
@@ -1204,6 +1368,7 @@
   "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
   "freesound": 61792,
   "suoni": [
+   "monitor_allarme",
    "monitor_bip",
    "monitor_piatto"
   ]
@@ -1425,6 +1590,20 @@
    "passo_vetro_4",
    "passo_vetro_5",
    "passo_vetro_6"
+  ]
+ },
+ {
+  "cosa": "«jeczenie - groan 01.wav» (Freesound 319341)",
+  "autore": "monosfera",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/monosfera/sounds/319341/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 319341,
+  "suoni": [
+   "paziente_m_1",
+   "paziente_m_2",
+   "z_fermo_f_5",
+   "z_muore_f_2"
   ]
  },
  {
@@ -1769,6 +1948,17 @@
   ]
  },
  {
+  "cosa": "«Walkie Talkie - Roger Beep» (Freesound 321906)",
+  "autore": "bruce965",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/bruce965/sounds/321906/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 321906,
+  "suoni": [
+   "radio_apre"
+  ]
+ },
+ {
   "cosa": "«swooshes and swishes» (Freesound 584394)",
   "autore": "breadparticles",
   "licenza": "CC0 1.0",
@@ -1894,6 +2084,29 @@
   "freesound": 465314,
   "suoni": [
    "tuono_3"
+  ]
+ },
+ {
+  "cosa": "«female_growl2.wav» (Freesound 432762)",
+  "autore": "xpoki",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://freesound.org/people/xpoki/sounds/432762/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 432762,
+  "suoni": [
+   "urlo",
+   "z_insegue_f_3"
+  ]
+ },
+ {
+  "cosa": "«WOMAN SCREAM» (Freesound 222537)",
+  "autore": "queen_westeros",
+  "licenza": "CC0 1.0",
+  "fonte": "https://freesound.org/people/queen_westeros/sounds/222537/",
+  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
+  "freesound": 222537,
+  "suoni": [
+   "urlo"
   ]
  },
  {
@@ -2120,18 +2333,6 @@
   ]
  },
  {
-  "cosa": "«jeczenie - groan 01.wav» (Freesound 319341)",
-  "autore": "monosfera",
-  "licenza": "CC0 1.0",
-  "fonte": "https://freesound.org/people/monosfera/sounds/319341/",
-  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
-  "freesound": 319341,
-  "suoni": [
-   "z_fermo_f_5",
-   "z_muore_f_2"
-  ]
- },
- {
   "cosa": "«SZ_Zombies_04.wav» (Freesound 196718)",
   "autore": "PaulMorek",
   "licenza": "CC0 1.0",
@@ -2198,17 +2399,6 @@
   "suoni": [
    "z_insegue_f_1",
    "z_insegue_f_2"
-  ]
- },
- {
-  "cosa": "«female_growl2.wav» (Freesound 432762)",
-  "autore": "xpoki",
-  "licenza": "CC BY 4.0",
-  "fonte": "https://freesound.org/people/xpoki/sounds/432762/",
-  "modifiche": "tagliato sull'attacco, filtrato, sfumato, punte smussate, volume pareggiato, a un canale",
-  "freesound": 432762,
-  "suoni": [
-   "z_insegue_f_3"
   ]
  },
  {

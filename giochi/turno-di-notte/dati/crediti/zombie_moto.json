@@ -1,5 +1,23 @@
 [
-  {"cosa": "The 100STYLE Dataset: camminate, corse, attese e gesti registrati (16 riprese: Zombie, Drunk, Drag Left Leg, Limp Right, Bent Forward, Stiff, Angry, Wild Arms, Roadrunner, Dinosaur, Depressed)", "autore": "Ian Mason", "licenza": "CC BY 4.0", "fonte": "https://huggingface.co/datasets/codepawl/100style-glb", "modifiche": "portate su un altro scheletro, tagliate, chiuse in ciclo, mescolate e corrette: piedi fermi a terra, dita ad artiglio, mandibola, busto e braccia"},
-  {"cosa": "CMU Graphics Lab Motion Capture Database: 13 riprese (zombie, camminate ferite, corse, spinte, inciampi, alzarsi da terra). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217", "autore": "Carnegie Mellon University Graphics Lab", "licenza": "Pubblico dominio con citazione richiesta (uso libero anche nei prodotti in vendita; i dati da soli non si rivendono)", "fonte": "http://mocap.cs.cmu.edu", "modifiche": "portate su un altro scheletro, tagliate, chiuse in ciclo, mescolate e corrette: piedi fermi a terra, dita ad artiglio, mandibola, busto e braccia"},
-  {"cosa": "Microsoft Rocketbox: scheletro e misure del corpo su cui sono portati i movimenti", "autore": "Microsoft", "licenza": "MIT", "fonte": "https://github.com/microsoft/Microsoft-Rocketbox", "modifiche": "ridotto a 43 ossa"}
+ {
+  "cosa": "The 100STYLE Dataset: camminate, corse, attese e gesti registrati (21 riprese: Swat, LawnMower, Zombie, Drunk, Drag Left Leg, Limp Right, Bent Forward, Stiff, Angry, Wild Arms, Roadrunner, Dinosaur, Depressed)",
+  "autore": "Ian Mason",
+  "licenza": "CC BY 4.0",
+  "fonte": "https://huggingface.co/datasets/codepawl/100style-glb",
+  "modifiche": "portate su un altro scheletro, tagliate, chiuse in ciclo, mescolate e corrette: piedi fermi a terra, dita ad artiglio, mandibola, busto e braccia"
+ },
+ {
+  "cosa": "CMU Graphics Lab Motion Capture Database: 18 riprese (corsa, sedersi a terra, attese, zombie, camminate ferite, corse, spinte, inciampi, alzarsi da terra). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217",
+  "autore": "Carnegie Mellon University Graphics Lab",
+  "licenza": "Pubblico dominio con citazione richiesta (uso libero anche nei prodotti in vendita; i dati da soli non si rivendono)",
+  "fonte": "http://mocap.cs.cmu.edu",
+  "modifiche": "portate su un altro scheletro, tagliate, chiuse in ciclo, mescolate e corrette: piedi fermi a terra, dita ad artiglio, mandibola, busto e braccia"
+ },
+ {
+  "cosa": "Microsoft Rocketbox: scheletro e misure del corpo su cui sono portati i movimenti",
+  "autore": "Microsoft",
+  "licenza": "MIT",
+  "fonte": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "modifiche": "ridotto a 43 ossa"
+ }
 ]

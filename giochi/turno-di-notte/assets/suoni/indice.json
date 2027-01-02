@@ -1229,10 +1229,208 @@
    20.0
   ]
  },
+ "barella_ruote": {
+  "file": [
+   "fondi.mp3#515054-554805"
+  ],
+  "vol": 0.396,
+  "raggio": 18,
+  "ciclo": true,
+  "tipo": "ambiente",
+  "peso": 0,
+  "giro": [
+   3.6
+  ]
+ },
+ "barella_presa": {
+  "file": [
+   "mondo.mp3#1639561-1645248",
+   "mondo.mp3#1645248-1649681"
+  ],
+  "vol": 0.274,
+  "raggio": 14,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "barella_sblocca": {
+  "file": [
+   "mondo.mp3#1649681-1659757"
+  ],
+  "vol": 0.596,
+  "raggio": 22,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "barella_urto": {
+  "file": [
+   "mondo.mp3#1659757-1667952",
+   "mondo.mp3#1667952-1676460",
+   "mondo.mp3#1676460-1684341"
+  ],
+  "vol": 0.771,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "ambulanza_motore": {
+  "file": [
+   "fondi.mp3#554805-586458"
+  ],
+  "vol": 0.449,
+  "raggio": 34,
+  "ciclo": true,
+  "tipo": "ambiente",
+  "peso": 0,
+  "giro": [
+   2.8
+  ]
+ },
+ "ambulanza_apre": {
+  "file": [
+   "mondo.mp3#1684341-1714165"
+  ],
+  "vol": 0.841,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "ambulanza_chiude": {
+  "file": [
+   "mondo.mp3#1714165-1741481"
+  ],
+  "vol": 1.217,
+  "raggio": 40,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "ambulanza_parte": {
+  "file": [
+   "mondo.mp3#1741481-1838388"
+  ],
+  "vol": 0.862,
+  "raggio": 60,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "ambulanza_sirena": {
+  "file": [
+   "mondo.mp3#1838388-1928033"
+  ],
+  "vol": 0.386,
+  "raggio": 120,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "radio_apre": {
+  "file": [
+   "corpo.mp3#228961-231827"
+  ],
+  "vol": 0.071,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "testa",
+  "peso": 3
+ },
+ "monitor_allarme": {
+  "file": [
+   "mondo.mp3#1928033-1942184"
+  ],
+  "vol": 0.253,
+  "raggio": 26,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "defibrillatore": {
+  "file": [
+   "mondo.mp3#1942184-1978591"
+  ],
+  "vol": 1.202,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 2
+ },
+ "urlo": {
+  "file": [
+   "zombie.mp3#1572615-1600872"
+  ],
+  "vol": 0.836,
+  "raggio": 70,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 3
+ },
+ "corrente_giu": {
+  "file": [
+   "mondo.mp3#1978591-2044151"
+  ],
+  "vol": 1.095,
+  "raggio": 400,
+  "ciclo": false,
+  "tipo": "mondo",
+  "peso": 3
+ },
+ "compagno_ferito_m": {
+  "file": [
+   "zombie.mp3#1600872-1605305",
+   "zombie.mp3#1605305-1611305",
+   "zombie.mp3#1611305-1619186",
+   "zombie.mp3#1619186-1626440"
+  ],
+  "vol": 0.636,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "compagno_ferito_f": {
+  "file": [
+   "zombie.mp3#1626440-1632127",
+   "zombie.mp3#1632127-1638441",
+   "zombie.mp3#1638441-1643501"
+  ],
+  "vol": 0.645,
+  "raggio": 30,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "paziente_m": {
+  "file": [
+   "zombie.mp3#1643501-1654517",
+   "zombie.mp3#1654517-1663025",
+   "zombie.mp3#1663025-1669966"
+  ],
+  "vol": 0.361,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
+ "paziente_f": {
+  "file": [
+   "zombie.mp3#1669966-1680669",
+   "zombie.mp3#1680669-1688237",
+   "zombie.mp3#1688237-1694551"
+  ],
+  "vol": 0.331,
+  "raggio": 34,
+  "ciclo": false,
+  "tipo": "zombie",
+  "peso": 2
+ },
  "punti": {
   "file": [
-   "corpo.mp3#228961-231200",
-   "corpo.mp3#231200-233439"
+   "corpo.mp3#231827-234066",
+   "corpo.mp3#234066-236305"
   ],
   "vol": 0.211,
   "raggio": 0,
@@ -1242,7 +1440,7 @@
  },
  "tocco": {
   "file": [
-   "corpo.mp3#233439-235678"
+   "corpo.mp3#236305-238544"
   ],
   "vol": 0.211,
   "raggio": 0,
@@ -1252,7 +1450,7 @@
  },
  "acquisto": {
   "file": [
-   "corpo.mp3#235678-251083"
+   "corpo.mp3#238544-253949"
   ],
   "vol": 0.363,
   "raggio": 0,
@@ -1262,8 +1460,8 @@
  },
  "negato": {
   "file": [
-   "corpo.mp3#251083-260845",
-   "corpo.mp3#260845-271861"
+   "corpo.mp3#253949-263711",
+   "corpo.mp3#263711-274727"
   ],
   "vol": 0.285,
   "raggio": 0,
@@ -1271,9 +1469,20 @@
   "tipo": "interfaccia",
   "peso": 3
  },
+ "carte": {
+  "file": [
+   "corpo.mp3#274727-280727",
+   "corpo.mp3#280727-287041"
+  ],
+  "vol": 0.335,
+  "raggio": 0,
+  "ciclo": false,
+  "tipo": "interfaccia",
+  "peso": 3
+ },
  "ondata_inizio": {
   "file": [
-   "corpo.mp3#271861-370021"
+   "corpo.mp3#287041-385201"
   ],
   "vol": 0.33,
   "raggio": 0,
@@ -1283,7 +1492,7 @@
  },
  "ondata_fine": {
   "file": [
-   "corpo.mp3#370021-429625"
+   "corpo.mp3#385201-444805"
   ],
   "vol": 0.185,
   "raggio": 0,
@@ -1293,21 +1502,21 @@
  },
  "eco_corridoio": {
   "file": [
-   "corpo.mp3#429625-457254"
+   "corpo.mp3#444805-472434"
   ],
   "tipo": "eco",
   "vol": 1
  },
  "eco_stanza": {
   "file": [
-   "corpo.mp3#457254-474434"
+   "corpo.mp3#472434-489614"
   ],
   "tipo": "eco",
   "vol": 1
  },
  "eco_sala": {
   "file": [
-   "corpo.mp3#474434-490778"
+   "corpo.mp3#489614-505958"
   ],
   "tipo": "eco",
   "vol": 1

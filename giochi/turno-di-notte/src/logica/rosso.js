@@ -94,7 +94,7 @@ export class CodiceRosso {
   chiama(quale = null) {
     const { partita, k } = this, n = ++this.numero, id = quale ?? this.sceglie(n), posto = POSTI[id], R = this.rotaia(id), b = this.barella;
     for (const d of posto.porte) partita.apri(d);
-    const corpi = ['paziente1', 'paziente2', 'paziente3', 'paziente4'], ultimo = this.paziente?.corpo, corpo = corpi.filter(c => c !== ultimo)[Math.floor(this.r() * (ultimo ? 3 : 4))];
+    const ci = partita.config.zombie.corpi, corpi = ['paziente1', 'paziente2', 'paziente3', 'paziente4'].filter(c => ci[c]), ultimo = this.paziente?.corpo, altri = corpi.length > 1 ? corpi.filter(c => c !== ultimo) : corpi, corpo = altri[Math.floor(this.r() * altri.length)]; // sul telefono ce ne sono meno
     this.posto = id; this.reparto = posto.stanza; this.ultimi.push(posto.stanza); this.paziente = { corpo, sesso: partita.config.zombie.corpi[corpo] }; b.prepara(R, this.paziente); this.cuore = 1;
     const { corsa, spinta, fisso, largo } = k.cuore; this.strada = R.lungo; this.tempoCuore = fisso + (R.lungo / corsa + R.lungo / spinta) * largo(n);
     this.attesi.length = 0; const boss = n % k.speciali.primario.ogni === 0; if (boss) this.attesi.push('primario'); for (const t of ['guardia', 'infermiera', 'chirurgo']) if (n === k.speciali[t].dal) this.attesi.push(t); // chi compare per la prima volta arriva di sicuro, allo sblocco

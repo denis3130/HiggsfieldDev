@@ -26,7 +26,7 @@ export const ROSSO = {
   persiMassimi: 2,                                             // al secondo paziente perso è finita
   golosi: 0.35,                                                // quota di zombie che preferisce il paziente alle persone
 
-  terra: { dura: 30, colpo: 4, vita: 0.5, occhi: 0.42, vel: 0.62 }, // a terra: secondi prima di morire; quanti ne toglie un colpo; con quanta vita ci si rialza
+  terra: { dura: 30, colpo: 4, vita: 0.5, occhi: 0.78, vel: 0.62 }, // a terra: secondi prima di morire; quanti ne toglie un colpo; con quanta vita ci si rialza
   azioni: { rialza: 2.5, siringa: 1.5, sblocca: 2.0, distanza: { rialza: 1.35, barella: 1.15, sblocca: 1.5, arma: 1.7 }, cono: 1.25 },
   siringhe: q => (q === 1 ? 1 : 0),                            // chi è da solo ne ha una, per rialzarsi
   muro: { pompa: 0, mitra: 2, fucile: 4 },                     // armi appese: dopo quanti pazienti salvati si possono staccare

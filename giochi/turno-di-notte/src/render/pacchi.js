@@ -27,7 +27,7 @@ const apri = n => { if (!aperti.has(n)) { const p = scarica(n); p.catch(() => ap
 // comincia a scaricare tutto quello che serve; `corpi`: gli zombie che si useranno; avanza(0..1) a ogni pezzo arrivato
 export async function apriPacchi({ leggeri = false, corpi = null, avanza = null } = {}) {
   if (!document.documentElement.dataset.pacchi) return false; versione = leggeri ? 'tel' : 'pc'; avvisa = avanza;
-  indice = await (await fetch('pacchi/indice.json')).json(); const serve = [...new Set(Object.values(indice.file))].filter(n => !corpi || !n.startsWith('@z_') || corpi.includes(n.slice(3))).map(vero);
+  indice = await (await fetch('pacchi/indice.json')).json(); const serve = [...new Set(Object.values(indice.file))].filter(n => !/^@?rosso$|^@v_/.test(n) && (!corpi || !n.startsWith('@z_') || corpi.includes(n.slice(3)))).map(vero); // quelli di Codice rosso si aprono da soli, quando li chiede
   totale = serve.reduce((s, n) => s + indice.pesi[n], 0) || 1; serve.forEach(apri); return true;
 }
 export async function prendi(url, opzioni) {

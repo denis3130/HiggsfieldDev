@@ -1,6 +1,6 @@
 // Riunisce i crediti di ogni area (dati/crediti/*.json) in dati/crediti.json, che il gioco mostra, e in CREDITI.md.   node strumenti/crediti.mjs
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-const G = new URL('../', import.meta.url), AREE = { motore: 'Motore e scritte', braccia_pistola: 'Braccia e pistola', armi: 'Armi', zombie_corpi: 'Persone', zombie_moto: 'Movimenti', guscio: 'Edificio e materiali', luce: 'Luce', arredi_medici: 'Arredi medici', arredi_vari: 'Arredi e oggetti', suoni: 'Suoni' };
+const G = new URL('../', import.meta.url), AREE = { motore: 'Motore e scritte', braccia_pistola: 'Braccia e pistola', armi: 'Armi', zombie_corpi: 'Persone', zombie_moto: 'Movimenti', guscio: 'Edificio e materiali', luce: 'Luce', arredi_medici: 'Arredi medici', arredi_vari: 'Arredi e oggetti', suoni: 'Suoni', suoni_raccolta: 'Raccolta dei suoni' };
 const file = readdirSync(new URL('dati/crediti/', G)).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort((a, b) => (Object.keys(AREE).indexOf(a) + 1 || 99) - (Object.keys(AREE).indexOf(b) + 1 || 99)), tutti = [], md = ['# Crediti di «Turno di notte»', '', 'Tutto quello che non è fatto da zero viene da autori che lo hanno condiviso con licenze libere. Grazie a tutti loro.', ''];
 let male = 0;
 for (const f of file) {
